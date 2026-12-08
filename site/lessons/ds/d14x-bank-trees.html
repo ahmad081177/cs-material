@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بنك تمارين: الأشجار البينارية (D12–D14)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="14">
+<meta name="lesson:id" content="D14X">
+<meta name="lesson:summary" content="54 تمرينًا أصليًّا على BinNode مصنّفة سهل / متوسط / صعب / تحدٍّ: عدّ وقياس وبحث، مسارات، حذف وتعديل ومقارنة، مسح عرضي وعمقي، أشجار التعبير، وتتبّع عمليات غامضة وتصميم أشجار، مع حلول جُرّبت.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>بنك تمارين: الأشجار البينارية</h1>
+  <div class="sub">54 تمرينًا متدرّجًا بمستويات صعوبة، لواجبات البيت والمتميّزين (D12 – D14)</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D14X</span></div>
+</section>
+
+<section class="slide">
+  <h2>كيف نستعمل هذا البنك؟</h2>
+  <ul class="small">
+    <li>التمارين <b>إضافية</b> بعد دروس الأشجار (D12 – D14)، وكل تمرين على شريحة مستقلة مع حله (اضغطوا «الحل» بعد المحاولة).</li>
+    <li>اختاروا لكل طالب <b>بضعة تمارين</b> كواجب. كلما حلّ الطالب أكثر تقدّم أكثر.</li>
+    <li>كل الحلول كُتبت بقالب الاستدعاء الذاتي وبواجهة <code class="i">BinNode</code> فقط (+ <code class="i">Queue</code> و <code class="i">Stack</code> حيث يُذكر)، وجُرّبت كلها بالحاسوب. القيم في الأمثلة من تشغيل حقيقي.</li>
+    <li>اتفاقيتنا: مستوى الجذر 0، ارتفاع الفارغة 0، ارتفاع عقدة واحدة 1.</li>
+  </ul>
+  <div class="cols c3">
+    <div class="center"><span class="lvl l1">سهل</span><div class="small">تطبيق مباشر لفكرة واحدة (7)</div></div>
+    <div class="center"><span class="lvl l2">متوسط</span><div class="small">فكرتان أو تتبّع نحو 10 خطوات (20)</div></div>
+    <div class="center"><span class="lvl l3">صعب</span><div class="small">بمستوى الامتحان: تصميم وحالات حدّية (19)</div></div>
+  </div>
+  <div class="center"><span class="lvl l4">تحدٍّ</span> <span class="small">يتطلّب بصيرة، أصعب من الامتحان عادةً (8)</span> &nbsp; <span class="tag">على نمط الامتحان</span></div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>عدّ وقياس وبحث</h2>
+  <p>تمارين على قالب الاستدعاء الذاتي: الحالة الأساسية ثم الابنان ثم الدمج</p>
+</section>
+
+<section class="slide">
+<h2>تمرين 1: عقد المستويات الزوجية <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountEvenLevels(BinNode&lt;int&gt; root, int level)</code> التي تُرجع عدد العقد الواقعة في مستويات <b>زوجية</b> (0، 2، 4 …). الاستدعاء الأول يكون بالبارامتر <code class="i">level = 0</code>. <br>للشجرة المرسومة: <code class="i">CountEvenLevels(tree, 0)</code> تُرجع <code class="i">4</code> (العقد 8 ثم 1 و 6 و 14).</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 1: عقد المستويات الزوجية</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int CountEvenLevels(BinNode&lt;int&gt; root, int level)
+{
+    if (root == null) return 0;
+    int me = (level % 2 == 0) ? 1 : 0;
+    return me + CountEvenLevels(root.GetLeft(), level + 1)
+        + CountEvenLevels(root.GetRight(), level + 1);
+}
+</pre><div><p class="small">البارامتر <code class="i">level</code> يزيد 1 كلما نزلنا. تعقيد زمن التشغيل <code class="i">O(n)</code>: كل عقدة تُزار مرة واحدة.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 2: عدّ القيم داخل مجال <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountInRange(BinNode&lt;int&gt; root, int a, int b)</code> التي تُرجع عدد العقد التي قيمتها بين <code class="i">a</code> و <code class="i">b</code> (والحدّان مشمولان). الشجرة ليست «شجرة بحث»، فلا يجوز تجاهل أي فرع. <br><code class="i">CountInRange(tree, 4, 10)</code> تُرجع <code class="i">5</code> (القيم 4 و 6 و 7 و 8 و 10).</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 2: عدّ القيم داخل مجال</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int CountInRange(BinNode&lt;int&gt; root, int a, int b)
+{
+    if (root == null) return 0;
+    int c = 0;
+    if (root.GetValue() &gt;= a &amp;&amp; root.GetValue() &lt;= b) c = 1;
+    return c + CountInRange(root.GetLeft(), a, b)
+        + CountInRange(root.GetRight(), a, b);
+}
+</pre><div><p class="small">نفس قالب <code class="i">NumOfNodes</code>، لكننا نضيف 1 فقط عندما يتحقّق الشرط. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 3: أصغر قيمة في الشجرة <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">لشجرة <b>غير فارغة</b> اكتبوا <code class="i">static int MinValue(BinNode&lt;int&gt; root)</code> بأسلوب <code class="i">HasLeft / HasRight</code> (دون فحص <code class="i">null</code> للعقدة نفسها). <br>للشجرة المرسومة تُرجع <code class="i">1</code>.</p><details><summary>تلميح</summary><p class="small">ابدؤوا بقيمة الجذر كأنها الأصغر حتى الآن، ثم قارنوها بما يُرجعه كل ابن موجود.</p></details></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 3: أصغر قيمة في الشجرة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int MinValue(BinNode&lt;int&gt; root)
+{
+    int m = root.GetValue();
+    if (root.HasLeft())
+        m = Math.Min(m, MinValue(root.GetLeft()));
+    if (root.HasRight())
+        m = Math.Min(m, MinValue(root.GetRight()));
+    return m;
+}
+</pre><div><p class="small">لا نبدأ بـ <code class="i">0</code> لأن كل القيم قد تكون موجبة أو سالبة. نقارن فقط مع الأبناء الموجودين. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 4: أقصى يمين الشجرة (بحلقة تكرار) <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int RightmostValue(BinNode&lt;int&gt; root)</code> <b>بدون استدعاء ذاتي</b>: تنزل دائمًا إلى الابن الأيمن حتى لا يبقى ابن أيمن، وتُرجع قيمة آخر عقدة. هل تساوي دائمًا أكبر قيمة في الشجرة؟ (فكّروا بمثال مضاد). <br>للشجرة المرسومة تُرجع <code class="i">14</code>.</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 4: أقصى يمين الشجرة (بحلقة تكرار)</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int RightmostValue(BinNode&lt;int&gt; root)
+{
+    BinNode&lt;int&gt; p = root;
+    while (p.HasRight()) p = p.GetRight();
+    return p.GetValue();
+}
+</pre><div><p class="small">ليست دائمًا الأكبر: في الشجرة <code class="i">9(3,2)</code> تُرجع 2. الشجرة ليست «شجرة بحث». <code class="i">O(h)</code> حيث h الارتفاع.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 5: مجموع قيم مستوى معيّن <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int SumOfLevel(BinNode&lt;int&gt; root, int k)</code> التي تُرجع مجموع قيم العقد الواقعة في المستوى <code class="i">k</code> (الجذر في المستوى 0). إن لم يوجد مستوى كهذا تُرجع 0. <br><code class="i">k = 2</code>, <code class="i">k = 1</code>, <code class="i">k = 5</code> تُرجع على الترتيب: <code class="i">21 13 0</code>.</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 5: مجموع قيم مستوى معيّن</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int SumOfLevel(BinNode&lt;int&gt; root, int k)
+{
+    if (root == null) return 0;
+    if (k == 0) return root.GetValue();
+    return SumOfLevel(root.GetLeft(), k - 1)
+        + SumOfLevel(root.GetRight(), k - 1);
+}
+</pre><div><p class="small">كل نزول يُنقص <code class="i">k</code> بواحد، وعندما يصير <code class="i">k == 0</code> نقف عند هذه العقدة. المستوى غير الموجود يصل إلى <code class="i">null</code> فيُرجع 0. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 6: في أي مستوى توجد القيمة؟ <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int LevelOf(BinNode&lt;int&gt; root, int x)</code> التي تُرجع مستوى العقدة التي قيمتها <code class="i">x</code> (الجذر في المستوى 0)، أو <code class="i">-1</code> إن لم توجد. القيم غير مكرّرة. <br>للقيم 13 و 8 و 99 تُرجع على الترتيب: <code class="i">3 0 -1</code>.</p><details><summary>تلميح</summary><p class="small">انتبهوا: «-1» نتيجة خاصة تعني «غير موجود»؛ لا يجوز أن تُجمع مع 1 وتصير 0.</p></details></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 6: في أي مستوى توجد القيمة؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int LevelOf(BinNode&lt;int&gt; root, int x)
+{
+    if (root == null) return -1;
+    if (root.GetValue() == x) return 0;
+    int l = LevelOf(root.GetLeft(), x);
+    if (l != -1) return l + 1;
+    int r = LevelOf(root.GetRight(), x);
+    if (r != -1) return r + 1;
+    return -1;
+}
+</pre><div><p class="small">نسأل الابن الأيسر؛ إن وجدنا (جواب غير <code class="i">-1</code>) نضيف 1. وإلا نسأل الأيمن. الفخّ: إضافة 1 إلى <code class="i">-1</code> مباشرة. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 7: الأبناء الأكبر من أبيهم <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountBiggerThanParent(BinNode&lt;int&gt; root)</code> التي تُرجع عدد العقد (غير الجذر) التي قيمتها <b>أكبر</b> من قيمة أبيها. <br>للشجرة المرسومة تُرجع <code class="i">4</code> (8 و 9 و 6 و 7).</p></div><div class="center"><div data-tree="5(8(2,9),3(,6(7,1)))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 7: الأبناء الأكبر من أبيهم</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xxs">
+static int CountBiggerThanParent(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int c = 0;
+    if (root.HasLeft()
+        &amp;&amp; root.GetLeft().GetValue() &gt; root.GetValue())
+        c++;
+    if (root.HasRight()
+        &amp;&amp; root.GetRight().GetValue() &gt; root.GetValue())
+        c++;
+    return c + CountBiggerThanParent(root.GetLeft())
+        + CountBiggerThanParent(root.GetRight());
+}
+</pre><div><p class="tiny">كل عقدة تفحص ابنيها (إن وُجدا) وتقارن، ثم نجمع ما يُرجعه الابنان. تعقيد <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 8: كم عقدة أكبر من الجذر؟ <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountBiggerThanRoot(BinNode&lt;int&gt; root)</code> التي تُرجع عدد عقد الشجرة التي قيمتها أكبر من قيمة <b>الجذر</b>. هنا لا يكفي بارامتر واحد: اكتبوا <b>عملية مساعدة</b> (يُطلب في الامتحان كتابتها أيضًا). الشجرة الفارغة تُرجع 0. <br>للشجرة المرسومة وللشجرة <code class="i">4</code> (عقدة واحدة): <code class="i">4 | 0</code>.</p></div><div class="center"><div data-tree="5(8(2,9),3(,6(7,1)))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 8: كم عقدة أكبر من الجذر؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static int CountBiggerThanRootHelper(BinNode&lt;int&gt; t, int x)
+{
+    if (t == null) return 0;
+    int c = 0;
+    if (t.GetValue() &gt; x) c = 1;
+    return c + CountBiggerThanRootHelper(t.GetLeft(), x)
+        + CountBiggerThanRootHelper(t.GetRight(), x);
+}
+</pre><div><pre class="code xs">
+static int CountBiggerThanRoot(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    return CountBiggerThanRootHelper(root, root.GetValue());
+}
+</pre><p class="tiny">لا يمكن أن نستدعي <code class="i">CountBiggerThanRoot</code> على الابنين لأن «الجذر» يتغيّر! لذلك نمرّر قيمة الجذر الأصلية <code class="i">x</code> في عملية مساعدة. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 9: كم ابنًا أيسر في الشجرة؟ <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountLeftChildren(BinNode&lt;int&gt; root)</code> التي تُرجع عدد العقد التي هي <b>ابن أيسر</b> لأبيها. <br>للشجرة المرسومة وللشجرة <code class="i">5</code>: <code class="i">4 0</code> (الابن الأيسر: 3 و 1 و 4 و 13).</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 9: كم ابنًا أيسر في الشجرة؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int CountLeftChildren(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int c = 0;
+    if (root.HasLeft()) c = 1;
+    return c + CountLeftChildren(root.GetLeft())
+        + CountLeftChildren(root.GetRight());
+}
+</pre><div><p class="small">الجذر ليس ابنًا لأحد، فلا يُحسب. كل عقدة لها <code class="i">HasLeft()</code> تضيف 1.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 10: مجموع الأوراق اليسرى <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int SumLeftLeaves(BinNode&lt;int&gt; root)</code> التي تُرجع مجموع قيم <b>الأوراق التي هي ابن أيسر</b> لأبيها (ورقة يمنى لا تُحسب). <br>للشجرة المرسومة وللشجرتين <code class="i">5(,9)</code> و <code class="i">5(9,)</code>: <code class="i">18 0 9</code>.</p><details><summary>تلميح</summary><p class="small">الورقة اليسرى تُكتشف من عند الأب: عنده <code class="i">HasLeft()</code> وابنه الأيسر بلا أبناء.</p></details></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 10: مجموع الأوراق اليسرى</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int SumLeftLeaves(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int s = 0;
+    if (root.HasLeft())
+    {
+        BinNode&lt;int&gt; l = root.GetLeft();
+        if (!l.HasLeft() &amp;&amp; !l.HasRight()) s = l.GetValue();
+    }
+    return s + SumLeftLeaves(root.GetLeft())
+        + SumLeftLeaves(root.GetRight());
+}
+</pre><div><p class="small">القرار يُؤخذ <b>عند الأب</b> لأن الورقة نفسها لا تعرف أهي ابن أيسر أم أيمن.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 11: أوراق عميقة <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int CountDeepLeaves(BinNode&lt;int&gt; root, int k)</code> التي تُرجع عدد الأوراق الواقعة في مستوى <b>k فما فوق</b> (مستوى الجذر 0). <br><code class="i">k = 3</code> و <code class="i">k = 2</code> و <code class="i">k = 4</code> تُرجع: <code class="i">3 4 0</code>.</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 11: أوراق عميقة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int CountDeepLeaves(BinNode&lt;int&gt; root, int k)
+{
+    if (root == null) return 0;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+    {
+        if (k &lt;= 0) return 1;
+        return 0;
+    }
+    return CountDeepLeaves(root.GetLeft(), k - 1)
+        + CountDeepLeaves(root.GetRight(), k - 1);
+}
+</pre><div><p class="small">ننزل ونُنقص <code class="i">k</code>؛ عندما نصل ورقة نسأل: هل <code class="i">k &lt;= 0</code> (أي صرنا في المستوى المطلوب أو بعده)؟</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 12: شجرة «ممتلئة» (كل عقدة 0 أو 2 ابن) <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static bool IsFullTree(BinNode&lt;int&gt; root)</code> التي تُرجع <code class="i">true</code> إذا كانت <b>كل</b> عقدة فيها إمّا ورقة أو لها <b>ابنان معًا</b>. الشجرة الفارغة تعدّ ممتلئة. <br>للأشجار: <code class="i">1(2(4,5),3)</code> و <code class="i">1(2(4,5),3(6,7))</code> و <code class="i">1(2,)</code> وللشجرة الفارغة: <code class="i">True True False True</code>.</p></div><div class="center"><div data-tree="1(2(4,5),3)" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 12: شجرة «ممتلئة» (كل عقدة 0 أو 2 ابن)</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool IsFullTree(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    if (root.HasLeft() != root.HasRight()) return false;
+    return IsFullTree(root.GetLeft())
+        &amp;&amp; IsFullTree(root.GetRight());
+}
+</pre><div><p class="small">مقارنة <code class="i">HasLeft() != HasRight()</code> تكشف عقدة بابن واحد دون كتابة أربع حالات. نكرّر الفحص على الابنين بـ <code class="i">&amp;&amp;</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 13: الأب أكبر من ابنيه <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static bool ParentBigger(BinNode&lt;int&gt; root)</code> التي تُرجع <code class="i">true</code> إذا كانت قيمة <b>كل عقدة</b> أكبر من أو تساوي قيمة كل ابن لها. (لا مقارنة بين الأخوين، وهذه ليست شجرة بحث.) <br>للشجرة المرسومة وللشجرة <code class="i">9(7(2,8),8)</code>: <code class="i">True False</code>.</p></div><div class="center"><div data-tree="9(7(2,5),8(,3))" data-tags="9:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 13: الأب أكبر من ابنيه</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool ParentBigger(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    if (root.HasLeft()
+        &amp;&amp; root.GetLeft().GetValue() &gt; root.GetValue())
+        return false;
+    if (root.HasRight()
+        &amp;&amp; root.GetRight().GetValue() &gt; root.GetValue())
+        return false;
+    return ParentBigger(root.GetLeft())
+        &amp;&amp; ParentBigger(root.GetRight());
+}
+</pre><div><p class="small">عقدة واحدة سيئة تكفي لإرجاع <code class="i">false</code> لكل الشجرة، لذلك نربط الأجوبة بـ <code class="i">&amp;&amp;</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 14: شجرة متوازنة بالوزن <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">نقول إن شجرة <b>متوازنة بالوزن</b> إذا كان في كل عقدة الفرق بين <b>عدد عقد</b> الشجرة الفرعية اليسرى وعدد عقد اليمنى لا يزيد على 1 (بالقيمة المطلقة). اكتبوا <code class="i">static bool WeightBalanced(BinNode&lt;int&gt; root)</code> (ولا تنسوا العملية المساعدة). <br>للشجرة المرسومة وللشجرة <code class="i">5(3(1(7,),),4)</code>: <code class="i">True False</code>.</p></div><div class="center"><div data-tree="5(3(1,),4(2,6))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 14: شجرة متوازنة بالوزن</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static bool WeightBalanced(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    int d = Size(root.GetLeft()) - Size(root.GetRight());
+    if (d &gt; 1 || d &lt; -1) return false;
+    return WeightBalanced(root.GetLeft())
+        &amp;&amp; WeightBalanced(root.GetRight());
+}
+</pre><div><pre class="code xs">
+static int Size(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    return 1 + Size(t.GetLeft()) + Size(t.GetRight());
+}
+</pre><p class="tiny">الفرق: <code class="i">Size</code> يسير على الشجرة الفرعية كلها، فتعقيد الحل <code class="i">O(n·h)</code> في أسوأ حالة (وليس <code class="i">O(n)</code>). لا تخلطوا مع التوازن بالارتفاع.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 15: شجرة المجموع <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">عقدة داخلية تُسمّى «سليمة» إذا كانت قيمتها <b>تساوي مجموع قيمتَي ابنيها</b> (أو قيمة ابنها الوحيد). اكتبوا <code class="i">static bool IsSumTree(BinNode&lt;int&gt; root)</code> التي تُرجع <code class="i">true</code> إذا كانت كل العقد الداخلية سليمة (الأوراق مقبولة دائمًا). <br>للشجرة المرسومة؛ ثم لـ <code class="i">20(12(7,6),8(,8))</code>؛ ثم لورقة <code class="i">7</code>؛ ثم لـ <code class="i">20(12,9)</code>: <code class="i">True False True False</code>.</p><details><summary>تلميح</summary><p class="small">احسبوا المجموع <code class="i">s</code> في متغيّر: أضيفوا قيمة كل ابن موجود فقط.</p></details></div><div class="center"><div data-tree="20(12(7,5),8(,8))" data-tags="20:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 15: شجرة المجموع</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool IsSumTree(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight()) return true;
+    int s = 0;
+    if (root.HasLeft()) s += root.GetLeft().GetValue();
+    if (root.HasRight()) s += root.GetRight().GetValue();
+    if (s != root.GetValue()) return false;
+    return IsSumTree(root.GetLeft())
+        &amp;&amp; IsSumTree(root.GetRight());
+}
+</pre><div><p class="small">الفحص عند كل عقدة محلي (<code class="i">O(1)</code>) والتكرار على كل الشجرة: <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 16: كل المسارات بنفس المجموع <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static bool AllPathsSum(BinNode&lt;int&gt; root, int s)</code> التي تُرجع <code class="i">true</code> إذا كان <b>كل</b> مسار من الجذر إلى ورقة مجموع قيمه <code class="i">s</code> بالضبط. (على نمط الامتحان؛ قارنوها بـ <code class="i">HasPathSum</code> التي تسأل عن «يوجد».) <br><code class="i">s = 20</code> على الشجرة المرسومة؛ ثم على <code class="i">10(3(7,),5(5,))</code>؛ ثم على <code class="i">10(3(7,),5(6,))</code>؛ ثم على ورقة <code class="i">20</code>: <code class="i">True False True True</code>.</p></div><div class="center"><div data-tree="10(3(7,),5(2(3,),))" data-tags="10:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 16: كل المسارات بنفس المجموع</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool AllPathsSum(BinNode&lt;int&gt; root, int s)
+{
+    if (root == null) return true;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue() == s;
+    return AllPathsSum(root.GetLeft(), s - root.GetValue())
+        &amp;&amp; AllPathsSum(root.GetRight(), s - root.GetValue());
+}
+</pre><div><p class="small">«يوجد» تستعمل <code class="i">||</code>، و«كل» تستعمل <code class="i">&amp;&amp;</code>. نُنقص <code class="i">s</code> بقيمة العقدة ونتحقّق عند الورقة. الشجرة الفارغة لا تخرّب أحدًا (<code class="i">true</code>).</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 17: شجرة كاملة الامتلاء (Perfect) <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">شجرة «كاملة الامتلاء» هي التي كل مستوياتها ممتلئة بالكامل. اكتبوا <code class="i">static bool IsPerfect(BinNode&lt;int&gt; root)</code> باستعمال عملية <code class="i">Height</code>. (انتبهوا: تساوي ارتفاعَي الابنين <b>لا يكفي</b> في الجذر وحده.) <br>للشجرة المرسومة؛ ثم لـ <code class="i">1(2(4,5),3(6,))</code>؛ ثم لـ <code class="i">1(2(4,),3(,7))</code>: <code class="i">True False False</code>. الشجرة الأخيرة ارتفاعا ابنيها متساويان لكنها ليست كاملة.</p></div><div class="center"><div data-tree="1(2(4,5),3(6,7))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 17: شجرة كاملة الامتلاء (Perfect)</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static bool IsPerfect(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    if (Height(root.GetLeft()) != Height(root.GetRight()))
+        return false;
+    return IsPerfect(root.GetLeft())
+        &amp;&amp; IsPerfect(root.GetRight());
+}
+</pre><div><pre class="code xs">
+static int Height(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    return 1 + Math.Max(Height(t.GetLeft()),
+        Height(t.GetRight()));
+}
+</pre><p class="tiny">لذلك نكرّر الفحص عند <b>كل</b> عقدة (<code class="i">&amp;&amp;</code> على الابنين). تعقيد <code class="i">O(n·h)</code>. بديل: عدد العقد = <code class="i">2<sup>h</sup> - 1</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 18: أطول مسار تصاعدي من الجذر <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int IncPath(BinNode&lt;int&gt; root)</code> التي تُرجع <b>عدد عقد</b> أطول مسار يبدأ من الجذر وينزل، وكل عقدة فيه <b>أكبر تمامًا</b> من أبيها. الشجرة الفارغة: 0؛ والمسار قد ينتهي في أي عقدة (لا يشترط ورقة). <br>للشجرة المرسومة (المسار 2،5،7،9)؛ ولـ <code class="i">5(3,2)</code>؛ ولسلسلة <code class="i">1(2(3(4,),),)</code>: <code class="i">4 1 4</code>.</p></div><div class="center"><div data-tree="2(5(7(9,),6),3(4,8))" data-tags="2:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 18: أطول مسار تصاعدي من الجذر</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int IncPath(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int best = 0;
+    if (root.HasLeft()
+        &amp;&amp; root.GetLeft().GetValue() &gt; root.GetValue())
+        best = IncPath(root.GetLeft());
+    if (root.HasRight()
+        &amp;&amp; root.GetRight().GetValue() &gt; root.GetValue())
+        best = Math.Max(best, IncPath(root.GetRight()));
+    return 1 + best;
+}
+</pre><div><p class="small">نمدّ المسار فقط نحو ابن أكبر من أبيه، ونأخذ الأفضل من الاتجاهين، ثم نضيف 1 لعقدتنا. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 19: المسار من عقدة إلى الجذر <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static bool PrintPath(BinNode&lt;int&gt; root, int x)</code> التي تطبع القيمة <code class="i">x</code> ثم تصعد وتطبع كل أسلافها حتى الجذر مفصولة بـ <code class="i">" &lt;- "</code>، وتُرجع <code class="i">true</code> إن وُجدت <code class="i">x</code> (وإلا تُرجع <code class="i">false</code> ولا تطبع شيئًا). على نمط الامتحان. <br><code class="i">PrintPath(tree, 13)</code> تطبع <span class="out">13 <- 14 <- 10 <- 8</span> وتُرجع <code class="i">True</code>.</p><details><summary>تلميح</summary><p class="small">لا تطبعوا أسلاف العقدة <b>قبل</b> أن تعرفوا أن الجواب «موجودة». اطبعوا بعد عودة <code class="i">true</code> من أحد الابنين.</p></details></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 19: المسار من عقدة إلى الجذر</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool PrintPath(BinNode&lt;int&gt; root, int x)
+{
+    if (root == null) return false;
+    if (root.GetValue() == x) { Console.Write(x); return true; }
+    if (PrintPath(root.GetLeft(), x)
+        || PrintPath(root.GetRight(), x))
+    {
+        Console.Write(" &lt;- " + root.GetValue());
+        return true;
+    }
+    return false;
+}
+</pre><div><p class="small">الطباعة تتم في طريق <b>العودة</b> فتخرج القيم من الأسفل إلى الجذر، ولا تُطبع عقدة ليست على المسار لأن الشرط يتحقّق قبل الطباعة.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 20: قطر الشجرة <span class="lvl l4">تحدٍّ</span></h2>
+<div class="cols wide-r"><div><p class="small">«قطر» الشجرة هو أكبر <b>عدد عقد</b> في مسار بين أي عقدتين (لا يشترط المرور بالجذر). اكتبوا <code class="i">static int DiamNodes(BinNode&lt;int&gt; root)</code> (والعملية <code class="i">Height</code> متاحة لكم، ومعناها: ارتفاع الفارغة 0). <br>للشجرة المرسومة (المسار 4،6،3،8،10،14،13)؛ لسلسلة من 4 عقد؛ لعقدة واحدة؛ ولشجرة أخرى: <code class="i">7 4 1 7</code>.</p><details><summary>تلميح</summary><p class="small">أفضل مسار يمرّ في عقدة ما: ارتفاع يسراها + 1 + ارتفاع يمناها. ثم خذوا الأكبر بين: هذه العقدة، القطر في اليسرى، القطر في اليمنى.</p></details></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 20: قطر الشجرة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int DiamNodes(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int through = Height(root.GetLeft()) + 1
+        + Height(root.GetRight());
+    return Math.Max(through,
+        Math.Max(DiamNodes(root.GetLeft()),
+            DiamNodes(root.GetRight())));
+}
+</pre><div><p class="small">القطر هو أحد ثلاثة: يمرّ بالجذر، أو يقع كله في الشجرة اليسرى، أو كله في اليمنى. الحل أعلاه <code class="i">O(n·h)</code>، وهناك حل <code class="i">O(n)</code> يحسب الارتفاع والقطر معًا (للمتميّزين).</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 21: أقرب سلف مشترك <span class="lvl l4">تحدٍّ</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static BinNode&lt;int&gt; Lca(BinNode&lt;int&gt; root, int x, int y)</code> التي تُرجع أقرب عقدة هي <b>سلف</b> للعقدتين اللتين قيمتاهما <code class="i">x</code> و <code class="i">y</code> (والعقدة سلف لنفسها). نضمن وجود القيمتين، وأنهما مختلفتان. <br>القيم (9،4)، (9،8)، (5،4)، (3،8) تُرجع عقد قيمها: <code class="i">5 12 5 7</code>.</p><details><summary>تلميح</summary><p class="small">إن وجدنا إحدى القيمتين في عقدة فهذه العقدة كافية (الأخرى تحتها أو غير موجودة). وإن أعاد <b>الابنان</b> جوابًا غير <code class="i">null</code> فنحن عند نقطة الافتراق.</p></details></div><div class="center"><div data-tree="12(5(9,2(4,)),7(3,15(,8)))" data-tags="12:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 21: أقرب سلف مشترك</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static BinNode&lt;int&gt; Lca(BinNode&lt;int&gt; root, int x, int y)
+{
+    if (root == null) return null;
+    if (root.GetValue() == x || root.GetValue() == y)
+        return root;
+    BinNode&lt;int&gt; l = Lca(root.GetLeft(), x, y);
+    BinNode&lt;int&gt; r = Lca(root.GetRight(), x, y);
+    if (l != null &amp;&amp; r != null) return root;
+    if (l != null) return l;
+    return r;
+}
+</pre><div><p class="small">فكرة جميلة: لا نبحث عن المسارين أولًا. الابن الذي يُرجع غير <code class="i">null</code> يعني «وجدتُ واحدة أو أكثر هنا». <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>تعديل الشجرة ومقارنتها</h2>
+  <p>ننشئ شجرة جديدة أو نعدّل الموجودة، ونقارن شجرتين</p>
+</section>
+
+<section class="slide">
+<h2>تمرين 22: انعكاس الشجرة في مكانها <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static void Mirror(BinNode&lt;int&gt; root)</code> التي <b>تبدّل</b> في كل عقدة الابن الأيسر بالأيمن (تعدّل الشجرة نفسها، لا تبني نسخة). <br>قبل الاستدعاء (يمينًا) وبعده (يسارًا).</p><details><summary>تلميح</summary><p class="small">احتاجوا متغيّرًا مؤقتًا <code class="i">tmp</code> عند التبديل، تمامًا كتبديل متغيّرين.</p></details><div class="cols"><div class="center"><div data-tree="1(2(4,5),3(,6))" data-tags="1:tree"></div></div><div class="center"><div data-tree="1(3(6,),2(5,4))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 22: انعكاس الشجرة في مكانها</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static void Mirror(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    BinNode&lt;int&gt; tmp = root.GetLeft();
+    root.SetLeft(root.GetRight());
+    root.SetRight(tmp);
+    Mirror(root.GetLeft());
+    Mirror(root.GetRight());
+}
+</pre><div><p class="small">نبدّل ثم ننزل. لو بدّلنا بعد النزول لحصلنا على النتيجة نفسها. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 23: إضافة رقم المستوى لكل عقدة <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static void AddLevel(BinNode&lt;int&gt; root, int level)</code> التي <b>تغيّر</b> قيمة كل عقدة بإضافة رقم مستواها إليها (الجذر في المستوى 0). الاستدعاء: <code class="i">AddLevel(tree, 0)</code>. <br>قبل (يمينًا) وبعد (يسارًا).</p><div class="cols"><div class="center"><div data-tree="10(20(30,),40)" data-tags="10:tree"></div></div><div class="center"><div data-tree="10(21(32,),41)" data-tags="10:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 23: إضافة رقم المستوى لكل عقدة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static void AddLevel(BinNode&lt;int&gt; root, int level)
+{
+    if (root == null) return;
+    root.SetValue(root.GetValue() + level);
+    AddLevel(root.GetLeft(), level + 1);
+    AddLevel(root.GetRight(), level + 1);
+}
+</pre><div><p class="small"><code class="i">SetValue</code> يغيّر العقدة الأصلية. النزول بـ <code class="i">level + 1</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 24: نسخة بقيم مضاعفة <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static BinNode&lt;int&gt; DoubleCopy(BinNode&lt;int&gt; root)</code> التي <b>تبني شجرة جديدة</b> لها نفس الشكل وكل قيمة فيها ضعف القيمة الأصلية. الشجرة الأصلية لا تتغيّر. <br>الأصل (يمينًا) والنسخة (يسارًا).</p><div class="cols"><div class="center"><div data-tree="3(1,4(,5))" data-tags="3:tree"></div></div><div class="center"><div data-tree="6(2,8(,10))" data-tags="6:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 24: نسخة بقيم مضاعفة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static BinNode&lt;int&gt; DoubleCopy(BinNode&lt;int&gt; root)
+{
+    if (root == null) return null;
+    return new BinNode&lt;int&gt;(DoubleCopy(root.GetLeft()),
+        root.GetValue() * 2, DoubleCopy(root.GetRight()));
+}
+</pre><div><p class="small">نبني العقدة بالعملية البنائية من نتيجتَي الاستدعاءين (من الأسفل إلى الأعلى). الفارغة تُرجع <code class="i">null</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 25: هل لهما الشكل نفسه؟ <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static bool SameShape(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)</code> التي تُرجع <code class="i">true</code> إذا كان لشجرتين <b>الشكل نفسه</b> بغضّ النظر عن القيم (الابن الأيسر مقابل الأيسر والأيمن مقابل الأيمن). <br><code class="i">1(2,3)</code> مع <code class="i">7(8,9)</code>؛ ثم <code class="i">1(2,)</code> مع <code class="i">1(,2)</code>؛ ثم فارغتان: <code class="i">True False True</code>.</p>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static bool SameShape(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return true;
+    if (a == null || b == null) return false;
+    return SameShape(a.GetLeft(), b.GetLeft())
+        &amp;&amp; SameShape(a.GetRight(), b.GetRight());
+}
+</pre><div><p class="small">ترتيب الفحص مهم: الفارغتان معًا ← <code class="i">true</code>؛ واحدة فارغة ← <code class="i">false</code>؛ وبعدها فقط نستعمل <code class="i">GetLeft</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 26: دمج شجرتين بالجمع <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static BinNode&lt;int&gt; Merge(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)</code> التي تبني شجرة جديدة: حيث توجد عقدتان في الموضع نفسه تُجمع قيمتاهما، وحيث توجد عقدة واحدة تُنسخ هي وما تحتها. لا تغيّروا الشجرتين الأصليتين. <br>الشجرتان a و b ثم الناتج m.</p><details><summary>تلميح</summary><p class="small">أربع حالات: الاثنتان فارغتان، الأولى فقط فارغة، الثانية فقط فارغة، لا واحدة فارغة. (<code class="i">DoubleCopyPlain</code> هنا هي عملية نسخ عادية.)</p></details><div class="cols c3"><div class="center"><div data-tree="1(3(5,),2)" data-tags="1:a"></div></div><div class="center"><div data-tree="10(4,7(8,9))" data-tags="10:b"></div></div><div class="center"><div data-tree="11(7(5,),9(8,9))" data-tags="11:m"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 26: دمج شجرتين بالجمع</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static BinNode&lt;int&gt; Merge(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return null;
+    if (a == null) return DoubleCopyPlain(b);
+    if (b == null) return DoubleCopyPlain(a);
+    return new BinNode&lt;int&gt;(Merge(a.GetLeft(), b.GetLeft()),
+        a.GetValue()
+            + b.GetValue(), Merge(a.GetRight(),
+                b.GetRight()));
+}
+</pre><div><pre class="code xs">
+static BinNode&lt;int&gt; DoubleCopyPlain(BinNode&lt;int&gt; t)
+{
+    if (t == null) return null;
+    return new BinNode&lt;int&gt;(DoubleCopyPlain(t.GetLeft()),
+        t.GetValue(), DoubleCopyPlain(t.GetRight()));
+}
+</pre><p class="tiny">عند فرع موجود في شجرة واحدة نسخه كما هو يحمي الشجرتين الأصليتين من أن تشتركا في عقد واحدة. <code class="i">O(min)</code> للجزء المشترك، و<code class="i">O(n)</code> للنسخ.</p></div></div>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 27: قصّ الأوراق <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<p class="small">اكتبوا <code class="i">static BinNode&lt;int&gt; PruneLeaves(BinNode&lt;int&gt; root)</code> التي <b>تحذف كل الأوراق</b> من الشجرة وتُرجع جذرها الجديد (تُرجع <code class="i">null</code> إذا كانت الشجرة عقدة واحدة أو فارغة). على نمط الامتحان. <br>قبل (يمينًا) وبعد (يسارًا).</p><details><summary>تلميح</summary><p class="small">الورقة تُرجع <code class="i">null</code> لأبيها، والأب يربطها بـ <code class="i">SetLeft/SetRight</code>.</p></details><div class="cols"><div class="center"><div data-tree="1(2(4,5),3(,6))" data-tags="1:tree"></div></div><div class="center"><div data-tree="1(2,3)" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 27: قصّ الأوراق</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static BinNode&lt;int&gt; PruneLeaves(BinNode&lt;int&gt; root)
+{
+    if (root == null) return null;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight()) return null;
+    root.SetLeft(PruneLeaves(root.GetLeft()));
+    root.SetRight(PruneLeaves(root.GetRight()));
+    return root;
+}
+</pre><div><p class="small">الحذف يتم عند <b>الأب</b> الذي يعيد ربط ابنه بما ترجعه الاستدعاءات. النمط <code class="i">root.SetLeft(F(root.GetLeft()))</code> هو سرّ كل عمليات حذف الأشجار.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 28: قصّ الفروع السالبة <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static BinNode&lt;int&gt; CutNegative(BinNode&lt;int&gt; root)</code> التي تحذف <b>كل عقدة قيمتها سالبة مع كل ما تحتها</b> وتُرجع الجذر الجديد. <br>قبل (يمينًا) وبعد (يسارًا). للجذر السالب <code class="i">-2(1,)</code> يُرجع <code class="i">null</code>.</p><div class="cols"><div class="center"><div data-tree="5(3(-1(8,),4),7(2,-6))" data-tags="5:tree"></div></div><div class="center"><div data-tree="5(3(,4),7(2,))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 28: قصّ الفروع السالبة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static BinNode&lt;int&gt; CutNegative(BinNode&lt;int&gt; root)
+{
+    if (root == null) return null;
+    if (root.GetValue() &lt; 0) return null;
+    root.SetLeft(CutNegative(root.GetLeft()));
+    root.SetRight(CutNegative(root.GetRight()));
+    return root;
+}
+</pre><div><p class="small">الفرق عن تمرين قصّ الأوراق: هنا نتوقف عند العقدة السالبة ولا ننزل تحتها (الفرع كله يضيع، حتى لو كان فيه 8). </p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 29: شجرة متناظرة <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">شجرة «متناظرة» إذا كان ابنها الأيسر مرآة لابنها الأيمن (القيم أيضًا). اكتبوا <code class="i">static bool IsSymmetric(BinNode&lt;int&gt; root)</code> بالاستعانة بعملية تقارن <b>شجرتين</b> كما في <code class="i">IsMirror</code>. <br>للشجرة المرسومة؛ ثم لـ <code class="i">1(2(3,4),2(3,4))</code>؛ <code class="i">1(2,)</code>؛ <code class="i">1</code>: <code class="i">True False False True</code>.</p></div><div class="center"><div data-tree="1(2(3,4),2(4,3))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 29: شجرة متناظرة</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static bool MirrorOf(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return true;
+    if (a == null || b == null) return false;
+    return a.GetValue() == b.GetValue()
+        &amp;&amp; MirrorOf(a.GetLeft(), b.GetRight())
+            &amp;&amp; MirrorOf(a.GetRight(), b.GetLeft());
+}
+</pre><div><pre class="code xs">
+static bool IsSymmetric(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    return MirrorOf(root.GetLeft(), root.GetRight());
+}
+</pre><p class="tiny">الجذر وحده بلا مقارنة. المقارنة المتقاطعة: يسرى الأول مع يمنى الثاني. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 30: هل هي شجرة فرعية؟ <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">اكتبوا <code class="i">static bool IsSubtree(BinNode&lt;int&gt; big, BinNode&lt;int&gt; small)</code> التي تُرجع <code class="i">true</code> إذا وُجدت في <code class="i">big</code> عقدة تكوّن هي وما تحتها شجرة <b>مطابقة تمامًا</b> (شكلًا وقيمًا) لـ <code class="i">small</code>. الشجرة الفارغة فرعية من أي شجرة. <br>للصغيرة المرسومة؛ ثم <code class="i">3(6,)</code>؛ ثم الفارغة؛ ثم <code class="i">2(4,5)</code>: <code class="i">True False True True</code>.</p><details><summary>تلميح</summary><p class="small">عملية تفحص المطابقة التامة، وأخرى تجرّبها عند كل عقدة.</p></details><div class="cols"><div class="center"><div data-tree="1(2(4,5),3(6,7))" data-tags="1:big"></div></div><div class="center"><div data-tree="3(6,7)" data-tags="3:small"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 30: هل هي شجرة فرعية؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static bool Identical(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return true;
+    if (a == null || b == null) return false;
+    return a.GetValue() == b.GetValue()
+        &amp;&amp; Identical(a.GetLeft(), b.GetLeft())
+            &amp;&amp; Identical(a.GetRight(), b.GetRight());
+}
+</pre><div><pre class="code xs">
+static bool IsSubtree(BinNode&lt;int&gt; big, BinNode&lt;int&gt; small)
+{
+    if (small == null) return true;
+    if (big == null) return false;
+    if (Identical(big, small)) return true;
+    return IsSubtree(big.GetLeft(), small)
+        || IsSubtree(big.GetRight(), small);
+}
+</pre><p class="tiny">المطابقة التامة في <code class="i">Identical</code>؛ والبحث عن مكان المحاولة في <code class="i">IsSubtree</code> (تراجع داخل تراجع). تعقيد <code class="i">O(n·m)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>المسح العرضي والمسح للعمق</h2>
+  <p>Queue و Stack مع BinNode، ومسح مرتّب بالتركيز على حالات خاصة</p>
+</section>
+
+<section class="slide">
+<h2>تمرين 31: اكتبوا الأنماط الأربعة بالقلم <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">للشجرة المرسومة اكتبوا بالقلم ترتيب الزيارة في كل من: المسح الأولي (Pre)، الداخلي (In)، النهائي (Post)، والعرضي (BFS). ثم تحققوا بتشغيل الحل.</p></div><div class="center"><div data-tree="8(3(1,6(4,7)),10(,14(13,)))" data-tags="8:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 31: اكتبوا الأنماط الأربعة بالقلم</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="out">Pre : 8 3 1 6 4 7 10 14 13
+In  : 1 3 4 6 7 8 10 13 14
+Post: 1 4 7 6 3 13 14 10 8
+BFS : 8 3 10 1 6 14 4 7 13</div><p class="small">نصيحة: Post يُنتج الجذر آخرًا، فآخر عنصر فيه هو 8؛ وأول عنصر في Pre هو الجذر؛ وفي In كل ما قبل 8 هو الشجرة اليسرى. هذه الثلاثة تتحقّق منها بنظرة.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 32: أول قيمة زوجية بالمسح العرضي <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int FirstEvenBfs(BinNode&lt;int&gt; root)</code> التي تُرجع <b>أول</b> قيمة زوجية نلقاها أثناء المسح العرضي (مستوى بعد مستوى، من اليسار)، أو <code class="i">-1</code> إن لم توجد. استعملوا <code class="i">Queue</code> ولا تواصلوا المسح بعد إيجاد الجواب. <br>للشجرة المرسومة؛ ثم لـ <code class="i">3(5,7)</code>: <code class="i">4 -1</code>. لاحظوا: 4 (المستوى 1) تُلقى قبل 10 و 12.</p></div><div class="center"><div data-tree="7(4(3,6),9(,12(10,)))" data-tags="7:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 32: أول قيمة زوجية بالمسح العرضي</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xxs">
+static int FirstEvenBfs(BinNode&lt;int&gt; root)
+{
+    if (root == null) return -1;
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = q.Remove();
+        if (p.GetValue() % 2 == 0) return p.GetValue();
+        if (p.HasLeft()) q.Insert(p.GetLeft());
+        if (p.HasRight()) q.Insert(p.GetRight());
+    }
+    return -1;
+}
+</pre><div><p class="tiny">العرضي يجد «الأقرب إلى الجذر» أولًا. لو استعملنا مسحًا عميقًا (Pre) لحصلنا على قيمة مختلفة في بعض الأشجار.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 33: المجموع بالمسح للعمق بواسطة Stack <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int SumStack(BinNode&lt;int&gt; root)</code> التي تجمع كل قيم الشجرة <b>بدون استدعاء ذاتي</b>، بواسطة <code class="i">Stack</code> فقط. <br>للشجرة المرسومة تُرجع <code class="i">51</code>.</p></div><div class="center"><div data-tree="7(4(3,6),9(,12(10,)))" data-tags="7:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 33: المجموع بالمسح للعمق بواسطة Stack</h2>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+static int SumStack(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    st.Push(root);
+    int sum = 0;
+    while (!st.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = st.Pop();
+        sum += p.GetValue();
+        if (p.HasRight()) st.Push(p.GetRight());
+        if (p.HasLeft()) st.Push(p.GetLeft());
+    }
+    return sum;
+}
+</pre><p class="tiny">ندفع الأيمن أولًا ثم الأيسر ليخرج الأيسر قبله. المجموع لا يتأثر بالترتيب، لكن لو طلبنا طباعة بمسح Pre فالترتيب مهم. <code class="i">O(n)</code> زمنًا وراصة بحجم يصل إلى الارتفاع تقريبًا.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 34: أي مستوى هو الأكثر ازدحامًا؟ <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int BusiestLevel(BinNode&lt;int&gt; root)</code> التي تُرجع رقم المستوى الذي فيه أكبر <b>عدد عقد</b> (إن تساوى مستويان فالأصغر رقمًا؛ فارغة: <code class="i">-1</code>). استعملوا <code class="i">Queue</code> وعالجوا كل مستوى كاملًا قبل الانتقال لما بعده. <br>للشجرة المرسومة؛ ثم لـ <code class="i">5(,6(,7))</code>؛ ثم لعقدة واحدة: <code class="i">2 0 0</code>.</p><details><summary>تلميح</summary><p class="small">لعدّ عقد المستوى: اسحبوا من الدور الحالي حتى يفرغ، وضعوا الأبناء في دور <b>ثانٍ</b>.</p></details></div><div class="center"><div data-tree="1(2(4,5(8,9)),3(,7))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 34: أي مستوى هو الأكثر ازدحامًا؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static int BusiestLevel(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return -1;
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    int level = 0, best = 0, bestLevel = 0;
+    while (!q.IsEmpty())
+    {
+        Queue&lt;BinNode&lt;int&gt;&gt; next = new Queue&lt;BinNode&lt;int&gt;&gt;();
+        int size = Drain(q, next);
+        if (size &gt; best)
+        {
+            best = size;
+            bestLevel = level;
+        }
+        q = next;
+        level++;
+    }
+    return bestLevel;
+}
+</pre><div><pre class="code xxs">
+static int Drain(Queue&lt;BinNode&lt;int&gt;&gt; q,
+    Queue&lt;BinNode&lt;int&gt;&gt; next)
+{
+    int size = 0;
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = q.Remove();
+        size++;
+        if (p.HasLeft())
+            next.Insert(p.GetLeft());
+        if (p.HasRight())
+            next.Insert(p.GetRight());
+    }
+    return size;
+}
+</pre><p class="tiny">دوران: «الحالي» و«التالي». عدد ما سحبناه من الحالي = حجم المستوى. بديل: <code class="i">CountLevel</code> لكل مستوى (أبطأ: <code class="i">O(n·h)</code>).</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 35: منظر الشجرة من اليمين <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">تخيّلوا أنكم تنظرون إلى الشجرة من جهة اليمين: ترون <b>آخر</b> عقدة من كل مستوى. اكتبوا <code class="i">static void RightView(BinNode&lt;int&gt; root)</code> التي تطبع قيمة آخر عقدة في كل مستوى، من الأعلى إلى الأسفل. <br>للشجرة المرسومة تطبع <span class="out">1 3 7 9</span> وللشجرة <code class="i">1(2(3,),4)</code> تطبع <span class="out">1 4 3</span></p></div><div class="center"><div data-tree="1(2(4,5(8,9)),3(,7))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 35: منظر الشجرة من اليمين</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static int DrainLast(Queue&lt;BinNode&lt;int&gt;&gt; q,
+    Queue&lt;BinNode&lt;int&gt;&gt; next)
+{
+    int last = 0;
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = q.Remove();
+        last = p.GetValue();
+        if (p.HasLeft())
+            next.Insert(p.GetLeft());
+        if (p.HasRight())
+            next.Insert(p.GetRight());
+    }
+    return last;
+}
+</pre><div><pre class="code xxs">
+static void RightView(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return;
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    while (!q.IsEmpty())
+    {
+        Queue&lt;BinNode&lt;int&gt;&gt; next = new Queue&lt;BinNode&lt;int&gt;&gt;();
+        Console.Write(DrainLast(q, next) + " ");
+        q = next;
+    }
+    Console.WriteLine();
+}
+</pre><p class="tiny">آخر ما يُسحب في كل مستوى هو الأيمن بين عقد ذلك المستوى (حتى لو كان ابنًا أيسر في فرع أيسر). تعقيد <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 36: أقرب ورقة إلى الجذر <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int NearestLeafLevel(BinNode&lt;int&gt; root)</code> التي تُرجع <b>مستوى</b> أقرب ورقة إلى الجذر (مستوى الجذر 0؛ فارغة: <code class="i">-1</code>). المطلوب بالمسح العرضي ودور ثانٍ <code class="i">Queue&lt;int&gt;</code> يحمل مستويات العقد. <br>للشجرة <code class="i">1(2(4,5(8,9)),3(,7))</code>؛ للشجرة المرسومة؛ وللعقدة <code class="i">9</code> على الترتيب: <code class="i">2 2 0</code>.</p><details><summary>تلميح</summary><p class="small">دوران متوازيان: الأول للعقد والثاني لمستوياتها. كلما أدخلتم ابنًا في الأول أدخلوا مستواه في الثاني.</p></details></div><div class="center"><div data-tree="1(2(3(4,),),5(,6))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 36: أقرب ورقة إلى الجذر</h2>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+static int NearestLeafLevel(BinNode&lt;int&gt; root)
+{
+    if (root == null) return -1;
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    Queue&lt;int&gt; lv = new Queue&lt;int&gt;();
+    q.Insert(root); lv.Insert(0);
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = q.Remove();
+        int d = lv.Remove();
+        if (!p.HasLeft() &amp;&amp; !p.HasRight()) return d;
+        if (p.HasLeft()) { q.Insert(p.GetLeft()); lv.Insert(d
+            + 1); }
+        if (p.HasRight()) { q.Insert(p.GetRight()); lv.Insert(d + 1); }
+    }
+    return -1;
+}
+</pre><p class="tiny">العرضي يزور العقد مستوى بعد مستوى، فأول ورقة نلقاها هي الأقرب (المسح العميق كان سيزور الشجرة كلها).</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 37: المسح الداخلي بدون استدعاء ذاتي <span class="lvl l4">تحدٍّ</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void InOrderIter(BinNode&lt;int&gt; root)</code> التي تطبع قيم الشجرة بالمسح الداخلي (In) باستعمال <code class="i">Stack</code> وبدون استدعاء ذاتي. <br>للشجرة المرسومة تطبع <span class="out">3 4 6 7 9 10 12</span></p><details><summary>تلميح</summary><p class="small">انزلوا يسارًا ما استطعتم وأنتم تدفعون العقد في الراصة. عندما لا تستطيعون: أخرجوا، اطبعوا، ثم اتجهوا إلى اليمين.</p></details></div><div class="center"><div data-tree="7(4(3,6),9(,12(10,)))" data-tags="7:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 37: المسح الداخلي بدون استدعاء ذاتي</h2>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+static void InOrderIter(BinNode&lt;int&gt; root)
+{
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    BinNode&lt;int&gt; p = root;
+    while (p != null || !st.IsEmpty())
+    {
+        while (p != null)
+        {
+            st.Push(p);
+            p = p.GetLeft();
+        }
+        p = st.Pop();
+        Console.Write(p.GetValue() + " ");
+        p = p.GetRight();
+    }
+    Console.WriteLine();
+}
+</pre><p class="tiny">الراصة تحفظ «ما ننتظر العودة إليه». شرط الحلقة الخارجية: <code class="i">p != null || !st.IsEmpty()</code>.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 38: المسح الحلزوني (Zigzag) <span class="lvl l4">تحدٍّ</span></h2>
+<div class="cols wide-r"><div><p class="small">اطبعوا قيم الشجرة مستوى بعد مستوى، لكن بالتناوب: المستوى 0 من اليسار إلى اليمين، المستوى 1 من اليمين إلى اليسار، المستوى 2 من اليسار إلى اليمين … استعملوا <b>راصتين</b> فقط. <br>للشجرة المرسومة تطبع <span class="out">1 3 2 4 5 6 7 10 9 8</span></p><details><summary>تلميح</summary><p class="small">راصة للمستوى الحالي وراصة للتالي. الراصة تعكس الترتيب، وتغيير ترتيب إدخال الابنين (يمين أولًا أو يسار أولًا) يعكس مرة أخرى.</p></details></div><div class="center"><div data-tree="1(2(4(8,9),5),3(6,7(,10)))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 38: المسح الحلزوني (Zigzag)</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static void Zigzag(BinNode&lt;int&gt; root)
+{
+    Stack&lt;BinNode&lt;int&gt;&gt; cur = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    Stack&lt;BinNode&lt;int&gt;&gt; nxt = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    bool ltr = true;
+    if (root != null) cur.Push(root);
+    while (!cur.IsEmpty())
+    {
+        BinNode&lt;int&gt; p = cur.Pop();
+        Console.Write(p.GetValue() + " ");
+        PushKids(p, nxt, ltr);
+        if (cur.IsEmpty())
+        {
+            cur = nxt;
+            nxt = new Stack&lt;BinNode&lt;int&gt;&gt;();
+            ltr = !ltr;
+        }
+    }
+    Console.WriteLine();
+}
+</pre><div><pre class="code xxs">
+static void PushKids(BinNode&lt;int&gt; p, Stack&lt;BinNode&lt;int&gt;&gt; st,
+    bool leftFirst)
+{
+    BinNode&lt;int&gt; a = p.GetLeft();
+    BinNode&lt;int&gt; b = p.GetRight();
+    if (!leftFirst)
+    {
+        a = p.GetRight();
+        b = p.GetLeft();
+    }
+    if (a != null)
+        st.Push(a);
+    if (b != null)
+        st.Push(b);
+}
+</pre><p class="tiny">ما يُدفع آخرًا يخرج أولًا: لذلك يتبدّل اتجاه المستوى تلقائيًا. نبدّل بين الراصتين عندما تفرغ الحالية. <code class="i">O(n)</code>.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 39: بناء شجرة من مسحين <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">معنا مسح أولي (Pre) ومسح داخلي (In) لشجرة قيمها غير مكرّرة. اكتبوا <code class="i">static BinNode&lt;int&gt; BuildFrom(int[] pre, int[] ino)</code> التي تبني الشجرة وتُرجع جذرها. <br><code class="i">pre = 5 2 1 3 8 7 9</code> و <code class="i">ino = 1 2 3 5 7 8 9</code> تعطي الشجرة <code class="i">5(2(1,3),8(7,9))</code>؛ و <code class="i">pre = 4 1 3 2</code> مع <code class="i">ino = 3 1 2 4</code> تعطي <code class="i">4(1(3,2),)</code>.</p><details><summary>تلميح</summary><p class="small">أول عنصر في Pre هو الجذر. ابحثوا عنه في In: ما قبله شجرة يسرى وما بعده يمنى. المتغيّر <code class="i">idx</code> يتحرّك في Pre.</p></details>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 39: بناء شجرة من مسحين</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static BinNode&lt;int&gt; BuildPI(int[] pre, int[] ino, int lo,
+    int hi)
+{
+    if (lo &gt; hi) return null;
+    int v = pre[idx];
+    idx++;
+    int m = lo;
+    while (ino[m] != v) m++;
+    BinNode&lt;int&gt; n = new BinNode&lt;int&gt;(v);
+    n.SetLeft(BuildPI(pre, ino, lo, m - 1));
+    n.SetRight(BuildPI(pre, ino, m + 1, hi));
+    return n;
+}
+</pre><div><pre class="code xxs">
+static int idx;   // position in pre
+static BinNode&lt;int&gt; BuildFrom(int[] pre, int[] ino)
+{
+    idx = 0;
+    return BuildPI(pre, ino, 0, ino.Length - 1);
+}
+</pre><p class="tiny">نحدّد الجذر من Pre ثم نقسم In حول موضعه <code class="i">m</code>. ننشئ اليسرى أولًا لأن Pre يعطيها قبل اليمنى. <code class="i">O(n²)</code> بسبب البحث الخطي عن الجذر.</p></div></div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>أشجار التعبير الحسابي</h2>
+  <p>BinNode&lt;string&gt;: الأوراق أعداد أو الرمز x، والعقد الداخلية عمليات + - * /</p>
+</section>
+
+<section class="slide">
+<h2>تمرين 40: عدّ العمليات الحسابية <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r"><div><p class="small">في شجرة تعبير حسابي <code class="i">BinNode&lt;string&gt;</code> العقد الداخلية هي <code class="i">"+"</code> و <code class="i">"-"</code> و <code class="i">"*"</code> و <code class="i">"/"</code>. اكتبوا <code class="i">static int CountOps(BinNode&lt;string&gt; t)</code> التي تُرجع عدد العمليات (العقد الداخلية). (العملية <code class="i">IsOp(string s)</code> متاحة وتُرجع <code class="i">true</code> للرموز الأربعة.) <br>للشجرة المرسومة؛ ولشجرة من عقدة واحدة <code class="i">7</code>: <code class="i">3 0</code>.</p></div><div class="center"><div data-tree="*(+(3,x),-(10,4))" data-tags="*:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 40: عدّ العمليات الحسابية</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int CountOps(BinNode&lt;string&gt; t)
+{
+    if (t == null) return 0;
+    int c = 0;
+    if (IsOp(t.GetValue())) c = 1;
+    return c + CountOps(t.GetLeft()) + CountOps(t.GetRight());
+}
+</pre><div><p class="small">ورقة التعبير عدد أو <code class="i">x</code>، وليست عملية، فلا تُعدّ. نفس قالب <code class="i">NumOfNodes</code> بشرط.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 41: كتابة التعبير بأقواس <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static string ToInfix(BinNode&lt;string&gt; t)</code> التي تُرجع التعبير مكتوبًا بالصيغة العادية مع <b>أقواس حول كل عملية</b> (مسح داخلي). الورقة تُكتب كما هي. <br>للشجرة المرسومة: <code class="i">((3 + x) * (10 - 4))</code>. ولعقدة <code class="i">5</code>: <code class="i">5</code>؛ ولـ <code class="i">/(-(9,3),2)</code>: <code class="i">((9 - 3) / 2)</code>.</p></div><div class="center"><div data-tree="*(+(3,x),-(10,4))" data-tags="*:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 41: كتابة التعبير بأقواس</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static string ToInfix(BinNode&lt;string&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight()) return t.GetValue();
+    return "(" + ToInfix(t.GetLeft()) + " " + t.GetValue()
+        + " " + ToInfix(t.GetRight()) + ")";
+}
+</pre><div><p class="small">يسار، ثم العملية، ثم يمين (In-Order)، وتعقيد <code class="i">O(n)</code> مع ملاحظة أن بناء النص بالجمع قد يكلّف أكثر في لغات أخرى.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 42: تقييم تعبير فيه x <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int EvalX(BinNode&lt;string&gt; t, int x)</code> التي تحسب قيمة التعبير عندما يُستبدل الرمز <code class="i">"x"</code> بالعدد <code class="i">x</code> (الأوراق الأخرى أعداد، وتُحوَّل بـ <code class="i">int.Parse</code>). القسمة قسمة صحيحة. <br><code class="i">x = 2</code> و <code class="i">x = 0</code>: <code class="i">30 18</code> للشجرة المرسومة؛ وللتعبير <code class="i">-(x,/(x,2))</code> عند <code class="i">x = 8</code>: <code class="i">4</code>.</p></div><div class="center"><div data-tree="*(+(3,x),-(10,4))" data-tags="*:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 42: تقييم تعبير فيه x</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xs">
+static int EvalX(BinNode&lt;string&gt; t, int x)
+{
+    string v = t.GetValue();
+    if (v == "x") return x;
+    if (!IsOp(v)) return int.Parse(v);
+    int a = EvalX(t.GetLeft(), x);
+    int b = EvalX(t.GetRight(), x);
+    if (v == "+") return a + b;
+    if (v == "-") return a - b;
+    if (v == "*") return a * b;
+    return a / b;
+}
+</pre><div><p class="small">مسح <b>نهائي</b>: نحتاج قيمتَي الابنين قبل أن نطبّق العملية. الأوراق هي الحالة الأساسية.</p></div></div>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 43: من الصيغة اللاحقة إلى شجرة (بواسطة Stack) <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">معنا مصفوفة <code class="i">string[] tok</code> فيها تعبير بالصيغة اللاحقة (مثل <code class="i">6 2 - 3 4 + *</code>: العددان ثم العملية). اكتبوا <code class="i">static BinNode&lt;string&gt; FromPostfix(string[] tok)</code> التي تبني شجرة التعبير بواسطة <code class="i">Stack&lt;BinNode&lt;string&gt;&gt;</code>. <br>للمصفوفة السابقة الشجرة <code class="i">*(-(6,2),+(3,4))</code>، وتكتب بالأقواس <code class="i">((6 - 2) * (3 + 4)) = 28</code>.</p><details><summary>تلميح</summary><p class="small">عدد أو x: ادفعوا عقدة جديدة. عملية: أخرجوا عقدتين؛ <b>الأولى المُخرَجة هي الابن الأيمن</b>.</p></details></div><div class="center"><div data-tree="*(-(6,2),+(3,4))" data-tags="*:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 43: من الصيغة اللاحقة إلى شجرة (بواسطة Stack)</h2>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+static BinNode&lt;string&gt; FromPostfix(string[] tok)
+{
+    Stack&lt;BinNode&lt;string&gt;&gt; st = new Stack&lt;BinNode&lt;string&gt;&gt;();
+    foreach (string s in tok)
+    {
+        if (IsOp(s))
+        {
+            BinNode&lt;string&gt; r = st.Pop();
+            BinNode&lt;string&gt; l = st.Pop();
+            st.Push(new BinNode&lt;string&gt;(l, s, r));
+        }
+        else st.Push(new BinNode&lt;string&gt;(s));
+    }
+    return st.Pop();
+}
+</pre><p class="tiny">الراصة تحمل «الأشجار الصغيرة التي بنيناها ولم نستعملها بعد». في النهاية يبقى جذر واحد. أعطت الأقواس: ((6 - 2) * (3 + 4)) = 28.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 44: قسمة على صفر؟ <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static bool DivByZero(BinNode&lt;string&gt; t)</code> التي تُرجع <code class="i">true</code> إذا وُجدت في شجرة التعبير (الخالية من <code class="i">x</code>) عقدة <code class="i">"/"</code> قيمة ابنها الأيمن <b>صفر</b>. (العملية <code class="i">EvalPlain(t)</code> تحسب قيمة تعبير بلا x.) <br>للشجرة المرسومة؛ <code class="i">+(2,/(8,-(3,1)))</code>؛ <code class="i">*(0,/(1,*(2,0)))</code>؛ <code class="i">6</code>: <code class="i">True False True False</code>.</p><details><summary>تلميح</summary><p class="small">لا تحاولوا تقييم التعبير كله أولًا: القسمة على صفر ستوقف البرنامج. افحصوا الفروع الداخلية أولًا، وقيّموا المقسوم عليه عند عقدة «/» فقط.</p></details></div><div class="center"><div data-tree="/(8,-(3,3))" data-tags="/:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 44: قسمة على صفر؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xs">
+static int EvalPlain(BinNode&lt;string&gt; t)
+{
+    string v = t.GetValue();
+    if (!IsOp(v)) return int.Parse(v);
+    int a = EvalPlain(t.GetLeft()),
+        b = EvalPlain(t.GetRight());
+    if (v == "+") return a + b;
+    if (v == "-") return a - b;
+    if (v == "*") return a * b;
+    return a / b;
+}
+</pre><div><pre class="code xs">
+static bool DivByZero(BinNode&lt;string&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight()) return false;
+    if (DivByZero(t.GetLeft()) || DivByZero(t.GetRight()))
+        return true;
+    if (t.GetValue() == "/" &amp;&amp; EvalPlain(t.GetRight()) == 0)
+        return true;
+    return false;
+}
+</pre><p class="tiny">ترتيب الفحص مهم: الأبناء أولًا (قد يكون في أحدهم القسمة السيئة)، ثم هذه العقدة. بدون ذلك قد ينهار <code class="i">EvalPlain</code> بالقسمة على صفر.</p></div></div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>تتبّع عمليات غامضة وتصميم أشجار</h2>
+  <p>أسئلة بروح الامتحان: ماذا تُرجع؟ ما هدفها؟ ارسموا شجرة تحقق شرطًا</p>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 45: ماذا تُرجع Foo؟ (1) <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا ما تُرجعه <code class="i">Foo(tree)</code> مع <b>جدول تتبّع</b>، ثم جملة واحدة عن <b>هدف العملية</b>.</p><pre class="code xs">static int Foo(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    int a = Foo(t.GetLeft());
+    int b = Foo(t.GetRight());
+    if (t.GetValue() % 2 == 1)
+        return a + b + 1;
+    return a + b;
+}</pre></div><div class="center"><div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 45: ماذا تُرجع Foo؟ (1)</h2>
+<details class="sol"><summary>الحل</summary>
+<p class="small">من الأوراق إلى الجذر: <code class="i">7→1</code>، <code class="i">2→0</code>، <code class="i">4→1</code> (4 زوجية: 1+0)، <code class="i">3→1</code>، <code class="i">9→2</code>، <code class="i">6→2</code>، الجذر 5: 1 + 2 + 1 = <b>4</b>.</p><p class="small">الهدف: <b>عدّ العقد ذات القيم الفردية</b> (5 و 7 و 9 و 3). لعقدتين زوجيتين <code class="i">2(4,6)</code> تُرجع 0، ولعقدة فردية واحدة 1.</p>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 46: ماذا تُرجع What؟ (فخ الابن الوحيد) <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">اكتبوا ما تُرجعه <code class="i">What(tree)</code> مع جدول تتبّع، ثم قولوا ماذا تُرجع لسلسلة من 3 عقد <code class="i">4(5(6,),)</code> ولماذا.</p><pre class="code xs">static int What(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return 1;
+    return What(t.GetLeft()) * What(t.GetRight()) + 1;
+}</pre></div><div class="center"><div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 46: ماذا تُرجع What؟ (فخ الابن الوحيد)</h2>
+<details class="sol"><summary>الحل</summary>
+<p class="small">الأوراق 7 و 2 و 3 ← 1. <code class="i">4(7,2)</code> ← 1·1+1 = 2. <code class="i">9(3,)</code> ← 1·0+1 = 1 (الفارغة تعطي 0). <code class="i">6(,9..)</code> ← 0·1+1 = 1. الجذر: 2·1+1 = <b>3</b>.</p><p class="small">للسلسلة <code class="i">4(5(6,),)</code>: الورقة 6 ← 1، ثم <code class="i">5(6,)</code> ← 1·0+1 = 1، ثم الجذر 1·0+1 = <b>1</b>. كل عقدة بابن واحد تعيد 1، فالضرب في الصفر «يمسح» ما تحته. وللشجرة الممتلئة <code class="i">1(2,3)</code>: 2.</p>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 47: ماذا تُرجع Goo؟ مع إثبات خاصية <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">تتبّعوا <code class="i">Goo(tree)</code> على الشجرة المرسومة، ثم أثبتوا: «لو كانت كل القيم <b>موجبة</b>، فلن تُرجع <code class="i">Goo</code> قيمة سالبة أو صفرًا أبدًا».</p><pre class="code xs">static int Goo(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue();
+    int a = 0, b = 0;
+    if (t.HasLeft()) a = Goo(t.GetLeft());
+    if (t.HasRight()) b = Goo(t.GetRight());
+    if (a &gt; b) return a - b;
+    return b - a + t.GetValue();
+}</pre></div><div class="center"><div data-tree="6(4(1,8(,3)),5(2,))" data-tags="6:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 47: ماذا تُرجع Goo؟ مع إثبات خاصية</h2>
+<details class="sol"><summary>الحل</summary>
+<p class="small">الأوراق: 1 و 3 و 2 ← نفسها. <code class="i">8(,3)</code>: a=0، b=3 ← 3-0+8 = 11. <code class="i">4(1,8..)</code>: a=1، b=11 ← 11-1+4 = 14. <code class="i">5(2,)</code>: a=2، b=0 ← a&gt;b فتُرجع 2. الجذر: a=14، b=2 ← 14-2 = <b>12</b>.</p><p class="small">الإثبات: الورقة موجبة. العقدة الداخلية إمّا <code class="i">a &gt; b</code> فنُرجع <code class="i">a-b &gt; 0</code>، وإما <code class="i">b-a+value</code> حيث <code class="i">b-a ≥ 0</code> والقيمة موجبة فالمجموع موجب. (الاستقراء على ارتفاع الشجرة.)</p>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 48: ماذا تفعل Sod؟ (k على الشجرة) <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">تتبّعوا <code class="i">Sod(tree, k)</code> للشجرة المرسومة لكل <code class="i">k</code> من 0 إلى 5، ثم صفوا هدف العملية بجملة واحدة.</p><pre class="code xs">static bool Sod(BinNode&lt;int&gt; t, int k)
+{
+    if (t == null)
+        return k == 0;
+    return Sod(t.GetLeft(), k - 1)
+        || Sod(t.GetRight(), k - 1);
+}</pre></div><div class="center"><div data-tree="1(2(3,4(,5)),6(7,))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 48: ماذا تفعل Sod؟ (k على الشجرة)</h2>
+<details class="sol"><summary>الحل</summary>
+<p class="small">النتائج للقيم 0..5: <code class="i">0=False 1=False 2=True 3=True 4=True 5=False</code>. وللشجرة الفارغة مع <code class="i">k = 0</code>: <code class="i">True</code>.</p><p class="small">الهدف: «هل توجد في الشجرة <b>توجيهة <code class="i">null</code></b> على عمق <code class="i">k</code>؟» أي هل يوجد <b>عقدة في المستوى <code class="i">k-1</code> ينقصها ابن</b> (عقدة بلا ابن أيسر أو أيمن)، والجواب عن <code class="i">k = 0</code> صحيح فقط للشجرة الفارغة.</p>
+</details>
+</section>
+
+<section class="slide exam">
+<h2>تمرين 49: الرتبة (Rank): تتبّع وتصميم <span class="lvl l4">تحدٍّ</span> <span class="tag">على نمط الامتحان</span></h2>
+<div class="cols wide-r"><div><p class="small">(أ) تتبّعوا <code class="i">Rank</code> على الشجرة الممتلئة المرسومة (7 عقد). (ب) ماذا تُرجع لسلسلة من 4 عقد؟ (ج) ارسموا شجرة بـ 7 عقد تُرجع <b>أكبر</b> قيمة ممكنة، وشجرة بـ 7 عقد تُرجع <b>أصغر</b> قيمة ممكنة. (د) ما أكبر ناتج لـ 15 عقدة؟</p><pre class="code xs">static int Rank(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    int a = Rank(t.GetLeft());
+    int b = Rank(t.GetRight());
+    if (a == b)
+        return a + 1;
+    return Math.Max(a, b);
+}</pre></div><div class="center"><div data-tree="1(2(4,5),3(6,7))" data-tags="1:tree"></div></div></div>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 49: الرتبة (Rank): تتبّع وتصميم</h2>
+<details class="sol"><summary>الحل</summary>
+<p class="small">(أ) الأوراق: <code class="i">a=b=0</code> ← 1. العقدتان 2 و 3: <code class="i">a=b=1</code> ← 2. الجذر: <code class="i">a=b=2</code> ← <b>3</b>. (ب) السلسلة: كل عقدة <code class="i">a≠b</code> (0 وشيء) فتُرجع الأكبر: <b>1</b> دائمًا. (ج) الأكبر لـ 7 عقد: الشجرة الممتلئة المرسومة (3). الأصغر: أي سلسلة (1). (د) 4 (شجرة ممتلئة من 15 عقدة).</p><p class="small">فحصنا بالحاسوب كل أشكال الأشجار حتى 9 عقد: الأصغر 1 دائمًا، والأكبر 1 لعقدة وعقدتين، 2 من 3 إلى 6 عقد، 3 من 7 إلى 9 عقد. السبب: للرتبة r نحتاج على الأقل <code class="i">2<sup>r</sup> - 1</code> عقدة.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 50: كم شكلًا لشجرة من 3 عقد؟ <span class="lvl l2">متوسط</span></h2>
+<p class="small">ارسموا <b>كل</b> الأشكال المختلفة لشجرة بينارية من 3 عقد (الابن الأيسر غير الابن الأيمن، والقيم لا تهمّ). كم شكلًا ستجدون؟ وكم شكلًا من 4 عقد؟</p>
+</section>
+
+<section class="slide">
+<h2>حلّ تمرين 50: كم شكلًا لشجرة من 3 عقد؟</h2>
+<details class="sol"><summary>الحل</summary>
+<div class="viz"><div data-tree="1(2(3,),)"></div><div data-tree="1(2(,3),)"></div><div data-tree="1(2,3)"></div><div data-tree="1(,2(3,))"></div><div data-tree="1(,2(,3))"></div></div><p class="small">5 أشكال. للتأكّد عدّها الحاسوب لـ n = 0..6: <code class="i">0:1 1:1 2:2 3:5 4:14 5:42 6:132</code> (أي 14 شكلًا لـ 4 عقد).</p><p class="small">طريقة منظّمة: نختار كم عقدة في اليسرى (0..2) والباقي في اليمنى: 2 + 1 + 2 = 5.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 51: أكثر عدد ممكن من الأوراق <span class="lvl l3">صعب</span></h2>
+<p class="small">شجرة فيها <code class="i">n</code> عقدة. (أ) ما <b>أقل</b> وأكثر عدد ممكن من الأوراق؟ ارسموا شجرة بـ 7 عقد فيها أكبر عدد ممكن. (ب) ما العلاقة بين <code class="i">n</code> وأكبر عدد أوراق؟ جرّبوا n = 1..6 ثم عمّموا.</p>
+<details class="sol"><summary>الحل</summary>
+<div class="center"><div data-tree="1(2(4,5),3(6,7))"></div></div><p class="small">(أ) أقل عدد: ورقة واحدة (سلسلة). أكثر عدد: <b>⌈n/2⌉</b>؛ لـ 7 عقد: 4 أوراق (الشجرة المرسومة). (ب) فحص الحاسوب كل الأشكال حتى 9 عقد، النتيجة بالصيغة n:أقل-أكثر: <code class="i">1:1-1 2:1-1 3:1-2 4:1-2 5:1-3 6:1-3 7:1-4 8:1-4 9:1-5</code>. التفسير في التمرين التالي: الأوراق = (عقد بابنين) + 1.</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 52: برهان: الأوراق = العقد ذات الابنين + 1 <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">برهنوا أنه في <b>أي</b> شجرة بينارية غير فارغة يتحقّق: <code class="i">L = F + 1</code> حيث <code class="i">L</code> عدد الأوراق و<code class="i">F</code> عدد العقد التي لها <b>ابنان</b>. (تلميح: عدّوا الأضلاع (التفرّعات) بطريقتين.)</p><details><summary>تلميح</summary><p class="small">في شجرة من n عقدة يوجد n-1 ضلعًا (ضلع لكل عقدة غير الجذر). وكل ضلع «يخرج» من عقدة أب.</p></details>
+<details class="sol"><summary>الحل</summary>
+<p class="small">نرمز: <code class="i">O</code> عدد العقد بابن واحد. إذن <code class="i">n = L + F + O</code>. الأضلاع: كل ورقة 0، وكل عقدة بابن واحد تعطي 1، وكل عقدة بابنين تعطي 2، فمجموع الأضلاع <code class="i">O + 2F</code>. لكن مجموع الأضلاع <code class="i">n - 1</code>. إذن <code class="i">L + F + O - 1 = O + 2F</code> أي <code class="i">L = F + 1</code>. ∎ (فحصه الحاسوب على كل أشكال الأشجار حتى 9 عقد: <code class="i">leaves == full+1 for all shapes up to 9 nodes: True</code>.)</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 53: الارتفاع وعدد العقد <span class="lvl l3">صعب</span></h2>
+<p class="small">شجرة ارتفاعها <code class="i">h</code> (عدد عقد أطول مسار، ارتفاع عقدة واحدة 1). (أ) ما أقل وأكثر عدد ممكن من العقد؟ (ب) شجرة من 9 عقد: ما أصغر ارتفاع ممكن؟ وأكبر ارتفاع؟ (ج) هل توجد شجرة بـ 7 عقد وارتفاع 3 غير الممتلئة؟</p>
+<details class="sol"><summary>الحل</summary>
+<p class="small">(أ) أقل: <code class="i">h</code> (سلسلة). أكثر: <code class="i">2<sup>h</sup> - 1</code> (ممتلئة). (ب) أكبر ارتفاع 9 (سلسلة). أصغر ارتفاع 4، لأن 3 مستويات تتسع 7 عقد فقط. (ج) لا: الارتفاع 3 يتسع لـ 7 عقد <b>فقط</b> إذا امتلأت كلها، فهي الشجرة الممتلئة الوحيدة. (فحصنا بالحاسوب: عدد الأشكال بـ 7 عقد وارتفاع 3 يساوي <code class="i">1</code>؛ وأقل وأكبر ارتفاع لكل n: <code class="i">1:1-1 2:2-2 3:2-3 4:3-4 5:3-5 6:3-6 7:3-7 8:4-8 9:4-9</code>.)</p>
+</details>
+</section>
+
+<section class="slide">
+<h2>تمرين 54: صمّموا شجرة بشروط <span class="lvl l2">متوسط</span></h2>
+<p class="small">ارسموا شجرتين <b>مختلفتين</b> تحقّقان معًا: 5 عقد، ارتفاعها 3، وفيها ورقتان بالضبط. ثم أجيبوا: كم شكلًا مختلفًا يحقق هذه الشروط؟ (فكّروا بشكل منظّم.)</p>
+<details class="sol"><summary>الحل</summary>
+<div class="viz"><div data-tree="1(2(4,),3(5,))"></div><div data-tree="1(2(,4),3(5,))"></div></div><p class="small">الحاسوب عدّ كل أشكال الأشجار بـ 5 عقد: عدد التي ارتفاعها 3 وفيها ورقتان هو <code class="i">4</code>. التفسير: ورقتان تعنيان عقدة واحدة بابنين (من تمرين البرهان). ولو كانت هذه العقدة غير الجذر لزاد الارتفاع على 3. فالجذر هو العقدة ذات الابنين وكل ابن سلسلة من عقدتين، ولكل سلسلة شكلان (ابن أيسر أو أيمن): 2 × 2 = 4.</p>
+</details>
+</section>
+
+<section class="slide recap">
+<h2>فهرس التمارين (1 من 4): اختاروا واجبًا</h2>
+<table class="trace sm" data-static>
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>على نمط الامتحان</th></tr>
+<tr><td>1</td><td>عقد المستويات الزوجية</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>2</td><td>عدّ القيم داخل مجال</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>3</td><td>أصغر قيمة في الشجرة</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>4</td><td>أقصى يمين الشجرة (بحلقة تكرار)</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>5</td><td>مجموع قيم مستوى معيّن</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>6</td><td>في أي مستوى توجد القيمة؟</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>7</td><td>الأبناء الأكبر من أبيهم</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>8</td><td>كم عقدة أكبر من الجذر؟</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>9</td><td>كم ابنًا أيسر في الشجرة؟</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>10</td><td>مجموع الأوراق اليسرى</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>11</td><td>أوراق عميقة</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>12</td><td>شجرة «ممتلئة» (كل عقدة 0 أو 2 ابن)</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>13</td><td>الأب أكبر من ابنيه</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>14</td><td>شجرة متوازنة بالوزن</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+</table>
+</section>
+
+<section class="slide recap">
+<h2>فهرس التمارين (2 من 4): اختاروا واجبًا</h2>
+<table class="trace sm" data-static>
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>على نمط الامتحان</th></tr>
+<tr><td>15</td><td>شجرة المجموع</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>16</td><td>كل المسارات بنفس المجموع</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+<tr><td>17</td><td>شجرة كاملة الامتلاء (Perfect)</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>18</td><td>أطول مسار تصاعدي من الجذر</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>19</td><td>المسار من عقدة إلى الجذر</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+<tr><td>20</td><td>قطر الشجرة</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>21</td><td>أقرب سلف مشترك</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>22</td><td>انعكاس الشجرة في مكانها</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>23</td><td>إضافة رقم المستوى لكل عقدة</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>24</td><td>نسخة بقيم مضاعفة</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>25</td><td>هل لهما الشكل نفسه؟</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>26</td><td>دمج شجرتين بالجمع</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>27</td><td>قصّ الأوراق</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+<tr><td>28</td><td>قصّ الفروع السالبة</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+</table>
+</section>
+
+<section class="slide recap">
+<h2>فهرس التمارين (3 من 4): اختاروا واجبًا</h2>
+<table class="trace sm" data-static>
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>على نمط الامتحان</th></tr>
+<tr><td>29</td><td>شجرة متناظرة</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>30</td><td>هل هي شجرة فرعية؟</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>31</td><td>اكتبوا الأنماط الأربعة بالقلم</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>32</td><td>أول قيمة زوجية بالمسح العرضي</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>33</td><td>المجموع بالمسح للعمق بواسطة Stack</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>34</td><td>أي مستوى هو الأكثر ازدحامًا؟</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>35</td><td>منظر الشجرة من اليمين</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>36</td><td>أقرب ورقة إلى الجذر</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>37</td><td>المسح الداخلي بدون استدعاء ذاتي</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>38</td><td>المسح الحلزوني (Zigzag)</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>39</td><td>بناء شجرة من مسحين</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>40</td><td>عدّ العمليات الحسابية</td><td><span class="lvl l1">سهل</span></td><td></td></tr>
+<tr><td>41</td><td>كتابة التعبير بأقواس</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>42</td><td>تقييم تعبير فيه x</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+</table>
+</section>
+
+<section class="slide recap">
+<h2>فهرس التمارين (4 من 4): اختاروا واجبًا</h2>
+<table class="trace sm" data-static>
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>على نمط الامتحان</th></tr>
+<tr><td>43</td><td>من الصيغة اللاحقة إلى شجرة (بواسطة Stack)</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>44</td><td>قسمة على صفر؟</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>45</td><td>ماذا تُرجع Foo؟ (1)</td><td><span class="lvl l2">متوسط</span></td><td>نعم</td></tr>
+<tr><td>46</td><td>ماذا تُرجع What؟ (فخ الابن الوحيد)</td><td><span class="lvl l2">متوسط</span></td><td>نعم</td></tr>
+<tr><td>47</td><td>ماذا تُرجع Goo؟ مع إثبات خاصية</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+<tr><td>48</td><td>ماذا تفعل Sod؟ (k على الشجرة)</td><td><span class="lvl l3">صعب</span></td><td>نعم</td></tr>
+<tr><td>49</td><td>الرتبة (Rank): تتبّع وتصميم</td><td><span class="lvl l4">تحدٍّ</span></td><td>نعم</td></tr>
+<tr><td>50</td><td>كم شكلًا لشجرة من 3 عقد؟</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+<tr><td>51</td><td>أكثر عدد ممكن من الأوراق</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>52</td><td>برهان: الأوراق = العقد ذات الابنين + 1</td><td><span class="lvl l4">تحدٍّ</span></td><td></td></tr>
+<tr><td>53</td><td>الارتفاع وعدد العقد</td><td><span class="lvl l3">صعب</span></td><td></td></tr>
+<tr><td>54</td><td>صمّموا شجرة بشروط</td><td><span class="lvl l2">متوسط</span></td><td></td></tr>
+</table>
+</section>
+
+<section class="slide recap">
+  <h2>اقتراحات للواجب</h2>
+  <ul class="small">
+    <li><span class="lvl l1">سهل</span> للجميع: التمارين 1 – 5 و 31 و 40.</li>
+    <li><span class="lvl l2">متوسط</span> لمن أنهى الأساسيات: 6 – 13 و 22 – 25 و 32 – 33 و 41 – 42 و 45 – 46 و 50 و 54.</li>
+    <li><span class="lvl l3">صعب</span> للتحضير للامتحان: 14 – 19 و 26 – 29 و 34 – 36 و 43 – 44 و 47 – 48 و 51 و 53.</li>
+    <li><span class="lvl l4">تحدٍّ</span> للمتميّزين: القطر والسلف المشترك والشجرة الفرعية والمسح الحلزوني وبناء الشجرة من مسحين والرتبة والبرهان.</li>
+  </ul>
+  <div class="callout ok small"><b class="h">فكرة</b>أعطوا كل طالب تمرينًا واحدًا من كل مستوى؛ وكل من يحلّ تمرين «تحدٍّ» يشرحه أمام الصف.</div>
+</section>
+
+</body>
+</html>

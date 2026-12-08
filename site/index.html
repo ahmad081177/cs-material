@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>علوم الحاسوب — مواد الدروس</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/slides.css">
+<script src="assets/manifest.js"></script>
+</head>
+<body class="index">
+<header class="hero">
+  <h1>علوم الحاسوب</h1>
+  <p>شرائح تعليمية للتحضير لامتحان البجروت — <span class="en">C#</span></p>
+</header>
+<main class="wrap" id="app"></main>
+<script>
+(function () {
+  var TRACKS = [
+    { id: 'basics', title: 'المسار الأول: أساسيات علوم الحاسوب', sub: 'نموذج 899371' },
+    { id: 'ds', title: 'المسار الثاني: مبانِ معطيات', sub: 'نموذج 899271' }
+  ];
+  var L = window.LESSONS || [], app = document.getElementById('app');
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  app.innerHTML = TRACKS.map(function (t) {
+    var items = L.filter(function (l) { return l.track === t.id; });
+    return '<section class="track"><h2>' + t.title + ' <small class="muted">(' + t.sub + ')</small></h2>' +
+      (items.length ? items.map(function (l) {
+        return '<a class="lcard" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' دقيقة' : '') + '</span></span></a>';
+      }).join('') : '<p class="muted">قريبًا…</p>') + '</section>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

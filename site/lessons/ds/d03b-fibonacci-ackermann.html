@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فيبوناتشي وأكرمان: من قصة الأرانب إلى الأعداد الهائلة</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="3">
+<meta name="lesson:id" content="D03B">
+<meta name="lesson:summary" content="الاستدعاء المزدوج: قصة فيبوناتشي والأرانب، فيبوناتشي في الطبيعة وجسم الإنسان، المعادلة المباشرة بالنسبة الذهبية، شجرة استدعاءات Fib(5) وFib(10) وعددها الهائل، ثم أكرمان: نمو فلكي ولا معادلة بسيطة، وعدد الاستدعاءات وعمق الراصة.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>فيبوناتشي وأكرمان</h1>
+  <div class="sub">من قصة الأرانب إلى الأعداد الهائلة: الاستدعاء المزدوج <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D03B</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>لغز الأرانب</h2>
+  <p>وضعنا في حقل <b>زوجًا واحدًا</b> من الأرانب حديثي الولادة. كل زوج يصير بالغًا بعد <b>شهر</b>، وكل زوج بالغ يلد <b>زوجًا جديدًا كل شهر</b>. لا يموت أي أرنب.</p>
+  <div class="callout"><b class="h">السؤال</b>كم زوجًا من الأرانب سيكون في الحقل بعد 12 شهرًا؟</div>
+  <p class="small fragment">خمّنوا قبل أن نحسب. (التخمين الشائع: عشرات قليلة. الجواب أكبر من ذلك بكثير.)</p>
+  <div class="callout ok fragment small"><b class="h">لماذا هنا؟</b>هذا اللغز، عمره أكثر من 800 سنة، هو أشهر مثال على عملية تستدعي نفسها <b>مرّتين</b>. وبعده نلتقي أسرع دالة تراجعية نموًّا: أكرمان.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة عملية <code class="i">Fib</code> التراجعية وتتبّعها، ورسم شجرة استدعاءاتها وعدّ الاستدعاءات (<code class="i">Fib(5)</code> ← 15).</li>
+    <li class="fragment">شرح لماذا ينمو عدد الاستدعاءات بسرعة (نحو <code class="i">1.6<sup>n</sup></code>) وأين تتكرّر الحسابات.</li>
+    <li class="fragment">معرفة أن لفيبوناتشي معادلة مباشرة (النسبة الذهبية) وحدودها العددية، وبديلًا بحلقة تكرار <span class="tag">متقدّم</span>.</li>
+    <li class="fragment">تتبّع <b>أكرمان</b> <span class="tag">متقدّم</span> بالاستدعاء المتداخل، وعدّ استدعاءاتها، وفهم خطر عمق الراصة.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>قصّة فيبوناتشي والأرانب</h2>
+</section>
+
+<!-- 5 ========== LEONARDO ========== -->
+<section class="slide">
+  <h2>ليوناردو من بيزا: «فيبوناتشي»</h2>
+  <ul>
+    <li class="fragment">وُلد في مدينة <b>بيزا</b> (إيطاليا) نحو سنة <span class="en">1170</span>، وكان أبوه تاجرًا يعمل في مدينة <b>بجاية</b> في شمال إفريقيا، فتعلّم الحساب هناك.</li>
+    <li class="fragment">كتب سنة <span class="en">1202</span> كتاب <b class="en">Liber Abaci</b> («كتاب الحساب»)، وبه عرّف تجّار أوروبا على <b>الأرقام الهندية–العربية</b> <code class="i">0 1 2 … 9</code> التي نستعملها اليوم.</li>
+    <li class="fragment">في الكتاب مسألة <b>الأرانب</b>. أمّا تسمية «أعداد فيبوناتشي» فجاءت بعده بنحو 600 سنة، حين أطلقها الرياضي الفرنسي <b>إدوار لوكا</b>.</li>
+  </ul>
+  <div class="callout fragment small"><b class="h">للتاريخ</b>سبقه علماء من الهند بقرون إلى هذه الأعداد (في دراسة أوزان الشعر)، لكنّ مسألة الأرانب هي التي اشتهرت في أوروبا.</div>
+</section>
+
+<!-- 6 ========== PROBLEM ========== -->
+<section class="slide">
+  <h2>مسألة الأرانب: القواعد بدقّة</h2>
+  <ol>
+    <li class="fragment">في الشهر <code class="i">1</code> يوجد <b>زوج واحد</b> حديث الولادة.</li>
+    <li class="fragment">الزوج يحتاج <b>شهرًا</b> ليصير بالغًا، ثم يلد زوجًا جديدًا في <b>كل شهر</b> بعده.</li>
+    <li class="fragment">كل زوج يولد يتبع القواعد نفسها. لا موت ولا هجرة.</li>
+  </ol>
+  <div class="callout fragment small"><b class="h">ملاحظة تاريخية</b>في كتاب فيبوناتشي يلد الزوج الأول منذ الشهر الأول، فيصل العدد بعد 12 شهرًا إلى <b>377</b> زوجًا (وهو <code class="i">Fib(14)</code>). الصياغة المدرسية الشائعة، التي نستعملها، أبسط قليلًا وتعطي <b>144</b> (وهو <code class="i">Fib(12)</code>). الفكرة واحدة.</div>
+</section>
+
+<!-- 7 ========== TABLE ========== -->
+<section class="slide">
+  <h2>شهرًا بشهر: جدول الأزواج</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small fragment"><b>بالغة:</b> وُلدت قبل شهر أو أكثر، فتلد هذا الشهر.</p>
+      <p class="small fragment"><b>صغيرة:</b> وُلدت هذا الشهر.</p>
+      <div class="callout ok fragment small"><b class="h">لاحظوا</b>عمود «المجموع» هو <code class="i">1, 1, 2, 3, 5, 8, 13 …</code> وعمود «بالغة» هو المجموع نفسه متأخّرًا شهرًا، وعمود «صغيرة» متأخّرًا شهرين.</div>
+    </div>
+    <table class="trace sm">
+      <tr><th>الشهر</th><th>بالغة</th><th>صغيرة</th><th>المجموع</th></tr>
+      <tr><td>1</td><td>0</td><td>1</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>1</td><td>0</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>1</td><td>1</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>2</td><td>1</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>3</td><td>2</td><td class="chg">5</td></tr>
+      <tr><td>6</td><td>5</td><td>3</td><td class="chg">8</td></tr>
+      <tr><td>7</td><td>8</td><td>5</td><td class="chg">13</td></tr>
+      <tr><td>8</td><td>13</td><td>8</td><td class="chg">21</td></tr>
+      <tr><td>9</td><td>21</td><td>13</td><td class="chg">34</td></tr>
+      <tr><td>10</td><td>34</td><td>21</td><td class="chg">55</td></tr>
+      <tr><td>11</td><td>55</td><td>34</td><td class="chg">89</td></tr>
+      <tr><td>12</td><td>89</td><td>55</td><td class="chg">144</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8 ========== DIAGRAM ========== -->
+<section class="slide">
+  <h2>الصورة: كيف يتكاثر الحقل</h2>
+  <div class="cols wide-l">
+    <svg viewBox="0 0 620 290" width="620" height="290" direction="ltr" display="block" margin="auto">
+<text x="14" y="25" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">1</text>
+<circle cx="50" cy="25" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="86" y="25" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 1</text>
+<text x="14" y="65" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">2</text>
+<circle cx="50" cy="65" r="12" fill="var(--brand)"/>
+<text x="86" y="65" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 1</text>
+<text x="14" y="105" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">3</text>
+<circle cx="50" cy="105" r="12" fill="var(--brand)"/>
+<circle cx="82" cy="105" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="118" y="105" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 2</text>
+<text x="14" y="145" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">4</text>
+<circle cx="50" cy="145" r="12" fill="var(--brand)"/>
+<circle cx="82" cy="145" r="12" fill="var(--brand)"/>
+<circle cx="114" cy="145" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="150" y="145" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 3</text>
+<text x="14" y="185" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">5</text>
+<circle cx="50" cy="185" r="12" fill="var(--brand)"/>
+<circle cx="82" cy="185" r="12" fill="var(--brand)"/>
+<circle cx="114" cy="185" r="12" fill="var(--brand)"/>
+<circle cx="146" cy="185" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="178" cy="185" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="214" y="185" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 5</text>
+<text x="14" y="225" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">6</text>
+<circle cx="50" cy="225" r="12" fill="var(--brand)"/>
+<circle cx="82" cy="225" r="12" fill="var(--brand)"/>
+<circle cx="114" cy="225" r="12" fill="var(--brand)"/>
+<circle cx="146" cy="225" r="12" fill="var(--brand)"/>
+<circle cx="178" cy="225" r="12" fill="var(--brand)"/>
+<circle cx="210" cy="225" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="242" cy="225" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="274" cy="225" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="310" y="225" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 8</text>
+<text x="14" y="265" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">7</text>
+<circle cx="50" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="82" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="114" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="146" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="178" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="210" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="242" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="274" cy="265" r="12" fill="var(--brand)"/>
+<circle cx="306" cy="265" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="338" cy="265" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="370" cy="265" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="402" cy="265" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="434" cy="265" r="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="3"/>
+<text x="470" y="265" font-weight="700" font-size="20" font-family="var(--mono)" fill="var(--ink)" dominant-baseline="central">= 13</text>
+</svg>
+    <div>
+      <p class="small"><span class="en">●</span> زوج بالغ &nbsp; <span class="en">○</span> زوج صغير (وُلد هذا الشهر). الأرقام: رقم الشهر.</p>
+      <ul class="small">
+        <li class="fragment">كل <b>بالغ</b> ينتج <b>صغيرًا</b> في الشهر التالي، وكل <b>صغير</b> يصير بالغًا.</li>
+        <li class="fragment">في الشهر 7: <code class="i">8</code> بالغة و <code class="i">5</code> صغيرة = <b class="en">13</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== RULE ========== -->
+<section class="slide">
+  <h2>اكتشاف القاعدة</h2>
+  <p>عدد الأزواج في الشهر <code class="i">n</code> يساوي:</p>
+  <ul>
+    <li class="fragment">أزواج الشهر <b>الماضي</b> (كلهم يبقون): <code class="i">Fib(n-1)</code></li>
+    <li class="fragment">+ المواليد الجدد، وعددهم يساوي أزواج <b>قبل شهرين</b> (لأن كل من وُجد قبل شهرين صار بالغًا): <code class="i">Fib(n-2)</code></li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">قاعدة فيبوناتشي</b><code class="i" dir="ltr">Fib(n) = Fib(n-1) + Fib(n-2)</code> مع شرطي التوقّف <code class="i" dir="ltr">Fib(0) = 0</code> و <code class="i" dir="ltr">Fib(1) = 1</code>.</div>
+  <p class="small fragment">في البرمجة نبدأ من <code class="i">Fib(0) = 0</code> فيكون <code class="i">Fib(12) = 144</code> هو جواب اللغز. وقد رأينا الحلقة التكرارية لها في B11.</p>
+</section>
+
+<!-- 10 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>في الطبيعة وجسم الإنسان</h2>
+</section>
+
+<!-- 11 ========== NATURE ========== -->
+<section class="slide">
+  <h2>فيبوناتشي في النبات</h2>
+  <table class="cmp">
+    <tr><th>الظاهرة</th><th>ما يُلاحَظ</th><th>مدى الدقّة</th></tr>
+    <tr class="fragment"><td>رأس عبّاد الشمس</td><td>لوالب البذور في اتجاهين: غالبًا <code class="i" dir="ltr">34, 55</code> أو <code class="i" dir="ltr">55, 89</code></td><td>شائع جدًّا، وليس دائمًا</td></tr>
+    <tr class="fragment"><td>الصنوبر والأناناس</td><td>لوالب بعددَين متتاليَين مثل <code class="i" dir="ltr">8, 13</code></td><td>شائع</td></tr>
+    <tr class="fragment"><td>بتلات الأزهار</td><td>أنواع كثيرة بـ <code class="i" dir="ltr">3, 5, 8, 13, 21</code> بتلة</td><td>تقريبي: بعض الأنواع 4 أو 6</td></tr>
+    <tr class="fragment"><td>ترتيب الأوراق والبذور</td><td>زاوية <b>137.5°</b> بين كل واحدة والتالية (الزاوية الذهبية)</td><td>تفسير علمي: توزيع بلا تراكب</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">السرّ</b>الزاوية <code class="i" dir="ltr">360° × (1 − 1/φ) ≈ 137.5078°</code> (حُسبت). عندما ينمو النبات بهذه الزاوية تظهر لوالب عددها فيبوناتشي.</div>
+</section>
+
+<!-- 12 ========== SPIRAL / SHELLS ========== -->
+<section class="slide">
+  <h2>اللولب «الذهبي» والصَّدَفة</h2>
+  <div class="cols wide-r">
+    <div>
+      <ul class="small">
+        <li class="fragment">نرسم مربّعات أضلاعها <code class="i">1, 1, 2, 3, 5, 8, 13</code>، ثم ربع دائرة في كل مربّع: نحصل على لولب «شبه ذهبي».</li>
+                <li class="fragment"><b>التفرّع:</b> في نموذج مثالي لبعض النباتات تكون الأغصان <code class="i">1, 1, 2, 3, 5 …</code> (تبسيط).</li>
+      </ul>
+      <div class="callout warn fragment small"><b class="h">حذارِ من المبالغة</b>صدفة <b>النوتيلوس</b> لولب لوغاريتمي، لكنّ نسبته ليست الذهبية بدقّة وتختلف من صدفة لأخرى.</div>
+    </div>
+    <div class="center"><svg viewBox="0 0 155 243" width="155" height="243" direction="ltr" display="block" margin="auto">
+<rect x="39.0" y="171.0" width="11.0" height="11.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+
+<rect x="50.0" y="171.0" width="11.0" height="11.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="55.5" y="176.5" font-weight="700" font-size="11" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="39.0" y="149.0" width="22.0" height="22.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="50.0" y="160.0" font-weight="700" font-size="11" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">2</text>
+<rect x="6.0" y="149.0" width="33.0" height="33.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="22.5" y="165.5" font-weight="700" font-size="11" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">3</text>
+<rect x="6.0" y="182.0" width="55.0" height="55.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="33.5" y="209.5" font-weight="700" font-size="15" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">5</text>
+<rect x="61.0" y="149.0" width="88.0" height="88.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="105.0" y="193.0" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">8</text>
+<rect x="6.0" y="6.0" width="143.0" height="143.0" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.5"/>
+<text x="77.5" y="77.5" font-weight="700" font-size="39" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">13</text>
+<path d="M 39.0 171.0 A 11.0 11.0 0 0 0 50.0 182.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 50.0 182.0 A 11.0 11.0 0 0 0 61.0 171.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 61.0 171.0 A 22.0 22.0 0 0 0 39.0 149.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 39.0 149.0 A 33.0 33.0 0 0 0 6.0 182.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 6.0 182.0 A 55.0 55.0 0 0 0 61.0 237.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 61.0 237.0 A 88.0 88.0 0 0 0 149.0 149.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+<path d="M 149.0 149.0 A 143.0 143.0 0 0 0 6.0 6.0" fill="none" stroke="var(--accent)" stroke-width="3"/>
+</svg></div>
+  </div>
+</section>
+
+<!-- 13 ========== HUMAN BODY ========== -->
+<section class="slide">
+  <h2>وفي جسم الإنسان؟ <span class="tag">يُقال… فلنفحص</span></h2>
+  <table class="cmp">
+    <tr><th>الادّعاء الشائع</th><th>الواقع</th></tr>
+    <tr class="fragment"><td>اليد: 5 أصابع و3 عظام في الإصبع، واليدان 2</td><td>الأعداد <code class="i" dir="ltr">2, 3, 5</code> فيبوناتشيّة، لكنها مصادفة وليست قانونًا.</td></tr>
+    <tr class="fragment"><td>نسبة أطوال عظام الإصبع ≈ 1.6</td><td>يُقال إنها قريبة من الذهبية، لكنها تتفاوت بين الناس: <b>تقريبية فقط</b>.</td></tr>
+    <tr class="fragment"><td>الحلزون المزدوج للـ <span class="en">DNA</span>: <code class="i" dir="ltr">34, 21</code> أنغستروم</td><td>الدورة ≈ 34 والقطر ≈ <b>20</b> (لا 21): مبالغة.</td></tr>
+    <tr class="fragment"><td>«رجل فيتروفيوس» لدافنشي يخفي الذهبية</td><td>مبني على نسب فيتروفيوس، ولا دليل قاطع على الذهبية.</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">الخلاصة</b>في النبات ظاهرة <b>موثّقة</b> لها تفسير. أمّا في الجسم فمعظمها أرقام تُنتقى بعد النتيجة. افحصوا الادّعاء قبل تصديقه.</div>
+</section>
+
+<!-- 14 ========== RATIOS ========== -->
+<section class="slide">
+  <h2>نسبة كل عدد إلى سابقه</h2>
+  <div class="cols">
+    <table class="trace sm">
+      <tr><th>الكسر</th><th>القيمة</th></tr>
+      <tr><td dir="ltr">8 / 5</td><td>1.600000</td></tr>
+      <tr><td dir="ltr">13 / 8</td><td>1.625000</td></tr>
+      <tr><td dir="ltr">21 / 13</td><td>1.615385</td></tr>
+      <tr><td dir="ltr">34 / 21</td><td>1.619048</td></tr>
+      <tr><td dir="ltr">55 / 34</td><td>1.617647</td></tr>
+      <tr><td dir="ltr">89 / 55</td><td>1.618182</td></tr>
+      <tr><td dir="ltr">144 / 89</td><td>1.617978</td></tr>
+      <tr><td dir="ltr">233 / 144</td><td class="chg">1.618056</td></tr>
+    </table>
+    <div>
+      <div class="callout ok fragment"><b class="h">النسبة الذهبية φ</b>النسب تقترب (تتأرجح ثم تستقرّ) من العدد <code class="i" dir="ltr">φ = (1 + √5) / 2 ≈ 1.6180339887</code> (حُسبت: 1.618033988749895).</div>
+      <p class="small fragment">إذا كان هناك عدد ثابت يقترب منه الجواب، فربّما توجد <b>معادلة مباشرة</b> لـ <code class="i">Fib(n)</code> بلا استدعاءات. هذا ما سنراه.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>المعادلة المباشرة <span class="tag">متقدّم</span></h2>
+</section>
+
+<!-- 16 ========== BINET ========== -->
+<section class="slide">
+  <h2>معادلة بيني (Binet)</h2>
+  <div class="callout"><code class="i" dir="ltr">Fib(n) = ( φ<sup>n</sup> − ψ<sup>n</sup> ) / √5</code>&nbsp; حيث <code class="i" dir="ltr">φ = (1+√5)/2</code> و <code class="i" dir="ltr">ψ = (1−√5)/2 ≈ −0.618</code></div>
+  <ul class="small">
+    <li class="fragment">الحدّ <code class="i" dir="ltr">ψ<sup>n</sup></code> يصغر بسرعة، و <code class="i" dir="ltr">|ψ<sup>n</sup>| / √5 &lt; 0.5</code> دائمًا.</li>
+    <li class="fragment">فنحصل على الصيغة الأسهل: <code class="i" dir="ltr">Fib(n) = round( φ<sup>n</sup> / √5 )</code>.</li>
+    <li class="fragment">مثال: <code class="i" dir="ltr">φ<sup>10</sup> / √5 = 55.0036…</code> فتقريبه <b>55</b> (جُرّبت).</li>
+  </ul>
+  <div class="callout warn fragment small"><b class="h">انتبهوا</b>هذه ليست «حلًّا تراجعيًّا». في الامتحان يُطلب منكم الاستدعاء الذاتي، وهذه المعادلة للإثراء والمقارنة.</div>
+</section>
+
+<!-- 17 ========== BINET CODE ========== -->
+<section class="slide">
+  <h2>نكتبها بـ C# ونقارن مع حلقة تكرار</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="1-5|6-14" data-caps="المعادلة المباشرة: Pow وSqrt وRound، بلا حلقة وبلا استدعاء ذاتي|الحل بحلقة تكرار (كما في B11): مجموع السابقَين، وهو الحقيقة التي نقارن بها">
+static long BinetFib(int n)
+{
+    double phi = (1 + Math.Sqrt(5)) / 2;
+    return (long)Math.Round(Math.Pow(phi, n) / Math.Sqrt(5));
+}
+static long IterFib(int n)
+{
+    long a = 0, b = 1;
+    for (int i = 0; i &lt; n; i++)
+    {
+        long t = a + b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+    </pre>
+    <div>
+      <p class="small fragment">نقارن <code class="i">BinetFib(n)</code> مع <code class="i">IterFib(n)</code> لكل <code class="i">n</code> من 0 إلى 92 (آخر قيمة تتّسع في <code class="i">long</code>).</p>
+      <div class="callout fragment small"><b class="h">أي نمط؟</b>نمط <code class="i">double</code> يحفظ نحو <b>15–16 خانة عشرية</b> فقط. فماذا يحدث عندما يزيد الجواب عن ذلك؟</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== BINET RESULTS ========== -->
+<section class="slide">
+  <h2>نتيجة التشغيل: أين تفشل المعادلة؟</h2>
+  <table class="trace xs">
+    <tr><th>n</th><th>BinetFib(n)</th><th>IterFib(n)</th><th>متطابقان؟</th></tr>
+    <tr><td>10</td><td>55</td><td>55</td><td>نعم</td></tr>
+    <tr><td>30</td><td>832040</td><td>832040</td><td>نعم</td></tr>
+    <tr><td>50</td><td>12586269025</td><td>12586269025</td><td>نعم</td></tr>
+    <tr><td>70</td><td>190392490709135</td><td>190392490709135</td><td>نعم</td></tr>
+    <tr><td>71</td><td class="chg">308061521170130</td><td>308061521170129</td><td class="chg">لا</td></tr>
+    <tr><td>72</td><td class="chg">498454011879265</td><td>498454011879264</td><td class="chg">لا</td></tr>
+    <tr><td>90</td><td class="chg">2880067194370824704</td><td>2880067194370816120</td><td class="chg">لا</td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">أول فشل عند <code class="i">n = 71</code> (في تشغيلنا)</b>الأرقام الأخيرة خاطئة لأن <code class="i">double</code> لا يتّسع لكل الخانات. أمّا حلقة التكرار فتبقى دقيقة حتى <code class="i">n = 92</code>.</div>
+  <div class="callout ok fragment small"><b class="h">درس</b>معادلة صحيحة رياضيًّا قد تنهار على الحاسوب لأن الأعداد محدودة الدقّة. ولهذا نحتاج خوارزميات تعتمد على الأعداد الصحيحة.</div>
+</section>
+
+<!-- 19 ========== SECTION 4 ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>الحلّ التراجعي وشجرة الاستدعاءات</h2>
+</section>
+
+<!-- 20 ========== FIB ========== -->
+<section class="slide">
+  <h2>فيبوناتشي: عملية تستدعي نفسها مرّتين</h2>
+  <p class="small">كل عدد هو مجموع السابقين: <code class="i">0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55 …</code> أي <code class="i">Fib(n) = Fib(n-1) + Fib(n-2)</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Fib(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>شرطا التوقّف:</b> <code class="i">Fib(0) = 0</code> و <code class="i">Fib(1) = 1</code> (كلاهما في <code class="i">n &lt;= 1</code>).</li>
+        <li class="fragment"><b>استدعاءان</b> ذاتيان بمسألتين أصغر.</li>
+        <li class="fragment">جُرّبت: <code class="i">Fib(0..10)</code> تعطي <b class="en">0 1 1 2 3 5 8 13 21 34 55</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 21 ========== FIB TREE 4 ========== -->
+<section class="slide">
+  <h2>شجرة استدعاءات <span class="en">Fib(4)</span></h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="4(3(2(1,0),1),2(1,0))"></div>
+      <div class="muted small">كل عقدة = استدعاء، وقيمتها هي <code class="i">n</code></div>
+    </div>
+    <div>
+      <ul class="small">
+        <li class="fragment">الجذر <code class="i">Fib(4)</code> يستدعي <code class="i">Fib(3)</code> (يسارًا) ثم <code class="i">Fib(2)</code> (يمينًا).</li>
+        <li class="fragment">الأوراق (<code class="i">n = 1</code> أو <code class="i">0</code>) هي شروط التوقّف.</li>
+        <li class="fragment"><b>9 استدعاءات</b> في المجموع (جُرّبت)، و <code class="i">Fib(2)</code> حُسبت <b>مرّتين</b>، و <code class="i">Fib(1)</code> ثلاث مرّات!</li>
+      </ul>
+      <div class="callout fragment small"><b class="h">تنفيذ</b>يمضي التنفيذ عمقًا: كل الفرع الأيسر أولًا، ثم نعود ونفتح الأيمن (كما في راصة الاستدعاءات).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== FIB TRACE ORDER ========== -->
+<section class="slide">
+  <h2>ترتيب انتهاء الاستدعاءات في <span class="en">Fib(4)</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">أضفنا طباعة <code class="i">Fib(n)=r</code> قبل <code class="i">return</code> (جُرّبت). كل استدعاء يطبع عند انتهائه:</p>
+      <div class="out fragment">Fib(1)=1  Fib(0)=0  Fib(2)=1  Fib(1)=1  Fib(3)=2  Fib(1)=1  Fib(0)=0  Fib(2)=1  Fib(4)=3</div>
+      <div class="callout fragment small"><b class="h">لاحظوا</b>الأخير هو الجذر <code class="i">Fib(4) = 3</code>. و<code class="i">Fib(3)</code> انتهى قبل أن يبدأ فرع <code class="i">Fib(2)</code> الأيمن.</div>
+    </div>
+    <table class="trace sm">
+      <tr><th>#</th><th>انتهى الاستدعاء</th><th>القيمة</th></tr>
+      <tr><td>1</td><td>Fib(1)</td><td>1</td></tr>
+      <tr><td>2</td><td>Fib(0)</td><td>0</td></tr>
+      <tr><td>3</td><td>Fib(2)</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>4</td><td>Fib(1)</td><td>1</td></tr>
+      <tr><td>5</td><td>Fib(3)</td><td class="chg">1 + 1 = 2</td></tr>
+      <tr><td>6</td><td>Fib(1)</td><td>1</td></tr>
+      <tr><td>7</td><td>Fib(0)</td><td>0</td></tr>
+      <tr><td>8</td><td>Fib(2)</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>9</td><td>Fib(4)</td><td class="chg">2 + 1 = 3</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 23 ========== FIB TREE 5 ========== -->
+<section class="slide">
+  <h2>شجرة <span class="en">Fib(5)</span>: حسابات مكرّرة</h2>
+  <div class="center"><div data-tree="5(4(3(2(1,0),1),2(1,0)),3(2(1,0),1))"></div></div>
+  <div class="callout fragment tiny">15 استدعاءً (جُرّبت): <code class="i">Fib(3)</code> مرّتان، <code class="i">Fib(2)</code> ×3، <code class="i">Fib(1)</code> ×5، <code class="i">Fib(0)</code> ×3. الجواب 5 فقط!</div>
+</section>
+
+<!-- 24 ========== FIB 10 ========== -->
+<section class="slide">
+  <h2>الصورة الكبيرة: شجرة <span class="en">Fib(10)</span></h2>
+  <div class="center"><svg viewBox="0 0 1120 330" width="1120" height="330" direction="ltr" display="block" margin="auto">
+<line x1="688.0" y1="15.0" x2="427.9" y2="48.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="427.9" y1="48.3" x2="266.9" y2="81.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="266.9" y1="81.7" x2="167.7" y2="115.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="167.7" y1="115.0" x2="106.0" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="106.0" y1="148.3" x2="68.4" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="68.4" y1="181.7" x2="44.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="44.4" y1="215.0" x2="30.5" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="30.5" y1="248.3" x2="21.2" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="21.2" y1="281.7" x2="15.0" y2="315.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="21.2" y1="281.7" x2="27.4" y2="315.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="30.5" y1="248.3" x2="39.8" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="44.4" y1="215.0" x2="58.4" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="58.4" y1="248.3" x2="52.2" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="58.4" y1="248.3" x2="64.5" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="68.4" y1="181.7" x2="92.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="92.4" y1="215.0" x2="83.1" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="83.1" y1="248.3" x2="76.9" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="83.1" y1="248.3" x2="89.3" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="92.4" y1="215.0" x2="101.7" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="106.0" y1="148.3" x2="143.5" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="143.5" y1="181.7" x2="129.6" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="129.6" y1="215.0" x2="120.3" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="120.3" y1="248.3" x2="114.1" y2="281.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="120.3" y1="248.3" x2="126.5" y2="281.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="129.6" y1="215.0" x2="138.9" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="143.5" y1="181.7" x2="157.4" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="157.4" y1="215.0" x2="151.2" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="157.4" y1="215.0" x2="163.6" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="167.7" y1="115.0" x2="229.4" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="229.4" y1="148.3" x2="205.4" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="205.4" y1="181.7" x2="191.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="191.5" y1="215.0" x2="182.2" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="182.2" y1="248.3" x2="176.0" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="182.2" y1="248.3" x2="188.4" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="191.5" y1="215.0" x2="200.8" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="205.4" y1="181.7" x2="219.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="219.4" y1="215.0" x2="213.2" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="219.4" y1="215.0" x2="225.6" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="229.4" y1="148.3" x2="253.4" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="253.4" y1="181.7" x2="244.1" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="244.1" y1="215.0" x2="238.0" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="244.1" y1="215.0" x2="250.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="253.4" y1="181.7" x2="262.7" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="266.9" y1="81.7" x2="366.1" y2="115.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="366.1" y1="115.0" x2="328.5" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="328.5" y1="148.3" x2="304.5" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="304.5" y1="181.7" x2="290.6" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="290.6" y1="215.0" x2="281.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="281.3" y1="248.3" x2="275.1" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="281.3" y1="248.3" x2="287.5" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="290.6" y1="215.0" x2="299.9" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="304.5" y1="181.7" x2="318.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="318.5" y1="215.0" x2="312.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="318.5" y1="215.0" x2="324.7" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="328.5" y1="148.3" x2="352.5" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="352.5" y1="181.7" x2="343.2" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="343.2" y1="215.0" x2="337.0" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="343.2" y1="215.0" x2="349.4" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="352.5" y1="181.7" x2="361.8" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="366.1" y1="115.0" x2="403.6" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="403.6" y1="148.3" x2="389.7" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="389.7" y1="181.7" x2="380.4" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="380.4" y1="215.0" x2="374.2" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="380.4" y1="215.0" x2="386.6" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="389.7" y1="181.7" x2="399.0" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="403.6" y1="148.3" x2="417.6" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="417.6" y1="181.7" x2="411.4" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="417.6" y1="181.7" x2="423.8" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="427.9" y1="48.3" x2="588.8" y2="81.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="588.8" y1="81.7" x2="527.1" y2="115.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="527.1" y1="115.0" x2="489.6" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="489.6" y1="148.3" x2="465.6" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="465.6" y1="181.7" x2="451.6" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="451.6" y1="215.0" x2="442.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="442.3" y1="248.3" x2="436.1" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="442.3" y1="248.3" x2="448.5" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="451.6" y1="215.0" x2="460.9" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="465.6" y1="181.7" x2="479.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="479.5" y1="215.0" x2="473.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="479.5" y1="215.0" x2="485.7" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="489.6" y1="148.3" x2="513.6" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="513.6" y1="181.7" x2="504.3" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="504.3" y1="215.0" x2="498.1" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="504.3" y1="215.0" x2="510.5" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="513.6" y1="181.7" x2="522.8" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="527.1" y1="115.0" x2="564.6" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="564.6" y1="148.3" x2="550.7" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="550.7" y1="181.7" x2="541.4" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="541.4" y1="215.0" x2="535.2" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="541.4" y1="215.0" x2="547.6" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="550.7" y1="181.7" x2="560.0" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="564.6" y1="148.3" x2="578.6" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="578.6" y1="181.7" x2="572.4" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="578.6" y1="181.7" x2="584.8" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="588.8" y1="81.7" x2="650.6" y2="115.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="650.6" y1="115.0" x2="626.6" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="626.6" y1="148.3" x2="612.6" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="612.6" y1="181.7" x2="603.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="603.4" y1="215.0" x2="597.2" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="603.4" y1="215.0" x2="609.5" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="612.6" y1="181.7" x2="621.9" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="626.6" y1="148.3" x2="640.5" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="640.5" y1="181.7" x2="634.3" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="640.5" y1="181.7" x2="646.7" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="650.6" y1="115.0" x2="674.6" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="674.6" y1="148.3" x2="665.3" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="665.3" y1="181.7" x2="659.1" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="665.3" y1="181.7" x2="671.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="674.6" y1="148.3" x2="683.9" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="688.0" y1="15.0" x2="948.1" y2="48.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="948.1" y1="48.3" x2="849.0" y2="81.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="849.0" y1="81.7" x2="787.2" y2="115.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="787.2" y1="115.0" x2="749.7" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="749.7" y1="148.3" x2="725.7" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="725.7" y1="181.7" x2="711.7" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="711.7" y1="215.0" x2="702.4" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="702.4" y1="248.3" x2="696.2" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="702.4" y1="248.3" x2="708.6" y2="281.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="711.7" y1="215.0" x2="721.0" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="725.7" y1="181.7" x2="739.6" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="739.6" y1="215.0" x2="733.4" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="739.6" y1="215.0" x2="745.8" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="749.7" y1="148.3" x2="773.7" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="773.7" y1="181.7" x2="764.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="764.4" y1="215.0" x2="758.2" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="764.4" y1="215.0" x2="770.6" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="773.7" y1="181.7" x2="783.0" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="787.2" y1="115.0" x2="824.8" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="824.8" y1="148.3" x2="810.8" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="810.8" y1="181.7" x2="801.5" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="801.5" y1="215.0" x2="795.3" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="801.5" y1="215.0" x2="807.7" y2="248.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="810.8" y1="181.7" x2="820.1" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="824.8" y1="148.3" x2="838.7" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="838.7" y1="181.7" x2="832.5" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="838.7" y1="181.7" x2="844.9" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="849.0" y1="81.7" x2="910.7" y2="115.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="910.7" y1="115.0" x2="886.7" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="886.7" y1="148.3" x2="872.8" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="872.8" y1="181.7" x2="863.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="863.5" y1="215.0" x2="857.3" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="863.5" y1="215.0" x2="869.7" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="872.8" y1="181.7" x2="882.0" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="886.7" y1="148.3" x2="900.6" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="900.6" y1="181.7" x2="894.4" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="900.6" y1="181.7" x2="906.8" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="910.7" y1="115.0" x2="934.7" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="934.7" y1="148.3" x2="925.4" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="925.4" y1="181.7" x2="919.2" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="925.4" y1="181.7" x2="931.6" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="934.7" y1="148.3" x2="944.0" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="948.1" y1="48.3" x2="1047.3" y2="81.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1047.3" y1="81.7" x2="1009.8" y2="115.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1009.8" y1="115.0" x2="985.8" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="985.8" y1="148.3" x2="971.8" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="971.8" y1="181.7" x2="962.6" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="962.6" y1="215.0" x2="956.4" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="962.6" y1="215.0" x2="968.8" y2="248.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="971.8" y1="181.7" x2="981.1" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="985.8" y1="148.3" x2="999.7" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="999.7" y1="181.7" x2="993.5" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="999.7" y1="181.7" x2="1005.9" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1009.8" y1="115.0" x2="1033.8" y2="148.3" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1033.8" y1="148.3" x2="1024.5" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1024.5" y1="181.7" x2="1018.3" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1024.5" y1="181.7" x2="1030.7" y2="215.0" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1033.8" y1="148.3" x2="1043.1" y2="181.7" stroke="var(--warn)" stroke-width="1.4"/>
+<line x1="1047.3" y1="81.7" x2="1084.9" y2="115.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1084.9" y1="115.0" x2="1070.9" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1070.9" y1="148.3" x2="1061.6" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1061.6" y1="181.7" x2="1055.5" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1061.6" y1="181.7" x2="1067.8" y2="215.0" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1070.9" y1="148.3" x2="1080.2" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1084.9" y1="115.0" x2="1098.8" y2="148.3" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1098.8" y1="148.3" x2="1092.6" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="1098.8" y1="148.3" x2="1105.0" y2="181.7" stroke="var(--line)" stroke-width="1.4"/>
+<circle cx="688.0" cy="15.0" r="4.5" fill="var(--brand)"/>
+<circle cx="427.9" cy="48.3" r="4.5" fill="var(--brand)"/>
+<circle cx="266.9" cy="81.7" r="4.5" fill="var(--brand)"/>
+<circle cx="167.7" cy="115.0" r="4.5" fill="var(--brand)"/>
+<circle cx="106.0" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="68.4" cy="181.7" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="44.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="30.5" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="21.2" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="15.0" cy="315.0" r="4.5" fill="var(--warn)"/>
+<circle cx="27.4" cy="315.0" r="4.5" fill="var(--warn)"/>
+<circle cx="39.8" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="58.4" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="52.2" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="64.5" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="92.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="83.1" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="76.9" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="89.3" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="101.7" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="143.5" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="129.6" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="120.3" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="114.1" cy="281.7" r="4.5" fill="var(--brand)"/>
+<circle cx="126.5" cy="281.7" r="4.5" fill="var(--brand)"/>
+<circle cx="138.9" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="157.4" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="151.2" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="163.6" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="229.4" cy="148.3" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="205.4" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="191.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="182.2" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="176.0" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="188.4" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="200.8" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="219.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="213.2" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="225.6" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="253.4" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="244.1" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="238.0" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="250.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="262.7" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="366.1" cy="115.0" r="4.5" fill="var(--brand)"/>
+<circle cx="328.5" cy="148.3" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="304.5" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="290.6" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="281.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="275.1" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="287.5" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="299.9" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="318.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="312.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="324.7" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="352.5" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="343.2" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="337.0" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="349.4" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="361.8" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="403.6" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="389.7" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="380.4" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="374.2" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="386.6" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="399.0" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="417.6" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="411.4" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="423.8" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="588.8" cy="81.7" r="4.5" fill="var(--brand)"/>
+<circle cx="527.1" cy="115.0" r="4.5" fill="var(--brand)"/>
+<circle cx="489.6" cy="148.3" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="465.6" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="451.6" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="442.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="436.1" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="448.5" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="460.9" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="479.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="473.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="485.7" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="513.6" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="504.3" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="498.1" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="510.5" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="522.8" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="564.6" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="550.7" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="541.4" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="535.2" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="547.6" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="560.0" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="578.6" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="572.4" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="584.8" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="650.6" cy="115.0" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="626.6" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="612.6" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="603.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="597.2" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="609.5" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="621.9" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="640.5" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="634.3" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="646.7" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="674.6" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="665.3" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="659.1" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="671.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="683.9" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="948.1" cy="48.3" r="4.5" fill="var(--brand)"/>
+<circle cx="849.0" cy="81.7" r="4.5" fill="var(--brand)"/>
+<circle cx="787.2" cy="115.0" r="4.5" fill="var(--brand)"/>
+<circle cx="749.7" cy="148.3" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="725.7" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="711.7" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="702.4" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="696.2" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="708.6" cy="281.7" r="4.5" fill="var(--warn)"/>
+<circle cx="721.0" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="739.6" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="733.4" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="745.8" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="773.7" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="764.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="758.2" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="770.6" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="783.0" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="824.8" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="810.8" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="801.5" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="795.3" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="807.7" cy="248.3" r="4.5" fill="var(--brand)"/>
+<circle cx="820.1" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="838.7" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="832.5" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="844.9" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="910.7" cy="115.0" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="886.7" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="872.8" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="863.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="857.3" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="869.7" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="882.0" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="900.6" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="894.4" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="906.8" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="934.7" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="925.4" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="919.2" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="931.6" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="944.0" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="1047.3" cy="81.7" r="4.5" fill="var(--brand)"/>
+<circle cx="1009.8" cy="115.0" r="7" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/>
+<circle cx="985.8" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="971.8" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="962.6" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="956.4" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="968.8" cy="248.3" r="4.5" fill="var(--warn)"/>
+<circle cx="981.1" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="999.7" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="993.5" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="1005.9" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="1033.8" cy="148.3" r="4.5" fill="var(--warn)"/>
+<circle cx="1024.5" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="1018.3" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="1030.7" cy="215.0" r="4.5" fill="var(--warn)"/>
+<circle cx="1043.1" cy="181.7" r="4.5" fill="var(--warn)"/>
+<circle cx="1084.9" cy="115.0" r="4.5" fill="var(--brand)"/>
+<circle cx="1070.9" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="1061.6" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="1055.5" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="1067.8" cy="215.0" r="4.5" fill="var(--brand)"/>
+<circle cx="1080.2" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="1098.8" cy="148.3" r="4.5" fill="var(--brand)"/>
+<circle cx="1092.6" cy="181.7" r="4.5" fill="var(--brand)"/>
+<circle cx="1105.0" cy="181.7" r="4.5" fill="var(--brand)"/>
+</svg></div>
+  <p class="small">كل نقطة استدعاء: <b class="en">177</b> نقطة، 89 منها أوراق (شروط توقّف). البرتقالية الكبيرة <code class="i">Fib(5)</code> تُحسب <b>8 مرّات</b>، وفروعها (بالأصفر الغامق) 120 استدعاءً من 177.</p>
+  <p class="small fragment">مرجع / عرض تفاعلي (يحتاج اتصالًا بالشبكة): <a href="https://ahmad081177.github.io/recursion/visualize/fibonacci?input=%7B%22n%22%3A10%7D" target="_blank" rel="noopener">Fibonacci n = 10</a></p>
+</section>
+
+<!-- 25 ========== REPEATS ========== -->
+<section class="slide">
+  <h2>كم مرّة تُحسب كل قيمة داخل <span class="en">Fib(10)</span>؟</h2>
+  <table class="cmp">
+    <tr><th>n</th><th>10</th><th>9</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr>
+    <tr class="fragment"><td>مرّات حساب <code class="i">Fib(n)</code></td><td class="ltr">1</td><td class="ltr">1</td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">5</td><td class="ltr">8</td><td class="ltr">13</td><td class="ltr">21</td><td class="ltr">34</td><td class="ltr">55</td><td class="ltr">34</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>الصف نفسه <b>أعداد فيبوناتشي</b>! والمجموع <code class="i">1+1+2+3+5+8+13+21+34+55+34 = 177</code> (جُرّبت). أي إنّ فيبوناتشي تعدّ نفسها.</div>
+  <div class="callout fragment small"><b class="h">القاعدة</b>عدد استدعاءات <code class="i">Fib(n)</code> هو <code class="i" dir="ltr">2 * Fib(n+1) - 1</code>. وكل استدعاء يحسب نفسه ثم الفرعين: <code class="i" dir="ltr">calls(n) = 1 + calls(n-1) + calls(n-2)</code>، فمثلًا <code class="i" dir="ltr">25 = 1 + 15 + 9</code> عند <code class="i">n = 6</code>.</div>
+</section>
+
+<!-- 26 ========== COST TABLE ========== -->
+<section class="slide">
+  <h2>لماذا فيبوناتشي التراجعية بطيئة؟</h2>
+  <table class="cmp">
+    <tr><th>n</th><th>5</th><th>10</th><th>20</th><th>30</th><th>35</th><th>40</th></tr>
+    <tr class="fragment"><td>عدد الاستدعاءات</td><td class="ltr">15</td><td class="ltr">177</td><td class="ltr">21,891</td><td class="ltr">2,692,537</td><td class="ltr">29,860,703</td><td class="ltr">331,160,281</td></tr>
+    <tr class="fragment"><td>الزمن تقريبًا</td><td class="ltr">–</td><td class="ltr">–</td><td class="ltr">–</td><td class="ltr">6 ms</td><td class="ltr">71 ms</td><td class="ltr">825 ms</td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">نمو أُسّي</b>كل زيادة بـ 1 في <code class="i">n</code> تضرب عدد الاستدعاءات في <b>1.6</b> تقريبًا (النسبة الذهبية!). من <code class="i">n = 30</code> إلى <code class="i">40</code>: ×123. (الأزمنة تقريبية وتختلف من حاسوب لآخر.)</div>
+  <div class="callout ok fragment small"><b class="h">البديل</b>حلقة التكرار تحتاج <code class="i">n</code> دورة فقط (40 دورة لـ <code class="i">Fib(40)</code>). والعدد الصحيح <code class="i">int</code> لا يتّسع بعد <code class="i">Fib(46) = 1836311903</code>. (أكثر عن الكفاءة في D04.)</div>
+</section>
+
+<!-- 27 ========== MEMO ========== -->
+<section class="slide">
+  <h2>تسريع بالذاكرة <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int[] memo = new int[50];
+static int FibM(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    if (memo[n] != 0)
+        return memo[n];
+    memo[n] = FibM(n - 1) + FibM(n - 2);
+    return memo[n];
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">نخزّن كل نتيجة في مصفوفة، وإذا وُجدت نأخذها بدل أن نحسبها ثانية.</li>
+        <li class="fragment">عدد الاستدعاءات (جُرّبت): <code class="i">FibM(10)</code>: <b>19</b>، <code class="i">FibM(30)</code>: <b>59</b>، <code class="i">FibM(40)</code>: <b>79</b> (أي <code class="i" dir="ltr">2n − 1</code>).</li>
+        <li class="fragment">مقارنة: <code class="i">Fib(40)</code> يحتاج 331,160,281 استدعاءً، و<code class="i">FibM(40)</code> يحتاج 79.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">الفكرة</b>الحل التراجعي نفسه، لكن بلا تكرار. وهذا خارج ما يُطلب عادةً في الامتحان.</div>
+</section>
+
+<!-- 28 ========== SECTION 5 ========== -->
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>أكرمان <span class="tag">متقدّم</span></h2>
+</section>
+
+<!-- 29 ========== ACK ========== -->
+<section class="slide">
+  <h2>أكرمان: دالة نموّها خيالي</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Ack(int m, int n)
+{
+    if (m == 0)
+        return n + 1;
+    if (n == 0)
+        return Ack(m - 1, 1);
+    return Ack(m - 1, Ack(m, n - 1));
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">ثلاث حالات: <code class="i">m == 0</code> (توقّف)، <code class="i">n == 0</code>، وإلا استدعاء <b>متداخل</b>: الوسيط الثاني هو استدعاء ذاتي!</li>
+        <li class="fragment">الاستدعاء الداخلي <code class="i">Ack(m, n-1)</code> يُحسب أولًا، ثم نستعمل نتيجته.</li>
+        <li class="fragment">اقترحها <b>فيلهلم أكرمان</b> سنة 1928 (والصيغة المدرسية بوسيطين تنسب أيضًا إلى روزا بيتر).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="out fragment">Ack(1,2) = 4   (6 calls)
+Ack(2,2) = 7   (27 calls)
+Ack(2,3) = 9   (44 calls)
+Ack(3,3) = 61  (2432 calls)</div>
+</section>
+
+<!-- 30 ========== ACK TABLE ========== -->
+<section class="slide">
+  <h2>جدول قيم أكرمان (من تشغيل فعليّ)</h2>
+  <table class="cmp">
+    <tr><th>m \ n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr class="fragment"><td>0</td><td class="ltr">1</td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">5</td><td class="ltr">6</td></tr>
+    <tr class="fragment"><td>1</td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">5</td><td class="ltr">6</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td>2</td><td class="ltr">3</td><td class="ltr">5</td><td class="ltr">7</td><td class="ltr">9</td><td class="ltr">11</td><td class="ltr">13</td></tr>
+    <tr class="fragment"><td>3</td><td class="ltr">5</td><td class="ltr">13</td><td class="ltr">29</td><td class="ltr">61</td><td class="ltr">125</td><td class="ltr">253</td></tr>
+    <tr class="fragment"><td>4</td><td class="ltr">13</td><td class="ltr">65533</td><td>19729 خانة!</td><td>…</td><td>…</td><td>…</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">الصف الرابع</b><code class="i">Ack(4,2) = 2<sup>65536</sup> − 3</code> عدد من <b>19729</b> خانة عشرية (حُسب بعدّ خانات العدد). و <code class="i">Ack(4,3)</code> أكبر منه بكثير: عدد خاناته نفسه أكبر من عدد ذرّات الكون المرئي.</div>
+</section>
+
+<!-- 31 ========== NO FORMULA ========== -->
+<section class="slide">
+  <h2>هل هناك معادلة مباشرة؟</h2>
+  <table class="cmp">
+    <tr><th>الصف</th><th>المعادلة</th><th>العملية الحسابية خلفه</th></tr>
+    <tr class="fragment"><td dir="ltr">Ack(1, n)</td><td class="ltr">n + 2</td><td>الجمع</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(2, n)</td><td class="ltr">2n + 3</td><td>الضرب</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(3, n)</td><td class="ltr">2<sup>n+3</sup> − 3</td><td>الأُسّ</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(4, n)</td><td class="ltr">2^2^…^2 − 3 (n+3 مرّات)</td><td>أُسّ فوق أُسّ فوق أُسّ…</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">لا معادلة بسيطة لكل m</b>كل صفّ هو «تكرار» للصفّ الذي قبله، فيحتاج <b>نوعًا جديدًا</b> من العمليات. لا توجد صيغة قصيرة ثابتة كما في فيبوناتشي. القطر <code class="i">Ack(n,n)</code>: <code class="i" dir="ltr">1, 3, 7, 61</code> ثم قفزة لا يمكن كتابتها.</div>
+  <p class="tiny muted">المعادلات للصفوف 1–3 تطابق الجدول السابق (مثلًا <code class="i">Ack(3,3) = 2<sup>6</sup> − 3 = 61</code>).</p>
+</section>
+
+<!-- 32 ========== CALL COUNTS ========== -->
+<section class="slide">
+  <h2>كم استدعاءً؟ وما عمق الراصة؟</h2>
+  <table class="cmp">
+    <tr><th>الاستدعاء</th><th>النتيجة</th><th>عدد الاستدعاءات</th><th>أقصى عمق للراصة</th></tr>
+    <tr class="fragment"><td dir="ltr">Ack(1, 2)</td><td class="ltr">4</td><td class="ltr">6</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(2, 2)</td><td class="ltr">7</td><td class="ltr">27</td><td class="ltr">8</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(2, 3)</td><td class="ltr">9</td><td class="ltr">44</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(3, 3)</td><td class="ltr">61</td><td class="ltr">2,432</td><td class="ltr">63</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(3, 9)</td><td class="ltr">4093</td><td class="ltr">11,164,370</td><td class="ltr">4095</td></tr>
+    <tr class="fragment"><td dir="ltr">Ack(4, 1)</td><td class="ltr">65533</td><td class="ltr">2,862,984,010</td><td class="ltr">65536</td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">لاحظوا</b>النتيجة صغيرة (65533) لكن الاستدعاءات نحو <b>2.9 مليار</b>. الأعداد الكبيرة هنا ثمنها وقت وذاكرة هائلان.</div>
+</section>
+
+<!-- 33 ========== STACK DEPTH ========== -->
+<section class="slide">
+  <h2>خطر: عمق راصة الاستدعاءات</h2>
+  <ul>
+    <li class="fragment">في <code class="i">Ack(4,1)</code> تحتفظ الراصة بـ <b>65536</b> إطارًا معًا. المساحة المخصّصة للراصة محدودة (عادةً نحو 1 ميغابايت على ويندوز).</li>
+    <li class="fragment">عند الامتلاء يحدث <code class="i">StackOverflowException</code>: <b>ينتهي البرنامج فورًا</b> ولا يمكن التقاط الخطأ.</li>
+    <li class="fragment"><code class="i">Ack(4,2)</code> يحتاج عمقًا نحو <code class="i">2<sup>65536</sup></code>: مستحيل على أي حاسوب.</li>
+  </ul>
+  <div class="callout warn fragment small"><b class="h">كيف شغّلنا Ack(4,1) للتحقّق؟</b>داخل خيط (<span class="en">Thread</span>) بحجم راصة 512 ميغابايت، وانتظرنا. لا تجرّبوها بدون حماية: لن نشغّلها في الصف.</div>
+  <div class="callout small fragment"><b class="h">وأيضًا</b>نسيان شرط التوقّف في أي عملية تراجعية (مثل <code class="i">Fib</code> بلا <code class="i">n &lt;= 1</code>) ينتهي بالفيض نفسه.</div>
+</section>
+
+<!-- 34 ========== ACK TRACE 1,1 ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Ack(1, 1)</span> خطوة بخطوة</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static int Ack(int m, int n)
+{
+    if (m == 0)
+        return n + 1;
+    if (n == 0)
+        return Ack(m - 1, 1);
+    return Ack(m - 1, Ack(m, n - 1));
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>الحالة</th><th>يصير</th></tr>
+      <tr><td>Ack(1, 1)</td><td>m≠0, n≠0</td><td>Ack(0, Ack(1, 0))</td></tr>
+      <tr><td>Ack(1, 0)</td><td>n == 0</td><td>Ack(0, 1)</td></tr>
+      <tr><td>Ack(0, 1)</td><td>m == 0</td><td class="chg">1 + 1 = 2</td></tr>
+      <tr><td><span dir="rtl">عودة: <span class="en">Ack(1, 0)</span></span></td><td>–</td><td class="chg">2</td></tr>
+      <tr><td>Ack(0, 2)</td><td>m == 0</td><td class="chg">2 + 1 = 3</td></tr>
+      <tr><td><span dir="rtl">النتيجة</span></td><td>–</td><td class="chg">Ack(1, 1) = 3</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">4 استدعاءات (جُرّبت)</b><code class="i">Ack(1,1)</code> و <code class="i">Ack(1,0)</code> و <code class="i">Ack(0,1)</code> و <code class="i">Ack(0,2)</code>. تتبّعوا من الداخل إلى الخارج: ما بين القوسين الداخليين أولًا.</div>
+</section>
+
+<!-- 35 ========== ACK 1,2 CALLSTACK ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Ack(1, 2)</span> مع راصة الاستدعاءات</h2>
+  <div class="cols wide-r">
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">Ack(1, 2)</div>
+        <div class="frame fragment">Ack(1, 1)</div>
+        <div class="frame fragment">Ack(1, 0)</div>
+        <div class="frame cur fragment">Ack(0, 1)</div>
+      </div>
+      <div class="muted small">أعمق لحظة: 4 إطارات</div>
+    </div>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>الحالة</th><th>يصير / يعيد</th></tr>
+      <tr><td>Ack(1, 2)</td><td>m≠0, n≠0</td><td>Ack(0, Ack(1, 1))</td></tr>
+      <tr><td>Ack(1, 1)</td><td>m≠0, n≠0</td><td>Ack(0, Ack(1, 0))</td></tr>
+      <tr><td>Ack(1, 0)</td><td>n == 0</td><td>Ack(0, 1)</td></tr>
+      <tr><td>Ack(0, 1)</td><td>m == 0</td><td class="chg">2</td></tr>
+      <tr><td>Ack(0, 2)</td><td>m == 0</td><td class="chg"><span dir="rtl">3، فتعيد <span class="en">Ack(1,1)</span> القيمة 3</span></td></tr>
+      <tr><td>Ack(0, 3)</td><td>m == 0</td><td class="chg"><span dir="rtl">4، فتعيد <span class="en">Ack(1,2)</span> القيمة 4</span></td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة (جُرّبت)</b>6 استدعاءات بالترتيب: <code class="i">Ack(1,2) ← Ack(1,1) ← Ack(1,0) ← Ack(0,1)</code> ثم <code class="i">Ack(0,2)</code> ثم <code class="i">Ack(0,3)</code>، وأقصى عمق 4.</div>
+</section>
+
+<!-- 36 ========== ACK 2,2 ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Ack(2, 2)</span>: 27 استدعاءً</h2>
+  <table class="trace sm">
+    <tr><th>الخطوة</th><th>ما نحسبه</th><th>الناتج</th></tr>
+    <tr><td>1</td><td dir="ltr">Ack(2,2) = Ack(1, Ack(2,1))</td><td>نحتاج <span class="en">Ack(2,1)</span> أولًا</td></tr>
+    <tr><td>2</td><td dir="ltr">Ack(2,1) = Ack(1, Ack(2,0))</td><td>نحتاج <span class="en">Ack(2,0)</span> أولًا</td></tr>
+    <tr><td>3</td><td dir="ltr">Ack(2,0) = Ack(1,1)</td><td class="chg"><span dir="rtl">3 (4 استدعاءات)</span></td></tr>
+    <tr><td>4</td><td dir="ltr">Ack(2,1) = Ack(1,3)</td><td class="chg">5</td></tr>
+    <tr><td>5</td><td dir="ltr">Ack(2,2) = Ack(1,5)</td><td class="chg">7</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">الاستدعاءات (جُرّبت)</b><code class="i">7 + 8 + 12 = 27</code>: أول 7 حتى <code class="i">Ack(0,2)</code>، ثم 8 لحساب <code class="i">Ack(1,3)</code>، ثم 12 لحساب <code class="i">Ack(1,5)</code>. و <code class="i">Ack(1,n) = n + 2</code> يوفّر عليكم التتبّع.</div>
+</section>
+
+<!-- 37 ========== EXAM 1 (moved What) ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">استدعاء مزدوج</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int What(int n)
+{
+    if (n == 0)
+        return 1;
+    return What(n - 1) + What(n - 1);
+}
+      </pre>
+      <p class="small">(أ) ماذا تعيد <code class="i">What(3)</code>؟ (ب) ما هدف العملية؟ (ج) كم استدعاءً يحدث في <code class="i">What(3)</code>؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">What(0) = 1</code>، <code class="i">What(1) = 2</code>، <code class="i">What(2) = 4</code>، <code class="i">What(3) = <b>8</b></code>.</p>
+      <p class="small">(ب) تحسب <code class="i">2<sup>n</sup></code> (<code class="i">What(10) = 1024</code>).</p>
+      <p class="small">(ج) <b>15</b> استدعاءً: <code class="i">1 + 2 + 4 + 8</code>. عددها <code class="i">2<sup>n+1</sup> - 1</code> (جُرّبت: 1، 3، 7، 15، 31 لـ n = 0…4). عملية <b>أسيّة</b> بينما <code class="i">Pow2</code> من D01 تحتاج <code class="i">n + 1</code> فقط.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، 2024–2026، أسئلة تتبّع عملية تراجعية</div>
+</section>
+
+<!-- 38 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">شجرة استدعاءات فيبوناتشي</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">استعملوا عملية <code class="i">Fib</code> من هذا الدرس، واحسبوا <code class="i">Fib(5)</code>:</p>
+      <p class="small">(أ) ارسموا شجرة الاستدعاءات. (ب) كم استدعاءً يحدث؟ وكم منها <b>شروط توقّف</b> (أوراق)؟ (ج) كم مرّة تُحسب <code class="i">Fib(2)</code>؟ (د) ما قيمة <code class="i">Fib(5)</code>؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) الجذر 5 وابناه 4 و 3؛ وابنا 4 هما 3 و 2؛ وابنا 3 هما 2 و 1؛ وهكذا حتى 1 و 0 (انظروا شريحة <span class="en">Fib(5)</span>).</p>
+      <p class="small">(ب) <b>15</b> استدعاءً، منها <b>8</b> أوراق: <code class="i">Fib(1)</code> خمس مرّات و <code class="i">Fib(0)</code> ثلاث مرّات.</p>
+      <p class="small">(ج) <b>3</b> مرّات. (د) <code class="i">Fib(5) = 5</code> (جُرّبت).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، أسئلة تتبّع عملية تراجعية بشجرة استدعاءات</div>
+</section>
+
+<!-- 39 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">ثلاثة استدعاءات</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Mmm(int n)
+{
+    if (n &lt;= 2)
+        return 1;
+    return Mmm(n - 1) + Mmm(n - 2) + Mmm(n - 3);
+}
+      </pre>
+      <p class="small">(أ) احسبوا <code class="i">Mmm(5)</code> بجدول. (ب) كم استدعاءً يحدث؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>n</th><th>Mmm(n)</th><th>الاستدعاءات</th></tr>
+        <tr><td>3</td><td>1+1+1 = 3</td><td>4</td></tr>
+        <tr><td>4</td><td>3+1+1 = 5</td><td>7</td></tr>
+        <tr><td>5</td><td>5+3+1 = 9</td><td>13</td></tr>
+      </table>
+      <p class="small">(أ) <b>9</b>. (ب) <b>13</b>: <code class="i">1 + 7 + 4 + 1</code> (جُرّبت).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، أسئلة تتبّع عملية تراجعية</div>
+</section>
+
+<!-- 40 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">أكرمان</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">العملية <code class="i">Ack</code> كما في الدرس. (أ) تتبّعوا <code class="i">Ack(1, 2)</code> واكتبوا قيمتها. (ب) كم استدعاءً؟ (ج) ما أقصى عدد من الاستدعاءات المفتوحة معًا في الراصة؟ (د) خمّنوا <code class="i">Ack(1, 10)</code> دون تتبّع.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">Ack(1,2) = Ack(0, Ack(1,1)) = Ack(0, 3) = 4</code> (بعد <code class="i">Ack(1,1) = Ack(0, Ack(1,0)) = Ack(0, 2) = 3</code>).</p>
+      <p class="small">(ب) <b>6</b> استدعاءات. (ج) <b>4</b>: <code class="i">Ack(1,2), Ack(1,1), Ack(1,0), Ack(0,1)</code>.</p>
+      <p class="small">(د) <code class="i">Ack(1,n) = n + 2</code> ← <b>12</b> (تحقّقنا من الصيغة بالتشغيل حتى <code class="i">n = 6</code>).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، أسئلة استدعاء متداخل</div>
+</section>
+
+<!-- 41 ========== EXAM 5 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 5 <span class="tag">اكتبوا + تعقيد</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">(أ) اكتبوا عملية <code class="i">IterFib(int n)</code> <b>بلا</b> استدعاء ذاتي تعيد <code class="i">Fib(n)</code> (<code class="i">n &gt;= 0</code>). (ب) لـ <code class="i">n = 30</code>: كم دورة تحتاج حلقة التكرار، وكم استدعاءً يحتاج <code class="i">Fib</code> التراجعية؟ ما تعقيد كل منهما؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int IterFib(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    int a = 0, b = 1;
+    for (int i = 2; i &lt;= n; i++)
+    {
+        int t = a + b;
+        a = b;
+        b = t;
+    }
+    return b;
+}
+      </pre>
+      <p class="tiny">(ب) <b>29</b> دورة (من 2 إلى 30)، وتعقيدها <b class="en">O(n)</b>. التراجعية: <b>2,692,537</b> استدعاءً، تعقيد <b>أُسّي</b> (≈ <code class="i">1.6<sup>n</sup></code>).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، أسئلة كتابة عملية وتعقيد زمن التشغيل</div>
+</section>
+
+<!-- 42 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <ol class="small">
+    <li class="fragment"><b>شرط توقّف ناقص:</b> <code class="i">Fib(1) = 1</code> وحدها لا تكفي، فـ <code class="i">Fib(2)</code> تستدعي <code class="i">Fib(0)</code>، ثم <code class="i">Fib(-1)</code> … إلى الأبد (فيض الراصة).</li>
+    <li class="fragment"><b>الفهرسة:</b> <code class="i">Fib(5) = 5</code> هو العدد ذو الرقم 5 بدءًا من <code class="i">Fib(0)</code>. وبعض الكتب تبدأ من 1: اقرأوا تعريف السؤال.</li>
+    <li class="fragment"><b>العدّ:</b> عدد الاستدعاءات <b>ليس</b> قيمة <code class="i">Fib(n)</code>: <code class="i">Fib(5) = 5</code> لكن استدعاءاتها 15.</li>
+    <li class="fragment"><b>أكرمان:</b> حساب الاستدعاء الخارجي قبل الداخلي. نحسب <code class="i">Ack(m, n-1)</code> أولًا ثم نضع ناتجه وسيطًا.</li>
+    <li class="fragment"><b>الثقة بالمعادلة:</b> <code class="i">BinetFib</code> لا تصلح لـ <code class="i">n &gt; 70</code>، ومدى <code class="i">int</code> ينتهي عند <code class="i">Fib(46)</code>.</li>
+  </ol>
+</section>
+
+<!-- 43 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">كم استدعاءً (بما فيها الأول) يحدث عند حساب <code class="i">Fib(4)</code> ؟</div>
+    <button class="opt ltr">4</button><button class="opt ltr">9</button><button class="opt ltr">15</button><button class="opt ltr">25</button>
+    <div class="why callout ok">شجرة الاستدعاءات (شريحة شجرة Fib(4)): 9 عقد. (و <code class="i">Fib(5)</code> تحتاج 15، و <code class="i">Fib(6)</code> تحتاج 25.)</div>
+  </div>
+</section>
+
+<!-- 44 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ما قيمة <code class="i">Ack(2, 3)</code> ؟</div>
+    <button class="opt ltr">8</button><button class="opt ltr">9</button><button class="opt ltr">10</button>
+    <div class="why callout ok"><code class="i">Ack(2, n) = 2n + 3</code> ← <code class="i">2·3 + 3 = 9</code> (جُرّبت، وتحتاج 44 استدعاءً).</div>
+  </div>
+</section>
+
+<!-- 45 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>فيبوناتشي:</b> <code class="i">Fib(n) = Fib(n-1) + Fib(n-2)</code>، شرطا توقّف، واستدعاءان ← شجرة استدعاءات. 15 استدعاءً لـ <code class="i">Fib(5)</code> و 177 لـ <code class="i">Fib(10)</code>.</li>
+    <li>عدد الاستدعاءات ينمو نحو <code class="i">1.6<sup>n</sup></code> لأننا نعيد حساب القيم نفسها. الحلقة أسرع، والذاكرة <span class="tag">متقدّم</span> تحلّ المشكلة.</li>
+    <li>توجد معادلة مباشرة بالنسبة الذهبية <code class="i">φ</code> لكنها تفشل في الحاسوب بعد <code class="i">n = 70</code>. وفي الطبيعة تظهر الأعداد في النبات (موثّق) أكثر من الجسم (تقريبي).</li>
+    <li><b>أكرمان:</b> استدعاء داخل استدعاء، من الداخل أولًا. نموّها فلكي ولا صيغة بسيطة لها، وعمق راصتها خطير.</li>
+  </ul>
+</section>
+
+<!-- 46 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l3">صعب</span> كم مرّة تُستدعى <code class="i">Fib(1)</code> داخل <code class="i">Fib(7)</code>؟ (بلا رسم الشجرة كلها: فكّروا بالنمط.)</li>
+    <li><span class="lvl l1">سهل</span> أعداد لوكا: <code class="i">L(0) = 2</code> و <code class="i">L(1) = 1</code> و <code class="i">L(n) = L(n-1) + L(n-2)</code>. اكتبوا <code class="i">Lucas(n)</code> التراجعية واحسبوا <code class="i">Lucas(6)</code>.</li>
+    <li><span class="lvl l2">متوسط</span> أرانب بتوأم: كل زوج بالغ يلد <b>زوجين</b> كل شهر. <code class="i">R(1) = R(2) = 1</code> و <code class="i">R(n) = R(n-1) + 2·R(n-2)</code>. احسبوا <code class="i">R(6)</code>.</li>
+    <li><span class="lvl l3">صعب</span> احسبوا <code class="i">Ack(2, 1)</code> بتتبّع كامل، واذكروا عدد الاستدعاءات.</li>
+    <li><span class="lvl l1">سهل</span> استعملوا <code class="i">BinetFib</code> لحساب <code class="i">Fib(20)</code>. وما أكبر <code class="i">n</code> تكفيه <code class="i">int</code> في <code class="i">Fib</code>؟</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اكتبوا <code class="i">Calls(int n)</code> تعيد عدد استدعاءات <code class="i">Fib(n)</code> <b>دون عدّاد عام</b>. ما قيمتها لـ <code class="i">n = 10</code>؟</li>
+  </ol>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 47 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Lucas(int n)
+{
+    if (n == 0)
+        return 2;
+    if (n == 1)
+        return 1;
+    return Lucas(n - 1) + Lucas(n - 2);
+}
+static int Calls(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return 1 + Calls(n - 1) + Calls(n - 2);
+}
+    </pre>
+    <ol class="small">
+      <li><b>13</b> مرّة (عدد أوراق <code class="i">Fib(1)</code> في <code class="i">Fib(7)</code> هو <code class="i">Fib(7)</code>).</li>
+      <li><code class="i">2, 1, 3, 4, 7, 11, 18</code> ← <b>Lucas(6) = 18</b>.</li>
+      <li><code class="i">1, 1, 3, 5, 11, 21</code> ← <b>R(6) = 21</b>.</li>
+      <li><code class="i">Ack(2,1) = Ack(1, Ack(2,0)) = Ack(1,3) = 5</code>، و<b>14</b> استدعاءً.</li>
+      <li><b>6765</b>، وأكبر <code class="i">n</code> هو <b>46</b> (<code class="i">Fib(47) = 2971215073</code> أكبر من <code class="i">2147483647</code>).</li>
+      <li><code class="i">Calls(10) = 177</code>.</li>
+    </ol>
+  </div>
+  <div class="callout ok tiny"><b class="h">كلها جُرّبت</b>القيم الحسابية أعلاه من تشغيل فعليّ، ومنها <code class="i">Calls(5) = 15</code>.</div>
+</section>
+
+</body>
+</html>

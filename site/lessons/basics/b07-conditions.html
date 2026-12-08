@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشروط: bool و if</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="7">
+<meta name="lesson:id" content="B07">
+<meta name="lesson:summary" content="النمط bool، عوامل المقارنة والمنطق وجداول الصحّة، if وelse وelse if والشروط المتداخلة، نفي الشروط، أنماط شائعة وأخطاء امتحانية (= و ==، الفاصلة بعد if، مقارنة double).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>الشروط</h1>
+  <div class="sub"><span class="en">bool</span> و <span class="en">if / else</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B07 ★</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>البرنامج الذي يقرّر</h2>
+  <p>حتى الآن كان برنامجنا ينفّذ كل سطر بالترتيب، دائمًا. لكن في الحياة نقرّر:</p>
+  <ul>
+    <li class="fragment"><b>إذا</b> كانت العلامة 60 أو أكثر: «نجح». <b>وإلا</b>: «لم ينجح».</li>
+    <li class="fragment"><b>إذا</b> كان العدد يقبل القسمة على 2: «زوجي». <b>وإلا</b>: «فردي».</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">تذكّروا درس B01</b>قلنا إن لبنات الخوارزمية ثلاث: تسلسل، <b>شرط</b>، تكرار. اليوم نتعلّم الشرط، وهو أكثر ما يُسأل عنه في الامتحان.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة وحساب <span class="term">تعبير بولياني<span class="en">boolean expression</span></span> بعوامل المقارنة <code class="i">== != &lt; &gt; &lt;= &gt;=</code> والمنطق <code class="i">&amp;&amp; || !</code>.</li>
+    <li class="fragment">بناء جدول صحّة، ومعرفة ترتيب أولويات <code class="i">!</code> ثم <code class="i">&amp;&amp;</code> ثم <code class="i">||</code> واستعمال الأقواس.</li>
+    <li class="fragment">كتابة <code class="i">if</code> و <code class="i">if/else</code> و <code class="i">else if</code> والشروط المتداخلة، وتتبّع الفرع الذي يُنفَّذ.</li>
+    <li class="fragment">كتابة الأنماط الشائعة: زوجي/فردي، ضمن مجال، أكبر ثلاثة أعداد، سنة كبيسة.</li>
+    <li class="fragment">اكتشاف أخطاء الشروط: <code class="i">=</code> بدل <code class="i">==</code>، فاصلة بعد <code class="i">if</code>، مقارنة <code class="i">double</code>.</li>
+  </ul>
+</section>
+
+<!-- 4 BOOL -->
+<section class="slide">
+  <h2>النمط <span class="en">bool</span>: صحيح أو خطأ</h2>
+  <p>المتغيّر من النمط <code class="i">bool</code> يحمل إحدى قيمتين فقط: <code class="i">true</code> (صحيح) أو <code class="i">false</code> (خطأ).</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="قيمة مباشرة|نتيجة مقارنة: هل 7 أكبر من 5؟|نتيجة مقارنة أخرى|نطبعها: تظهر بحرف كبير True / False">
+bool a = true;
+int x = 7;
+bool b = x &gt; 5;
+Console.WriteLine(a + " " + b);
+    </pre>
+    <div class="out fragment">True True</div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>كل مقارنة هي <b>سؤال جوابه نعم أو لا</b>، ونتيجتها قيمة <code class="i">bool</code>. وتُطبَع <code class="i">True</code> و <code class="i">False</code> بحرف كبير.</div>
+</section>
+
+<!-- 5 RELATIONAL -->
+<section class="slide">
+  <h2>عوامل المقارنة</h2>
+  <p>لنفرض <code class="i">int x = 7;</code></p>
+  <table class="cmp">
+    <tr><th>العامل</th><th>المعنى</th><th>مثال</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">==</code></td><td>يساوي</td><td class="ltr"><code class="i">x == 8</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">!=</code></td><td>لا يساوي</td><td class="ltr"><code class="i">x != 8</code></td><td class="ltr">True</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&gt;</code> / <code class="i">&lt;</code></td><td>أكبر / أصغر</td><td class="ltr"><code class="i">x &gt; 5</code></td><td class="ltr">True</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&gt;=</code></td><td>أكبر أو يساوي</td><td class="ltr"><code class="i">x &gt;= 8</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&lt;=</code></td><td>أصغر أو يساوي</td><td class="ltr"><code class="i">x &lt;= 7</code></td><td class="ltr">True</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">ترتيب الرمزين</b>نكتب <code class="i">&gt;=</code> و <code class="i">&lt;=</code> و <code class="i">!=</code> (وليس <code class="i">=&gt;</code> أو <code class="i">=&lt;</code>).</div>
+</section>
+
+<!-- 6 = VS == -->
+<section class="slide">
+  <h2><span class="en">=</span> للإسناد و <span class="en">==</span> للمقارنة</h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h"><code class="i">x = 5</code></b>تعليمة: <b>تضع</b> 5 في x. (الإسناد، درس B02)</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h"><code class="i">x == 5</code></b>سؤال: <b>هل</b> x يساوي 5؟ والجواب <code class="i">True</code> أو <code class="i">False</code>.</div>
+    </div>
+  </div>
+  <div class="cols fragment">
+    <pre class="code sm">
+int x = 3;
+if (x = 5) Console.WriteLine("five");
+    </pre>
+    <div class="out">error CS0029: Cannot implicitly convert type 'int' to 'bool'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">في <span class="en">C#</span></b>الخطأ يظهر عند الترجمة (خطأ صياغة). وفي لغات أخرى قد يعمل البرنامج ويعطي نتيجة خاطئة، فتعوّدوا على <code class="i">==</code>.</div>
+</section>
+
+<!-- 7 LOGICAL OPS -->
+<section class="slide">
+  <h2>العوامل المنطقية: <span class="en">&amp;&amp;</span> و <span class="en">||</span> و <span class="en">!</span></h2>
+  <div class="cols c3">
+    <div class="callout"><b class="h"><code class="i">&amp;&amp;</code> «و» (AND)</b>صحيح فقط إذا كان <b>الاثنان</b> صحيحين.<div class="small muted">العلامة ≥ 60 <b>و</b> الحضور ≥ 80</div></div>
+    <div class="callout warn fragment"><b class="h"><code class="i">||</code> «أو» (OR)</b>صحيح إذا كان <b>واحد على الأقل</b> صحيحًا.<div class="small muted">اليوم سبت <b>أو</b> جمعة</div></div>
+    <div class="callout ok fragment"><b class="h"><code class="i">!</code> «ليس» (NOT)</b>يعكس القيمة.<div class="small muted">ليس ممطرًا</div></div>
+  </div>
+  <p class="fragment">نستعملها لدمج المقارنات: <code class="i">x &gt; 0 &amp;&amp; x &lt; 10</code> تعني: x موجب <b>و</b> أصغر من 10.</p>
+</section>
+
+<!-- 8 TRUTH TABLES -->
+<section class="slide">
+  <h2>جداول الصحّة: <span class="en">&amp;&amp;</span> و <span class="en">||</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>a</th><th>b</th><th class="ltr">a &amp;&amp; b</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">true</td><td class="ltr"><b>true</b></td></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+    </table>
+    <table class="cmp">
+      <tr><th>a</th><th>b</th><th class="ltr">a || b</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">false</td><td class="ltr"><b>false</b></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">احفظوا</b><code class="i">&amp;&amp;</code> لا تكون صحيحة إلا في حالة واحدة (الاثنان true). و <code class="i">||</code> لا تكون خاطئة إلا في حالة واحدة (الاثنان false).</div>
+</section>
+
+<!-- 9 NOT + SHORT CIRCUIT -->
+<section class="slide">
+  <h2>جدول <span class="en">!</span> وطريقة التقييم</h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>a</th><th class="ltr">!a</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td></tr>
+    </table>
+    <div class="fragment">
+      <pre class="code sm">
+int z = 0;
+Console.WriteLine(z != 0 &amp;&amp; 10 / z &gt; 1);
+      </pre>
+      <div class="out">False</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">تقييم مختصر <span class="tag">فكرة</span></b>في <code class="i">&amp;&amp;</code> إذا كان الطرف الأيسر <code class="i">false</code> فالنتيجة <code class="i">false</code> ولا يُحسَب الطرف الآخر. لذلك لم تحدث قسمة على صفر. وبالمثل <code class="i">||</code> تتوقف عند أول <code class="i">true</code>.</div>
+</section>
+
+<!-- 10 PRECEDENCE -->
+<section class="slide">
+  <h2>ترتيب الأولويات والأقواس</h2>
+  <ol>
+    <li class="fragment">الحساب <code class="i">+ - * / %</code> ثم المقارنة <code class="i">&lt; &gt; == …</code></li>
+    <li class="fragment"><code class="i">!</code> (الأعلى بين المنطقية) ثم <code class="i">&amp;&amp;</code> ثم <code class="i">||</code> (الأدنى).</li>
+  </ol>
+  <div class="cols fragment">
+    <pre class="code xs">
+Console.WriteLine(true || false &amp;&amp; false);
+Console.WriteLine((true || false) &amp;&amp; false);
+Console.WriteLine(!true &amp;&amp; false);
+Console.WriteLine(!(true &amp;&amp; false));
+    </pre>
+    <div class="out fragment">True
+False
+False
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">كالضرب والجمع</b><code class="i">&amp;&amp;</code> «يُنفَّذ قبل» <code class="i">||</code> كما يُنفَّذ الضرب قبل الجمع. عند الشك استعملوا الأقواس.</div>
+</section>
+
+<!-- 11 RANGE -->
+<section class="slide">
+  <h2>الانتماء إلى مجال: <span class="en">1 &lt; x &lt; 5</span> لا تُكتب هكذا</h2>
+  <div class="cols">
+    <pre class="code sm">
+int x = 3;
+bool r = 1 &lt; x &lt; 5;
+    </pre>
+    <div class="out fragment">error CS0019: Operator '&lt;' cannot be applied to operands of type 'bool' and 'int'</div>
+  </div>
+  <p class="fragment">السبب: <code class="i">1 &lt; x</code> تصبح <code class="i">bool</code> ثم نقارنها بـ 5. الصحيح: مقارنتان نربطهما بـ «و».</p>
+  <div class="cols fragment">
+    <pre class="code sm">
+bool inRange = 1 &lt; x &amp;&amp; x &lt; 5;
+bool outside = x &lt; 1 || x &gt; 5;
+    </pre>
+    <div class="callout ok small">من 3: <code class="i">inRange=True</code>. من 9: <code class="i">inRange=False</code> و <code class="i">outside=True</code>. وللخارج نستعمل «أو».</div>
+  </div>
+</section>
+
+<!-- 12 EVAL TRACE -->
+<section class="slide">
+  <h2>نحسب تعبيرًا بوليانيًّا خطوة خطوة</h2>
+  <p>لنفرض <code class="i">a = 3</code> و <code class="i">b = 8</code>. احسبوا: <code class="i">a &gt; 1 &amp;&amp; b &lt; 5 || a == 3</code></p>
+  <table class="trace">
+    <tr><th class="ltr">a &gt; 1</th><th class="ltr">b &lt; 5</th><th class="ltr">a &gt; 1 &amp;&amp; b &lt; 5</th><th class="ltr">a == 3</th><th class="ltr">النتيجة</th></tr>
+    <tr><td>True</td><td>False</td><td>False</td><td>True</td><td class="chg">True</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">الطريقة</b>1) احسبوا كل مقارنة. 2) طبّقوا <code class="i">&amp;&amp;</code> (False). 3) ثم <code class="i">||</code> مع <code class="i">a == 3</code> (True) فالنتيجة <code class="i">True</code>.</div>
+  <div class="callout warn fragment"><b class="h">جرّبوا</b>ما نتيجة <code class="i">!(a &gt; 1) || b &gt; 5</code> ؟ الجواب: <code class="i">False || True = True</code>.</div>
+</section>
+
+<!-- 12b NEGATION -->
+<section class="slide">
+  <h2>نفي الشرط: كيف نكتب «عكس» تعبير؟</h2>
+  <table class="cmp">
+    <tr><th>الشرط</th><th>عكسه</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x &gt; 5</code></td><td class="ltr"><code class="i">x &lt;= 5</code> <span class="muted">(وليس <code class="i">x &lt; 5</code>)</span></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x == 3</code></td><td class="ltr"><code class="i">x != 3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a &amp;&amp; b</code></td><td class="ltr"><code class="i">!a || !b</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a || b</code></td><td class="ltr"><code class="i">!a &amp;&amp; !b</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x &gt;= 1 &amp;&amp; x &lt;= 10</code></td><td class="ltr"><code class="i">x &lt; 1 || x &gt; 10</code></td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">القاعدة (قانون دي مورغان)</b>عند النفي: نعكس كل مقارنة، ونبدّل <code class="i">&amp;&amp;</code> بـ <code class="i">||</code> والعكس. جرّبناها على كل القيم الممكنة فتساوى الطرفان دائمًا.</div>
+</section>
+
+<!-- 13 IF -->
+<section class="slide">
+  <h2>التعليمة <span class="en">if</span>: نفّذ فقط إذا تحقّق الشرط</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2-4|5" data-caps="متغيّر العلامة|إذا كان الشرط صحيحًا ننفّذ الكتلة {}|هذا السطر يُنفَّذ دائمًا">
+int score = 75;
+if (score &gt;= 60)
+{
+    Console.WriteLine("Pass");
+}
+Console.WriteLine("Done");
+    </pre>
+    <div class="out fragment">Pass
+Done</div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>الشرط <code class="i">bool</code> بين قوسين. إذا كان <code class="i">false</code> نتخطّى الكتلة (مع <code class="i">score = 40</code> يُطبع <code class="i">Done</code> فقط).</div>
+</section>
+
+<!-- 14 IF ELSE -->
+<section class="slide">
+  <h2><span class="en">if / else</span>: طريقان</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="1|2|3-5|6-9" data-caps="العدد 7|هل باقي القسمة على 2 يساوي 0؟|إذا نعم: زوجي|وإلا: فردي">
+int n = 7;
+if (n % 2 == 0)
+{
+    Console.WriteLine("even");
+}
+else
+{
+    Console.WriteLine("odd");
+}
+    </pre>
+    <div class="out fragment">odd</div>
+  </div>
+  <div class="callout fragment"><b class="h">ينفَّذ فرع واحد فقط</b>إمّا كتلة <code class="i">if</code> أو كتلة <code class="i">else</code>، ولا يحدث الاثنان معًا.</div>
+</section>
+
+<!-- 15 ELSE IF -->
+<section class="slide">
+  <h2><span class="en">else if</span>: عدّة احتمالات</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="العلامة 85|هل ≥ 90؟ لا|هل ≥ 80؟ نعم: يطبع B ثم يخرج من السلسلة|لن يُفحَص|لن يُفحَص">
+int score = 85;
+if (score &gt;= 90) Console.WriteLine("A");
+else if (score &gt;= 80) Console.WriteLine("B");
+else if (score &gt;= 70) Console.WriteLine("C");
+else Console.WriteLine("F");
+    </pre>
+    <div class="out fragment">B</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">السلسلة</b>تُفحَص الشروط <b>من الأعلى</b>، وعند أول شرط صحيح تُنفَّذ كتلته وتنتهي السلسلة كلّها. <code class="i">else</code> الأخيرة (اختيارية) لكل الحالات الباقية.</div>
+</section>
+
+<!-- 16 TRACE ELSE IF -->
+<section class="slide">
+  <h2>نتتبّع الفرع الذي يُنفَّذ</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (num % 3 == 0 &amp;&amp; num % 5 == 0)
+    res = "both";
+else if (num % 3 == 0)
+    res = "three";
+else if (num % 5 == 0)
+    res = "five";
+else
+    res = "none";
+    </pre>
+    <table class="trace">
+      <tr><th class="ltr">num</th><th class="ltr">num%3==0</th><th class="ltr">num%5==0</th><th class="ltr">res</th></tr>
+      <tr><td>15</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+      <tr><td>7</td><td>False</td><td>False</td><td class="chg">none</td></tr>
+      <tr><td>30</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+      <tr><td>21</td><td>True</td><td>False</td><td class="chg">three</td></tr>
+      <tr><td>0</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>يجب أن يأتي شرط «الاثنين معًا» <b>أولًا</b>، وإلا لما وصلنا إليه. والصفر يقبل القسمة على أيّ عدد.</div>
+</section>
+
+<!-- 17 ORDER MATTERS -->
+<section class="slide">
+  <h2>الترتيب مهم! وفرق بين <span class="en">else if</span> وسلسلة <span class="en">if</span></h2>
+  <div class="cols">
+    <div>
+      <h3>أ) ترتيب خاطئ</h3>
+      <pre class="code xs">
+int score = 95;
+if (score &gt;= 60) Console.WriteLine("pass");
+else if (score &gt;= 90) Console.WriteLine("excellent");
+      </pre>
+      <div class="out fragment">pass</div>
+      <div class="small fragment">لن يصل إلى «excellent» أبدًا.</div>
+    </div>
+    <div class="fragment">
+      <h3>ب) ثلاثة <code class="i">if</code> منفصلة</h3>
+      <pre class="code xs">
+if (score &gt;= 90) Console.WriteLine("A");
+if (score &gt;= 80) Console.WriteLine("B");
+if (score &gt;= 70) Console.WriteLine("C");
+      </pre>
+      <div class="out">A
+B
+C</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>الأكثر تخصيصًا أولًا. و <code class="i">else if</code> تتوقف عند أول نجاح، أمّا <code class="i">if</code> المنفصلة فتُفحَص كلّها.</div>
+</section>
+
+<!-- 18 NESTED -->
+<section class="slide">
+  <h2>شرط داخل شرط (متداخل)</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2-3|4|5-7" data-caps="a وb|إذا كان a أكبر من b ندخل الكتلة|نفحص هل يقبل a القسمة على b|وإلا (a ليس أكبر) نطبع Z">
+int a = 12, b = 5;
+if (a &gt; b)
+{
+    if (a % b == 0) Console.WriteLine("X");
+    else Console.WriteLine("Y");
+}
+else Console.WriteLine("Z");
+    </pre>
+    <div class="out fragment">Y</div>
+  </div>
+  <div class="callout fragment"><b class="h">تتبّع</b>12 &gt; 5 صحيح، ثم 12 % 5 يساوي 2 وهو ليس 0 فنطبع <code class="i">Y</code>. مع <code class="i">a=10, b=5</code> نطبع <code class="i">X</code>، ومع <code class="i">a=3, b=5</code> نطبع <code class="i">Z</code>.</div>
+</section>
+
+<!-- 19 DANGLING ELSE -->
+<section class="slide">
+  <h2>أيّ <span class="en">if</span> يتبع هذا <span class="en">else</span>؟</h2>
+  <div class="cols">
+    <pre class="code xs">
+int a = -1, b = 1;
+if (a &gt; 0)
+    if (b &gt; 0) Console.WriteLine("A");
+    else Console.WriteLine("B");
+Console.WriteLine("end");
+    </pre>
+    <div class="out fragment">end</div>
+  </div>
+  <p class="fragment small">يتبع <code class="i">else</code> أقرب <code class="i">if</code> إليه (الداخلية)، وليس الأولى كما توحي المسافات! فلم يُطبع <code class="i">B</code>. نفرض ما نقصده بالأقواس:</p>
+  <div class="cols fragment">
+    <pre class="code xs">
+if (a &gt; 0)
+{
+    if (b &gt; 0) Console.WriteLine("A");
+}
+else Console.WriteLine("B");
+    </pre>
+    <div class="out">B</div>
+  </div>
+</section>
+
+<!-- 20 BOOL RETURN -->
+<section class="slide">
+  <h2>نبسّط الشرط: التعبير هو القيمة</h2>
+  <div class="cols">
+    <pre class="code sm">
+int n = 7;
+bool even = n % 2 == 0;
+Console.WriteLine(even);
+Console.WriteLine(even == false);
+Console.WriteLine(!even);
+    </pre>
+    <div class="out fragment">False
+True
+True</div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th>طويل</th><th>مختصر</th></tr>
+    <tr><td class="ltr"><code class="i">if (even == true)</code></td><td class="ltr"><code class="i">if (even)</code></td></tr>
+    <tr><td class="ltr"><code class="i">if (even == false)</code></td><td class="ltr"><code class="i">if (!even)</code></td></tr>
+    <tr><td class="ltr"><code class="i">if (x &gt; 5) b = true; else b = false;</code></td><td class="ltr"><code class="i">b = x &gt; 5;</code></td></tr>
+  </table>
+</section>
+
+<!-- 21 MAX OF 3 -->
+<section class="slide">
+  <h2>نمط: أكبر ثلاثة أعداد</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="نفترض أن الأول هو الأكبر|إذا وجدنا أكبر منه نستبدل|نفعل الشيء نفسه مع الثالث|النتيجة 9">
+int p = 4, q = 9, r = 6;
+int m = p;
+if (q &gt; m) m = q;
+if (r &gt; m) m = r;
+    </pre>
+    <div class="out fragment">m = 9</div>
+  </div>
+  <p class="fragment">طريقة ثانية بشروط مركّبة (تعطي 9 أيضًا):</p>
+  <pre class="code xs fragment">
+if (p &gt;= q &amp;&amp; p &gt;= r) m = p;
+else if (q &gt;= p &amp;&amp; q &gt;= r) m = q;
+else m = r;
+  </pre>
+</section>
+
+<!-- 22 LEAP -->
+<section class="slide">
+  <h2>نمط: السنة الكبيسة</h2>
+  <p>كبيسة إذا قبلت القسمة على 4 <b>ولم</b> تقبلها على 100، <b>أو</b> قبلت القسمة على 400.</p>
+  <div class="cols">
+    <pre class="code sm">
+bool leap = (y % 4 == 0 &amp;&amp; y % 100 != 0)
+            || y % 400 == 0;
+    </pre>
+    <table class="trace">
+      <tr><th>y</th><th class="ltr">y%4==0 &amp;&amp; y%100!=0</th><th class="ltr">y%400==0</th><th>leap</th></tr>
+      <tr><td>2024</td><td>True</td><td>False</td><td class="chg">True</td></tr>
+      <tr><td>1900</td><td>False</td><td>False</td><td class="chg">False</td></tr>
+      <tr><td>2000</td><td>False</td><td>True</td><td class="chg">True</td></tr>
+      <tr><td>2023</td><td>False</td><td>False</td><td class="chg">False</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">للتذكّر</b>1900 و 2100 ليستا كبيستين، و 2000 كبيسة.</div>
+</section>
+
+<!-- 23 SEMICOLON TRAP -->
+<section class="slide">
+  <h2>فخّ: فاصلة منقوطة بعد <span class="en">if</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int x = 3;
+if (x &gt; 5);
+    Console.WriteLine("big");
+    </pre>
+    <div class="out fragment">big</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">لماذا؟</b>الفاصلة <code class="i">;</code> تعني «تعليمة فارغة» هي كتلة <code class="i">if</code>. فينتهي الشرط عندها، وسطر الطباعة بعده <b>ينفَّذ دائمًا</b> رغم أن <code class="i">x &gt; 5</code> خاطئ! المترجم يعطي تحذيرًا فقط (CS0642) ولا يرفض البرنامج.</div>
+  <div class="callout ok fragment"><b class="h">الوقاية</b>لا نكتب <code class="i">;</code> بعد <code class="i">if (...)</code> ولا بعد <code class="i">else</code>. ونضع الأقواس <code class="i">{ }</code> دائمًا.</div>
+</section>
+
+<!-- 24 FLOAT -->
+<section class="slide">
+  <h2>فخّ: مقارنة <span class="en">double</span> بـ <span class="en">==</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3" data-caps="مجموع كان يجب أن يساوي 0.3|لكن قيمته الحقيقية أبعد قليلًا|نقارن بفرق صغير جدًّا">
+double w = 0.1 + 0.2;
+Console.WriteLine(w == 0.3);
+Console.WriteLine(w);
+Console.WriteLine(Math.Abs(w - 0.3) &lt; 0.0001);
+    </pre>
+    <div class="out fragment">False
+0.30000000000000004
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>الأعداد العشرية تُخزَّن تقريبيًّا، فلا نقارنها بـ <code class="i">==</code>. نقارن «الفرق المطلق أصغر من عدد صغير» (استعملنا <code class="i">Math.Abs</code> من درس B06). مع الأعداد الصحيحة <code class="i">==</code> آمنة.</div>
+</section>
+
+<!-- 25 DOUBLE VS INT DIV -->
+<section class="slide">
+  <h2>انتبهوا: القسمة الصحيحة داخل الشرط</h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine(10 / 4 == 2.5);
+Console.WriteLine(10 / 4.0 == 2.5);
+Console.WriteLine(10 / 4 == 2);
+    </pre>
+    <div class="out fragment">False
+True
+True</div>
+  </div>
+  <div class="callout fragment"><b class="h">لأن</b><code class="i">10 / 4</code> قسمة صحيحة تعطي <code class="i">2</code>، و <code class="i">10 / 4.0</code> تعطي <code class="i">2.5</code> (درس B03). لذلك نقيّم الطرفين كما يفعل الحاسوب تمامًا، لا كما نظنّ.</div>
+</section>
+
+<!-- 26 MISTAKES -->
+<section class="slide">
+  <h2>أخطاء شائعة في الشروط</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة</th><th>الصحيح</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x = 5)</code></td><td>خطأ ترجمة</td><td class="ltr"><code class="i">if (x == 5)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (1 &lt; x &lt; 5)</code></td><td>خطأ ترجمة</td><td class="ltr"><code class="i">if (1 &lt; x &amp;&amp; x &lt; 5)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x == 3 || 4)</code></td><td>خطأ ترجمة</td><td class="ltr"><code class="i">if (x == 3 || x == 4)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x &gt; 5);</code></td><td>خطأ منطقي صامت</td><td class="ltr"><code class="i">if (x &gt; 5)</code></td></tr>
+    <tr class="fragment"><td>ترتيب <code class="i">else if</code> خاطئ</td><td>خطأ منطقي صامت</td><td>الأكثر تخصيصًا أولًا</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">w == 0.3</code> (double)</td><td>خطأ منطقي صامت</td><td class="ltr"><code class="i">Math.Abs(w-0.3) &lt; 0.0001</code></td></tr>
+  </table>
+</section>
+
+<!-- 27 EXAM 1 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p>اكتبوا ما يُطبع في كل حالة من الحالات: (1) <code class="i">a=12, b=5</code> (2) <code class="i">a=10, b=5</code> (3) <code class="i">a=3, b=5</code></p>
+  <div class="cols">
+    <pre class="code xs">
+if (a &gt; b)
+{
+    if (a % b == 0)
+        Console.WriteLine("X");
+    else
+        Console.WriteLine("Y");
+}
+else
+    Console.WriteLine("Z");
+Console.WriteLine("W");
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="cmp">
+        <tr><th>a, b</th><th>a &gt; b</th><th>a % b</th><th>المطبوع</th></tr>
+        <tr><td class="ltr">12, 5</td><td>True</td><td>2</td><td class="ltr">Y ثم W</td></tr>
+        <tr><td class="ltr">10, 5</td><td>True</td><td>0</td><td class="ltr">X ثم W</td></tr>
+        <tr><td class="ltr">3, 5</td><td>False</td><td>-</td><td class="ltr">Z ثم W</td></tr>
+      </table>
+      <div class="small">السطر الأخير خارج الشرط، فيُطبع <code class="i">W</code> دائمًا.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، الفصل الأول، سؤال «ماذا تطبع؟» (تتبّع بشروط)</div>
+</section>
+
+<!-- 28 EXAM 2 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">ماذا تفعل الشيفرة؟</span> <span class="lvl l2">متوسط</span></h2>
+  <p>اقرؤوا الشيفرة. (أ) ما المطبوع إذا <code class="i">x=8, y=-3</code>؟ (ب) وإذا <code class="i">x=-1, y=-2</code>؟ (ج) ما هدف الشيفرة؟</p>
+  <div class="cols">
+    <pre class="code xs">
+bool p = x &gt; 0 &amp;&amp; y &gt; 0;
+bool q = x &gt; 0 || y &gt; 0;
+bool r = !(x &gt; 0) || y &gt; 0;
+Console.WriteLine(p + " " + q + " " + r);
+if (p) Console.WriteLine("both positive");
+else if (q) Console.WriteLine("one positive");
+else Console.WriteLine("none");
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">False True False
+one positive</div>
+      <div class="out">False False True
+none</div>
+      <div class="small"><b>(ج)</b> تصنّف العددين: كلاهما موجب، أحدهما فقط موجب، أو لا أحد منهما.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 29 EXAM 3 -->
+<section class="slide exam">
+  <h2>اكتبوا مقطعًا <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>المتغيّر <code class="i">double price</code> يحمل سعر مشتريات. إذا كان السعر 500 أو أكثر فالخصم 10%، وإذا كان 200 أو أكثر (وأقل من 500) فالخصم 5%، وإلا فلا خصم. اطبعوا السعر بعد الخصم.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+double final = price;
+if (price &gt;= 500)
+    final = price * 0.9;
+else if (price &gt;= 200)
+    final = price * 0.95;
+Console.WriteLine(final);
+    </pre>
+    <div class="out">250 → 237.5
+600 → 540
+100 → 100</div></div>
+    <div class="small muted">الترتيب: نفحص 500 أولًا. لو فحصنا 200 أولًا لحصل 600 على 5% فقط.</div>
+  </details>
+</section>
+
+<!-- 29b EXAM 4 -->
+<section class="slide exam">
+  <h2>أكملوا الجدول <span class="tag">كتابة + تتبّع</span> <span class="lvl l3">صعب</span></h2>
+  <p>اكتبوا شرطًا يكون صحيحًا إذا قبل العدد <code class="i">n</code> القسمة على 2 <b>أو</b> على 3، لكنه <b>لا</b> يقبلها على 6. ثم اختبروه على القيم 2, 3, 4, 6, 9, 12, 5.</p>
+  <div class="cols">
+    <table class="trace fill sm" data-static>
+      <tr><th>n</th><th class="ltr">n%2==0 || n%3==0</th><th class="ltr">n%6 != 0</th><th>الشرط كله</th></tr>
+      <tr><td>2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>6</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>9</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>5</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    </table>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+if ((n % 2 == 0 || n % 3 == 0) &amp;&amp; n % 6 != 0)
+    Console.WriteLine("yes");
+      </pre>
+      <div class="small">الأقواس ضرورية (لأن <code class="i">&amp;&amp;</code> أقوى من <code class="i">||</code>). النتائج لـ 2, 3, 4, 6, 9, 12, 5: <code class="i">T T T F T F F</code>. (6 و 12 يقبلان القسمة على 6 فيسقطان.)</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، الفصل الأول، سؤال كتابة شرط مركّب</div>
+</section>
+
+<!-- 30 QUIZ -->
+<section class="slide">
+  <h2>اختبار سريع: الأولويات <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">ماذا يطبع <code class="i">Console.WriteLine(true || false &amp;&amp; false);</code> ؟</div>
+    <button class="opt ltr">True</button><button class="opt ltr">False</button><button class="opt">خطأ في الترجمة</button>
+    <div class="why callout ok">أولًا <code class="i">false &amp;&amp; false = false</code>، ثم <code class="i">true || false = true</code>. لو كان الترتيب من اليسار لأصبح <code class="i">(true || false) &amp;&amp; false = false</code>.</div>
+  </div>
+</section>
+
+<!-- 30b QUIZ 2 -->
+<section class="slide">
+  <h2>اختبار سريع (2): أيّ <span class="en">if</span> تتبع <span class="en">else</span>؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا يُطبَع؟
+      <pre class="code xs">
+int a = 5;
+if (a &gt; 3)
+    if (a &gt; 10) Console.WriteLine("A");
+    else Console.WriteLine("B");
+      </pre>
+    </div>
+    <button class="opt ltr">A</button><button class="opt ltr">B</button><button class="opt">لا شيء</button>
+    <div class="why callout ok"><code class="i">a &gt; 3</code> صحيح فندخل، ثم <code class="i">a &gt; 10</code> خاطئ فنذهب إلى <code class="i">else</code> التي تتبع الشرط الداخلي: يُطبع <code class="i">B</code>.</div>
+  </div>
+</section>
+
+<!-- 31 RECAP -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">bool</code> هو <code class="i">true</code> أو <code class="i">false</code>. المقارنة: <code class="i">== != &lt; &gt; &lt;= &gt;=</code>. الإسناد <code class="i">=</code> غير المقارنة <code class="i">==</code>.</li>
+    <li>المنطق: <code class="i">&amp;&amp;</code> (الاثنان) و <code class="i">||</code> (واحد على الأقل) و <code class="i">!</code> (عكس). الأولوية: <code class="i">!</code> ثم <code class="i">&amp;&amp;</code> ثم <code class="i">||</code>.</li>
+    <li>المجال: <code class="i">a &lt;= x &amp;&amp; x &lt;= b</code> (وليس <code class="i">a &lt;= x &lt;= b</code>)، والخارج بـ <code class="i">||</code>.</li>
+    <li><code class="i">if</code> / <code class="i">else</code> / <code class="i">else if</code>: يُنفَّذ فرع واحد، الأكثر تخصيصًا أولًا. <code class="i">else</code> تتبع أقرب <code class="i">if</code>.</li>
+    <li>فخاخ: <code class="i">;</code> بعد <code class="i">if</code>، ومقارنة <code class="i">double</code> بـ <code class="i">==</code>، والقسمة الصحيحة.</li>
+  </ul>
+</section>
+
+<!-- 32 HOMEWORK -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <ol>
+    <li><span class="lvl l1">سهل</span> أكملوا جدول صحّة لـ <code class="i">!a || b</code> بكل الحالات الأربع.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا مقطعًا يطبع هل العدد <code class="i">n</code> موجب أم سالب أم صفر (باستعمال <code class="i">else if</code>).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا شرطًا يكون صحيحًا فقط إذا كان العدد <code class="i">n</code> زوجيًّا <b>وبين</b> 10 و 50 (مشمولان).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا برنامجًا يحوّل علامة (0 إلى 100) إلى تقدير A أو B أو C أو D أو F، وتتبّعوه بثلاث علامات من اختياركم.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا مقطعًا يجد <b>أصغر</b> ثلاثة أعداد، ثم مقطعًا يتحقّق هل <code class="i">year</code> سنة كبيسة (طباعة <code class="i">Leap</code> أو <code class="i">Not leap</code>).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: ولّدوا عددًا عشوائيًّا (درس B06) من 1 إلى 100 واطبعوا «زوجي ووقع في النصف الأول» أو «غير ذلك».</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>حلّ الواجب (1، 2، 3، 4)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) جدول الصحّة لـ <span class="en">!a || b</span> <span class="lvl l1">سهل</span></summary>
+    <table class="trace xs" data-static>
+      <tr><th>a</th><th>b</th><th class="ltr">!a</th><th class="ltr">!a || b</th></tr>
+      <tr><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">true</td></tr>
+      <tr><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+      <tr><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+    </table>
+  </details>
+    <details class="sol"><summary>2) موجب / سالب / صفر <span class="lvl l1">سهل</span></summary>
+      <pre class="code xxs">
+if (n &gt; 0) Console.WriteLine("positive");
+else if (n &lt; 0) Console.WriteLine("negative");
+else Console.WriteLine("zero");
+      </pre>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary>3) زوجي وبين 10 و 50 <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+bool ok = n % 2 == 0 &amp;&amp; n &gt;= 10 &amp;&amp; n &lt;= 50;
+      </pre>
+      <div class="small ltr">12 → true · 13 → false · 10, 50 → true · 9, 51 → false</div>
+    </details>
+    <details class="sol"><summary>4) تقدير العلامة <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+if (g &gt;= 90) Console.WriteLine("A");
+else if (g &gt;= 80) Console.WriteLine("B");
+else if (g &gt;= 70) Console.WriteLine("C");
+else if (g &gt;= 60) Console.WriteLine("D");
+else Console.WriteLine("F");
+      </pre>
+      <div class="small ltr">95 → A · 80 → B (boundary) · 59 → F</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب (5، 6)</h2>
+  <details class="sol"><summary>5) الأصغر + السنة الكبيسة <span class="lvl l3">صعب</span></summary>
+      <pre class="code xxs">
+int m = p;
+if (q &lt; m) m = q;
+if (r &lt; m) m = r;
+
+if ((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0)
+    Console.WriteLine("Leap");
+else Console.WriteLine("Not leap");
+      </pre>
+    </details>
+  <details class="sol"><summary>6) تحدٍّ ★ (عشوائي) <span class="lvl l3">صعب</span></summary>
+    <pre class="code xxs">
+Random rnd = new Random();
+int n = rnd.Next(1, 101);
+if (n % 2 == 0 &amp;&amp; n &lt;= 50) Console.WriteLine("even and in first half");
+else Console.WriteLine("other");
+    </pre>
+    <div class="small">(<code class="i">Next(1, 101)</code> يعطي من 1 إلى 100.)</div>
+  </details>
+</section>
+
+</body>
+</html>

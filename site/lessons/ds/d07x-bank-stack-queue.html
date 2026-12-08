@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بنك تمارين: الراصة والدور</title>
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="7">
+<meta name="lesson:id" content="D07X">
+<meta name="lesson:summary" content="61 تمرينًا مصنّفًا حسب الصعوبة على الراصة والدور وتنفيذاتهما، مع حلول مُجرَّبة، لتوزيعها واجبًا بيتيًّا.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>بنك تمارين: الراصة والدور</h1>
+  <div class="sub">61 تمرينًا من السهل إلى التحدّي، لكل تمرين حلّ مُجرَّب</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D07X</span></div>
+</section>
+
+<section class="slide">
+  <h2>كيف نستعمل هذا البنك؟</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>لكل تمرين <b>شارة مستوى</b> في عنوانه، وتلميح اختياري، وحلّ مخفيّ في «الحل».</li>
+        <li>اختاروا لكل طالب واجبًا من <b>مستويات مختلفة</b>: كلما زاد المستوى زادت المهارة.</li>
+        <li>الأمثلة والنتائج كلّها من تشغيل فعلي، وكل الحلول مُجرَّبة.</li>
+        <li>التمارين الخاصة بالامتحان مؤشَّر عليها «على نمط الامتحان».</li>
+        <li>استعملوا فقط عمليات <span class="en">Unit4</span> الرسمية في الحل.</li>
+      </ul>
+    </div>
+    <div>
+      <table class="trace sm" data-static>
+        <tr><th>الشارة</th><th>المعنى</th><th>العدد</th></tr>
+        <tr><td><span class="lvl l1">سهل</span></td><td>فكرة واحدة مباشرة</td><td>9</td></tr>
+        <tr><td><span class="lvl l2">متوسط</span></td><td>فكرتان أو تتبّع ~10 خطوات</td><td>24</td></tr>
+        <tr><td><span class="lvl l3">صعب</span></td><td>بمستوى الامتحان: تصميم وحالات حدّية</td><td>23</td></tr>
+        <tr><td><span class="lvl l4">تحدٍّ</span></td><td>يحتاج فكرة تتجاوز الامتحان المعتاد</td><td>5</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>أدوات مساعدة تظهر في الأمثلة (1)</h2>
+  <p class="small">للأمثلة فقط، وليست جزءًا من الحلول: <code class="i">MkS</code> و <code class="i">MkQ</code> تبنيان راصة (آخر رقم في القمة) ودورًا (أول رقم في الرأس). <code class="i">Str</code> تطبع الراصة <b>من القاع إلى القمة</b> دون إتلافها.</p>
+  <div class="cols wide-r">
+    <pre class="code xxs">
+static Stack&lt;int&gt; MkS(params int[] a)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    foreach (int x in a)
+        s.Push(x);
+    return s;
+}
+static Queue&lt;int&gt; MkQ(params int[] a)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    foreach (int x in a)
+        q.Insert(x);
+    return q;
+}
+</pre>
+    <pre class="code xxs">
+static string Str&lt;T&gt;(Stack&lt;T&gt; s)
+{
+    Stack&lt;T&gt; t = new Stack&lt;T&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    string r = "[";
+    bool first = true;
+    while (!t.IsEmpty())
+    {
+        T x = t.Pop();
+        if (!first) r += ", ";
+        r += x;
+        first = false;
+        s.Push(x);
+    }
+    return r + "]";
+}
+</pre>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>أدوات مساعدة تظهر في الأمثلة (2)</h2>
+  <p class="small"><code class="i">Str</code> للدور تطبع من الرأس إلى الذيل وتعيد الدور كما كان (بتدويره دورة كاملة). <code class="i">ArrStr</code> تطبع مصفوفة.</p>
+  <div class="cols">
+    <pre class="code xxs">
+static string Str&lt;T&gt;(Queue&lt;T&gt; q)
+{
+    Queue&lt;T&gt; t = new Queue&lt;T&gt;();
+    string r = "[";
+    bool first = true;
+    while (!q.IsEmpty())
+    {
+        T x = q.Remove();
+        if (!first) r += ", ";
+        r += x;
+        first = false;
+        t.Insert(x);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return r + "]";
+}
+</pre>
+    <pre class="code xxs">
+static string ArrStr(int[] a)
+{
+    string r = "[";
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (i &gt; 0) r += ", ";
+        r += a[i];
+    }
+    return r + "]";
+}
+</pre>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>قواعد ذهبية قبل البدء</h2>
+  <ul>
+    <li class="fragment">كل راصة أو دور <b>يُمرَّر بالتوجيهة</b>: إن أفرغتموه فقد فُرِّغ عند المستدعي. إن لم يطلب السؤال تغييره فاحفظوه وأعيدوه.</li>
+    <li class="fragment">نقل راصة إلى راصة <b>يعكس</b> الترتيب، ونقل دور إلى دور <b>يحفظه</b>.</li>
+    <li class="fragment">فكّروا دائمًا في الراصة أو الدور <b>الفارغ</b> وذي الحدّ الواحد.</li>
+    <li class="fragment">للعدّ والحجم: لا توجد عملية حجم، فاحسبوه بعدّاد أثناء النقل.</li>
+    <li class="fragment">اذكروا التعقيد: كل حدّ يُنقل كم مرة؟</li>
+  </ul>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>الراصة: الحفاظ على المحتوى وتحريك الحدود</h2>
+  <p class="muted">تمارين على نمط «أفرغ ثم أعِد»، والراصة المساعدة، وتطبيقات الراصة الكلاسيكية (الأقواس، الصيغة اللاحقة، الأعمدة المتناقصة).</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 1: عدّ الحدود الأكبر من قيمة <span class="lvl l1">سهل</span></h2>
+  <p class="small">اكتبوا <code class="i">static int CountAbove(Stack&lt;int&gt; s, int x)</code> تُرجع عدد الحدود في الراصة الأكبر من <code class="i">x</code>. يجب أن تبقى الراصة <b>كما كانت</b> بعد انتهاء العملية.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(4, 9, 2, 7, 5);
+Console.WriteLine(CountAbove(s, 4));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">3
+[4, 9, 2, 7, 5]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 1: عدّ الحدود الأكبر من قيمة <span class="lvl l1">سهل</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int CountAbove(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int cnt = 0;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (v &gt; x) cnt++;
+        t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return cnt;
+}
+</pre><p class="small">نُفرغ الراصة إلى راصة مساعدة <code class="i">t</code> ونحن نعدّ، ثم نعيد الحدود. النقل مرتين يعيد الترتيب الأصلي. التعقيد: <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 2: تبديل أعلى حدّين <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void SwapTop(Stack&lt;int&gt; s)</code> التي تبدّل مكان الحدّين العلويين في الراصة (يُفترض أن فيها حدّين على الأقل). باقي الحدود لا تتغيّر.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+SwapTop(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 2, 4, 3]</div><details class="sol"><summary>تلميح</summary><p class="small">يكفي إخراج حدّين وإدخالهما بالترتيب المعاكس: لا حاجة لراصة مساعدة.</p></details></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void SwapTop(Stack&lt;int&gt; s)
+{
+    int a = s.Pop();   // old top
+    int b = s.Pop();   // second
+    s.Push(a);
+    s.Push(b);         // b is the new top
+}
+</pre><p class="small">نخزّن الحدّين في متغيّرين ونعيدهما: الذي خرج أولًا يدخل أولًا فيصبح تحت الآخر. <code class="i">O(1)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 3: الحدّ الثاني من القمة <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int SecondTop(Stack&lt;int&gt; s)</code> التي تُرجع قيمة الحدّ الثاني من القمة دون تغيير الراصة (يُفترض أن فيها حدّين على الأقل).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(6, 8, 3);
+Console.WriteLine(SecondTop(s));
+Console.WriteLine(Str(s));
+</pre><div class="out">8
+[6, 8, 3]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static int SecondTop(Stack&lt;int&gt; s)
+{
+    int a = s.Pop();
+    int b = s.Top();   // read only
+    s.Push(a);
+    return b;
+}
+</pre><p class="small">نُخرج الحدّ العلوي مؤقتًا، نقرأ الحدّ التالي بـ <code class="i">Top</code> (لا تُخرجه)، ثم نُعيد الأول. <code class="i">O(1)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 4: حذف أعلى k حدًّا <span class="lvl l1">سهل</span></h2>
+  <p class="small">اكتبوا <code class="i">static int PopK(Stack&lt;int&gt; s, int k)</code> التي تحذف من القمة حتى <code class="i">k</code> حدًّا (تتوقّف إن فرغت الراصة) وتُرجع <b>عدد الحدود التي حُذفت فعلًا</b>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+Console.WriteLine(PopK(s, 2));
+Console.WriteLine(Str(s));
+Console.WriteLine(PopK(s, 5));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">2
+[1]
+1
+[]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الحلقة تحتاج شرطين معًا: لم نحذف <code class="i">k</code> بعد، والراصة ليست فارغة.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 4: حذف أعلى k حدًّا <span class="lvl l1">سهل</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xs">
+static int PopK(Stack&lt;int&gt; s, int k)
+{
+    int removed = 0;
+    while (removed &lt; k &amp;&amp; !s.IsEmpty())
+    {
+        s.Pop();
+        removed++;
+    }
+    return removed;
+}
+</pre></div><div><p class="small">الشرط المركّب يمنع <code class="i">Pop</code> على راصة فارغة. الحالة الحدّية: <code class="i">k</code> أكبر من حجم الراصة.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 5: موقع أوّل ظهور لقيمة من القمة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static int PosFromTop(Stack&lt;int&gt; s, int x)</code> التي تُرجع موقع <b>أول</b> ظهور للقيمة <code class="i">x</code> عند العدّ من القمة (القمة = الموقع 1)، أو <code class="i">-1</code> إن لم تظهر. الراصة تبقى كما كانت.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(5, 3, 8, 3, 1);
+Console.WriteLine(PosFromTop(s, 3));
+Console.WriteLine(PosFromTop(s, 9));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">2
+-1
+[5, 3, 8, 3, 1]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لا تتوقّفوا عند أول ظهور: يجب إفراغ الراصة كلها لإعادتها. استعملوا متغيّرًا يحفظ الموقع الأول فقط.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 5: موقع أوّل ظهور لقيمة من القمة <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int PosFromTop(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int pos = -1;
+    int i = 0;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        i++;
+        t.Push(v);
+        if (v == x &amp;&amp; pos == -1)
+            pos = i;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return pos;
+}
+</pre><p class="small">نعدّ الموقع أثناء الإخراج ونحتفظ بالموقع الأول فقط (الشرط <code class="i">pos == -1</code>). ثم نعيد الراصة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 6: هل الراصة مرتّبة من القمة؟ <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool IsAscFromTop(Stack&lt;int&gt; s)</code> التي تُرجع <code class="i">true</code> إذا كان كل حدّ <b>أصغر أو يساوي</b> الحدّ الذي تحته (القمة هي الأصغر). راصة فارغة أو بحدّ واحد مرتّبة. الراصة تبقى كما كانت.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(IsAscFromTop(MkS(9, 7, 7, 2)));
+Console.WriteLine(IsAscFromTop(MkS(9, 3, 7)));
+Console.WriteLine(IsAscFromTop(MkS()));
+</pre></div><div><div class="out">True
+False
+True</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 6: هل الراصة مرتّبة من القمة؟ <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static bool IsAscFromTop(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    bool ok = true;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        t.Push(v);
+        if (!s.IsEmpty() &amp;&amp; v &gt; s.Top())
+            ok = false;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return ok;
+}
+</pre><p class="small">نقارن كل حدّ بالحدّ الذي يليه قبل أن نخرجه (<code class="i">Top</code> بعد <code class="i">Pop</code>). لا نتوقّف عند أول خلل لأنّ علينا إعادة الراصة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 7: الحدّ السفلي في الراصة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static int Bottom(Stack&lt;int&gt; s)</code> التي تُرجع قيمة الحدّ الموجود في <b>قاع</b> الراصة (غير فارغة) دون تغيير الراصة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(4, 6, 1, 9);
+Console.WriteLine(Bottom(s));
+Console.WriteLine(Str(s));
+</pre><div class="out">4
+[4, 6, 1, 9]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static int Bottom(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int last = 0;
+    while (!s.IsEmpty())
+    {
+        last = s.Pop();
+        t.Push(last);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return last;
+}
+</pre><p class="small">آخر حدّ يخرج هو حدّ القاع، فنحفظ كل ما يخرج في <code class="i">last</code>. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 8: إدخال حدّ في القاع <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void PutAtBottom(Stack&lt;int&gt; s, int x)</code> التي تضع القيمة <code class="i">x</code> في <b>قاع</b> الراصة وتُبقي باقي الحدود بترتيبها.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+PutAtBottom(s, 9);
+Console.WriteLine(Str(s));
+</pre><div class="out">[9, 1, 2, 3]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void PutAtBottom(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    s.Push(x);
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">النقل الأول يعكس الراصة، ندخل <code class="i">x</code> في الراصة الفارغة فيصبح القاع، ثم النقل الثاني يعيد الترتيب فوقه. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 9: من القاع إلى القمة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void BottomToTop(Stack&lt;int&gt; s)</code> التي تنقل الحدّ السفلي إلى القمة، وباقي الحدود تبقى بترتيبها النسبي (راصة غير فارغة).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+BottomToTop(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[2, 3, 4, 1]</div><details class="sol"><summary>تلميح</summary><p class="small">بعد نقل الراصة إلى راصة مساعدة، أين يقع حدّ القاع الأصلي فيها؟</p></details></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void BottomToTop(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    int b = t.Pop();       // the old bottom
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    s.Push(b);
+}
+</pre><p class="small">في الراصة المساعدة يكون القاع الأصلي في <b>القمة</b>، فنُخرجه ونحتفظ به، نعيد الباقي، ثم ندخله أخيرًا فوق الجميع. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 10: مضاعفة كل حدّ <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void DoubleEach(Stack&lt;int&gt; s)</code> التي تجعل كل حدّ يظهر مرتين متتاليتين مع الحفاظ على الترتيب. مثال: القاع <code class="i">1,2</code> ثم القمة <code class="i">3</code> ← <code class="i">1,1,2,2,3,3</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+DoubleEach(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 1, 2, 2, 3, 3]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void DoubleEach(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    while (!t.IsEmpty())
+    {
+        int v = t.Pop();
+        s.Push(v);
+        s.Push(v);
+    }
+}
+</pre><p class="small">بعد العكس نُعيد الحدود من القاع الأصلي نحو القمة وندخل كل حدّ مرتين. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 11: وضع راصة فوق راصة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static void Append(Stack&lt;int&gt; s, Stack&lt;int&gt; t)</code> التي تضع حدود <code class="i">t</code> فوق حدود <code class="i">s</code> <b>بترتيبها</b> (قمة <code class="i">t</code> تصبح قمة <code class="i">s</code>). الراصة <code class="i">t</code> يجب أن تبقى كما كانت.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2);
+Stack&lt;int&gt; t = MkS(7, 8, 9);
+Append(s, t);
+Console.WriteLine(Str(s));
+Console.WriteLine(Str(t));
+</pre></div><div><div class="out">[1, 2, 7, 8, 9]
+[7, 8, 9]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">نقلة واحدة بين راصتين تعكس الترتيب. أين نُدخل الحدّ حتى يعود إلى <code class="i">t</code> وإلى <code class="i">s</code> معًا؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 11: وضع راصة فوق راصة <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xxs">
+static void Append(Stack&lt;int&gt; s, Stack&lt;int&gt; t)
+{
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    while (!t.IsEmpty())
+        tmp.Push(t.Pop());
+    while (!tmp.IsEmpty())
+    {
+        int v = tmp.Pop();
+        s.Push(v);
+        t.Push(v);
+    }
+}
+</pre></div><div><p class="small">الراصة المساعدة تحمل <code class="i">t</code> معكوسة، فكل حدّ يخرج منها يُدخَل في <code class="i">s</code> (ليتراكم بالترتيب الصحيح) وفي <code class="i">t</code> (لاستعادتها). <code class="i">O(m)</code> حيث <code class="i">m</code> حجم <code class="i">t</code>.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 12: حذف السالبة مع حفظ الترتيب <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void RemoveNeg(Stack&lt;int&gt; s)</code> التي تحذف الحدود السالبة وتُبقي الباقي بنفس ترتيبه.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(3, -1, 4, -5, 9);
+RemoveNeg(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[3, 4, 9]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void RemoveNeg(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (v &gt;= 0)
+            t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">ننقل غير السالبة فقط إلى <code class="i">t</code> ثم نعيدها (العكس مرتين = نفس الترتيب). <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 13: إزالة التكرار المتجاور <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void Squash(Stack&lt;int&gt; s)</code> التي تُبقي حدًّا واحدًا من كل مجموعة حدود متجاورة متساوية. مثال: القاع <code class="i">1,1,2,2,2,1</code> ← <code class="i">1,2,1</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 1, 2, 2, 2, 1);
+Squash(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 2, 1]</div><details class="sol"><summary>تلميح</summary><p class="small">قارنوا الحدّ الخارج بقمة الراصة المساعدة قبل إدخاله.</p></details></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void Squash(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (t.IsEmpty() || t.Top() != v)
+            t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">الراصة المساعدة تحمل «آخر ما قبلناه»؛ ندخل الحدّ فقط إذا اختلف عن قمّتها. التكرار غير المتجاور (آخر <code class="i">1</code>) يبقى. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 14: لوحة المفاتيح ومفتاح الحذف <span class="lvl l2">متوسط</span></h2>
+  <p class="small">النص <code class="i">typed</code> يمثّل ما ضغطه مستخدم: الرمز <code class="i">#</code> يعني «مفتاح التراجع» ويحذف الرمز السابق إن وُجد. اكتبوا <code class="i">static string Typed(string typed)</code> التي تُرجع النص النهائي. مثال: <code class="i">"abc##d"</code> ← <code class="i">"ad"</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Typed("ab#c"));
+Console.WriteLine(Typed("abc##d"));
+Console.WriteLine("[" + Typed("###") + "]");
+</pre></div><div><div class="out">ac
+ad
+[]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 14: لوحة المفاتيح ومفتاح الحذف <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static string Typed(string typed)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    for (int i = 0; i &lt; typed.Length; i++)
+    {
+        string ch = typed.Substring(i, 1);
+        if (ch != "#")
+            s.Push(ch);
+        else if (!s.IsEmpty())
+            s.Pop();
+    }
+    string res = "";
+    while (!s.IsEmpty())
+        res = s.Pop() + res;     // top is the last letter
+    return res;
+}
+</pre><p class="small">الراصة تشبه ما كُتب حتى الآن؛ التراجع هو <code class="i">Pop</code> (وبحذر إذا كانت فارغة). نبني النص من القمة إلى الخلف بإضافة الرمز في <b>بداية</b> النتيجة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 15: حذف التوأمين المتجاورين <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static string Twins(string str)</code> التي تحذف باستمرار كل رمزين <b>متجاورين متساويين</b> إلى أن لا يبقى ذلك. مثال: <code class="i">"abbaca"</code> ← <code class="i">"ca"</code> (حذفنا <code class="i">bb</code> فصار <code class="i">aaca</code> ثم <code class="i">aa</code>).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Twins("abbaca"));
+Console.WriteLine(Twins("azxxzy"));
+Console.WriteLine("[" + Twins("aabb") + "]");
+</pre></div><div><div class="out">ca
+ay
+[]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">حذف زوج قد يُنتج زوجًا جديدًا. الراصة تعرف «آخر رمز بقي» دائمًا.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 15: حذف التوأمين المتجاورين <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static string Twins(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (!s.IsEmpty() &amp;&amp; s.Top() == ch)
+            s.Pop();
+        else
+            s.Push(ch);
+    }
+    string res = "";
+    while (!s.IsEmpty())
+        res = s.Pop() + res;
+    return res;
+}
+</pre><p class="small">كل رمز جديد يُقارَن بقمة الراصة: إن تساويا اختفيا معًا وإلا دخل. حذف الزوج يكشف رمزًا قديمًا يمكن أن يُلاقي التالي. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 16: موقف سيارات بمدخل واحد <span class="lvl l2">متوسط</span></h2>
+  <p class="small">شارع مسدود فيه سيارات مرقّمة في راصة (القمة أقرب إلى المخرج). اكتبوا <code class="i">static int Depart(Stack&lt;int&gt; street, int id)</code> التي تُخرج السيارة <code class="i">id</code> من الشارع: السيارات التي أمامها تتحرّك مؤقتًا ثم تعود <b>بنفس ترتيبها</b>. تُرجع عدد السيارات التي اضطرّت إلى التحرّك، أو <code class="i">-1</code> إن لم تكن السيارة موجودة (والشارع بلا تغيير).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; st = MkS(11, 12, 13, 14);
+Console.WriteLine(Depart(st, 12));
+Console.WriteLine(Str(st));
+Console.WriteLine(Depart(st, 99));
+Console.WriteLine(Str(st));
+</pre></div><div><div class="out">2
+[11, 13, 14]
+-1
+[11, 13, 14]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 16: موقف سيارات بمدخل واحد <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int Depart(Stack&lt;int&gt; street, int id)
+{
+    Stack&lt;int&gt; side = new Stack&lt;int&gt;();
+    int moved = 0;
+    while (!street.IsEmpty() &amp;&amp; street.Top() != id)
+    {
+        side.Push(street.Pop());
+        moved++;
+    }
+    if (!street.IsEmpty())
+        street.Pop();                 // the car leaves
+    else
+        moved = -1;                   // not found
+    while (!side.IsEmpty())
+        street.Push(side.Pop());
+    return moved;
+}
+</pre><p class="small">الراصة الجانبية تحمل المُزاحة، وإعادتها تحفظ ترتيبها. إن فرغ الشارع فالسيارة غير موجودة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 17: هل الراصتان متطابقتان؟ <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool SameStack(Stack&lt;int&gt; a, Stack&lt;int&gt; b)</code> التي تُرجع <code class="i">true</code> إذا كان للراصتين نفس الحدود بنفس الترتيب. <b>كلتا الراصتين</b> يجب أن تبقيا كما كانتا. انتبهوا إلى الراصتين المختلفتين في الحجم.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SameStack(MkS(1, 2, 3), MkS(1, 2, 3)));
+Console.WriteLine(SameStack(MkS(1, 2, 3), MkS(1, 5, 3)));
+Console.WriteLine(SameStack(MkS(1, 2), MkS(0, 1, 2)));
+Stack&lt;int&gt; p = MkS(4, 4);
+Stack&lt;int&gt; q = MkS(4);
+SameStack(p, q);
+Console.WriteLine(Str(p) + " " + Str(q));
+</pre></div><div><div class="out">True
+False
+False
+[4, 4] [4]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لا تتوقّفوا عند أول فرق قبل أن تُعيدوا الراصتين. وماذا لو انتهت إحداهما قبل الأخرى؟</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 17: هل الراصتان متطابقتان؟ <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static bool SameStack(Stack&lt;int&gt; a, Stack&lt;int&gt; b)
+{
+    Stack&lt;int&gt; ta = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; tb = new Stack&lt;int&gt;();
+    bool same = true;
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        int x = a.Pop();
+        int y = b.Pop();
+        ta.Push(x);
+        tb.Push(y);
+</pre><pre class="code xxs">
+        if (x != y)
+            same = false;
+    }
+    if (!a.IsEmpty() || !b.IsEmpty())
+        same = false;          // different sizes
+    while (!ta.IsEmpty())
+        a.Push(ta.Pop());
+    while (!tb.IsEmpty())
+        b.Push(tb.Pop());
+    return same;
+}
+</pre></div><p class="small">نُخرج من الراصتين معًا ونقارن. بعد الحلقة، إن بقي شيء في إحداهما فالحجمان مختلفان. نعيد <b>كلتا</b> الراصتين من مساعدتيهما. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 18: تصنيف راصة براصة مساعدة واحدة <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static void SortStack(Stack&lt;int&gt; s)</code> التي تُصنّف الراصة بحيث تصبح <b>القمة هي الأصغر</b> (والقاع الأكبر)، مستعملين راصة مساعدة واحدة فقط ومتغيّرات عادية، دون مصفوفات.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(5, 1, 4, 2, 8, 3);
+SortStack(s);
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">[8, 5, 4, 3, 2, 1]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">احتفظوا في الراصة المساعدة بحدود مصنّفة. عند خروج حدّ جديد أعيدوا مؤقتًا إلى الراصة الأصلية ما يجب أن يكون فوقه.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 18: تصنيف راصة براصة مساعدة واحدة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static void SortStack(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();   // t: largest on top
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        while (!t.IsEmpty() &amp;&amp; t.Top() &gt; v)
+            s.Push(t.Pop());           // make room for v
+        t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());               // smallest ends on top
+}
+</pre><p class="small">الراصة المساعدة تبقى مصنّفة دائمًا (الأكبر في قمّتها). الحدّ الجديد يزيح مؤقتًا الحدود الأكبر منه إلى <code class="i">s</code> ثم يُدخَل، وتُعاد المُزاحة لاحقًا. النقل الأخير يعكس فتصبح القمة هي الأصغر. التعقيد <code class="i">O(n²)</code> في الأسوأ.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 19: ثاني أكبر قيمة في الراصة <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static int SecondMax(Stack&lt;int&gt; s)</code> التي تُرجع <b>أكبر قيمة أصغر تمامًا من الأكبر</b> (القيم المكرّرة لا تُحسب مرتين). يُفترض أن في الراصة قيمتين مختلفتين على الأقل. الراصة تبقى كما كانت، وبمرور واحد عليها.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SecondMax(MkS(4, 9, 9, 2, 7)));
+Console.WriteLine(SecondMax(MkS(5, 5, 3)));
+Console.WriteLine(SecondMax(MkS(1, 2)));
+</pre></div><div><div class="out">7
+3
+1</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">احتفظوا بمتغيّرين: الأكبر والثاني. ماذا تفعلون عندما تساوي القيمة الجديدة الأكبر؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 19: ثاني أكبر قيمة في الراصة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static int SecondMax(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int m1 = int.MinValue;
+    int m2 = int.MinValue;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        t.Push(v);
+</pre><pre class="code xxs">
+        if (v &gt; m1)
+        {
+            m2 = m1;
+            m1 = v;
+        }
+        else if (v &lt; m1 &amp;&amp; v &gt; m2)
+            m2 = v;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return m2;
+}
+</pre></div><p class="small">الحالة الدقيقة: <code class="i">v == m1</code> لا تغيّر شيئًا (لا تُنزل الأكبر إلى مكان الثاني). عندما تتفوّق قيمة على الأكبر، يصبح الأكبر القديم هو الثاني. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 20: حساب تعبير بالصيغة اللاحقة <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">التعبير مخزّن في مصفوفة أعداد: عدد غير سالب هو معامل، و <code class="i">-1</code> تعني <code class="i">+</code>، و <code class="i">-2</code> تعني <code class="i">-</code>، و <code class="i">-3</code> تعني <code class="i">*</code>. نقرأ من اليسار: المعامل يُدخل في راصة، والعامل يُخرج حدّين <code class="i">b</code> ثم <code class="i">a</code> ويُدخل <code class="i">a op b</code>. اكتبوا <code class="i">static int EvalPostfix(int[] t)</code> التي تُرجع قيمة التعبير.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(EvalPostfix(new int[] { 8, 3, -2 }));
+Console.WriteLine(EvalPostfix(new int[] { 3, 4, -1, 2, -3 }));
+int[] big = { 5, 1, 2, -1, 4, -3, -1, 3, -2 };
+Console.WriteLine(EvalPostfix(big));
+</pre></div><div><div class="out">5
+14
+14</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">مثال: <code class="i">{8, 3, -2}</code> تعني <code class="i">8 - 3</code>. انتبهوا: الذي يخرج أولًا هو المعامل الأيمن.</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 20: حساب تعبير بالصيغة اللاحقة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-r"><pre class="code xxs">
+static int EvalPostfix(int[] t)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; t.Length; i++)
+    {
+        if (t[i] &gt;= 0)
+            s.Push(t[i]);
+        else
+        {
+</pre><pre class="code xxs">
+            int b = s.Pop();
+            int a = s.Pop();
+            if (t[i] == -1) s.Push(a + b);
+            else if (t[i] == -2) s.Push(a - b);
+            else s.Push(a * b);
+        }
+    }
+    return s.Pop();
+}
+</pre></div><p class="small">الراصة تحتفظ بالنتائج الجزئية. في تعبير سليم تبقى في النهاية قيمة واحدة هي الجواب. الترتيب <code class="i">a - b</code> مهم: <code class="i">b</code> يخرج أولًا. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 21: أقل عدد أقواس تُضاف للتوازن <span class="lvl l3">صعب</span></h2>
+  <p class="small">نص يحتوي أقواسًا <code class="i">(</code> و <code class="i">)</code> فقط. اكتبوا <code class="i">static int MinFix(string str)</code> التي تُرجع <b>أقل عدد</b> من الأقواس يجب إضافتها (في أي مكان) ليصبح النص متوازنًا.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(MinFix("(()))("));
+Console.WriteLine(MinFix("((("));
+Console.WriteLine(MinFix("()()"));
+Console.WriteLine(MinFix(""));
+</pre></div><div><div class="out">2
+3
+0
+0</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">كل <code class="i">)</code> لا يجد <code class="i">(</code> ينتظره يحتاج قوسًا مضافًا. وكل <code class="i">(</code> بقي في النهاية يحتاج قوسًا أيضًا.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 21: أقل عدد أقواس تُضاف للتوازن <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static int MinFix(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    int add = 0;
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (ch == "(")
+            s.Push(ch);
+        else if (s.IsEmpty())
+            add++;             // a lonely ")"
+        else
+            s.Pop();
+    }
+</pre><pre class="code xxs">
+    while (!s.IsEmpty())
+    {
+        s.Pop();
+        add++;                 // an unmatched "("
+    }
+    return add;
+}
+</pre></div><p class="small">نحسب النقص من الجهتين: <code class="i">)</code> زائد عند مسح النص، و <code class="i">(</code> زائد يبقى في الراصة. المجموع هو الجواب. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 22: عكس ما بين الأقواس المتداخلة <span class="lvl l3">صعب</span></h2>
+  <p class="small">نص فيه حروف وأقواس متوازنة. اكتبوا <code class="i">static string RevParens(string str)</code> التي تعكس الحروف داخل كل زوج أقواس، من الداخل إلى الخارج، وتحذف الأقواس. مثال: <code class="i">"a(bc)d"</code> ← <code class="i">"acbd"</code>، و <code class="i">"(ab(cd))"</code> ← <code class="i">"cdba"</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(RevParens("a(bc)d"));
+Console.WriteLine(RevParens("(ab(cd))"));
+Console.WriteLine(RevParens("x(y(z)w)"));
+</pre></div><div><div class="out">acbd
+cdba
+xwzy</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">عند <code class="i">(</code> احفظوا ما كتبتموه حتى الآن في الراصة وابدؤوا نصًّا جديدًا. عند <code class="i">)</code> اعكسوا النص الحالي وألصقوه بما في القمة.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 22: عكس ما بين الأقواس المتداخلة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static string Rev(string x)
+{
+    string r = "";
+    for (int i = 0; i &lt; x.Length; i++)
+        r = x.Substring(i, 1) + r;
+    return r;
+}
+static string RevParens(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    string cur = "";
+</pre><pre class="code xxs">
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (ch == "(")
+        {
+            s.Push(cur);
+            cur = "";
+        }
+        else if (ch == ")")
+            cur = s.Pop() + Rev(cur);
+        else
+            cur = cur + ch;
+    }
+    return cur;
+}
+</pre></div><p class="small">الراصة تخزّن «النص الخارجي» المؤجَّل عند كل فتح قوس. عند الإغلاق: النص الداخلي معكوسًا يُلحق بالنص الخارجي. التعقيد <code class="i">O(n²)</code> في الأسوأ بسبب العكس المتكرّر.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 23: راصة تعرف أصغر حدّ فورًا <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">صمّموا فئة <code class="i">MinStack</code> بعمليات <code class="i">Push(v)</code> و <code class="i">Pop()</code> و <code class="i">Min()</code> و <code class="i">IsEmpty()</code> بحيث <code class="i">Min()</code> تُرجع أصغر حدّ حاليًا في زمن <code class="i">O(1)</code> (دون مسح الراصة). مسموح راصتان داخليتان.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+MinStack m = new MinStack();
+m.Push(5); m.Push(3); m.Push(3); m.Push(8);
+Console.WriteLine(m.Min());
+m.Pop(); m.Pop();
+Console.WriteLine(m.Min());
+m.Pop();
+Console.WriteLine(m.Min());
+</pre></div><div><div class="out">3
+3
+5</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الراصة الثانية تخزّن «سجل الأصغر»: متى يتغيّر الأصغر؟ وماذا تفعلون عند تكرار نفس القيمة الصغرى؟</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 23: راصة تعرف أصغر حدّ فورًا <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+class MinStack
+{
+    private Stack&lt;int&gt; data = new Stack&lt;int&gt;();
+    private Stack&lt;int&gt; mins = new Stack&lt;int&gt;();
+    public bool IsEmpty() { return data.IsEmpty(); }
+    public void Push(int v)
+    {
+        data.Push(v);
+        if (mins.IsEmpty() || v &lt;= mins.Top())
+            mins.Push(v);
+    }
+</pre><pre class="code xxs">
+    public int Pop()
+    {
+        int v = data.Pop();
+        if (v == mins.Top())
+            mins.Pop();
+        return v;
+    }
+    public int Min() { return mins.Top(); }
+}
+</pre></div><p class="small">نُدخل في <code class="i">mins</code> كل قيمة <b>أصغر أو تساوي</b> الأصغر الحالي (المساواة مهمّة مع التكرار: وإلا خسرنا الأصغر عند أول <code class="i">Pop</code>). عند الإخراج: إن كان الحدّ هو الأصغر نُخرجه من <code class="i">mins</code> أيضًا. كل العمليات <code class="i">O(1)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 24: هل هذا ترتيب إخراج ممكن؟ <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">أعداد <code class="i">1,2,...,n</code> تُدخل بهذا الترتيب في راصة، ويمكن الإخراج في أي لحظة. المصفوفة <code class="i">order</code> تصف ترتيب إخراج مقترحًا (تبديل لـ <code class="i">1..n</code>). اكتبوا <code class="i">static bool CanPop(int n, int[] order)</code> التي تقرّر هل الترتيب ممكن. مثال: <code class="i">n=5</code> و <code class="i">{4,5,3,2,1}</code> ممكن، <code class="i">{4,3,5,1,2}</code> غير ممكن.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(CanPop(5, new int[] { 4, 5, 3, 2, 1 }));
+Console.WriteLine(CanPop(5, new int[] { 4, 3, 5, 1, 2 }));
+Console.WriteLine(CanPop(3, new int[] { 1, 2, 3 }));
+Console.WriteLine(CanPop(3, new int[] { 3, 1, 2 }));
+</pre></div><div><div class="out">True
+False
+True
+False</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">حاكوا ما يحدث: لإخراج العدد المطلوب أدخلوا الأعداد التالية حتى يصل إلى القمة. إذا لم يصل، فالترتيب مستحيل.</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 24: هل هذا ترتيب إخراج ممكن؟ <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static bool CanPop(int n, int[] order)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    int next = 1;                     // next number to push
+    for (int i = 0; i &lt; order.Length; i++)
+    {
+        while ((s.IsEmpty() || s.Top() != order[i]) &amp;&amp; next &lt;= n)
+        {
+            s.Push(next);
+            next++;
+        }
+        if (s.IsEmpty() || s.Top() != order[i])
+            return false;             // buried under others
+        s.Pop();
+    }
+    return true;
+}
+</pre><p class="small">نُدخل فقط ما يلزم ليظهر العدد المطلوب في القمة؛ إن بقي غيره في القمة بعد انتهاء الإدخال فهو مدفون. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 25: أطول مقطع متوازن <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">نص فيه <code class="i">(</code> و <code class="i">)</code> فقط. اكتبوا <code class="i">static int LongestBalanced(string str)</code> التي تُرجع طول <b>أطول مقطع متتابع</b> متوازن. مثال: <code class="i">")()())"</code> ← <code class="i">4</code>. الحل المطلوب بمرور واحد على النص.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(LongestBalanced(")()())"));
+Console.WriteLine(LongestBalanced("(()"));
+Console.WriteLine(LongestBalanced("()(()"));
+Console.WriteLine(LongestBalanced(""));
+</pre></div><div><div class="out">4
+2
+2
+0</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">خزّنوا في الراصة <b>مؤشرات</b> (أماكن) لا أقواسًا. ضعوا في البداية <code class="i">-1</code> كحدّ «حارس» يمثّل آخر مكان لا يصلح للبدء.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 25: أطول مقطع متوازن <span class="lvl l4">تحدٍّ</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static int LongestBalanced(string str)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    s.Push(-1);
+    int best = 0;
+</pre><pre class="code xxs">
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        if (str.Substring(i, 1) == "(")
+            s.Push(i);
+        else
+        {
+            s.Pop();
+            if (s.IsEmpty())
+                s.Push(i);
+            else if (i - s.Top() &gt; best)
+                best = i - s.Top();
+        }
+    }
+    return best;
+}
+</pre></div><p class="small">قمة الراصة هي دائمًا «المكان الذي قبل بداية المقطع المتوازن الحالي». عند <code class="i">)</code> نُخرج «فتحة» ونقيس المسافة إلى القمة الجديدة. إذا فرغت الراصة فهذا <code class="i">)</code> زائد، يصبح الحدّ الجديد. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 26: كم يومًا حتى يصبح الجو أدفأ؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">مصفوفة <code class="i">t</code> فيها درجات حرارة أيام متتالية. اكتبوا <code class="i">static int[] Days(int[] t)</code> التي تُرجع مصفوفة <code class="i">res</code> حيث <code class="i">res[i]</code> = عدد الأيام التي ننتظرها بعد اليوم <code class="i">i</code> ليأتي يوم <b>أدفأ</b> منه (أو <code class="i">0</code> إن لم يأتِ). مطلوب زمن أفضل من <code class="i">O(n²)</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+int[] t = { 73, 74, 75, 71, 69, 72, 76, 73 };
+Console.WriteLine(ArrStr(Days(t)));
+</pre></div><div><div class="out">[1, 1, 4, 2, 1, 1, 0, 0]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الراصة تحتفظ بمؤشرات الأيام التي لم نجد لها يومًا أدفأ بعد. متى يُحلّ أمر قمة الراصة؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 26: كم يومًا حتى يصبح الجو أدفأ؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int[] Days(int[] t)
+{
+    int[] res = new int[t.Length];
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();   // indexes waiting for a warmer day
+    for (int i = 0; i &lt; t.Length; i++)
+    {
+        while (!s.IsEmpty() &amp;&amp; t[s.Top()] &lt; t[i])
+        {
+            int j = s.Pop();
+            res[j] = i - j;
+        }
+        s.Push(i);
+    }
+    return res;
+}
+</pre><p class="small">الراصة تبقى متناقصة الحرارة من القاع إلى القمة. كل يوم جديد يحسم أمر كل الأيام الأبرد التي في قمة الراصة. كل مؤشر يدخل مرة ويخرج مرة ← <code class="i">O(n)</code> رغم وجود حلقة داخل حلقة.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 27: تصادم الكويكبات <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">مصفوفة أعداد صحيحة غير صفرية: القيمة المطلقة هي الحجم، والإشارة الاتجاه (موجب ← يمين، سالب ← يسار)، كلها بنفس السرعة. عند التقاء كويكبين (موجب ثم سالب) ينفجر الأصغر، وإن تساويا انفجرا معًا. اكتبوا <code class="i">static Stack&lt;int&gt; Asteroids(int[] a)</code> التي تُرجع الباقي (القاع = الأقصى يسارًا).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Asteroids(new int[] { 5, 10, -5 })));
+Console.WriteLine(Str(Asteroids(new int[] { 8, -8 })));
+Console.WriteLine(Str(Asteroids(new int[] { 10, 2, -5 })));
+Console.WriteLine(Str(Asteroids(new int[] { -2, -1, 1, 2 })));
+</pre></div><div><div class="out">[5, 10]
+[]
+[10]
+[-2, -1, 1, 2]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">التصادم يحدث فقط عندما تكون القمة موجبة والقادم سالبًا. قد يهدم الكويكب القادم عدّة كويكبات متتالية.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 27: تصادم الكويكبات <span class="lvl l4">تحدٍّ</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-r"><pre class="code xxs">
+static Stack&lt;int&gt; Asteroids(int[] a)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        bool alive = true;
+        int x = a[i];
+</pre><pre class="code xxs">
+        while (alive &amp;&amp; x &lt; 0 &amp;&amp; !s.IsEmpty() &amp;&amp; s.Top() &gt; 0)
+        {
+            if (s.Top() &lt; -x)
+                s.Pop();
+            else
+            {
+                if (s.Top() == -x)
+                    s.Pop();
+                alive = false;
+            }
+        }
+        if (alive)
+            s.Push(x);
+    }
+    return s;
+}
+</pre></div><p class="small">الراصة تحمل الكويكبات الباقية. الكويكب السالب القادم يقاتل قمة الراصة المتّجهة يمينًا مرارًا إلى أن ينفجر أو لا يبقى خصم. كل كويكب يدخل ويخرج مرة واحدة ← <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الدور: التدوير والمحاكاة</h2>
+  <p class="muted">الدور كطابور حقيقي: تدوير، حذف وإدخال في موقع، محاكاة جدولة وطوابير، وتصنيف بالأدوار.</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 28: عدّ الحدود في مجال <span class="lvl l1">سهل</span></h2>
+  <p class="small">اكتبوا <code class="i">static int CountInRange(Queue&lt;int&gt; q, int lo, int hi)</code> التي تُرجع عدد الحدود <code class="i">x</code> التي تحقّق <code class="i">lo &lt;= x &lt;= hi</code>. الدور يبقى كما كان.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(5, 12, 7, 20, 9);
+Console.WriteLine(CountInRange(q, 6, 12));
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">3
+[5, 12, 7, 20, 9]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 28: عدّ الحدود في مجال <span class="lvl l1">سهل</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int CountInRange(Queue&lt;int&gt; q, int lo, int hi)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int cnt = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (v &gt;= lo &amp;&amp; v &lt;= hi)
+            cnt++;
+        t.Insert(v);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return cnt;
+}
+</pre><p class="small">في الدور النقل من دور إلى دور <b>يحفظ</b> الترتيب، فنحتاج نقلة واحدة لإعادة الدور (بعكس الراصة). <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 29: تدوير الدور k مرّة <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r"><div><p class="small">اكتبوا <code class="i">static void RotateLeft(Queue&lt;int&gt; q, int k)</code> التي تنقل أول <code class="i">k</code> حدود من الرأس إلى الذيل بنفس ترتيبها (يُفترض <code class="i">k</code> لا يزيد على حجم الدور). مثال: <code class="i">1,2,3,4,5</code> و <code class="i">k=2</code> ← <code class="i">3,4,5,1,2</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5);
+RotateLeft(q, 2);
+Console.WriteLine(Str(q));
+</pre><div class="out">[3, 4, 5, 1, 2]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static void RotateLeft(Queue&lt;int&gt; q, int k)
+{
+    for (int i = 0; i &lt; k; i++)
+        q.Insert(q.Remove());
+}
+</pre><p class="small">«حيلة التدوير» من الدرس: <code class="i">q.Insert(q.Remove())</code> تنقل حدّ الرأس إلى الذيل. نكرّرها <code class="i">k</code> مرة. <code class="i">O(k)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 30: هل الدور متزايد تمامًا؟ <span class="lvl l1">سهل</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool IsIncreasing(Queue&lt;int&gt; q)</code> التي تُرجع <code class="i">true</code> إذا كان كل حدّ <b>أكبر تمامًا</b> من الحدّ الذي قبله. الدور الفارغ والدور بحدّ واحد متزايدان. الدور يبقى كما كان.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(IsIncreasing(MkQ(2, 5, 9)));
+Console.WriteLine(IsIncreasing(MkQ(2, 5, 5, 9)));
+Console.WriteLine(IsIncreasing(MkQ()));
+</pre></div><div><div class="out">True
+False
+True</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">احتفظوا بالحدّ السابق في متغيّر. ماذا تضعون في المتغيّر قبل قراءة أول حدّ؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 30: هل الدور متزايد تمامًا؟ <span class="lvl l1">سهل</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static bool IsIncreasing(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    bool ok = true;
+    bool first = true;
+    int prev = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (!first &amp;&amp; v &lt;= prev)
+            ok = false;
+        prev = v;
+        first = false;
+        t.Insert(v);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return ok;
+}
+</pre></div><p class="small">المتغيّر <code class="i">first</code> يتجنّب مقارنة أول حدّ بقيمة وهمية. نُفرغ كل الدور حتى لو ظهر خلل مبكّرًا لنتمكّن من إعادته. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 31: دمج دورين بالتناوب <span class="lvl l1">سهل</span></h2>
+  <p class="small">اكتبوا <code class="i">static Queue&lt;int&gt; Interleave(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code> التي تُرجع دورًا جديدًا: حدّ من <code class="i">a</code> ثم حدّ من <code class="i">b</code> وهكذا، وما يتبقّى من الدور الأطول يُلحق في النهاية. (يمكنكم إفراغ <code class="i">a</code> و <code class="i">b</code>.)</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; a = MkQ(1, 2, 3);
+Queue&lt;int&gt; b = MkQ(10, 20, 30, 40, 50);
+Console.WriteLine(Str(Interleave(a, b)));
+</pre></div><div><div class="out">[1, 10, 2, 20, 3, 30, 40, 50]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 31: دمج دورين بالتناوب <span class="lvl l1">سهل</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static Queue&lt;int&gt; Interleave(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        r.Insert(a.Remove());
+        r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty())
+        r.Insert(a.Remove());
+    while (!b.IsEmpty())
+        r.Insert(b.Remove());
+    return r;
+}
+</pre><p class="small">حلقة للتناوب ما دام الدوران غير فارغين، ثم حلقتان لإلحاق الباقي (واحدة منهما فقط تعمل). <code class="i">O(n+m)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 32: تبديل الرأس والذيل <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">اكتبوا <code class="i">static void SwapEnds(Queue&lt;int&gt; q)</code> التي تبدّل بين <b>أول</b> حدّ و<b>آخر</b> حدّ في الدور وتُبقي الحدود الوسطى بترتيبها (الدور غير فارغ). انتبهوا إلى الدور ذي الحدّ الواحد.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4);
+SwapEnds(q);
+Console.WriteLine(Str(q));
+Queue&lt;int&gt; p = MkQ(7);
+SwapEnds(p);
+Console.WriteLine(Str(p));
+</pre></div><div><div class="out">[4, 2, 3, 1]
+[7]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">أخرجوا الأول واحتفظوا به. ثم أخرجوا الباقي واحدًا واحدًا وانتبهوا: كيف تعرفون أنّ الحدّ الخارج هو الأخير؟</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 32: تبديل الرأس والذيل <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static void SwapEnds(Queue&lt;int&gt; q)
+{
+    int first = q.Remove();
+    if (q.IsEmpty())
+    {
+        q.Insert(first);
+        return;
+    }
+    Queue&lt;int&gt; mid = new Queue&lt;int&gt;();
+    int last = 0;
+</pre><pre class="code xxs">
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (q.IsEmpty())
+            last = v;
+        else
+            mid.Insert(v);
+    }
+    q.Insert(last);
+    while (!mid.IsEmpty())
+        q.Insert(mid.Remove());
+    q.Insert(first);
+}
+</pre></div><p class="small">نعرف أنّ الحدّ هو الأخير عندما يصبح الدور فارغًا بعد إخراجه. الحالة الحدّية: دور بحدّ واحد (بدونها كنّا سنُدخل الحدّ مرتين). <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 33: حذف الحدّ في موقع معيّن <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static int RemoveAt(Queue&lt;int&gt; q, int i)</code> التي تحذف الحدّ الموجود في الموقع <code class="i">i</code> (العدّ من <code class="i">0</code> عند الرأس) وتُرجع قيمته. يُفترض أنّ <code class="i">i</code> موقع صالح. باقي الحدود بترتيبها.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(10, 20, 30, 40);
+Console.WriteLine(RemoveAt(q, 2));
+Console.WriteLine(Str(q));
+Console.WriteLine(RemoveAt(q, 0));
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">30
+[10, 20, 40]
+10
+[20, 40]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 33: حذف الحدّ في موقع معيّن <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static int RemoveAt(Queue&lt;int&gt; q, int i)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int removed = 0;
+    int pos = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (pos == i)
+            removed = v;
+        else
+            t.Insert(v);
+        pos++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return removed;
+}
+</pre></div><p class="small">عدّاد <code class="i">pos</code> يخبرنا أين نحن؛ نمرّر كل الحدود إلى <code class="i">t</code> عدا الحدّ المطلوب. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 34: إدخال حدّ في موقع معيّن <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static void InsertAt(Queue&lt;int&gt; q, int i, int x)</code> التي تُدخل <code class="i">x</code> ليصبح موقعه <code class="i">i</code> (من <code class="i">0</code>)، حيث <code class="i">0 &lt;= i &lt;= n</code> و <code class="i">n</code> حجم الدور. الحالة <code class="i">i = n</code> تعني الإدخال في الذيل.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3);
+InsertAt(q, 1, 9);
+Console.WriteLine(Str(q));
+InsertAt(q, 4, 7);
+Console.WriteLine(Str(q));
+InsertAt(q, 0, 5);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 9, 2, 3]
+[1, 9, 2, 3, 7]
+[5, 1, 9, 2, 3, 7]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">حالة <code class="i">i = n</code> لا تصادفها حلقة تمرّ على الحدود؛ تحتاج معالجة بعد الحلقة.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 34: إدخال حدّ في موقع معيّن <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static void InsertAt(Queue&lt;int&gt; q, int i, int x)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int pos = 0;
+    bool done = false;
+    while (!q.IsEmpty())
+    {
+        if (pos == i)
+        {
+            t.Insert(x);
+            done = true;
+        }
+</pre><pre class="code xxs">
+        t.Insert(q.Remove());
+        pos++;
+    }
+    if (!done)
+        t.Insert(x);
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+}
+</pre></div><p class="small">نُدخل <code class="i">x</code> في اللحظة التي نصل فيها إلى الموقع <code class="i">i</code> قبل نقل ذلك الحدّ. إن لم نصل (الإدخال في الذيل) نُدخله بعد الحلقة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 35: السالبة أولًا (ترتيب ثابت) <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">اكتبوا <code class="i">static void NegFirst(Queue&lt;int&gt; q)</code> التي تعيد ترتيب الدور نفسه بحيث تأتي <b>السالبة أولًا ثم غير السالبة</b>، وداخل كل مجموعة يبقى الترتيب الأصلي. مثال: <code class="i">4,-1,-7,3,0,-2</code> ← <code class="i">-1,-7,-2,4,3,0</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(4, -1, -7, 3, 0, -2);
+NegFirst(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[-1, -7, -2, 4, 3, 0]</div></div></div>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 35: السالبة أولًا (ترتيب ثابت) <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static void NegFirst(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; neg = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; rest = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (v &lt; 0)
+            neg.Insert(v);
+        else
+            rest.Insert(v);
+    }
+    while (!neg.IsEmpty())
+        q.Insert(neg.Remove());
+    while (!rest.IsEmpty())
+        q.Insert(rest.Remove());
+}
+</pre><p class="small">الدور يحافظ على الترتيب بطبيعته، فيكفي توزيع الحدود على دورين ثم التجميع. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 36: دائرة يوسيفوس <span class="lvl l2">متوسط</span></h2>
+  <p class="small">يقف <code class="i">n</code> أشخاص مرقّمين <code class="i">1..n</code> في دائرة. نبدأ من الشخص 1 ونعدّ <code class="i">k</code> أشخاص؛ الشخص الذي يقع عليه العدّ يخرج من الدائرة ويبدأ العدّ من الذي بعده، وهكذا حتى يبقى شخص واحد. اكتبوا <code class="i">static int Josephus(int n, int k)</code> التي تُرجع رقم الناجي.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Josephus(7, 3));
+Console.WriteLine(Josephus(5, 2));
+Console.WriteLine(Josephus(10, 1));
+Console.WriteLine(Josephus(1, 4));
+</pre></div><div><div class="out">4
+3
+10
+1</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الدور يمثّل الدائرة: إخراج <code class="i">k-1</code> أشخاص من الرأس وإعادتهم إلى الذيل، ثم حذف الشخص التالي.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 36: دائرة يوسيفوس <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static int Josephus(int n, int k)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    for (int i = 1; i &lt;= n; i++)
+        q.Insert(i);
+    int left = n;
+    while (left &gt; 1)
+    {
+        for (int j = 1; j &lt; k; j++)
+            q.Insert(q.Remove());   // survives this round
+        q.Remove();                 // the k-th leaves
+        left--;
+    }
+    return q.Head();
+}
+</pre><p class="small">كل جولة: <code class="i">k-1</code> تدويرات ثم حذف. <code class="i">left</code> يعدّ الباقين لأن الدور لا يُخبرنا بحجمه. التعقيد <code class="i">O(n·k)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 37: مجموع آخر k قراءات <span class="lvl l2">متوسط</span></h2>
+  <p class="small">صمّموا فئة <code class="i">Window</code> بعملية بنائية <code class="i">Window(int k)</code> وعملية <code class="i">int Add(int v)</code> تضيف قراءة جديدة وتُرجع مجموع <b>آخر k قراءات</b> (أو كل القراءات إذا كانت أقلّ من <code class="i">k</code>). استعملوا دورًا داخليًا.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Window w = new Window(3);
+Console.WriteLine(w.Add(4));
+Console.WriteLine(w.Add(5));
+Console.WriteLine(w.Add(1));
+Console.WriteLine(w.Add(7));
+Console.WriteLine(w.Add(2));
+</pre></div><div><div class="out">4
+9
+10
+13
+10</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 37: مجموع آخر k قراءات <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+class Window
+{
+    private Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    private int k;
+    private int count;
+    private int sum;                 // their sum
+    public Window(int k) { this.k = k; }
+    public int Add(int v)
+    {
+        q.Insert(v);
+</pre><pre class="code xxs">
+        sum += v;
+        count++;
+        if (count &gt; k)
+        {
+            sum -= q.Remove();
+            count--;
+        }
+        return sum;
+    }
+}
+</pre></div><p class="small">الدور يحمل آخر القراءات؛ الأقدم في الرأس. نحدّث المجموع في <code class="i">O(1)</code> بدل جمع <code class="i">k</code> قيم من جديد.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 38: ضغط الدور بأطوال التكرار <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static Queue&lt;int&gt; Encode(Queue&lt;int&gt; q)</code> التي تُرجع دورًا جديدًا فيه، لكل مجموعة حدود متجاورة متساوية، القيمة ثم عدد تكرارها. مثال: <code class="i">5,5,5,2,2,5</code> ← <code class="i">5,3,2,2,5,1</code>. (يمكنكم إفراغ <code class="i">q</code>.)</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Encode(MkQ(5, 5, 5, 2, 2, 5))));
+Console.WriteLine(Str(Encode(MkQ(8))));
+Console.WriteLine(Str(Encode(MkQ())));
+</pre></div><div><div class="out">[5, 3, 2, 2, 5, 1]
+[8, 1]
+[]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لا تنسوا المجموعة الأخيرة بعد انتهاء الحلقة، ولا الدور الفارغ.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 38: ضغط الدور بأطوال التكرار <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static Queue&lt;int&gt; Encode(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    if (q.IsEmpty())
+        return r;
+    int cur = q.Remove();
+    int cnt = 1;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (v == cur)
+            cnt++;
+        else
+        {
+            r.Insert(cur);
+            r.Insert(cnt);
+            cur = v;
+            cnt = 1;
+        }
+    }
+    r.Insert(cur);
+    r.Insert(cnt);
+    return r;
+}
+</pre></div><p class="small">نحتفظ بالقيمة الحالية وعدّادها ونُخرج المجموعة عند تغيّر القيمة. المجموعة الأخيرة لا يُنهيها تغيّر، فنُخرجها بعد الحلقة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 39: فكّ الضغط <span class="lvl l2">متوسط</span></h2>
+  <p class="small">الدور <code class="i">e</code> يحتوي أزواجًا (قيمة، عدد تكرار) كما في التمرين السابق. اكتبوا <code class="i">static Queue&lt;int&gt; Decode(Queue&lt;int&gt; e)</code> التي تُرجع الدور الأصلي. مثال: <code class="i">5,3,2,2,5,1</code> ← <code class="i">5,5,5,2,2,5</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Decode(MkQ(5, 3, 2, 2, 5, 1))));
+Console.WriteLine(Str(Decode(Encode(MkQ(1, 1, 7, 7, 7, 1)))));
+</pre></div><div><div class="out">[5, 5, 5, 2, 2, 5]
+[1, 1, 7, 7, 7, 1]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 39: فكّ الضغط <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xxs">
+static Queue&lt;int&gt; Decode(Queue&lt;int&gt; e)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!e.IsEmpty())
+    {
+        int v = e.Remove();
+        int cnt = e.Remove();
+        for (int i = 0; i &lt; cnt; i++)
+            r.Insert(v);
+    }
+    return r;
+}
+</pre></div><div><p class="small">نقرأ حدّين في كل دورة: القيمة ثم عدد التكرار. فكّ ما ضغطه <code class="i">Encode</code> يُعيد الأصل. <code class="i">O(n)</code> حيث <code class="i">n</code> حجم الناتج.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 40: جدولة الدور الدوّار <span class="lvl l3">صعب</span></h2>
+  <p class="small">دور <code class="i">burst</code> فيه المدّة المتبقّية لكل مهمة (المهمة رقم 1 في الرأس، وهكذا). المعالج يعطي كل مهمة حتى <code class="i">qt</code> وحدة زمنية: إن انتهت تخرج، وإلا ترجع إلى الذيل بالمدّة المتبقّية. اكتبوا <code class="i">static Queue&lt;int&gt; Finish(Queue&lt;int&gt; burst, int qt)</code> التي تُرجع دورًا بأرقام المهام <b>بترتيب انتهائها</b>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Finish(MkQ(5, 2, 7, 3), 3)));
+Console.WriteLine(Str(Finish(MkQ(4, 4, 4), 4)));
+</pre></div><div><div class="out">[2, 4, 1, 3]
+[1, 2, 3]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">تحتاجون دورًا موازيًا للأرقام. كلاهما يُدوَّر معًا.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 40: جدولة الدور الدوّار <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static Queue&lt;int&gt; Finish(Queue&lt;int&gt; burst, int qt)
+{
+    Queue&lt;int&gt; ids = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; rem = new Queue&lt;int&gt;();
+    int n = 0;
+    while (!burst.IsEmpty())
+    {
+        n++;
+        ids.Insert(n);
+        rem.Insert(burst.Remove());
+    }
+    Queue&lt;int&gt; order = new Queue&lt;int&gt;();
+</pre><pre class="code xxs">
+    while (!rem.IsEmpty())
+    {
+        int id = ids.Remove();
+        int r = rem.Remove();
+        if (r &gt; qt)
+        {
+            ids.Insert(id);
+            rem.Insert(r - qt);
+        }
+        else
+            order.Insert(id);        // finished
+    }
+    return order;
+}
+</pre></div><p class="small">دوران متوازيان: الأرقام والمدد. المهمة التي تنتهي ضمن حصّتها تدخل دور النتيجة. أطول مهمة تنتهي متأخّرة بقدر عدد جولاتها. <code class="i">O(S/qt + n)</code> حيث <code class="i">S</code> مجموع المدد.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 41: الوقت اللازم لشراء التذاكر <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <p class="small">في طابور تذاكر، حدّ الدور هو عدد التذاكر التي يريدها كل شخص. في كل ثانية يشتري الشخص الأول تذكرة واحدة؛ إن بقي يريد أكثر عاد إلى آخر الطابور، وإلا غادر. اكتبوا <code class="i">static int TicketTime(Queue&lt;int&gt; q, int k)</code> التي تُرجع الثانية التي ينهي فيها الشخص الموجود في الموقع <code class="i">k</code> (من 0) شراءه. يمكنكم إفراغ <code class="i">q</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(TicketTime(MkQ(2, 3, 2), 2));
+Console.WriteLine(TicketTime(MkQ(5, 1, 1, 1), 0));
+Console.WriteLine(TicketTime(MkQ(1), 0));
+</pre></div><div><div class="out">6
+8
+1</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">تتبّعوا موقع الشخص <code class="i">k</code>: كل مرّة ينقص موقعه، وعندما يعود إلى الذيل يصبح موقعه آخر موقع.</p></details>
+  <div class="src">على نمط الامتحان: كتابة عملية (أو فئة) مع حالات حدّية وتعقيد. فكرة كلاسيكية، والنص والأرقام أصلية.</div>
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 41: الوقت اللازم لشراء التذاكر <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static int TicketTime(Queue&lt;int&gt; q, int k)
+{
+    int n = 0;
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        n++;
+    }
+    int time = 0;
+    while (true)
+    {
+        int need = t.Remove() - 1;
+</pre><pre class="code xxs">
+        time++;
+        if (need &gt; 0)
+            t.Insert(need);
+        else
+            n--;
+        if (k == 0 &amp;&amp; need == 0)
+            return time;
+        if (k == 0)
+            k = n - 1;
+        else
+            k--;
+    }
+}
+</pre></div><p class="small">موقع الشخص <code class="i">k</code> ينقص بكل خروج من الرأس، وإن عاد إلى الذيل فموقعه <code class="i">n-1</code>. <code class="i">O(S)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 42: توليد الأعداد الثنائية بالدور <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static Queue&lt;string&gt; BinNums(int n)</code> التي تُرجع دورًا فيه أول <code class="i">n</code> عددًا طبيعيًّا مكتوبًا بالنظام الثنائي: <code class="i">1,10,11,100,...</code>. ممنوع حساب التحويل بالقسمة؛ استعملوا دورًا مساعدًا وإلحاق <code class="i">"0"</code> أو <code class="i">"1"</code> بنصّ.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(BinNums(8)));
+</pre></div><div><div class="out">[1, 10, 11, 100, 101, 110, 111, 1000]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">كل عدد ثنائي يولّد عددين: نفسه مع <code class="i">0</code> ونفسه مع <code class="i">1</code> في آخره. وبهذا الترتيب نحصل على العدّ تصاعديًا.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 42: توليد الأعداد الثنائية بالدور <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static Queue&lt;string&gt; BinNums(int n)
+{
+    Queue&lt;string&gt; res = new Queue&lt;string&gt;();
+    Queue&lt;string&gt; work = new Queue&lt;string&gt;();
+    work.Insert("1");
+    for (int i = 0; i &lt; n; i++)
+    {
+        string s = work.Remove();
+        res.Insert(s);
+        work.Insert(s + "0");
+        work.Insert(s + "1");
+    }
+    return res;
+}
+</pre><p class="small">دور العمل يحافظ على الترتيب التصاعدي: كل عدد يُنتج ابنيه <code class="i">s0</code> و <code class="i">s1</code> وهما أكبر من كل ما في الدور حاليًا. <code class="i">O(n)</code> عملية على النصوص.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 43: أول عدد لم يتكرّر في تدفّق <span class="lvl l3">صعب</span></h2>
+  <p class="small">قراءات أعداد من <code class="i">0</code> إلى <code class="i">9</code> تصل واحدة تلو الأخرى. صمّموا فئة <code class="i">Stream</code> بعمليتين: <code class="i">Add(v)</code> و <code class="i">First()</code> التي تُرجع أقدم عدد ظهر <b>مرة واحدة فقط</b> حتى الآن، أو <code class="i">-1</code> إن لم يوجد. استعملوا دورًا ومصفوفة عدّادات.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stream s = new Stream();
+int[] a = { 3, 5, 3, 7, 5, 7, 9 };
+for (int i = 0; i &lt; a.Length; i++)
+{
+    s.Add(a[i]);
+    Console.Write(s.First() + " ");
+}
+Console.WriteLine();
+</pre></div><div><div class="out">3 3 5 5 7 -1 9 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لا تحذفوا من الدور عند التكرار فورًا. اتركوا ذلك إلى لحظة السؤال عن <code class="i">First()</code>.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 43: أول عدد لم يتكرّر في تدفّق <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-r"><pre class="code xxs">
+class Stream
+{
+    private int[] cnt = new int[10];
+    private Queue&lt;int&gt; cand = new Queue&lt;int&gt;();
+    public void Add(int v)
+    {
+        cnt[v]++;
+        if (cnt[v] == 1)
+            cand.Insert(v);
+    }
+</pre><pre class="code xxs">
+    public int First()
+    {
+        while (!cand.IsEmpty() &amp;&amp; cnt[cand.Head()] &gt; 1)
+            cand.Remove();
+        if (cand.IsEmpty())
+            return -1;
+        return cand.Head();
+    }
+}
+</pre></div><p class="small">الدور يحمل المرشّحين بترتيب ظهورهم. عند السؤال نتخلّص من رأس الدور ما دام قد تكرّر. كل حدّ يدخل مرة ويخرج مرة ← <code class="i">O(1)</code> بالمتوسّط لكل عملية.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 44: تصنيف دور باستخراج الأصغر <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static void SortQ(Queue&lt;int&gt; q)</code> التي تُصنّف الدور تصاعديًا (الأصغر في الرأس) دون مصفوفات وبدون راصات، مع احتمال وجود قيم مكرّرة. الفكرة المقترحة: استخراج الأصغر مرة بعد مرة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(5, 2, 8, 2, 9, 1);
+SortQ(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 2, 2, 5, 8, 9]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">في كل جولة: مرّروا كل الحدود لإيجاد الأصغر، ثم أعيدوا الحدود إلى الدور مع <b>تخطّي نسخة واحدة فقط</b> من الأصغر.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 44: تصنيف دور باستخراج الأصغر <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static void SortQ(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+        int min = q.Head();
+        while (!q.IsEmpty())
+        {
+            int v = q.Remove();
+            if (v &lt; min)
+                min = v;
+            t.Insert(v);
+        }
+</pre><pre class="code xxs">
+        bool skipped = false;
+        while (!t.IsEmpty())
+        {
+            int v = t.Remove();
+            if (v == min &amp;&amp; !skipped)
+                skipped = true;
+            else
+                q.Insert(v);
+        }
+        res.Insert(min);
+    }
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+</pre></div><p class="small">خطأ شائع: حذف كل نسخ الأصغر دفعة واحدة (فتضيع التكرارات) أو إضافتها كلها. العلامة <code class="i">skipped</code> تضمن نسخة واحدة في كل جولة. <code class="i">O(n²)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 45: هل الدوران يحويان نفس الحدود؟ <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool SameMultiset(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code> التي تُرجع <code class="i">true</code> إذا كان الدوران يحويان <b>نفس الحدود بنفس عدد التكرارات</b> (مهما كان الترتيب). يمكنكم إفراغ الدورين. مثال: <code class="i">1,2,2,3</code> و <code class="i">2,3,1,2</code> ← <code class="i">true</code>؛ <code class="i">1,2,2</code> و <code class="i">1,1,2</code> ← <code class="i">false</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SameMultiset(MkQ(1, 2, 2, 3), MkQ(2, 3, 1, 2)));
+Console.WriteLine(SameMultiset(MkQ(1, 2, 2), MkQ(1, 1, 2)));
+Console.WriteLine(SameMultiset(MkQ(1, 2), MkQ(1, 2, 3)));
+</pre></div><div><div class="out">True
+False
+False</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لكل حدّ من <code class="i">a</code> ابحثوا عن <b>نسخة واحدة</b> منه في <code class="i">b</code> واحذفوها. في النهاية يجب ألا يبقى شيء في <code class="i">b</code>.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 45: هل الدوران يحويان نفس الحدود؟ <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static bool SameMultiset(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    while (!a.IsEmpty())
+    {
+        int x = a.Remove();
+        bool found = false;
+        Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+        while (!b.IsEmpty())
+        {
+            int y = b.Remove();
+</pre><pre class="code xxs">
+            if (y == x &amp;&amp; !found)
+                found = true;
+            else
+                t.Insert(y);
+        }
+        while (!t.IsEmpty())
+            b.Insert(t.Remove());
+        if (!found)
+            return false;
+    }
+    return b.IsEmpty();
+}
+</pre></div><p class="small">الفحص الأخير <code class="i">b.IsEmpty()</code> يلتقط حالة أنّ <code class="i">b</code> أطول. التعقيد <code class="i">O(n²)</code>: لكل حدّ من <code class="i">a</code> مسح لـ <code class="i">b</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 46: تشابك نصفَي الدور <span class="lvl l3">صعب</span></h2>
+  <p class="small">دور حجمه زوجي. اكتبوا <code class="i">static void Shuffle(Queue&lt;int&gt; q)</code> التي تدمج نصفه الأول مع نصفه الثاني بالتناوب. مثال: <code class="i">1,2,3,4,5,6</code> ← <code class="i">1,4,2,5,3,6</code>. لا مصفوفات.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5, 6);
+Shuffle(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 4, 2, 5, 3, 6]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">احسبوا الحجم أولًا بنقل الدور إلى دور مساعد. ثم افصلوا النصف الأول إلى دور وحده.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 46: تشابك نصفَي الدور <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-r"><pre class="code xxs">
+static void Shuffle(Queue&lt;int&gt; q)
+{
+    int n = 0;
+    Queue&lt;int&gt; all = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        all.Insert(q.Remove());
+        n++;
+    }
+</pre><pre class="code xxs">
+    Queue&lt;int&gt; first = new Queue&lt;int&gt;();
+    for (int i = 0; i &lt; n / 2; i++)
+        first.Insert(all.Remove());  // first half
+    while (!first.IsEmpty())
+    {
+        q.Insert(first.Remove());
+        q.Insert(all.Remove());
+    }
+}
+</pre></div><p class="small">نقسم الدور إلى نصفين (بعد معرفة الحجم) ثم نسحب حدّا من كل نصف بالتناوب. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 47: تصنيف الدمج على الأدوار <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">اكتبوا <code class="i">static Queue&lt;int&gt; MergeSortQ(Queue&lt;int&gt; q)</code> تراجعية تُرجع دورًا مصنّفًا تصاعديًا: وزّعوا الحدود بالتناوب على دورين، صنّفوا كلًّا تراجعيًّا، ثم ادمجوا (اكتبوا عملية الدمج بأنفسكم). ما تعقيدها؟</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(MergeSortQ(MkQ(6, 1, 9, 3, 7, 2, 8))));
+Console.WriteLine(Str(MergeSortQ(MkQ(4))));
+</pre></div><div><div class="out">[1, 2, 3, 6, 7, 8, 9]
+[4]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ما حالة الأساس؟ وكيف تعرفون أن التوزيع لا يُنتج دورًا فارغًا يدور بلا نهاية؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 47: تصنيف الدمج على الأدوار <span class="lvl l4">تحدٍّ</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols"><pre class="code xxs">
+static Queue&lt;int&gt; MergeQ(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        if (a.Head() &lt;= b.Head())
+            r.Insert(a.Remove());
+        else
+            r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty())
+        r.Insert(a.Remove());
+    while (!b.IsEmpty())
+        r.Insert(b.Remove());
+    return r;
+}
+</pre><pre class="code xxs">
+static Queue&lt;int&gt; MergeSortQ(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; a = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; b = new Queue&lt;int&gt;();
+    bool toA = true;
+    while (!q.IsEmpty())
+    {
+        if (toA)
+            a.Insert(q.Remove());
+        else
+            b.Insert(q.Remove());
+        toA = !toA;
+    }
+    if (b.IsEmpty())
+        return a;
+    return MergeQ(MergeSortQ(a), MergeSortQ(b));
+}
+</pre></div><p class="small">الأساس: <code class="i">b</code> فارغ يعني دورًا بحدّ واحد أو فارغًا. كل مستوى يمرّ على <code class="i">n</code> حدًّا وعدد المستويات <code class="i">log n</code> ← <code class="i">O(n log n)</code>.</p></details>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الراصة والدور معًا وتصاميم من راصتين</h2>
+  <p class="muted">نقل بين البنيتين، وتصاميم تحتاج أكثر من راصة، وتراجعية على راصات.</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 48: عكس أول k حدود في الدور <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static void ReverseFirstK(Queue&lt;int&gt; q, int k)</code> التي تعكس ترتيب أول <code class="i">k</code> حدود في الدور وتُبقي الباقي كما هو. مثال: <code class="i">1,2,3,4,5</code> و <code class="i">k=3</code> ← <code class="i">3,2,1,4,5</code>. (<code class="i">0 &lt;= k &lt;= n</code>)</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5);
+ReverseFirstK(q, 3);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[3, 2, 1, 4, 5]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الراصة تعكس. بعد عكس الأولى ستكون في الذيل: كيف تعيدون الباقي إلى الذيل بعدها؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 48: عكس أول k حدود في الدور <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static void ReverseFirstK(Queue&lt;int&gt; q, int k)
+{
+    int n = 0;
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        n++;
+    }
+</pre><pre class="code xxs">
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; k; i++)
+        s.Push(q.Remove());
+    while (!s.IsEmpty())
+        q.Insert(s.Pop());
+    for (int i = 0; i &lt; n - k; i++)
+        q.Insert(q.Remove());
+}
+</pre></div><p class="small">الراصة تعكس الكتلة الأولى، لكنها تخرج إلى ذيل الدور. فندوّر باقي <code class="i">n-k</code> حدًّا ليعودوا خلفها: تصبح الكتلة المعكوسة في الرأس. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 49: هل الدور هو قراءة الراصة من القمة؟ <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool Matches(Stack&lt;int&gt; s, Queue&lt;int&gt; q)</code> التي تُرجع <code class="i">true</code> إذا كان للدور نفس الحدود التي تظهر عند إخراج الراصة من القمة إلى القاع (الرأس يقابل القمة). الراصة والدور يبقيان كما كانا.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+Console.WriteLine(Matches(s, MkQ(3, 2, 1)));
+Console.WriteLine(Matches(s, MkQ(1, 2, 3)));
+Console.WriteLine(Matches(s, MkQ(3, 2)));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">True
+False
+False
+[1, 2, 3]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 49: هل الدور هو قراءة الراصة من القمة؟ <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+static bool Matches(Stack&lt;int&gt; s, Queue&lt;int&gt; q)
+{
+    Stack&lt;int&gt; ts = new Stack&lt;int&gt;();
+    Queue&lt;int&gt; tq = new Queue&lt;int&gt;();
+    bool ok = true;
+    while (!s.IsEmpty() &amp;&amp; !q.IsEmpty())
+    {
+        int x = s.Pop();
+        int y = q.Remove();
+        ts.Push(x);
+        tq.Insert(y);
+</pre><pre class="code xxs">
+        if (x != y)
+            ok = false;
+    }
+    if (!s.IsEmpty() || !q.IsEmpty())
+        ok = false;
+    while (!ts.IsEmpty())
+        s.Push(ts.Pop());
+    while (!tq.IsEmpty())
+        q.Insert(tq.Remove());
+    return ok;
+}
+</pre></div><p class="small">مثل <code class="i">SameStack</code> لكن بنوعين: كل بنية لها مساعدها. استرجاع الراصة بعكس مرّتين يُرجعها، واسترجاع الدور بنقلة واحدة. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 50: توزيع الأوراق على رزم <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r"><div><p class="small">دور <code class="i">deck</code> فيه أوراق. اكتبوا <code class="i">static Stack&lt;int&gt;[] Deal(Queue&lt;int&gt; deck, int k)</code> التي توزّع الأوراق على <code class="i">k</code> رزم (راصات) واحدة تلو أخرى بالتناوب: الورقة الأولى إلى الرزمة 0، الثانية إلى الرزمة 1، ... ثم تعود إلى الرزمة 0.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+Stack&lt;int&gt;[] p = Deal(MkQ(1, 2, 3, 4, 5, 6, 7), 3);
+for (int i = 0; i &lt; 3; i++)
+    Console.WriteLine(i + ": " + Str(p[i]));
+</pre><div class="out">0: [1, 4, 7]
+1: [2, 5]
+2: [3, 6]</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+static Stack&lt;int&gt;[] Deal(Queue&lt;int&gt; deck, int k)
+{
+    Stack&lt;int&gt;[] piles = new Stack&lt;int&gt;[k];
+    for (int i = 0; i &lt; k; i++)
+        piles[i] = new Stack&lt;int&gt;();
+    int turn = 0;
+    while (!deck.IsEmpty())
+    {
+        piles[turn].Push(deck.Remove());
+        turn = (turn + 1) % k;
+    }
+    return piles;
+}
+</pre><p class="small">مصفوفة راصات: يجب إنشاء كل راصة بـ <code class="i">new</code> (المصفوفة تبدأ بـ <code class="i">null</code>). العدّاد <code class="i">turn</code> يدور بالباقي <code class="i">%</code>. <code class="i">O(n + k)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 51: سجلّ المتصفّح: رجوع وتقدّم <span class="lvl l3">صعب</span></h2>
+  <p class="small">صمّموا فئة <code class="i">Browser</code>: عملية بنائية تأخذ الصفحة الرئيسية، <code class="i">Visit(p)</code> تنتقل إلى صفحة جديدة (وتلغي كل «التقدّم» الممكن)، <code class="i">Back()</code> و <code class="i">Forward()</code> (لا يفعلان شيئًا إن لم يكن هناك إلى أين)، و <code class="i">Current()</code>. استعملوا راصتين.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Browser b = new Browser("home");
+b.Visit("news"); b.Visit("sport");
+b.Back(); b.Back();
+string r = b.Current() + " ";
+b.Forward(); r += b.Current() + " ";
+b.Visit("shop"); b.Forward();
+r += b.Current() + " ";
+b.Back(); b.Back(); b.Back();
+Console.WriteLine(r + b.Current());
+</pre></div><div><div class="out">home news shop home</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">راصة للصفحات التي يمكن الرجوع إليها وأخرى للصفحات التي يمكن التقدّم إليها. ما الذي يحدث لراصة التقدّم عند زيارة صفحة جديدة؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 51: سجلّ المتصفّح: رجوع وتقدّم <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+class Browser
+{
+    private Stack&lt;string&gt; back = new Stack&lt;string&gt;();
+    private Stack&lt;string&gt; fwd = new Stack&lt;string&gt;();
+    private string cur;
+    public Browser(string home) { cur = home; }
+    public string Current() { return cur; }
+    public void Visit(string p)
+    {
+        back.Push(cur);
+        cur = p;
+        while (!fwd.IsEmpty())
+            fwd.Pop();
+    }
+</pre><pre class="code xxs">
+    public void Back()
+    {
+        if (back.IsEmpty()) return;
+        fwd.Push(cur);
+        cur = back.Pop();
+    }
+    public void Forward()
+    {
+        if (fwd.IsEmpty()) return;
+        back.Push(cur);
+        cur = fwd.Pop();
+    }
+}
+</pre></div><p class="small">الصفحة الحالية ليست في أيّ من الراصتين. الانتقال بين راصة وأخرى يحفظ «التاريخ». زيارة صفحة جديدة تفرّغ راصة التقدّم لأنّ المستقبل القديم لم يعد ممكنًا. كل العمليات عدا <code class="i">Visit</code> هي <code class="i">O(1)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 52: تدوير راصة باستعمال دور <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static void RotateStack(Stack&lt;int&gt; s, int k)</code> التي تنقل <code class="i">k</code> مرات الحدّ العلوي إلى القاع. مثال: القاع <code class="i">1,2,3,4</code> (القمة 4) و <code class="i">k=1</code> ← القاع <code class="i">4,1,2,3</code>. استعملوا دورًا (وراصة مساعدة إن لزم).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+RotateStack(s, 1);
+Console.WriteLine(Str(s));
+RotateStack(s, 2);
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">[4, 1, 2, 3]
+[2, 3, 4, 1]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">انقلوا الراصة إلى دور: أول ما يدخل الدور هو القمة. التدوير في الدور يفعل المطلوب. المشكلة الآن: كيف تعيدون الدور إلى راصة بنفس الاتجاه؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 52: تدوير راصة باستعمال دور <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+static void RotateStack(Stack&lt;int&gt; s, int k)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    while (!s.IsEmpty())
+        q.Insert(s.Pop());           // head = old top
+    for (int i = 0; i &lt; k; i++)
+        q.Insert(q.Remove());        // top goes to the back
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!q.IsEmpty())
+        t.Push(q.Remove());          // reversed
+    while (!t.IsEmpty())
+        s.Push(t.Pop());             // reversed back: head on top
+}
+</pre><p class="small">راصة ← دور يعكس (القمة في الرأس)، التدوير يُنزل الحدود العليا إلى «القاع»، ثم دور ← راصة ← راصة يعكس مرتين ليعود الرأس إلى القمة. ثلاث بنى معًا و <code class="i">O(n + k)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 53: أبراج هانوي بثلاث راصات <span class="lvl l3">صعب</span></h2>
+  <p class="small">ثلاث راصات <code class="i">a, b, c</code> تمثّل ثلاثة أعمدة؛ في <code class="i">a</code> أقراص بأحجام <code class="i">n,...,2,1</code> (الأكبر في القاع). اكتبوا <code class="i">static int Hanoi(int n, Stack&lt;int&gt; a, Stack&lt;int&gt; b, Stack&lt;int&gt; c)</code> تراجعية تنقل الأقراص الـ <code class="i">n</code> العليا من <code class="i">a</code> إلى <code class="i">c</code> (باستعمال <code class="i">b</code>)، حاملة قرصًا واحدًا في كل نقلة ولا يوضع كبير فوق صغير. تُرجع عدد النقلات.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; a = MkS(3, 2, 1);
+Stack&lt;int&gt; b = new Stack&lt;int&gt;();
+Stack&lt;int&gt; c = new Stack&lt;int&gt;();
+Console.WriteLine(Hanoi(3, a, b, c));
+Console.WriteLine(Str(a) + Str(b) + Str(c));
+</pre></div><div><div class="out">7
+[][][3, 2, 1]</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ما عدد النقلات لنقل برج من قرصين؟ ثلاثة؟ هل ترون نمطًا؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 53: أبراج هانوي بثلاث راصات <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xs">
+static int Hanoi(int n, Stack&lt;int&gt; a, Stack&lt;int&gt; b, Stack&lt;int&gt; c)
+{
+    if (n == 0)
+        return 0;
+    int moves = Hanoi(n - 1, a, c, b);   // park n-1 on b
+    c.Push(a.Pop());                     // move the biggest
+    moves++;
+    moves += Hanoi(n - 1, b, a, c);      // bring n-1 over it
+    return moves;
+}
+</pre></div><div><p class="small">الحل صحيح لأنّ القرص الأكبر يُنقل دائمًا حين يكون العمود الهدف خاليًا من الأصغر منه. بعد التشغيل: <code class="i">a</code> و <code class="i">b</code> فارغتان، و <code class="i">c</code> فيها <code class="i">3,2,1</code>. عدد النقلات <code class="i">T(n) = 2T(n-1) + 1 = 2ⁿ - 1</code> ← تعقيد أسّي.</p></div></div></details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>التنفيذات: كيف تُبنى الراصة والدور؟</h2>
+  <p class="muted">إضافة عمليات إلى فئات مبنيّة بمصفوفة أو بسلسلة حلقات، وتصاميم ذكيّة.</p>
+</section>
+<section class="slide">
+  <h2>الفئة الأساسية: الراصة بمصفوفة</h2>
+  <p class="small">تمارين هذا القسم تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class="i">ArrStack</code> في التمرين).</p>
+  <pre class="code xs">
+class ArrStack
+{
+    private int[] a;
+    private int n;                       // number of elements
+    public ArrStack(int cap) { a = new int[cap]; n = 0; }
+    public bool IsEmpty() { return n == 0; }
+    public bool IsFull() { return n == a.Length; }
+    public void Push(int v) { a[n] = v; n++; }
+    public int Pop() { n--; return a[n]; }
+    public int Top() { return a[n - 1]; }
+    // ... exercise members go here
+}
+</pre>
+</section>
+<section class="slide">
+  <h2>الفئة الأساسية: الراصة بسلسلة حلقات</h2>
+  <p class="small">تمارين هذا القسم تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class="i">ListStack</code> في التمرين).</p>
+  <div class="cols"><pre class="code xxs">
+class ListStack
+{
+    private Node&lt;int&gt; top;               // head of the chain
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+</pre><pre class="code xxs">
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+    public int Top() { return top.GetValue(); }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+<section class="slide">
+  <h2>الفئة الأساسية: الدور بسلسلة حلقات</h2>
+  <p class="small">تمارين هذا القسم تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class="i">ListQueue</code> في التمرين).</p>
+  <div class="cols"><pre class="code xxs">
+class ListQueue
+{
+    private Node&lt;int&gt; head;
+    private Node&lt;int&gt; tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; nd = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = nd;
+        else
+            tail.SetNext(nd);
+        tail = nd;
+    }
+</pre><pre class="code xxs">
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 54: البحث في راصة سلسلة الحلقات <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r"><div><p class="small">أضيفوا إلى <code class="i">ListStack</code> عملية <code class="i">public bool Contains(int x)</code> تُرجع هل القيمة <code class="i">x</code> موجودة، دون تغيير الراصة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(4); s.Push(9); s.Push(2);
+Console.WriteLine(s.Contains(9));
+Console.WriteLine(s.Contains(5));
+Console.WriteLine(s.Top());
+</pre><div class="out">True
+False
+2</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+public bool Contains(int x)
+{
+    Node&lt;int&gt; p = top;
+    while (p != null)
+    {
+        if (p.GetValue() == x)
+            return true;
+        p = p.GetNext();
+    }
+    return false;
+}
+</pre><p class="small">في هذه الفئة نصل إلى الحدود <b>مباشرة</b> عبر السلسلة، فلا حاجة لراصة مساعدة كما في استعمال <code class="i">Stack</code> الجاهزة. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 55: عكس الراصة المبنيّة بمصفوفة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ArrStack</code> عملية <code class="i">public void Reverse()</code> تعكس ترتيب الحدود <b>داخل المصفوفة نفسها</b> (دون راصة أو مصفوفة أخرى).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ArrStack s = new ArrStack(6);
+for (int i = 1; i &lt;= 4; i++)
+    s.Push(i * 10);
+s.Reverse();
+string r = "";
+while (!s.IsEmpty())
+    r += s.Pop() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">10 20 30 40 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الحدود الحية هي <code class="i">a[0..n-1]</code>. بدّلوا الأول بالأخير، والثاني بما قبل الأخير، ... إلى المنتصف.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 55: عكس الراصة المبنيّة بمصفوفة <span class="lvl l2">متوسط</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xs">
+public void Reverse()
+{
+    for (int i = 0; i &lt; n / 2; i++)
+    {
+        int tmp = a[i];
+        a[i] = a[n - 1 - i];
+        a[n - 1 - i] = tmp;
+    }
+}
+</pre></div><div><p class="small">التبديل عند الأطراف يتقدّم نحو الوسط؛ نتوقّف عند <code class="i">n/2</code> (الحدّ الأوسط في العدد الفردي يبقى مكانه). <code class="i">O(n)</code> ودون ذاكرة إضافية.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 56: راصتان في مصفوفة واحدة <span class="lvl l3">صعب</span></h2>
+  <p class="small">صمّموا فئة <code class="i">TwoStacks</code> تخزّن <b>راصتين</b> A و B في مصفوفة واحدة طولها <code class="i">cap</code>: عمليات <code class="i">PushA, PushB, PopA, PopB</code> و <code class="i">IsFull()</code>. يجب أن تتّسع للمصفوفة كلها (مثلًا <code class="i">cap</code> حدودًا في A وحدها أو موزّعة بأي شكل).</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+TwoStacks t = new TwoStacks(5);
+t.PushA(1); t.PushA(2); t.PushA(3);
+t.PushB(9); t.PushB(8);
+Console.WriteLine(t.IsFull());
+Console.WriteLine(t.PopA() + " " + t.PopB() + " " + t.PopB());
+Console.WriteLine(t.IsFull());
+</pre></div><div><div class="out">True
+3 8 9
+False</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">لا تقسموا المصفوفة إلى نصفين ثابتين. A تنمو من اليسار و B من اليمين.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 56: راصتان في مصفوفة واحدة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xxs">
+class TwoStacks
+{
+    private int[] a;
+    private int na;                      // A uses a[0..na-1]
+    private int nb;                      // B uses the last nb cells
+    public TwoStacks(int cap) { a = new int[cap]; }
+    public bool IsFull() { return na + nb == a.Length; }
+    public void PushA(int v) { a[na] = v; na++; }
+    public void PushB(int v) { nb++; a[a.Length - nb] = v; }
+    public int PopA() { na--; return a[na]; }
+    public int PopB() { int v = a[a.Length - nb]; nb--; return v; }
+}
+</pre></div><div><p class="small">الراصتان تنموان باتجاهين متعاكسين فلا تتصادمان إلا عند امتلاء المصفوفة كلها: <code class="i">na + nb == cap</code>. (في الاستعمال يجب فحص <code class="i">IsFull()</code> قبل كل <code class="i">Push</code>.) كل العمليات <code class="i">O(1)</code>.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 57: راصة مبنيّة من دورين <span class="lvl l3">صعب</span></h2>
+  <p class="small">صمّموا فئة <code class="i">QStack</code> بعمليات <code class="i">Push, Pop, Top, IsEmpty</code> لراصة، باستعمال <b>دورين</b> فقط (دون راصة أو مصفوفة). لا يهمّ زمن <code class="i">Push</code> لكن اجعلوا <code class="i">Pop</code> و <code class="i">Top</code> في <code class="i">O(1)</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+QStack s = new QStack();
+s.Push(1); s.Push(2); s.Push(3);
+Console.WriteLine(s.Pop() + " " + s.Pop());
+s.Push(7);
+Console.WriteLine(s.Top());
+Console.WriteLine(s.Pop() + " " + s.Pop() + " " + s.IsEmpty());
+</pre></div><div><div class="out">3 2
+7
+7 1 True</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">اجعلوا الحدّ الجديد يصبح رأس الدور. كيف تضعونه قبل الجميع؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 57: راصة مبنيّة من دورين <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+class QStack
+{
+    private Queue&lt;int&gt; q1 = new Queue&lt;int&gt;();  // head = top
+    public bool IsEmpty() { return q1.IsEmpty(); }
+    public int Top() { return q1.Head(); }
+    public int Pop() { return q1.Remove(); }
+    public void Push(int v)
+    {
+        Queue&lt;int&gt; q2 = new Queue&lt;int&gt;();
+        q2.Insert(v);                        // new top first
+        while (!q1.IsEmpty())
+            q2.Insert(q1.Remove());          // then the old ones
+        q1 = q2;
+    }
+}
+</pre><p class="small">نبقي <b>الرأس هو قمة الراصة</b> دائمًا. <code class="i">Push</code> ينقل كل الحدود خلف الحدّ الجديد: <code class="i">O(n)</code>، وما سواها <code class="i">O(1)</code>. (يمكن جعل <code class="i">Push</code> سريعًا و <code class="i">Pop</code> بطيئًا؛ لا يمكن أن يكونا سريعين معًا بهذه الفكرة.)</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 58: عكس راصة السلسلة بإعادة الربط <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListStack</code> عملية <code class="i">public void Reverse()</code> تعكس ترتيب الحدود <b>بتغيير توجيهات next فقط</b>: دون إنشاء حلقات جديدة ودون راصة مساعدة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(1); s.Push(2); s.Push(3);
+s.Reverse();
+string r = "";
+while (!s.IsEmpty())
+    r += s.Pop() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">1 2 3 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ثلاثة مؤشّرات: السابق والحالي والتالي. قبل أن تغيّروا <code class="i">next</code> للحالي احفظوا التالي، وإلا ضاعت بقية السلسلة.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 58: عكس راصة السلسلة بإعادة الربط <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+public void Reverse()
+{
+    Node&lt;int&gt; prev = null;
+    Node&lt;int&gt; cur = top;
+    while (cur != null)
+    {
+        Node&lt;int&gt; nxt = cur.GetNext();   // save the rest
+        cur.SetNext(prev);               // flip the link
+        prev = cur;
+        cur = nxt;
+    }
+    top = prev;
+}
+</pre><p class="small">في كل دورة نقلب رابطًا واحدًا. النهاية: <code class="i">prev</code> هو آخر حلقة وقد أصبح الرأس الجديد. <code class="i">O(n)</code> ودون ذاكرة إضافية.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 59: حذف ذيل الدور المبنيّ بسلسلة <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListQueue</code> عملية <code class="i">public int RemoveLast()</code> تحذف <b>آخر</b> حدّ في الدور (الذيل) وتُرجع قيمته (الدور غير فارغ). لا تنسوا أن تحدّثوا <code class="i">tail</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue q = new ListQueue();
+q.Insert(1); q.Insert(2); q.Insert(3);
+Console.WriteLine(q.RemoveLast());
+q.Insert(8);
+Console.WriteLine(q.Remove() + " " + q.Remove() + " " + q.Remove());
+Console.WriteLine(q.IsEmpty());
+</pre></div><div><div class="out">3
+1 2 8
+True</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الحلقة الأخيرة لا تعرف السابقة لها. ابحثوا عن الحلقة التي تسبقها. وما الحالات الخاصة؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 59: حذف ذيل الدور المبنيّ بسلسلة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+public int RemoveLast()
+{
+    int v = tail.GetValue();
+    if (head == tail)               // single node
+    {
+        head = null;
+        tail = null;
+        return v;
+    }
+    Node&lt;int&gt; p = head;
+    while (p.GetNext() != tail)
+        p = p.GetNext();            // p is just before the tail
+    p.SetNext(null);
+    tail = p;
+    return v;
+}
+</pre><p class="small">لا يوجد رابط إلى الخلف في سلسلة بسيطة، لذلك المسح من <code class="i">head</code> ضروري: <code class="i">O(n)</code> (بينما <code class="i">Insert</code> و <code class="i">Remove</code> هما <code class="i">O(1)</code>). عند حلقة وحيدة نُفرغ <code class="i">head</code> و <code class="i">tail</code> معًا.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 60: إلصاق دورين بزمن ثابت <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListQueue</code> عملية <code class="i">public void Append(ListQueue other)</code> تُلحق حدود <code class="i">other</code> بذيل الدور الحالي <b>في زمن O(1)</b> (دون المرور على الحدود). بعدها يُعتبر <code class="i">other</code> فارغًا.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue a = new ListQueue();
+a.Insert(1); a.Insert(2);
+ListQueue b = new ListQueue();
+b.Insert(7); b.Insert(8);
+a.Append(b);
+string r = b.IsEmpty() + ": ";
+while (!a.IsEmpty())
+    r += a.Remove() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">True: 1 2 7 8 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ماذا لو كان أحد الدورين فارغًا؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 60: إلصاق دورين بزمن ثابت <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xxs">
+public void Append(ListQueue other)
+{
+    if (other.head == null)
+        return;                     // nothing to add
+    if (head == null)
+        head = other.head;
+    else
+        tail.SetNext(other.head);   // chain them
+    tail = other.tail;
+    other.head = null;
+    other.tail = null;
+}
+</pre></div><div><p class="small">بفضل <code class="i">tail</code> نربط ذيل الأول برأس الثاني مباشرة. بعد الربط نفرّغ <code class="i">other</code> كي لا يشارك الدوران الحلقات نفسها. الحالات: <code class="i">other</code> فارغ (لا شيء) أو الدور الحالي فارغ (يرث الرأس). <code class="i">O(1)</code>.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 61: دور دائري بلا عدّاد <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">اكتبوا فئة <code class="i">CircQ</code> لدور أعداد في مصفوفة طولها <code class="i">len</code> بحقلين: <code class="i">head</code> (موقع الرأس) و <code class="i">tail</code> (أول خانة فارغة)، <b>بلا حقل للعدد</b>. اترُكوا خانة فارغة دائمًا لتمييز الفارغ من الممتلئ. اكتبوا <code class="i">Insert, Remove, IsEmpty, IsFull, Count</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+CircQ q = new CircQ(5);
+for (int i = 1; i &lt;= 4; i++)
+    q.Insert(i);
+Console.WriteLine(q.IsFull() + " " + q.Count());
+q.Remove(); q.Remove();
+q.Insert(5); q.Insert(6);
+Console.WriteLine(q.IsFull() + " " + q.Count());
+Console.WriteLine(q.Remove() + " " + q.Remove());
+</pre></div><div><div class="out">True 4
+True 4
+3 4</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ما الشرط الذي يعني أنّ الدور فارغ؟ وما الذي يميّز الدور الممتلئ منه إذا لم نترك خانة فارغة؟</p></details>
+  
+</section>
+<section class="slide">
+  <h2>حلّ تمرين 61: دور دائري بلا عدّاد <span class="lvl l4">تحدٍّ</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><pre class="code xxs">
+class CircQ
+{
+    private int[] a;
+    private int head;
+    private int tail;
+    public CircQ(int len) { a = new int[len]; }
+    public bool IsEmpty() { return head == tail; }
+    public bool IsFull() { return (tail + 1) % a.Length == head; }
+    public int Count() { return (tail - head + a.Length) % a.Length; }
+</pre><pre class="code xxs">
+    public void Insert(int v)
+    {
+        a[tail] = v;
+        tail = (tail + 1) % a.Length;
+    }
+    public int Remove()
+    {
+        int v = a[head];
+        head = (head + 1) % a.Length;
+        return v;
+    }
+}
+</pre></div><p class="small">لو امتلأت كل الخانات لتساوى <code class="i">head</code> و <code class="i">tail</code> كما في الدور الفارغ، فلا نعرف الفرق. ولذلك تتّسع المصفوفة لـ <code class="i">len-1</code> حدًّا فقط، والعدد <code class="i">(tail - head + len) % len</code> (نضيف <code class="i">len</code> لتفادي الناتج السالب). كل العمليات <code class="i">O(1)</code>.</p></details>
+</section>
+
+<section class="slide recap">
+  <h2>فهرس التمارين (1)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>1</td><td>عدّ الحدود الأكبر من قيمة</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>2</td><td>تبديل أعلى حدّين</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>3</td><td>الحدّ الثاني من القمة</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>4</td><td>حذف أعلى k حدًّا</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>5</td><td>موقع أوّل ظهور لقيمة من القمة</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>6</td><td>هل الراصة مرتّبة من القمة؟</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>7</td><td>الحدّ السفلي في الراصة</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>8</td><td>إدخال حدّ في القاع</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>9</td><td>من القاع إلى القمة</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>10</td><td>مضاعفة كل حدّ</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>11</td><td>وضع راصة فوق راصة</td><td><span class="lvl l2">متوسط</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>12</td><td>حذف السالبة مع حفظ الترتيب</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>13</td><td>إزالة التكرار المتجاور</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>14</td><td>لوحة المفاتيح ومفتاح الحذف</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>15</td><td>حذف التوأمين المتجاورين</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>16</td><td>موقف سيارات بمدخل واحد</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>17</td><td>هل الراصتان متطابقتان؟</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>18</td><td>تصنيف راصة براصة مساعدة واحدة</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>19</td><td>ثاني أكبر قيمة في الراصة</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>20</td><td>حساب تعبير بالصيغة اللاحقة</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>21</td><td>أقل عدد أقواس تُضاف للتوازن</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>22</td><td>عكس ما بين الأقواس المتداخلة</td><td><span class="lvl l3">صعب</span></td></tr>
+    </table>
+  </div>
+</section>
+<section class="slide recap">
+  <h2>فهرس التمارين (2)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>23</td><td>راصة تعرف أصغر حدّ فورًا</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>24</td><td>هل هذا ترتيب إخراج ممكن؟</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>25</td><td>أطول مقطع متوازن</td><td><span class="lvl l4">تحدٍّ</span></td></tr>
+      <tr><td>26</td><td>كم يومًا حتى يصبح الجو أدفأ؟</td><td><span class="lvl l4">تحدٍّ</span></td></tr>
+      <tr><td>27</td><td>تصادم الكويكبات</td><td><span class="lvl l4">تحدٍّ</span></td></tr>
+      <tr><td>28</td><td>عدّ الحدود في مجال</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>29</td><td>تدوير الدور k مرّة</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>30</td><td>هل الدور متزايد تمامًا؟</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>31</td><td>دمج دورين بالتناوب</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>32</td><td>تبديل الرأس والذيل</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>33</td><td>حذف الحدّ في موقع معيّن</td><td><span class="lvl l2">متوسط</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>34</td><td>إدخال حدّ في موقع معيّن</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>35</td><td>السالبة أولًا (ترتيب ثابت)</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>36</td><td>دائرة يوسيفوس</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>37</td><td>مجموع آخر k قراءات</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>38</td><td>ضغط الدور بأطوال التكرار</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>39</td><td>فكّ الضغط</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>40</td><td>جدولة الدور الدوّار</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>41</td><td>الوقت اللازم لشراء التذاكر</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>42</td><td>توليد الأعداد الثنائية بالدور</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>43</td><td>أول عدد لم يتكرّر في تدفّق</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>44</td><td>تصنيف دور باستخراج الأصغر</td><td><span class="lvl l3">صعب</span></td></tr>
+    </table>
+  </div>
+</section>
+<section class="slide recap">
+  <h2>فهرس التمارين (3)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>45</td><td>هل الدوران يحويان نفس الحدود؟</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>46</td><td>تشابك نصفَي الدور</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>47</td><td>تصنيف الدمج على الأدوار</td><td><span class="lvl l4">تحدٍّ</span></td></tr>
+      <tr><td>48</td><td>عكس أول k حدود في الدور</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>49</td><td>هل الدور هو قراءة الراصة من القمة؟</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>50</td><td>توزيع الأوراق على رزم</td><td><span class="lvl l2">متوسط</span></td></tr>
+      <tr><td>51</td><td>سجلّ المتصفّح: رجوع وتقدّم</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>52</td><td>تدوير راصة باستعمال دور</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>53</td><td>أبراج هانوي بثلاث راصات</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>54</td><td>البحث في راصة سلسلة الحلقات</td><td><span class="lvl l1">سهل</span></td></tr>
+      <tr><td>55</td><td>عكس الراصة المبنيّة بمصفوفة</td><td><span class="lvl l2">متوسط</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+      <tr><td>56</td><td>راصتان في مصفوفة واحدة</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>57</td><td>راصة مبنيّة من دورين</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>58</td><td>عكس راصة السلسلة بإعادة الربط</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>59</td><td>حذف ذيل الدور المبنيّ بسلسلة</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>60</td><td>إلصاق دورين بزمن ثابت</td><td><span class="lvl l3">صعب</span></td></tr>
+      <tr><td>61</td><td>دور دائري بلا عدّاد</td><td><span class="lvl l4">تحدٍّ</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li class="fragment">61 تمرينًا: 9 سهل، 24 متوسط، 23 صعب، 5 تحدٍّ.</li>
+    <li class="fragment">قاعدة التوزيع المقترحة: <b>واحد سهل وواحد متوسط للجميع</b>، وصعب أو تحدٍّ لمن يرغب.</li>
+    <li class="fragment">كل التمارين الصعبة تدرّب على الأفكار نفسها: <b>بنية مساعدة، حفظ الأصل، حالات حدّية</b>.</li>
+  </ul>
+</section>
+
+</body>
+</html>

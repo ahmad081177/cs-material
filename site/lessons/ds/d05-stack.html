@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الراصة Stack</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="5">
+<meta name="lesson:id" content="D05">
+<meta name="lesson:summary" content="الراصة Stack: آخر من يدخل أول من يخرج (LIFO). العمليات Push و Pop و Top و IsEmpty، الاستثناء عند الراصة الفارغة، وأنماط الامتحان: الطباعة والنسخ والعكس والمجموع وتوازن الأقواس.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الراصة</h1>
+  <div class="sub"><span class="en">Stack&lt;T&gt;</span>: آخر من يدخل هو أول من يخرج</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D05</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>أين تقابلون «الراصة» كل يوم؟</h2>
+  <ul>
+    <li class="fragment"><b>صحون فوق بعضها:</b> نضع الصحن الجديد في الأعلى، ونأخذ أيضًا من الأعلى.</li>
+    <li class="fragment"><b>زرّ «تراجع» (Undo)</b> في برنامج الكتابة: يلغي آخر عمل قمتم به أولًا.</li>
+    <li class="fragment"><b>زرّ «رجوع» في المتصفّح:</b> يعيدكم إلى آخر صفحة زرتموها.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">القاسم المشترك</b>نصل فقط إلى <b>آخر عنصر وُضع</b>. لا نستطيع أن نسحب صحنًا من منتصف الكومة! هذا هو مبنى المعطيات <span class="term">راصة<span class="en">Stack</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح قاعدة <b>LIFO</b> ورسم الراصة بعد كل عملية.</li>
+    <li class="fragment">استعمال <code class="i">Push, Pop, Top, IsEmpty</code> وتتبّع محتوى الراصة في جدول.</li>
+    <li class="fragment">معرفة متى يحدث خطأ زمن التشغيل (<code class="i">Pop</code> أو <code class="i">Top</code> على راصة فارغة) وتجنّبه.</li>
+    <li class="fragment">كتابة عمليات على راصة: مسح/جمع/نسخ/عكس/أكبر حدّ، مع استعادة الراصة عند الحاجة.</li>
+    <li class="fragment">حلّ مسألة توازن الأقواس، وتحديد تعقيد زمن التشغيل.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>ما هي الراصة؟</h2>
+</section>
+
+<!-- 5 ========== LIFO ========== -->
+<section class="slide">
+  <h2>الراصة: <span class="en">LIFO</span></h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h">التعريف</b><span class="term">الراصة<span class="en">Stack</span></span> مجموعة حدود مرتّبة، نُضيف ونحذف ونقرأ <b>من طرف واحد فقط</b> هو «القمّة» (Top).</div>
+      <ul>
+        <li class="fragment"><b>LIFO</b> = Last In, First Out: آخر من دخل أول من يخرج.</li>
+        <li class="fragment">الحدّ الظاهر الوحيد هو القمّة.</li>
+      </ul>
+    </div>
+    <div class="center">
+      <div data-stack="5,8,3" data-name="st"></div>
+      <div class="muted small">الأسفل: 5 (أقدم) &nbsp; القمّة: 3 (أحدث)</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الرسم في الامتحان</b>نرسم الراصة عموديًّا، الحدّ الأحدث في الأعلى وعليه علامة <code class="i">Top</code>. وفي هذا الدرس سنقرأ الأعداد دائمًا «من الأسفل إلى القمّة».</div>
+</section>
+
+<!-- 6 ========== API ========== -->
+<section class="slide">
+  <h2>عمليات الراصة <span class="en">Stack&lt;T&gt;</span></h2>
+  <table class="cmp">
+    <tr><th>العملية</th><th>ماذا تعمل؟</th><th>ما ترجعه</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Stack&lt;int&gt; st = new Stack&lt;int&gt;();</code></td><td>تنشئ راصة فارغة</td><td>—</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">st.IsEmpty()</code></td><td>هل الراصة فارغة؟</td><td class="ltr"><code class="i">bool</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">st.Push(v)</code></td><td>تضع <code class="i">v</code> في القمّة</td><td>لا شيء (<code class="i">void</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">st.Pop()</code></td><td><b>تُخرج</b> حدّ القمّة وتحذفه</td><td>قيمة الحدّ</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">st.Top()</code></td><td><b>تقرأ</b> حدّ القمّة دون حذفه</td><td>قيمة الحدّ</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">لا توجد عملية</b>تعطيكم الحدّ رقم 3، أو حجم الراصة، أو تقرأ من المنتصف. إذا احتجتم ذلك فعليكم أن تبنوه بأنفسكم بالعمليات الخمس.</div>
+</section>
+
+<!-- 7 ========== FIRST PUSH ========== -->
+<section class="slide">
+  <h2>خطوة بخطوة: الإنشاء و <span class="en">Push</span></h2>
+  <pre class="code" data-walk="1|2|3|4" data-caps="إنشاء راصة أعداد صحيحة فارغة|الراصة فارغة الآن: IsEmpty() ترجع true|Push(5): نضع 5 في القمّة|Push(8): نضع 8 فوق 5">
+Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+Console.WriteLine(st.IsEmpty());
+st.Push(5);
+st.Push(8);
+  </pre>
+  <div class="cols">
+    <div class="out fragment">True</div>
+    <div class="center fragment"><div data-stack="5,8" data-name="st"></div></div>
+  </div>
+</section>
+
+<!-- 8 ========== PUSH STATES ========== -->
+<section class="slide">
+  <h2><span class="en">Push</span>: حالة الراصة بعد كل تعليمة</h2>
+  <p class="small">بدأنا براصة فارغة. تتبّعوا بصريًّا (حالة جديدة في كل خطوة):</p>
+  <div class="cols c3">
+    <div class="center fragment"><code class="i">st.Push(5);</code><div data-stack="5" data-name="st"></div></div>
+    <div class="center fragment"><code class="i">st.Push(8);</code><div data-stack="5,8" data-name="st"></div></div>
+    <div class="center fragment"><code class="i">st.Push(3);</code><div data-stack="5,8,3" data-name="st"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">ملاحظة</b>كل <code class="i">Push</code> يضيف حدًّا في الأعلى ويصبح هو القمّة. الحدود القديمة لا تتحرّك.</div>
+</section>
+
+<!-- 9 ========== POP STATES ========== -->
+<section class="slide">
+  <h2><span class="en">Pop</span>: يُخرج حدّ القمّة ويعيده</h2>
+  <p class="small">نبدأ من الراصة <code class="i">5, 8, 3</code> (القمّة 3):</p>
+  <div class="cols c3">
+    <div class="center"><code class="i">&nbsp;</code><div data-stack="5,8,3" data-name="st"></div></div>
+    <div class="center fragment"><code class="i">st.Pop()</code> ← <b>3</b><div data-stack="5,8" data-name="st"></div></div>
+    <div class="center fragment"><code class="i">st.Pop()</code> ← <b>8</b><div data-stack="5" data-name="st"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الترتيب معكوس</b>دخلت 5 ثم 8 ثم 3، وخرجت 3 ثم 8: عكس ترتيب الدخول. تذكّروا هذه الخاصية، فهي أساس «عكس» الأعداد بالراصة.</div>
+</section>
+
+<!-- 10 ========== TOP VS POP ========== -->
+<section class="slide">
+  <h2><span class="en">Top</span> أم <span class="en">Pop</span>؟</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-2|3|4-5" data-caps="راصة: 5 ثم 8 ثم 3 (القمّة 3)|Top تقرأ 3 دون حذفه: الراصة كما هي|Pop تُرجع 3 وتحذفه: صار 8 في القمّة">
+Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+st.Push(5); st.Push(8); st.Push(3);
+Console.WriteLine(st.Top());
+Console.WriteLine(st.Pop());
+Console.WriteLine(st.Top());
+    </pre>
+    <div>
+      <div class="out fragment">3
+3
+8</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الفرق</b><code class="i">Top()</code> «تنظر فقط». <code class="i">Pop()</code> «تأخذ». استدعاء <code class="i">Pop()</code> مرّتين متتاليتين يخرج حدّين!</div>
+</section>
+
+<!-- 11 ========== TRACE SEQUENCE ========== -->
+<section class="slide">
+  <h2>تتبّع سلسلة تعليمات</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Stack&lt;int&gt; q = new Stack&lt;int&gt;();
+q.Push(4);
+q.Push(7);
+int a = q.Pop();
+q.Push(a * 2);
+q.Push(q.Top() + 1);
+int b = q.Pop() + q.Pop();
+    </pre>
+    <table class="trace sm">
+      <tr><th>السطر</th><th>الراصة (من الأسفل إلى القمّة)</th><th>a</th><th>b</th></tr>
+      <tr><td>3</td><td class="ltr">4, 7</td><td>–</td><td>–</td></tr>
+      <tr><td>4</td><td class="ltr">4</td><td class="chg">7</td><td>–</td></tr>
+      <tr><td>5</td><td class="ltr">4, 14</td><td>7</td><td>–</td></tr>
+      <tr><td>6</td><td class="ltr">4, 14, 15</td><td>7</td><td>–</td></tr>
+      <tr><td>7</td><td class="ltr">4</td><td>7</td><td class="chg">29</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا السطر 7</b>في <code class="i">q.Pop() + q.Pop()</code> يخرج 15 ثم 14، ومجموعهما 29، وتبقى 4.</div>
+</section>
+
+<!-- 12 ========== EXCEPTION ========== -->
+<section class="slide">
+  <h2>خطأ: <span class="en">Pop</span> على راصة فارغة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3" data-caps="راصة فارغة|IsEmpty ترجع true|Pop: لا يوجد حدّ نُخرجه!">
+Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+Console.WriteLine(st.IsEmpty());
+Console.WriteLine(st.Pop());
+      </pre>
+    </div>
+    <div class="out fragment">True
+Unhandled exception. System.InvalidOperationException: Stack is empty</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">استثناء (Exception) في زمن التشغيل</b>البرنامج يتوقّف. نفس الشيء مع <code class="i">Top()</code> على راصة فارغة. (نص الرسالة يتبع المكتبة؛ الامتحان يكتفي بأن «يحدث استثناء».)</div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>قبل أيّ <code class="i">Pop</code> أو <code class="i">Top</code> تأكّدوا أن الراصة <b>ليست فارغة</b>.</div>
+</section>
+
+<!-- 13 ========== GUARD ========== -->
+<section class="slide">
+  <h2>الحارس: <span class="en">IsEmpty</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+// safe: Top only when not empty
+if (!st.IsEmpty())
+{
+    Console.WriteLine(st.Top());
+}
+
+// loop that stops when empty
+while (!st.IsEmpty())
+{
+    st.Pop();
+}
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment">الشرط <code class="i">!st.IsEmpty()</code> يُقرأ «الراصة <b>ليست فارغة</b>».</li>
+        <li class="fragment">الحلقة <code class="i">while (!st.IsEmpty())</code> هي <b>القالب الأساسي</b> لتفريغ الراصة. ستكتبونها في كل سؤال.</li>
+        <li class="fragment">عند الخروج منها تكون الراصة فارغة.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== GENERICS ========== -->
+<section class="slide">
+  <h2>الراصة العامّة: <span class="en">Stack&lt;int&gt;</span> و <span class="en">Stack&lt;string&gt;</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Stack&lt;int&gt; nums = new Stack&lt;int&gt;();
+Stack&lt;string&gt; names = new Stack&lt;string&gt;();
+Stack&lt;char&gt; cs = new Stack&lt;char&gt;();
+names.Push("Sara");
+names.Push("Omar");
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment">النمط بين <code class="i">&lt; &gt;</code> هو نمط <b>كل الحدود</b> (عندنا «الجنريكس»).</li>
+        <li class="fragment">راصة واحدة = نمط واحد: لا نخلط أعدادًا ونصوصًا.</li>
+        <li class="fragment"><code class="i">names.Top()</code> ← <code class="i">"Omar"</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="out fragment">error CS1503: Argument 1: cannot convert from 'string' to 'int'</div>
+  <p class="small fragment">هذا خطأ المترجم عند كتابة <code class="i">nums.Push("a");</code>: الراصة <code class="i">Stack&lt;int&gt;</code> لا تقبل نصًّا.</p>
+</section>
+
+<!-- 15 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>أنماط الامتحان على الراصة</h2>
+</section>
+
+<!-- 16 ========== PRINT PATTERN ========== -->
+<section class="slide">
+  <h2>النمط 1: المسح بتفريغ الراصة</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2-5|6" data-caps="Print تستقبل راصة|ما دامت ليست فارغة: نُخرج حدًّا ونطبعه|سطر جديد في النهاية">
+static void Print(Stack&lt;int&gt; s)
+{
+    while (!s.IsEmpty())
+    {
+        Console.Write(s.Pop() + " ");
+    }
+    Console.WriteLine();
+}
+    </pre>
+    <div>
+      <p class="small">استدعاء <code class="i">Print</code> على راصة <code class="i">4, 7, 2, 9</code> (القمّة 9):</p>
+      <div class="out fragment">9 2 7 4</div>
+      <p class="small fragment">تُطبَع من القمّة إلى الأسفل.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== SUM TRACE ========== -->
+<section class="slide">
+  <h2>النمط 2: مجموع حدود الراصة</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Sum(Stack&lt;int&gt; s)
+{
+    int sum = 0;
+    while (!s.IsEmpty())
+        sum += s.Pop();
+    return sum;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الراصة قبل</th><th>Pop</th><th>sum</th></tr>
+      <tr><td class="ltr">4, 7, 2, 9</td><td>9</td><td class="chg">9</td></tr>
+      <tr><td class="ltr">4, 7, 2</td><td>2</td><td class="chg">11</td></tr>
+      <tr><td class="ltr">4, 7</td><td>7</td><td class="chg">18</td></tr>
+      <tr><td class="ltr">4</td><td>4</td><td class="chg">22</td></tr>
+      <tr><td class="ltr">فارغة</td><td>–</td><td>22</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة</b><code class="i">Sum</code> ترجع <b class="en">22</b> (تشغيل فعليّ). نفس القالب يعطي العدّ والأكبر والأصغر والمتوسّط.</div>
+</section>
+
+<!-- 18 ========== PROBLEM DESTROYED ========== -->
+<section class="slide">
+  <h2>المشكلة: الراصة «ضاعت» بعد المسح!</h2>
+  <div class="cols">
+    <pre class="code sm">
+Stack&lt;int&gt; d = new Stack&lt;int&gt;();
+d.Push(1); d.Push(2); d.Push(3);
+Print(d);
+Console.WriteLine(d.IsEmpty());
+    </pre>
+    <div class="out fragment">3 2 1
+True</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">لماذا؟</b>كل <code class="i">Pop</code> حذف حدًّا، وبعد <code class="i">Print</code> صارت الراصة <b>فارغة</b>. إذا استعملتم الراصة بعد ذلك لن يبقى فيها شيء.</div>
+  <div class="callout ok fragment"><b class="h">الحلّ</b>ننقل الحدود إلى <b>راصة مساعدة</b> أثناء المسح، ثم نعيدها. وهذا ما سنراه الآن.</div>
+</section>
+
+<!-- 19 ========== TRANSFER = REVERSE ========== -->
+<section class="slide">
+  <h2>النقل بين راصتين يعكس الترتيب</h2>
+  <p class="small">ننقل من <code class="i">src</code> إلى <code class="i">dst</code> بالتكرار: <code class="i">dst.Push(src.Pop())</code></p>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small">البداية</div><div data-stack="1,2,3" data-name="src"></div><div data-stack="" data-name="dst"></div></div>
+    <div class="center fragment"><div class="small">بعد نقل حدّين</div><div data-stack="1" data-name="src"></div><div data-stack="3,2" data-name="dst"></div></div>
+    <div class="center fragment"><div class="small">النهاية</div><div data-stack="" data-name="src"></div><div data-stack="3,2,1" data-name="dst"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">قاعدة ذهبية</b><b>نقلة واحدة = عكس.</b> نقلتان = الترتيب الأصلي. هذا هو سرّ النسخ والاستعادة.</div>
+</section>
+
+<!-- 20 ========== REVERSE ========== -->
+<section class="slide">
+  <h2>مثال: عكس راصة (مع الحفاظ على الأصلية)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Stack&lt;int&gt; Reverse(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; r = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        r.Push(x);
+        tmp.Push(x);
+    }
+    while (!tmp.IsEmpty())
+        s.Push(tmp.Pop());
+    return r;
+}
+    </pre>
+    <div>
+      
+      <div class="cols">
+        <div class="center fragment"><div data-stack="1,2,3" data-name="e"></div><div class="tiny">الأصلية بعد الاستعادة</div></div>
+        <div class="center fragment"><div data-stack="3,2,1" data-name="r"></div><div class="tiny">المعكوسة</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">لماذا <code class="i">tmp</code>؟</b>الأولى تفرغ <code class="i">s</code>، والثانية تعيدها بنقلة ثانية فتعود كما كانت.</div>
+</section>
+
+<!-- 21 ========== COPY ========== -->
+<section class="slide">
+  <h2>مثال: نسخ راصة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5-10|11" data-caps="النقلة الأولى: نفرغ s في t (الترتيب معكوس)|النقلة الثانية: نُعيد من t إلى s ونملأ النسخة c معًا|نرجع النسخة">
+static Stack&lt;int&gt; Copy(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty()) t.Push(s.Pop());
+    Stack&lt;int&gt; c = new Stack&lt;int&gt;();
+    while (!t.IsEmpty())
+    {
+        int x = t.Pop();
+        s.Push(x);
+        c.Push(x);
+    }
+    return c;
+}
+    </pre>
+    <div>
+      <p class="small fragment">تجربة: <code class="i">f = 6, 2, 9, 4</code> ثم <code class="i">c = Copy(f); c.Push(100);</code></p>
+      <div class="cols">
+        <div class="center fragment"><div data-stack="6,2,9,4" data-name="f"></div></div>
+        <div class="center fragment"><div data-stack="6,2,9,4,100" data-name="c"></div></div>
+      </div>
+      <p class="tiny fragment">الأصلية لم تتغيّر، والنسخة مستقلّة (تشغيل فعليّ).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== MAX + COUNT ========== -->
+<section class="slide">
+  <h2>أكبر حدّ، وعدد مرّات قيمة (مع استعادة الراصة)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Max(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int m = s.Top();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x &gt; m) m = x;
+        t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return m;
+}
+    </pre>
+    <pre class="code xxs">
+static int Count(Stack&lt;int&gt; s, int v)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int c = 0;
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x == v) c++;
+        t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">نتائج تشغيل</b><code class="i">Max</code> على <code class="i">6, 2, 9, 4</code> ← <b class="en">9</b>. و<code class="i">Count</code> للقيمة 3 في <code class="i">3, 1, 3, 3, 2</code> ← <b class="en">3</b>. <b>النمط</b> واحد: تفريغ + معالجة + استعادة.</div>
+</section>
+
+<!-- 23 ========== REFERENCE ========== -->
+<section class="slide">
+  <h2>الراصة تُمرَّر كتوجيهة: العملية تغيّرها!</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Change(Stack&lt;int&gt; s)
+{
+    s.Push(99);
+}
+// in Main:
+Stack&lt;int&gt; z = new Stack&lt;int&gt;();
+z.Push(1); z.Push(2);
+Change(z);
+    </pre>
+    <div>
+      <div class="center fragment"><div data-stack="1,2,99" data-name="z"></div></div>
+      <p class="small fragment">تشغيل فعليّ: بعد <code class="i">Change(z)</code> تحتوي <code class="i">z</code> على 99. على عكس <code class="i">int</code> الذي يُمرَّر بالقيمة (B13).</p>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">نتيجة</b>كل عملية تستقبل راصة وتُفرغها <b>تُفرغ راصة المستدعي نفسها</b> (توجيهة). لذلك استعيدوها، أو انسخوها قبل أن تفرغوها.</div>
+</section>
+
+<!-- 24 ========== STRING REVERSE ========== -->
+<section class="slide">
+  <h2>برنامج كامل: عكس نصّ بالراصة</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+using System;
+using Unit4.CollectionsLib;
+
+class Program
+{
+    static string Rev(string w)
+    {
+        Stack&lt;char&gt; st = new Stack&lt;char&gt;();
+        for (int i = 0; i &lt; w.Length; i++)
+            st.Push(w[i]);
+        string r = "";
+        while (!st.IsEmpty())
+            r = r + st.Pop();
+        return r;
+    }
+    static void Main()
+    {
+        Console.WriteLine(Rev("salma"));
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">amlas</div>
+      <p class="small fragment">ندفع الرموز بالترتيب، فتخرج بالعكس. وهذا يحلّ سؤال <b>الكلمة المتناظرة</b>: نقارن النصّ بعكسه.</p>
+    </div>
+  </div>
+</section>
+
+<!-- N1 ========== INSERT INTO SORTED STACK ========== -->
+<section class="slide">
+  <h2>تمرين: أدخلوا قيمة في راصة مرتّبة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs lnum" data-walk="3-5|6|7-8" data-caps="ننقل إلى temp كل حدّ أكبر من val (الحارس IsEmpty أوّلًا)|نضع val في مكانه|نُعيد الحدود من temp بترتيبها">
+static void InsertSorted(Stack&lt;int&gt; s, int val)
+{
+    Stack&lt;int&gt; temp = new Stack&lt;int&gt;();
+    while (!s.IsEmpty() &amp;&amp; val &lt; s.Top())
+        temp.Push(s.Pop());
+    s.Push(val);
+    while (!temp.IsEmpty())
+        s.Push(temp.Pop());
+}
+    </pre>
+    <div>
+      <div class="cols">
+        <div class="center fragment"><div data-stack="2,5,9,14" data-name="s"></div><div class="tiny">قبل: مرتّبة (الأكبر في القمّة)</div></div>
+        <div class="center fragment"><div data-stack="2,5,7,9,14" data-name="s"></div><div class="tiny">بعد إدخال <code class="i" dir="ltr">7</code></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نتائج تشغيل</b><span class="small"><code class="i" dir="ltr">val = 20</code> ← لا يُنقَل شيء. <code class="i" dir="ltr">val = 1</code> ← تُنقَل كل الحدود ثم تعود. إدخال <code class="i" dir="ltr">5, 2, 9, 7</code> بالترتيب في راصة فارغة يعطي <code class="i" dir="ltr">2,5,7,9</code> (فرز بالإدخال).</span></div>
+</section>
+
+<!-- N2 ========== REMOVE MAX ========== -->
+<section class="slide">
+  <h2>تمرين: أخرجوا العدد الأكبر من الراصة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void RemoveMax(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; temp = new Stack&lt;int&gt;();
+    int max = s.Top();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x &gt; max) max = x;
+        temp.Push(x);
+    }
+    while (!temp.IsEmpty())
+    {
+        int x = temp.Pop();
+        if (x != max) s.Push(x);
+    }
+}
+    </pre>
+    <div>
+      <div class="cols">
+        <div class="center fragment"><div data-stack="4,9,9,5" data-name="s"></div><div class="tiny">قبل</div></div>
+        <div class="center fragment"><div data-stack="4,5" data-name="s"></div><div class="tiny">بعد</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><span class="small"><b>ادعاء الدخول:</b> الراصة ليست فارغة. حُذفت <b>النسختان</b> من 9 (تشغيل فعليّ)؛ لنسخة واحدة نستعمل متغيّرًا <code class="i" dir="ltr">removed</code>. التعقيد <code class="i" dir="ltr">O(n)</code> (حلقتان)</span></div>
+</section>
+
+<!-- N3 ========== ROTATE ========== -->
+<section class="slide">
+  <h2>تمرين: إزاحة الراصة (القمّة تذهب إلى القاع) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="3|4-6|7|8-9" data-caps="نحتفظ بالقمّة في متغيّر|ننقل الباقي إلى temp (ينعكس الترتيب)|نضع القمّة أوّلًا فتصير في القاع|نُعيد الباقي من temp فوقها بترتيبه الأصلي">
+static void RotateOnce(Stack&lt;int&gt; s)
+{
+    if (s.IsEmpty()) return;
+    int top = s.Pop();
+    Stack&lt;int&gt; temp = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        temp.Push(s.Pop());
+    s.Push(top);
+    while (!temp.IsEmpty())
+        s.Push(temp.Pop());
+}
+    </pre>
+    <div>
+      <div class="cols">
+        <div class="center fragment"><div data-stack="1,2,3,4,5" data-name="s"></div><div class="tiny">قبل</div></div>
+        <div class="center fragment"><div data-stack="5,1,2,3,4" data-name="s"></div><div class="tiny">بعد إزاحة</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><span class="small"><b>إزاحة <code class="i" dir="ltr">k</code> مرّات</b> بحلقة <code class="i" dir="ltr">for</code>: مرّتان ← <code class="i" dir="ltr">4,5,1,2,3</code>، و5 مرّات تعيد الراصة كما كانت (تشغيل فعليّ). التعقيد <code class="i" dir="ltr">O(k·n)</code>، أمّا تدوير الدور (D06) فـ <code class="i" dir="ltr">O(1)</code>.</span></div>
+</section>
+
+<!-- N4 ========== EXISTS + IS INCLUDED ========== -->
+<section class="slide">
+  <h2>تمرين: هل كل حدود <span class="en">a</span> موجودة في <span class="en">b</span>؟ <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool Exists(Stack&lt;int&gt; s, int v)
+{
+    Stack&lt;int&gt; temp = new Stack&lt;int&gt;();
+    bool found = false;
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x == v) found = true;
+        temp.Push(x);
+    }
+    while (!temp.IsEmpty())
+        s.Push(temp.Pop());
+    return found;
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsIncluded(Stack&lt;int&gt; a, Stack&lt;int&gt; b)
+{
+    Stack&lt;int&gt; temp = new Stack&lt;int&gt;();
+    bool all = true;
+    while (!a.IsEmpty())
+    {
+        int x = a.Pop();
+        temp.Push(x);
+        if (!Exists(b, x)) all = false;
+    }
+    while (!temp.IsEmpty())
+        a.Push(temp.Pop());
+    return all;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><b class="h">تشغيل فعليّ (والراصتان تبقيان كما كانتا)</b><span class="small"><code class="i" dir="ltr">Exists</code> للقيمة 8 في <code class="i" dir="ltr">3,8,1</code>: <code class="i" dir="ltr">true</code>، وللقيمة 5: <code class="i" dir="ltr">false</code>. <code class="i" dir="ltr">IsIncluded</code> مع <code class="i" dir="ltr">a = 3,1</code> و<code class="i" dir="ltr">b = 1,4,3,3</code>: <code class="i" dir="ltr">true</code>؛ ومع <code class="i" dir="ltr">a = 3,6</code> و<code class="i" dir="ltr">b = 1,4,3</code>: <code class="i" dir="ltr">false</code>؛ و<code class="i" dir="ltr">a</code> فارغة: <code class="i" dir="ltr">true</code>. التعقيد <code class="i" dir="ltr">O(n·m)</code>.</span></div>
+</section>
+
+<!-- N5 ========== RECURSION SQR ========== -->
+<section class="slide">
+  <h2>التراجعية على الراصة: ثلاثة أجزاء</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm lnum">
+static void SqrStack(Stack&lt;int&gt; s)
+{
+    if (s.IsEmpty()) return;
+    int top = s.Pop();
+    SqrStack(s);
+    s.Push(top * top);
+}
+      </pre>
+      <ul class="small">
+        <li class="fragment"><b>شرط التوقّف:</b> الراصة فارغة.</li>
+        <li class="fragment"><b>النداء:</b> على الراصة <b>بدون</b> القمّة.</li>
+        <li class="fragment"><b>الربط:</b> بعد العودة نضع <code class="i" dir="ltr">top * top</code> فوق ما أُنجز.</li>
+      </ul>
+    </div>
+    <table class="trace sm">
+      <tr><th>المرحلة</th><th>top</th><th>الراصة (القاع ← القمّة)</th></tr>
+      <tr><td>نزول</td><td>4</td><td class="ltr">1, 2, 3</td></tr>
+      <tr><td>نزول</td><td>3</td><td class="ltr">1, 2</td></tr>
+      <tr><td>نزول</td><td>2</td><td class="ltr">1</td></tr>
+      <tr><td>نزول</td><td>1</td><td class="ltr">فارغة</td></tr>
+      <tr><td>عودة</td><td>1</td><td class="chg ltr">1</td></tr>
+      <tr><td>عودة</td><td>2</td><td class="chg ltr">1, 4</td></tr>
+      <tr><td>عودة</td><td>3</td><td class="chg ltr">1, 4, 9</td></tr>
+      <tr><td>عودة</td><td>4</td><td class="chg ltr">1, 4, 9, 16</td></tr>
+    </table>
+  </div>
+  <p class="tiny muted">الجدول من تشغيل فعليّ على الراصة <code class="i" dir="ltr">1, 2, 3, 4</code>: الحدود تنتظر في راصة الاستدعاءات أثناء النزول (D01–D03) وتُدفَع عند العودة.</p>
+</section>
+
+<!-- N6 ========== RECURSION REMOVE FIRST + SUMREC ========== -->
+<section class="slide">
+  <h2>تراجعية على الراصة: حذف أوّل ظهور ومجموع</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void RemoveFirst(Stack&lt;int&gt; s, int val)
+{
+    if (s.IsEmpty()) return;
+    if (s.Top() == val)
+    {
+        s.Pop();
+        return;
+    }
+    int top = s.Pop();
+    RemoveFirst(s, val);
+    s.Push(top);
+}
+    </pre>
+    <pre class="code xxs">
+static int SumRec(Stack&lt;int&gt; s)
+{
+    if (s.IsEmpty()) return 0;
+    int top = s.Pop();
+    int sum = top + SumRec(s);
+    s.Push(top);
+    return sum;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><b class="h">نتائج تشغيل</b><span class="small"><code class="i" dir="ltr">RemoveFirst</code> للقيمة 3 على <code class="i" dir="ltr">7,3,5,3,8</code> (القمّة 8) تُعطي <code class="i" dir="ltr">7,3,5,8</code>: حُذفت النسخة الأقرب إلى القمّة. <code class="i" dir="ltr">SumRec</code> على <code class="i" dir="ltr">4,1,6</code> تُرجع <b class="en">11</b>. <b>القاعدة:</b> كل حدّ نُخرجه قبل النداء نُعيده بعده (<code class="i" dir="ltr">s.Push(top)</code>) وإلا ضاعت الراصة. <code class="i" dir="ltr">O(n)</code>.</span></div>
+</section>
+
+<!-- 25 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>تطبيق: توازن الأقواس</h2>
+</section>
+
+<!-- 26 ========== BRACKETS IDEA ========== -->
+<section class="slide">
+  <h2>هل الأقواس متوازنة؟</h2>
+  <div class="cols">
+    <div>
+      <p class="ltr"><code class="i">"(()[])"</code> : OK</p>
+      <p class="ltr"><code class="i">"([)]"</code> : not balanced</p>
+      <p class="ltr"><code class="i">"(("</code> , <code class="i">"())"</code> : not balanced</p>
+      <div class="callout fragment"><b class="h">الفكرة</b>كل قوس <b>يُغلَق</b> يجب أن يطابق <b>آخر</b> قوس <b>فُتح</b> لم يُغلق بعد: وهذه بالضبط LIFO.</div>
+    </div>
+    <pre class="code xxs">
+static bool Bal(string w)
+{
+    Stack&lt;char&gt; st = new Stack&lt;char&gt;();
+    for (int i = 0; i &lt; w.Length; i++)
+    {
+        char c = w[i];
+        if (c == '(' || c == '[')
+            st.Push(c);
+        else
+        {
+            if (st.IsEmpty()) return false;
+            char o = st.Pop();
+            if ((c == ')' &amp;&amp; o != '(') ||
+                (c == ']' &amp;&amp; o != '['))
+                return false;
+        }
+    }
+    return st.IsEmpty();
+}
+    </pre>
+  </div>
+</section>
+
+<!-- 27 ========== BRACKETS TRACE OK ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">"(()[])"</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">كل رمز: <b>فتح</b> ← نضعه. <b>إغلاق</b> ← نُخرج القمّة ونقارن.</p>
+      <div class="callout ok fragment small"><b class="h">النتيجة</b>بعد آخر رمز الراصة <b>فارغة</b> ← <code class="i">true</code> (تشغيل فعليّ).</div>
+    </div>
+    <table class="trace sm">
+      <tr><th>i</th><th>الرمز</th><th>الفعل</th><th>الراصة بعده</th></tr>
+      <tr><td>0</td><td class="ltr">(</td><td>push</td><td class="ltr">(</td></tr>
+      <tr><td>1</td><td class="ltr">(</td><td>push</td><td class="ltr">( (</td></tr>
+      <tr><td>2</td><td class="ltr">)</td><td class="ltr">pop \'(\' ✓</td><td class="ltr">(</td></tr>
+      <tr><td>3</td><td class="ltr">[</td><td>push</td><td class="ltr">( [</td></tr>
+      <tr><td>4</td><td class="ltr">]</td><td class="ltr">pop \'[\' ✓</td><td class="ltr">(</td></tr>
+      <tr><td>5</td><td class="ltr">)</td><td class="ltr">pop \'(\' ✓</td><td class="chg">فارغة</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 28 ========== BRACKETS TRACE FAIL ========== -->
+<section class="slide">
+  <h2>الحالات الفاشلة</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small ltr"><code class="i">"([)]"</code></p>
+      <table class="trace sm">
+        <tr><th>i</th><th>الرمز</th><th>الفعل</th><th>الراصة</th></tr>
+        <tr><td>0</td><td class="ltr">(</td><td>push</td><td class="ltr">(</td></tr>
+        <tr><td>1</td><td class="ltr">[</td><td>push</td><td class="ltr">( [</td></tr>
+        <tr><td>2</td><td class="ltr">)</td><td class="ltr">pop '[' != '('</td><td class="chg">false</td></tr>
+      </table>
+    </div>
+    <table class="cmp fragment">
+      <tr><th>النص</th><th>الناتج</th><th>السبب</th></tr>
+      <tr><td class="ltr">"(("</td><td class="ltr">false</td><td>بقيت أقواس مفتوحة (الراصة غير فارغة)</td></tr>
+      <tr><td class="ltr">"())"</td><td class="ltr">false</td><td>إغلاق والراصة فارغة</td></tr>
+      <tr><td class="ltr">""</td><td class="ltr">true</td><td>لا أقواس: متوازن</td></tr>
+      <tr><td class="ltr">"[()]()"</td><td class="ltr">true</td><td>متوازنة</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">حالتان حدّيّتان</b>(1) إغلاق دون فتح ← الراصة فارغة <b>قبل</b> <code class="i">Pop</code>. (2) فتح دون إغلاق ← <b>بعد</b> الحلقة الراصة ليست فارغة. لذلك السطر الأخير <code class="i">return st.IsEmpty()</code>.</div>
+</section>
+
+<!-- 29 ========== COMPLEXITY ========== -->
+<section class="slide">
+  <h2>تعقيد زمن التشغيل مع الراصة</h2>
+  <table class="cmp">
+    <tr><th>العملية</th><th>التعقيد</th><th>السبب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Push, Pop, Top, IsEmpty</code></td><td class="ltr"><code class="i">O(1)</code></td><td>تعمل في القمّة فقط (نفترضها ثابتة الزمن)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Print, Sum, Max, Count</code></td><td class="ltr"><code class="i">O(n)</code></td><td>كل حدّ يخرج مرّة ويُعالَج <code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Copy, Reverse</code></td><td class="ltr"><code class="i">O(n)</code></td><td>حلقتان متتاليتان: <code class="i">n + n = 2n</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Bal(w)</code></td><td class="ltr"><code class="i">O(n)</code></td><td><code class="i">n</code> رموز، وكل رمز <code class="i">O(1)</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>الحلقة <code class="i">while (!s.IsEmpty())</code> داخل حلقة <code class="i">for</code> على <code class="i">n</code> من الحدود (تفريغ كامل في كل دورة) يعطي <code class="i">O(n²)</code>. (راجعوا D04.)</div>
+</section>
+
+<!-- 30 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة مع الراصة</h2>
+  <div class="callout bad fragment"><b class="h">1. <code class="i">Pop</code>/<code class="i">Top</code> على راصة فارغة</b>استثناء. اسألوا دائمًا: هل الراصة ليست فارغة؟ (مثال: <code class="i">Pop</code> مرّتين في حلقة تفرغ مرّة واحدة.)</div>
+  <div class="callout bad fragment"><b class="h">2. نسيان الاستعادة</b>بعد <code class="i">Max</code> أو <code class="i">Count</code> يجب أن تعود الراصة كما كانت (إلا إذا قال السؤال غير ذلك).</div>
+  <div class="callout bad fragment"><b class="h">3. استعادة بترتيب خاطئ</b>نقلة واحدة تعكس! نحتاج نقلتين لإعادة الترتيب الأصلي.</div>
+  <div class="callout bad fragment"><b class="h">4. الخلط بين <code class="i">Top</code> و <code class="i">Pop</code></b>و<code class="i">while (st.Top() &gt; 0) …</code> بلا حارس <code class="i">IsEmpty</code> ينهار حين تفرغ الراصة.</div>
+</section>
+
+<!-- 31 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّع وهدف العملية</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+static int Foo(Stack&lt;int&gt; s)
+{
+    int r = 0;
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x % 2 == 0) r = r + x;
+        else t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return r;
+}
+      </pre>
+      <p class="small">راصة <code class="i">g</code> من الأسفل: <code class="i">4, 7, 2, 9, 6</code>. (أ) تتبّعوا. (ب) القيمة المُرجَعة ومحتوى <code class="i">g</code> بعدها؟ (ج) الهدف؟ (د) التعقيد؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>x</th><th>r</th><th>t</th></tr>
+        <tr><td>6</td><td>6</td><td class="ltr">–</td></tr>
+        <tr><td>9</td><td>6</td><td class="ltr">9</td></tr>
+        <tr><td>2</td><td>8</td><td class="ltr">9</td></tr>
+        <tr><td>7</td><td>8</td><td class="ltr">9, 7</td></tr>
+        <tr><td>4</td><td>12</td><td class="ltr">9, 7</td></tr>
+      </table>
+      <p class="small">(ب) ترجع <b class="en">12</b>، و<code class="i">g</code> = <code class="i">7, 9</code> (القمّة 9).</p>
+      <p class="small">(ج) تحسب <b>مجموع الأعداد الزوجية</b> وتحذفها من الراصة، وتُبقي الفردية بنفس ترتيبها.</p>
+      <p class="small">(د) <code class="i">O(n)</code>: حلقتان متتاليتان.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025، سؤال 2 (عملية غامضة: تتبّع وهدف وتعقيد؛ هناك على دور)</div>
+</section>
+
+<!-- 32 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">اكتبوا عملية + تستعمل سابقتها</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) اكتبوا <code class="i">Reverse(s)</code> تُرجِع راصة معكوسة جديدة وتُبقي <code class="i">s</code> كما هي. (ب) اكتبوا <code class="i">IsPal(s)</code>: <code class="i">true</code> إذا قُرئت الحدود بالتساوي من الجهتين (استعملوا (أ) وعملية نسخ). مثال: <code class="i">1,2,3,2,1</code> ← <code class="i">true</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static bool IsPal(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; a = Copy(s);
+    Stack&lt;int&gt; b = Reverse(s);
+    while (!a.IsEmpty())
+    {
+        if (a.Pop() != b.Pop())
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <div>
+        <p class="small"><code class="i">a</code> نسخة بنفس الترتيب و<code class="i">b</code> معكوسة: نُخرج منهما معًا ونقارن. الحجمان متساويان فلا <code class="i">Pop</code> على فارغة. التعقيد <code class="i">O(n)</code>. (تشغيلنا: <code class="i">true</code> ثم <code class="i">false</code>.)</p>
+      </div>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 1 (بند ب يستعمل العملية المكتوبة في بند أ؛ هناك على دور)</div>
+</section>
+
+<!-- 33 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">ماذا تعمل العملية؟</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Stack&lt;int&gt; Goo(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (t.IsEmpty() || t.Top() != x)
+            t.Push(x);
+    }
+    return t;
+}
+      </pre>
+      <p class="small">لراصة <code class="i">h</code> من الأسفل: <code class="i">3, 3, 5, 5, 5, 3, 1, 1</code>: ما محتوى الراصة المُرجَعة؟ وما حال <code class="i">h</code>؟ ما هدف العملية؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="cols">
+        <div class="center"><div data-stack="1,3,5,3" data-name="Goo(h)"></div></div>
+        <div>
+          <p class="small"><code class="i">h</code> صارت <b>فارغة</b> (تشغيل فعليّ).</p>
+          <p class="small"><b>الهدف:</b> تحذف الحدود المتتالية المكرَّرة (تُبقي حدًّا واحدًا من كل مجموعة متتالية متساوية)، والناتج <b>معكوس</b> الترتيب لأننا نقلنا من راصة إلى أخرى.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+  <div class="src">اختبروا العمليات الثلاث بأنفسكم على ورقة قبل رؤية الحل.</div>
+</section>
+
+<!-- 34 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q"><code class="i">Push(1); Push(2); Pop(); Push(3);</code> ثم ماذا ترجع <code class="i">Top()</code>؟</div>
+    <button class="opt">1</button>
+    <button class="opt">2</button>
+    <button class="opt">3</button>
+    <button class="opt">استثناء</button>
+    <div class="why callout ok">بعد <code class="i">Pop()</code> بقي <code class="i">1</code>، ثم دُفع 3 فصارت الراصة <code class="i">1, 3</code> والقمّة 3 (تشغيل فعليّ: 3).</div>
+  </div>
+</section>
+
+<!-- 35 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">راصة <code class="i">8, 3, 5</code> (القمّة 5). نُنفّذ <code class="i">x = Pop(); Push(x + 1); Push(Pop() * 2);</code> ما محتوى الراصة (من الأسفل)؟</div>
+    <button class="opt ltr">8, 3, 12</button>
+    <button class="opt ltr">8, 3, 6</button>
+    <button class="opt ltr">8, 3, 5, 12</button>
+    <div class="why callout ok"><code class="i">x = 5</code>؛ دفعنا 6 فصارت <code class="i">8, 3, 6</code>؛ ثم <code class="i">Pop()</code> أخرج 6 وضُرب بـ 2 ودُفع 12: <code class="i">8, 3, 12</code> (تشغيل فعليّ).</div>
+  </div>
+</section>
+
+<!-- 36 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الراصة <b>LIFO</b>: نعمل في القمّة فقط. عملياتها: <code class="i">Push, Pop, Top, IsEmpty</code>.</li>
+    <li><code class="i">Pop</code> تُخرج وتحذف، <code class="i">Top</code> تقرأ فقط. كلتاهما تُسبّب استثناء إذا كانت الراصة فارغة.</li>
+    <li>القالب: <code class="i">while (!s.IsEmpty())</code>. المسح يفرغ الراصة، فنستعيدها بنقلتين.</li>
+    <li>نقلة واحدة بين راصتين = <b>عكس</b>؛ نقلتان = الترتيب الأصلي.</li>
+    <li>الراصة تُمرَّر كتوجيهة، وتعقيد الأنماط كلها <code class="i">O(n)</code>.</li>
+  </ul>
+</section>
+
+<!-- 37 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">Size(Stack&lt;int&gt; s)</code> تُرجِع عدد الحدود وتُبقي الراصة كما هي.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">RemoveAll(Stack&lt;int&gt; s, int x)</code> تحذف كل الحدود التي تساوي <code class="i">x</code> وتُبقي الباقي بنفس الترتيب.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">IsSortedUp(Stack&lt;int&gt; s)</code>: <code class="i">true</code> إذا كانت الحدود تتزايد من القمّة نحو الأسفل (القمّة أصغر حدّ). وأبقوا الراصة كما هي.</li>
+    <li><span class="lvl l2">متوسط</span> ★ عدّلوا <code class="i">Bal</code> لتقبل أيضًا الأقواس <code class="i">{ }</code>.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا <code class="i">SumAll(Stack&lt;int&gt;[] a)</code> مجموع حدود كل الراصات في المصفوفة (بعضها قد يكون فارغًا)، و<code class="i">SumLongest(a)</code> مجموع حدود <b>الراصة الأطول</b>. استعملوا عمليتَي <code class="i">Sum</code> و<code class="i">Length</code> من الدرس.</li>
+    <li><span class="lvl l4">تحدٍّ</span> اكتبوا <code class="i">ChangeHalf(Stack&lt;char&gt; s)</code> (عدد حدودها زوجي) تُبدّل النصف الأعلى بالنصف الأسفل مع بقاء ترتيب كل نصف.</li>
+  </ol>
+  <div class="callout"><b class="h">الحلول</b>في الشرائح الثلاث التالية (جرّبوا قبل أن تنظروا).</div>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 38 ========== HW SOL 1 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1، 2)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Size(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int c = 0;
+    while (!s.IsEmpty())
+    {
+        t.Push(s.Pop());
+        c++;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return c;
+}
+    </pre>
+    <pre class="code xs">
+static void RemoveAll(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (v != x) t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+    </pre>
+  </div>
+  <p class="small">تشغيل فعليّ على <code class="i">4, 7, 4, 2, 4</code>: <code class="i">Size</code> ← 5، وبعد <code class="i">RemoveAll(a, 4)</code> الراصة <code class="i">7, 2</code>.</p>
+</section>
+
+<!-- 39 ========== HW SOL 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3، 4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsSortedUp(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    bool ok = true;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (!t.IsEmpty() &amp;&amp; t.Top() &gt; v)
+            ok = false;
+        t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return ok;
+}
+    </pre>
+    <div>
+      <p class="small">نقارن كل حدّ جديد بالحدّ السابق له (قمّة <code class="i">t</code>). نتائج تشغيل: <code class="i">9,7,4,1</code> (القمّة 1) ← <code class="i">true</code>؛ <code class="i">1,5,3</code> ← <code class="i">false</code>.</p>
+      <p class="small"><b>4.</b> نضيف <code class="i">'{'</code> للفتح و<code class="i">'}'</code> للإغلاق: <code class="i">(c == '}' &amp;&amp; o != '{')</code>. نتائج: <code class="i">"{[()]}"</code> ← <code class="i">true</code>، <code class="i">"{[}]"</code> ← <code class="i">false</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 40 ========== HW SOL 3 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (5، 6)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int SumAll(Stack&lt;int&gt;[] a)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        sum += Sum(a[i]);
+    return sum;
+}
+static int SumLongest(Stack&lt;int&gt;[] a)
+{
+    int maxLen = 0, sum = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        int len = Length(a[i]);
+        if (len &gt; maxLen) { maxLen = len; sum = Sum(a[i]); }
+    }
+    return sum;
+}
+    </pre>
+    <pre class="code xxs">
+static void ChangeHalf(Stack&lt;char&gt; s)
+{
+    int half = Length(s) / 2;
+    Stack&lt;char&gt; upper = new Stack&lt;char&gt;();
+    Stack&lt;char&gt; lower = new Stack&lt;char&gt;();
+    for (int i = 0; i &lt; half; i++)
+        upper.Push(s.Pop());
+    for (int i = 0; i &lt; half; i++)
+        lower.Push(s.Pop());
+    while (!upper.IsEmpty())
+        s.Push(upper.Pop());
+    while (!lower.IsEmpty())
+        s.Push(lower.Pop());
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li>نفترض وجود <code class="i">Sum</code> و<code class="i">Length</code> لراصة أعداد. تشغيل فعليّ على راصات (من القاع) <code class="i">1,2,3</code> و<code class="i">5</code> وفارغة و<code class="i">4,4,4</code>: <code class="i">SumAll</code> ← <b class="en">23</b>، و<code class="i">SumLongest</code> ← <b class="en">6</b> (أوّل أطول راصة).</li>
+    <li><code class="i">ChangeHalf</code>: من <code class="i">A,B,C,D,E,F</code> ← <code class="i">D,E,F,A,B,C</code>، ومن <code class="i">A,B,C,D</code> ← <code class="i">C,D,A,B</code>.</li>
+  </ul>
+</section>
+
+</body>
+</html>

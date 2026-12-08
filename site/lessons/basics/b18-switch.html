@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تعليمة switch</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="18">
+<meta name="lesson:id" content="B18">
+<meta name="lesson:summary" content="تعليمة switch (متقدّم): case وbreak وdefault، تجميع الحالات، الفرق عن if/else if، التحويل بين الاثنتين، وقائمة خيارات صغيرة.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>تعليمة <span class="en">switch</span></h1>
+  <div class="sub">الاختيار بين عدّة حالات <span class="tag">متقدّم</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B18</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>اسم اليوم من رقمه: سلسلة <span class="en">else if</span> طويلة</h2>
+  <div class="cols">
+    <pre class="code xs">
+if (d == 1) Console.WriteLine("Sunday");
+else if (d == 2) Console.WriteLine("Monday");
+else if (d == 3) Console.WriteLine("Tuesday");
+else if (d == 4) Console.WriteLine("Wednesday");
+else if (d == 5) Console.WriteLine("Thursday");
+else if (d == 6) Console.WriteLine("Friday");
+else if (d == 7) Console.WriteLine("Saturday");
+else Console.WriteLine("invalid");
+    </pre>
+    <div>
+      <p>تعمل، لكن نكرّر <code class="i">d ==</code> في كل سطر.</p>
+      <div class="callout ok fragment"><b class="h">اللغة تقدّم لنا اختصارًا</b>عندما نقارن <b>متغيّرًا واحدًا</b> مع عدّة قيم <b>ثابتة</b> نستعمل <code class="i">switch</code>: أوضح وأقصر.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة تعليمة <code class="i">switch</code> بأجزائها: <code class="i">case</code> و <code class="i">break</code> و <code class="i">default</code>.</li>
+    <li class="fragment">تتبّع <code class="i">switch</code> من أجل قيمة مُدخلة وتحديد ما يُطبع.</li>
+    <li class="fragment">تجميع عدّة حالات في نفس الكتلة، والاختيار بين <code class="i">switch</code> و <code class="i">if / else if</code>.</li>
+    <li class="fragment">تحويل <code class="i">switch</code> إلى <code class="i">if</code> وبالعكس.</li>
+    <li class="fragment">بناء قائمة خيارات نصّية صغيرة.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SYNTAX ========== -->
+<section class="slide">
+  <h2>الصيغة العامة</h2>
+  <pre class="code lnum" data-walk="1|3,6|4-5,7-8|9-11|1-12"
+       data-caps="switch (تعبير): نقيّم المتغيّر أو التعبير مرة واحدة|كل case تحمل قيمة ثابتة نقارن بها|التعليمات التي تُنفَّذ إذا تطابقت القيمة، وتنتهي بـ break|default: ما يُنفَّذ إذا لم تتطابق أي قيمة (اختيارية)|الكتلة كلّها">
+switch (expression)
+{
+    case value1:
+        statements;
+        break;
+    case value2:
+        statements;
+        break;
+    default:
+        statements;
+        break;
+}
+  </pre>
+</section>
+
+<!-- 5 ========== FIRST EXAMPLE ========== -->
+<section class="slide">
+  <h2>أول مثال</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs lnum" data-walk="1|4|7-8|9|13" data-caps="قيمة x هي 2|نقارن مع case 1: لا تتطابق (2 ≠ 1)|نقارن مع case 2: تتطابق! نطبع two|break: نخرج من switch ولا نفحص بقية الحالات|السطر التالي بعد switch">
+int x = 2;
+switch (x)
+{
+    case 1:
+        Console.WriteLine("one");
+        break;
+    case 2:
+        Console.WriteLine("two");
+        break;
+    default:
+        Console.WriteLine("other");
+        break;
+}
+      </pre>
+    </div>
+    <div class="out fragment">two</div>
+  </div>
+</section>
+
+<!-- 6 ========== HOW IT RUNS ========== -->
+<section class="slide">
+  <h2>كيف يعمل <span class="en">switch</span> ؟</h2>
+  <div class="flow">
+    <div class="st fragment">نقيّم التعبير<small>x = 2</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">نبحث عن <code class="i">case</code> مطابقة<small>من الأعلى للأسفل</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">ننفّذ حتى <code class="i">break</code><small>ثم نخرج</small></div>
+  </div>
+  <ul>
+    <li class="fragment">لا تطابق؟ ننفّذ <code class="i">default</code> إن وُجدت.</li>
+    <li class="fragment">لا تطابق ولا <code class="i">default</code>؟ لا يحدث شيء ويكمل البرنامج بعد <code class="i">switch</code>.</li>
+  </ul>
+  <div class="cols fragment">
+    <pre class="code sm">
+int y = 5;
+switch (y)
+{
+    case 1: Console.WriteLine("one"); break;
+}
+Console.WriteLine("end");
+    </pre>
+    <div class="out">end</div>
+  </div>
+</section>
+
+<!-- 7 ========== BREAK ========== -->
+<section class="slide">
+  <h2><code class="i">break</code>: لا تنسوها!</h2>
+  <p>في بعض اللغات يؤدّي نسيان <code class="i">break</code> إلى «التسرّب» إلى الحالة التالية. في <span class="en">C#</span> يمنع المترجم ذلك:</p>
+  <div class="cols">
+    <pre class="code sm">
+switch (x)
+{
+    case 1:
+        Console.WriteLine("one");
+    case 2:
+        Console.WriteLine("two");
+        break;
+}
+    </pre>
+    <div class="out fragment">error CS0163: Control cannot fall through
+from one case label ('case 1:') to another</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>كل مجموعة تعليمات تحت <code class="i">case</code> يجب أن تنتهي بـ <code class="i">break</code> (أو <code class="i">return</code>). خطأ ترجمة، لا يصل البرنامج إلى التشغيل أصلًا.</div>
+</section>
+
+<!-- 8 ========== RETURN ========== -->
+<section class="slide">
+  <h2>داخل عملية: <code class="i">return</code> تغني عن <code class="i">break</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static string DayName(int d)
+{
+    switch (d)
+    {
+        case 1: return "Sunday";
+        case 2: return "Monday";
+        case 3: return "Tuesday";
+        case 4: return "Wednesday";
+        case 5: return "Thursday";
+        case 6: return "Friday";
+        case 7: return "Saturday";
+        default: return "invalid";
+    }
+}
+    </pre>
+    <div>
+      <p class="small"><code class="i">DayName(3)</code> ←</p>
+      <div class="out fragment">Tuesday</div>
+      <p class="small"><code class="i">DayName(9)</code> ←</p>
+      <div class="out fragment">invalid</div>
+    </div>
+  </div>
+  <div class="small muted fragment"><code class="i">return</code> تُنهي العملية كلّها فلا حاجة إلى <code class="i">break</code>. وبالمقارنة بسلسلة <code class="i">else if</code> صار الكود أقصر وأوضح.</div>
+</section>
+
+<!-- 9 ========== CHAR & STRING ========== -->
+<section class="slide">
+  <h2>الأنماط المسموحة: عدد صحيح، رمز، نص</h2>
+  <div class="cols">
+    <div>
+      <h3><code class="i">char</code></h3>
+      <pre class="code xs">
+char c = 'b';
+switch (c)
+{
+    case 'a': Console.WriteLine("first"); break;
+    case 'b': Console.WriteLine("second"); break;
+    default: Console.WriteLine("?"); break;
+}
+      </pre>
+      <div class="out fragment">second</div>
+    </div>
+    <div>
+      <h3 class="fragment"><code class="i">string</code></h3>
+      <pre class="code xs fragment">
+string s = "red";
+switch (s)
+{
+    case "red": Console.WriteLine("stop"); break;
+    case "green": Console.WriteLine("go"); break;
+    default: Console.WriteLine("wait"); break;
+}
+      </pre>
+      <div class="out fragment">stop</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== GROUPING ========== -->
+<section class="slide">
+  <h2>تجميع الحالات: أكثر من <span class="en">case</span> لنفس الكود</h2>
+  <p class="small">أشهر 4 و6 و9 و11: 30 يومًا. شهر 2: 28 (نتجاهل الكبيسة). الباقي 31.</p>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3-7|8-9|10-11|1-12" data-caps="أربع حالات تشترك بنفس التعليمة: لا break بينها لأنها فارغة|شهر 2|كل ما عداها|الكتلة كاملة">
+switch (m)
+{
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+        return 30;
+    case 2:
+        return 28;
+    default:
+        return 31;
+}
+    </pre></div>
+    <div class="callout fragment"><b class="h">استثناء من قاعدة break</b>الـ <code class="i">case</code> الفارغة (بلا تعليمات) يُسمح لها أن تُكمل إلى التي بعدها: هذا هو التجميع.</div>
+  </div>
+</section>
+
+<!-- 11 ========== TRACE GROUPING ========== -->
+<section class="slide">
+  <h2>جدول تتبّع: عدد أيام الشهر</h2>
+  <div class="cols wide-r">
+    <table class="trace">
+      <tr><th>m</th><th>الحالة المطابقة</th><th>القيمة المُرجَعة</th></tr>
+      <tr><td>6</td><td>case 6 (مجموعة الـ 30)</td><td class="chg">30</td></tr>
+      <tr><td>2</td><td>case 2</td><td class="chg">28</td></tr>
+      <tr><td>12</td><td>لا شيء ← default</td><td class="chg">31</td></tr>
+      <tr><td>11</td><td>case 11 (مجموعة الـ 30)</td><td class="chg">30</td></tr>
+    </table>
+    <div>
+      <p>اختبروا أنفسكم: ماذا تُرجع <code class="i">DaysInMonth(9)</code> ؟ و <code class="i">DaysInMonth(13)</code> ؟</p>
+      <div class="out fragment">30 31</div>
+      <div class="small muted fragment">13 ليس شهرًا، لكن <code class="i">default</code> يلتقط كل شيء. لو أردنا رفضه لفحصنا المجال قبل <code class="i">switch</code> بـ <code class="i">if</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== SEASON / VOWELS ========== -->
+<section class="slide">
+  <h2>أمثلة أخرى على التجميع</h2>
+  <div class="cols">
+    <div>
+      <h3>فصول السنة</h3>
+      <pre class="code xs">
+switch (m)
+{
+    case 12: case 1: case 2:
+        return "winter";
+    case 3: case 4: case 5:
+        return "spring";
+    case 6: case 7: case 8:
+        return "summer";
+    default: return "autumn";
+}
+      </pre>
+      <div class="small muted fragment">الأشهر 1 و7 و10 ← winter و summer و autumn.</div>
+    </div>
+    <div>
+      <h3 class="fragment">عدّ الحروف المتحرّكة</h3>
+      <pre class="code xs fragment">
+switch (w[i])
+{
+    case 'a':
+    case 'e':
+    case 'i':
+    case 'o':
+    case 'u':
+        v++;
+        break;
+}
+      </pre>
+      <div class="small muted fragment">داخل <code class="i">for</code> على <code class="i">"education"</code> نحصل على <b>5</b>. لا نحتاج <code class="i">default</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== GRADE TRICK ========== -->
+<section class="slide">
+  <h2>لا مجالات في <span class="en">switch</span>: حيلة القسمة على 10</h2>
+  <p class="small">تقدير الطالب من علامته: <span class="en">90-100 = A</span> ، <span class="en">80-89 = B</span> ، <span class="en">70-79 = C</span> ، <span class="en">60-69 = D</span> ، وغير ذلك <span class="en">F</span>.</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+switch (g / 10)
+{
+    case 10:
+    case 9: return "A";
+    case 8: return "B";
+    case 7: return "C";
+    case 6: return "D";
+    default: return "F";
+}
+    </pre>
+    <table class="trace">
+      <tr><th>g</th><th>g / 10</th><th>النتيجة</th></tr>
+      <tr><td>95</td><td>9</td><td class="chg">A</td></tr>
+      <tr><td>100</td><td>10</td><td class="chg">A</td></tr>
+      <tr><td>83</td><td>8</td><td class="chg">B</td></tr>
+      <tr><td>61</td><td>6</td><td class="chg">D</td></tr>
+      <tr><td>40</td><td>4</td><td class="chg">F</td></tr>
+    </table>
+  </div>
+  <div class="small muted fragment">القسمة الصحيحة تحوّل المجال إلى قيمة واحدة. هذه الحيلة تنجح عندما تكون المجالات منتظمة فقط. وتحقّقوا من المدى: <code class="i">g = 105</code> تعطي <b>A</b> أيضًا (105 / 10 = 10).</div>
+</section>
+
+<!-- 14 ========== COMPILER LIMITS ========== -->
+<section class="slide">
+  <h2>ما لا يقبله <span class="en">switch</span></h2>
+  <div class="cols">
+    <div>
+      <h3>1) شرط بدل قيمة</h3>
+      <pre class="code xxs">
+switch (x)
+{
+    case x &gt; 3:
+        Console.WriteLine("big");
+        break;
+}
+      </pre>
+      <div class="out fragment">error CS0029: Cannot implicitly convert
+type 'bool' to 'int'</div>
+    </div>
+    <div>
+      <h3 class="fragment">2) قيمتان متطابقتان</h3>
+      <pre class="code xxs fragment">
+switch (x)
+{
+    case 1: Console.WriteLine("a"); break;
+    case 1: Console.WriteLine("b"); break;
+}
+      </pre>
+      <div class="out fragment">error CS0152: The switch statement contains
+multiple cases with the label value '1'</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الخلاصة</b>قيم <code class="i">case</code> يجب أن تكون <b>ثوابت</b> (أعداد، رموز، نصوص مكتوبة) وغير مكرّرة. للشروط والمجالات استعملوا <code class="i">if</code>.</div>
+</section>
+
+<!-- 15 ========== SWITCH VS IF ========== -->
+<section class="slide">
+  <h2><span class="en">switch</span> أم <span class="en">if / else if</span> ؟</h2>
+  <table class="cmp">
+    <tr><th></th><th><code class="i">switch</code></th><th><code class="i">if / else if</code></th></tr>
+    <tr class="fragment"><td>ماذا نقارن؟</td><td>متغيّر واحد مع قيم ثابتة</td><td>أي شرط (مجال، <code class="i">&amp;&amp;</code>، متغيّرات مختلفة)</td></tr>
+    <tr class="fragment"><td>المجالات (مثل <code class="i">x &gt; 10</code>)</td><td>غير ممكنة مباشرة</td><td>ممكنة</td></tr>
+    <tr class="fragment"><td>القراءة عند كثرة القيم</td><td>أوضح</td><td>تطول</td></tr>
+    <tr class="fragment"><td>أمثلة مناسبة</td><td>رقم اليوم، خيار القائمة، رمز العملية</td><td>العلامة بمجالات متفاوتة، المقارنة بين عددين</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">قاعدة عملية</b>كل <code class="i">switch</code> يمكن كتابتها بـ <code class="i">if</code>، ولكن ليس العكس. إذا ترددتم فاكتبوا <code class="i">if</code> (لا خسارة في الامتحان).</div>
+</section>
+
+<!-- 16 ========== SWITCH TO IF ========== -->
+<section class="slide">
+  <h2>تحويل <span class="en">switch</span> إلى <span class="en">if</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+switch (c)
+{
+    case 'A': Console.WriteLine("excellent"); break;
+    case 'B':
+    case 'C': Console.WriteLine("good"); break;
+    default: Console.WriteLine("fail"); break;
+}
+    </pre>
+    <pre class="code xs fragment">
+if (c == 'A')
+    Console.WriteLine("excellent");
+else if (c == 'B' || c == 'C')
+    Console.WriteLine("good");
+else
+    Console.WriteLine("fail");
+    </pre>
+  </div>
+  <div class="callout fragment"><b class="h">قواعد التحويل</b>كل <code class="i">case</code> تصبح <code class="i">c == value</code>، والحالات المجمّعة تُربط بـ <code class="i">||</code>، و <code class="i">default</code> تصبح <code class="i">else</code>. من أجل <code class="i">'A'</code> و <code class="i">'C'</code> و <code class="i">'E'</code> تطبع الصيغتان: excellent، good، fail.</div>
+</section>
+
+<!-- 17 ========== BREAK IN LOOP ========== -->
+<section class="slide">
+  <h2><code class="i">break</code> داخل <span class="en">switch</span> داخل حلقة تكرار</h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 1; i &lt;= 3; i++)
+{
+    switch (i)
+    {
+        case 2:
+            Console.Write("two ");
+            break;
+        default:
+            Console.Write("x ");
+            break;
+    }
+}
+    </pre>
+    <div>
+      <p class="fragment">توقّعوا: هل تتوقّف الحلقة عند <code class="i">break</code> ؟</p>
+      <div class="out fragment">x two x</div>
+      <div class="callout warn fragment"><b class="h">لا!</b><code class="i">break</code> داخل <code class="i">switch</code> تُنهي الـ <code class="i">switch</code> فقط، وتبقى حلقة التكرار تعمل.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== CALCULATOR ========== -->
+<section class="slide">
+  <h2>مثال: آلة حاسبة صغيرة</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="1|3|5-7|8-10|11-13" data-caps="العملية تستقبل عددين ورمز العملية|نختار حسب الرمز|ثلاث عمليات بسيطة تُرجع النتيجة مباشرة|القسمة: نفحص المقسوم عليه بـ if داخل الحالة|رمز غير معروف: رسالة ونتيجة 0">
+static double Calc(int a, int b, char op)
+{
+    switch (op)
+    {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/':
+            if (b == 0) return 0;
+            return (double)a / b;
+        default:
+            Console.WriteLine("unknown operator");
+            return 0;
+    }
+}
+    </pre></div>
+    <table class="trace">
+      <tr><th>الاستدعاء</th><th>الناتج</th></tr>
+      <tr><td class="ltr">Calc(8, 2, '/')</td><td class="chg">4</td></tr>
+      <tr><td class="ltr">Calc(7, 2, '/')</td><td class="chg">3.5</td></tr>
+      <tr><td class="ltr">Calc(3, 0, '/')</td><td class="chg">0</td></tr>
+      <tr><td class="ltr">Calc(6, 7, '*')</td><td class="chg">42</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 18b ========== STRING SWITCH + ToLower ========== -->
+<section class="slide">
+  <h2>مثال: أوامر نصّية بدون الاهتمام بالحالة</h2>
+  <p class="small">المستخدم قد يكتب <code class="i">STOP</code> أو <code class="i">Stop</code> أو <code class="i">stop</code>. نحوّل المُدخَل إلى أحرف صغيرة (<code class="i">ToLower</code>، درس B05) <b>قبل</b> <code class="i">switch</code>، فنكتب الحالات بأحرف صغيرة فقط.</p>
+  <div class="cols">
+    <pre class="code xxs" data-walk="1-2|3|5-7|8-10|11-13" data-caps="نقرأ الأمر ونحوّله إلى أحرف صغيرة|نختار حسب النص|الأمر start|الأمر stop|أيّ شيء آخر: نطبعه كما حُوّل">
+Console.Write("command: ");
+string cmd = Console.ReadLine().ToLower();
+switch (cmd)
+{
+    case "start":
+        Console.WriteLine("Starting");
+        break;
+    case "stop":
+        Console.WriteLine("Stopping");
+        break;
+    default:
+        Console.WriteLine("Unknown: " + cmd);
+        break;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>المُدخَل</th><th>cmd</th><th>الناتج</th></tr>
+      <tr><td class="ltr">STOP</td><td class="ltr">stop</td><td class="chg">Stopping</td></tr>
+      <tr><td class="ltr">Pause</td><td class="ltr">pause</td><td class="chg">Unknown: pause</td></tr>
+      <tr><td class="ltr">Start</td><td class="ltr">start</td><td class="chg">Starting</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 18c ========== DAYTYPE ========== -->
+<section class="slide">
+  <h2>مثال: تجميع حالات نصّية في عملية</h2>
+  <p class="small">عملية <code class="i">DayType</code> تستقبل اسم يوم بالإنجليزية (بأي حالة أحرف) وتُرجِع <code class="i">"weekend"</code> أو <code class="i">"weekday"</code> أو <code class="i">"unknown"</code>.</p>
+  <div class="cols">
+    <pre class="code xxs">
+static string DayType(string day)
+{
+    switch (day.ToLower())
+    {
+        case "saturday":
+        case "friday":
+            return "weekend";
+        case "sunday":
+        case "monday":
+        case "tuesday":
+        case "wednesday":
+        case "thursday":
+            return "weekday";
+        default:
+            return "unknown";
+    }
+}
+    </pre>
+    <div>
+      <table class="cmp small">
+        <tr><th>الاستدعاء</th><th>الناتج</th></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">DayType("Friday")</code></td><td class="ltr">weekend</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">DayType("MONDAY")</code></td><td class="ltr">weekday</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">DayType("Funday")</code></td><td class="ltr">unknown</td></tr>
+      </table>
+      <div class="callout ok small fragment"><b class="h">لاحظوا</b>تجميع <code class="i">case</code> بدون <code class="i">break</code> بينها (كما تعلّمنا)، و<code class="i">return</code> يغني عن <code class="i">break</code>. وحالة واحدة بأحرف صغيرة تكفي بفضل <code class="i">ToLower()</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== MENU ========== -->
+<section class="slide">
+  <h2>مشروع صغير: قائمة خيارات</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs lnum" data-walk="1-2|4-5|6-7|8|9|10|11|13|1-14" data-caps="المجموع صفر، والحلقة تعمل ما دام الخيار ليس 3|نعرض القائمة ونقرأ الخيار|switch على الخيار|case 1: نزيد المجموع 10|case 2: نصفّر المجموع|case 3: وداعًا. وبعدها يصبح شرط while خاطئًا|default: خيار غير صحيح|بعد كل خيار نطبع المجموع|البرنامج كاملًا">
+int choice = 0, total = 0;
+while (choice != 3)
+{
+    Console.WriteLine("1) Add 10  2) Reset  3) Exit");
+    choice = int.Parse(Console.ReadLine());
+    switch (choice)
+    {
+        case 1: total += 10; break;
+        case 2: total = 0; break;
+        case 3: Console.WriteLine("bye"); break;
+        default: Console.WriteLine("wrong choice"); break;
+    }
+    Console.WriteLine("total = " + total);
+}
+    </pre>
+    </div>
+    <div class="callout"><b class="h">النمط</b><code class="i">while</code> تكرّر القائمة، و <code class="i">switch</code> تنفّذ الخيار. بدون الحلقة تُعرض القائمة مرة واحدة فقط.</div>
+  </div>
+</section>
+
+<!-- 20 ========== MENU TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع القائمة: المدخلات 1، 1، 5، 2، 3</h2>
+  <table class="trace">
+    <tr><th>choice</th><th>الحالة</th><th>total بعد التنفيذ</th><th>يُطبع</th></tr>
+    <tr><td>1</td><td>case 1</td><td class="chg">10</td><td class="ltr">total = 10</td></tr>
+    <tr><td>1</td><td>case 1</td><td class="chg">20</td><td class="ltr">total = 20</td></tr>
+    <tr><td>5</td><td>default</td><td>20</td><td class="ltr">wrong choice / total = 20</td></tr>
+    <tr><td>2</td><td>case 2</td><td class="chg">0</td><td class="ltr">total = 0</td></tr>
+    <tr><td>3</td><td>case 3</td><td>0</td><td class="ltr">bye / total = 0</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">لاحظوا</b>الخيار 5 لم يغيّر المجموع (<code class="i">default</code>). والخيار 3 طبع <code class="i">bye</code> ثم <code class="i">total = 0</code> ثم انتهت الحلقة.</div>
+</section>
+
+<!-- 21 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <div class="cols c3">
+    <div class="callout bad"><b class="h">1) نسيان break</b>خطأ ترجمة CS0163. وفي الحالات الفارغة فقط يُسمح بالتجميع.</div>
+    <div class="callout bad fragment"><b class="h">2) كتابة شرط في case</b><code class="i">case x &gt; 3:</code> ← خطأ. استعملوا <code class="i">if</code>.</div>
+    <div class="callout bad fragment"><b class="h">3) الخلط بين الرمز والنص</b><code class="i">case "a":</code> على متغيّر <code class="i">char</code> خطأ. الرمز <code class="i">'a'</code> والنص <code class="i">"a"</code> مختلفان.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">وأيضًا</b>نسيان <code class="i">default</code> فلا يحدث شيء عند قيمة غير متوقّعة. وتوقّع أن <code class="i">break</code> تخرج من الحلقة وهي تخرج من <code class="i">switch</code> فقط.</div>
+</section>
+
+<!-- 22 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">ماذا تطبع التعليمات التالية؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static void What(int x)
+{
+    switch (x % 4)
+    {
+        case 0: Console.Write("A"); break;
+        case 1:
+        case 2: Console.Write("B"); break;
+        default: Console.Write("C"); break;
+    }
+    Console.Write("D");
+}
+// Main:  What(8); What(6); What(7); What(5);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="small ltr">8 → AD &nbsp; 6 → BD &nbsp; 7 → CD &nbsp; 5 → BD</div>
+      <div class="out">ADBDCDBD</div>
+      <div class="small">الطباعة <code class="i">Write("D")</code> بعد <code class="i">switch</code> تُنفَّذ دائمًا.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «ماذا يُطبع؟» نموذج 899371</div>
+</section>
+
+<!-- 23 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>اكتبوا عملية <code class="i">Show</code> تستقبل رمزًا <code class="i">g</code> وتطبع: <code class="i">'A'</code> ← excellent. <code class="i">'B'</code> أو <code class="i">'C'</code> ← good. <code class="i">'D'</code> ← pass. وأي رمز آخر ← fail. استعملوا <code class="i">switch</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static void Show(char g)
+{
+    switch (g)
+    {
+        case 'A': Console.WriteLine("excellent"); break;
+        case 'B':
+        case 'C': Console.WriteLine("good"); break;
+        case 'D': Console.WriteLine("pass"); break;
+        default: Console.WriteLine("fail"); break;
+    }
+}
+      </pre>
+      <div class="small">الاستدعاءات على الرموز <code class="i">A C D E B</code> تعطي: excellent، good، pass، fail، good. جمعنا <code class="i">'B'</code> و <code class="i">'C'</code>، وكل <code class="i">case</code> تنتهي بـ <code class="i">break</code>.</div>
+    </div>
+  </details>
+</section>
+
+<!-- 24 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">تحويل</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">أعيدوا كتابة الشيفرة بدون <code class="i">switch</code>. ثم: لماذا لا يصلح <code class="i">switch</code> لتحويل العلامة (0–100) مباشرة إلى تقدير؟</p>
+  <div class="cols">
+    <pre class="code xs">
+switch (n)
+{
+    case 1: Console.Write("a"); break;
+    case 3: Console.Write("c"); break;
+    case 2: Console.Write("b"); break;
+    default: Console.Write("d"); break;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+if (n == 1) Console.Write("a");
+else if (n == 3) Console.Write("c");
+else if (n == 2) Console.Write("b");
+else Console.Write("d");
+      </pre>
+      <div class="small">من أجل <code class="i">n = 3</code> تُطبع <code class="i">c</code> في الصيغتين. والعلامة تحتاج مجالات (<code class="i">g &gt;= 90</code>) ولا تقبلها <code class="i">case</code>، إلا بحيلة <code class="i">g / 10</code>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة تحويل البنى الشرطية، نموذج 899371</div>
+</section>
+
+<!-- 24b ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">تتبّع</span> حلقة و <code class="i">switch</code> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا يُطبع من أجل <code class="i">"hi2u3"</code> ؟ تتبّعوا العدّادات <code class="i">v, d, o</code> رمزًا رمزًا.</p>
+  <div class="cols">
+    <pre class="code xs">
+int v = 0, d = 0, o = 0;
+foreach (char c in "hi2u3")
+{
+    switch (c)
+    {
+        case 'a': case 'e': case 'i':
+        case 'o': case 'u': v++; break;
+        case '1': case '2': case '3': d++; break;
+        default: o++; break;
+    }
+}
+Console.WriteLine(v + " " + d + " " + o);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>c</th><th>الحالة</th><th>v</th><th>d</th><th>o</th></tr>
+        <tr><td>h</td><td>default</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>i</td><td>حرف متحرّك</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td>2</td><td>رقم</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>u</td><td>حرف متحرّك</td><td>2</td><td>1</td><td>1</td></tr>
+        <tr><td>3</td><td>رقم</td><td>2</td><td>2</td><td>1</td></tr>
+      </table>
+      <div class="out">2 2 1</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «ماذا يُطبع؟» نموذج 899371</div>
+</section>
+
+<!-- 24c ========== EXAM 5 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 5 <span class="tag">أين الخطأ؟</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">في الشيفرة التالية خطآن يمنعان الترجمة. اذكروهما وأصلحوهما.</p>
+  <div class="cols">
+    <pre class="code xs">
+switch (n)
+{
+    case 1: Console.Write("a");
+    case 2: Console.Write("b"); break;
+    case 2: Console.Write("c"); break;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">error CS0163: Control cannot fall through from one case label ('case 1:') to another
+error CS0152: The switch statement contains multiple cases with the label value '2'</div>
+      <div class="small">1) <code class="i">case 1</code> بلا <code class="i">break</code> ← نضيفها. 2) القيمة <code class="i">2</code> مكرّرة ← نحذف إحدى الحالتين أو نغيّر قيمتها (مثلًا <code class="i">case 3</code>).</div>
+    </details>
+  </div>
+  <div class="src">تدريب: قراءة رسائل المترجم</div>
+</section>
+
+<!-- 25 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا يُطبع من أجل <code class="i">x = 4</code> ؟ <code class="i">switch (x) { case 1: case 4: Console.Write("P"); break; default: Console.Write("Q"); break; }</code></div>
+    <button class="opt">Q</button><button class="opt">P</button><button class="opt">PQ</button><button class="opt">لا شيء</button>
+    <div class="why callout ok">الحالة 4 مجمَّعة مع 1 فتنفّذ <code class="i">Write("P")</code> ثم <code class="i">break</code>. لا يُنفَّذ <code class="i">default</code>.</div>
+  </div>
+</section>
+
+<!-- 26 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">switch (x)</code> يقارن <code class="i">x</code> بقيم <b>ثابتة</b> في <code class="i">case</code>، وينفّذ المطابقة، و <code class="i">default</code> لما عداها.</li>
+    <li>كل حالة تنتهي بـ <code class="i">break</code> (أو <code class="i">return</code>)، وإلا فخطأ ترجمة. الحالات الفارغة تتجمّع.</li>
+    <li>لا شروط ولا مجالات في <code class="i">case</code>: للمجالات استعملوا <code class="i">if</code> أو حيلة القسمة.</li>
+    <li><code class="i">break</code> داخل <code class="i">switch</code> تخرج من <code class="i">switch</code> فقط.</li>
+    <li>قائمة الخيارات = <code class="i">while</code> + <code class="i">switch</code>.</li>
+  </ul>
+</section>
+
+<!-- 27 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اكتبوا عملية تستقبل رقم شهر (1–12) وتُرجع اسمه بالإنجليزية، و<code class="i">invalid</code> لغير ذلك.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا عملية تستقبل رقم يوم وتُرجع <code class="i">true</code> لعطلة نهاية الأسبوع (6 و7) بتجميع الحالات.</li>
+    <li><span class="lvl l2">متوسط</span> اقرؤوا رمزًا من المستخدم واطبعوا هل هو حرف متحرّك أم ساكن أم رقم (استعملوا <code class="i">switch</code> مع تجميع).</li>
+    <li><span class="lvl l2">متوسط</span> أعيدوا كتابة مثال الآلة الحاسبة بـ <code class="i">if / else if</code> وقارنوا الطولين.</li>
+    <li><span class="lvl l2">متوسط</span> قائمة خيارات بحلقة <code class="i">while</code>: 1) اطبع اسمك 2) اطبع الوقت (نصًّا ثابتًا) 3) مجموع عددين تُدخلهما 4) خروج.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا عملية تحوّل علامة 0–100 إلى تقدير بحيلة <code class="i">g / 10</code>، ثم بدون الحيلة بـ <code class="i">if</code>.</li>
+  </ol>
+</section>
+
+<!-- 28 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 1) months 1..12 the same way
+static string MonthName(int m)
+{
+    switch (m)
+    {
+        case 1: return "January";
+        case 2: return "February";
+        // ... up to ...
+        case 12: return "December";
+        default: return "invalid";
+    }
+}
+    </pre>
+    <pre class="code xs">
+// 2) weekend
+static bool IsWeekend(int d)
+{
+    switch (d)
+    {
+        case 6: case 7: return true;
+        default: return false;
+    }
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">MonthName(0) = invalid</code> · <code class="i">IsWeekend(6) = True</code> · <code class="i">IsWeekend(3) = False.</code></div>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 3)
+static void Classify(char c)
+{
+    switch (c)
+    {
+        case 'a': case 'e': case 'i':
+        case 'o': case 'u':
+            Console.WriteLine("vowel"); break;
+        case '0': case '1': case '2': case '3': case '4':
+        case '5': case '6': case '7': case '8': case '9':
+            Console.WriteLine("digit"); break;
+        default:
+            Console.WriteLine("consonant"); break;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+// 6) ★
+static string Grade(int g)
+{
+    if (g &gt;= 90) return "A";
+    if (g &gt;= 80) return "B";
+    if (g &gt;= 70) return "C";
+    if (g &gt;= 60) return "D";
+    return "F";
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">Classify('i') = vowel</code>، <code class="i">Classify('7') = digit.</code> البندان 4 و5: كالآلة الحاسبة والقائمة في الدرس.</div>
+</section>
+
+</body>
+</html>

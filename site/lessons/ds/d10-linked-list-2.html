@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القائمة المترابطة II: حذف وإدراج (بأسلوب الامتحان)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="10">
+<meta name="lesson:id" content="D10">
+<meta name="lesson:summary" content="حذف حلقة حسب قيمة أو شرط، العملية Remove(n, pr) بأسلوب الامتحان وإعادة استعمال البند أ، الإدراج المرتّب، بناء قائمة جديدة، ودمج قائمتين مرتّبتين.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>القائمة المترابطة II</h1>
+  <div class="sub">حذف وإدراج وبناء قوائم — بأسلوب الامتحان</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D10</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>تذكير من D09: كيف نمرّ على السلسلة؟</h2>
+  <div data-list="3>5>7>9" data-name="lst" data-tags="0:p"></div>
+  <pre class="code sm">
+Node&lt;int&gt; p = lst;
+while (p != null)
+{
+    Console.WriteLine(p.GetValue());
+    p = p.GetNext();
+}
+  </pre>
+  <p class="fragment small">المرور سهل لأننا <b>نقرأ فقط</b>. في الامتحان يُطلب <b>تغيير</b> السلسلة: حذف حلقات، إدراج، بناء سلسلة جديدة.</p>
+  <div class="callout warn fragment"><b class="h">السؤال</b>لحذف الحلقة 7: هل يكفي أن نقف عليها؟</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">حذف حلقة (الأولى، أو من الوسط، أو الأخيرة) من <span class="term">سلسلة حلقات<span class="en">Node chain</span></span> دون فقدان بقية السلسلة.</li>
+    <li class="fragment">كتابة عملية تحذف كل الحلقات التي تحقق شرطًا، أو أول <code class="i">n</code> منها، وتُرجِع عددها.</li>
+    <li class="fragment">إعادة استعمال عملية كُتبت في البند أ داخل البند ب (كما يُطلب في الامتحان).</li>
+    <li class="fragment">إدراج حلقة في قائمة مرتّبة، وبناء قائمة جديدة، ودمج قائمتين مرتّبتين <span class="tag">متقدّم</span>.</li>
+    <li class="fragment">تتبّع عملية على قائمة، وكتابة هدفها وتعقيد زمن تشغيلها.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>حذف حلقة من السلسلة</h2>
+</section>
+
+<!-- 5 ========== DELETE MIDDLE ========== -->
+<section class="slide">
+  <h2>الحذف من الوسط: نقف قبل الحلقة</h2>
+  <p class="small">نريد حذف الحلقة <code class="i">7</code>. لا يمكن «تخطّيها» إلا بتغيير توجيهة الحلقة <b>التي قبلها</b>.</p>
+  <div class="small muted">قبل الحذف: <code class="i">p</code> تقف على الحلقة التي تسبق 7</div>
+  <div data-list="3>5>7>9" data-name="lst" data-tags="1:p"></div>
+  <div class="small muted fragment ltr">p.SetNext(p.GetNext().GetNext());</div>
+  <div data-list="3>5>9" data-name="lst" data-tags="1:p" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">النتيجة</b>الحلقة 5 صارت تشير إلى 9 مباشرة. الحلقة 7 لم يعد أحد يشير إليها، فلا تظهر في المرور على السلسلة.</div>
+</section>
+
+<!-- 6 ========== DELETE HEAD ========== -->
+<section class="slide">
+  <h2>الحذف من البداية: نغيّر <span class="en">lst</span> نفسها</h2>
+  <p class="small">الحلقة الأولى لا يسبقها شيء، لذلك لا توجد <code class="i">p</code> نقف عليها. نحرّك المتغيّر <code class="i">lst</code>:</p>
+  <div data-list="2>5>8" data-name="lst"></div>
+  <pre class="code sm fragment">
+lst = lst.GetNext();
+  </pre>
+  <div data-list="5>8" data-name="lst" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">قاعدة</b>إذا قد تتغيّر <b>الحلقة الأولى</b>، فالعملية يجب أن <b>تُرجِع</b> الرأس الجديد (<code class="i">return lst;</code>) أو أن تكون <code class="i">lst</code> صفة في فئة (كما في الامتحان).</div>
+</section>
+
+<!-- 7 ========== LOST REFERENCE ========== -->
+<section class="slide">
+  <h2>خطر: ضياع بقية السلسلة</h2>
+  <div class="cols">
+    <div>
+      <p class="small">كتبتُ بدل الحذف:</p>
+      <pre class="code sm">
+p.SetNext(null);
+// instead of
+p.SetNext(p.GetNext().GetNext());
+      </pre>
+    </div>
+    <div>
+      <div data-list="3>5" data-name="lst" data-tags="1:p"></div>
+      <p class="small fragment">حذفنا 7 <b>و 9 معًا</b>: لم نعد نصل إلى شيء بعد 5.</p>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">الترتيب مهم</b>أي حلقة نريد تخطّيها يجب أن نقرأ <code class="i">GetNext()</code> <b>منها</b> قبل أن نقطع الرابط الذي يوصلنا إليها. وإذا لم يحفظ أحد توجيهة إلى جزء من السلسلة، فقد ضاع الجزء.</div>
+</section>
+
+<!-- 8 ========== RemoveAll CODE ========== -->
+<section class="slide">
+  <h2>حذف كل الحلقات التي قيمتها <span class="en">x</span></h2>
+  <div class="cols wide-l">
+    <div><pre class="code sm lnum" data-walk="1-4|5|6-12|13" data-caps="الحلقة الأولى: نتقدّم بالرأس ما دامت قيمتها x (قد تكون كلها!)|الآن الرأس ليس x (أو أن القائمة فارغة)|الباقي: prev ينظر إلى الحلقة التي بعده|نُرجع الرأس الجديد">
+static Node&lt;int&gt; RemoveAll(Node&lt;int&gt; lst, int x)
+{
+    while (lst != null &amp;&amp; lst.GetValue() == x)
+        lst = lst.GetNext();
+    Node&lt;int&gt; prev = lst;
+    while (prev != null &amp;&amp; prev.HasNext())
+    {
+        if (prev.GetNext().GetValue() == x)
+            prev.SetNext(prev.GetNext().GetNext());
+        else
+            prev = prev.GetNext();
+    }
+    return lst;
+}
+    </pre></div>
+    <div>
+      <div class="callout"><b class="h">نمط «الحذف بنظرة إلى الأمام»</b>نحذف من الوسط بالوقوف على الحلقة <b>السابقة</b> والنظر في <code class="i">prev.GetNext()</code>.</div>
+      <div class="callout warn fragment"><b class="h">else مهمة</b>بعد الحذف <b>لا نتقدّم</b>: الحلقة الجديدة التي بعد <code class="i">prev</code> قد تكون x أيضًا.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: <span class="en">RemoveAll(lst, 2)</span></h2>
+  <div data-list="2>5>2>2>8" data-name="lst"></div>
+  <div class="center">
+    <table class="trace sm">
+      <tr><th>الخطوة</th><th>prev</th><th>prev.GetNext()</th><th>القائمة بعدها</th></tr>
+      <tr><td>حلقة الرأس</td><td>–</td><td>–</td><td class="ltr">5 2 2 8</td></tr>
+      <tr><td>1</td><td>5</td><td>2 (= x)</td><td class="chg ltr">5 2 8</td></tr>
+      <tr><td>2</td><td>5</td><td>2 (= x)</td><td class="chg ltr">5 8</td></tr>
+      <tr><td>3</td><td>5</td><td>8</td><td class="ltr">5 8 (prev ← 8)</td></tr>
+      <tr><td>نهاية</td><td>8</td><td>–</td><td class="ltr">HasNext = false</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment">أُرجِع رأس جديد (الحلقة 5) لأن الأولى حُذفت: <code class="i">5 → 8</code>. التعقيد <b class="en">O(n)</b> — كل حلقة تُزار مرة واحدة.</div>
+</section>
+
+<!-- 10 ========== EDGE CASES ========== -->
+<section class="slide">
+  <h2>الحالات الحدّية (جُرّبت)</h2>
+  <table class="cmp">
+    <tr><th>القائمة</th><th class="ltr">x</th><th>النتيجة</th><th>لماذا؟</th></tr>
+    <tr class="fragment"><td class="ltr">null (فارغة)</td><td class="ltr">2</td><td class="ltr">null</td><td>الشرط <code class="i">lst != null</code> يمنع الخطأ</td></tr>
+    <tr class="fragment"><td class="ltr">2 → 2 → 2</td><td class="ltr">2</td><td class="ltr">null</td><td>حلقة الرأس تحذف الكل</td></tr>
+    <tr class="fragment"><td class="ltr">1 → 3 → 5</td><td class="ltr">2</td><td class="ltr">1 → 3 → 5</td><td>لا تغيير</td></tr>
+    <tr class="fragment"><td class="ltr">1 → 3 → 2</td><td class="ltr">2</td><td class="ltr">1 → 3</td><td>حذف الأخيرة: <code class="i">prev.GetNext().GetNext()</code> تساوي null، وهذا سليم</td></tr>
+    <tr class="fragment"><td class="ltr">3</td><td class="ltr">2</td><td class="ltr">3</td><td>حلقة واحدة، <code class="i">HasNext()</code> خطأ فيتوقف</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">اختبروا دائمًا</b>فارغة، حلقة واحدة، الحذف من البداية، من الوسط، من النهاية، ولا شيء للحذف.</div>
+</section>
+
+<!-- 11 ========== BUG ========== -->
+<section class="slide">
+  <h2>خطأ شائع: التقدّم بعد الحذف</h2>
+  <div class="cols">
+    <pre class="code sm">
+while (prev != null &amp;&amp; prev.HasNext())
+{
+    if (prev.GetNext().GetValue() == x)
+        prev.SetNext(prev.GetNext().GetNext());
+    prev = prev.GetNext();   // always!
+}
+    </pre>
+    <div>
+      <p class="small">على القائمة <code class="i">5 → 2 → 2 → 7</code> مع <code class="i">x = 2</code>:</p>
+      <div class="out fragment">5 -> 2 -> 7 -> null</div>
+      <p class="small fragment">بقيت حلقة 2! بعد حذف الأولى تقدّمنا فتجاوزنا الثانية دون فحصها.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الإصلاح</b>التقدّم داخل <code class="i">else</code> فقط: نتقدّم حين <b>لا نحذف</b>.</div>
+</section>
+
+<!-- 12 ========== RemoveFirst ========== -->
+<section class="slide">
+  <h2>حذف <b>أول</b> ظهور فقط: <span class="en">RemoveOne</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4|5-7|8-9" data-caps="القائمة فارغة: لا شيء نفعله|الرأس هو المطلوب: نُرجع الحلقة التالية|نبحث عن الحلقة التي قبل المطلوبة ونتوقف عندها|إذا وُجدت نتخطّاها، ثم نُرجع الرأس">
+static Node&lt;int&gt; RemoveOne(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null) return null;
+    if (lst.GetValue() == x) return lst.GetNext();
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() != x)
+        p = p.GetNext();
+    if (p.HasNext())
+        p.SetNext(p.GetNext().GetNext());
+    return lst;
+}
+    </pre>
+    <div>
+      <p class="small">على <code class="i">5 → 2 → 2 → 7</code> ومع <code class="i">x = 2</code>:</p>
+      <div class="out fragment">5 -> 2 -> 7 -> null</div>
+      <p class="small fragment">وإذا لم يوجد 9: القائمة كما هي.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEW:M1 -->
+<!-- M1 DUMMY -->
+<section class="slide">
+  <h2>الحلقة الوهمية <span class="en">dummy</span>: نُنهي حالة الرأس الخاصة</h2>
+  <div class="callout small">تغيير الرأس يغيّر <code class="i">lst</code> نفسها فنكتب حالتين. <b>الحل:</b> حلقة وهمية قبل الرأس، فلكل حلقة حقيقية «سابقة» وتتشابه كل الحالات؛ ونُرجع <code class="i">dummy.GetNext()</code>. (من مادة الأستاذ: Node-Utils)</div>
+  <div class="cols">
+<pre class="code xxs">
+static Node&lt;int&gt; RemoveAll(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; pos = dummy;
+    while (pos.HasNext())
+    {
+        if (pos.GetNext().GetValue() == x)
+            pos.SetNext(pos.GetNext().GetNext());
+        else
+            pos = pos.GetNext();
+    }
+    return dummy.GetNext();
+}
+</pre><pre class="code xxs">
+static Node&lt;int&gt; InsertInOrder(Node&lt;int&gt; lst, int num)
+{
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; pos = dummy;
+    while (pos.HasNext() &amp;&amp; pos.GetNext().GetValue() &lt; num)
+        pos = pos.GetNext();
+    pos.SetNext(new Node&lt;int&gt;(num, pos.GetNext()));
+    return dummy.GetNext();
+}
+</pre>
+  </div>
+  <p class="small fragment">جُرّبت: <code class="i">RemoveAll(2&gt;2&gt;5&gt;2&gt;7, 2)</code> ← <code class="i">5&gt;7</code>.</p>
+</section>
+<!-- /NEW:M1 -->
+
+<!-- 13 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>أسلوب الامتحان: <span class="en">Remove(n, pr)</span></h2>
+</section>
+
+<!-- 14 ========== SPEC ========== -->
+<section class="slide">
+  <h2>سؤال صيف 2025 (1 أ): نقرؤه كما في الامتحان <span class="lvl l3">صعب</span></h2>
+  <p class="small">فئة <code class="i">Dish</code> (طبق) فيها <code class="i">GetName()</code> و <code class="i">GetPrice()</code>. وفئة <code class="i">Menu</code> فيها الصفة <code class="i">Node&lt;Dish&gt; lst</code> (سلسلة غير فارغة).</p>
+  <div class="callout"><b class="h">المطلوب</b><code class="i">public int Remove(int n, int pr)</code> تحذف من السلسلة <b>أول n أطباق</b> سعر كل منها <code class="i">pr</code> (أو كلها إن كان أقل من n)، وتُرجِع عدد الأطباق المحذوفة. الباقي يبقى بنفس الترتيب.</div>
+  <div class="center"><div class="small muted">قبل: <code class="i">pr = 30, n = 3</code></div><div data-list="a:30>g:30>b:27>v:99>k:30>c:25>p:30" data-name="lst"></div></div>
+  <div class="fragment center"><div class="small muted">بعد (تُرجِع 3)</div><div data-list="b:27>v:99>c:25>p:30" data-name="lst"></div></div>
+</section>
+
+<!-- 15 ========== PLAN ========== -->
+<section class="slide">
+  <h2>خطّة الحل: ثلاث خطوات</h2>
+  <ol>
+    <li class="fragment"><b>عدّاد</b> <code class="i">count</code> لعدد ما حذفناه، ونتوقّف حين <code class="i">count == n</code>.</li>
+    <li class="fragment"><b>حلقة الرأس:</b> ما دام الرأس سعره <code class="i">pr</code> ولم نصل إلى <code class="i">n</code>: <code class="i">lst = lst.GetNext(); count++;</code></li>
+    <li class="fragment"><b>حلقة الوسط:</b> <code class="i">prev</code> تنظر إلى <code class="i">prev.GetNext()</code>: إن كان سعره <code class="i">pr</code> نتخطّاه ونزيد <code class="i">count</code>، وإلا نتقدّم.</li>
+  </ol>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>شرط الاستمرار في <b>كلتا</b> الحلقتين يشمل <code class="i">count &lt; n</code>. هذا الفرق الوحيد عن <code class="i">RemoveAll</code>.</div>
+</section>
+
+<!-- 16 ========== CODE ========== -->
+<section class="slide">
+  <h2>الحل الكامل: <span class="en">Remove</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum" data-walk="3|4-8|9-18|19" data-caps="count = عدد الحلقات المحذوفة حتى الآن|حلقة الرأس: نحذف الأولى ما دامت سعرها pr و count أقل من n|حلقة الوسط مع نظرة إلى الأمام|نُرجع count">
+public int Remove(int n, int pr)
+{
+    int count = 0;
+    while (lst != null &amp;&amp; count &lt; n &amp;&amp; lst.GetValue().GetPrice() == pr)
+    {
+        lst = lst.GetNext();
+        count++;
+    }
+    Node&lt;Dish&gt; prev = lst;
+    while (prev != null &amp;&amp; count &lt; n &amp;&amp; prev.HasNext())
+    {
+        if (prev.GetNext().GetValue().GetPrice() == pr)
+        {
+            prev.SetNext(prev.GetNext().GetNext());
+            count++;
+        }
+        else
+            prev = prev.GetNext();
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">لماذا <code class="i">lst</code> تتغيّر هنا؟</b>لأنها <b>صفة</b> في الفئة <code class="i">Menu</code>: تغيير الرأس يظهر لكل العمليات الأخرى. لا نحتاج إلى <code class="i">return lst</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== TRACE Remove ========== -->
+<section class="slide">
+  <h2>تتبّع: <span class="en">Remove(3, 30)</span> على مثال الامتحان</h2>
+  <p class="small ltr">lst: a:30 → g:30 → b:27 → v:99 → k:30 → c:25 → p:30</p>
+  <table class="trace sm">
+    <tr><th>الخطوة</th><th>الحلقة المفحوصة</th><th>سعرها = 30؟</th><th>count</th><th>الإجراء</th></tr>
+    <tr><td>رأس</td><td class="ltr">a:30</td><td>نعم</td><td class="chg">1</td><td>lst ← g</td></tr>
+    <tr><td>رأس</td><td class="ltr">g:30</td><td>نعم</td><td class="chg">2</td><td>lst ← b</td></tr>
+    <tr><td>رأس</td><td class="ltr">b:27</td><td>لا</td><td>2</td><td>نتوقّف، prev = b</td></tr>
+    <tr><td>وسط</td><td class="ltr">v:99</td><td>لا</td><td>2</td><td>prev ← v</td></tr>
+    <tr><td>وسط</td><td class="ltr">k:30</td><td>نعم</td><td class="chg">3</td><td>v يتخطّى k</td></tr>
+    <tr><td>نهاية</td><td>–</td><td>–</td><td>3</td><td>count == n فنتوقّف (p:30 تبقى)</td></tr>
+  </table>
+  <div class="out fragment">3
+b:27 -> v:99 -> c:25 -> p:30 -> null</div>
+</section>
+
+<!-- 18 ========== EDGE ========== -->
+<section class="slide">
+  <h2>اختبار الحالات: ماذا لو...؟</h2>
+  <table class="cmp">
+    <tr><th>الاستدعاء (على القائمة الحالية)</th><th>يُرجِع</th><th>القائمة بعده</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Remove(5, 30)</code> — يوجد 30 واحد فقط</td><td class="ltr">1</td><td class="ltr">b:27 → v:99 → c:25</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Remove(2, 77)</code> — لا يوجد 77</td><td class="ltr">0</td><td>بلا تغيير</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Remove(2, 30)</code> على <code class="i">a:30 → g:30</code></td><td class="ltr">2</td><td class="ltr">null (فارغة)</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">لاحظوا</b>في الحالة الأخيرة صارت السلسلة فارغة (<code class="i">lst == null</code>) بعد حلقة الرأس، ولذلك الشرط <code class="i">prev != null</code> في حلقة الوسط ضروري، وإلا حدث <span class="en">NullReferenceException</span>.</div>
+</section>
+
+<!-- 19 ========== PART B ========== -->
+<section class="slide">
+  <h2>البند ب: إعادة استعمال البند أ <span class="lvl l3">صعب</span></h2>
+  <div class="callout"><b class="h">المطلوب</b><code class="i">int RemoveDearest(int k)</code> تحذف <b>الأطباق الأغلى</b> k مرة (في كل مرة الأغلى؛ وإن تساوى طبقان فالأول). تُرجِع مجموع الأسعار المحذوفة. «يمكن استعمال العملية في البند أ».</div>
+  <ol>
+    <li class="fragment">نبحث عن أعلى سعر <code class="i">max</code> (عملية مساعدة — <b>يجب كتابتها</b>).</li>
+    <li class="fragment">نحذف <b>طبقًا واحدًا</b> بهذا السعر: <code class="i">Remove(1, max)</code>.</li>
+    <li class="fragment">نضيف <code class="i">max</code> إلى المجموع، ونكرّر k مرة.</li>
+  </ol>
+  <div class="callout warn fragment"><b class="h">قاعدة الامتحان</b>الطرق الجاهزة هي طرق <code class="i">Node</code> و <code class="i">Queue</code> وأخواتها فقط. أي عملية مساعدة أخرى تكتبونها أنتم.</div>
+</section>
+
+<!-- 20 ========== PART B CODE ========== -->
+<section class="slide">
+  <h2>حل البند ب</h2>
+  <div class="cols">
+    <pre class="code xs">
+private int MaxPrice()
+{
+    int max = lst.GetValue().GetPrice();
+    Node&lt;Dish&gt; p = lst.GetNext();
+    while (p != null)
+    {
+        if (p.GetValue().GetPrice() &gt; max)
+            max = p.GetValue().GetPrice();
+        p = p.GetNext();
+    }
+    return max;
+}
+    </pre>
+    <pre class="code xs">
+public int RemoveDearest(int k)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; k &amp;&amp; lst != null; i++)
+    {
+        int max = MaxPrice();
+        Remove(1, max);
+        sum += max;
+    }
+    return sum;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><b class="h">جُرّب</b><code class="i">RemoveDearest(2)</code> على <code class="i">b:27 → v:99 → c:25</code> تُرجِع <b class="en">126</b> وتبقى <code class="i">c:25</code>. التعقيد: <code class="i">Remove</code> و <code class="i">MaxPrice</code> كلتاهما <b class="en">O(n)</b> وتتكرّران k مرة: <b class="en">O(k·n)</b>.</div>
+</section>
+
+<!-- 21 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>إدراج وبناء ودمج</h2>
+</section>
+
+<!-- 22 ========== INSERT SORTED ========== -->
+<section class="slide">
+  <h2>الإدراج في قائمة مرتّبة: <span class="en">InsertSorted</span></h2>
+  <p class="small">القائمة مرتّبة تصاعديًا. نُدرج <code class="i">6</code> في مكانه الصحيح. نقف على الحلقة التي <b>قبل</b> المكان.</p>
+  <div data-list="2>5>8>9" data-name="lst" data-tags="1:p"></div>
+  <div class="small muted fragment ltr">Node n = new Node(6);  n.SetNext(p.GetNext());   // 1) first connect the new node to the rest</div>
+  <div class="small muted fragment ltr">p.SetNext(n);   // 2) then connect p to the new node</div>
+  <div data-list="2>5>6>8>9" data-name="lst" data-tags="1:p" data-hl="2" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">الترتيب</b>نربط الحلقة الجديدة بـ «الباقي» <b>أولًا</b>، ثم نربط <code class="i">p</code> بها. لو عكسنا الترتيب لضاع الباقي.</div>
+</section>
+
+<!-- 23 ========== INSERT CODE ========== -->
+<section class="slide">
+  <h2>كود الإدراج المرتّب</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3|4-8|9-13|14" data-caps="الحلقة الجديدة جاهزة|الحالة الخاصة: قائمة فارغة، أو القيمة أصغر من الرأس: تصبح الرأس الجديد|نتقدّم ما دامت الحلقة التالية أصغر من x|نُدخل الحلقة بعد p ونُرجع الرأس القديم">
+static Node&lt;int&gt; InsertSorted(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x);
+    if (lst == null || x &lt;= lst.GetValue())
+    {
+        n.SetNext(lst);
+        return n;
+    }
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() &lt; x)
+        p = p.GetNext();
+    n.SetNext(p.GetNext());
+    p.SetNext(n);
+    return lst;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">lst</th><th class="ltr">x</th><th>النتيجة</th></tr>
+      <tr class="fragment"><td class="ltr">2 5 8 9</td><td class="ltr">6</td><td class="ltr">2 5 6 8 9</td></tr>
+      <tr class="fragment"><td class="ltr">2 5 8 9</td><td class="ltr">1</td><td class="ltr">1 2 5 8 9</td></tr>
+      <tr class="fragment"><td class="ltr">2 5 8 9</td><td class="ltr">10</td><td class="ltr">2 5 8 9 10</td></tr>
+      <tr class="fragment"><td class="ltr">null</td><td class="ltr">4</td><td class="ltr">4</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">التعقيد <b class="en">O(n)</b>. و <code class="i">p.HasNext()</code> تأتي <b>قبل</b> <code class="i">p.GetNext().GetValue()</code> دائمًا.</p>
+</section>
+
+<!-- 24 ========== BUILD NEW LIST ========== -->
+<section class="slide">
+  <h2>بناء قائمة <b>جديدة</b> بدل تعديل القديمة</h2>
+  <p class="small"><code class="i">Evens</code> تُرجِع قائمة جديدة بالأعداد الزوجية فقط (الأصلية لا تتغيّر). توجيهتان: <code class="i">head</code> (بداية) و <code class="i">last</code> (نهاية).</p>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Evens(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; head = null, last = null;
+    while (lst != null)
+    {
+        if (lst.GetValue() % 2 == 0)
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(lst.GetValue());
+            if (head == null) head = n;
+            else last.SetNext(n);
+            last = n;
+        }
+        lst = lst.GetNext();
+    }
+    return head;
+}
+    </pre>
+    <div>
+      <div class="small muted">الإدخال <code class="i">3 4 7 10 6 1</code></div>
+      <div class="out fragment">4 -> 10 -> 6 -> null</div>
+      <div class="callout fragment small"><b class="h">نمط «الإضافة عند الذيل»</b>الأولى تصبح الرأس، وكل التالية تُربط بـ <code class="i">last</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== MERGE ========== -->
+<section class="slide">
+  <h2>دمج قائمتين مرتّبتين <span class="tag">متقدّم</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3-4|5-9|10-11" data-caps="إذا انتهت إحدى القائمتين فالباقي هو الأخرى|الأصغر بين الرأسين هو الرأس الجديد، ونكمل دمج الباقي بالاستدعاء الذاتي|الحالة المقابلة">
+static Node&lt;int&gt; Merge(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    if (a == null) return b;
+    if (b == null) return a;
+    if (a.GetValue() &lt;= b.GetValue())
+    {
+        a.SetNext(Merge(a.GetNext(), b));
+        return a;
+    }
+    b.SetNext(Merge(a, b.GetNext()));
+    return b;
+}
+    </pre>
+    <div class="callout"><b class="h">فكرة</b>نأخذ الأصغر من الرأسين ونضعه أولًا، ثم «ندمج الباقي» — عملية تراجعية كما في D01–D03. الحلقات تُعاد وصلها ولا تُنسخ. التعقيد <b class="en">O(n+m)</b>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>مثال الدمج: قبل وبعد</h2>
+  <div data-list="1>4>9" data-name="a"></div>
+  <div data-list="2>3>10>12" data-name="b"></div>
+  <p class="small fragment">بعد <code class="i">Merge(a, b)</code> (جُرّبت):</p>
+  <div data-list="1>2>3>4>9>10>12" data-name="res" class="fragment"></div>
+</section>
+
+<!-- 26 ========== MERGE TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع الدمج: الاستدعاءات (الهابط)</h2>
+  <table class="trace sm">
+    <tr><th>الاستدعاء</th><th>الرأسان</th><th>الأصغر</th><th>الخطوة</th></tr>
+    <tr><td class="ltr">Merge(1…, 2…)</td><td class="ltr">1 , 2</td><td>1 (من a)</td><td class="ltr">1.SetNext(Merge(4…, 2…))</td></tr>
+    <tr><td class="ltr">Merge(4…, 2…)</td><td class="ltr">4 , 2</td><td>2 (من b)</td><td class="ltr">2.SetNext(Merge(4…, 3…))</td></tr>
+    <tr><td class="ltr">Merge(4…, 3…)</td><td class="ltr">4 , 3</td><td>3 (من b)</td><td class="ltr">3.SetNext(Merge(4…, 10…))</td></tr>
+    <tr><td class="ltr">Merge(4…, 10…)</td><td class="ltr">4 , 10</td><td>4 (من a)</td><td class="ltr">4.SetNext(Merge(9…, 10…))</td></tr>
+    <tr><td class="ltr">Merge(9…, 10…)</td><td class="ltr">9 , 10</td><td>9 (من a)</td><td class="ltr">9.SetNext(Merge(null, 10…))</td></tr>
+    <tr><td class="ltr">Merge(null, 10…)</td><td>–</td><td>–</td><td class="ltr">a == null ← return b (10 → 12)</td></tr>
+  </table>
+  <div class="callout ok fragment">في طريق <b>العودة</b> تُربط الحلقات بالعكس: 9 ← (10,12) ثم 4 ← 9 ... حتى نُرجع الحلقة 1 رأسًا للنتيجة.</div>
+</section>
+
+<!-- 27 ========== EXAM STRATEGY ========== -->
+<section class="slide">
+  <h2>كيف نقرأ سؤال القوائم في الامتحان؟</h2>
+  <ol>
+    <li class="fragment">ارسموا السلسلة: <code class="i">lst</code> ← حلقات ← <code class="i">null</code>. وارسموا ما بعد التنفيذ على مثال السؤال.</li>
+    <li class="fragment">هل قد يتغيّر <b>الرأس</b>؟ إذن حلقة رأس (أو حالة خاصة) و <code class="i">return</code>/صفة.</li>
+    <li class="fragment">أي حلقة نقف عليها؟ للحذف والإدراج: <b>السابقة</b>.</li>
+    <li class="fragment">شروط الحلقات: <code class="i">!= null</code> أولًا، ثم <code class="i">HasNext()</code>، ثم <code class="i">GetNext().GetValue()</code>.</li>
+    <li class="fragment">اختبروا على: فارغة، حلقة واحدة، أول حلقة، آخر حلقة.</li>
+    <li class="fragment">هل في البند ب «يمكن استعمال البند أ»؟ استعملوه، ولا تعيدوا كتابة الحلقة.</li>
+  </ol>
+</section>
+
+<!-- 28 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> قائمة أغاني <span class="lvl l3">صعب</span></h2>
+  <p class="small">فئة <code class="i">Song</code> فيها <code class="i">GetTitle()</code> و <code class="i">GetSec()</code> (المدّة بالثواني). فئة <code class="i">Playlist</code> صفتها <code class="i">Node&lt;Song&gt; lst</code> (سلسلة غير فارغة).</p>
+  <p class="small"><b>أ.</b> اكتبوا <code class="i">public int RemoveLong(int n, int limit)</code> تحذف <b>أول n أغنية</b> مدّتها أكبر من <code class="i">limit</code> وتُرجِع عددها.</p>
+  <p class="small"><b>ب.</b> اكتبوا <code class="i">public bool Cut(int limit)</code> تحذف <b>كل</b> الأغاني الأطول من <code class="i">limit</code> وتُرجِع <code class="i">true</code> إذا فرغت القائمة. يمكن استعمال البند أ.</p>
+  <div class="small muted ltr">RemoveLong(2, 300)  ⇒  returns 2</div>
+  <div data-list="s1:200>s2:310>s3:150>s4:400>s5:330>s6:90" data-name="lst"></div>
+  <div data-list="s1:200>s3:150>s5:330>s6:90" data-name="lst" class="fragment"></div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025، سؤال 1 (Remove(n, pr) ثم استعمالها في بند ثانٍ)</div>
+</section>
+
+<section class="slide exam">
+  <h2>حل: قائمة الأغاني</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+public int RemoveLong(int n, int limit)
+{
+    int count = 0;
+    while (lst != null &amp;&amp; count &lt; n &amp;&amp; lst.GetValue().GetSec() &gt; limit)
+    {
+        lst = lst.GetNext();
+        count++;
+    }
+    Node&lt;Song&gt; p = lst;
+    while (p != null &amp;&amp; count &lt; n &amp;&amp; p.HasNext())
+    {
+        if (p.GetNext().GetValue().GetSec() &gt; limit)
+        {
+            p.SetNext(p.GetNext().GetNext());
+            count++;
+        }
+        else
+            p = p.GetNext();
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+public bool Cut(int limit)
+{
+    RemoveLong(int.MaxValue, limit);
+    return lst == null;
+}
+      </pre>
+      <div class="callout ok small fragment"><b class="h">جُرّب</b><code class="i">Cut(300)</code> على <code class="i">400, 500, 310</code> ← <code class="i">True</code>؛ وعلى <code class="i">100, 500, 90, 310</code> ← <code class="i">False</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 29 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> ماذا تفعل <span class="en">Foo</span>؟ <span class="lvl l2">متوسط</span></h2>
+  <p class="small">تتبّعوا <code class="i">Foo</code> على <code class="i">3 → 3 → 3 → 5 → 5 → 2</code>. ما القائمة بعد التنفيذ؟ ما هدف العملية؟ وما تعقيدها؟</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void Foo(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() == p.GetNext().GetValue())
+            p.SetNext(p.GetNext().GetNext());
+        else
+            p = p.GetNext();
+    }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>p</th><th>التالية</th><th>الإجراء</th><th>القائمة</th></tr>
+        <tr><td>3</td><td>3</td><td>حذف</td><td class="ltr">3 3 5 5 2</td></tr>
+        <tr><td>3</td><td>3</td><td>حذف</td><td class="ltr">3 5 5 2</td></tr>
+        <tr><td>3</td><td>5</td><td>تقدّم</td><td class="ltr">3 5 5 2</td></tr>
+        <tr><td>5</td><td>5</td><td>حذف</td><td class="ltr">3 5 2</td></tr>
+        <tr><td>5</td><td>2</td><td>تقدّم</td><td class="ltr">3 5 2</td></tr>
+      </table>
+      <div class="small">النتيجة <code class="i">3 → 5 → 2</code>. الهدف: حذف التكرار <b>المتجاور</b> (نبقي حلقة واحدة من كل مجموعة متجاورة متساوية). على <code class="i">3 5 3</code> لا تغيير (جُرّب). التعقيد <b class="en">O(n)</b>: كل دورة تحذف حلقة أو تتقدّم حلقة.</div>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة «تتبّعوا، ما هدف العملية، ما تعقيدها» في نماذج 899271 (مثل صيف 2025، سؤال 2 على دور)</div>
+</section>
+
+<!-- 30 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> حذف الحلقة الأخيرة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)</code> تحذف <b>آخر</b> حلقة وتُرجِع رأس القائمة. القائمة غير فارغة، وقد تحتوي حلقة واحدة. ما التعقيد؟</p>
+  <div class="cols">
+    <div>
+      <div data-list="4>8>15>16" data-name="lst" data-tags="2:p"></div>
+      <div class="small muted">نقف على الحلقة <b>قبل الأخيرة</b>:</div>
+      <div data-list="4>8>15" data-name="lst" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)
+{
+    if (!lst.HasNext())
+        return null;
+    Node&lt;int&gt; p = lst;
+    while (p.GetNext().HasNext())
+        p = p.GetNext();
+    p.SetNext(null);
+    return lst;
+}
+      </pre>
+      <div class="small">حلقة واحدة ← <code class="i">null</code>. على <code class="i">4 8 15 16</code> ← <code class="i">4 8 15</code> (جُرّب). التعقيد <b class="en">O(n)</b>: لا توجد طريقة للقفز إلى الذيل.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">إدراج</span> فرز بالإدراج <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)</code> تُرجِع قائمة <b>جديدة</b> مرتّبة تصاعديًا فيها قيم <code class="i">lst</code>، وذلك بإدراج كل قيمة بواسطة <code class="i">InsertSorted</code> من الشريحة 24.</p>
+  <div class="cols">
+    <div>
+      <div class="small muted ltr">7 → 2 → 9 → 4 → 2</div>
+      <div data-list="2>2>4>7>9" data-name="res" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; res = null;
+    while (lst != null)
+    {
+        res = InsertSorted(res, lst.GetValue());
+        lst = lst.GetNext();
+    }
+    return res;
+}
+      </pre>
+      <div class="small">جُرّب: <code class="i">2 → 2 → 4 → 7 → 9</code>. التعقيد <b class="en">O(n²)</b>: n إدراجًا، كلّ منها <b class="en">O(n)</b>.</div>
+    </details>
+  </div>
+</section>
+
+<!-- NEW:M3 -->
+<!-- M3 UNION Q -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">اتحاد وتقاطع</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">نعطيكم قائمتين <code class="i">lst1</code> و <code class="i">lst2</code> من الأعداد الصحيحة (قد يتكرّر عدد داخل القائمة الواحدة). <b>أ.</b> اكتبوا <code class="i">static Node&lt;int&gt; CreateUnion(Node&lt;int&gt; lst1, Node&lt;int&gt; lst2)</code> التي تبني وتُرجع قائمة <b>جديدة</b> فيها كل عدد يظهر في إحدى القائمتين، <b>مرة واحدة</b> فقط (ترتيب الحلقات غير مهم). <b>ب.</b> <code class="i">Intersection</code> بنفس الشروط: الأعداد التي تظهر في القائمتين معًا (<code class="i">null</code> إن لم يوجد عدد مشترك). <b>ج.</b> ما التعقيد؟ وكيف يتبسّط الحل بلا تكرار؟</p>
+  <div class="cols">
+    <div><div class="ltr"><div data-list="6>1>1>9" data-name="lst1"></div></div><div class="ltr"><div data-list="4>9>2" data-name="lst2"></div></div></div>
+    <div class="small"><code class="i">CreateUnion</code> ← مثلًا <code class="i">2&gt;4&gt;9&gt;1&gt;6</code> (أيّ ترتيب)<br><code class="i">Intersection</code> ← <code class="i">9</code></div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025 (الموعد البديل)، سؤال 1: <span class="en">CreateUnion</span> و <span class="en">Intersection</span> — أي عملية مساعدة غير معطاة يجب كتابتها</div>
+</section>
+<!-- /NEW:M3 -->
+
+<!-- NEW:M4 -->
+<!-- M4 UNION SOL -->
+<section class="slide exam">
+  <h2>حل: <span class="en">CreateUnion</span> و <span class="en">Intersection</span></h2>
+  <div class="cols">
+<pre class="code xxs">
+static bool Exists(Node&lt;int&gt; lst, int x)
+{
+    for (Node&lt;int&gt; pos = lst; pos != null; pos = pos.GetNext())
+        if (pos.GetValue() == x)
+            return true;
+    return false;
+}
+static Node&lt;int&gt; Intersection(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; res = null;
+    for (Node&lt;int&gt; pos = a; pos != null; pos = pos.GetNext())
+        if (Exists(b, pos.GetValue())
+            &amp;&amp; !Exists(res, pos.GetValue()))
+            res = new Node&lt;int&gt;(pos.GetValue(), res);
+    return res;
+}
+</pre><pre class="code xxs">
+static Node&lt;int&gt; CreateUnion(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; res = null;
+    for (Node&lt;int&gt; pos = a; pos != null; pos = pos.GetNext())
+        if (!Exists(res, pos.GetValue()))
+            res = new Node&lt;int&gt;(pos.GetValue(), res);
+    for (Node&lt;int&gt; pos = b; pos != null; pos = pos.GetNext())
+        if (!Exists(res, pos.GetValue()))
+            res = new Node&lt;int&gt;(pos.GetValue(), res);
+    return res;
+}
+</pre>
+  </div>
+  <ul class="small">
+    <li class="fragment">لا نضيف عددًا إلى <code class="i">res</code> إلا إن لم يكن فيها: هذا يمنع التكرار. جُرّبت على المثال: اتحاد <code class="i">2&gt;4&gt;9&gt;1&gt;6</code> وتقاطع <code class="i">9</code>.</li>
+    <li class="fragment"><b>التعقيد</b> (الطولان <code class="i">n</code> و <code class="i">m</code>): الاتحاد <code class="i">O((n+m)²)</code> والتقاطع <code class="i">O(n·(n+m))</code> </li>
+    <li class="fragment"><b>بلا تكرار:</b> الاتحاد = ننسخ <code class="i">lst1</code> دون فحص ثم نضيف من <code class="i">lst2</code> ما ليس فيها؛ والتقاطع = ما في <code class="i">lst1</code> وفي <code class="i">lst2</code>. كلاهما <code class="i">O(n·m)</code> (جُرّبتا).</li>
+  </ul>
+</section>
+<!-- /NEW:M4 -->
+
+<!-- NEW:M5 -->
+<!-- M5 EVAL Q -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">سلسلتان معًا</span> <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small"><code class="i">numHead</code> أعداد صحيحة و <code class="i">charHead</code> رموز <code class="i">'+'</code> أو <code class="i">'-'</code> أقل بحلقة واحدة (الرمز رقم <code class="i">i</code> بين العددين <code class="i">i</code> و <code class="i">i+1</code>). <b>أ.</b> <code class="i">static int Eval(Node&lt;int&gt; numHead, Node&lt;char&gt; charHead, int len)</code>: ناتج أول <code class="i">len</code> عددًا بالترتيب (بلا أولويات)، وإن كان في السلسلة أقل منها فكلها. <b>ب.</b> <code class="i">static bool Match(…, int len, int val)</code>: هل يوجد موضع تبدأ منه <code class="i">len</code> أعداد (مع رموزها) ناتجها <code class="i">val</code>؟ (إن بقي أقل حُسبت حتى النهاية). استعملوا (أ).</p>
+  <div class="ltr"><div data-list="4>7>2>9>1" data-name="numHead"></div></div><div class="ltr"><div data-list="+>->+>-" data-name="charHead"></div></div>
+  <p class="small"><code class="i">Eval(…, 3)</code> = <code class="i">4+7−2</code> = 9. <code class="i">Match(…, 3, 14)</code> ← true (من العدد 7). <code class="i">Match(…, 3, 5)</code> ← false.</p>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 2 (سلسلة أعداد وسلسلة رموز: <span class="en">Eval</span> و <span class="en">Match</span>) — الأعداد من تأليفنا</div>
+</section>
+<!-- /NEW:M5 -->
+
+<!-- NEW:M6 -->
+<!-- M6 EVAL SOL -->
+<section class="slide exam">
+  <h2>حل: <span class="en">Eval</span> و <span class="en">Match</span></h2>
+  <div class="cols">
+<pre class="code xxs">
+static int Eval(Node&lt;int&gt; numHead, Node&lt;char&gt; charHead, int len)
+{
+    int res = numHead.GetValue();
+    Node&lt;char&gt; op = charHead;
+    Node&lt;int&gt; num = numHead.GetNext();
+    for (int i = 1; i &lt; len &amp;&amp; num != null; i++)
+    {
+        if (op.GetValue() == '+') res += num.GetValue();
+        else res -= num.GetValue();
+        num = num.GetNext();
+        op = op.GetNext();
+    }
+    return res;
+}
+</pre><pre class="code xxs">
+static bool Match(Node&lt;int&gt; numHead,
+        Node&lt;char&gt; charHead, int len, int val)
+{
+    Node&lt;int&gt; num = numHead;
+    Node&lt;char&gt; op = charHead;
+    while (num != null)
+    {
+        if (Eval(num, op, len) == val)
+            return true;
+        num = num.GetNext();
+        if (op != null)
+            op = op.GetNext();
+    }
+    return false;
+}
+</pre>
+  </div>
+  <div class="cols">
+  <table class="trace xs">
+    <tr><th>البداية</th><th>الأعداد</th><th class="ltr">len = 3</th></tr>
+    <tr><td>1</td><td class="ltr">4 + 7 − 2</td><td class="chg">9</td></tr>
+    <tr><td>2</td><td class="ltr">7 − 2 + 9</td><td class="chg">14</td></tr>
+    <tr><td>4</td><td class="ltr">9 − 1</td><td class="chg">8</td></tr>
+  </table>
+  <p class="small fragment">الحارس <code class="i">op != null</code> ضروري (عند آخر عدد <code class="i">op</code> هي <code class="i">null</code>؛ بدونه <code class="i">NullReferenceException</code>). <code class="i">Eval</code>: <code class="i">O(len)</code>؛ <code class="i">Match</code>: <code class="i">O(n·len)</code> ≤ <code class="i">O(n²)</code>.</p>
+  </div>
+</section>
+<!-- /NEW:M6 -->
+
+<!-- NEW:M7 -->
+<!-- M7 OBJECTS 2 -->
+<section class="slide exam">
+  <h2>سلسلة كائنات (2): <span class="en">LadiesFirst</span> و <span class="en">SortStudents</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">نعطيكم <code class="i">FindMax</code> و <code class="i">RemoveStudent(lst, s)</code> (تحذف حلقة الطالب <code class="i">s</code>) والعمليتين العامّتين <code class="i">AddFirst/AddLast</code>. <b>أ.</b> <code class="i">LadiesFirst(lst)</code>: سلسلة <b>جديدة</b> فيها البنات (<code class="i">'F'</code>) أولًا ثم الأولاد. <b>ب.</b> <code class="i">SortStudents(lst)</code>: سلسلة جديدة مرتّبة بالمعدّل تنازليًا. <b>ج.</b> تعقيد (ب)؟</p>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static Node&lt;Student&gt; LadiesFirst(Node&lt;Student&gt; lst)
+{
+    Node&lt;Student&gt; res = null;
+    for (Node&lt;Student&gt; pos = lst;
+         pos != null; pos = pos.GetNext())
+        if (pos.GetValue().GetGender() == 'F')
+            res = AddFirst(res, pos.GetValue());
+        else
+            res = AddLast(res, pos.GetValue());
+    return res;
+}
+</pre><pre class="code xxs">
+static Node&lt;Student&gt; SortStudents(Node&lt;Student&gt; lst)
+{
+    Node&lt;Student&gt; res = null;
+    while (lst != null)
+    {
+        Student best = FindMax(lst);
+        lst = RemoveStudent(lst, best);
+        res = AddLast(res, best);
+    }
+    return res;
+}
+</pre></div><p class="small">جُرّبت. البنات بترتيب معكوس بسبب <code class="i">AddFirst</code>. (ج) <code class="i">O(n²)</code>: <code class="i">n</code> دورات، في كلٍّ ثلاث عمليات <code class="i">O(n)</code>.</p>
+</details>
+</section>
+<!-- /NEW:M7 -->
+
+<!-- EX 4 ADDLAST -->
+<section class="slide exam">
+  <h2>تمرين 4: <span class="en">AddLast</span> <span class="tag">تمرين</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small"><b>المطلوب:</b> <code class="i">static Node&lt;int&gt; AddLast(Node&lt;int&gt; lst, int x)</code> تضيف حلقة قيمتها <code class="i">x</code> في <b>نهاية</b> السلسلة وتُرجع الرأس. انتبهوا للفارغة.</p>
+  <div class="cols ltr"><div class="center"><div data-list="1>2>3" data-name="lst" data-tags="2:p"></div></div><div class="center"><div data-list="1>2>3>4" data-name="lst" data-hl="3"></div></div></div>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+<pre class="code xxs">
+static Node&lt;int&gt; AddLast(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x);
+    if (lst == null) return n;
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext()) p = p.GetNext();
+    p.SetNext(n);
+    return lst;
+}
+</pre>
+    <table class="trace xs" data-static>
+      <tr><th>p</th><th>p.HasNext()</th></tr>
+      <tr><td>1</td><td>true</td></tr>
+      <tr><td>2</td><td>true</td></tr>
+      <tr><td>3</td><td class="chg">false ← SetNext(4)</td></tr>
+    </table>
+    </div>
+    <p class="small">جُرّبت: <code class="i">AddLast(1&gt;2&gt;3, 4)</code> ← <code class="i">1&gt;2&gt;3&gt;4</code>، <code class="i">AddLast(null, 9)</code> ← <code class="i">9</code>. التعقيد <code class="i">O(n)</code>.</p>
+  </details>
+</section>
+
+<!-- EX 5 REMOVEFIRST -->
+<section class="slide exam">
+  <h2>تمرين 5: <span class="en">RemoveFirst</span> <span class="tag">تمرين</span> <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><b>المطلوب:</b> <code class="i">static Node&lt;int&gt; RemoveFirst(Node&lt;int&gt; lst)</code> تحذف <b>أولى</b> الحلقات وتُرجع الرأس الجديد. ماذا على الفارغة وعلى حلقة واحدة؟</p>
+    </div>
+    <div class="center ltr"><div data-list="1>2>3" data-name="lst"></div><div data-list="2>3" data-name="lst" data-hl="0"></div></div>
+  </div>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+<pre class="code xs">
+static Node&lt;int&gt; RemoveFirst(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    return lst.GetNext();
+}
+</pre>
+    <table class="trace xs" data-static>
+      <tr><th>lst قبل</th><th>يُرجع</th></tr>
+      <tr><td>1&gt;2&gt;3</td><td class="chg">2&gt;3</td></tr>
+      <tr><td>9 (حلقة واحدة)</td><td class="chg">null</td></tr>
+      <tr><td>null (فارغة)</td><td class="chg">null</td></tr>
+    </table>
+    </div>
+    <p class="small">جُرّبت. التعقيد <code class="i">O(1)</code>. الاستعمال: <code class="i">lst = RemoveFirst(lst);</code>.</p>
+  </details>
+</section>
+
+<!-- EX 6 REMOVELAST -->
+<section class="slide exam">
+  <h2>تمرين 6: <span class="en">RemoveLast</span> <span class="tag">تمرين</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small"><b>المطلوب:</b> <code class="i">static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)</code> تحذف <b>آخر</b> حلقة. تلميح: قفوا عند <b>قبل الأخيرة</b>. ثم كرّروها حتى تفرغ القائمة.</p>
+  <div class="cols ltr"><div class="center"><div data-list="1>2>3" data-name="lst" data-tags="1:p"></div></div><div class="center"><div data-list="1>2" data-name="lst" data-tags="1:p"></div></div></div>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+<pre class="code xxs">
+static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext()) return null;
+    Node&lt;int&gt; p = lst;
+    while (p.GetNext().HasNext()) p = p.GetNext();
+    p.SetNext(null);
+    return lst;
+}
+</pre>
+    <table class="trace xs" data-static>
+      <tr><th>p</th><th>p.GetNext().HasNext()</th></tr>
+      <tr><td>1</td><td>true</td></tr>
+      <tr><td>2</td><td class="chg">false ← SetNext(null)</td></tr>
+    </table>
+    </div>
+    <p class="small">جُرّبت: <code class="i">RemoveLast(1&gt;2&gt;3)</code> ← <code class="i">1&gt;2</code>، <code class="i">RemoveLast(9)</code> ← <code class="i">null</code>، <code class="i">RemoveLast(null)</code> ← <code class="i">null</code>. التعقيد <code class="i">O(n)</code>.</p>
+  </details>
+</section>
+
+<!-- 32 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">لحذف حلقة من <b>وسط</b> قائمة، على أي حلقة نقف بالتوجيهة <code class="i">p</code>؟</div>
+    <button class="opt">على الحلقة المراد حذفها</button>
+    <button class="opt">على الحلقة التي قبلها</button>
+    <button class="opt">على الحلقة التي بعدها</button>
+    <div class="why callout ok">نغيّر <code class="i">p.SetNext(...)</code>، فنحتاج الحلقة التي <b>قبل</b> المحذوفة. لا توجد طريقة للرجوع إلى الخلف.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>اختبار سريع: ماذا يحدث؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما نتيجة <code class="i">RemoveAll(lst, 4)</code> على <code class="i">4 → 4 → 4</code> ؟</div>
+    <button class="opt ltr">4 → 4</button><button class="opt ltr">NullReferenceException</button><button class="opt ltr">null (قائمة فارغة)</button>
+    <div class="why callout ok">حلقة الرأس تقدّم <code class="i">lst</code> ثلاث مرات حتى تصير <code class="i">null</code>، ثم لا تدخل الحلقة الثانية لأن <code class="i">prev != null</code> خطأ.</div>
+  </div>
+</section>
+
+<!-- 33 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الحذف: نقف على <b>السابقة</b> ونكتب <code class="i">p.SetNext(p.GetNext().GetNext())</code>. حذف الرأس: <code class="i">lst = lst.GetNext()</code>.</li>
+    <li>الرأس قد يتغيّر: حلقة رأس أولًا، ثم <code class="i">return lst</code> (أو صفة في الفئة).</li>
+    <li>بعد الحذف <b>لا نتقدّم</b>؛ نتقدّم فقط حين لا نحذف.</li>
+    <li>الإدراج المرتّب: نربط الجديدة بالباقي أولًا ثم نربط <code class="i">p</code> بها.</li>
+    <li>في الامتحان: ارسموا، اختبروا الحالات الحدّية، واستعملوا البند أ في البند ب. تعقيد معظم العمليات <b class="en">O(n)</b>.</li>
+  </ul>
+</section>
+
+<!-- 34 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">Remove(2, 30)</code> على <code class="i">30 → 27 → 30 → 30 → 99</code> وارسموا السلسلة بعد كل تغيير.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static Node&lt;int&gt; RemoveNeg(Node&lt;int&gt; lst)</code> تحذف كل الأعداد السالبة.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">static int CountDup(Node&lt;int&gt; lst)</code> تُرجِع عدد الحلقات التي قيمتها تساوي قيمة التي <b>قبلها</b>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static Node&lt;int&gt; Evens(Node&lt;int&gt; lst)</code> بدون النظر إلى الشريحة، ثم <code class="i">Odds</code>.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا <code class="i">int RemoveAbove(int limit)</code> في فئة فيها <code class="i">Node&lt;Dish&gt; lst</code> تحذف كل الأطباق الأغلى من <code class="i">limit</code> وتُرجِع مجموع أسعارها.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اكتبوا عملية تعكس القائمة (آخرها أولها) بتغيير التوجيهات فقط، بدون إنشاء حلقات جديدة <span class="tag">متقدّم</span>.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 35 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البنود 2 و 3 و 5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; RemoveNeg(Node&lt;int&gt; lst)
+{
+    while (lst != null &amp;&amp; lst.GetValue() &lt; 0)
+        lst = lst.GetNext();
+    Node&lt;int&gt; prev = lst;
+    while (prev != null &amp;&amp; prev.HasNext())
+    {
+        if (prev.GetNext().GetValue() &lt; 0)
+            prev.SetNext(prev.GetNext().GetNext());
+        else
+            prev = prev.GetNext();
+    }
+    return lst;
+}
+    </pre>
+    <pre class="code xxs">
+static int CountDup(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() == p.GetNext().GetValue())
+            c++;
+        p = p.GetNext();
+    }
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتيجة (جُرّبت)</b><code class="i">RemoveNeg</code> على <code class="i">-1 4 -2 -3 7 -5</code> ← <code class="i">4 → 7</code>. البند 1: <code class="i">Remove(2,30)</code> ← 2 والباقي <code class="i">27 → 30 → 99</code>. البند 5: مثل <code class="i">RemoveAll</code> بشرط <code class="i">&gt; limit</code> ومُجمِّع يُحدَّث قبل الحذف.</div>
+</section>
+
+<!-- 36 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البنود 1 و 4 و 5 و 6)</h2>
+    <div class="cols">
+    <pre class="code xxs">
+int sum = 0;
+while (lst != null &amp;&amp;
+       lst.GetValue().GetPrice() &gt; limit)
+{
+    sum += lst.GetValue().GetPrice();
+    lst = lst.GetNext();
+}
+Node&lt;Dish&gt; prev = lst;
+    </pre>
+    <pre class="code xxs">
+while (prev != null &amp;&amp; prev.HasNext())
+{
+    int pr = prev.GetNext().GetValue().GetPrice();
+    if (pr &gt; limit)
+    {
+        sum += pr;
+        prev.SetNext(prev.GetNext().GetNext());
+    }
+    else prev = prev.GetNext();
+}
+return sum;
+    </pre>
+  </div>
+  <ul class="small">
+    <li><span class="lvl l3">صعب</span> <b>5.</b> مثل <code class="i">RemoveAll</code> بالشرط <code class="i">&gt; limit</code>، ونجمع السعر قبل الحذف. على الأسعار <code class="i">20 50 10 70 50 30</code> و <code class="i">limit = 40</code>: تُرجِع <b class="en">170</b> وتبقى <code class="i">20 → 10 → 30</code> (جُرّبت).</li>
+    <li><span class="lvl l2">متوسط</span> <b>1.</b> تُرجِع 2 والسلسلة <code class="i">27 → 30 → 99</code> (جُرّبت).</li>
+    <li><span class="lvl l2">متوسط</span> <b>4.</b> <code class="i">Odds</code> مثل <code class="i">Evens</code> بالشرط <code class="i">% 2 != 0</code>: على <code class="i">3 4 7 10 6 1</code> تعطي <code class="i">3 → 7 → 1</code> (جُرّبت).</li>
+    <li><span class="lvl l4">تحدٍّ</span> <b>6.</b> انظروا <code class="i">Reverse</code> في حلّ واجب D09.</li>
+  </ul>
+</section>
+
+</body>
+</html>

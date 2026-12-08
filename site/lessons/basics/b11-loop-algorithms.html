@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خوارزميات كلاسيكية بالحلقات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="11">
+<meta name="lesson:id" content="B11">
+<meta name="lesson:summary" content="العدّاد والمُجمِّع والأكبر/الأصغر والراية وتفكيك الأرقام، ثم فيبوناتشي والأعداد الأولية والمثالية وأرمسترونغ وقاسم المشترك الأكبر.">
+<meta name="lesson:minutes" content="65">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>خوارزميات كلاسيكية بالحلقات</h1>
+  <div class="sub">العدّاد، المُجمِّع، الأكبر، الراية، وتفكيك الأرقام</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B11</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>أسئلة كثيرة، وصفات قليلة</h2>
+  <p>تعلّمتم <code class="i">for</code> و <code class="i">while</code>. لكن ماذا نفعل بهما؟</p>
+  <ul>
+    <li class="fragment">كم عددًا زوجيًّا بين 1 و 100؟</li>
+    <li class="fragment">ما مجموع أرقام العدد <code class="i">4075</code>؟</li>
+    <li class="fragment">هل <code class="i">97</code> عدد أولي؟</li>
+    <li class="fragment">ما أكبر عدد أدخله المستخدم؟</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">الخبر الجيّد</b>أسئلة الامتحان مبنيّة من <b>وصفات (أنماط) قليلة</b> تتكرّر. اليوم نتعلّم الأنماط ونسمّيها، فنعرفها فورًا عندما نراها.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة حلقة تكرار بنمط <b>العدّاد</b> و<b>المُجمِّع</b> و<b>الأكبر/الأصغر</b> و<b>الراية</b>، مع اختيار القيمة الابتدائية الصحيحة.</li>
+    <li class="fragment">تفكيك أرقام عدد بواسطة <code class="i">% 10</code> و <code class="i">/ 10</code> وحساب عدد الأرقام ومجموعها وعكس العدد.</li>
+    <li class="fragment">كتابة خوارزميات كلاسيكية: فيبوناتشي، عدد أولي، مقسومات، عدد مثالي، عدد أرمسترونغ، قاسم مشترك أكبر.</li>
+    <li class="fragment">تتبّع كل خوارزمية بجدول تتبّع وتخمين <b>هدف</b> شيفرة مجهولة.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== COUNTER IDEA ========== -->
+<section class="slide">
+  <h2>نمط العدّاد: كم مرّة؟</h2>
+  <p>كم عددًا بين 1 و 10 يقبل القسمة على 3؟</p>
+  <div class="cols">
+    <pre class="code sm">
+int count = 0;
+for (int i = 1; i &lt;= 10; i++)
+{
+    if (i % 3 == 0)
+        count++;
+}
+Console.WriteLine(count);
+    </pre>
+    <div class="out fragment">3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">العدّاد يبدأ من 0</b>وإذا لم يكن هناك سؤال «أيّ عدد؟» (كم مرّة تكرّرت الحلقة؟) نضع <code class="i">count++</code> بلا <code class="i">if</code>. أمّا الشرط فيتغيّر: <code class="i">i % 2 == 0</code> (زوجي)، <code class="i">i % 10 == 7</code> (آحاده 7).</div>
+</section>
+
+<!-- 7 ========== COUNTER TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع العدّاد</h2>
+  <pre class="code xs">
+int count = 0;
+for (int i = 1; i &lt;= 10; i++)
+{
+    if (i % 3 == 0)
+        count++;
+}
+  </pre>
+  <div class="cols">
+    <table class="trace">
+      <tr><th>i</th><th>i % 3 == 0</th><th>count</th></tr>
+      <tr><td>1</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>false</td><td>0</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>4</td><td>false</td><td>1</td></tr>
+      <tr><td>5</td><td>false</td><td>1</td></tr>
+    </table>
+    <table class="trace">
+      <tr><th>i</th><th>i % 3 == 0</th><th>count</th></tr>
+      <tr><td>6</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>7</td><td>false</td><td>2</td></tr>
+      <tr><td>8</td><td>false</td><td>2</td></tr>
+      <tr><td>9</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>10</td><td>false</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 10 ========== ACCUMULATOR ========== -->
+<section class="slide">
+  <h2>نمط المُجمِّع: مجموع وجداء</h2>
+  <div class="cols">
+    <pre class="code sm fragment">
+int s = 0;
+int p = 1;
+for (int i = 1; i &lt;= 5; i++)
+{
+    s += i;
+    p *= i;
+}
+Console.WriteLine(s);
+Console.WriteLine(p);
+    </pre>
+    <table class="trace fragment" data-static>
+      <tr><th>i</th><th>s</th><th>p</th></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>3</td><td>2</td></tr>
+      <tr><td>3</td><td>6</td><td>6</td></tr>
+      <tr><td>4</td><td>10</td><td>24</td></tr>
+      <tr><td>5</td><td>15</td><td>120</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">المُجمِّع <span class="en">Accumulator</span>: يُراكم النتيجة. الطباعة: 15 ثم 120. القيمة الابتدائية</b>الجمع يبدأ من 0 (<code class="i">0 + x = x</code>) والضرب من <b>1</b>. لو بدأ الجداء من 0 لكان الناتج 0 دائمًا.</div>
+</section>
+
+<!-- 12 ========== POWER ========== -->
+<section class="slide">
+  <h2>القوة بالضرب المتكرّر</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int b = 2, e = 10;
+int res = 1;
+for (int i = 1; i &lt;= e; i++)
+{
+    res *= b;
+}
+Console.WriteLine(res);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>res</th></tr>
+      <tr><td>1</td><td>2</td></tr>
+      <tr><td>2</td><td>4</td></tr>
+      <tr><td>3</td><td>8</td></tr>
+      <tr><td>4</td><td>16</td></tr>
+      <tr><td>…</td><td>…</td></tr>
+      <tr><td>10</td><td class="chg">1024</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">1024</div>
+</section>
+
+<!-- 13 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>المعدّل: مُجمِّع ثم قسمة</h2>
+  <div class="cols">
+    <pre class="code sm">
+int sum = 0;
+int n = 4;
+for (int i = 1; i &lt;= n; i++)
+    sum += i;
+Console.WriteLine(sum / n);
+Console.WriteLine((double)sum / n);
+    </pre>
+    <div class="out fragment">2
+2.5</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">فخّ القسمة الصحيحة</b>المجموع 10 والعدد 4. <code class="i">10 / 4</code> بين عددين صحيحين تعطي <b class="en">2</b> فتضيع الكسور. حوّلوا أحدهما إلى <code class="i">double</code> <b>قبل</b> القسمة.</div>
+  <p class="fragment">أيضًا: <code class="i">double avg = sum / n;</code> تعطي <b class="en">2</b> لأن القسمة تُنفَّذ أولًا كقسمة صحيحة.</p>
+</section>
+
+<!-- 14 ========== SEQUENCE SUMS ========== -->
+<section class="slide">
+  <h2>مجاميع المتتاليات: <span class="en">1 + 1/2 + 1/3 + …</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+double sr = 0;
+for (int i = 1; i &lt;= 5; i++)
+{
+    sr += 1.0 / i;
+}
+Console.WriteLine(sr);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>1.0 / i</th><th>sr</th></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>0.5</td><td>1.5</td></tr>
+      <tr><td>3</td><td>0.333…</td><td>1.8333333333333333</td></tr>
+      <tr><td>4</td><td>0.25</td><td>2.083333333333333</td></tr>
+      <tr><td>5</td><td>0.2</td><td class="chg">2.283333333333333</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">خطأ</b><code class="i">sr += 1 / i;</code> تعطي <code class="i">1</code> عند <code class="i">i = 1</code> و <code class="i">0</code> عند كل <code class="i">i</code> أكبر (قسمة صحيحة). النتيجة النهائية 1 فقط. اكتبوا <code class="i">1.0</code>.</div>
+</section>
+
+<!-- 17 ========== MAX ========== -->
+<section class="slide">
+  <h2>نمط الأكبر: نحتفظ بأفضل قيمة</h2>
+  <p>اقرؤوا 5 أعداد واطبعوا أكبرها. المُدخلات: <code class="i">4 9 2 7 5</code></p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int max = int.Parse(Console.ReadLine());
+for (int k = 2; k &lt;= 5; k++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x &gt; max)
+        max = x;
+}
+Console.WriteLine(max);
+    </pre>
+    <table class="trace">
+      <tr><th>k</th><th>x</th><th>x &gt; max</th><th>max</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>4</td></tr>
+      <tr><td>2</td><td>9</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td>2</td><td>false</td><td>9</td></tr>
+      <tr><td>4</td><td>7</td><td>false</td><td>9</td></tr>
+      <tr><td>5</td><td>5</td><td>false</td><td>9</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 18 ========== MAX INIT PITFALL ========== -->
+<section class="slide">
+  <h2>أين الخطأ؟ القيمة الابتدائية للأكبر</h2>
+  <p>المُدخلات: <code class="i">-3 -8 -1 -6</code>. ما الأكبر؟ <b class="en">-1</b>. لكن...</p>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">بداية خاطئة: 0</b></div>
+      <pre class="code sm">
+int max = 0;
+// ... كل المدخلات سالبة
+// if (x &gt; max) لا يتحقّق أبدًا
+      </pre>
+      <div class="out fragment">0</div>
+      <div class="small fragment">0 ليس من المدخلات! الجواب خاطئ.</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">بداية صحيحة</b></div>
+      <pre class="code sm">
+int max = int.MinValue;
+// أو: القيمة الأولى المقروءة
+      </pre>
+      <div class="out">-1</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">للأصغر</b>العكس: نبدأ من <code class="i">int.MaxValue</code> (أكبر قيمة ممكنة) أو من القيمة الأولى. وكلاهما يعطي أصغر قيمة صحيحة.</div>
+</section>
+
+<!-- 21 ========== FLAG ========== -->
+<section class="slide">
+  <h2>نمط الراية: هل يوجد الرقم 7 في العدد؟</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 7747;
+bool found = false;
+while (n &gt; 0)
+{
+    if (n % 10 == 7)
+        found = true;
+    n /= 10;
+}
+Console.WriteLine(found);
+    </pre>
+    <div>
+      <div class="out fragment">True</div>
+      <div class="small fragment">ومع <code class="i">n = 123</code> تبقى الراية <code class="i">false</code> وتُطبع <b>False</b>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">قاعدة</b>الراية تبدأ بـ «لم يوجد» وتنقلب مرّة واحدة إلى «وُجد». <b>لا تكتبوا</b> <code class="i">else found = false</code> داخل الحلقة: سيمحو ما اكتشفتموه!</div>
+</section>
+
+<!-- 23 ========== DIGIT IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: خذ الرقم الأخير ثم احذفه</h2>
+  <div class="cols">
+    <div class="callout"><b class="h">الرقم الأخير</b><code class="i">n % 10</code><br>مثال: <code class="i">4075 % 10 = 5</code></div>
+    <div class="callout ok fragment"><b class="h">حذف الرقم الأخير</b><code class="i">n / 10</code> (قسمة صحيحة)<br>مثال: <code class="i">4075 / 10 = 407</code></div>
+  </div>
+  <p class="fragment"><b>نمط تفكيك الأرقام:</b></p>
+  <pre class="code sm fragment">
+while (n &gt; 0)
+{
+    int d = n % 10;   // خذ الرقم الأخير واستعمله
+    n /= 10;          // احذفه
+}
+  </pre>
+  <p class="fragment small">تتوقّف الحلقة حين يصبح <code class="i">n = 0</code>، أي بعد المرور على <b>كل</b> الأرقام.</p>
+</section>
+
+<!-- 24 ========== COUNT + SUM DIGITS ========== -->
+<section class="slide">
+  <h2>عدد الأرقام ومجموعها (<span class="en">4075</span>)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 4075;
+int cnt = 0, sd = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    sd += d;     // accumulator
+    cnt++;       // counter
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>n</th><th>cnt</th><th>sd</th></tr>
+      <tr><td>5</td><td>407</td><td>1</td><td>5</td></tr>
+      <tr><td>7</td><td>40</td><td>2</td><td>12</td></tr>
+      <tr><td>0</td><td>4</td><td>3</td><td>12</td></tr>
+      <tr><td>4</td><td>0</td><td class="chg">4</td><td class="chg">16</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">حالة خاصة: n = 0</b>الحلقة لا تعمل أبدًا فيُطبع 0 أرقام. عالجوها بـ <code class="i">if (n == 0)</code> أو بـ <code class="i">do { cnt++; n /= 10; } while (n &gt; 0);</code> (تنفّذ الجسم مرّة على الأقل، انظروا درس B10) فتعطي 1 للصفر.</div>
+</section>
+
+<!-- 26 ========== REVERSE ========== -->
+<section class="slide">
+  <h2>عكس العدد: <span class="en">1234 ← 4321</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 1234;
+int rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    rev = rev * 10 + d;
+    n /= 10;
+}
+Console.WriteLine(rev);
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>rev</th><th>n</th></tr>
+      <tr><td>4</td><td>4</td><td>123</td></tr>
+      <tr><td>3</td><td>43</td><td>12</td></tr>
+      <tr><td>2</td><td>432</td><td>1</td></tr>
+      <tr><td>1</td><td class="chg">4321</td><td>0</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">السرّ</b><code class="i">rev * 10</code> يزيح الأرقام السابقة خانة إلى اليسار، ثم نضيف الرقم الجديد في خانة الآحاد.</div>
+</section>
+
+<!-- 27 ========== PALINDROME ========== -->
+<section class="slide">
+  <h2>عدد متناظر (<span class="en">Palindrome</span>)</h2>
+  <p class="small">يُقرأ من الجهتين بالشكل نفسه (<code class="i">12321</code>): نعكسه ونقارن بالأصل.</p>
+  <div class="cols wide-l">
+  <pre class="code xs fragment">
+int n = 12321;
+int original = n;     // ننسخ n قبل أن تُدمَّر
+int rev = 0;
+while (n &gt; 0)
+{
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(rev == original);
+  </pre>
+  <div class="out fragment">True</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">انتبهوا</b>الحلقة تُصفّر <code class="i">n</code>: لو كتبتم <code class="i">rev == n</code> لقارنتم مع 0. احفظوا الأصل. (ومع <code class="i">1231</code> تطبع False.)</div>
+</section>
+
+<!-- 28 ========== ALL DIGITS EVEN ========== -->
+<section class="slide">
+  <h2>هل كل أرقام العدد زوجية؟ (راية + أرقام)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 2476;
+bool allEven = true;
+while (n &gt; 0)
+{
+    if ((n % 10) % 2 != 0)
+        allEven = false;
+    n /= 10;
+}
+Console.WriteLine(allEven);
+    </pre>
+    <div>
+      <div class="out fragment">False</div>
+      <div class="small fragment">مع <code class="i">2486</code> تُطبع <b>True</b>.</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">راية معكوسة</b>هنا الراية تبدأ بـ <code class="i">true</code> («كل الأرقام زوجية حتى الآن») وتنقلب إلى <code class="i">false</code> عند أول مخالف. الأسئلة من نوع «هل كل…؟» تبدأ بـ true، و«هل يوجد…؟» تبدأ بـ false.</div>
+</section>
+
+<!-- 30 ========== FIBONACCI ========== -->
+<section class="slide">
+  <h2>فيبوناتشي بحلقة تكرار</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int a = 1, b = 1;
+Console.Write(a + " " + b);
+for (int i = 3; i &lt;= 7; i++)
+{
+    int next = a + b;
+    a = b;
+    b = next;
+    Console.Write(" " + b);
+}
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>next</th><th>a</th><th>b</th></tr>
+      <tr><td>–</td><td>–</td><td>1</td><td>1</td></tr>
+      <tr><td>3</td><td>2</td><td>1</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>3</td><td>2</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>5</td><td>3</td><td class="chg">5</td></tr>
+      <tr><td>6</td><td>8</td><td>5</td><td class="chg">8</td></tr>
+      <tr><td>7</td><td>13</td><td>8</td><td class="chg">13</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment small"><b class="h">يطبع: 1 1 2 3 5 8 13</b>الترتيب مهم: <code class="i">next</code> ثم <code class="i">a = b</code> ثم <code class="i">b = next</code>. لو بدّلتم الأولين لضاعت قيمة <code class="i">a</code> القديمة.</div>
+</section>
+
+<!-- 32 ========== PRIME ========== -->
+<section class="slide">
+  <h2>العدد الأولي: قسمة تجريبية حتى √n</h2>
+  <p class="small">نجرّب <code class="i">d = 2, 3, …</code> فإن لم نجد مقسومًا قبل أن يصبح <code class="i">d*d &gt; n</code> فالعدد أولي.</p>
+  <div class="cols wide-l">
+  <pre class="code xs fragment">
+int n = 97;
+bool prime = n &gt; 1;                   // الراية
+for (int d = 2; d * d &lt;= n; d++)
+{
+    if (n % d == 0)
+    {
+        prime = false;
+        break;
+    }
+}
+Console.WriteLine(prime);
+  </pre>
+  <div class="out fragment">True</div>
+  </div>
+  <div class="callout fragment small"><b class="h">لماذا √n تكفي؟</b>إذا كان <code class="i">n = d * e</code> فأحد العاملين لا يتجاوز √n. (أو اكتبوا <code class="i">d &lt;= Math.Sqrt(n)</code>.)</div>
+</section>
+
+<!-- 33 ========== PRIME TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع الاختبار الأولي: 29 و 91</h2>
+  <div class="cols">
+    <div>
+      <h3>n = 29</h3>
+      <table class="trace">
+        <tr><th>d</th><th>d*d</th><th>n % d</th></tr>
+        <tr><td>2</td><td>4</td><td>1</td></tr>
+        <tr><td>3</td><td>9</td><td>2</td></tr>
+        <tr><td>4</td><td>16</td><td>1</td></tr>
+        <tr><td>5</td><td>25</td><td>4</td></tr>
+        <tr><td>6</td><td>36</td><td>توقّف</td></tr>
+      </table>
+      <div class="callout ok fragment small">لا مقسوم قبل أن يتجاوز <code class="i">d*d</code> العدد 29: <b>أولي</b>.</div>
+    </div>
+    <div class="fragment">
+      <h3>n = 91</h3>
+      <table class="trace">
+        <tr><th>d</th><th>d*d</th><th>n % d</th></tr>
+        <tr><td>2</td><td>4</td><td>1</td></tr>
+        <tr><td>3</td><td>9</td><td>1</td></tr>
+        <tr><td>4</td><td>16</td><td>3</td></tr>
+        <tr><td>5</td><td>25</td><td>1</td></tr>
+        <tr><td>6</td><td>36</td><td>1</td></tr>
+        <tr><td>7</td><td>49</td><td class="chg">0</td></tr>
+      </table>
+      <div class="callout warn fragment small"><code class="i">break</code>: <b>91 غير أولي</b> (7 × 13).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 35 ========== PERFECT ========== -->
+<section class="slide">
+  <h2>العدد المثالي</h2>
+  <p>عدد يساوي مجموع مقسوماته <b>الأصغر منه</b>. مثال: <code class="i">6 = 1 + 2 + 3</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 6;
+int sum = 0;
+for (int d = 1; d &lt; n; d++)
+{
+    if (n % d == 0)
+        sum += d;
+}
+Console.WriteLine(sum == n);
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>n % d == 0</th><th>sum</th></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">6</td></tr>
+      <tr><td>4</td><td>false</td><td>6</td></tr>
+      <tr><td>5</td><td>false</td><td>6</td></tr>
+    </table>
+  </div>
+  <p class="fragment small">المقسومات: نعدّها بالعدّاد أو نجمعها بالمُجمِّع (كما هنا). العدد الأولي له مقسومان فقط. النتيجة <b>True</b>. والأعداد المثالية حتى 1000 هي: <code class="i">6, 28, 496</code> (جرّبوا بالحلقة وستحصلون عليها).</p>
+</section>
+
+<!-- 36 ========== ARMSTRONG 3-DIGIT ========== -->
+<section class="slide">
+  <h2>عدد أرمسترونغ (ثلاثة أرقام)</h2>
+  <p>مجموع <b>مكعّبات</b> أرقامه يساوي العدد نفسه: <code class="i">153 = 1*1*1 + 5*5*5 + 3*3*3</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 153, q = n, sum = 0;
+while (q &gt; 0)
+{
+    int d = q % 10;
+    sum += d * d * d;
+    q /= 10;
+}
+Console.WriteLine(sum == n);
+    </pre>
+    <table class="trace">
+      <tr><th>q</th><th>d</th><th>d*d*d</th><th>sum</th></tr>
+      <tr><td>153</td><td>3</td><td>27</td><td>27</td></tr>
+      <tr><td>15</td><td>5</td><td>125</td><td>152</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="chg">153</td></tr>
+      <tr><td>0</td><td colspan="3">انتهت الحلقة: <b>True</b></td></tr>
+    </table>
+  </div>
+  <p class="fragment small">ونسخة <code class="i">q</code> هي التي تُدمَّر، أمّا <code class="i">n</code> فتبقى للمقارنة. أعداد أخرى: <code class="i">370, 371, 407</code>.</p>
+</section>
+
+<!-- 37 ========== ARMSTRONG GENERAL ========== -->
+<section class="slide">
+  <h2>أرمسترونغ لأي عدد أرقام <span class="tag">متقدّم</span></h2>
+  <p class="small">القوة = <b>عدد الأرقام</b>: <code class="i">9474 = 9^4 + 4^4 + 7^4 + 4^4</code>. حلقة للعدّ، وحلقة للتفكيك وبداخلها حلقة القوة.</p>
+  <pre class="code xs">
+int n = 9474, k = 0, t = n;
+while (t &gt; 0) { k++; t /= 10; }            // k = عدد الأرقام
+int q = n, sum = 0;
+while (q &gt; 0)
+{
+    int d = q % 10;
+    int pw = 1;
+    for (int j = 1; j &lt;= k; j++) pw *= d;   // d في القوة k
+    sum += pw;
+    q /= 10;
+}
+Console.WriteLine(sum == n);
+  </pre>
+  <div class="small fragment">يطبع True: <code class="i">256 + 2401 + 256 + 6561 = 9474</code>. أعداد أرمسترونغ حتى 10000: <code class="i">1…9, 153, 370, 371, 407, 1634, 8208, 9474</code>. (شبيه بـ «العدد النرجسي» في امتحان 2025.)</div>
+</section>
+
+<!-- 38 ========== GCD ========== -->
+<section class="slide">
+  <h2>القاسم المشترك الأكبر (إقليدس)</h2>
+  <p>القاعدة: <code class="i">gcd(a, b) = gcd(b, a % b)</code> حتى يصبح الثاني 0، والجواب هو الأول.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int a = 48, b = 18;
+while (b != 0)
+{
+    int r = a % b;
+    a = b;
+    b = r;
+}
+Console.WriteLine(a);
+    </pre>
+    <table class="trace">
+      <tr><th>r</th><th>a</th><th>b</th></tr>
+      <tr><td>–</td><td>48</td><td>18</td></tr>
+      <tr><td>12</td><td>18</td><td>12</td></tr>
+      <tr><td>6</td><td>12</td><td>6</td></tr>
+      <tr><td>0</td><td class="chg">6</td><td>0</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">6</div>
+</section>
+
+<!-- 39 ========== PATTERN SUMMARY ========== -->
+<section class="slide">
+  <h2>أيّ نمط أستعمل؟ دليل سريع</h2>
+  <table class="cmp">
+    <tr class="fragment"><td>«كم…؟»</td><td>نمط العدّاد، يبدأ من 0</td></tr>
+    <tr class="fragment"><td>«مجموع…» / «معدّل»</td><td>نمط المُجمِّع، يبدأ من 0 (ثم قسمة بـ <code class="i">double</code>)</td></tr>
+    <tr class="fragment"><td>«جداء…» / «عاملي» / «قوة»</td><td>نمط المُجمِّع، يبدأ من 1</td></tr>
+    <tr class="fragment"><td>«أكبر…» / «أصغر…»</td><td>نمط الأكبر، يبدأ من أول قيمة أو <code class="i">int.MinValue</code></td></tr>
+    <tr class="fragment"><td>«هل يوجد…؟» / «هل كل…؟»</td><td>نمط الراية (false ثم true / true ثم false)</td></tr>
+    <tr class="fragment"><td>«أرقام العدد…»</td><td>نمط تفكيك الأرقام (<code class="i">% 10</code> و <code class="i">/ 10</code>)</td></tr>
+  </table>
+</section>
+
+<!-- 40 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <ol>
+    <li class="fragment"><b>قيمة ابتدائية خاطئة:</b> الجداء من 0، أو الأكبر من 0 مع أعداد سالبة.</li>
+    <li class="fragment"><b>نسيان التهيئة داخل الحلقة الخارجية:</b> المُجمِّع يجب أن يُصفَّر عند كل دورة جديدة إن كان لكل عدد مجموعه.</li>
+    <li class="fragment"><b>قسمة صحيحة:</b> <code class="i">1 / i</code> و <code class="i">sum / n</code>. استعملوا <code class="i">1.0</code> أو <code class="i">(double)</code>.</li>
+    <li class="fragment"><b>تدمير المتغيّر:</b> بعد تفكيك <code class="i">n</code> لا يبقى منه شيء. انسخوه قبل الحلقة.</li>
+    <li class="fragment"><b>حدود الحلقة:</b> <code class="i">d &lt; n</code> أم <code class="i">d &lt;= n</code>؟ (المثالي: <code class="i">&lt;</code>، المقسومات كلها: <code class="i">&lt;=</code>).</li>
+    <li class="fragment"><b>فاصلة منقوطة بعد</b> <code class="i">while (n &gt; 0);</code> تجعلها حلقة فارغة لا تنتهي.</li>
+  </ol>
+</section>
+
+<!-- 41 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّع + هدف</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int n = 5271;
+int x = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d &gt; x)
+        x = d;
+    n /= 10;
+}
+Console.WriteLine(x);
+      </pre>
+      <p class="small">(أ) تتبّعوا الشيفرة بجدول (<code class="i">n, d, x</code>) واكتبوا ما تطبعه. (ب) ما هدف الشيفرة؟ (ج) اكتبوا عددًا من 3 أرقام تطبع الشيفرة له <b class="en">9</b>.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace" data-static>
+        <tr><th>n</th><th>d</th><th>x</th></tr>
+        <tr><td>527</td><td>1</td><td>1</td></tr>
+        <tr><td>52</td><td>7</td><td>7</td></tr>
+        <tr><td>5</td><td>2</td><td>7</td></tr>
+        <tr><td>0</td><td>5</td><td>7</td></tr>
+      </table>
+      <p class="small">(أ) تطبع <b class="en">7</b>. (ب) <b>أكبر رقم</b> في العدد (نمط الأكبر + تفكيك الأرقام). (ج) مثلًا <code class="i">904</code> أو <code class="i">129</code>: يكفي أن يكون فيه الرقم 9.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 1 (تتبّع حلقة مع عكسي: إيجاد دخل مناسب)</div>
+</section>
+
+<!-- 42 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">ماذا تحسب الشيفرة؟</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int n = 12;
+int c = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (n % i == 0)
+        c++;
+}
+Console.WriteLine(c == 2);
+      </pre>
+      <p class="small">(أ) ماذا تطبع؟ تتبّعوا <code class="i">i, c</code>. (ب) لأيّ قيم <code class="i">n</code> تطبع <b>True</b>؟ (ج) ما هدف الشيفرة؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>c</th></tr>
+        <tr><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td></tr>
+        <tr><td>3</td><td>3</td></tr>
+        <tr><td>4</td><td>4</td></tr>
+        <tr><td>6</td><td>5</td></tr>
+        <tr><td>12</td><td>6</td></tr>
+      </table>
+      <p class="tiny muted">(كتبنا صفًّا عند تغيّر <code class="i">c</code> فقط.)</p>
+      <p class="small">(أ) <b>False</b> (c = 6). (ب) حين يكون لـ <code class="i">n</code> مقسومان فقط، مثل 2، 7، 13. (ج) هل <code class="i">n</code> <b>عدد أولي</b>؟ (مقسوماته 1 ونفسه.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 43 ========== EXAM Q3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">متغيّران + هدف</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int a = 2, b = 3, k = 0;
+while (b &lt; 40)
+{
+    int t = a + b;
+    a = b;
+    b = t;
+    k++;
+}
+Console.WriteLine(a + " " + b + " " + k);
+      </pre>
+      <p class="small">(أ) تتبّعوا بجدول (<code class="i">t, a, b, k</code>) واكتبوا المطبوع. (ب) أيّ نمط تُشبه الحلقة؟ وما أول حدّ يساوي <code class="i">40</code> أو أكثر؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>t</th><th>a</th><th>b</th><th>k</th></tr>
+        <tr><td>-</td><td>2</td><td>3</td><td>0</td></tr>
+        <tr><td>5</td><td>3</td><td>5</td><td>1</td></tr>
+        <tr><td>8</td><td>5</td><td>8</td><td>2</td></tr>
+        <tr><td>13</td><td>8</td><td>13</td><td>3</td></tr>
+        <tr><td>21</td><td>13</td><td>21</td><td>4</td></tr>
+        <tr><td>34</td><td>21</td><td>34</td><td>5</td></tr>
+        <tr><td>55</td><td>34</td><td>55</td><td>6</td></tr>
+      </table>
+      <p class="small">(أ) <b class="en">34 55 6</b>. (ب) نمط فيبوناتشي ببداية 2 و 3: كل حدّ مجموع السابقين. أول حدّ ≥ 40 هو <b class="en">55</b> (الفحص الأخير: <code class="i">55 &lt; 40</code> خاطئ).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، الفصل الأول، تتبّع حلقة بمتغيّرين</div>
+</section>
+
+<!-- 44 ========== EXAM Q4 WRITE ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">اكتبوا</span> <span class="lvl l3">صعب</span></h2>
+  <p>العدد الموجب <code class="i">n</code> «تصاعدي» إذا كانت أرقامه من اليسار إلى اليمين <b>غير متناقصة</b>: <code class="i">1239</code> و <code class="i">55</code> تصاعديان، و <code class="i">1329</code> لا. اكتبوا شيفرة تطبع <code class="i">true</code> إذا كان <code class="i">n</code> تصاعديًّا و <code class="i">false</code> وإلا.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l">
+      <pre class="code xs">
+int prev = n % 10;           // آخر رقم (الأكبر)
+n /= 10;
+bool ok = true;              // راية
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d &gt; prev)            // الأيسر أكبر: ليس تصاعديًّا
+        ok = false;
+    prev = d;
+    n /= 10;
+}
+Console.WriteLine(ok);
+      </pre>
+      <div class="small">نفكّك من اليمين، فيجب أن يكون كل رقم <b>أصغر أو يساوي</b> الرقم الذي على يمينه. التجربة: <code class="i">1239</code> True، <code class="i">1329</code> False، <code class="i">55</code> True.</div>
+    </div>
+  </details>
+</section>
+
+<!-- 45 ========== EXAM Q5 WRITE ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 5 <span class="tag">اكتبوا</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا شيفرة تقرأ العدد الموجب <code class="i">n</code> والرقم <code class="i">d</code>، وتطبع <b>كم مرّة</b> يظهر الرقم <code class="i">d</code> في <code class="i">n</code>. (نمط: عدّاد + تفكيك الأرقام.)</p>
+  <div class="cols wide-l">
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+int n = int.Parse(Console.ReadLine());
+int d = int.Parse(Console.ReadLine());
+int c = 0;
+while (n &gt; 0)
+{
+    if (n % 10 == d)
+        c++;
+    n /= 10;
+}
+Console.WriteLine(c);
+      </pre>
+    </details>
+    <details class="sol"><summary>اختبارات</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n, d</th><th>يطبع</th></tr>
+        <tr><td>1213, 1</td><td>2</td></tr>
+        <tr><td>5555, 5</td><td>4</td></tr>
+        <tr><td>407, 9</td><td>0</td></tr>
+        <tr><td>7, 7</td><td>1</td></tr>
+      </table>
+      <div class="tiny muted">ملاحظة: مع <code class="i">d = 0</code> و <code class="i">n = 1000</code> تعطي 3 (والعدد 0 نفسه يعطي 0).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، الفصل الأول، «اكتبوا شيفرة» بأرقام العدد</div>
+</section>
+
+<!-- 47 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا يطبع: <code class="i">double s = 0; for (int i = 1; i &lt;= 3; i++) s += 1 / i; Console.WriteLine(s);</code></div>
+    <button class="opt ltr">1.8333333333333333</button><button class="opt ltr">0</button><button class="opt ltr">1</button>
+    <div class="why callout ok"><code class="i">1 / i</code> قسمة صحيحة: <code class="i">1/1 = 1</code> ثم <code class="i">1/2 = 0</code> و <code class="i">1/3 = 0</code>. المجموع 1.</div>
+  </div>
+</section>
+
+<!-- 47b ========== QUIZ 3 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (3): القيمة الابتدائية <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">ماذا يطبع؟ <code class="i">int p = 0; for (int i = 1; i &lt;= 4; i++) p *= i; Console.WriteLine(p);</code></div>
+    <button class="opt ltr">0</button><button class="opt ltr">24</button><button class="opt ltr">10</button>
+    <div class="why callout ok">الجداء يجب أن يبدأ من 1. لو بدأ من 0 فكل ضرب يعطي 0 والناتج النهائي 0 (لا 24).</div>
+  </div>
+</section>
+
+<!-- 48 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>العدّاد</b> يبدأ من 0 ويزيد عند تحقّق الشرط. <b>المُجمِّع</b> يبدأ من 0 (جمع) أو 1 (ضرب).</li>
+    <li><b>الأكبر/الأصغر:</b> نبدأ من أول قيمة (أو <code class="i">int.MinValue / MaxValue</code>) لا من 0. <b>الراية:</b> تبدأ بـ «لم يوجد» وتنقلب مرّة.</li>
+    <li><b>تفكيك الأرقام:</b> <code class="i">n % 10</code> ثم <code class="i">n /= 10</code> حتى <code class="i">n == 0</code>. انسخوا <code class="i">n</code> إن احتجتموه بعد الحلقة.</li>
+    <li>الكلاسيكيات: فيبوناتشي (ثلاثة متغيّرات)، أولي (<code class="i">d*d &lt;= n</code>)، مثالي، أرمسترونغ، إقليدس.</li>
+    <li>في كل سؤال: تتبّعوا بمُدخل صغير ثم خمّنوا الهدف.</li>
+  </ul>
+</section>
+
+<!-- 49 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اكتبوا شيفرة تقرأ <code class="i">n</code> وتطبع مجموع الأعداد الزوجية من 1 إلى <code class="i">n</code>، ثم عدد الأعداد الفردية.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا شيفرة تقرأ 10 أعداد وتطبع الأكبر والأصغر <b>وكم مرّة</b> ظهر الأكبر.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا شيفرة تقرأ <code class="i">n</code> وتطبع عدد أرقامه، ومجموعها، وأكبر رقم فيه، وعكسه.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا شيفرة تطبع كل الأعداد الأولية بين 1 و 100، ثم عدّدوها.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا بجدول: <code class="i">gcd(84, 36)</code> بإقليدس، ثم اكتبوا شيفرة لحساب المضاعف المشترك الأصغر <code class="i">a * b / gcd</code>.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا شيفرة تحسب <code class="i">1 + 1/4 + 1/9 + … + 1/(n*n)</code> وتطبعه لـ <code class="i">n = 10</code>.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اكتبوا شيفرة تطبع كل الأعداد المثالية حتى 10000 (حلقة داخل حلقة)، وتتحقّق أن عددها 4.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>حلّ الواجب (1، 2)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 1) مجموع الزوجي وعدد الفردي</summary>
+      <pre class="code xxs">
+int se = 0, odd = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (i % 2 == 0) se += i;
+    else odd++;
+}
+Console.WriteLine(se + " " + odd);
+      </pre>
+      <div class="tiny muted ltr">n = 10 → 30 5</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 2) الأكبر والأصغر وتكرار الأكبر</summary>
+      <pre class="code xxs">
+int x = int.Parse(Console.ReadLine());
+int max = x, min = x, cm = 1;
+for (int k = 2; k &lt;= 10; k++)
+{
+    x = int.Parse(Console.ReadLine());
+    if (x &gt; max) { max = x; cm = 1; }
+    else if (x == max) cm++;
+    if (x &lt; min) min = x;
+}
+      </pre>
+      <div class="tiny muted"><span class="ltr">4 9 2 9 7 1 9 3 5 8 → 9 1 3</span>. عند ظهور أكبر جديد يعود العدّاد إلى 1.</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب (3، 5، 6)</h2>
+  <details class="sol"><summary><span class="lvl l3">صعب</span> 3) عدد الخانات ومجموعها وأكبرها وعكسه</summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+int cnt = 0, s = 0, mx = 0, rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    cnt++; s += d;
+    if (d &gt; mx) mx = d;
+    rev = rev * 10 + d; n /= 10;
+}
+      </pre>
+      <div class="tiny ltr">4729 → 4 22 9 9274 · 7 → 1 7 7 7</div>
+    </div>
+  </details>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 5) إقليدس لـ (84, 36)</summary>
+      <div class="small ltr">(84, 36) → (36, 12) → (12, 0): gcd = 12, lcm = 252</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 6) <span class="en">1 + 1/4 + 1/9 + …</span></summary>
+      <pre class="code xxs">
+double s = 0;
+for (int i = 1; i &lt;= 10; i++)
+    s += 1.0 / (i * i);
+Console.WriteLine(s);
+      </pre>
+      <div class="tiny muted">يطبع <code class="i">1.5497677311665408</code> (مع <code class="i">1 / (i*i)</code> يصير 1).</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>حلّ الواجب (4، 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l3">صعب</span> 4) الأولية من 1 إلى 100</summary>
+      <pre class="code xxs">
+int c = 0;
+for (int n = 2; n &lt;= 100; n++)
+{
+    bool prime = true;
+    for (int d = 2; d * d &lt;= n; d++)
+        if (n % d == 0) { prime = false; break; }
+    if (prime) { Console.Write(n + " "); c++; }
+}
+Console.WriteLine(c);
+      </pre>
+      <div class="tiny muted">تطبع <code class="i">2 3 5 7 … 97</code> ثم <code class="i">25</code>.</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l4">تحدٍّ</span> 7) ★ الأعداد المثالية حتى 10000</summary>
+      <pre class="code xxs">
+int cnt = 0;
+for (int n = 1; n &lt;= 10000; n++)
+{
+    int s = 0;
+    for (int d = 1; d &lt; n; d++)
+        if (n % d == 0) s += d;
+    if (s == n) { Console.Write(n + " "); cnt++; }
+}
+      </pre>
+      <div class="tiny muted ltr">6 28 496 8128 → 4</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المصفوفات ثنائية البعد</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="19">
+<meta name="lesson:id" content="B19">
+<meta name="lesson:summary" content="مصفوفات ثنائية البعد: التصريح والتهيئة، GetLength، المسح بحلقتين متداخلتين، المجاميع والقطر والتحويل (transpose)، foreach، وتمريرها إلى العمليات.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>المصفوفات ثنائية البعد</h1>
+  <div class="sub">جداول من الصفوف والأعمدة <span class="en">int[,]</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B19</span></div>
+</section>
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>علامات 3 طلاب في 4 امتحانات</h2>
+  <div class="cols">
+    <div data-grid="80,90,70,100;60,75,85,95;88,92,79,81" data-name="marks"></div>
+    <div>
+      <p>الطالب في الصفّ، والامتحان في العمود. هذا <b>جدول</b>.</p>
+      <p class="fragment">بمصفوفة عادية نحتاج 3 مصفوفات منفصلة، ولو كانوا 30 طالبًا لاحتجنا 30!</p>
+      <div class="callout ok fragment"><b class="h">الحل</b><span class="term">مصفوفة ثنائية البعد<span class="en">2D array</span></span>: متغيّر واحد فيه كل الجدول، وكل خانة لها <b>صفّ وعمود</b>.</div>
+    </div>
+  </div>
+</section>
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التصريح عن مصفوفة ثنائية البعد وتهيئتها، واستعمال <code class="i">GetLength(0)</code> و <code class="i">GetLength(1)</code>.</li>
+    <li class="fragment">المسح على كل الخانات بحلقتَي <code class="i">for</code> متداخلتين وتتبّعهما بجدول.</li>
+    <li class="fragment">حساب مجموع الكل والصفّ والعمود والقطر، والأكبر، والعدّ بشرط.</li>
+    <li class="fragment">إيجاد الصفّ الأكبر مجموعًا، والتحويل (transpose)، وفحص لوحة <code class="i">char[,]</code>.</li>
+    <li class="fragment">تمرير مصفوفة ثنائية إلى عملية وإرجاعها، واستعمال <code class="i">foreach</code>.</li>
+  </ul>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: صفّ وعمود، والعدّ يبدأ من 0</h2>
+  <div class="cols">
+    <div>
+      <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-hl="1:2" data-name="m"></div>
+    </div>
+    <div>
+      <p>3 صفوف × 4 أعمدة = 12 خانة.</p>
+      <p class="fragment">الخانة الملوّنة: الصفّ <b>1</b> (الثاني) والعمود <b>2</b> (الثالث).</p>
+      <div class="callout fragment"><b class="h">اسمها</b><code class="i">m[1, 2]</code> وقيمتها <b>7</b>. الأول دائمًا <b>الصفّ</b>، والثاني <b>العمود</b>.</div>
+    </div>
+  </div>
+</section>
+<!-- 5 ========== DECLARATION ========== -->
+<section class="slide">
+  <h2>التصريح: <span class="en">new int[3, 4]</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int[,] m = new int[3, 4];
+double[,] d = new double[2, 2];
+bool[,] b = new bool[2, 2];
+string[,] st = new string[2, 2];
+char[,] ch = new char[2, 2];
+    </pre>
+    <div>
+      <p class="small">فاصلة واحدة داخل الأقواس المربّعة = بُعدان. الرقم الأول عدد الصفوف، والثاني عدد الأعمدة.</p>
+    </div>
+  </div>
+  <h3 class="fragment">القيم الابتدائية (قبل أن نكتب شيئًا)</h3>
+  <table class="cmp fragment">
+    <tr><td class="ltr">int</td><td class="ltr">double</td><td class="ltr">bool</td><td class="ltr">string</td><td class="ltr">char</td></tr>
+    <tr><td class="ltr">0</td><td class="ltr">0</td><td class="ltr">False</td><td class="ltr">null</td><td class="ltr">'\0' (الرمز رقم 0)</td></tr>
+  </table>
+</section>
+<!-- 6 ========== INITIALIZER ========== -->
+<section class="slide">
+  <h2>التهيئة المباشرة: كل صفّ بين أقواس</h2>
+  <div class="cols">
+    <div><pre class="code xs" data-walk="1-2|3|4|5|1-6" data-caps="القيم كلّها بين قوسين كبيرين|الصفّ 0 (الأول)|الصفّ 1 (الثاني)|الصفّ 2 (الثالث)|ثلاثة صفوف بأربعة أعمدة">
+int[,] m =
+{
+    { 1, 2, 3, 4 },
+    { 5, 6, 7, 8 },
+    { 9, 10, 11, 12 }
+};
+    </pre></div>
+    <div>
+      <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-name="m"></div>
+    </div>
+  </div>
+  <div class="small muted fragment">يجب أن تحتوي كل الصفوف على العدد نفسه من القيم. ويمكن أيضًا: <code class="i">string[,] names = { {"Ali","Sara"}, {"Omar","Lina"} };</code></div>
+</section>
+<!-- 7 ========== SIZES ========== -->
+<section class="slide">
+  <h2>الأحجام: <span class="en">GetLength</span> و <span class="en">Length</span></h2>
+  <table class="cmp">
+    <tr><th>التعبير</th><th>معناه</th><th>قيمته في مثالنا (3×4)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.GetLength(0)</code></td><td>عدد الصفوف</td><td class="ltr">3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.GetLength(1)</code></td><td>عدد الأعمدة</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.Length</code></td><td>عدد الخانات كلّها</td><td class="ltr">12</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">فخّ</b>في المصفوفة العادية <code class="i">Length</code> هو عدد الحدود. في الثنائية هو <b>الصفوف × الأعمدة</b>، فلا تستعملوه حدًّا لحلقة الصفوف.</div>
+  <p class="fragment small">آخر مؤشّر صفّ <code class="i">GetLength(0) - 1</code> وآخر مؤشّر عمود <code class="i">GetLength(1) - 1</code>.</p>
+</section>
+<!-- 8 ========== ACCESS ========== -->
+<section class="slide">
+  <h2>القراءة والكتابة في خانة</h2>
+  <div class="cols">
+    <pre class="code sm">
+m[1, 2] = 100;
+Console.WriteLine(m[1, 2]);
+int x = m[0, 3] + m[2, 0];
+    </pre>
+    <div>
+      <div class="out fragment">100</div>
+      <p class="small fragment">بعد الكتابة صارت الخانة (1,2) تساوي 100، و <code class="i">x = 4 + 9 = 13</code>.</p>
+    </div>
+  </div>
+  <h3 class="fragment">لا تكتبوا <code class="i">m[1][2]</code></h3>
+  <div class="out fragment">error CS0022: Wrong number of indices inside []; expected 2</div>
+  <div class="small muted fragment">الفاصلة داخل قوس واحد: <code class="i">m[1, 2]</code>. (الأقواس المتتالية لمصفوفة من المصفوفات، ولن نتناولها.)</div>
+</section>
+<!-- 8b ========== FILL: MULT TABLE ========== -->
+<section class="slide">
+  <h2>الكتابة بحلقتين: ملء جدول الضرب</h2>
+  <div class="cols">
+    <pre class="code xs">
+int[,] t = new int[4, 4];
+for (int r = 0; r &lt; 4; r++)
+{
+    for (int c = 0; c &lt; 4; c++)
+        t[r, c] = (r + 1) * (c + 1);
+}
+    </pre>
+    <div data-grid="1,2,3,4;2,4,6,8;3,6,9,12;4,8,12,16" data-hl="2:3" data-name="t" class="fragment"></div>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>الخانة <code class="i">t[2, 3]</code> في الصفّ 2 والعمود 3 قيمتها <code class="i">(2 + 1) * (3 + 1)</code> أي <b>12</b>. أي أننا <b>نكتب</b> بنفس حلقتَي المسح، وقيمة الخانة تُحسب من رقم صفّها وعمودها.</div>
+</section>
+
+<!-- 8c ========== INPUT 2D ========== -->
+<section class="slide">
+  <h2>قراءة الجدول من المستخدم</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int[,] g = new int[2, 3];
+for (int r = 0; r &lt; 2; r++)
+{
+    for (int c = 0; c &lt; 3; c++)
+    {
+        Console.Write("g[" + r + "," + c + "]: ");
+        g[r, c] = int.Parse(Console.ReadLine());
+    }
+}
+    </pre>
+    <div class="out fragment">g[0,0]: <span class="in">4</span>
+g[0,1]: <span class="in">9</span>
+g[0,2]: <span class="in">1</span>
+g[1,0]: <span class="in">7</span>
+g[1,1]: <span class="in">2</span>
+g[1,2]: <span class="in">5</span></div>
+  </div>
+  <div class="callout fragment small"><b class="h">الترتيب</b>المستخدم يُدخل الخانات صفًّا بعد صفّ، فنفس ترتيب المسح. (الأرقام المطبوعة بالأزرق هي ما يكتبه المستخدم.)</div>
+</section>
+
+<!-- 9 ========== PRINT LOOPS ========== -->
+<section class="slide">
+  <h2>المسح بحلقتين متداخلتين: طباعة الجدول</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs lnum" data-walk="1-2|3|4|5|1-6" data-caps="الحلقة الخارجية: r = رقم الصفّ|الحلقة الداخلية: c = رقم العمود، تمرّ على كل أعمدة هذا الصفّ|نطبع الخانة m[r, c] ثم مسافة|بعد انتهاء الصفّ ننتقل لسطر جديد|ثم تتقدّم الخارجية إلى الصفّ التالي">
+for (int r = 0; r &lt; m.GetLength(0); r++)
+{
+    for (int c = 0; c &lt; m.GetLength(1); c++)
+        Console.Write(m[r, c] + " ");
+    Console.WriteLine();
+}
+    </pre></div>
+    <div class="out fragment">1 2 3 4
+5 6 7 8
+9 10 11 12</div>
+  </div>
+  <div class="callout fragment"><b class="h">قاعدة الحلقتين</b>الداخلية تُنهي <b>دورتها كاملة</b> من أجل كل قيمة للخارجية. أي أن الجدول يُمسَح <b>صفًّا بعد صفّ</b>، ومن اليسار إلى اليمين.</div>
+</section>
+<!-- 10 ========== TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع الحلقتين: مجموع مصفوفة 2×3</h2>
+  <div class="cols wide-r">
+    <table class="trace">
+      <tr><th>r</th><th>c</th><th>m[r, c]</th><th>sum</th></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="chg">1</td></tr>
+      <tr><td>0</td><td>1</td><td>2</td><td class="chg">3</td></tr>
+      <tr><td>0</td><td>2</td><td>3</td><td class="chg">6</td></tr>
+      <tr><td>1</td><td>0</td><td>4</td><td class="chg">10</td></tr>
+      <tr><td>1</td><td>1</td><td>5</td><td class="chg">15</td></tr>
+      <tr><td>1</td><td>2</td><td>6</td><td class="chg">21</td></tr>
+    </table>
+    <div>
+      <pre class="code xs">
+// m = { {1,2,3}, {4,5,6} }
+int sum = 0;
+for (int r = 0; r &lt; 2; r++)
+    for (int c = 0; c &lt; 3; c++)
+        sum += m[r, c];
+      </pre>
+      <div class="callout fragment"><b class="h">لاحظوا</b><code class="i">c</code> يعود إلى 0 كلّما زاد <code class="i">r</code>. عدد الصفوف في الجدول = 2×3 = 6.</div>
+    </div>
+  </div>
+</section>
+<!-- 11 ========== SUMS ========== -->
+<section class="slide">
+  <h2>مجموع الكل، ومجموع صفّ، ومجموع عمود</h2>
+  <div class="cols c3">
+    <div>
+      <h3>الكل</h3>
+      <pre class="code xs">
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    s += m[r, c];
+      </pre>
+      <div class="out fragment">78</div>
+    </div>
+    <div class="fragment">
+      <h3>الصفّ 1 فقط</h3>
+      <pre class="code xs">
+int s = 0;
+for (int c = 0; c &lt; 4; c++)
+    s += m[1, c];
+      </pre>
+      <div class="out">26</div>
+      <div class="small">حلقة واحدة، والصفّ ثابت.</div>
+    </div>
+    <div class="fragment">
+      <h3>العمود 2 فقط</h3>
+      <pre class="code xs">
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+    s += m[r, 2];
+      </pre>
+      <div class="out">21</div>
+      <div class="small">حلقة واحدة، والعمود ثابت.</div>
+    </div>
+  </div>
+  <div class="small muted fragment">للتحقّق: الصفّ 1 = 5+6+7+8 = 26، والعمود 2 = 3+7+11 = 21.</div>
+</section>
+<!-- 12 ========== MAX / COUNT ========== -->
+<section class="slide">
+  <h2>الأكبر والعدّ بشرط</h2>
+  <div class="cols">
+    <div>
+      <h3>أكبر خانة</h3>
+      <pre class="code xs">
+int max = m[0, 0];
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    if (m[r, c] &gt; max)
+      max = m[r, c];
+      </pre>
+      <div class="out fragment">12</div>
+    </div>
+    <div class="fragment">
+      <h3>كم عددًا زوجيًّا؟</h3>
+      <pre class="code xs">
+int cnt = 0;
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    if (m[r, c] % 2 == 0)
+      cnt++;
+      </pre>
+      <div class="out">6</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">النمط نفسه</b>هي أنماط المصفوفة العادية (أكبر، عدّ) لكن بحلقتين بدل حلقة. نبدأ <code class="i">max</code> من <code class="i">m[0, 0]</code> لا من 0.</div>
+</section>
+<!-- 13 ========== MAX ROW ========== -->
+<section class="slide">
+  <h2>أيّ صفّ مجموعه الأكبر؟</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3|4-6|7-8|9|10-13|15" data-caps="best رقم أفضل صفّ، bestSum مجموعه (نبدأ بـ -1)|لكل صفّ نصفّر s ونحسب مجموعه من جديد|حلقة داخلية تجمع خانات هذا الصفّ|هل مجموع هذا الصفّ أكبر مما سبق؟|نحفظ المجموع ورقم الصفّ|النتيجة: رقم أفضل صفّ">
+static int MaxRow(int[,] m)
+{
+    int best = 0, bestSum = -1;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+    {
+        int s = 0;
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            s += m[r, c];
+        if (s &gt; bestSum)
+        {
+            bestSum = s;
+            best = r;
+        }
+    }
+    return best;
+}
+    </pre></div>
+    <table class="trace">
+      <tr><th>r</th><th>s</th><th>best</th><th>bestSum</th></tr>
+      <tr><td>0</td><td>10</td><td class="chg">0</td><td class="chg">10</td></tr>
+      <tr><td>1</td><td>26</td><td class="chg">1</td><td class="chg">26</td></tr>
+      <tr><td>2</td><td>42</td><td class="chg">2</td><td class="chg">42</td></tr>
+    </table>
+  </div>
+</section>
+<!-- 14 ========== SUM TABLE ========== -->
+<section class="slide">
+  <h2>جدول المجاميع: مجموع كل صفّ وكل عمود</h2>
+  <div class="cols">
+    <pre class="code xs">
+int[] rowSum = new int[3];
+int[] colSum = new int[4];
+for (int r = 0; r &lt; 3; r++)
+    for (int c = 0; c &lt; 4; c++)
+    {
+        rowSum[r] += m[r, c];
+        colSum[c] += m[r, c];
+    }
+    </pre>
+    <div class="fragment">
+      <table class="trace ltr" data-static>
+        <tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>rowSum</th></tr>
+        <tr><th>0</th><td>1</td><td>2</td><td>3</td><td>4</td><td class="chg">10</td></tr>
+        <tr><th>1</th><td>5</td><td>6</td><td>7</td><td>8</td><td class="chg">26</td></tr>
+        <tr><th>2</th><td>9</td><td>10</td><td>11</td><td>12</td><td class="chg">42</td></tr>
+        <tr><th>colSum</th><td class="chg">15</td><td class="chg">18</td><td class="chg">21</td><td class="chg">24</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">فكرة</b>كل خانة تساهم في مصفوفتين عدّادتين مرة واحدة. ننتقل من ثنائية إلى أحادية دون حلقة إضافية.</div>
+</section>
+<!-- 15 ========== DIAGONALS ========== -->
+<section class="slide">
+  <h2>القطر والقطر المعاكس (مصفوفة مربّعة)</h2>
+  <div class="cols">
+    <div>
+      <div data-grid="2,7,1;4,5,9;8,3,6" data-hl="0:0,1:1,2:2" data-name="q"></div>
+      <div class="small muted">القطر: الصف = العمود، <code class="i">q[i, i]</code></div>
+            <div data-grid="2,7,1;4,5,9;8,3,6" data-hl="0:2,1:1,2:0" data-name="q"></div>
+      <div class="small muted">المعاكس: <code class="i">q[i, n-1-i]</code></div>
+    </div>
+    <div>
+      <pre class="code xs">
+int n = 3, d1 = 0, d2 = 0;
+for (int i = 0; i &lt; n; i++)
+{
+    d1 += q[i, i];
+    d2 += q[i, n - 1 - i];
+}
+      </pre>
+      <table class="trace">
+        <tr><th>i</th><th>q[i,i]</th><th>q[i,2-i]</th><th>d1</th><th>d2</th></tr>
+        <tr><td>0</td><td>2</td><td>1</td><td class="chg">2</td><td class="chg">1</td></tr>
+        <tr><td>1</td><td>5</td><td>5</td><td class="chg">7</td><td class="chg">6</td></tr>
+        <tr><td>2</td><td>6</td><td>8</td><td class="chg">13</td><td class="chg">14</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- 16 ========== TRANSPOSE ========== -->
+<section class="slide">
+  <h2>التبديل بين الصفوف والأعمدة <span class="en">Transpose</span></h2>
+  <div class="cols">
+    <div><div class="small">قبل <code class="i">q</code></div><div data-grid="2,7,1;4,5,9;8,3,6" data-name="q"></div></div>
+    <div class="fragment"><div class="small">بعد <code class="i">t</code> (الصفّ صار عمودًا)</div><div data-grid="2,4,8;7,5,3;1,9,6" data-name="t"></div></div>
+  </div>
+  <pre class="code xs fragment">
+int[,] t = new int[3, 3];
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt; 3; j++)
+        t[j, i] = q[i, j];
+  </pre>
+  <div class="small muted fragment">القطر لا يتحرّك. لاحظوا <code class="i">t[j, i] = q[i, j]</code>: مؤشّرا الصفّ والعمود يتبادلان. نكتب في مصفوفة <b>جديدة</b> لأن التبديل في المكان نفسه يحتاج حذرًا.</div>
+</section>
+<!-- 17 ========== BOARD ========== -->
+<section class="slide">
+  <h2>لوحة لعبة: <span class="en">char[,]</span></h2>
+  <div class="cols">
+    <div>
+      <div data-grid="X,O,X;O,X,O;X,X,X" data-hl="2:0,2:1,2:2" data-name="b"></div>
+    </div>
+    <div>
+      <pre class="code xs">
+char[,] b =
+{
+    { 'X', 'O', 'X' },
+    { 'O', 'X', 'O' },
+    { 'X', 'X', 'X' }
+};
+      </pre>
+      <div class="callout ok fragment"><b class="h">من يربح؟</b>الصفّ 2 كلّه <code class="i">'X'</code>. سنكتب عملية الفحص في أسئلة الامتحان.</div>
+    </div>
+  </div>
+  <div class="small muted fragment">لوحة فارغة: نملأ كل الخانات بـ <code class="i">'.'</code> بحلقتين، فالقيمة الابتدائية لـ <code class="i">char</code> ليست مسافة.</div>
+</section>
+<!-- 18 ========== METHODS ========== -->
+<section class="slide">
+  <h2>تمرير المصفوفة الثنائية إلى عملية وإرجاعها</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Sum(int[,] m)
+{
+    int s = 0;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            s += m[r, c];
+    return s;
+}
+    </pre>
+    <pre class="code xs">
+static void Fill(int[,] m, int v)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            m[r, c] = v;
+}
+    </pre>
+  </div>
+  <div class="callout fragment"><b class="h">النمط</b>الوسيط <code class="i">int[,] m</code> بلا أحجام، والعملية تسأل <code class="i">GetLength</code>. المصفوفة <b>توجيهة</b>: <code class="i">Fill(z, 7)</code> تغيّر مصفوفة المستدعي نفسها. من أجل <code class="i">z = new int[3, 4]</code>: <code class="i">z[2, 3]</code> ← 7 و <code class="i">Sum(z)</code> ← 84.</div>
+</section>
+<!-- 18a ========== FLATTEN ========== -->
+<section class="slide">
+  <h2>من ثنائية إلى أحادية: <span class="en">Flatten</span> <span class="tag">متقدّم</span></h2>
+  <p class="small">نريد مصفوفة أحادية فيها كل حدود المصفوفة الثنائية صفًّا بعد صفّ. مع <code class="i">k</code> عدّاد لمكان الكتابة.</p>
+  <div class="cols">
+    <pre class="code xs" data-walk="3-4|5-10|11" data-caps="الحجم = عدد الصفوف × عدد الأعمدة، و k أول خانة حرّة|حلقتان متداخلتان: نكتب كل خانة ثم نزيد k|نُرجِع المصفوفة الجديدة">
+static int[] Flatten(int[,] m)
+{
+    int[] res = new int[m.GetLength(0) * m.GetLength(1)];
+    int k = 0;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+        {
+            res[k] = m[r, c];
+            k++;
+        }
+    return res;
+}
+    </pre>
+    <div>
+      <div data-grid="3,1,3;2,1,4" data-name="m"></div>
+      <div data-array="3,1,3,2,1,4" data-name="res" class="fragment"></div>
+      <div class="small fragment">وبعدها نستعمل <code class="i">Distinct</code> (B15): <code class="i">Distinct(Flatten(m))</code> ← <code class="i">3 1 2 4</code>، فعدد القيم المختلفة في <code class="i">m</code> هو <code class="i">Distinct(Flatten(m)).Length = 4</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18b ========== TOGRID ========== -->
+<section class="slide">
+  <h2>العكس: من أحادية إلى ثنائية <span class="tag">متقدّم</span></h2>
+  <p class="small">المصفوفة الأحادية <code class="i">arr</code> فيها <code class="i">rows * cols</code> حدّ؛ الخانة <code class="i">[r, c]</code> تأخذ الحدّ ذا المؤشّر <code class="i">r * cols + c</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[,] ToGrid(int[] arr, int rows, int cols)
+{
+    int[,] m = new int[rows, cols];
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            m[r, c] = arr[r * cols + c];
+    return m;
+}
+    </pre>
+    <div>
+      <div data-array="1,2,3,4,5,6" data-name="arr"></div>
+      <div data-grid="1,2,3;4,5,6" data-name="m" class="fragment"></div>
+      <table class="cmp small fragment">
+        <tr><th><code class="i">[r, c]</code></th><th><code class="i">r * 3 + c</code></th><th>القيمة</th></tr>
+        <tr><td class="ltr">[0, 2]</td><td class="ltr">0 * 3 + 2 = 2</td><td>3</td></tr>
+        <tr><td class="ltr">[1, 0]</td><td class="ltr">1 * 3 + 0 = 3</td><td>4</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 18c ========== ROW DUPLICATES ========== -->
+<section class="slide">
+  <h2>تمرين: هل في الصفّ قيمة مكرّرة؟ <span class="tag">متقدّم</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">RowHasDuplicate(m, r)</code> ثم <code class="i">AllRowsDistinct(m)</code> (كل صفّ بلا تكرار). مثال: في <code class="i">{{3,1,3},{2,1,4}}</code> الصفّ 0 فيه تكرار (3) والصفّ 1 لا.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static bool RowHasDuplicate(int[,] m, int r)
+{
+    for (int c1 = 0; c1 &lt; m.GetLength(1); c1++)
+        for (int c2 = c1 + 1; c2 &lt; m.GetLength(1); c2++)
+            if (m[r, c1] == m[r, c2]) return true;
+    return false;
+}
+      </pre>
+      <pre class="code xxs">
+static bool AllRowsDistinct(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        if (RowHasDuplicate(m, r)) return false;
+    return true;
+}
+      </pre>
+    </div>
+    <div class="small"><code class="i">RowHasDuplicate(m,0)</code> = True، <code class="i">RowHasDuplicate(m,1)</code> = False، <code class="i">AllRowsDistinct(m)</code> = False. الحلقة الداخلية تبدأ من <code class="i">c1 + 1</code> لنقارن كل زوج مرّة واحدة ولا نقارن الخانة بنفسها.</div>
+  </details>
+</section>
+
+<!-- 19 ========== FOREACH ========== -->
+<section class="slide">
+  <h2><span class="en">foreach</span> على مصفوفة ثنائية</h2>
+  <div class="cols">
+    <pre class="code sm">
+int[,] a = { { 1, 2, 3 }, { 4, 5, 6 } };
+foreach (int x in a)
+    Console.Write(x + " ");
+    </pre>
+    <div class="out fragment">1 2 3 4 5 6</div>
+  </div>
+  <ul>
+    <li class="fragment">تمرّ <code class="i">foreach</code> على كل الخانات <b>صفًّا بعد صفّ</b>.</li>
+    <li class="fragment">لا نعرف فيها رقم الصفّ ولا العمود، ولا نستطيع التعديل. تصلح للمجاميع والأكبر والعدّ فقط.</li>
+    <li class="fragment">عندما نحتاج الصفّ أو العمود (قطر، مجموع صفّ، ملء) نستعمل <code class="i">for</code> المتداخلة.</li>
+  </ul>
+</section>
+<!-- 20 ========== ERRORS ========== -->
+<section class="slide">
+  <h2>الخروج عن حدود المصفوفة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(m[3, 0]);
+Console.WriteLine(m[0, 4]);
+      </pre>
+      <div class="small muted">m مصفوفة 3×4: آخر صفّ 2 وآخر عمود 3.</div>
+      <div class="out fragment">IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+    </div>
+    <div class="fragment">
+      <h3>خطأ الخلط بين الصفّ والعمود</h3>
+      <pre class="code xs">
+for (int r = 0; r &lt; m.GetLength(1); r++)
+    Console.Write(m[r, 0] + " ");
+      </pre>
+      <div class="out">1 5 9 IndexOutOfRangeException</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لماذا؟</b>حدّ الصفوف يجب أن يكون <code class="i">GetLength(0)</code> (=3). كتبنا <code class="i">GetLength(1)</code> (=4) فوصل <code class="i">r</code> إلى 3. في المصفوفة المربّعة لا يظهر هذا الخطأ أبدًا، فاحذروا.</div>
+</section>
+<!-- 21 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <div class="cols c3">
+    <div class="callout bad"><b class="h">1) الصفّ والعمود</b>كتابة <code class="i">m[c, r]</code> بدل <code class="i">m[r, c]</code>. الأول دائمًا الصفّ.</div>
+    <div class="callout bad fragment"><b class="h">2) استعمال <code class="i">Length</code></b>هو عدد كل الخانات (12) وليس الصفوف ولا الأعمدة.</div>
+    <div class="callout bad fragment"><b class="h">3) نسيان التصفير</b>مجموع كل صفّ يحتاج <code class="i">s = 0</code> <b>داخل</b> حلقة الصفوف، لا خارجها.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">وأيضًا</b>الصيغة <code class="i">m[1][2]</code> خطأ ترجمة، وتهيئة صفوف بأطوال مختلفة خطأ، وتعديل خانة داخل <code class="i">foreach</code> غير ممكن.</div>
+</section>
+<!-- 22 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا تطبع الشيفرة؟ وما هدفها بكلمات؟</p>
+  <div class="cols">
+    <pre class="code xs">
+int[,] a = { { 1, 2, 3 },
+             { 4, 5, 6 },
+             { 7, 8, 9 } };
+int s = 0;
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt; 3; j++)
+        if (i &lt; j)
+            s += a[i, j];
+Console.WriteLine(s);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>j</th><th>a[i, j]</th><th>s</th></tr>
+        <tr><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+        <tr><td>0</td><td>2</td><td>3</td><td>5</td></tr>
+        <tr><td>1</td><td>2</td><td>6</td><td>11</td></tr>
+      </table>
+      <div class="out">11</div>
+      <div class="small"><b>الهدف:</b> مجموع الخانات <b>فوق القطر</b> (الصفّ أصغر من العمود).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة التتبّع والهدف في الفصل الأول، نموذج 899371</div>
+</section>
+<!-- 23 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p>اكتبوا عملية <code class="i">IsSymmetric</code> تستقبل مصفوفة مربّعة <code class="i">int[,]</code> وتُرجع <code class="i">true</code> إذا كانت <b>متناظرة</b> (<code class="i">m[i, j] == m[j, i]</code> لكل خانة). مثال: <code class="i">{{1,2},{2,5}}</code> ← true، و <code class="i">{{1,2},{3,5}}</code> ← false.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static bool IsSymmetric(int[,] m)
+{
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+        for (int j = 0; j &lt; i; j++)
+            if (m[i, j] != m[j, i])
+                return false;
+    return true;
+}
+      </pre>
+      <div class="small">نفحص المثلّث تحت القطر فقط (<code class="i">j &lt; i</code>) لأن الفحص يتكرّر. عند أول اختلاف نُرجع <code class="i">false</code> فورًا، وبعد الحلقتين فقط نُرجع <code class="i">true</code>.</div>
+    </div>
+  </details>
+</section>
+<!-- 24 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>لوحة «إكس–أو» مصفوفة <code class="i">char[,]</code> حجمها 3×3. اكتبوا عملية <code class="i">RowWins</code> تستقبل اللوحة ورمزًا <code class="i">p</code> وتُرجع <code class="i">true</code> إذا وُجد صفّ <b>كلّه</b> <code class="i">p</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l">
+      <pre class="code xs">
+static bool RowWins(char[,] b, char p)
+{
+    for (int r = 0; r &lt; b.GetLength(0); r++)
+    {
+        bool all = true;
+        for (int c = 0; c &lt; b.GetLength(1); c++)
+            if (b[r, c] != p) all = false;
+        if (all) return true;
+    }
+    return false;
+}
+      </pre>
+      <div class="small">على لوحة الشريحة 17: <code class="i">RowWins(b, 'X')</code> ← true، و <code class="i">RowWins(b, 'O')</code> ← false. نعيد <code class="i">all = true</code> مع كل صفّ جديد (نمط «هل كلّهم؟»).</div>
+    </div>
+  </details>
+</section>
+<!-- 24b ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">ما هدف العملية؟</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">ماذا تُرجِع <code class="i">Foo(a)</code> للمصفوفة الظاهرة؟ وما هدف العملية؟</p>
+  <div class="cols">
+    <pre class="code xxs">
+static int Foo(int[,] a)
+{
+    int cnt = 0;
+    for (int r = 0; r &lt; a.GetLength(0); r++)
+    {
+        if (a[r, 0] == a[r, a.GetLength(1) - 1])
+            cnt++;
+    }
+    return cnt;
+}
+    </pre>
+    <div data-grid="1,2,1;3,4,5;7,7,7;0,9,0" data-name="a"></div>
+  </div>
+  <details class="sol"><summary>الحل</summary>
+    <div class="small">الصفوف 0 و 2 و 3: الخانتان الأولى والأخيرة <b>متساويتان</b> (1 و 1 ، 7 و 7 ، 0 و 0). والصفّ 1: مختلفتان (3 و 5). فتُرجِع <b>3</b>. <b>الهدف:</b> عدد الصفوف التي خانتها الأولى تساوي خانتها الأخيرة (حلقة واحدة على الصفوف).</div>
+  </details>
+  <div class="src">على نمط: أسئلة «ما هدف العملية؟» نموذج 899371</div>
+</section>
+
+<!-- 25 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">عرّفنا <code class="i">int[,] a = new int[4, 5];</code> فما قيمة <code class="i">a.GetLength(1)</code> ؟</div>
+    <button class="opt">4</button><button class="opt">20</button><button class="opt">5</button><button class="opt">9</button>
+    <div class="why callout ok">الرقم الثاني = عدد الأعمدة = 5. أما 4 فهو <code class="i">GetLength(0)</code> (الصفوف)، و 20 هو <code class="i">Length</code>.</div>
+  </div>
+</section>
+<!-- 26 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">int[,] m = new int[3, 4];</code> أو بقيم: صفوف أولًا ثم أعمدة، والعدّ يبدأ من 0. الخانة <code class="i">m[r, c]</code>.</li>
+    <li><code class="i">GetLength(0)</code> = الصفوف، <code class="i">GetLength(1)</code> = الأعمدة، <code class="i">Length</code> = الكل.</li>
+    <li>المسح: حلقتان متداخلتان، الخارجية للصفوف والداخلية للأعمدة. الجدول يُمسح صفًّا صفًّا.</li>
+    <li>الأنماط: المجموع، الأكبر، العدّ، صفّ/عمود، القطر <code class="i">m[i, i]</code> والمعاكس <code class="i">m[i, n-1-i]</code>، Transpose.</li>
+    <li>تُمرَّر كتوجيهة إلى العمليات. <code class="i">foreach</code> للقراءة فقط.</li>
+  </ul>
+</section>
+<!-- 27 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> صرّحوا عن مصفوفة 4×4 واملؤوها بجدول الضرب (<code class="i">m[r, c] = (r+1) * (c+1)</code>) ثم اطبعوها.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجع مجموع الحافّة الخارجية (الصفّ الأول والأخير والعمود الأول والأخير) لمصفوفة 5×5.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجع رقم العمود الأكبر مجموعًا.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تفحص هل مصفوفة مربّعة <b>أحادية</b> (قطرها كلّه 1 وغيره 0).</li>
+    <li><span class="lvl l3">صعب</span> على لوحة <code class="i">char[,]</code> اكتبوا <code class="i">ColWins</code> و <code class="i">DiagWins</code>، ثم عملية <code class="i">Winner</code> تُرجع <code class="i">'X'</code> أو <code class="i">'O'</code> أو <code class="i">'-'</code>.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: عملية <code class="i">Rotate</code> تُرجع المصفوفة المربّعة بعد تدويرها 90 درجة (تلميح: transpose ثم عكس كل صفّ).</li>
+  </ol>
+</section>
+
+<!-- 28 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 2) border sum (5x5)
+static int Border(int[,] m)
+{
+    int s = 0;
+    for (int r = 0; r &lt; 5; r++)
+        for (int c = 0; c &lt; 5; c++)
+            if (r == 0 || r == 4 || c == 0 || c == 4)
+                s += m[r, c];
+    return s;
+}
+    </pre>
+    <pre class="code xs">
+// 3) column with the largest sum
+static int MaxCol(int[,] m)
+{
+    int best = 0, bestSum = -1;
+    for (int c = 0; c &lt; m.GetLength(1); c++)
+    {
+        int s = 0;
+        for (int r = 0; r &lt; m.GetLength(0); r++)
+            s += m[r, c];
+        if (s &gt; bestSum) { bestSum = s; best = c; }
+    }
+    return best;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b>البند 1: جدول الضرب في الشريحة 10 (<code class="i">1 2 3 4 / 2 4 6 8 / 3 6 9 12 / 4 8 12 16</code>). <code class="i">MaxCol</code> على <code class="i">{{1..4},{5..8},{9..12}}</code> ← 3 (مجموعه 24).</div>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 4) identity matrix
+static bool IsIdentity(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+        {
+            if (r == c &amp;&amp; m[r, c] != 1) return false;
+            if (r != c &amp;&amp; m[r, c] != 0) return false;
+        }
+    return true;
+}
+    </pre>
+    <pre class="code xs">
+// 6) rotate 90 degrees clockwise
+static int[,] Rotate(int[,] m)
+{
+    int n = m.GetLength(0);
+    int[,] t = new int[n, n];
+    for (int r = 0; r &lt; n; r++)
+        for (int c = 0; c &lt; n; c++)
+            t[c, n - 1 - r] = m[r, c];
+    return t;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">تفسير التدوير</b>الخانة <code class="i">m[r, c]</code> تذهب إلى <code class="i">t[c, n-1-r]</code>: هذا مكافئ transpose ثم عكس كل صفّ. (البند 5: <code class="i">ColWins</code> و <code class="i">DiagWins</code> بنفس نمط <code class="i">RowWins</code> في السؤال 3.)</div>
+</section>
+
+</body>
+</html>

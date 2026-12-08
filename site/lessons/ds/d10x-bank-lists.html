@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بنك تمارين: القوائم المترابطة</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="10">
+<meta name="lesson:id" content="D10X">
+<meta name="lesson:summary" content="62 تمرينًا مصنّفة بالمستوى (سهل ← تحدٍّ) على الحلقة Node والقوائم المترابطة: مرور، إدخال، حذف، دمج، تقاطع، إعادة ترتيب الروابط، وأسئلة بأسلوب الامتحان.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- ========== TITLE ========== -->
+<section class="slide title">
+  <h1>بنك تمارين: القوائم المترابطة</h1>
+  <div class="sub">62 تمرينًا مصنّفة بالمستوى — من الحلقة Node حتى الدمج وإعادة ترتيب الروابط</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">يرافق الدروس D08–D10</span></div>
+</section>
+
+<section class="slide">
+  <h2>كيف نستعمل هذا البنك؟</h2>
+  <ul class="small">
+    <li>كل تمرين في شريحة (أو شريحتين إن كان حلّه طويلًا): نصّ، مثال بمُخرجات من <b>تشغيل فعلي</b>، تلميح اختياري، ثم <b>الحل</b> داخل «الحل» (اضغطوا لفتحه).</li>
+    <li>الأمثلة تُكتب <code class="i">1&gt;2&gt;3</code> بمعنى سلسلة قيمها 1 ثم 2 ثم 3، و<code class="i">null</code> بمعنى سلسلة فارغة.</li>
+    <li>الشرائح مرتّبة بالموضوع، وفي آخر البنك <b>فهرس</b> يسهّل اختيار واجب مناسب.</li>
+    <li>لا يهمّ عدد التمارين: أعطوا الطلاب بضعة تمارين في كل مرة؛ كلما حلّوا أكثر تعمّقوا أكثر.</li>
+  </ul>
+  <div class="cols c3">
+    <div class="center"><span class="lvl l1">سهل</span><div class="small">تطبيق مباشر لفكرة واحدة · <b>12</b> تمرينًا</div></div>
+    <div class="center"><span class="lvl l2">متوسط</span><div class="small">فكرتان أو تتبّع نحو 10 خطوات · <b>23</b></div></div>
+    <div class="center"><span class="lvl l3">صعب</span><div class="small">مستوى الامتحان: تصميم وحالات حدّية · <b>19</b></div></div>
+  </div>
+  <div class="center"><div><span class="lvl l4">تحدٍّ</span> <span class="small">يتجاوز المعتاد في الامتحان ويحتاج بصيرة · <b>8</b></span></div></div>
+</section>
+
+<section class="slide">
+  <h2>عمليات جاهزة نفترض وجودها</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int Size(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+
+static bool Exists(Node&lt;int&gt; lst, int x)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() == x)
+            return true;
+    return false;
+}
+</pre>
+    <div>
+      <p class="small">من الدرس D09 نستعمل <code class="i">Size</code> و<code class="i">Exists</code>. وفي الأمثلة تطبع <code class="i">Print(lst)</code> قيم السلسلة مفصولة بـ <code class="i">&gt;</code> (أو <code class="i">null</code> للفارغة).</p>
+      <div class="callout"><b class="h">قاعدة الامتحان</b>يجوز استعمال عمليات <code class="i">Node</code> دون كتابتها؛ أي عملية مساعدة أخرى يجب كتابتها (أو إعادة استعمال بند سابق).</div>
+      <div class="callout warn"><b class="h">قبل كل حل</b>اسألوا: ماذا لو كانت القائمة فارغة؟ حلقة واحدة؟ هل يتغيّر <b>الرأس</b>؟</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>الحلقات والتوجيهات</h2>
+  <p class="muted">توجيهات، أسماء متعدّدة لحلقة واحدة، تغيير الروابط يدويًا (D08).</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 1: اسمان لحلقة واحدة <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">ماذا تطبع الشيفرة التالية؟ ولماذا لا تطبع <code class="i">a</code> و<code class="i">b</code> العدد نفسه؟</p>
+<pre class="code xs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(5);
+Node&lt;int&gt; b = a;
+b.SetValue(9);
+Node&lt;int&gt; c = new Node&lt;int&gt;(a.GetValue() + 1);
+a = c;
+Console.WriteLine(a.GetValue() + " " + b.GetValue());
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+// run output
+10 9
+</pre>
+<p class="small">بعد <code class="i">b = a</code> يشير الاسمان إلى حلقة واحدة، فتغيير القيمة عبر <code class="i">b</code> صار 9 عند الاثنين. ثم أنشأنا حلقة جديدة قيمتها 10 ووجّهنا <code class="i">a</code> إليها، وبقيت <code class="i">b</code> على الحلقة القديمة.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 2: تخطّي حلقة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">ماذا تطبع الشيفرة؟ ارسموا السلسلة بعد كل سطر.</p>
+<pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; p = lst.GetNext();
+p.SetValue(p.GetValue() * 10);
+lst.SetNext(p.GetNext());
+Console.WriteLine(lst.GetValue());
+Console.WriteLine(lst.GetNext().GetValue());
+Console.WriteLine(lst.GetNext().HasNext());
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+// run output
+1
+3
+False
+</pre>
+<p class="small"><code class="i">p</code> هي الحلقة الثانية؛ غيّرنا قيمتها إلى 20 ثم أخرجناها من السلسلة بالسطر الرابع، فصارت السلسلة <code class="i">1&gt;3</code> وتغيير 20 لا أثر له. آخر حلقة (3) ليس لها تالية.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 3: تبديل القيمتين الطرفيتين <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">في سلسلة فيها <b>ثلاث حلقات بالضبط</b> اكتبوا <code class="i">static void SwapEnds3(Node&lt;int&gt; lst)</code> تبدّل قيمة الأولى بقيمة الثالثة بـ <code class="i">SetValue</code> فقط (لا تغيّروا الروابط).</p>
+<pre class="code xs">
+// run output
+SwapEnds3(1&gt;2&gt;3)  -&gt;  3&gt;2&gt;1
+SwapEnds3(8&gt;0&gt;5)  -&gt;  5&gt;0&gt;8
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void SwapEnds3(Node&lt;int&gt; lst)
+{
+    int t = lst.GetValue();
+    lst.SetValue(lst.GetNext().GetNext().GetValue());
+    lst.GetNext().GetNext().SetValue(t);
+}
+</pre>
+<p class="small">نحفظ قيمة الأولى في متغيّر مساعد <code class="i">t</code> (كما نبدّل متغيّرين)، ثم ننسخ الثالثة إلى الأولى، ثم <code class="i">t</code> إلى الثالثة. الروابط لم تتغيّر. &nbsp; <b>التعقيد:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 4: ذيل مشترك بين سلسلتين <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small"><code class="i">Print</code> تطبع قيم السلسلة مفصولة بـ <code class="i">&gt;</code>. ماذا تطبع الشيفرة؟ (انتبهوا: الحلقة الثانية من <code class="i">a</code> صارت جزءًا من <code class="i">b</code> أيضًا.)</p>
+<pre class="code xs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = new Node&lt;int&gt;(9, a.GetNext());
+b.GetNext().SetValue(7);
+a.GetNext().GetNext().SetNext(new Node&lt;int&gt;(4));
+Print(a);
+Print(b);
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+// run output
+1&gt;7&gt;3&gt;4
+9&gt;7&gt;3&gt;4
+</pre>
+<p class="small">الحلقة <code class="i">9</code> تُوجَّه إلى الحلقة الثانية من <code class="i">a</code> نفسها (لا إلى نسخة منها). لذلك تغيير قيمتها إلى 7 وإضافة 4 في الآخر يظهران في السلسلتين: السلسلتان <b>تتشاركان ذيلًا</b>.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 5: إدخال حلقة ثانية <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static void InsertSecond(Node&lt;int&gt; lst, int x)</code> تُدخل حلقة قيمتها <code class="i">x</code> بعد الحلقة الأولى مباشرة (ادعاء الدخول: القائمة ليست فارغة).</p>
+<pre class="code xs">
+// run output
+InsertSecond(1&gt;4, 2)  -&gt;  1&gt;2&gt;4
+InsertSecond(7, 8)  -&gt;  7&gt;8
+</pre>
+<details><summary>تلميح</summary><p class="small">أي ترتيب للسطرين آمن: «وجّه الجديدة إلى الباقي» ثم «اربط الأولى بالجديدة»؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void InsertSecond(Node&lt;int&gt; lst, int x)
+{
+    lst.SetNext(new Node&lt;int&gt;(x, lst.GetNext()));
+}
+</pre>
+<p class="small">الحلقة الجديدة تُنشأ وهي تشير فورًا إلى <code class="i">lst.GetNext()</code> (الباقي)، وعندها فقط نربط <code class="i">lst</code> بها؛ لو ربطنا أولًا لضاع الباقي. تعمل أيضًا على حلقة واحدة. &nbsp; <b>التعقيد:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 6: تبديل أول حلقتين بتغيير الروابط <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SwapFirstTwo(Node&lt;int&gt; lst)</code> تبدّل مكان أول حلقتين <b>بتغيير الروابط</b> (لا القيم) وتُرجع الرأس الجديد. إن كان في القائمة أقل من حلقتين تُرجع القائمة كما هي.</p>
+<pre class="code xs">
+// run output
+SwapFirstTwo(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;3&gt;4
+SwapFirstTwo(5&gt;6)  -&gt;  6&gt;5
+SwapFirstTwo(9)  -&gt;  9
+SwapFirstTwo(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ارسموا: بعد التبديل الثانية هي الرأس، فمن يجب أن يشير إلى الثالثة؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SwapFirstTwo(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return lst;
+    Node&lt;int&gt; second = lst.GetNext();
+    lst.SetNext(second.GetNext());
+    second.SetNext(lst);
+    return second;
+}
+</pre>
+<p class="small">نحفظ الثانية في <code class="i">second</code>. الأولى تشير الآن إلى الثالثة، والثانية تشير إلى الأولى، والرأس الجديد هو الثانية. لا حلقات جديدة ولا نسخ قيم. &nbsp; <b>التعقيد:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 7: هل تتشارك السلسلتان حلقة؟ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static bool Shares(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع <code class="i">true</code> إذا وُجدت حلقة تظهر في السلسلتين <b>نفسها</b> (المقارنة بين التوجيهات بـ <code class="i">==</code>، لا بين القيم).</p>
+<pre class="code xs">
+// run output
+Shares(a, b)  // common tail  -&gt;  True
+Shares(a, c)  // same values, other nodes  -&gt;  False
+Shares(a, null)  -&gt;  False
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool Shares(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    for (Node&lt;int&gt; p = a; p != null; p = p.GetNext())
+        for (Node&lt;int&gt; q = b; q != null; q = q.GetNext())
+            if (p == q)
+                return true;
+    return false;
+}
+</pre>
+<p class="small"><code class="i">p == q</code> يقارن <b>توجيهتين</b>: تساويان إذا أشارتا لحلقة واحدة في الذاكرة. السلسلة <code class="i">c</code> لها نفس القيم لكنها حلقات أخرى فالجواب <code class="i">false</code>. حلقتان متداخلتان. &nbsp; <b>التعقيد:</b> <code class="i">O(n·m)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 8: بناء السلسلة 1 ... n <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; BuildRange(int n)</code> تبني وتُرجع السلسلة <code class="i">1&gt;2&gt;...&gt;n</code> (فارغة إن كان <code class="i">n</code> صفرًا).</p>
+<pre class="code xs">
+// run output
+BuildRange(5)  -&gt;  1&gt;2&gt;3&gt;4&gt;5
+BuildRange(1)  -&gt;  1
+BuildRange(0)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">الإضافة في البداية سهلة: ابدؤوا من الأكبر.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; BuildRange(int n)
+{
+    Node&lt;int&gt; lst = null;
+    for (int i = n; i &gt;= 1; i--)
+        lst = new Node&lt;int&gt;(i, lst);
+    return lst;
+}
+</pre>
+<p class="small">الإضافة في <b>بداية</b> السلسلة <code class="i">O(1)</code>، فنبني من <code class="i">n</code> نازلين إلى 1 فتظهر السلسلة مرتّبة تصاعديًا. الإضافة في النهاية كانت ستحتاج مرورًا كاملًا في كل مرة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>المرور والحساب على السلسلة</h2>
+  <p class="muted">مرور واحد على السلسلة بتوجيهة متحرّكة، وحالات القائمة الفارغة والحلقة الواحدة (D09).</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 9: عدّ الأكبر من x <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static int CountGreater(Node&lt;int&gt; lst, int x)</code> تُرجع عدد الحلقات التي قيمتها <b>أكبر</b> من <code class="i">x</code>.</p>
+<pre class="code xs">
+// run output
+CountGreater(1&gt;5&gt;2&gt;8&gt;5, 4)  -&gt;  3
+CountGreater(1&gt;2, 9)  -&gt;  0
+CountGreater(null, 0)  -&gt;  0
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountGreater(Node&lt;int&gt; lst, int x)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() &gt; x)
+            c++;
+    return c;
+}
+</pre>
+<p class="small">مرور واحد بتوجيهة <code class="i">p</code> من الرأس حتى <code class="i">null</code>، وعدّاد يزيد عند تحقّق الشرط. على القائمة الفارغة لا تُنفَّذ الحلقة ويُرجع 0. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 10: قيمة الحلقة الأخيرة <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static int Last(Node&lt;int&gt; lst)</code> تُرجع قيمة آخر حلقة (ادعاء الدخول: القائمة ليست فارغة).</p>
+<pre class="code xs">
+// run output
+Last(4&gt;7&gt;1)  -&gt;  1
+Last(6)  -&gt;  6
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Last(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p.GetValue();
+}
+</pre>
+<p class="small">نتوقّف <b>عند</b> الحلقة الأخيرة (<code class="i">HasNext()</code> تكون <code class="i">false</code>) لا بعدها، فنقرأ قيمتها دون استثناء. على حلقة واحدة لا نتحرّك أبدًا. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 11: تحويل السلسلة إلى نص <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static string ToText(Node&lt;int&gt; lst)</code> تُرجع القيم مفصولة بفاصلة <b>دون فاصلة زائدة في الآخر</b>، ونصًّا فارغًا للقائمة الفارغة.</p>
+<pre class="code xs">
+// run output
+ToText(1&gt;2&gt;3)  -&gt;  "1,2,3"
+ToText(4)  -&gt;  "4"
+ToText(null)  -&gt;  ""
+</pre>
+<details><summary>تلميح</summary><p class="small">متى نضيف الفاصلة؟ فقط إن كانت هناك حلقة بعد الحالية.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static string ToText(Node&lt;int&gt; lst)
+{
+    string s = "";
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        s = s + p.GetValue();
+        if (p.HasNext())
+            s = s + ",";
+    }
+    return s;
+}
+</pre>
+<p class="small">نضيف الفاصلة بعد القيمة فقط إذا كان <code class="i">p.HasNext()</code>؛ بهذا لا تبقى فاصلة بعد الأخيرة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 12: زيادة كل القيم <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static void AddToAll(Node&lt;int&gt; lst, int k)</code> تزيد <code class="i">k</code> على قيمة كل حلقة (تعدّل القيم في مكانها).</p>
+<pre class="code xs">
+// run output
+AddToAll(1&gt;2&gt;3, 10)  -&gt;  11&gt;12&gt;13
+AddToAll(null, 5)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void AddToAll(Node&lt;int&gt; lst, int k)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        p.SetValue(p.GetValue() + k);
+}
+</pre>
+<p class="small"><code class="i">SetValue</code> يغيّر الحلقة نفسها فلا حاجة لإرجاع شيء؛ كل من يملك توجيهة إلى السلسلة يرى التغيير. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 13: حاصل ضرب القيم <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static int Product(Node&lt;int&gt; lst)</code> تُرجع حاصل ضرب قيم الحلقات. ماذا تُرجع للقائمة الفارغة؟ (فكّروا: ما العنصر المحايد للضرب؟)</p>
+<pre class="code xs">
+// run output
+Product(2&gt;3&gt;4)  -&gt;  24
+Product(5)  -&gt;  5
+Product(null)  -&gt;  1
+</pre>
+<details><summary>تلميح</summary><p class="small">في المجموع نبدأ من 0؛ فمن أين نبدأ في الضرب؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Product(Node&lt;int&gt; lst)
+{
+    int prod = 1;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        prod = prod * p.GetValue();
+    return prod;
+}
+</pre>
+<p class="small">نبدأ بالعنصر المحايد للضرب وهو 1 (لا 0 وإلا صار كل شيء 0). للقائمة الفارغة تُرجع 1 بالاتفاق الرياضي (حاصل ضرب لا شيء). &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 14: قيمة الحلقة الثانية <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static int SecondValue(Node&lt;int&gt; lst)</code> تُرجع قيمة الحلقة الثانية، أو <code class="i">-1</code> إن لم تكن في القائمة حلقتان. لا تستعملوا حلقة تكرار.</p>
+<pre class="code xs">
+// run output
+SecondValue(7&gt;8&gt;9)  -&gt;  8
+SecondValue(7&gt;8)  -&gt;  8
+SecondValue(7)  -&gt;  -1
+SecondValue(null)  -&gt;  -1
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int SecondValue(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return -1;
+    return lst.GetNext().GetValue();
+}
+</pre>
+<p class="small">نفحص أولًا أن هناك حلقتين: <code class="i">lst == null</code> قبل <code class="i">lst.HasNext()</code> (وإلا يحدث استثناء على الفارغة). الترتيب في الشرط مهمّ: يُقيَّم من اليسار ويتوقّف عند أول <code class="i">true</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 15: هل توجد قيمة سالبة؟ <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static bool HasNegative(Node&lt;int&gt; lst)</code> تُرجع <code class="i">true</code> إذا وُجدت حلقة قيمتها سالبة.</p>
+<pre class="code xs">
+// run output
+HasNegative(3&gt;-1&gt;4)  -&gt;  True
+HasNegative(3&gt;0&gt;4)  -&gt;  False
+HasNegative(null)  -&gt;  False
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool HasNegative(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() &lt; 0)
+            return true;
+    return false;
+}
+</pre>
+<p class="small">نُرجع <code class="i">true</code> فور العثور على سالبة، و<code class="i">false</code> فقط بعد فحص كل الحلقات. خطأ شائع: وضع <code class="i">return false</code> داخل الحلقة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 16: هل كل القيم متساوية؟ <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static bool AllEqual(Node&lt;int&gt; lst)</code> تُرجع <code class="i">true</code> إذا كانت كل القيم متساوية (القائمة الفارغة وذات الحلقة الواحدة <code class="i">true</code>).</p>
+<pre class="code xs">
+// run output
+AllEqual(4&gt;4&gt;4)  -&gt;  True
+AllEqual(4&gt;4&gt;5)  -&gt;  False
+AllEqual(9)  -&gt;  True
+AllEqual(null)  -&gt;  True
+</pre>
+<details><summary>تلميح</summary><p class="small">يكفي أن نقارن كل حلقة بتاليتها. لماذا؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool AllEqual(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null &amp;&amp; p.HasNext(); p = p.GetNext())
+        if (p.GetValue() != p.GetNext().GetValue())
+            return false;
+    return true;
+}
+</pre>
+<p class="small">إذا تساوت كل حلقة مع تاليتها فكل القيم متساوية (خاصية التعدّي). نتوقّف عند <b>الأخيرة</b> حتى لا نقرأ تالية غير موجودة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 17: أكبر فرق بين حلّين متجاورين <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static int MaxGap(Node&lt;int&gt; lst)</code> تُرجع أكبر فرق مطلق بين قيمتَي حلقتين متجاورتين، أو <code class="i">-1</code> إن كان في القائمة أقل من حلقتين. (لا تستعملوا <code class="i">Math.Abs</code>.)</p>
+<pre class="code xs">
+// run output
+MaxGap(3&gt;10&gt;8&gt;1)  -&gt;  7
+MaxGap(5&gt;5)  -&gt;  0
+MaxGap(4)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 17: أكبر فرق بين حلّين متجاورين</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int MaxGap(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return -1;
+    int best = 0;
+    for (Node&lt;int&gt; p = lst; p.HasNext(); p = p.GetNext())
+    {
+        int d = p.GetValue() - p.GetNext().GetValue();
+        if (d &lt; 0)
+            d = -d;
+        if (d &gt; best)
+            best = d;
+    }
+    return best;
+}
+</pre>
+    <div>
+
+<p class="small">الحلقة تتوقّف عند الأخيرة (<code class="i">p.HasNext()</code>) لأننا نقرأ <code class="i">p.GetNext()</code>. الفرق المطلق نحسبه بـ <code class="i">if</code>. الأزواج: (3,10)=7، (10,8)=2، (8,1)=7. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 18: عدّ المقاطع المتساوية <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">«مقطع» هو مجموعة حلقات متتالية قيمتها واحدة. اكتبوا <code class="i">static int CountRuns(Node&lt;int&gt; lst)</code> تُرجع عدد المقاطع. مثال: <code class="i">1&gt;1&gt;2&gt;2&gt;2&gt;1</code> فيها 3 مقاطع.</p>
+<pre class="code xs">
+// run output
+CountRuns(1&gt;1&gt;2&gt;2&gt;2&gt;1)  -&gt;  3
+CountRuns(7)  -&gt;  1
+CountRuns(3&gt;3&gt;3)  -&gt;  1
+CountRuns(null)  -&gt;  0
+</pre>
+<details><summary>تلميح</summary><p class="small">كل «تغيّر» بين حلقتين متجاورتين يبدأ مقطعًا جديدًا.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountRuns(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    int runs = 1;
+    for (Node&lt;int&gt; p = lst; p.HasNext(); p = p.GetNext())
+        if (p.GetValue() != p.GetNext().GetValue())
+            runs++;
+    return runs;
+}
+</pre>
+<p class="small">نبدأ بمقطع واحد (إن كانت القائمة غير فارغة) ونزيد واحدًا كلما اختلفت قيمة حلقة عن قيمة التي بعدها. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 19: موقع أول قيمة عظمى <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static int IndexOfMax(Node&lt;int&gt; lst)</code> تُرجع موقع (بدءًا من 0) <b>أول</b> حلقة تحمل القيمة الأكبر، أو <code class="i">-1</code> للقائمة الفارغة.</p>
+<pre class="code xs">
+// run output
+IndexOfMax(3&gt;9&gt;2&gt;9)  -&gt;  1
+IndexOfMax(5)  -&gt;  0
+IndexOfMax(null)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 19: موقع أول قيمة عظمى</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int IndexOfMax(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return -1;
+    int best = lst.GetValue(), bestPos = 0, pos = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        if (p.GetValue() &gt; best)
+        {
+            best = p.GetValue();
+            bestPos = pos;
+        }
+        pos++;
+    }
+    return bestPos;
+}
+</pre>
+    <div>
+
+<p class="small">نحتفظ بأكبر قيمة وموقعها، ونحدّثهما عند قيمة <b>أكبر تمامًا</b> (لا أكبر أو تساوي) كي يبقى الموقع الأول. العدّاد <code class="i">pos</code> يزيد مع كل حلقة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 20: القيمة الوسطى بمرور واحد <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static int Middle(Node&lt;int&gt; lst)</code> تُرجع قيمة الحلقة الوسطى (إن كان العدد زوجيًا فالأولى من الوسطيتين) <b>بمرور واحد ودون حساب الطول</b>، بتوجيهتين تتحرّكان بسرعتين مختلفتين. (ادعاء الدخول: غير فارغة.)</p>
+<pre class="code xs">
+// run output
+Middle(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  3
+Middle(1&gt;2&gt;3&gt;4)  -&gt;  2
+Middle(9)  -&gt;  9
+Middle(6&gt;7)  -&gt;  6
+</pre>
+<details><summary>تلميح</summary><p class="small">إذا قطع أحدهم ضعف المسافة التي يقطعها الآخر، أين يكون الأبطأ حين ينتهي الأسرع؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Middle(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; slow = lst, fast = lst;
+    while (fast.HasNext() &amp;&amp; fast.GetNext().HasNext())
+    {
+        slow = slow.GetNext();
+        fast = fast.GetNext().GetNext();
+    }
+    return slow.GetValue();
+}
+</pre>
+<p class="small"><code class="i">fast</code> تتقدّم حلقتين لكل حلقة من <code class="i">slow</code>؛ حين تصل <code class="i">fast</code> إلى الآخر تكون <code class="i">slow</code> في منتصف السلسلة. شرط الحلقة يفحص <code class="i">HasNext</code> مرتين كي لا نصل إلى <code class="i">null</code>. &nbsp; <b>التعقيد:</b> O(n) — مرور واحد (نصف الطول للأبطأ)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 21: الحلقة رقم k من الآخر <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static int KthFromEnd(Node&lt;int&gt; lst, int k)</code> تُرجع قيمة الحلقة رقم <code class="i">k</code> من الآخر (<code class="i">k = 1</code> هي الأخيرة)، بمرور واحد. ادعاء الدخول: <code class="i">1 ≤ k ≤</code> الطول.</p>
+<pre class="code xs">
+// run output
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 1)  -&gt;  50
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 2)  -&gt;  40
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 5)  -&gt;  10
+</pre>
+<details><summary>تلميح</summary><p class="small">اجعلوا توجيهة تسبق الأخرى بـ k−1 حلقة، ثم حرّكوا الاثنتين معًا.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 21: الحلقة رقم k من الآخر</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int KthFromEnd(Node&lt;int&gt; lst, int k)
+{
+    Node&lt;int&gt; lead = lst;
+    for (int i = 1; i &lt; k; i++)
+        lead = lead.GetNext();
+    Node&lt;int&gt; p = lst;
+    while (lead.HasNext())
+    {
+        lead = lead.GetNext();
+        p = p.GetNext();
+    }
+    return p.GetValue();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">lead</code> تتقدّم أولًا <code class="i">k−1</code> خطوة. ثم تتحرّك التوجيهتان معًا حتى تصل <code class="i">lead</code> إلى الأخيرة؛ عندها <code class="i">p</code> هي رقم <code class="i">k</code> من الآخر، دون حساب الطول. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 22: عدّ القمم <span class="lvl l3">صعب</span></h2>
+<p class="small">«قمّة» حلقة داخلية (ليست الأولى ولا الأخيرة) قيمتها أكبر <b>تمامًا</b> من قيمتَي جارتيها. اكتبوا <code class="i">static int CountPeaks(Node&lt;int&gt; lst)</code>.</p>
+<pre class="code xs">
+// run output
+CountPeaks(1&gt;5&gt;2&gt;6&gt;6&gt;3&gt;4&gt;1)  -&gt;  2
+CountPeaks(1&gt;2)  -&gt;  0
+CountPeaks(2&gt;9&gt;2)  -&gt;  1
+</pre>
+<details><summary>تلميح</summary><p class="small">تحتاجون ثلاث توجيهات متتالية: السابقة والحالية والتالية.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 22: عدّ القمم</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountPeaks(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext() || !lst.GetNext().HasNext())
+        return 0;
+    int c = 0;
+    Node&lt;int&gt; prev = lst, cur = lst.GetNext();
+    while (cur.HasNext())
+    {
+        Node&lt;int&gt; next = cur.GetNext();
+        int v = cur.GetValue();
+        if (v &gt; prev.GetValue() &amp;&amp; v &gt; next.GetValue())
+            c++;
+        prev = cur;
+        cur = next;
+    }
+    return c;
+}
+</pre>
+    <div>
+
+<p class="small">نحمل ثلاث توجيهات متجاورة <code class="i">prev, cur, next</code> ونقدّمها معًا. الأولى والأخيرة لا تُفحصان. في المثال القمم هي 5 و4 (الستّتان متساويتان فليست أي منهما قمّة). &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 23: هل السلسلة متناظرة؟ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static bool IsPalindrome(Node&lt;int&gt; lst)</code> تُرجع <code class="i">true</code> إذا قُرئت القيم من اليمين مثل قراءتها من اليسار (مثل <code class="i">1&gt;2&gt;3&gt;2&gt;1</code>). استعملوا <b>راصة</b> <code class="i">Stack&lt;int&gt;</code> مساعدة، ولا تغيّروا السلسلة.</p>
+<pre class="code xs">
+// run output
+IsPalindrome(1&gt;2&gt;3&gt;2&gt;1)  -&gt;  True
+IsPalindrome(1&gt;2&gt;2&gt;1)  -&gt;  True
+IsPalindrome(1&gt;2&gt;3)  -&gt;  False
+IsPalindrome(null)  -&gt;  True
+</pre>
+<details><summary>تلميح</summary><p class="small">الراصة تعكس الترتيب: ما أُدخل أولًا يخرج أخيرًا.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool IsPalindrome(Node&lt;int&gt; lst)
+{
+    Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        st.Push(p.GetValue());
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() != st.Pop())
+            return false;
+    return true;
+}
+</pre>
+<p class="small">ندفع كل القيم في الراصة، فتخرج بترتيب معكوس؛ نمرّ على السلسلة ونقارن كل قيمة بما يخرج من الراصة. التعقيد <code class="i">O(n)</code> زمنًا و<code class="i">O(n)</code> مساحة مساعدة. القائمة الفارغة متناظرة. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 24: كم حلقة بين a و b؟ <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static int CountBetween(Node&lt;int&gt; lst, int a, int b)</code> تُرجع عدد الحلقات الواقعة <b>بين</b> أول حلقة قيمتها <code class="i">a</code> وأول حلقة قيمتها <code class="i">b</code> <b>بعدها</b>. تُرجع <code class="i">-1</code> إن لم توجد الحلقتان بهذا الترتيب.</p>
+<pre class="code xs">
+// run output
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 5, 9)  -&gt;  2
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 9, 3)  -&gt;  -1
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 5, 8)  -&gt;  0
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 4, 9)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 24: كم حلقة بين a و b؟</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountBetween(Node&lt;int&gt; lst, int a, int b)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue() != a)
+        p = p.GetNext();
+    if (p == null)
+        return -1;
+    int c = 0;
+    p = p.GetNext();
+    while (p != null &amp;&amp; p.GetValue() != b)
+    {
+        c++;
+        p = p.GetNext();
+    }
+    if (p == null)
+        return -1;
+    return c;
+}
+</pre>
+    <div>
+
+<p class="small">مرحلتان بنفس التوجيهة: نبحث عن <code class="i">a</code>، ثم نعدّ الحلقات حتى نصل إلى <code class="i">b</code>. في كل مرحلة نفحص <code class="i">p != null</code> <b>قبل</b> <code class="i">GetValue</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الحلول التراجعية على السلسلة</h2>
+  <p class="muted">القائمة = حلقة أولى + بقية قائمة (D09). الحالة الأساسية أولًا.</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 25: أكبر قيمة بالاستدعاء الذاتي <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <b>تراجعيًا</b> (بدون حلقة تكرار) <code class="i">static int MaxR(Node&lt;int&gt; lst)</code> تُرجع أكبر قيمة. ادعاء الدخول: القائمة ليست فارغة.</p>
+<pre class="code xs">
+// run output
+MaxR(4&gt;9&gt;2&gt;7)  -&gt;  9
+MaxR(3)  -&gt;  3
+</pre>
+<details><summary>تلميح</summary><p class="small">الحالة الأساسية هنا حلقة واحدة (وليس <code class="i">null</code>) لأن القائمة الفارغة لا قيمة عظمى لها.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int MaxR(Node&lt;int&gt; lst)
+{
+    if (!lst.HasNext())
+        return lst.GetValue();
+    int m = MaxR(lst.GetNext());
+    if (lst.GetValue() &gt; m)
+        return lst.GetValue();
+    return m;
+}
+</pre>
+<p class="small">أكبر قيمة = الأكبر بين قيمة الأولى وأكبر قيمة في البقية. الحالة الأساسية: حلقة واحدة. عمق الاستدعاءات = الطول. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 26: هل كل القيم موجبة؟ (تراجعيًا) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <b>تراجعيًا</b> <code class="i">static bool AllPositive(Node&lt;int&gt; lst)</code>: <code class="i">true</code> إذا كانت كل القيم أكبر من 0 (والقائمة الفارغة <code class="i">true</code>).</p>
+<pre class="code xs">
+// run output
+AllPositive(3&gt;1&gt;4)  -&gt;  True
+AllPositive(3&gt;0&gt;4)  -&gt;  False
+AllPositive(null)  -&gt;  True
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool AllPositive(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return true;
+    if (lst.GetValue() &lt;= 0)
+        return false;
+    return AllPositive(lst.GetNext());
+}
+</pre>
+<p class="small">إن فشلت الحلقة الأولى نُرجع <code class="i">false</code> فورًا دون النظر إلى البقية؛ وإلا فالجواب هو جواب البقية. القائمة الفارغة تحقّق «كل القيم موجبة» لأنه لا توجد قيمة تخالفها. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 27: تتبّع عملية تراجعية <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">تتبّعوا الاستدعاء <code class="i">What(lst)</code> على <code class="i">4&gt;3&gt;6&gt;8&gt;5</code>، واكتبوا ما تُرجعه، ثم صفوا <b>هدف العملية</b> بجملة واحدة.</p>
+<pre class="code xs">
+static int What(Node&lt;int&gt; p)
+{
+    if (p == null)
+        return 0;
+    if (p.GetValue() % 2 == 0)
+        return 1 + What(p.GetNext());
+    return What(p.GetNext()) - 1;
+}
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+// run output
+What(4&gt;3&gt;6&gt;8&gt;5)  -&gt;  1
+What(1&gt;3)  -&gt;  -2
+What(null)  -&gt;  0
+</pre>
+<p class="small">كل حلقة زوجية تضيف 1 وكل حلقة فردية تطرح 1: 4 (+1)، 3 (−1)، 6 (+1)، 8 (+1)، 5 (−1) فالنتيجة 1. <b>الهدف:</b> عدد الحلقات الزوجية ناقص عدد الحلقات الفردية. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 28: نسخ سلسلة (تراجعيًا) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; CopyR(Node&lt;int&gt; lst)</code> تُرجع سلسلة <b>جديدة</b> بنفس القيم (حلقات جديدة كليًا) باستدعاء ذاتي. كيف تتأكدون أن النسخة مستقلة عن الأصل؟</p>
+<pre class="code xs">
+// run output
+original after b.SetValue(99)  -&gt;  1&gt;2&gt;3
+copy  -&gt;  99&gt;2&gt;3
+CopyR(null)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; CopyR(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    return new Node&lt;int&gt;(lst.GetValue(), CopyR(lst.GetNext()));
+}
+</pre>
+<p class="small">الحلقة الجديدة تحمل قيمة الأولى وتشير إلى <b>نسخة</b> البقية. غيّرنا قيمة في النسخة فلم يتغيّر الأصل: لا تتشاركان أي حلقة. (لو كتبنا <code class="i">Node&lt;int&gt; b = a</code> لَما نسخنا شيئًا!) &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 29: حذف كل ظهورات x (تراجعيًا) <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; RemoveAllR(Node&lt;int&gt; lst, int x)</code> تحذف <b>كل</b> الحلقات التي قيمتها <code class="i">x</code> وتُرجع الرأس الجديد، تراجعيًا.</p>
+<pre class="code xs">
+// run output
+RemoveAllR(5&gt;1&gt;5&gt;5&gt;2, 5)  -&gt;  1&gt;2
+RemoveAllR(3&gt;3, 3)  -&gt;  null
+RemoveAllR(1&gt;2, 7)  -&gt;  1&gt;2
+RemoveAllR(null, 7)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">أولًا نظّفوا البقية، ثم قرّروا هل الحلقة الأولى نفسها تبقى.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; RemoveAllR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null)
+        return null;
+    lst.SetNext(RemoveAllR(lst.GetNext(), x));
+    if (lst.GetValue() == x)
+        return lst.GetNext();
+    return lst;
+}
+</pre>
+<p class="small">نصلح البقية أولًا ونربط بها الحلقة الحالية؛ ثم إن كانت الحالية هي المطلوب حذفها نُرجع «البقية بعد الإصلاح» بدلًا منها. لا حاجة لتوجيهة «السابقة» ولا لحالة خاصة للرأس. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 30: إدراج في قائمة مرتّبة (تراجعيًا) <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">القائمة مرتّبة تصاعديًا. اكتبوا <code class="i">static Node&lt;int&gt; InsertSortedR(Node&lt;int&gt; lst, int x)</code> تُدخل <code class="i">x</code> في موضعه وتُرجع الرأس، تراجعيًا.</p>
+<pre class="code xs">
+// run output
+InsertSortedR(2&gt;5&gt;9, 6)  -&gt;  2&gt;5&gt;6&gt;9
+InsertSortedR(2&gt;5&gt;9, 1)  -&gt;  1&gt;2&gt;5&gt;9
+InsertSortedR(2&gt;5&gt;9, 10)  -&gt;  2&gt;5&gt;9&gt;10
+InsertSortedR(null, 4)  -&gt;  4
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; InsertSortedR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null || x &lt;= lst.GetValue())
+        return new Node&lt;int&gt;(x, lst);
+    lst.SetNext(InsertSortedR(lst.GetNext(), x));
+    return lst;
+}
+</pre>
+<p class="small">إن كانت القائمة فارغة أو <code class="i">x</code> يسبق الأولى فالحلقة الجديدة هي الرأس الجديد وتشير إلى القائمة. وإلا نُدخل <code class="i">x</code> في البقية ونعيد ربط الأولى بما رجع. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 31: المجموع المتناوب <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <b>تراجعيًا</b> <code class="i">static int AltSum(Node&lt;int&gt; lst)</code> تُرجع <code class="i">v0 − v1 + v2 − v3 ...</code> (القيمة الأولى بإشارة +). للفارغة 0.</p>
+<pre class="code xs">
+// run output
+AltSum(10&gt;4&gt;3&gt;1)  -&gt;  8
+AltSum(7)  -&gt;  7
+AltSum(null)  -&gt;  0
+</pre>
+<details><summary>تلميح</summary><p class="small">ما علاقة المجموع المتناوب للبقية بالمجموع المتناوب المطلوب؟ (الإشارات تنعكس.)</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int AltSum(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    return lst.GetValue() - AltSum(lst.GetNext());
+}
+</pre>
+<p class="small">المجموع المتناوب للبقية يبدأ هو أيضًا بإشارة +، لكنه في القائمة الكاملة يبدأ بإشارة −؛ لذلك <code class="i">v0 − AltSum(rest)</code>. 10−(4−(3−(1−0))) = 10−4+3−1 = 8. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 32: عكس السلسلة تراجعيًا <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; ReverseR(Node&lt;int&gt; lst)</code> تعكس ترتيب السلسلة <b>بتغيير التوجيهات فقط</b> (بدون إنشاء حلقات جديدة) وتُرجع الرأس الجديد، باستدعاء ذاتي.</p>
+<pre class="code xs">
+// run output
+ReverseR(1&gt;2&gt;3&gt;4)  -&gt;  4&gt;3&gt;2&gt;1
+ReverseR(8&gt;9)  -&gt;  9&gt;8
+ReverseR(5)  -&gt;  5
+ReverseR(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">بعد عكس البقية، ما زالت <code class="i">lst.GetNext()</code> تشير إلى آخر حلقة من البقية المعكوسة. ماذا يجب أن تصبح تالية هذه الآخر؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; ReverseR(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return lst;
+    Node&lt;int&gt; head = ReverseR(lst.GetNext());
+    lst.GetNext().SetNext(lst);
+    lst.SetNext(null);
+    return head;
+}
+</pre>
+<p class="small">نعكس البقية فيرجع رأسها الجديد (وهو آخر حلقة في الأصل). حلقة <code class="i">lst.GetNext()</code> هي الآن <b>ذيل</b> البقية المعكوسة، فنجعلها تشير إلى <code class="i">lst</code>، ونقطع <code class="i">lst.SetNext(null)</code> لأنها صارت الأخيرة. الرأس الجديد يُمرَّر دون تغيير. &nbsp; <b>التعقيد:</b> O(n) زمنًا، وعمق الاستدعاءات O(n)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>الإدخال والحذف</h2>
+  <p class="muted">إدخال حلقة في مكان محدّد، وحذف حلقات بموقع أو بشرط (D09 + D10).</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 33: إدخال بعد أول ظهور لقيمة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static void InsertAfterValue(Node&lt;int&gt; lst, int x, int y)</code> تُدخل حلقة قيمتها <code class="i">y</code> بعد <b>أول</b> حلقة قيمتها <code class="i">x</code>. إن لم توجد <code class="i">x</code> لا يحدث شيء. (لماذا لا حاجة لإرجاع الرأس؟)</p>
+<pre class="code xs">
+// run output
+InsertAfterValue(1&gt;5&gt;2&gt;5, 5, 9)  -&gt;  1&gt;5&gt;9&gt;2&gt;5
+InsertAfterValue(1&gt;2, 2, 3)  -&gt;  1&gt;2&gt;3
+InsertAfterValue(1&gt;2, 7, 3)  -&gt;  1&gt;2
+InsertAfterValue(null, 7, 3)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void InsertAfterValue(Node&lt;int&gt; lst, int x, int y)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue() != x)
+        p = p.GetNext();
+    if (p != null)
+        p.SetNext(new Node&lt;int&gt;(y, p.GetNext()));
+}
+</pre>
+<p class="small">الإدخال <b>بعد</b> حلقة موجودة لا يغيّر الرأس أبدًا، لذلك العملية <code class="i">void</code>. نتوقّف عند أول <code class="i">x</code> ثم نُدخل: الجديدة تشير إلى ما بعد <code class="i">p</code>، ثم <code class="i">p</code> إليها. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 34: إدخال قبل أول ظهور لقيمة <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; InsertBeforeValue(Node&lt;int&gt; lst, int x, int y)</code> تُدخل <code class="i">y</code> <b>قبل</b> أول حلقة قيمتها <code class="i">x</code> وتُرجع الرأس. إن لم توجد <code class="i">x</code> تبقى القائمة كما هي. انتبهوا لحالة <code class="i">x</code> في الرأس.</p>
+<pre class="code xs">
+// run output
+InsertBeforeValue(1&gt;2&gt;3, 3, 9)  -&gt;  1&gt;2&gt;9&gt;3
+InsertBeforeValue(1&gt;2&gt;3, 1, 9)  -&gt;  9&gt;1&gt;2&gt;3
+InsertBeforeValue(1&gt;2&gt;3, 8, 9)  -&gt;  1&gt;2&gt;3
+InsertBeforeValue(null, 8, 9)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">لإدخال قبل حلقة نحتاج أن نقف عند <b>السابقة لها</b>. فأين نقف إن كانت المطلوبة هي الرأس؟</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 34: إدخال قبل أول ظهور لقيمة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; InsertBeforeValue(Node&lt;int&gt; lst,
+        int x, int y)
+{
+    if (lst == null)
+        return null;
+    if (lst.GetValue() == x)
+        return new Node&lt;int&gt;(y, lst);
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() != x)
+        p = p.GetNext();
+    if (p.HasNext())
+        p.SetNext(new Node&lt;int&gt;(y, p.GetNext()));
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small">الرأس حالة خاصة (لا سابقة له). في الباقي نقف عند السابقة <code class="i">p</code> بشرط <code class="i">p.GetNext().GetValue() != x</code>، وإذا لم نصل إلى النهاية نُدخل بين <code class="i">p</code> وتاليتها. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 35: حذف الحلقة رقم k <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; RemoveAt(Node&lt;int&gt; lst, int k)</code> تحذف الحلقة في الموقع <code class="i">k</code> (يبدأ العدّ من 0) وتُرجع الرأس. إذا كان <code class="i">k</code> خارج المجال تبقى القائمة كما هي.</p>
+<pre class="code xs">
+// run output
+RemoveAt(10&gt;20&gt;30&gt;40, 2)  -&gt;  10&gt;20&gt;40
+RemoveAt(10&gt;20&gt;30&gt;40, 0)  -&gt;  20&gt;30&gt;40
+RemoveAt(10&gt;20&gt;30&gt;40, 3)  -&gt;  10&gt;20&gt;30
+RemoveAt(10&gt;20&gt;30&gt;40, 4)  -&gt;  10&gt;20&gt;30&gt;40
+RemoveAt(10, 0)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">نقف عند الحلقة رقم <code class="i">k−1</code> ثم نتخطّى التي بعدها.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 35: حذف الحلقة رقم k</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; RemoveAt(Node&lt;int&gt; lst, int k)
+{
+    if (lst == null || k &lt; 0)
+        return lst;
+    if (k == 0)
+        return lst.GetNext();
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k &amp;&amp; p.HasNext(); i++)
+        p = p.GetNext();
+    if (p.HasNext())
+        p.SetNext(p.GetNext().GetNext());
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">k == 0</code> يغيّر الرأس. وإلا نتقدّم إلى الحلقة رقم <code class="i">k−1</code> (أو نتوقّف عند الأخيرة) ونتخطّى تاليتها إن وُجدت. إن كان <code class="i">k</code> أكبر من الطول لا شيء يُحذف. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 36: حذف الحلقة رقم k من الآخر <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">استعملوا <code class="i">Size</code> و<code class="i">RemoveAt</code> (من التمارين السابقة) لكتابة <code class="i">static Node&lt;int&gt; RemoveKthFromEnd(Node&lt;int&gt; lst, int k)</code> التي تحذف الحلقة رقم <code class="i">k</code> من الآخر (<code class="i">k = 1</code> هي الأخيرة). ادعاء الدخول: <code class="i">1 ≤ k ≤</code> الطول.</p>
+<pre class="code xs">
+// run output
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 1)  -&gt;  1&gt;2&gt;3&gt;4
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 2)  -&gt;  1&gt;2&gt;3&gt;5
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  2&gt;3&gt;4&gt;5
+RemoveKthFromEnd(7, 1)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; RemoveKthFromEnd(Node&lt;int&gt; lst, int k)
+{
+    return RemoveAt(lst, Size(lst) - k);
+}
+</pre>
+<p class="small">الحلقة رقم <code class="i">k</code> من الآخر موقعها من البداية <code class="i">n − k</code> حيث <code class="i">n</code> الطول. إعادة استعمال عمليات جاهزة تقصّر الحل وتقلّل الأخطاء (كما يُطلب في بند «ب» بالامتحان). مروران: <code class="i">O(n)</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 37: حذف المكرّرات من قائمة مرتّبة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">القائمة مرتّبة تصاعديًا. اكتبوا <code class="i">static void RemoveDupSorted(Node&lt;int&gt; lst)</code> تُبقي حلقة واحدة من كل قيمة (تعدّل القائمة في مكانها بمرور واحد).</p>
+<pre class="code xs">
+// run output
+RemoveDupSorted(1&gt;1&gt;2&gt;3&gt;3&gt;3&gt;7)  -&gt;  1&gt;2&gt;3&gt;7
+RemoveDupSorted(4&gt;4&gt;4)  -&gt;  4
+RemoveDupSorted(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">في القائمة المرتّبة تكون المكرّرات متجاورة. ومتى لا نتقدّم بعد الحذف؟</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void RemoveDupSorted(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() == p.GetNext().GetValue())
+            p.SetNext(p.GetNext().GetNext());
+        else
+            p = p.GetNext();
+    }
+}
+</pre>
+<p class="small">المكرّرات متجاورة، فنقارن كل حلقة بتاليتها: إن تساويتا حذفنا التالية <b>ولم نتقدّم</b> (قد تكون التالية الجديدة مكرّرة أيضًا)، وإلا تقدّمنا. الرأس لا يتغيّر أبدًا. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 38: حذف المكرّرات من قائمة غير مرتّبة <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static void RemoveDuplicates(Node&lt;int&gt; lst)</code> تُبقي <b>أول</b> ظهور لكل قيمة وتحذف باقي الظهورات (القائمة غير مرتّبة، ولا مبنى معطيات مساعد). ما تعقيدها؟</p>
+<pre class="code xs">
+// run output
+RemoveDuplicates(3&gt;1&gt;3&gt;2&gt;1&gt;3&gt;4)  -&gt;  3&gt;1&gt;2&gt;4
+RemoveDuplicates(5&gt;5&gt;5)  -&gt;  5
+RemoveDuplicates(1&gt;2&gt;3)  -&gt;  1&gt;2&gt;3
+</pre>
+<details><summary>تلميح</summary><p class="small">لكل حلقة <code class="i">p</code>: امسحوا ما بعدها واحذفوا كل حلقة تساويها.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 38: حذف المكرّرات من قائمة غير مرتّبة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void RemoveDuplicates(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        Node&lt;int&gt; q = p;
+        while (q.HasNext())
+        {
+            if (q.GetNext().GetValue() == p.GetValue())
+                q.SetNext(q.GetNext().GetNext());
+            else
+                q = q.GetNext();
+        }
+    }
+}
+</pre>
+    <div>
+
+<p class="small">حلقتان متداخلتان: لكل <code class="i">p</code> تمرّ <code class="i">q</code> على ما بعدها وتحذف المساوي لـ <code class="i">p</code> (بدون تقدّم بعد الحذف). يبقى الظهور الأول. حلقة تكرار داخل حلقة تكرار فالتعقيد تربيعي. &nbsp; <b>التعقيد:</b> <code class="i">O(n²)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 39: حذف الحلقات في المواقع الفردية <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static void DeleteOddPositions(Node&lt;int&gt; lst)</code> تحذف الحلقات في المواقع 1 و3 و5 ... (يبدأ العدّ من 0) وتُبقي المواقع 0 و2 و4 ...</p>
+<pre class="code xs">
+// run output
+DeleteOddPositions(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  1&gt;3&gt;5
+DeleteOddPositions(1&gt;2&gt;3&gt;4)  -&gt;  1&gt;3
+DeleteOddPositions(9)  -&gt;  9
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void DeleteOddPositions(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        p.SetNext(p.GetNext().GetNext());
+        p = p.GetNext();
+    }
+}
+</pre>
+<p class="small">في كل دورة نتخطّى حلقة (التالية) ثم نتقدّم إلى الحلقة التي تلتها؛ فنتقدّم دائمًا خطوتين في الأصل. الشرط <code class="i">p.HasNext()</code> يضمن وجود ما نتخطّاه. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 40: تكرار كل حلقة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static void DuplicateEach(Node&lt;int&gt; lst)</code> تُدخل بعد كل حلقة حلقة جديدة بنفس قيمتها: <code class="i">1&gt;2</code> تصبح <code class="i">1&gt;1&gt;2&gt;2</code>.</p>
+<pre class="code xs">
+// run output
+DuplicateEach(1&gt;2&gt;3)  -&gt;  1&gt;1&gt;2&gt;2&gt;3&gt;3
+DuplicateEach(7)  -&gt;  7&gt;7
+DuplicateEach(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">بعد الإدخال تقدّموا مرتين، وإلا فستكرّرون النسخة الجديدة إلى ما لا نهاية!</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void DuplicateEach(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        p.SetNext(new Node&lt;int&gt;(p.GetValue(), p.GetNext()));
+        p = p.GetNext().GetNext();
+    }
+}
+</pre>
+<p class="small">بعد إدخال النسخة بعد <code class="i">p</code> نقفز فوق النسخة إلى الحلقة الأصلية التالية (<code class="i">GetNext().GetNext()</code>). لو تقدّمنا مرة واحدة فقط لوقفنا على النسخة وكرّرناها دون نهاية. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 41: وصل سلسلتين <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; Append(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تصل السلسلة <code class="i">b</code> بنهاية <code class="i">a</code> (دون إنشاء حلقات) وتُرجع الرأس. تنبّهوا إذا كانت <code class="i">a</code> فارغة.</p>
+<pre class="code xs">
+// run output
+Append(1&gt;2, 3&gt;4)  -&gt;  1&gt;2&gt;3&gt;4
+Append(null, 3&gt;4)  -&gt;  3&gt;4
+Append(1&gt;2, null)  -&gt;  1&gt;2
+Append(null, null)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; Append(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    if (a == null)
+        return b;
+    Node&lt;int&gt; p = a;
+    while (p.HasNext())
+        p = p.GetNext();
+    p.SetNext(b);
+    return a;
+}
+</pre>
+<p class="small">نقف عند آخر حلقة في <code class="i">a</code> ونجعل تاليتها <code class="i">b</code>. إن كانت <code class="i">a</code> فارغة فالنتيجة <code class="i">b</code> نفسها. بعد الوصل تتشارك السلسلتان الحلقات (لا نسخ). &nbsp; <b>التعقيد:</b> O(n)  (n = طول a)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 42: تقسيم القائمة إلى جزأين <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SplitAt(Node&lt;int&gt; lst, int k)</code> تُبقي في <code class="i">lst</code> أول <code class="i">k</code> حلقات فقط وتُرجع رأس <b>الباقي</b> (<code class="i">null</code> إن لم يبقَ شيء). ادعاء الدخول: <code class="i">1 ≤ k ≤</code> الطول.</p>
+<pre class="code xs">
+// run output
+SplitAt(1&gt;2&gt;3&gt;4&gt;5, 2): first part  -&gt;  1&gt;2
+   returned rest  -&gt;  3&gt;4&gt;5
+SplitAt(1&gt;2&gt;3, 3): first part  -&gt;  1&gt;2&gt;3
+   returned rest  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">احفظوا الباقي قبل قطع الرابط، وإلا ضاع.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SplitAt(Node&lt;int&gt; lst, int k)
+{
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k; i++)
+        p = p.GetNext();
+    Node&lt;int&gt; rest = p.GetNext();
+    p.SetNext(null);
+    return rest;
+}
+</pre>
+<p class="small">نقف عند الحلقة رقم <code class="i">k</code> (آخر ما يبقى)، نحفظ تاليتها في <code class="i">rest</code> ثم نقطع <code class="i">p.SetNext(null)</code>. ترتيب السطرين مهمّ: القطع أولًا يضيّع الباقي. &nbsp; <b>التعقيد:</b> <code class="i">O(k)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 43: فصل المواقع الزوجية عن الفردية <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SplitAlt(Node&lt;int&gt; lst)</code> تُبقي في <code class="i">lst</code> الحلقات في المواقع 0 و2 و4 ... وتُرجع رأس سلسلة الحلقات في المواقع 1 و3 و5 ... (<b>بتغيير الروابط فقط</b>، دون حلقات جديدة، وبمرور واحد).</p>
+<pre class="code xxs">
+// run output
+SplitAlt(1&gt;2&gt;3&gt;4&gt;5): lst  -&gt;  1&gt;3&gt;5
+   returned  -&gt;  2&gt;4
+SplitAlt(1&gt;2&gt;3&gt;4): lst  -&gt;  1&gt;3
+   returned  -&gt;  2&gt;4
+SplitAlt(7): lst  -&gt;  7
+   returned  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">توجيهتان: <code class="i">a</code> على آخر زوجية و<code class="i">b</code> على آخر فردية. كل واحدة تتخطّى الأخرى. ولا تنسوا قطع ذيل الأولى.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 43: فصل المواقع الزوجية عن الفردية</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; SplitAlt(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return null;
+    Node&lt;int&gt; second = lst.GetNext();
+    Node&lt;int&gt; a = lst, b = second;
+    while (b != null &amp;&amp; b.HasNext())
+    {
+        a.SetNext(b.GetNext());
+        a = a.GetNext();
+        b.SetNext(a.GetNext());
+        b = b.GetNext();
+    }
+    a.SetNext(null);
+    return second;
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">a</code> تتخطّى <code class="i">b</code> فتصل إلى الموقع الزوجي التالي، ثم <code class="i">b</code> تتخطّى <code class="i">a</code> إلى الفردي التالي. بعد الحلقة قد تبقى ذيل <code class="i">a</code> تشير إلى فردية، فنقطعها بـ <code class="i">a.SetNext(null)</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 44: الإدراج في قائمة مرتّبة (تكراريًا) <span class="lvl l2">متوسط</span></h2>
+<p class="small">القائمة مرتّبة تصاعديًا. اكتبوا <code class="i">static Node&lt;int&gt; InsertSorted(Node&lt;int&gt; lst, int x)</code> تُدخل <code class="i">x</code> في موضعه وتُرجع الرأس، بحلقة تكرار. (نحتاجها في التمرين التالي.)</p>
+<pre class="code xs">
+// run output
+InsertSorted(2&gt;5&gt;9, 6)  -&gt;  2&gt;5&gt;6&gt;9
+InsertSorted(2&gt;5&gt;9, 1)  -&gt;  1&gt;2&gt;5&gt;9
+InsertSorted(2&gt;5&gt;9, 20)  -&gt;  2&gt;5&gt;9&gt;20
+InsertSorted(null, 4)  -&gt;  4
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 44: الإدراج في قائمة مرتّبة (تكراريًا)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; InsertSorted(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x);
+    if (lst == null || x &lt;= lst.GetValue())
+    {
+        n.SetNext(lst);
+        return n;
+    }
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() &lt; x)
+        p = p.GetNext();
+    n.SetNext(p.GetNext());
+    p.SetNext(n);
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small">ثلاث حالات: الإدخال في البداية (الرأس يتغيّر)، أو في الوسط/النهاية بعد التوقّف عند الحلقة <b>السابقة</b> لموضعه. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 45: ترتيب سلسلة بالإدراج <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)</code> تُرجع سلسلة <b>جديدة</b> فيها نفس القيم مرتّبة تصاعديًا، بإعادة استعمال <code class="i">InsertSorted</code>. ما تعقيدها في الحالة الأسوأ؟</p>
+<pre class="code xs">
+// run output
+SortList(4&gt;1&gt;3&gt;1&gt;9)  -&gt;  1&gt;1&gt;3&gt;4&gt;9
+   original unchanged  -&gt;  4&gt;1&gt;3&gt;1&gt;9
+SortList(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ابدؤوا بقائمة فارغة (مرتّبة بالتعريف) وأدخلوا القيم واحدة واحدة.</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; sorted = null;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        sorted = InsertSorted(sorted, p.GetValue());
+    return sorted;
+}
+</pre>
+<p class="small">القائمة الجديدة تبقى مرتّبة بعد كل إدخال (ثابتة الحلقة). كل إدخال قد يمرّ على الجديدة كلها فالتعقيد الأسوأ <code class="i">O(n²)</code>. الأصل لم يتغيّر. &nbsp; <b>التعقيد:</b> <code class="i">O(n²)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 46: تقاطع قائمتين مرتّبتين <span class="lvl l3">صعب</span></h2>
+<p class="small"><code class="i">a</code> و<code class="i">b</code> مرتّبتان تصاعديًا وبلا تكرار داخل كل منهما. اكتبوا <code class="i">static Node&lt;int&gt; Intersection(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع سلسلة <b>جديدة</b> مرتّبة فيها القيم الموجودة في القائمتين، بمرور واحد على كل منهما (دون <code class="i">Exists</code>).</p>
+<pre class="code xs">
+// run output
+Intersection(1&gt;3&gt;5&gt;7&gt;9, 3&gt;4&gt;5&gt;9&gt;11)  -&gt;  3&gt;5&gt;9
+Intersection(1&gt;2, 3&gt;4)  -&gt;  null
+Intersection(null, 3&gt;4)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">كما في الدمج: تقدّموا في القائمة التي قيمتها الحالية <b>أصغر</b>؛ وإذا تساوتا خذوا القيمة وتقدّموا في الاثنتين.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 46: تقاطع قائمتين مرتّبتين</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Intersection(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null &amp;&amp; b != null)
+    {
+        if (a.GetValue() &lt; b.GetValue())
+            a = a.GetNext();
+        else if (b.GetValue() &lt; a.GetValue())
+            b = b.GetNext();
+        else
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(a.GetValue());
+</pre>
+    <pre class="code xxs">
+            if (head == null)
+                head = n;
+            else
+                tail.SetNext(n);
+            tail = n;
+            a = a.GetNext();
+            b = b.GetNext();
+        }
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">لأن القائمتين مرتّبتان، القيمة الأصغر لا يمكن أن تكون في الأخرى فنتجاوزها. نبني النتيجة بتوجيهتَي <code class="i">head</code> و<code class="i">tail</code> (الإضافة في النهاية بدون مرور). نتوقّف حين تنتهي إحدى القائمتين. &nbsp; <b>التعقيد:</b> <code class="i">O(n+m)</code></p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 47: اتحاد قائمتين مرتّبتين <span class="lvl l3">صعب</span></h2>
+<p class="small">بنفس شروط التمرين السابق، اكتبوا <code class="i">static Node&lt;int&gt; Union(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع سلسلة جديدة مرتّبة فيها كل قيمة موجودة في إحدى القائمتين <b>مرة واحدة</b>.</p>
+<pre class="code xs">
+// run output
+Union(1&gt;3&gt;5&gt;7, 3&gt;4&gt;5&gt;9)  -&gt;  1&gt;3&gt;4&gt;5&gt;7&gt;9
+Union(null, 2&gt;6)  -&gt;  2&gt;6
+Union(2&gt;6, null)  -&gt;  2&gt;6
+Union(null, null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ثلاث حالات في كل دورة: أصغر في <code class="i">a</code>، أصغر في <code class="i">b</code>، أو متساويتان (نتقدّم في الاثنتين).</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 47: اتحاد قائمتين مرتّبتين</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Union(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null || b != null)
+    {
+        int v;
+        if (b == null ||
+            (a != null &amp;&amp; a.GetValue() &lt; b.GetValue()))
+        {
+            v = a.GetValue();
+            a = a.GetNext();
+        }
+        else if (a == null || b.GetValue() &lt; a.GetValue())
+        {
+            v = b.GetValue();
+            b = b.GetNext();
+</pre>
+    <pre class="code xxs">
+        }
+        else
+        {
+            v = a.GetValue();
+            a = a.GetNext();
+            b = b.GetNext();
+        }
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">نستمر ما دامت إحدى القائمتين لم تنتهِ. نأخذ من <code class="i">a</code> إن انتهت <code class="i">b</code> أو كانت قيمتها أصغر؛ ونأخذ من <code class="i">b</code> في الحالة المقابلة؛ وإن تساوتا أخذنا القيمة <b>مرة واحدة</b> وتقدّمنا فيهما. ترتيب الشروط يمنع قراءة <code class="i">null</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(n+m)</code></p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 48: الفرق بين قائمتين <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; Difference(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع سلسلة <b>جديدة</b> فيها حلقات <code class="i">a</code> التي ليست قيمتها في <code class="i">b</code> بنفس ترتيبها في <code class="i">a</code> (القائمتان غير مرتّبتين). استعملوا <code class="i">Exists</code> الجاهزة.</p>
+<pre class="code xs">
+// run output
+Difference(5&gt;1&gt;8&gt;1&gt;4, 1&gt;4&gt;7)  -&gt;  5&gt;8
+Difference(1&gt;2, 1&gt;2)  -&gt;  null
+Difference(3&gt;6, null)  -&gt;  3&gt;6
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 48: الفرق بين قائمتين</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Difference(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    for (Node&lt;int&gt; p = a; p != null; p = p.GetNext())
+    {
+        if (!Exists(b, p.GetValue()))
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(p.GetValue());
+            if (head == null)
+                head = n;
+            else
+                tail.SetNext(n);
+            tail = n;
+        }
+    }
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">لكل حلقة في <code class="i">a</code> نسأل <code class="i">Exists(b, v)</code>؛ إن لم توجد نضيف نسخة في <b>نهاية</b> النتيجة بتوجيهة <code class="i">tail</code> (لنحافظ على الترتيب). مرور داخل مرور. &nbsp; <b>التعقيد:</b> <code class="i">O(n·m)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 49: جمع قائمتين حلقةً بحلقة <span class="lvl l2">متوسط</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SumPairs(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع سلسلة <b>جديدة</b> قيمة الحلقة رقم <code class="i">i</code> فيها مجموع الحلقتين رقم <code class="i">i</code> من <code class="i">a</code> و<code class="i">b</code>، وطولها طول الأقصر.</p>
+<pre class="code xs">
+// run output
+SumPairs(1&gt;2&gt;3, 10&gt;20)  -&gt;  11&gt;22
+SumPairs(4, 5&gt;6&gt;7)  -&gt;  9
+SumPairs(null, 1&gt;2)  -&gt;  null
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 49: جمع قائمتين حلقةً بحلقة</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; SumPairs(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null &amp;&amp; b != null)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(a.GetValue() + b.GetValue());
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+        a = a.GetNext();
+        b = b.GetNext();
+    }
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">توجيهتان تتقدّمان معًا؛ نتوقّف عندما تنتهي إحداهما. نبني الناتج بإضافة في النهاية (<code class="i">head</code>/<code class="i">tail</code>). &nbsp; <b>التعقيد:</b> <code class="i">O(min(n,m))</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 50: هل تظهر سلسلة صغيرة داخل سلسلة؟ <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static bool ContainsPattern(Node&lt;int&gt; lst, Node&lt;int&gt; pat)</code> تُرجع <code class="i">true</code> إذا ظهرت قيم <code class="i">pat</code> بالترتيب نفسه وبلا فواصل في مكان ما من <code class="i">lst</code>. (<code class="i">pat</code> الفارغة تظهر دائمًا.)</p>
+<pre class="code xs">
+// run output
+ContainsPattern(1&gt;2&gt;3&gt;2&gt;3&gt;4, 2&gt;3&gt;4)  -&gt;  True
+ContainsPattern(1&gt;2&gt;3&gt;4, 2&gt;4)  -&gt;  False
+ContainsPattern(1&gt;2, 1&gt;2&gt;3)  -&gt;  False
+ContainsPattern(5&gt;6, null)  -&gt;  True
+ContainsPattern(null, null)  -&gt;  True
+</pre>
+<details><summary>تلميح</summary><p class="small">جرّبوا كل حلقة في <code class="i">lst</code> كبداية محتملة، وقارنوا بتوجيهتين تتحرّكان معًا.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 50: هل تظهر سلسلة صغيرة داخل سلسلة؟</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static bool ContainsPattern(Node&lt;int&gt; lst, Node&lt;int&gt; pat)
+{
+    for (Node&lt;int&gt; start = lst; start != null; start = start.GetNext())
+    {
+        Node&lt;int&gt; p = start, q = pat;
+        while (p != null &amp;&amp; q != null &amp;&amp; p.GetValue() == q.GetValue())
+        {
+            p = p.GetNext();
+            q = q.GetNext();
+        }
+        if (q == null)
+            return true;
+    }
+    return pat == null;
+}
+</pre>
+    <div>
+
+<p class="small">لكل بداية <code class="i">start</code> نقارن <code class="i">p</code> (من البداية) مع <code class="i">q</code> (من <code class="i">pat</code>) ما دامتا متساويتين. إن بلغت <code class="i">q</code> النهاية فالنمط كله تطابق. في المثال الأول فشلت المحاولة الأولى عند 2&gt;3&gt;2 ونجحت الثانية. حلقتان متداخلتان. &nbsp; <b>التعقيد:</b> <code class="i">O(n·m)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>إعادة ترتيب الروابط (متقدّم)</h2>
+  <p class="muted">تمارين تتطلّب رسم الروابط قبل وبعد كل تعليمة؛ لا حلقات جديدة، فقط تغيير الروابط.</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 51: تدوير القائمة <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; Rotate(Node&lt;int&gt; lst, int k)</code> تنقل أول <code class="i">k</code> حلقات إلى نهاية القائمة (بتغيير الروابط) وتُرجع الرأس الجديد. <code class="i">k ≥ 0</code> وقد يكون أكبر من الطول (عندها يُحسب <code class="i">k % n</code>).</p>
+<pre class="code xs">
+// run output
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 2)  -&gt;  3&gt;4&gt;5&gt;1&gt;2
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 7)  -&gt;  3&gt;4&gt;5&gt;1&gt;2
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  1&gt;2&gt;3&gt;4&gt;5
+Rotate(null, 3)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ارسموا: الحلقة رقم k هي آخر القسم الأول، وتاليتها هي الرأس الجديد، وآخر القسم الثاني يجب أن يشير إلى الرأس القديم.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 51: تدوير القائمة</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Rotate(Node&lt;int&gt; lst, int k)
+{
+    int n = Size(lst);
+    if (n == 0)
+        return null;
+    k = k % n;
+    if (k == 0)
+        return lst;
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k; i++)
+        p = p.GetNext();
+    Node&lt;int&gt; newHead = p.GetNext();
+    p.SetNext(null);
+    Node&lt;int&gt; q = newHead;
+    while (q.HasNext())
+        q = q.GetNext();
+    q.SetNext(lst);
+    return newHead;
+}
+</pre>
+    <div>
+
+<p class="small">نحسب <code class="i">k % n</code> (تدوير <code class="i">n</code> مرة يعيد القائمة كما كانت). نقطع بعد الحلقة رقم <code class="i">k</code>، ثم نصل ذيل القسم الثاني بالرأس القديم. الرأس الجديد هو بداية القسم الثاني. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 52: عكس أول k حلقات <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; ReverseFirstK(Node&lt;int&gt; lst, int k)</code> تعكس ترتيب أول <code class="i">k</code> حلقات (بتغيير الروابط وبحلقة تكرار) وتُرجع الرأس الجديد. باقي الحلقات تبقى بعدها بترتيبها. إن كان <code class="i">k ≤ 1</code> لا تغيير؛ وإن زاد على الطول تُعكس كلها.</p>
+<pre class="code xs">
+// run output
+ReverseFirstK(1&gt;2&gt;3&gt;4&gt;5, 3)  -&gt;  3&gt;2&gt;1&gt;4&gt;5
+ReverseFirstK(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  5&gt;4&gt;3&gt;2&gt;1
+ReverseFirstK(1&gt;2&gt;3, 10)  -&gt;  3&gt;2&gt;1
+ReverseFirstK(1&gt;2&gt;3, 1)  -&gt;  1&gt;2&gt;3
+ReverseFirstK(null, 4)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ثلاث توجيهات: السابقة، الحالية، التالية. في كل خطوة اعكسوا رابط الحالية ثم تقدّموا. وماذا يجب أن تشير إليه الحلقة التي كانت أولًا (صارت آخر القسم المعكوس)؟</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 52: عكس أول k حلقات</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; ReverseFirstK(Node&lt;int&gt; lst, int k)
+{
+    if (lst == null || k &lt;= 1)
+        return lst;
+    Node&lt;int&gt; prev = null, cur = lst;
+    for (int i = 0; i &lt; k &amp;&amp; cur != null; i++)
+    {
+        Node&lt;int&gt; nx = cur.GetNext();
+        cur.SetNext(prev);
+        prev = cur;
+        cur = nx;
+    }
+    lst.SetNext(cur);
+    return prev;
+}
+</pre>
+    <div>
+
+<p class="small">في كل دورة: نحفظ التالية، نعكس رابط الحالية ليشير إلى السابقة، ثم نتقدّم. عند الخروج <code class="i">prev</code> هي رأس القسم المعكوس و<code class="i">cur</code> أول حلقة لم تُعكس؛ والحلقة التي كانت أولًا (<code class="i">lst</code>) صارت آخر القسم، فنربطها بـ <code class="i">cur</code>. شرط <code class="i">k ≤ 1</code> يمنع إنشاء دورة مغلقة (حلقة تشير إلى نفسها). &nbsp; <b>التعقيد:</b> <code class="i">O(k)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 53: تقسيم حول قيمة x <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)</code> تعيد ترتيب الحلقات بحيث تأتي أولًا كل الحلقات التي قيمتها <b>أصغر</b> من <code class="i">x</code> ثم الباقي، مع المحافظة على الترتيب النسبي داخل كل مجموعة، <b>بتغيير الروابط فقط</b>. ترجع الرأس الجديد.</p>
+<pre class="code xs">
+// run output
+Partition(5&gt;1&gt;8&gt;3&gt;5&gt;2, 5)  -&gt;  1&gt;3&gt;2&gt;5&gt;8&gt;5
+Partition(1&gt;2&gt;3, 10)  -&gt;  1&gt;2&gt;3
+Partition(7&gt;8, 1)  -&gt;  7&gt;8
+Partition(null, 4)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ابنوا قائمتين (الصغيرة والباقية) بتوجيهتَي رأس وذيل لكل منهما، ثم صِلوهما. لا تنسوا حفظ التالية قبل تغيير الرابط.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 53: تقسيم حول قيمة x</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; lh = null, lt = null;   // small values
+    Node&lt;int&gt; gh = null, gt = null;   // the rest
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        Node&lt;int&gt; nx = p.GetNext();
+        p.SetNext(null);
+        if (p.GetValue() &lt; x)
+        {
+            if (lh == null)
+                lh = p;
+            else
+                lt.SetNext(p);
+            lt = p;
+</pre>
+    <pre class="code xxs">
+        }
+        else
+        {
+            if (gh == null)
+                gh = p;
+            else
+                gt.SetNext(p);
+            gt = p;
+        }
+        p = nx;
+    }
+    if (lh == null)
+        return gh;
+    lt.SetNext(gh);
+    return lh;
+}
+</pre>
+  </div>
+
+<p class="small">مرور واحد: نفصل كل حلقة (<code class="i">SetNext(null)</code>) ثم نلحقها بذيل القائمة الصغيرة أو الباقية، وفي النهاية نصل ذيل الصغيرة برأس الباقية (وإن لم توجد صغيرة فالنتيجة هي الباقية). &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 54: تشبيك قائمتين <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; Zip(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تشبّك الحلقات بالتناوب (واحدة من <code class="i">a</code> ثم واحدة من <code class="i">b</code> ...) <b>بتغيير الروابط فقط</b>، وما فاض من الأطول يُلحق في النهاية. ترجع الرأس.</p>
+<pre class="code xs">
+// run output
+Zip(1&gt;2&gt;3, 10&gt;20)  -&gt;  1&gt;10&gt;2&gt;20&gt;3
+Zip(1&gt;2, 10&gt;20&gt;30&gt;40)  -&gt;  1&gt;10&gt;2&gt;20&gt;30&gt;40
+Zip(null, 5&gt;6)  -&gt;  5&gt;6
+Zip(5&gt;6, null)  -&gt;  5&gt;6
+</pre>
+<details><summary>تلميح</summary><p class="small">في كل دورة احفظوا التاليتين <code class="i">pn</code> و<code class="i">qn</code> قبل تغيير أي رابط. وماذا لو انتهت <code class="i">a</code> قبل <code class="i">b</code>؟</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 54: تشبيك قائمتين</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Zip(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    if (a == null)
+        return b;
+    Node&lt;int&gt; p = a, q = b;
+    while (p != null &amp;&amp; q != null)
+    {
+        Node&lt;int&gt; pn = p.GetNext(), qn = q.GetNext();
+        p.SetNext(q);
+        if (pn != null)
+            q.SetNext(pn);
+        p = pn;
+        q = qn;
+    }
+    return a;
+}
+</pre>
+    <div>
+
+<p class="small">نحفظ تاليتَي الحلقتين الحاليتين، ثم <code class="i">p</code> تشير إلى <code class="i">q</code> و<code class="i">q</code> إلى تالية <code class="i">p</code> (إن وُجدت؛ وإلا تبقى <code class="i">q</code> مرتبطة ببقية <code class="i">b</code> وهي ما فاض). ثم نتقدّم بالمحفوظتين. &nbsp; <b>التعقيد:</b> <code class="i">O(min(n,m))</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 55: تبديل كل حلقتين متجاورتين <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; SwapPairs(Node&lt;int&gt; lst)</code> تبدّل مواقع الحلقات في أزواج (الأولى مع الثانية، الثالثة مع الرابعة ...) <b>بتغيير الروابط لا القيم</b>. إن بقيت حلقة وحيدة تبقى مكانها. ترجع الرأس الجديد. (قارنوا مع تمرين <code class="i">Mys</code> الذي يبدّل القيم.)</p>
+<pre class="code xs">
+// run output
+SwapPairs(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  2&gt;1&gt;4&gt;3&gt;5
+SwapPairs(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;4&gt;3
+SwapPairs(7)  -&gt;  7
+SwapPairs(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">استعملوا «حلقة وهمية» قبل الرأس كي لا تحتاجوا حالة خاصة للرأس (كما في D10)؛ وقفوا دائمًا عند الحلقة <b>التي قبل</b> الزوج.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 55: تبديل كل حلقتين متجاورتين</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; SwapPairs(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; prev = dummy;
+    while (prev.HasNext() &amp;&amp; prev.GetNext().HasNext())
+    {
+        Node&lt;int&gt; a = prev.GetNext();
+        Node&lt;int&gt; b = a.GetNext();
+        a.SetNext(b.GetNext());
+        b.SetNext(a);
+        prev.SetNext(b);
+        prev = a;
+    }
+    return dummy.GetNext();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">prev</code> تقف قبل الزوج <code class="i">(a,b)</code>: نربط <code class="i">a</code> بما بعد <code class="i">b</code>، و<code class="i">b</code> بـ <code class="i">a</code>، و<code class="i">prev</code> بـ <code class="i">b</code>. بعد التبديل تصبح <code class="i">a</code> هي ما قبل الزوج التالي. الحلقة الوهمية تجعل تبديل الزوج الأول كغيره. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 56: الحلقات «القائدة» <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">حلقة «قائدة» لا توجد بعدها (في الجهة اليمنى) حلقة قيمتها أكبر <b>تمامًا</b>. اكتبوا <code class="i">static Node&lt;int&gt; KeepLeaders(Node&lt;int&gt; lst)</code> تحذف كل الحلقات غير القائدة وتُرجع الرأس. مثال: <code class="i">5&gt;3&gt;8&gt;2&gt;4</code> تصبح <code class="i">8&gt;4</code>.</p>
+<pre class="code xs">
+// run output
+KeepLeaders(5&gt;3&gt;8&gt;2&gt;4)  -&gt;  8&gt;4
+KeepLeaders(1&gt;2&gt;3&gt;4)  -&gt;  4
+KeepLeaders(4&gt;3&gt;2&gt;1)  -&gt;  4&gt;3&gt;2&gt;1
+KeepLeaders(6&gt;6&gt;6)  -&gt;  6&gt;6&gt;6
+KeepLeaders(null)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">ماذا تعرفون عن <b>رأس</b> البقية بعد أن نُبقي القادة فيها؟ (أيّها الأكبر؟)</p></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static Node&lt;int&gt; KeepLeaders(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    Node&lt;int&gt; rest = KeepLeaders(lst.GetNext());
+    if (rest != null &amp;&amp; lst.GetValue() &lt; rest.GetValue())
+        return rest;
+    lst.SetNext(rest);
+    return lst;
+}
+</pre>
+<p class="small">بعد معالجة البقية تكون قيمها غير متزايدة، فرأسها هو <b>أكبر</b> قيمة فيها. الحلقة الحالية تُحذف إذا كانت أصغر من هذا الرأس، وإلا فهي قائدة ونربطها بالبقية. الحل تراجعي: القرار يُتّخذ أثناء العودة (من اليمين إلى اليسار). &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 57: جمع عددين مخزّنين في سلسلتين <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">عدد صحيح موجب يُخزَّن في سلسلة بحيث <b>الحلقة الأولى هي خانة الآحاد</b>، ثم العشرات وهكذا: العدد 345 هو <code class="i">5&gt;4&gt;3</code>. اكتبوا <code class="i">static Node&lt;int&gt; AddNumbers(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> تُرجع سلسلة جديدة بنفس الطريقة تمثّل مجموع العددين (انتبهوا للمُرحَّل carry).</p>
+<pre class="code xs">
+// run output
+AddNumbers(5&gt;4&gt;3, 7&gt;6)  // 345 + 67  -&gt;  2&gt;1&gt;4
+AddNumbers(9&gt;9&gt;9, 1)  // 999 + 1  -&gt;  0&gt;0&gt;0&gt;1
+AddNumbers(2, 3)  // 2 + 3  -&gt;  5
+</pre>
+<details><summary>تلميح</summary><p class="small">لماذا اختير الترتيب «آحاد أولًا»؟ لأن الجمع اليدوي يبدأ من الآحاد وتمرّ عليه السلسلة من أولها.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 57: جمع عددين مخزّنين في سلسلتين</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; AddNumbers(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    int carry = 0;
+    while (a != null || b != null || carry &gt; 0)
+    {
+        int s = carry;
+        if (a != null)
+        {
+            s = s + a.GetValue();
+            a = a.GetNext();
+        }
+</pre>
+    <pre class="code xxs">
+        if (b != null)
+        {
+            s = s + b.GetValue();
+            b = b.GetNext();
+        }
+        carry = s / 10;
+        Node&lt;int&gt; n = new Node&lt;int&gt;(s % 10);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">نجمع خانة بخانة مع المُرحَّل: خانة النتيجة <code class="i">s % 10</code> والمُرحَّل <code class="i">s / 10</code>. الحلقة لا تنتهي ما دام هناك مُرحَّل (999 + 1 تنتج 4 خانات). إن كانت إحدى السلسلتين أقصر نتجاهلها حين تنتهي. 345 + 67 = 412 فالنتيجة <code class="i">2&gt;1&gt;4</code>. &nbsp; <b>التعقيد:</b> <code class="i">O(max(n,m))</code></p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 58: مسألة يوسف (Josephus) <span class="lvl l4">تحدٍّ</span></h2>
+<p class="small">يقف <code class="i">n</code> أشخاص في دائرة مرقّمين من 1 إلى <code class="i">n</code>. نبدأ العدّ من الأول، وفي كل مرة نُخرج من الدائرة الشخص رقم <code class="i">k</code> في العدّ، ونتابع العدّ من الذي بعده، حتى يبقى شخص واحد. اكتبوا <code class="i">static int Josephus(int n, int k)</code> تُرجع رقمه، مستعملين سلسلة حلقات و<code class="i">BuildRange</code> و<code class="i">Size</code> و<code class="i">RemoveAt</code> (من التمارين السابقة).</p>
+<pre class="code xs">
+// run output
+Josephus(7, 3)  -&gt;  4
+Josephus(5, 2)  -&gt;  3
+Josephus(10, 1)  -&gt;  10
+Josephus(41, 3)  -&gt;  31
+</pre>
+<details><summary>تلميح</summary><p class="small">السلسلة ليست دائرة، فكيف نحاكي الدوران؟ بالباقي <code class="i">%</code> على الحجم الحالي. وبعد الحذف يبقى الموقع نفسه هو بداية العدّ التالي.</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 58: مسألة يوسف (Josephus)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int Josephus(int n, int k)
+{
+    Node&lt;int&gt; lst = BuildRange(n);
+    int pos = 0;
+    while (lst.HasNext())
+    {
+        pos = (pos + k - 1) % Size(lst);
+        lst = RemoveAt(lst, pos);
+    }
+    return lst.GetValue();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">pos</code> هو موقع من نُخرجه الآن (من 0): نتقدّم <code class="i">k−1</code> خطوة من البداية الحالية، ونلتفّ بـ <code class="i">% Size</code>. بعد حذفه يصير الذي بعده في الموقع <code class="i">pos</code> نفسه، فهو بداية العدّ التالية. n−1 حذفًا، كل واحد <code class="i">O(n)</code>: إجمالي <code class="i">O(n²)</code>. (نسخة الدور <code class="i">Queue</code> في D06 أبسط.) &nbsp; <b>التعقيد:</b> <code class="i">O(n²)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">6</div>
+  <h2>الراصة والسلسلة</h2>
+  <p class="muted">تحويل بين السلسلة والراصة (D05–D10).</p>
+</section>
+
+<section class="slide">
+  <h2>تمرين 59: من راصة إلى سلسلة (مع الإبقاء على الراصة) <span class="lvl l3">صعب</span></h2>
+<p class="small">اكتبوا <code class="i">static Node&lt;int&gt; ListFromStack(Stack&lt;int&gt; st)</code> تُرجع سلسلة تبدأ بقمّة الراصة وتنتهي بقاعها. بعد انتهاء العملية يجب أن تعود الراصة <b>كما كانت</b>.</p>
+<pre class="code xs">
+// run output
+ListFromStack(stack 1,2,3 with 3 on top)  -&gt;  3&gt;2&gt;1
+   Top() afterwards  -&gt;  3
+ListFromStack(empty stack)  -&gt;  null
+</pre>
+<details><summary>تلميح</summary><p class="small">تفريغ الراصة يعكس ترتيبها؛ كيف نعيدها كما كانت؟ (راصة مساعدة ثانية.)</p></details>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 59: من راصة إلى سلسلة (مع الإبقاء على الراصة)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; ListFromStack(Stack&lt;int&gt; st)
+{
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    Node&lt;int&gt; head = null, tail = null;
+    while (!st.IsEmpty())
+    {
+        int v = st.Pop();
+        tmp.Push(v);
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    while (!tmp.IsEmpty())
+        st.Push(tmp.Pop());
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">نُفرغ الراصة من القمة إلى القاع ونضيف كل قيمة في <b>نهاية</b> السلسلة، وفي الوقت نفسه ندفعها في راصة مساعدة. ثم نُفرغ المساعدة في الأصل، فيُعكس العكس وترجع الراصة كما كانت. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">7</div>
+  <h2>أسئلة بأسلوب الامتحان</h2>
+  <p class="muted">أسئلة كاملة بعدّة بنود، يعيد كل بند استعمال السابق، مع تحليل التعقيد (D09–D10).</p>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 60: ماذا تفعل Mys؟ <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">أ. تتبّعوا <code class="i">Mys(lst)</code> على <code class="i">1&gt;2&gt;3&gt;4&gt;5</code> وارسموا السلسلة بعد كل دورة. ب. ما <b>هدف</b> العملية؟ وما تعقيدها؟ ج. ماذا تفعل على القائمة الفارغة وعلى حلقة واحدة؟</p>
+<pre class="code xs">
+static void Mys(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        int t = p.GetValue();
+        p.SetValue(p.GetNext().GetValue());
+        p.GetNext().SetValue(t);
+        p = p.GetNext().GetNext();
+    }
+}
+</pre>
+
+    </div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+// run output
+Mys(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  2&gt;1&gt;4&gt;3&gt;5
+Mys(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;4&gt;3
+Mys(9)  -&gt;  9
+Mys(null)  -&gt;  null
+</pre>
+<p class="small"><b>ب.</b> تبدّل <b>قيم</b> كل حلقتين متجاورتين (الأولى مع الثانية، الثالثة مع الرابعة ...)؛ إن بقيت حلقة وحيدة تبقى. الدورتان: <code class="i">2&gt;1&gt;3&gt;4&gt;5</code> ثم <code class="i">2&gt;1&gt;4&gt;3&gt;5</code>. التعقيد <code class="i">O(n)</code>: كل حلقة تُزار مرة واحدة تقريبًا. <b>ج.</b> على الفارغة لا تدخل الحلقة؛ وعلى حلقة واحدة <code class="i">HasNext()</code> كاذبة فلا تغيير؛ ولا استثناء في الحالتين. &nbsp; <b>التعقيد:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 61: قائمة الأغاني المرتّبة <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">الفئة <code class="i">Playlist</code> تحتفظ بالأغاني في سلسلة حلقات <b>مرتّبة تصاعديًا حسب المدة</b>. أ. اكتبوا <code class="i">AddSorted(Song s)</code> تُدخل أغنية في موضعها (بعد الأغاني التي مدتها مساوية لها). ب. اكتبوا <code class="i">MergeFrom(Playlist other)</code> تُدخل في هذه القائمة كل أغاني <code class="i">other</code> (التي لا تتغيّر)، <b>بإعادة استعمال البند أ</b>. ج. اكتبوا <code class="i">TotalSeconds()</code> تُرجع مجموع المدد.</p>
+
+    </div>
+    <div>
+<pre class="code xxs">
+class Song
+{
+    private string title;
+    private int seconds;
+    public Song(string t, int s) { title = t; seconds = s; }
+    public string GetTitle() { return title; }
+    public int GetSeconds() { return seconds; }
+}
+class Playlist
+{
+    private Node&lt;Song&gt; first;
+    public Playlist() { first = null; }
+    // (a) AddSorted  (b) MergeFrom  (c) TotalSeconds
+}
+</pre>
+<pre class="code xs">
+// run output
+a after four AddSorted calls  -&gt;  D:90 B:150 A:200 C:200
+a after a.MergeFrom(b)  -&gt;  D:90 X:100 B:150 A:200 C:200 Y:250
+b unchanged  -&gt;  X:100 Y:250
+a.TotalSeconds()  -&gt;  990
+</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 61: قائمة الأغاني المرتّبة (1/2)</h2>
+<pre class="code xxs">
+public void AddSorted(Song s)
+{
+    Node&lt;Song&gt; n = new Node&lt;Song&gt;(s);
+    int sec = s.GetSeconds();
+    if (first == null || sec &lt; first.GetValue().GetSeconds())
+    {
+        n.SetNext(first);
+        first = n;
+        return;
+    }
+    Node&lt;Song&gt; p = first;
+    while (p.HasNext() &amp;&amp;
+           p.GetNext().GetValue().GetSeconds() &lt;= sec)
+        p = p.GetNext();
+    n.SetNext(p.GetNext());
+    p.SetNext(n);
+}
+</pre>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 61: قائمة الأغاني المرتّبة (2/2)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+public void MergeFrom(Playlist other)
+{
+    for (Node&lt;Song&gt; p = other.first; p != null; p = p.GetNext())
+        AddSorted(p.GetValue());
+}
+
+public int TotalSeconds()
+{
+    int sum = 0;
+    for (Node&lt;Song&gt; p = first; p != null; p = p.GetNext())
+        sum += p.GetValue().GetSeconds();
+    return sum;
+}
+</pre>
+    <div>
+
+<p class="small"><b>أ.</b> الإدخال في الرأس إن كانت القائمة فارغة أو الأغنية أقصر من الأولى؛ وإلا نتوقّف عند آخر أغنية مدتها <code class="i">≤</code> مدة الجديدة (لذلك الجديدة تأتي <b>بعد</b> المساوية). <b>ب.</b> نمرّ على <code class="i">other</code> ونستدعي <code class="i">AddSorted</code> لكل أغنية؛ تنتقل الكائنات (<code class="i">Song</code>) نفسها، لا نسخ، لكن حلقات <code class="i">other</code> لا تُمسّ. <b>ج.</b> مرور وجمع. التعقيد: أ <code class="i">O(n)</code>، ب <code class="i">O(n·m)</code>، ج <code class="i">O(n)</code>. &nbsp; <b>التعقيد:</b> أ O(n) · ب O(n·m) · ج O(n)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 62: القطار وعرباته <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">تحتفظ الفئة <code class="i">Train</code> بحمولات العربات في سلسلة حلقات (انظروا الفئة). أ. اكتبوا <code class="i">Count()</code> تُرجع عدد العربات. ب. اكتبوا <code class="i">RemoveOverloaded(int max)</code> تفصل كل عربة حمولتها أكبر من <code class="i">max</code>. ج. اكتبوا <code class="i">Balanced()</code> تُرجع <code class="i">true</code> إذا كان عدد العربات زوجيًا ومجموع حمولات النصف الأول يساوي مجموع حمولات النصف الثاني (والقطار الفارغ متوازن). استعملوا <code class="i">Count</code> في البند ج.</p>
+<details><summary>تلميح</summary><p class="small">البند ب: الرأس قد تُحذف عدة عربات منه؛ عالجوه قبل الحلقة التي تحذف من الوسط.</p></details>
+    </div>
+    <div>
+<pre class="code xxs">
+class Train
+{
+    private Node&lt;int&gt; head;
+    public Train(Node&lt;int&gt; h) { head = h; }
+    // (a) Count  (b) RemoveOverloaded  (c) Balanced
+}
+</pre>
+<pre class="code xxs">
+// run output
+Count() on 5&gt;3&gt;4&gt;2&gt;6&gt;4  -&gt;  6
+Balanced()  // 5+3+4 vs 2+6+4  -&gt;  True
+after RemoveOverloaded(4)  -&gt;  3&gt;4&gt;2&gt;4
+Balanced()  // 3+4 vs 2+4  -&gt;  False
+Balanced() on 9&gt;9&gt;1 (odd count)  -&gt;  False
+RemoveOverloaded(5) on 8&gt;7  -&gt;  null
+Balanced() on empty train  -&gt;  True
+</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 62: القطار وعرباته (1/2)</h2>
+<pre class="code xxs">
+public int Count()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+
+public void RemoveOverloaded(int max)
+{
+    while (head != null &amp;&amp; head.GetValue() &gt; max)
+        head = head.GetNext();
+    Node&lt;int&gt; p = head;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetNext().GetValue() &gt; max)
+            p.SetNext(p.GetNext().GetNext());
+        else
+            p = p.GetNext();
+    }
+}
+</pre>
+</section>
+
+<section class="slide">
+  <h2>حل تمرين 62: القطار وعرباته (2/2)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+public bool Balanced()
+{
+    int n = Count();
+    if (n % 2 != 0)
+        return false;
+    int left = 0, total = 0, i = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+    {
+        total += p.GetValue();
+        if (i &lt; n / 2)
+            left += p.GetValue();
+        i++;
+    }
+    return 2 * left == total;
+}
+</pre>
+    <div>
+
+<p class="small"><b>ب.</b> أولًا نتقدّم بالرأس ما دامت حمولته أكبر من الحد (الرأس نفسه يتغيّر)، ثم نحذف من الوسط بتوجيهة <code class="i">p</code> دون تقدّم بعد الحذف. <b>ج.</b> نحسب <code class="i">n</code> بـ <code class="i">Count()</code>، ثم نجمع كل الحمولات في <code class="i">total</code> وأول <code class="i">n/2</code> عربة في <code class="i">left</code>؛ التوازن يعني <code class="i">2·left = total</code>. العدد الفردي ← <code class="i">false</code> فورًا. &nbsp; <b>التعقيد:</b> كل البنود O(n)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>فهرس التمارين (1 من 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>1</td><td>اسمان لحلقة واحدة</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>2</td><td>تخطّي حلقة</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>3</td><td>تبديل القيمتين الطرفيتين</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>4</td><td>ذيل مشترك بين سلسلتين</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>5</td><td>إدخال حلقة ثانية</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>6</td><td>تبديل أول حلقتين بتغيير الروابط</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>7</td><td>هل تتشارك السلسلتان حلقة؟</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>8</td><td>بناء السلسلة 1 ... n</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>9</td><td>عدّ الأكبر من x</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>10</td><td>قيمة الحلقة الأخيرة</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>11</td><td>تحويل السلسلة إلى نص</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>12</td><td>زيادة كل القيم</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>13</td><td>حاصل ضرب القيم</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>14</td><td>قيمة الحلقة الثانية</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>15</td><td>هل توجد قيمة سالبة؟</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+<tr><td>16</td><td>هل كل القيم متساوية؟</td><td><span class="small"><span class="lvl l1">سهل</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = على نمط الامتحان</div>
+</section>
+
+<section class="slide recap">
+  <h2>فهرس التمارين (2 من 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>17</td><td>أكبر فرق بين حلّين متجاورين</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>18</td><td>عدّ المقاطع المتساوية</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>19</td><td>موقع أول قيمة عظمى</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>20</td><td>القيمة الوسطى بمرور واحد</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>21</td><td>الحلقة رقم k من الآخر</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>22</td><td>عدّ القمم</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>23</td><td>هل السلسلة متناظرة؟</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>24</td><td>كم حلقة بين a و b؟</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>25</td><td>أكبر قيمة بالاستدعاء الذاتي</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>26</td><td>هل كل القيم موجبة؟ (تراجعيًا)</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>27</td><td>تتبّع عملية تراجعية</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>28</td><td>نسخ سلسلة (تراجعيًا)</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>29</td><td>حذف كل ظهورات x (تراجعيًا)</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>30</td><td>إدراج في قائمة مرتّبة (تراجعيًا)</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>31</td><td>المجموع المتناوب</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>32</td><td>عكس السلسلة تراجعيًا</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = على نمط الامتحان</div>
+</section>
+
+<section class="slide recap">
+  <h2>فهرس التمارين (3 من 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>33</td><td>إدخال بعد أول ظهور لقيمة</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>34</td><td>إدخال قبل أول ظهور لقيمة</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>35</td><td>حذف الحلقة رقم k</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>36</td><td>حذف الحلقة رقم k من الآخر</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>37</td><td>حذف المكرّرات من قائمة مرتّبة</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>38</td><td>حذف المكرّرات من قائمة غير مرتّبة</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>39</td><td>حذف الحلقات في المواقع الفردية</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>40</td><td>تكرار كل حلقة</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>41</td><td>وصل سلسلتين</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>42</td><td>تقسيم القائمة إلى جزأين</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>43</td><td>فصل المواقع الزوجية عن الفردية</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>44</td><td>الإدراج في قائمة مرتّبة (تكراريًا)</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>45</td><td>ترتيب سلسلة بالإدراج</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>46</td><td>تقاطع قائمتين مرتّبتين</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>47</td><td>اتحاد قائمتين مرتّبتين</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>48</td><td>الفرق بين قائمتين</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = على نمط الامتحان</div>
+</section>
+
+<section class="slide recap">
+  <h2>فهرس التمارين (4 من 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>49</td><td>جمع قائمتين حلقةً بحلقة</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>50</td><td>هل تظهر سلسلة صغيرة داخل سلسلة؟</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>51</td><td>تدوير القائمة</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>52</td><td>عكس أول k حلقات</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>53</td><td>تقسيم حول قيمة x</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>54</td><td>تشبيك قائمتين</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>55</td><td>تبديل كل حلقتين متجاورتين</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>56</td><td>الحلقات «القائدة»</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th></tr>
+<tr><td>57</td><td>جمع عددين مخزّنين في سلسلتين</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>58</td><td>مسألة يوسف (Josephus)</td><td><span class="small"><span class="lvl l4">تحدٍّ</span></span></td></tr>
+<tr><td>59</td><td>من راصة إلى سلسلة (مع الإبقاء على الراصة)</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>60</td><td>ماذا تفعل Mys؟ ★</td><td><span class="small"><span class="lvl l2">متوسط</span></span></td></tr>
+<tr><td>61</td><td>قائمة الأغاني المرتّبة ★</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+<tr><td>62</td><td>القطار وعرباته ★</td><td><span class="small"><span class="lvl l3">صعب</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = على نمط الامتحان</div>
+</section>
+
+<section class="slide recap">
+  <h2>اقتراحات واجبات جاهزة</h2>
+  <p class="small">اقتراحات فقط؛ يمكن مزج أي تمارين من الفهرس.</p>
+  <ul class="small">
+    <li><b>واجب أول: تثبيت:</b> <span class="lvl l1">سهل</span> تمرين 1، 9، 13 &nbsp; <span class="lvl l2">متوسط</span> تمرين 2</li>
+    <li><b>واجب ثانٍ: تعمّق:</b> <span class="lvl l2">متوسط</span> تمرين 4، 35 &nbsp; <span class="lvl l3">صعب</span> تمرين 7</li>
+    <li><b>واجب ثالث: مستوى الامتحان:</b> <span class="lvl l3">صعب</span> تمرين 20، 43 &nbsp; <span class="lvl l4">تحدٍّ</span> تمرين 32</li>
+    <li><b>للمتميّزين:</b> <span class="lvl l4">تحدٍّ</span> تمرين 52، 54، 56</li>
+  </ul>
+  <div class="callout"><b class="h">نصيحة</b>اطلبوا من الطلاب رسم السلسلة قبل الكتابة وبعد كل تعليمة، واختبار الحلّ على: قائمة فارغة، حلقة واحدة، وحالة يتغيّر فيها الرأس.</div>
+</section>
+
+</body>
+</html>

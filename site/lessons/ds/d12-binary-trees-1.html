@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأشجار البينارية I: المصطلحات والبناء</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="12">
+<meta name="lesson:id" content="D12">
+<meta name="lesson:summary" content="الشجرة البينارية: الجذر والورقة والمستوى والمسار والشجرة الفرعية، الفئة BinNode، بناء الشجرة باليد، التنقّل فيها، وأول عمليات تراجعية عليها.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الأشجار البينارية I</h1>
+  <div class="sub">المصطلحات، الفئة <span class="en">BinNode</span>، وبناء الشجرة</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D12</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>القائمة خطّ مستقيم... فماذا عن التفرّع؟</h2>
+  <div class="cols">
+    <div>
+      <p>في القائمة المترابطة لكل حلقة <b>حلقة تالية واحدة</b>. لكن كثيرًا من المعطيات فيها <b>تفرّع</b>:</p>
+      <ul>
+        <li class="fragment">شجرة العائلة: كل شخص له أب وأم.</li>
+        <li class="fragment">المجلّدات في الحاسوب: مجلّد فيه مجلّدات.</li>
+        <li class="fragment">بطولة كأس بالإقصاء: ثمانية ← أربعة ← اثنان ← بطل.</li>
+        <li class="fragment">تعبير حسابي <code class="i">(2 + 3) * 4</code> يُمثَّل بشجرة.</li>
+      </ul>
+    </div>
+    <div class="center"><div data-tree="*(+(2,3),4)"></div><div class="small muted">تعبير حسابي <code class="i">(2 + 3) * 4</code> كشجرة</div></div>
+  </div>
+  <div class="callout fragment"><b class="h">اليوم</b>نتعلّم لغة الأشجار، ونبني شجرة بكود <span class="en">C#</span>، ونمشي فيها خطوة خطوة.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">استعمال المصطلحات: جذر، عقدة، ورقة، ابن أيسر وأيمن، مستوى، ارتفاع، مسار، شجرة فرعية.</li>
+    <li class="fragment">بناء شجرة بواسطة <code class="i">BinNode&lt;T&gt;</code> بالعملية البنائية وبـ <code class="i">SetLeft / SetRight</code>، ورسم شجرة من كود، وكتابة كود من رسم.</li>
+    <li class="fragment">التنقّل في الشجرة بـ <code class="i">GetLeft / GetRight</code> وتجنّب <code class="i">NullReferenceException</code> بواسطة <code class="i">HasLeft / HasRight</code>.</li>
+    <li class="fragment">كتابة أول عمليات تراجعية على شجرة: عدّ العقد، عدّ الأوراق، المجموع، الارتفاع.</li>
+    <li class="fragment">تتبّع عملية تراجعية على شجرة مرسومة (سؤال <code class="i">Foo</code> في الامتحان).</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>لغة الأشجار</h2>
+</section>
+
+<!-- 5 ========== TERMS 1 ========== -->
+<section class="slide">
+  <h2>الجذر والعقدة والورقة</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-tags="8:root"></div></div>
+    <div>
+      <ul>
+        <li class="fragment"><span class="term">عقدة<span class="en">Node / Vertex</span></span>: كل دائرة في الشجرة (تحمل قيمة).</li>
+        <li class="fragment"><span class="term">جذر<span class="en">Root</span></span>: العقدة العليا، التي لا يسبقها شيء: هنا <code class="i">8</code>.</li>
+        <li class="fragment"><span class="term">ورقة<span class="en">Leaf</span></span>: عقدة بلا أبناء: هنا <code class="i">1</code> و <code class="i">6</code> و <code class="i">14</code>.</li>
+        <li class="fragment"><span class="term">تفرّعات<span class="en">Branch</span></span>: الخطوط التي تربط عقدة بابنها.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout fragment small">الشجرة في علوم الحاسوب تُرسَم <b>مقلوبة</b>: الجذر في الأعلى والأوراق في الأسفل.</div>
+</section>
+
+<!-- 6 ========== TERMS 2 ========== -->
+<section class="slide">
+  <h2>الأبناء والأب</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-hl="3,10"></div></div>
+    <div>
+      <ul>
+        <li class="fragment">للعقدة 8 ابنان: <span class="term">الابن الأيسر<span class="en">Left-Child</span></span> <code class="i">3</code> و<span class="term">الابن الأيمن<span class="en">Right-Child</span></span> <code class="i">10</code>.</li>
+        <li class="fragment">العقدة 10 لها ابن أيمن فقط (14). لا ابن أيسر لها.</li>
+        <li class="fragment"><b>الأب</b> (parent) لـ 14 هو 10. الجذر هو العقدة الوحيدة التي لا أب لها.</li>
+        <li class="fragment">العقدتان 3 و 10 <b>أخوان</b> (siblings): لهما نفس الأب.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">في الشجرة <u>البينارية</u></b>لكل عقدة <b>على الأكثر</b> ابنان: أيسر وأيمن. والجهة مهمة: «ابن أيمن فقط» تختلف عن «ابن أيسر فقط».</div>
+</section>
+
+<!-- 7 ========== LEVEL / HEIGHT ========== -->
+<section class="slide">
+  <h2>المستوى والارتفاع</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))"></div></div>
+    <table class="cmp">
+      <tr><th><span class="term">مستوى<span class="en">Level</span></span></th><th>العقد</th></tr>
+      <tr class="fragment"><td>0 (الجذر)</td><td class="ltr">8</td></tr>
+      <tr class="fragment"><td>1</td><td class="ltr">3 , 10</td></tr>
+      <tr class="fragment"><td>2</td><td class="ltr">1 , 6 , 14</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">اتفاقيتنا (في كل دروس الأشجار)</b>مستوى الجذر <b>0</b>. <b>ارتفاع الشجرة</b> = عدد <b>العقد</b> في أطول مسار من الجذر إلى ورقة (= عدد المستويات): هنا <b>3</b>. عقدة واحدة ارتفاعها 1، والفارغة 0. <span class="muted">(بعض الكتب تعدّ التفرّعات: الارتفاع 2 هنا. التزموا بتعريف نص السؤال.)</span></div>
+</section>
+
+<!-- 8 ========== PATH ========== -->
+<section class="slide">
+  <h2>المسار والأسلاف</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-hl="8,3,6"></div></div>
+    <div>
+      <ul>
+        <li class="fragment"><span class="term">مسار<span class="en">Path</span></span>: عقد متتالية بالتفرّعات من عقدة إلى أخرى نازلة: <code class="i">8 → 3 → 6</code> (3 عقد وتفرّعان).</li>
+        <li class="fragment">لا يوجد مسار من 6 إلى 10: لا نصعد ولا نقفز بين الفروع.</li>
+        <li class="fragment"><b>أسلاف</b> العقدة 6: الأب 3 ثم 8. و<b>أحفاد</b> العقدة 3: العقدتان 1 و 6.</li>
+        <li class="fragment">لكل عقدة <b>مسار واحد فقط</b> من الجذر إليها.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== SUBTREE ========== -->
+<section class="slide">
+  <h2>الشجرة الفرعية</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-hl="3,1,6"></div><div class="small muted">الشجرة كلها</div></div>
+    <div class="center fragment"><div data-tree="3(1,6)"></div><div class="small muted">الشجرة الفرعية التي جذرها 3</div></div>
+  </div>
+  <div class="callout"><span class="term">شجرة فرعية<span class="en">Sub-Tree</span></span>: أي عقدة مع <b>كل</b> أحفادها هي بحدّ ذاتها شجرة. للجذر 8 شجرتان فرعيتان: <b>اليسرى</b> (جذرها 3) و<b>اليمنى</b> (جذرها 10). <span class="fragment"><b>هذه الفكرة هي مفتاح التراجع في الأشجار.</b></span></div>
+</section>
+
+<!-- 10 ========== SHAPES ========== -->
+<section class="slide">
+  <h2>أشكال خاصة</h2>
+  <div class="cols c3">
+    <div class="center"><div data-tree="7"></div><div class="small">عقدة واحدة: هي جذر وورقة معًا</div></div>
+    <div class="center"><div data-tree="1(,2(3,))"></div><div class="small">شجرة سلسلة (<span class="en">lace</span>): كل عقدة لها ابن واحد، كأنها قائمة</div></div>
+    <div class="center"><div data-tree="4(2(1,3),6(5,7))"></div><div class="small">شجرة ممتلئة: كل المستويات كاملة</div></div>
+  </div>
+  <div class="callout fragment"><b class="h">الشجرة الفارغة</b>لا عقد فيها: المتغيّر الذي يشير إليها يساوي <code class="i">null</code>. ستكون <b>حالة التوقّف</b> في العمليات التراجعية.</div>
+</section>
+
+<!-- 11 ========== EXERCISE TERMS ========== -->
+<section class="slide">
+  <h2>تمرين: اقرؤوا الشجرة <span class="lvl l1">سهل</span></h2>
+  <div class="cols">
+    <div class="center"><div data-tree="20(12(5,15),30(25(,28),))" data-tags="20:tree"></div></div>
+    <ol class="small">
+      <li>ما الجذر؟ وما الأوراق؟</li>
+      <li>ما مستوى العقدة 28؟ وما ارتفاع الشجرة؟</li>
+      <li>من هما ابنا 12؟ وما أب 25؟</li>
+      <li>كم عقدة في الشجرة الفرعية التي جذرها 30؟</li>
+      <li>اكتبوا المسار من 20 إلى 28.</li>
+    </ol>
+  </div>
+  <div class="callout ok fragment small"><b class="h">الحل</b>1) الجذر 20، الأوراق <code class="i">5, 15, 28</code>. 2) مستوى 28 هو 3، والارتفاع 4. 3) الابنان 5 (أيسر) و 15 (أيمن)، وأب 25 هو 30. 4) ثلاث عقد: <code class="i">30, 25, 28</code>. 5) <code class="i">20 → 30 → 25 → 28</code>.</div>
+</section>
+
+<!-- 12 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الفئة <span class="en">BinNode</span> وبناء الشجرة</h2>
+</section>
+
+<!-- 13 ========== API ========== -->
+<section class="slide">
+  <h2>عقدة الشجرة: <span class="en">BinNode&lt;T&gt;</span></h2>
+  <div class="cols">
+    <div class="center">
+      <div class="viz" style="gap:10px;align-items:center">
+        <div class="box"><small>left</small>●</div>
+        <div class="box"><small>value</small>8</div>
+        <div class="box"><small>right</small>●</div>
+      </div>
+      <div class="small muted">قيمة + توجيهة إلى الابن الأيسر + توجيهة إلى الابن الأيمن (<code class="i">null</code> إذا لا يوجد)</div>
+    </div>
+    <table class="cmp small">
+      <tr><th>العملية</th><th>ماذا تفعل</th></tr>
+      <tr><td class="ltr"><code class="i">new BinNode&lt;int&gt;(v)</code></td><td>عقدة بلا أبناء (ورقة)</td></tr>
+      <tr><td class="ltr"><code class="i">new BinNode&lt;int&gt;(l, v, r)</code></td><td>عقدة بقيمة وابنين (أو null)</td></tr>
+      <tr><td class="ltr"><code class="i">GetValue() / SetValue(v)</code></td><td>قراءة/تغيير القيمة</td></tr>
+      <tr><td class="ltr"><code class="i">GetLeft() / GetRight()</code></td><td>الابن (أو null)</td></tr>
+      <tr><td class="ltr"><code class="i">SetLeft(n) / SetRight(n)</code></td><td>ربط ابن</td></tr>
+      <tr><td class="ltr"><code class="i">HasLeft() / HasRight()</code></td><td>هل يوجد ابن؟</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 14 ========== BUILD CONSTRUCTOR ========== -->
+<section class="slide">
+  <h2>البناء 1: بالعملية البنائية (من الأسفل إلى الأعلى)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1|2|3-4|5" data-caps="الأوراق أولًا: عقدة بلا أبناء|عقدة 3: ابنها الأيسر ورقة 1 والأيمن ورقة 6|عقدة 10: لا ابن أيسر (null) والأيمن ورقة 14|الجذر 8: يجمع الشجرتين الفرعيتين">
+BinNode&lt;int&gt; l1 = new BinNode&lt;int&gt;(1);
+BinNode&lt;int&gt; n3 = new BinNode&lt;int&gt;(l1, 3, new BinNode&lt;int&gt;(6));
+BinNode&lt;int&gt; n10 = new BinNode&lt;int&gt;(
+    null, 10, new BinNode&lt;int&gt;(14));
+BinNode&lt;int&gt; tree = new BinNode&lt;int&gt;(n3, 8, n10);
+    </pre>
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-tags="8:tree"></div></div>
+  </div>
+  <div class="callout fragment small"><b class="h">القاعدة</b>العملية البنائية ذات الوسائط الثلاث تأخذ <b>(ابن أيسر، قيمة، ابن أيمن)</b> بهذا الترتيب. المتغيّر <code class="i">tree</code> يشير إلى <b>الجذر</b>، وهو يمثّل الشجرة كلها.</div>
+</section>
+
+<!-- 15 ========== BUILD SET ========== -->
+<section class="slide">
+  <h2>البناء 2: بالربط التدريجي <span class="en">SetLeft / SetRight</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1|2|3|4|5" data-caps="نبدأ بالجذر وحده|نربط ابنًا أيسر|نربط ابنًا أيمن|للابن الأيسر نربط ابنين|وللأيمن ابنًا أيمن">
+BinNode&lt;int&gt; tree = new BinNode&lt;int&gt;(8);
+tree.SetLeft(new BinNode&lt;int&gt;(3));
+tree.SetRight(new BinNode&lt;int&gt;(10));
+tree.GetLeft().SetLeft(new BinNode&lt;int&gt;(1));
+tree.GetLeft().SetRight(new BinNode&lt;int&gt;(6));
+tree.GetRight().SetRight(new BinNode&lt;int&gt;(14));
+    </pre>
+    <div>
+      <div data-tree="8(3(1,6),10(,14))" data-tags="8:tree"></div>
+      <div class="out fragment">NumOfNodes = 6   Sum = 42   NumOfLeaves = 3   Height = 3</div>
+    </div>
+  </div>
+  <div class="callout ok fragment small">نفس الشجرة (جُرّبت): 6 عقد، مجموع 42، ارتفاع 3.</div>
+</section>
+
+<!-- 16 ========== ONE NODE ========== -->
+<section class="slide">
+  <h2>عقدة واحدة وحالة «لا ابن»</h2>
+  <div class="cols">
+    <pre class="code sm">
+BinNode&lt;int&gt; r = new BinNode&lt;int&gt;(8);
+Console.WriteLine(r.HasLeft());
+Console.WriteLine(r.HasRight());
+r.SetLeft(new BinNode&lt;int&gt;(3));
+Console.WriteLine(r.HasLeft());
+r.GetLeft().SetValue(30);
+Console.WriteLine(r.GetLeft().GetValue());
+    </pre>
+    <div class="out fragment">False
+False
+True
+30</div>
+  </div>
+  <ul>
+    <li class="fragment">العقدة الجديدة بلا أبناء: <code class="i">GetLeft()</code> و <code class="i">GetRight()</code> تُرجِعان <code class="i">null</code>.</li>
+    <li class="fragment"><code class="i">SetLeft</code> تربط ابنًا (وتستبدل القديم إن وُجد). <code class="i">SetValue</code> تغيّر قيمة العقدة فقط.</li>
+  </ul>
+</section>
+
+<!-- 17 ========== CODE -> TREE ========== -->
+<section class="slide">
+  <h2>من الكود إلى الرسم</h2>
+  <div class="cols">
+    <pre class="code xs">
+BinNode&lt;int&gt; a = new BinNode&lt;int&gt;(7);
+BinNode&lt;int&gt; b = new BinNode&lt;int&gt;(4);
+a.SetLeft(b);
+b.SetRight(new BinNode&lt;int&gt;(9));
+BinNode&lt;int&gt; c = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(2), 5, a);
+    </pre>
+    <div>
+      <p class="small">ارسموا الشجرة التي جذرها <code class="i">c</code>. ما ارتفاعها؟ كم ورقة فيها؟</p>
+      <div class="center fragment"><div data-tree="5(2,7(4(,9),))" data-tags="5:c,7:a,4:b"></div></div>
+    </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة (جُرّبت)</b>5 عقد، ارتفاع 4، ورقتان (2 و 9). و <code class="i">c.GetRight().GetLeft().GetRight().GetValue()</code> تساوي <b class="en">9</b>.</div>
+</section>
+
+<!-- 18 ========== TREE -> CODE ========== -->
+<section class="slide">
+  <h2>من الرسم إلى الكود</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="6(2(,5),9(7,))" data-tags="6:root"></div></div>
+    <div>
+      <p class="small">اكتبوا تعبيرًا واحدًا بالعملية البنائية يبني هذه الشجرة. نبدأ من الأوراق ونصعد.</p>
+      <ol class="small">
+        <li class="fragment">ورقتان: <code class="i">5</code> و <code class="i">7</code>.</li>
+        <li class="fragment">العقدة 2: لا ابن أيسر، ابن أيمن 5.</li>
+        <li class="fragment">العقدة 9: ابن أيسر 7، لا ابن أيمن.</li>
+      </ol>
+    </div>
+  </div>
+  <pre class="code xs fragment">
+BinNode&lt;int&gt; root = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(null, 2, new BinNode&lt;int&gt;(5)), 6,
+    new BinNode&lt;int&gt;(new BinNode&lt;int&gt;(7), 9, null));
+  </pre>
+</section>
+
+<!-- NEW:T1A -->
+<!-- T1A TEACHER TREE CODE -->
+<section class="slide">
+  <h2>تمرين: من الكود إلى الرسم (شجرة حروف) <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+<pre class="code xxs">
+BinNode&lt;char&gt; t1 = new BinNode&lt;char&gt;('K');
+BinNode&lt;char&gt; t2 = new BinNode&lt;char&gt;('M');
+BinNode&lt;char&gt; bt1 = new BinNode&lt;char&gt;(t1, 'B', t2);
+bt1 = new BinNode&lt;char&gt;(null, 'J', bt1);
+t1 = new BinNode&lt;char&gt;('D');
+t2 = new BinNode&lt;char&gt;('C');
+t2.SetLeft(new BinNode&lt;char&gt;('I'));
+t2.SetRight(new BinNode&lt;char&gt;('H'));
+BinNode&lt;char&gt; bt2 = new BinNode&lt;char&gt;(t1, 'E', t2);
+BinNode&lt;char&gt; bt = new BinNode&lt;char&gt;(bt1, 'A', bt2);
+</pre>
+    <ol class="small">
+      <li>ارسموا الشجرة التي جذرها <code class="i">bt</code> (مأخوذة من فكرة مثال الأستاذ).</li>
+      <li class="fragment">لاحظوا أن المتغيّرتين <code class="i">t1</code> و <code class="i">t2</code> أُعيد استعمالهما: كل مرة نبني شجرة فرعية جديدة.</li>
+      <li class="fragment">كم عقدة؟ كم ورقة؟ ما ارتفاعها؟</li>
+    </ol>
+  </div>
+  <div class="src">من مادة الأستاذ «الشجرة البينارية / BinNode» — مثال «بناء شجرة» (الحروف تدلّ على العقد). عدّلنا الصياغة</div>
+</section>
+<!-- /NEW:T1A -->
+
+<!-- NEW:T1B -->
+<!-- T1B TEACHER TREE ANSWER -->
+<section class="slide">
+  <h2>حل: رسم شجرة الحروف وقراءتها</h2>
+  <div class="center"><div data-tree="A(J(,B(K,M)),E(D,C(I,H)))" data-tags="A:bt"></div></div>
+  <div class="callout ok small">10 عقد، 5 أوراق (<code class="i">K M D I H</code>)، الجذر <code class="i">A</code> (مستوى 0)، المستوى 3 فيه <code class="i">K M I H</code>، الارتفاع <b>4</b> (عدد عقد المسار <code class="i">A J B K</code>). ابنا <code class="i">B</code>: <code class="i">K</code> أيسر و <code class="i">M</code> أيمن؛ و <code class="i">J</code> بلا ابن أيسر. (جُرّبت.) في مادة الأستاذ: «مستوى الشجرة = أكبر مستوى» أي 3 هنا، أمّا عملية <code class="i">Depth</code> عنده فتُرجع عدد العقد (4): اقرؤوا تعريف السؤال.</div>
+</section>
+<!-- /NEW:T1B -->
+
+<!-- 19 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>التنقّل داخل الشجرة</h2>
+</section>
+
+<!-- 20 ========== NAVIGATE ========== -->
+<section class="slide">
+  <h2>خطوة بخطوة: <span class="en">GetLeft / GetRight</span></h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="8(3(1,6),10(,14))" data-hl="8" data-tags="8:tree"></div>
+    </div>
+    <div>
+      <table class="trace sm" data-static>
+        <tr><th>التعبير</th><th>العقدة التي نصل إليها</th></tr>
+        <tr class="fragment"><td class="ltr">tree</td><td>8</td></tr>
+        <tr class="fragment"><td class="ltr">tree.GetLeft()</td><td>3</td></tr>
+        <tr class="fragment"><td class="ltr">tree.GetLeft().GetRight()</td><td>6</td></tr>
+        <tr class="fragment"><td class="ltr">tree.GetRight().GetRight()</td><td>14</td></tr>
+        <tr class="fragment"><td class="ltr">tree.GetLeft().GetLeft().GetValue()</td><td>1 (قيمة)</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment small">كل <code class="i">GetLeft()</code> أو <code class="i">GetRight()</code> تنزل مستوى واحدًا. القراءة من اليسار إلى اليمين كأنها مسار من الجذر.</div>
+</section>
+
+<!-- 21 ========== NULL TRAP ========== -->
+<section class="slide">
+  <h2>الفخّ: النزول إلى <span class="en">null</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+// 10 has no left child
+Console.WriteLine(tree.GetRight().GetLeft() == null);
+Console.WriteLine(tree.GetRight().GetLeft().GetValue());
+    </pre>
+    <div class="out fragment">True
+Unhandled exception. System.NullReferenceException</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">لماذا؟</b><code class="i">tree.GetRight().GetLeft()</code> تُرجِع <code class="i">null</code>، و<code class="i">null</code> ليس عقدة فلا يملك <code class="i">GetValue()</code>. (نفس الخطأ عند الاستمرار تحت ورقة: <code class="i">tree.GetLeft().GetLeft().GetLeft().GetValue()</code>.)</div>
+  <div class="callout ok fragment"><b class="h">الحماية</b>اسألوا قبل النزول: <code class="i">if (t.HasLeft())</code> أو <code class="i">if (t.GetLeft() != null)</code>.</div>
+</section>
+
+<!-- 22 ========== LEAF TEST ========== -->
+<section class="slide">
+  <h2>اختبارات مفيدة على العقدة</h2>
+  <table class="cmp">
+    <tr><th>السؤال</th><th>الشرط</th></tr>
+    <tr class="fragment"><td>هل هي <b>ورقة</b>؟</td><td class="ltr"><code class="i">!t.HasLeft() &amp;&amp; !t.HasRight()</code></td></tr>
+    <tr class="fragment"><td>هل لها <b>ابنان</b>؟</td><td class="ltr"><code class="i">t.HasLeft() &amp;&amp; t.HasRight()</code></td></tr>
+    <tr class="fragment"><td>ابن أيسر فقط؟</td><td class="ltr"><code class="i">t.HasLeft() &amp;&amp; !t.HasRight()</code></td></tr>
+    <tr class="fragment"><td>لها ابن واحد على الأقل؟</td><td class="ltr"><code class="i">t.HasLeft() || t.HasRight()</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">أسلوب الامتحان</b>أسئلة الامتحان تكتب هذه الاختبارات غالبًا بـ <code class="i">t.GetLeft() == null &amp;&amp; t.GetRight() == null</code>. الاثنان صحيحان ومتكافئان.</div>
+</section>
+
+<!-- 23 ========== ITERATIVE ========== -->
+<section class="slide">
+  <h2>المشي بحلقة تكرار: المسار الأيسر</h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum" data-walk="1-2|3|5-7|9" data-caps="العدّاد يبدأ من 1 (الجذر نفسه)|نكرّر ما دام للعقدة ابن أيسر|ننزل إلى الابن الأيسر ونعدّ|نُرجع عدد العقد على المسار الأيسر">
+static int LeftLen(BinNode&lt;int&gt; t)
+{
+    int c = 1;
+    while (t.HasLeft())
+    {
+        t = t.GetLeft();
+        c++;
+    }
+    return c;
+}
+    </pre>
+    <div class="center">
+      <div data-tree="4(6(9(2,),7),5)" data-hl="4,6,9,2" data-tags="4:t"></div>
+      <div class="out fragment">4</div>
+    </div>
+  </div>
+  <div class="callout fragment small">المسار الأيسر <code class="i">4 → 6 → 9 → 2</code>: النتيجة <b class="en">4</b> (جُرّبت). نفترض شجرة غير فارغة.</div>
+</section>
+
+<!-- 24 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>أول عمليات تراجعية على الشجرة</h2>
+</section>
+
+<!-- 25 ========== RECURSIVE DEF ========== -->
+<section class="slide">
+  <h2>الشجرة = جذر + شجرتان فرعيتان</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-hl="3,1,6"></div></div>
+    <div>
+      <p>لعدّ عقد الشجرة كلها:</p>
+      <ol>
+        <li class="fragment">إذا كانت الشجرة <b>فارغة</b> ← 0 (حالة التوقّف).</li>
+        <li class="fragment">وإلا ← 1 (الجذر) + عدد عقد الشجرة اليسرى + عدد عقد الشجرة اليمنى.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">لماذا يعمل؟</b>كل شجرة فرعية هي شجرة أصغر، فنطبّق نفس العملية عليها (كما في D01–D03). والتراجع ينتهي لأن الشجرة تنتهي بـ <code class="i">null</code>.</div>
+</section>
+
+<!-- 26 ========== SIZE CODE ========== -->
+<section class="slide">
+  <h2>عدّ العقد: <span class="en">NumOfNodes</span></h2>
+  <div class="cols wide-l">
+    <pre class="code" data-walk="3-4|5" data-caps="شجرة فارغة: لا عقد|الجذر + اليسرى + اليمنى">
+static int NumOfNodes(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    return 1 + NumOfNodes(t.GetLeft()) + NumOfNodes(t.GetRight());
+}
+    </pre>
+    <div>
+      <div class="out fragment">NumOfNodes(tree) = 6
+NumOfNodes(null) = 0</div>
+      <div class="callout ok fragment small"><b class="h">قالب «شجرة فارغة»</b>أول سطر دائمًا <code class="i">if (t == null)</code>. ثم نعالج الجذر ونستدعي على <code class="i">GetLeft()</code> و <code class="i">GetRight()</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 ========== TRACE SIZE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">NumOfNodes</span> على شجرة صغيرة</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3,10)" data-tags="8:t"></div></div>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>القيمة المُرجَعة</th></tr>
+      <tr><td class="ltr">NumOfNodes(8)</td><td>ينتظر NumOfNodes(3) و NumOfNodes(10)</td></tr>
+      <tr><td class="ltr">&nbsp;&nbsp;NumOfNodes(3)</td><td>ينتظر NumOfNodes(null) مرتين</td></tr>
+      <tr><td class="ltr">&nbsp;&nbsp;&nbsp;&nbsp;NumOfNodes(null) × 2</td><td class="chg">0 و 0</td></tr>
+      <tr><td class="ltr">&nbsp;&nbsp;NumOfNodes(3)</td><td class="chg">1 + 0 + 0 = 1</td></tr>
+      <tr><td class="ltr">&nbsp;&nbsp;NumOfNodes(10) (مثله)</td><td class="chg">1</td></tr>
+      <tr><td class="ltr">NumOfNodes(8)</td><td class="chg">1 + 1 + 1 = 3</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small">طُبعت الاستدعاءات فعلًا (جُرّبت) وكانت النتيجة 3. لاحظوا أن <b>كل عقدة تُزار مرة واحدة</b>: التعقيد <b class="en">O(n)</b> لشجرة فيها n عقدة.</div>
+</section>
+
+<!-- 28 ========== HASLEFT STYLE ========== -->
+<section class="slide">
+  <h2>أسلوب <span class="en">HasLeft / HasRight</span> (شجرة غير فارغة)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Count2(BinNode&lt;int&gt; t)
+{
+    int c = 1;
+    if (t.HasLeft())
+        c += Count2(t.GetLeft());
+    if (t.HasRight())
+        c += Count2(t.GetRight());
+    return c;
+}
+    </pre>
+    <table class="cmp small">
+      <tr><th></th><th class="ltr">t == null</th><th class="ltr">HasLeft</th></tr>
+      <tr class="fragment"><td>حالة التوقّف</td><td>الشجرة الفارغة</td><td>العقدة ورقة (لا ابن)</td></tr>
+      <tr class="fragment"><td>تقبل <code class="i">null</code>؟</td><td>نعم</td><td>لا (غير فارغة)</td></tr>
+      <tr class="fragment"><td>الاستدعاء</td><td>دائمًا</td><td>فقط إن وُجد الابن</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small">كلاهما يُرجِع <b class="en">6</b> على شجرتنا (جُرّبا). في الامتحان تأتي أسئلة بالأسلوبين؛ ولا تخلطوا: إذا افترضتم عدم وجود <code class="i">null</code> فلا تستدعوا على ابن غير موجود.</div>
+</section>
+
+<!-- 29 ========== MORE OPS ========== -->
+<section class="slide">
+  <h2>عمليات أخرى بنفس القالب</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int NumOfLeaves(BinNode&lt;int&gt; t)
+{
+    if (t == null) return 0;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return 1;
+    return NumOfLeaves(t.GetLeft()) + NumOfLeaves(t.GetRight());
+}
+static int Sum(BinNode&lt;int&gt; t)
+{
+    if (t == null) return 0;
+    return t.GetValue() + Sum(t.GetLeft()) + Sum(t.GetRight());
+}
+static int Height(BinNode&lt;int&gt; t)
+{
+    if (t == null) return 0;
+    return 1 + Math.Max(Height(t.GetLeft()), Height(t.GetRight()));
+}
+    </pre>
+    <table class="cmp small">
+      <tr><th>العملية</th><th>على <code class="i">tree</code></th></tr>
+      <tr class="fragment"><td class="ltr">NumOfLeaves</td><td class="ltr">3</td></tr>
+      <tr class="fragment"><td class="ltr">Sum</td><td class="ltr">42</td></tr>
+      <tr class="fragment"><td class="ltr">Height</td><td class="ltr">3</td></tr>
+      <tr class="fragment"><td class="ltr">Height(null)</td><td class="ltr">0</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small">الشجرة الفارغة ارتفاعها <code class="i">0</code>، فالورقة <code class="i">1 + max(0,0) = 1</code>، وكل عقدة = 1 + ارتفاع أعلى شجرة فرعية لها.</div>
+</section>
+
+<!-- 30 ========== LIMITS ========== -->
+<section class="slide">
+  <h2>شجرة من 4 عقد: أقصر ارتفاع وأطوله</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3,10(,14))"></div><div class="small">ارتفاع 3</div></div>
+    <div class="center fragment"><div data-tree="1(,2(3(,4),))"></div><div class="small">سلسلة: ارتفاع 4</div></div>
+  </div>
+  <div class="callout fragment small">المستوى k يتّسع لـ <code class="i">2^k</code> عقدة على الأكثر (1، 2، 4، 8 ...). ارتفاع شجرة من n عقدة أقصاه <b>n</b> (شجرة سلسلة) وأدناه عدد المستويات اللازمة لاستيعابها (3 مستويات تتسع لـ 7 عقد). جُرّبت: 3 و 4.</div>
+</section>
+
+<!-- NEW:T2 -->
+<!-- T2 WRITE OPS -->
+<section class="slide">
+  <h2>تدريب كتابة: <span class="en">CountValue</span> و <span class="en">MaxValue</span> (من مادة الأستاذ) <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا: <code class="i">CountValue(root, v)</code> (كم مرة تظهر القيمة؟) و <code class="i">MaxValue(root)</code> للشجرة غير الفارغة بأسلوب <code class="i">HasLeft / HasRight</code>، ثم <code class="i">IsInTree</code> بالاستعانة بـ <code class="i">CountValue</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static int CountValue(BinNode&lt;int&gt; root, int v)
+{
+    if (root == null) return 0;
+    int c = CountValue(root.GetLeft(), v)
+          + CountValue(root.GetRight(), v);
+    if (root.GetValue() == v) c++;
+    return c;
+}
+</pre><pre class="code xxs">
+static int MaxValue(BinNode&lt;int&gt; root)
+{
+    int m = root.GetValue();
+    if (root.HasLeft())
+        m = Math.Max(m, MaxValue(root.GetLeft()));
+    if (root.HasRight())
+        m = Math.Max(m, MaxValue(root.GetRight()));
+    return m;
+}
+</pre></div>
+<p class="small">جُرّبت: <code class="i">CountValue(5)</code> على <code class="i">5(2(5,7),5(,2))</code> = 3؛ و <code class="i">MaxValue</code> على <code class="i">8(3(1,6),10(,14))</code> = 14. كلتاهما <code class="i">O(n)</code>. <code class="i">IsInTree(root, v)</code> = <code class="i">CountValue(root, v) &gt; 0</code> (صحيحة لكنها تزور كل العقد).</p>
+</details>
+</section>
+<!-- /NEW:T2 -->
+
+<!-- 31 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">رسم</span> الكود والشجرة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">نُفّذ المقطع التالي. <b>أ.</b> ارسموا الشجرة التي يشير إليها <code class="i">r</code>. <b>ب.</b> اكتبوا جذرها وأوراقها وارتفاعها ومستوى العقدة 9. <b>ج.</b> ما قيمة <code class="i">r.GetLeft().GetRight().GetValue()</code>؟</p>
+  <div class="cols">
+    <pre class="code xs">
+BinNode&lt;int&gt; x = new BinNode&lt;int&gt;(9);
+BinNode&lt;int&gt; y = new BinNode&lt;int&gt;(
+    null, 4, x);
+BinNode&lt;int&gt; r = new BinNode&lt;int&gt;(
+    y, 12, new BinNode&lt;int&gt;(15));
+r.GetRight().SetLeft(new BinNode&lt;int&gt;(8));
+y.SetLeft(new BinNode&lt;int&gt;(1));
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="center"><div data-tree="12(4(1,9),15(8,))" data-tags="12:r"></div></div>
+      <div class="small"><b>ب.</b> الجذر 12؛ الأوراق <code class="i">1, 9, 8</code>؛ الارتفاع 3؛ مستوى 9 هو 2. <b>ج.</b> <code class="i">r.GetLeft()</code> هي 4 وابنها الأيمن 9، فالجواب <b class="en">9</b>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة الأشجار في نماذج 899271 (رسم شجرة من كود وقراءة مصطلحاتها)</div>
+</section>
+
+<!-- 32 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> العملية <span class="en">Foo</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Foo(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue();
+    if (!t.HasLeft())
+        return Foo(t.GetRight()) + 1;
+    if (!t.HasRight())
+        return Foo(t.GetLeft()) * 2;
+    return Foo(t.GetLeft()) - Foo(t.GetRight());
+}
+    </pre>
+    <div>
+      <div class="center"><div data-tree="6(9(5,),4(,8(3,)))" data-tags="6:t"></div></div>
+      <p class="small"><b>أ.</b> تتبّعوا <code class="i">Foo(t)</code> واكتبوا القيمة المُرجَعة مع إظهار التتبّع. <b>ب.</b> ارسموا شجرة من 3 عقد تُرجِع <code class="i">Foo</code> عليها <b>0</b>.</p>
+    </div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 3 (عملية Foo بأربعة شروط، تتبّع على شجرتين)</div>
+</section>
+
+<section class="slide exam">
+  <h2>حل: تتبّع <span class="en">Foo</span></h2>
+  <div class="cols">
+    <table class="trace sm" data-static>
+      <tr><th>الاستدعاء</th><th>الحالة</th><th>يُرجِع</th></tr>
+      <tr><td class="ltr">Foo(5)</td><td>ورقة</td><td>5</td></tr>
+      <tr><td class="ltr">Foo(9)</td><td>ابن أيسر فقط: ×2</td><td class="chg">10</td></tr>
+      <tr><td class="ltr">Foo(3)</td><td>ورقة</td><td>3</td></tr>
+      <tr><td class="ltr">Foo(8)</td><td>ابن أيسر فقط: ×2</td><td class="chg">6</td></tr>
+      <tr><td class="ltr">Foo(4)</td><td>ابن أيمن فقط: +1</td><td class="chg">7</td></tr>
+      <tr><td class="ltr">Foo(6)</td><td>ابنان: الفرق</td><td class="chg">10 - 7 = 3</td></tr>
+    </table>
+    <div>
+      <div class="callout ok"><b class="h">أ.</b>تُرجِع <b class="en">3</b> (جُرّب).</div>
+      <div class="callout"><b class="h">ب.</b>جذر بابنين ورقتين متساويتين، مثلًا <code class="i">5(3,3)</code>: <code class="i">3 - 3 = 0</code> (جُرّب). ويصلح أيضًا أي شجرة فرق ورقتيها صفر.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 33 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> المسار الأيسر <span class="lvl l3">صعب</span></h2>
+  <p class="small">شجرة غير فارغة <code class="i">t</code> من <code class="i">BinNode&lt;int&gt;</code>. اكتبوا <code class="i">static bool OnLeftPath(BinNode&lt;int&gt; t, int x)</code> تُرجِع <code class="i">true</code> إذا وُجدت العقدة التي قيمتها <code class="i">x</code> على <b>المسار الأيسر</b> (من الجذر نازلين دائمًا إلى الابن الأيسر). ما تعقيدها؟</p>
+  <div class="cols">
+    <div class="center"><div data-tree="4(6(9(2,),7),5)" data-tags="4:t"></div><div class="small muted ltr">x=9 → true · x=7 → false · x=4 → true</div></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static bool OnLeftPath(BinNode&lt;int&gt; t, int x)
+{
+    while (true)
+    {
+        if (t.GetValue() == x)
+            return true;
+        if (!t.HasLeft())
+            return false;
+        t = t.GetLeft();
+    }
+}
+      </pre>
+      <div class="small">جُرّبت على الأمثلة أعلاه. التعقيد <b class="en">O(h)</b> حيث h ارتفاع الشجرة (على الأكثر <b class="en">O(n)</b>).</div>
+    </details>
+  </div>
+</section>
+
+<!-- 34 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> تراجعية <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">static int CountBig(BinNode&lt;int&gt; t, int k)</code> تُرجِع عدد العقد في الشجرة التي قيمتها <b>أكبر من</b> <code class="i">k</code>. (الشجرة قد تكون فارغة.)</p>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-tags="8:t"></div><div class="small muted ltr">k = 5 → 4</div></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountBig(BinNode&lt;int&gt; t, int k)
+{
+    if (t == null)
+        return 0;
+    int c = 0;
+    if (t.GetValue() &gt; k)
+        c = 1;
+    return c + CountBig(t.GetLeft(), k)
+             + CountBig(t.GetRight(), k);
+}
+      </pre>
+      <div class="small">الأكبر من 5: <code class="i">8, 6, 10, 14</code> ← 4 (جُرّبت). التعقيد <b class="en">O(n)</b>. (على نمط <span class="en">Sod</span> في الموعد البديل صيف 2025.)</div>
+    </details>
+  </div>
+</section>
+
+<!-- 35 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">شجرة بينارية فيها 9 عقد وأربع منها أوراق. ما عدد العقد التي ليست أوراقًا؟</div>
+    <button class="opt">4</button><button class="opt">9</button><button class="opt">5</button><button class="opt">لا يمكن معرفته</button>
+    <div class="why callout ok">كل عقدة إمّا ورقة وإمّا ليست ورقة: <code class="i">9 - 4 = 5</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>اختبار سريع: ماذا يحدث؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ورقة <code class="i">n</code> في شجرة. ماذا يحدث عند تنفيذ <code class="i">n.GetLeft().GetValue()</code> ؟</div>
+    <button class="opt ltr">0</button><button class="opt ltr">NullReferenceException</button><button class="opt ltr">null</button>
+    <div class="why callout ok"><code class="i">n.GetLeft()</code> تُرجِع <code class="i">null</code>، واستدعاء عملية على <code class="i">null</code> يسبّب <code class="i">NullReferenceException</code>.</div>
+  </div>
+</section>
+
+<!-- 36 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الشجرة: جذر، عقد، أوراق، مستويات (الجذر 0)، ارتفاع (عدد العقد في أطول مسار)، مسارات. وفي <b>البينارية</b> لكل عقدة ابن أيسر وابن أيمن على الأكثر.</li>
+    <li>كل عقدة مع أحفادها <b>شجرة فرعية</b>، والشجرة الفارغة هي <code class="i">null</code>.</li>
+    <li><code class="i">BinNode</code>: نبني بالعملية البنائية <code class="i">(left, v, right)</code> أو بـ <code class="i">SetLeft / SetRight</code>، وننتقل بـ <code class="i">GetLeft / GetRight</code>.</li>
+    <li>قبل النزول اسألوا <code class="i">HasLeft / HasRight</code> وإلا <code class="i">NullReferenceException</code>.</li>
+    <li>قالب التراجع: <code class="i">if (t == null) return …;</code> ثم الجذر ثم الشجرتان الفرعيتان.</li>
+  </ul>
+</section>
+
+<!-- 37 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l2">متوسط</span> ارسموا شجرة بها 7 عقد، وسمّوا الجذر والأوراق والمستويات والارتفاع، ثم اكتبوا الكود الذي يبنيها بالعملية البنائية.</li>
+    <li><span class="lvl l1">سهل</span> ارسموا شجرة سلسلة (ابن واحد لكل عقدة) فيها 5 عقد، وحدّدوا ارتفاعها.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static int Max(BinNode&lt;int&gt; t)</code> (شجرة غير فارغة) بأسلوب <code class="i">HasLeft / HasRight</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static bool Exists(BinNode&lt;int&gt; t, int x)</code> بأسلوب <code class="i">t == null</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">Foo</code> (الشريحة 35) على شجرة جديدة من اختياركم، ثم تحقّقوا بتشغيل الكود.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: في <code class="i">Foo</code> (الشريحة 35) اجعلوا قيمة كل ورقة <b>1</b>. ما أكبر قيمة تُرجِعها <code class="i">Foo</code> على شجرة من 6 عقد؟ ارسموا الشجرة.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 38 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3 و 4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Max(BinNode&lt;int&gt; t)
+{
+    int m = t.GetValue();
+    if (t.HasLeft())
+        m = Math.Max(m, Max(t.GetLeft()));
+    if (t.HasRight())
+        m = Math.Max(m, Max(t.GetRight()));
+    return m;
+}
+    </pre>
+    <pre class="code xs">
+static bool Exists(BinNode&lt;int&gt; t, int x)
+{
+    if (t == null)
+        return false;
+    if (t.GetValue() == x)
+        return true;
+    return Exists(t.GetLeft(), x)
+        || Exists(t.GetRight(), x);
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">جُرّب</b>على <code class="i">8(3(1,6),10(,14))</code>: <code class="i">Max</code> = 14، <code class="i">Exists(…, 6)</code> = True، <code class="i">Exists(…, 7)</code> = False. في البند 1: الشجرة الممتلئة ذات 7 عقد ارتفاعها 3، وشجرة السلسلة ذات 5 عقد ارتفاعها 5 (جُرّبت).</div>
+</section>
+
+<!-- 39 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1 و 2 و 5 و 6)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 1: full tree, 7 nodes
+BinNode&lt;int&gt; root = new BinNode&lt;int&gt;(
+  new BinNode&lt;int&gt;(new BinNode&lt;int&gt;(1), 2,
+                   new BinNode&lt;int&gt;(3)), 4,
+  new BinNode&lt;int&gt;(new BinNode&lt;int&gt;(5), 6,
+                   new BinNode&lt;int&gt;(7)));
+    </pre>
+    <div class="center">
+      <div data-tree="4(2(1,3),6(5,7))" data-tags="4:root"></div>
+      <div class="small">الجذر 4؛ الأوراق 1 و 3 و 5 و 7؛ المستويات 0 و 1 و 2؛ الارتفاع 3.</div>
+    </div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><span class="lvl l1">سهل</span> <b>2.</b> شجرة سلسلة من 5 عقد، مثلًا لكل عقدة ابن أيمن فقط (<code class="i">1 → 2 → 3 → 4 → 5</code>): ارتفاعها <b>5</b> وفيها ورقة واحدة فقط.</li>
+    <li class="fragment"><span class="lvl l2">متوسط</span> <b>5.</b> مثال: <code class="i">10(4,7(2,))</code> ← <code class="i">Foo(4) = 4</code>، <code class="i">Foo(7) = Foo(2) * 2 = 4</code>، فالجذر <code class="i">4 - 4 = 0</code> (جُرّب).</li>
+    <li class="fragment"><span class="lvl l4">تحدٍّ</span> <b>6.</b> الجواب <b>32</b>: شجرة سلسلة من 6 عقد، لكل عقدة ابن أيسر فقط، فتُضاعَف القيمة 5 مرات: <code class="i">1 * 2^5</code> (جُرّب بفحص كل أشكال الأشجار ذات 6 عقد).</li>
+  </ul>
+</section>
+
+</body>
+</html>

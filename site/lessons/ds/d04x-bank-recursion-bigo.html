@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بنك تمارين: التراجع والتعقيد (Big-O)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="4">
+<meta name="lesson:id" content="D04X">
+<meta name="lesson:summary" content="بنك من 66 تمرينًا مصنّفًا بالصعوبة (سهل/متوسط/صعب/تحدٍّ) على الاستدعاء الذاتي وفيبوناتشي/أكرمان وتعقيد Big-O، بحلول مجرَّبة.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+
+<section class="slide title">
+  <h1>بنك تمارين: التراجع والتعقيد</h1>
+  <div class="sub">66 تمرينًا مصنّفًا بالصعوبة — لوظائف بيتية على دفعات</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">بعد الدرس D04</span><span class="pill">D04X</span></div>
+</section>
+
+<section class="slide">
+  <h2>كيف نستعمل هذا البنك؟</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>كل تمرين في شريحة: <b>نص</b> + مثال من تشغيل فعلي + <b>تلميح</b> + <b>الحل</b> (يُفتح بالنقر).</li>
+        <li>اختاروا بضعة تمارين لكل واجب بيتي: كلما حلّ الطالب أكثر تقدّم أكثر.</li>
+        <li>كل الحلول مكتوبة بـ C# وجُرِّبت بالتشغيل؛ لا حاجة لمكتبات خارج المنهاج.</li>
+        <li>الوسم «على نمط الامتحان» = بصياغة وأسلوب سؤال بجروت.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>المستوى</th><th>المعنى</th><th>العدد</th></tr>
+        <tr><td><span class="lvl l1">سهل</span></td><td>فكرة واحدة مباشرة</td><td>11</td></tr>
+        <tr><td><span class="lvl l2">متوسط</span></td><td>فكرتان أو تتبّع ~10 خطوات</td><td>24</td></tr>
+        <tr><td><span class="lvl l3">صعب</span></td><td>مستوى امتحان: تصميم وحالات حدّية</td><td>23</td></tr>
+        <tr><td><span class="lvl l4">تحدٍّ</span></td><td>أبعد من الامتحان المعتاد، يحتاج بصيرة</td><td>8</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>خريطة البنك</h2>
+  <table>
+    <tr><th>القسم</th><th>الموضوع</th><th>التمارين</th><th><span class="lvl l1">سهل</span></th><th><span class="lvl l2">متوسط</span></th><th><span class="lvl l3">صعب</span></th><th><span class="lvl l4">تحدٍّ</span></th></tr>
+    <tr><td>1</td><td>أعداد صحيحة وأرقام</td><td><span class="ltr">1–12</span></td><td>4</td><td>5</td><td>3</td><td>0</td></tr>
+    <tr><td>2</td><td>الذهاب والإياب</td><td><span class="ltr">13–18</span></td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+    <tr><td>3</td><td>مصفوفات ونصوص</td><td><span class="ltr">19–31</span></td><td>3</td><td>4</td><td>5</td><td>1</td></tr>
+    <tr><td>4</td><td>استدعاء مزدوج ومتبادل</td><td><span class="ltr">32–44</span></td><td>1</td><td>5</td><td>4</td><td>3</td></tr>
+    <tr><td>5</td><td>فيبوناتشي وأكرمان وأقاربهما</td><td><span class="ltr">45–50</span></td><td>0</td><td>2</td><td>2</td><td>2</td></tr>
+    <tr><td>6</td><td>تعقيد زمن التشغيل Big-O</td><td><span class="ltr">51–66</span></td><td>2</td><td>6</td><td>6</td><td>2</td></tr>
+  </table>
+  <p class="small muted">للانتقال مباشرةً إلى شريحة معيّنة أضيفوا <code class="i">#رقم_الشريحة</code> إلى العنوان؛ فهرس الأرقام في آخر البنك.</p>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>أعداد صحيحة وأرقام</h2>
+  <p class="muted">تمارين تراجعية على الأعداد: الأرقام، القسمة، البتات.</p>
+</section>
+
+<section class="slide" id="ex1">
+<h2>تمرين 1: مجموع المربّعات <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا عملية تراجعية <code class="i">int SumSquares(int n)</code> تعيد <code class="i">1*1 + 2*2 + … + n*n</code> (حيث <code class="i">n ≥ 0</code>).</p>
+<div class="out">SumSquares(4) = 30
+SumSquares(10) = 385</div>
+<details><summary>تلميح</summary><p class="small">ما مجموع مربّعات الأعداد من 1 حتى <code class="i">n-1</code>؟ أضيفوا إليه <code class="i">n*n</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int SumSquares(int n)
+{
+    if (n == 0) return 0;
+    return n * n + SumSquares(n - 1);
+}
+</pre>
+<p class="small">شرط التوقّف <code class="i">n == 0</code> يعيد 0. وإلا فنضيف <code class="i">n*n</code> إلى نتيجة الاستدعاء الأصغر.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>، وعمق راصة الاستدعاءات <code class="i">n</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex2">
+<h2>تمرين 2: جداء الأرقام <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int ProdDigits(int n)</code> تعيد حاصل ضرب أرقام العدد <code class="i">n</code> (حيث <code class="i">n &gt; 0</code>).</p>
+<div class="out">ProdDigits(234) = 24
+ProdDigits(506) = 0</div>
+<details><summary>تلميح</summary><p class="small">لا تجعلوا شرط التوقّف <code class="i">n == 0</code> ويعيد 0: سيصير كل جداء صفرًا! ماذا يجب أن يحدث عند رقم واحد؟</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int ProdDigits(int n)
+{
+    if (n &lt; 10) return n;
+    return (n % 10) * ProdDigits(n / 10);
+}
+</pre>
+<p class="small">شرط التوقّف: عدد من رقم واحد <code class="i">n &lt; 10</code> يعيد نفسه. وإلا نضرب الرقم الأخير <code class="i">n % 10</code> في جداء الباقي. (لو أعدنا 0 عند <code class="i">n == 0</code> لصار كل الناتج صفرًا.)</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code> حيث <code class="i">d</code> عدد الأرقام.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex3">
+<h2>تمرين 3: عدّ الأصفار في العدد <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int CountZeros(int n)</code> تعيد كم رقمًا يساوي 0 داخل العدد <code class="i">n</code> (حيث <code class="i">n &gt; 0</code>).</p>
+<div class="out">CountZeros(1000) = 3
+CountZeros(50206) = 2
+CountZeros(7) = 0</div>
+<details><summary>تلميح</summary><p class="small">اسألوا عن الرقم الأخير: هل هو 0؟ ثم اعدّوا في الباقي <code class="i">n / 10</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountZeros(int n)
+{
+    if (n == 0) return 0;
+    int here = 0;
+    if (n % 10 == 0) here = 1;
+    return here + CountZeros(n / 10);
+}
+</pre>
+<p class="small">نفحص الرقم الأخير ونضيف 1 أو 0 (متغيّر <code class="i">here</code>) ثم نتابع على <code class="i">n / 10</code>. شرط التوقّف <code class="i">n == 0</code> (لا أرقام متبقّية). انتبهوا: العدد 0 نفسه خارج الشرط <code class="i">n &gt; 0</code> لأن الحل يعيد له 0 بدل 1.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex4">
+<h2>تمرين 4: الواحدات في التمثيل الثنائي <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int CountOnes(int n)</code> تعيد عدد الأرقام 1 في التمثيل الثنائي للعدد <code class="i">n ≥ 0</code> (مثلًا <code class="i">13 = 1101</code> فيها ثلاثة واحدات). لا تبنوا نص التمثيل الثنائي.</p>
+<div class="out">CountOnes(13) = 3
+CountOnes(1023) = 10
+CountOnes(64) = 1</div>
+<details><summary>تلميح</summary><p class="small">الرقم الثنائي الأخير هو <code class="i">n % 2</code>، وحذفه يعني <code class="i">n / 2</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountOnes(int n)
+{
+    if (n == 0) return 0;
+    return n % 2 + CountOnes(n / 2);
+}
+</pre>
+<p class="small">الرقم الثنائي الأخير <code class="i">n % 2</code> (0 أو 1) نضيفه مباشرة، ثم نعدّ في <code class="i">n / 2</code>. نفس فكرة مجموع الأرقام لكن بالأساس 2.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(log n)</code> لأن العدد يُقسَم على 2 كل مرة.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex5">
+<h2>تمرين 5: أرقام متزايدة بصرامة <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">bool IsIncreasing(int n)</code> تعيد <code class="i">true</code> إذا كانت أرقام <code class="i">n</code> متزايدة بصرامة من اليسار إلى اليمين (1359 نعم، 1339 لا). عدد من رقم واحد يُعدّ متزايدًا.</p>
+<div class="out">IsIncreasing(1359) = True
+IsIncreasing(1339) = False
+IsIncreasing(9531) = False</div>
+<details><summary>تلميح</summary><p class="small">قارنوا الرقم الأخير بالذي قبله: <code class="i">(n / 10) % 10</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool IsIncreasing(int n)
+{
+    if (n &lt; 10) return true;
+    int last = n % 10;
+    int prev = (n / 10) % 10;
+    return prev &lt; last &amp;&amp; IsIncreasing(n / 10);
+}
+</pre>
+<p class="small">نأخذ <code class="i">last</code> و<code class="i">prev</code> ونتحقّق <code class="i">prev &lt; last</code> ثم نتابع على <code class="i">n / 10</code> (نحذف الرقم الأخير). عند رقم واحد: <code class="i">true</code>. الاستدعاء داخل <code class="i">&amp;&amp;</code> لا يُنفَّذ إذا فشلت المقارنة الأولى.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex6">
+<h2>تمرين 6: القاسم المشترك الأكبر (إقليدس) <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>خوارزمية إقليدس: القاسم المشترك الأكبر للعددين <code class="i">a</code> و<code class="i">b</code> يساوي القاسم المشترك الأكبر للعددين <code class="i">b</code> و<code class="i">a % b</code>، وعندما يصير <code class="i">b = 0</code> تكون الإجابة <code class="i">a</code>. اكتبوا <code class="i">int Gcd(int a, int b)</code>.</p>
+<div class="out">Gcd(84, 36) = 12
+Gcd(17, 5) = 1
+Gcd(0, 9) = 9</div>
+<details><summary>تلميح</summary><p class="small">ما شرط التوقّف؟ وكيف يضيق المجال كلما استدعينا؟ (الباقي أصغر من <code class="i">b</code>).</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Gcd(int a, int b)
+{
+    if (b == 0) return a;
+    return Gcd(b, a % b);
+}
+</pre>
+<p class="small">تتبّع: <code class="i">Gcd(84,36) → Gcd(36,12) → Gcd(12,0) → 12</code>. في كل مرة استدعاء واحد مع تبديل <code class="i">(a,b) → (b, a%b)</code>؛ الباقي دائمًا أصغر من المقسوم عليه فيقترب من 0 بسرعة.</p>
+<p class="small"><b>التعقيد:</b> يقلّ الأكبر إلى النصف على الأقل كل استدعاءين: زمن <code class="i">O(log n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex7">
+<h2>تمرين 7: خطوات كولاتس <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>نبدأ من عدد <code class="i">n ≥ 1</code>: إذا كان زوجيًا نقسمه على 2، وإذا كان فرديًا نضرب في 3 ونضيف 1، ونكرّر حتى نصل إلى 1. اكتبوا <code class="i">int Steps(int n)</code> تعيد عدد الخطوات اللازمة.</p>
+<div class="out">Steps(6) = 8
+Steps(7) = 16
+Steps(27) = 111</div>
+<details><summary>تلميح</summary><p class="small">ثلاث حالات: <code class="i">n == 1</code>، زوجي، فردي. كل حالة تضيف خطوة واحدة.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Steps(int n)
+{
+    if (n == 1) return 0;
+    if (n % 2 == 0) return 1 + Steps(n / 2);
+    return 1 + Steps(3 * n + 1);
+}
+</pre>
+<p class="small">الحالتان الزوجية والفردية تضيفان 1 إلى عدد خطوات العدد الجديد. ملاحظة طريفة: العدد قد يكبر قبل أن يصغر (7 يصعد إلى 52)، ولم يستطع أحد حتى اليوم إثبات أن كل عدد يصل إلى 1 — لذلك هذه العملية «لا ضمان رياضيًا» لتوقّفها، لكنها تتوقّف لكل عدد جُرِّب.</p>
+<p class="small"><b>التعقيد:</b> لا يوجد حدّ معروف بسيط؛ عمليًا قصير جدًا.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex8">
+<h2>تمرين 8: الجذر الرقمي <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>الجذر الرقمي لعدد: نجمع أرقامه، فإذا بقي أكثر من رقم نكرّر الجمع على الناتج، حتى يبقى رقم واحد (9875 ← 29 ← 11 ← 2). اكتبوا <code class="i">int DigitalRoot(int n)</code>. مسموح استعمال عملية تراجعية مساعدة.</p>
+<div class="out">DigitalRoot(9875) = 2
+DigitalRoot(999999999) = 9
+DSum(9875) = 29, DSum(29) = 11, DSum(11) = 2</div>
+<details><summary>تلميح</summary><p class="small">اكتبوا أولًا <code class="i">DSum(n)</code> (مجموع الأرقام). ثم <code class="i">DigitalRoot</code> تستدعي نفسها على <code class="i">DSum(n)</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int DSum(int n)
+{
+    if (n == 0) return 0;
+    return n % 10 + DSum(n / 10);
+}
+static int DigitalRoot(int n)
+{
+    if (n &lt; 10) return n;
+    return DigitalRoot(DSum(n));
+}
+</pre>
+<p class="small">عملية تراجعية تستعمل عملية تراجعية أخرى: <code class="i">DSum</code> تجمع الأرقام و<code class="i">DigitalRoot</code> تكرّر حتى <code class="i">n &lt; 10</code>. الناتج يصغر كل مرة (مجموع الأرقام أصغر من العدد عندما يكون له رقمان فأكثر) فيتوقّف.</p>
+<p class="small"><b>التعقيد:</b> سريع جدًا: يكفي بضع استدعاءات؛ كل جمع <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex9">
+<h2>تمرين 9: كم عددًا مجموع أرقامه زوجي؟ <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">int CountEvenDigitSum(int n)</code> تعيد كم عددًا من الأعداد <code class="i">1..n</code> مجموع أرقامه زوجي. استعملوا عملية مساعدة لمجموع الأرقام.</p>
+<div class="out">CountEvenDigitSum(20) = 10
+CountEvenDigitSum(100) = 49</div>
+<details><summary>تلميح</summary><p class="small">استدعاء تراجعي يمرّ على <code class="i">n, n-1, …, 1</code> وفي كل عدد يسأل عملية مساعدة تراجعية.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol9">
+<h2>حلّ تمرين 9: كم عددًا مجموع أرقامه زوجي؟</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int CountEvenDigitSum(int n)
+{
+    if (n == 0) return 0;
+    int here = 0;
+    if (DSum(n) % 2 == 0) here = 1;
+    return here + CountEvenDigitSum(n - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">(<code class="i">DSum</code> هي العملية المساعدة من تمرين «الجذر الرقمي».) عملية تمرّ على المجال بالتراجع على <code class="i">n-1</code> وتستدعي <code class="i">DSum</code> لكل عدد. (11 مجموعه 2 زوجي؛ 12 مجموعه 3 فردي.)</p>
+<p class="small"><b>التعقيد:</b> نستدعي <code class="i">n</code> مرة وكل مرة تكلّف <code class="i">O(log n)</code>: المجموع <code class="i">O(n log n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex10">
+<h2>تمرين 10: عدد متناظر بلا نص <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">bool IsPalNum(int n)</code> تتحقّق هل العدد <code class="i">n</code> يُقرأ بنفس الشكل من الطرفين (12321 نعم، 1231 لا). ممنوع تحويله إلى <code class="i">string</code>. انتبهوا لأعداد مثل 10201.</p>
+<div class="out">IsPalNum(12321) = True
+IsPalNum(10201) = True
+IsPalNum(1231) = False
+IsPalNum(7) = True</div>
+<details><summary>تلميح</summary><p class="small">قارنوا الرقم الأول بالأخير ثم احذفوهما. الرقم الأول يحتاج <code class="i">n / 10^(len-1)</code>. فخّ: بعد حذف الطرفين من 10201 يبقى «020» وليس 20!</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol10">
+<h2>حلّ تمرين 10: عدد متناظر بلا نص</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<pre class="code xs">
+static int Pow10(int k)
+{
+    if (k == 0) return 1;
+    return 10 * Pow10(k - 1);
+}
+static int Len(int n)
+{
+    if (n &lt; 10) return 1;
+    return 1 + Len(n / 10);
+}
+</pre>
+</div>
+<div>
+<pre class="code xs">
+static bool PalRec(int n, int len)
+{
+    if (len &lt;= 1) return true;
+    int p = Pow10(len - 1);
+    if (n / p != n % 10) return false;
+    return PalRec((n % p) / 10, len - 2);
+}
+static bool IsPalNum(int n)
+{
+    return PalRec(n, Len(n));
+}
+</pre>
+</div>
+</div>
+<p class="small">نمرّر الطول <code class="i">len</code> كبارامتر لأن حذف الطرفين قد يترك أصفارًا يسارية تضيع في <code class="i">int</code> (020 تصير 20). نقارن الأول <code class="i">n / p</code> بالأخير <code class="i">n % 10</code> ثم نتابع على <code class="i">(n % p) / 10</code> بطول <code class="i">len - 2</code>. التوقّف: <code class="i">len ≤ 1</code>.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d²)</code> لأن <code class="i">Pow10</code> تكلّف <code class="i">O(d)</code> في كل استدعاء (يمكن تحسينه بتمرير <code class="i">p</code>).</p>
+</details>
+</section>
+
+<section class="slide" id="ex11">
+<h2>تمرين 11: فواصل الآلاف <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">string Commas(int n)</code> تعيد نص العدد <code class="i">n ≥ 0</code> مع فاصلة بين كل ثلاث خانات من اليمين (1234567 ← «1,234,567»). انتبهوا لـ 1000005.</p>
+<div class="out">Commas(1234567) = 1,234,567
+Commas(1000005) = 1,000,005
+Commas(999) = 999</div>
+<details><summary>تلميح</summary><p class="small">الثلاثة الأخيرة هي <code class="i">n % 1000</code> ويجب أن تُطبع دائمًا كثلاثة أرقام (أضيفوا أصفارًا في اليسار).</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static string Commas(int n)
+{
+    if (n &lt; 1000) return "" + n;
+    int r = n % 1000;
+    string pad = "";
+    if (r &lt; 100) pad = "0";
+    if (r &lt; 10) pad = "00";
+    return Commas(n / 1000) + "," + pad + r;
+}
+</pre>
+<p class="small">إذا كان <code class="i">n &lt; 1000</code> نعيد العدد كما هو. وإلا: نص <code class="i">Commas(n / 1000)</code> + «,» + المجموعة الأخيرة <code class="i">r</code> مع أصفار تعبئة (5 ← «005»). بدون التعبئة نحصل على «1,0,5» بدل «1,000,005».</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code> استدعاءات (<code class="i">d/3</code> بالضبط).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex12">
+<h2>تمرين 12: الضرب الروسي <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>نضرب <code class="i">a * b</code> بدون عامل الضرب بين المتغيّرين: إذا كان <code class="i">b</code> زوجيًا فإن <code class="i">a*b = (2a) * (b/2)</code>، وإذا كان فرديًا فإن <code class="i">a*b = a + (2a) * (b/2)</code>. اكتبوا <code class="i">int RusMul(int a, int b)</code> (حيث <code class="i">b ≥ 0</code>).</p>
+<div class="out">RusMul(13, 11) = 143
+RusMul(25, 0) = 0
+RusMul(7, 1000) = 7000</div>
+<details><summary>تلميح</summary><p class="small">استعملوا <code class="i">a * 2</code> و<code class="i">b / 2</code> فقط. ما شرط التوقّف؟ (ماذا يبقى من <code class="i">b</code> في النهاية؟)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol12">
+<h2>حلّ تمرين 12: الضرب الروسي</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int RusMul(int a, int b)
+{
+    if (b == 0) return 0;
+    if (b % 2 == 0) return RusMul(a * 2, b / 2);
+    return a + RusMul(a * 2, b / 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">كل استدعاء يُنصّف <code class="i">b</code> ويُضاعف <code class="i">a</code>، والفردي يضيف <code class="i">a</code> الحالية. مثال <code class="i">13*11</code>: 11 فردي ← <code class="i">13 + RusMul(26,5)</code> وهكذا. شرط التوقّف <code class="i">b == 0</code>.</p>
+<p class="small"><b>التعقيد:</b> عدد الاستدعاءات = عدد الخانات الثنائية لـ <code class="i">b</code>: زمن <code class="i">O(log b)</code> — أسرع بكثير من الجمع المتكرر <code class="i">O(b)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الذهاب والإياب</h2>
+  <p class="muted">ماذا يُطبع وبأي ترتيب: الطباعة قبل الاستدعاء وبعده.</p>
+</section>
+
+<section class="slide" id="ex13">
+<h2>تمرين 13: ماذا يطبع؟ الطباعة بعد الاستدعاء <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>ماذا يطبع <code class="i">Foo1(7)</code>؟ وماذا يطبع <code class="i">Foo1(10)</code>؟ وماذا سيتغيّر لو وضعنا سطر الشرط والطباعة قبل الاستدعاء الذاتي؟</p>
+<pre class="code xs">
+static void Foo1(int n)
+{
+    if (n &gt; 0)
+    {
+        Foo1(n - 1);
+        if (n % 2 == 1) Console.Write(n + " ");
+    }
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">الطباعة تحدث عند العودة من الاستدعاء، أي بعد أن تنتهي الاستدعاءات الأصغر.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">1 3 5 7 
+1 3 5 7 9 
+7 5 3 1 </div>
+<p class="small">الطباعة بعد الاستدعاء ← الأصغر أولًا: <code class="i">Foo1(7)</code> تطبع <b class="en">1 3 5 7</b>، و<code class="i">Foo1(10)</code> تطبع <b class="en">1 3 5 7 9</b>. وبنقل الطباعة قبل الاستدعاء يصير الترتيب عكسيًا: <code class="i">Foo1(7)</code> تطبع <b class="en">7 5 3 1</b> (من التشغيل).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex14">
+<h2>تمرين 14: ماذا يطبع؟ قبل وبعد الاستدعاء <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>ما ناتج <code class="i">Goo2(23)</code>؟ وما ناتج <code class="i">Goo2(8)</code>؟ لاحظوا شيئًا مشتركًا في النتيجتين واشرحوا سببه.</p>
+<pre class="code xs">
+static void Goo2(int n)
+{
+    if (n &gt; 0)
+    {
+        Console.Write(n % 3);
+        Goo2(n / 3);
+        Console.Write(n % 3);
+    }
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">تتبّعوا <code class="i">n</code>: 23 ← 7 ← 2 ← 0، وسجّلوا <code class="i">n % 3</code> في كل مستوى.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">212212
+2222</div>
+<p class="small"><code class="i">23 % 3 = 2</code>، <code class="i">7 % 3 = 1</code>، <code class="i">2 % 3 = 2</code>. الطباعة الأولى (نزول) تعطي <b class="en">2 1 2</b> والثانية (صعود) تعطي <b class="en">2 1 2</b> بالترتيب المعاكس. الناتج: <b class="en">212212</b>. <code class="i">Goo2(8)</code> ← <b class="en">2222</b>. الناتج دائمًا «متناظر» لأن كل رقم يُطبع مرتين: مرة في النزول ومرة في الصعود.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex15">
+<h2>تمرين 15: طباعة أرقام بالتناوب <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">void PrintAlt(int n)</code> تطبع الأرقام الواقعة في المواضع الفردية من اليمين (الأخير، الثالث من الأخير، …) بترتيبها من اليسار إلى اليمين، بدون فواصل. مثال: لـ 987654 تطبع 864.</p>
+<div class="out">864
+975</div>
+<details><summary>تلميح</summary><p class="small">تقدّموا خطوتين في كل استدعاء: <code class="i">n / 100</code>، واطبعوا بعد الاستدعاء.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void PrintAlt(int n)
+{
+    if (n &gt; 0)
+    {
+        PrintAlt(n / 100);
+        Console.Write(n % 10);
+    }
+}
+</pre>
+<p class="small">الاستدعاء على <code class="i">n / 100</code> يحذف رقمين في كل مرة، والطباعة <code class="i">n % 10</code> بعد الاستدعاء تُخرج الأرقام من اليسار إلى اليمين (نفس ترتيب الأرقام الأصلي). شرط التوقّف <code class="i">n &gt; 0</code>. لعدد فردي الخانات (98765) تُطبع 9 7 5.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex16">
+<h2>تمرين 16: ساعة رملية من النجوم <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">void Hourglass(int n)</code> تطبع ساعة رملية: أسطر فيها <code class="i">n</code> ثم <code class="i">n-1</code> … حتى 1 نجمة، ثم 2 … حتى <code class="i">n</code>. السطر الذي فيه نجمة واحدة يظهر مرة واحدة فقط. مسموح عملية مساعدة تراجعية لطباعة صف نجوم.</p>
+<div class="out">****
+***
+**
+*
+**
+***
+****</div>
+<details><summary>تلميح</summary><p class="small">اطبعوا السطر <code class="i">n</code>، ثم الاستدعاء الذاتي لما بين الطرفين، ثم السطر <code class="i">n</code> مرة ثانية. شرط التوقّف الخاص: <code class="i">n == 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol16">
+<h2>حلّ تمرين 16: ساعة رملية من النجوم</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<pre class="code xxs">
+static void Row(int k)
+{
+    if (k &gt; 0)
+    {
+        Console.Write("*");
+        Row(k - 1);
+    }
+}
+</pre>
+</div>
+<div>
+<pre class="code xxs">
+static void Hourglass(int n)
+{
+    if (n == 1)
+    {
+        Row(1);
+        Console.WriteLine();
+        return;
+    }
+    Row(n);
+    Console.WriteLine();
+    Hourglass(n - 1);
+    Row(n);
+    Console.WriteLine();
+}
+</pre>
+</div>
+</div>
+<p class="small">الصف الطويل يُطبع قبل الاستدعاء (نزولًا) وبعده (صعودًا) فيتكوّن التناظر. عند <code class="i">n == 1</code> نطبع السطر مرة واحدة ونعود وإلا تكرّر السطر الأوسط. <code class="i">Row</code> تطبع <code class="i">k</code> نجمة تراجعيًا.</p>
+<p class="small"><b>التعقيد:</b> عدد الاستدعاءات <code class="i">O(n)</code> لكن الطباعة <code class="i">O(n²)</code> نجمة.</p>
+</details>
+</section>
+
+<section class="slide exam" id="ex17">
+<h2>تمرين 17: تتبّع بطباعتين واستدعاءين <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>تتبّعوا <code class="i">Mmm5(3)</code> وسجّلوا بالترتيب كل ما يُطبع. ثم أجيبوا عن <code class="i">Mmm5(4)</code> بدون رسم كل الاستدعاءات.</p>
+<pre class="code xs">
+static void Mmm5(int n)
+{
+    if (n &gt; 0)
+    {
+        Console.Write(n);
+        Mmm5(n - 1);
+        Console.Write(n);
+        Mmm5(n - 2);
+    }
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">ارسموا شجرة استدعاءات: كل عقدة تطبع <code class="i">n</code> ثم تنزل إلى <code class="i">n-1</code> ثم تطبع <code class="i">n</code> ثم تنزل إلى <code class="i">n-2</code>. الاستدعاءات بقيم <code class="i">≤ 0</code> لا تفعل شيئًا.</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol17">
+<h2>حلّ تمرين 17: تتبّع بطباعتين واستدعاءين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">32112311
+43211231142112</div>
+</div>
+<div>
+<p class="small"><code class="i">Mmm5(3)</code>: تطبع 3، ثم <code class="i">Mmm5(2)</code> (تطبع 2، ثم <code class="i">Mmm5(1)</code> التي تطبع 1 ثم 1، ثم 2)، ثم <code class="i">Mmm5(0)</code> صامتة، ثم 3، ثم <code class="i">Mmm5(1)</code> (تطبع 1 1). الناتج <b class="en">32112311</b>. <code class="i">Mmm5(4)</code> تطبع 4، ثم ناتج <code class="i">Mmm5(3)</code>، ثم 4، ثم ناتج <code class="i">Mmm5(2)</code>: <b class="en">43211231142112</b>. القاعدة: <code class="i">Mmm5(n) = n + Mmm5(n-1) + n + Mmm5(n-2)</code>.</p>
+<p class="small"><b>التعقيد:</b> عدد الاستدعاءات ينمو مثل فيبوناتشي (فرعان: <code class="i">n-1</code> و<code class="i">n-2</code>).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex18">
+<h2>تمرين 18: مسطرة الأعداد <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">void Ruler(int n)</code> تطبع المتتالية: لـ <code class="i">n = 1</code> تطبع <b class="en">1</b>، ولـ <code class="i">n = 2</code> تطبع <b class="en">1 2 1</b>، ولـ <code class="i">n = 3</code> تطبع <b class="en">1 2 1 3 1 2 1</b>، وهكذا. كم عددًا يُطبع لقيمة <code class="i">n</code>؟</p>
+<div class="out">1 2 1 3 1 2 1 
+1 2 1 3 1 2 1 4 1 2 1 3 1 2 1 </div>
+<details><summary>تلميح</summary><p class="small">متتالية <code class="i">n</code> هي متتالية <code class="i">n-1</code>، ثم العدد <code class="i">n</code>، ثم متتالية <code class="i">n-1</code> مرة أخرى.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void Ruler(int n)
+{
+    if (n &gt; 0)
+    {
+        Ruler(n - 1);
+        Console.Write(n + " ");
+        Ruler(n - 1);
+    }
+}
+</pre>
+<p class="small">استدعاءان للعملية نفسها وبينهما طباعة (مسح «داخلي» in-order على شجرة استدعاءات). الاستدعاء بقيمة 0 لا يطبع شيئًا. عدد الأعداد <code class="i">2^n - 1</code> (<code class="i">n=3</code> ← 7، <code class="i">n=4</code> ← 15 كما في التشغيل).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(2^n)</code> لأن عدد الطباعات <code class="i">2^n - 1</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>مصفوفات ونصوص</h2>
+  <p class="muted">استدعاء ذاتي على مؤشر أو على Substring، والبحث الثنائي.</p>
+</section>
+
+<section class="slide" id="ex19">
+<h2>تمرين 19: عدّ الأعداد الموجبة في مصفوفة <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int CountPositive(int[] a, int i)</code> تعيد كم عنصرًا موجبًا (أكبر من 0) في <code class="i">a[i..]</code>. الاستدعاء الأولي <code class="i">CountPositive(a, 0)</code>.</p>
+<div class="out">a = {3, -1, 0, 8, 5, -7}  -&gt;  3
+a = {}  -&gt;  0</div>
+<details><summary>تلميح</summary><p class="small">شرط التوقّف: <code class="i">i == a.Length</code> (لا عناصر متبقّية).</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountPositive(int[] a, int i)
+{
+    if (i == a.Length) return 0;
+    int here = 0;
+    if (a[i] &gt; 0) here = 1;
+    return here + CountPositive(a, i + 1);
+}
+</pre>
+<p class="small">نفحص <code class="i">a[i]</code> ونضيف 1 أو 0 إلى العدّ التراجعي على <code class="i">i+1</code>. مصفوفة فارغة تعيد 0 مباشرة.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>، عمق <code class="i">n</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex20">
+<h2>تمرين 20: طباعة المصفوفة بالعكس بلا حلقة تكرار <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">void PrintBackwards(int[] a, int i)</code> تطبع عناصر المصفوفة من الأخير إلى الأول بدون أي حلقة تكرار. الاستدعاء <code class="i">PrintBackwards(a, 0)</code>.</p>
+<div class="out">16 15 8 4 </div>
+<details><summary>تلميح</summary><p class="small">الطباعة بعد الاستدعاء الذاتي تعطي ترتيبًا معاكسًا.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static void PrintBackwards(int[] a, int i)
+{
+    if (i &lt; a.Length)
+    {
+        PrintBackwards(a, i + 1);
+        Console.Write(a[i] + " ");
+    }
+}
+</pre>
+<p class="small">ننزل حتى نهاية المصفوفة ثم نطبع عند العودة، فيظهر آخر عنصر أولًا. لو وضعنا الطباعة قبل الاستدعاء لطبعنا بالترتيب العادي.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex21">
+<h2>تمرين 21: موضع أصغر عنصر <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int MinIndex(int[] a, int i)</code> تعيد موضع (مؤشر) أصغر عنصر في <code class="i">a[i..]</code> (عند التعادل: أصغر مؤشر). افترضوا أن المصفوفة غير فارغة.</p>
+<div class="out">a = {7, 3, 9, 3, 5}  -&gt;  1
+a = {4}  -&gt;  0</div>
+<details><summary>تلميح</summary><p class="small">شرط التوقّف عند آخر عنصر. وإلا قارنوا <code class="i">a[i]</code> بعنصر الموضع الذي يعيده الاستدعاء.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int MinIndex(int[] a, int i)
+{
+    if (i == a.Length - 1) return i;
+    int j = MinIndex(a, i + 1);
+    if (a[i] &lt;= a[j]) return i;
+    return j;
+}
+</pre>
+<p class="small">عند آخر عنصر هو الأصغر في مجاله. وإلا نحصل على <code class="i">j</code> (أفضل موضع في الباقي) ونقارن: <code class="i">a[i] &lt;= a[j]</code> (مع <code class="i">=</code> لنفضّل المؤشر الأصغر عند التعادل). لو كتبنا <code class="i">&lt;</code> فقط لأعدنا <code class="i">3</code> بدل <code class="i">1</code> في المثال.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex22">
+<h2>تمرين 22: عدّ الأزواج المتجاورة المتساوية <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">int CountAdjEqual(int[] a, int i)</code> تعدّ كم مرة <code class="i">a[k] == a[k+1]</code> لقيم <code class="i">k ≥ i</code>. تعمل أيضًا على مصفوفة فارغة أو بعنصر واحد.</p>
+<div class="out">a = {1, 1, 2, 2, 2, 5, 5}  -&gt;  4
+a = {1, 2, 3}  -&gt;  0</div>
+<details><summary>تلميح</summary><p class="small">نحتاج عنصرين: شرط التوقّف عند <code class="i">i &gt;= a.Length - 1</code> وليس <code class="i">i == a.Length</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int CountAdjEqual(int[] a, int i)
+{
+    if (i &gt;= a.Length - 1) return 0;
+    int here = 0;
+    if (a[i] == a[i + 1]) here = 1;
+    return here + CountAdjEqual(a, i + 1);
+}
+</pre>
+<p class="small">الخطر في <code class="i">a[i+1]</code>: عند آخر عنصر يخرج المؤشر عن حدود المصفوفة. لذلك نتوقّف مبكرًا عند <code class="i">i &gt;= a.Length - 1</code> (وهذا يغطي المصفوفة الفارغة أيضًا).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex23">
+<h2>تمرين 23: عدّ الحروف المتحرّكة <span class="lvl l1">سهل</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">int CountVowels(string s, int i)</code> تعدّ كم رمزًا من <code class="i">a e i o u</code> في <code class="i">s</code> ابتداءً من الموضع <code class="i">i</code>.</p>
+<div class="out">CountVowels("recursion", 0) = 4
+CountVowels("rhythm", 0) = 0</div>
+<details><summary>تلميح</summary><p class="small">أخرجوا <code class="i">s[i]</code> إلى متغيّر <code class="i">char</code> ثم قارنوه بالحروف الخمسة.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol23">
+<h2>حلّ تمرين 23: عدّ الحروف المتحرّكة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int CountVowels(string s, int i)
+{
+    if (i == s.Length) return 0;
+    char c = s[i];
+    int here = 0;
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')
+        here = 1;
+    return here + CountVowels(s, i + 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">مسح خطي بمؤشر <code class="i">i</code>: نضيف 1 للرمز المتحرّك ثم نتابع. شرط التوقّف <code class="i">i == s.Length</code>.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex24">
+<h2>تمرين 24: حذف رمز من نص <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">string RemoveChar(string s, char c)</code> تعيد النص <code class="i">s</code> بعد حذف كل ظهور للرمز <code class="i">c</code>. استعملوا <code class="i">Substring</code>.</p>
+<div class="out">RemoveChar("banana", 'a') = "bnn"
+RemoveChar("xyz", 'a') = "xyz"
+RemoveChar("aaa", 'a') = ""</div>
+<details><summary>تلميح</summary><p class="small">النص الفارغ يعيد نفسه. وإلا اجعلوا الاستدعاء على <code class="i">s.Substring(1)</code> ثم قرّروا هل تضيفون <code class="i">s[0]</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static string RemoveChar(string s, char c)
+{
+    if (s == "") return "";
+    string rest = RemoveChar(s.Substring(1), c);
+    if (s[0] == c) return rest;
+    return s[0] + rest;
+}
+</pre>
+<p class="small">نحلّ المسألة على الباقي <code class="i">rest</code> أولًا، ثم نقرّر: إذا كان <code class="i">s[0] == c</code> نعيد <code class="i">rest</code> فقط، وإلا نلصق <code class="i">s[0]</code> في أوله. التعبير <code class="i">s[0] + rest</code> يعطي نصًّا لأن أحد الطرفين نص.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">Substring</code> ينسخ النص في كل استدعاء: الزمن <code class="i">O(n²)</code> (انظروا تمرين «التكلفة المخفية»).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex25">
+<h2>تمرين 25: عكس نص <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>اكتبوا <code class="i">string Rev(string s)</code> تعيد النص معكوسًا ("stack" ← "kcats") بدون حلقة تكرار.</p>
+<div class="out">Rev("stack") = "kcats"
+Rev("a") = "a"</div>
+<details><summary>تلميح</summary><p class="small">ما عكس النص بدون حرفه الأول؟ وأين يذهب الحرف الأول في النص المعكوس؟</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static string Rev(string s)
+{
+    if (s.Length &lt;= 1) return s;
+    return Rev(s.Substring(1)) + s[0];
+}
+</pre>
+<p class="small">عكس النص = عكس <code class="i">s.Substring(1)</code> ثم الحرف الأول في النهاية. شرط التوقّف: نص طوله 0 أو 1 يعيد نفسه.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n²)</code> بسبب النسخ في <code class="i">Substring</code> (انظروا تمرين التكلفة المخفية).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex26">
+<h2>تمرين 26: هل هو نص جزئي بالترتيب؟ <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>نقول إن <code class="i">s</code> «متتالية جزئية» من <code class="i">t</code> إذا ظهرت رموز <code class="i">s</code> في <code class="i">t</code> بالترتيب نفسه (وليس بالضرورة متجاورة). اكتبوا <code class="i">bool IsSub(string s, string t)</code> ("ace" في "abcde" نعم، "aec" لا).</p>
+<div class="out">IsSub("ace", "abcde") = True
+IsSub("aec", "abcde") = False
+IsSub("", "xyz") = True</div>
+<details><summary>تلميح</summary><p class="small">قارنوا <code class="i">s[0]</code> و<code class="i">t[0]</code>: إذا تطابقا تقدّموا في النصين، وإلا تقدّموا في <code class="i">t</code> فقط.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static bool IsSub(string s, string t)
+{
+    if (s == "") return true;
+    if (t == "") return false;
+    if (s[0] == t[0]) return IsSub(s.Substring(1), t.Substring(1));
+    return IsSub(s, t.Substring(1));
+}
+</pre>
+<p class="small">حالتا التوقّف: <code class="i">s</code> فارغ ← <code class="i">true</code> (لا شيء يجب إيجاده)، و<code class="i">t</code> فارغ و<code class="i">s</code> غير فارغ ← <code class="i">false</code> (الترتيب مهم: نفحص <code class="i">s</code> أولًا). المطابقة الجشعة صحيحة: أخذ أقرب ظهور لا يضرّ بما بعده.</p>
+<p class="small"><b>التعقيد:</b> كل استدعاء يقصّ <code class="i">t</code>: عدد الاستدعاءات <code class="i">O(|t|)</code> (ومع نسخ <code class="i">Substring</code> الزمن <code class="i">O(|t|²)</code>).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex27">
+<h2>تمرين 27: متناظر مع تجاهل الفراغات <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">bool IsPalSp(string s, int i, int j)</code> تتحقّق هل <code class="i">s[i..j]</code> متناظر إذا تجاهلنا الفراغات ("never odd or even" نعم). الاستدعاء الأولي <code class="i">IsPalSp(s, 0, s.Length - 1)</code>.</p>
+<div class="out">"never odd or even" -&gt; True
+"was it a car or a cat i saw" -&gt; True
+"hello world" -&gt; False</div>
+<details><summary>تلميح</summary><p class="small">مؤشّران من الطرفين. إذا كان أحدهما على فراغ فتخطّوه وحده دون تحريك الآخر.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol27">
+<h2>حلّ تمرين 27: متناظر مع تجاهل الفراغات</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool IsPalSp(string s, int i, int j)
+{
+    if (i &gt;= j) return true;
+    if (s[i] == ' ') return IsPalSp(s, i + 1, j);
+    if (s[j] == ' ') return IsPalSp(s, i, j - 1);
+    if (s[i] != s[j]) return false;
+    return IsPalSp(s, i + 1, j - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">توقّف: <code class="i">i &gt;= j</code> ← <code class="i">true</code>. إذا كان <code class="i">s[i]</code> فراغًا نحرّك <code class="i">i</code> فقط، وإذا كان <code class="i">s[j]</code> فراغًا نحرّك <code class="i">j</code> فقط، وإلا نقارن ونضيّق من الطرفين. تحريك المؤشرين معًا عند الفراغ خطأ شائع.</p>
+<p class="small"><b>التعقيد:</b> كل استدعاء يقرّب المؤشّرين: زمن <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex28">
+<h2>تمرين 28: ضغط نص بالتكرار المتتالي <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">string Compress(string s)</code> تضغط كل مجموعة رموز متطابقة متتالية إلى «الرمز ثم عدد تكراره»: <code class="i">"aaabccdddd"</code> ← <code class="i">"a3b1c2d4"</code>. استعملوا عملية مساعدة تراجعية تعدّ طول المجموعة.</p>
+<div class="out">Compress("aaabccdddd") = "a3b1c2d4"
+Compress("xyz") = "x1y1z1"
+Compress("") = ""</div>
+<details><summary>تلميح</summary><p class="small"><code class="i">RunLen(s, c)</code> تعدّ كم مرة يتكرّر <code class="i">c</code> في بداية <code class="i">s</code>. بعدها قصّوا <code class="i">k</code> رمزًا بـ <code class="i">Substring(k)</code>.</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol28">
+<h2>حلّ تمرين 28: ضغط نص بالتكرار المتتالي</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int RunLen(string s, char c)
+{
+    if (s == "" || s[0] != c) return 0;
+    return 1 + RunLen(s.Substring(1), c);
+}
+static string Compress(string s)
+{
+    if (s == "") return "";
+    int k = RunLen(s, s[0]);
+    return s[0] + "" + k + Compress(s.Substring(k));
+}
+</pre>
+</div>
+<div>
+<p class="small">نأخذ طول المجموعة الأولى <code class="i">k</code> ثم نضيف الرمز و<code class="i">k</code> وبعدها نضغط الباقي <code class="i">s.Substring(k)</code> (يتخطّى المجموعة كلها). التعبير <code class="i">s[0] + "" + k</code> يحوّل الرمز والعدد إلى نص. شرط التوقّف: النص الفارغ.</p>
+<p class="small"><b>التعقيد:</b> كل رمز يُفحَص مرة واحدة؛ مع نسخ <code class="i">Substring</code> الزمن <code class="i">O(n²)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex29">
+<h2>تمرين 29: أول ظهور في مصفوفة مرتّبة <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>المصفوفة <code class="i">a</code> مرتّبة تصاعديًا وفيها تكرارات. اكتبوا <code class="i">int FirstOcc(int[] a, int lo, int hi, int x)</code> تعيد أصغر مؤشر لـ <code class="i">x</code> (أو <code class="i">-1</code>) بالبحث الثنائي — أي بتعقيد <code class="i">O(log n)</code> وليس خطيًا.</p>
+<div class="out">a = {1, 2, 2, 2, 2, 5, 8, 8}, x=2 -&gt; 1
+x=8 -&gt; 6
+x=4 -&gt; -1</div>
+<details><summary>تلميح</summary><p class="small">عند إيجاد <code class="i">x</code> في الوسط لا تتوقّفوا: ابحثوا عنه في النصف الأيسر أيضًا، وإذا لم تجدوه هناك فالوسط هو الجواب.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol29">
+<h2>حلّ تمرين 29: أول ظهور في مصفوفة مرتّبة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int FirstOcc(int[] a, int lo, int hi, int x)
+{
+    if (lo &gt; hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x)
+    {
+        int left = FirstOcc(a, lo, mid - 1, x);
+        if (left == -1) return mid;
+        return left;
+    }
+    if (a[mid] &lt; x) return FirstOcc(a, mid + 1, hi, x);
+    return FirstOcc(a, lo, mid - 1, x);
+}
+</pre>
+</div>
+<div>
+<p class="small">عند <code class="i">a[mid] == x</code> نسأل النصف الأيسر <code class="i">[lo, mid-1]</code>؛ إذا أعاد <code class="i">-1</code> فالوسط هو أول ظهور، وإلا نعيد ما وجده. في كل الحالات استدعاء واحد فقط يُكمَل نزولًا.</p>
+<p class="small"><b>التعقيد:</b> نصف المجال في كل استدعاء: زمن <code class="i">O(log n)</code> حتى لو كل العناصر متساوية.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex30">
+<h2>تمرين 30: دمج مصفوفتين مرتّبتين <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">void Merge(int[] a, int[] b, int[] res, int i, int j)</code> تملأ <code class="i">res</code> (طولها <code class="i">a.Length + b.Length</code>) بعناصر <code class="i">a</code> و<code class="i">b</code> (كلتاهما مرتّبة) مرتّبة، بدون حلقة تكرار. <code class="i">i</code> و<code class="i">j</code> موضعا القراءة. الاستدعاء <code class="i">Merge(a, b, res, 0, 0)</code>.</p>
+<div class="out">{1, 4, 9} + {2, 3, 10, 11}  -&gt;  {1, 2, 3, 4, 9, 10, 11}
+{1, 4, 9} + {}  -&gt;  {1, 4, 9}</div>
+<details><summary>تلميح</summary><p class="small">موضع الكتابة في <code class="i">res</code> هو <code class="i">i + j</code>. من أي مصفوفة نأخذ عندما تنتهي إحداهما؟</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol30">
+<h2>حلّ تمرين 30: دمج مصفوفتين مرتّبتين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static void Merge(int[] a, int[] b, int[] res, int i, int j)
+{
+    if (i == a.Length &amp;&amp; j == b.Length) return;
+    int k = i + j;
+    if (j == b.Length || (i &lt; a.Length &amp;&amp; a[i] &lt;= b[j]))
+    {
+        res[k] = a[i];
+        Merge(a, b, res, i + 1, j);
+    }
+    else
+    {
+        res[k] = b[j];
+        Merge(a, b, res, i, j + 1);
+    }
+}
+</pre>
+</div>
+<div>
+<p class="small">موضع الكتابة <code class="i">k = i + j</code>. نأخذ من <code class="i">a</code> إذا انتهت <code class="i">b</code> أو كان <code class="i">a[i] &lt;= b[j]</code> (الترتيب في الشرط مهم: نفحص <code class="i">j == b.Length</code> أولًا لنتجنّب <code class="i">b[j]</code> خارج الحدود)، وإلا من <code class="i">b</code>. التوقّف عند انتهاء المصفوفتين.</p>
+<p class="small"><b>التعقيد:</b> كل استدعاء يملأ خانة واحدة: زمن <code class="i">O(n + m)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex31">
+<h2>تمرين 31: قسمة مصفوفة إلى مجموعتين متساويتي المجموع <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>مصفوفة أعدادها موجبة. اكتبوا <code class="i">bool CanSplit(int[] a)</code> تعيد <code class="i">true</code> إذا أمكن توزيع عناصرها على مجموعتين لهما المجموع نفسه. استعملوا عملية تراجعية مساعدة <code class="i">CanMake(a, i, target)</code>: هل يمكن تكوين <code class="i">target</code> من عناصر <code class="i">a[i..]</code>؟</p>
+<div class="out">{3, 1, 1, 2, 2, 1} -&gt; True
+{2, 4, 7} -&gt; False
+{4, 5, 6, 7} -&gt; True
+{1, 2, 5, 10} -&gt; False</div>
+<details><summary>تلميح</summary><p class="small">لكل عنصر خياران: نأخذه (<code class="i">target - a[i]</code>) أو نتركه. إذا كان مجموع الكل فرديًا فلا حاجة للبحث.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol31">
+<h2>حلّ تمرين 31: قسمة مصفوفة إلى مجموعتين متساويتي المجموع</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool CanMake(int[] a, int i, int target)
+{
+    if (target == 0) return true;
+    if (target &lt; 0 || i == a.Length) return false;
+    return CanMake(a, i + 1, target - a[i]) || CanMake(a, i + 1, target);
+}
+static bool CanSplit(int[] a)
+{
+    int total = 0;
+    foreach (int x in a) total += x;
+    if (total % 2 != 0) return false;
+    return CanMake(a, 0, total / 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">المجموع الكلي إذا كان فرديًا ← <code class="i">false</code>. وإلا نبحث عن مجموعة جزئية مجموعها <code class="i">total / 2</code>: <code class="i">CanMake</code> تجرّب «أخذ العنصر» أو «تركه» (استدعاءان مع <code class="i">||</code>). <code class="i">target == 0</code> ← نجاح، <code class="i">target &lt; 0</code> أو انتهاء العناصر ← فشل.</p>
+<p class="small"><b>التعقيد:</b> تعقيد الحل <code class="i">O(2^n)</code> في الأسوأ (شجرة قرارات ثنائية). هناك حل أسرع بالبرمجة الديناميكية خارج المنهاج.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>استدعاء مزدوج ومتبادل</h2>
+  <p class="muted">استدعاءان في كل مرة، أو عمليتان تستدعي كل منهما الأخرى.</p>
+</section>
+
+<section class="slide" id="ex32">
+<h2>تمرين 32: متتالية بحدّين سابقين <span class="lvl l1">سهل</span></h2>
+<div class="st">
+<p>عُرِّفت المتتالية: <code class="i">J(0) = 0</code>، <code class="i">J(1) = 1</code>، و<code class="i">J(n) = J(n-1) + 2*J(n-2)</code>. اكتبوا عملية تراجعية <code class="i">int Jac(int n)</code>، واحسبوا <code class="i">J(2) … J(7)</code> يدويًا، وارسموا شجرة استدعاءات <code class="i">Jac(4)</code> وعدّوا العُقَد.</p>
+<div class="out">Jac(0..7) = 0, 1, 1, 3, 5, 11, 21, 43
+calls for Jac(0) = 1
+calls for Jac(1) = 1
+calls for Jac(2) = 3
+calls for Jac(3) = 5
+calls for Jac(4) = 9
+calls for Jac(5) = 15</div>
+<details><summary>تلميح</summary><p class="small">لا تنسوا الضرب في 2 للحد الأبعد فقط. القيم الأولى: 0، 1، ثم <code class="i">1 + 2*0 = 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol32">
+<h2>حلّ تمرين 32: متتالية بحدّين سابقين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Jac(int n)
+{
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return Jac(n - 1) + 2 * Jac(n - 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">عملية بحالتي توقّف (<code class="i">n=0</code> و<code class="i">n=1</code>) واستدعاءين. عدد الاستدعاءات <code class="i">C(n) = 1 + C(n-1) + C(n-2)</code>: 1، 1، 3، 5، 9، 15 (من التشغيل) — شجرة <code class="i">Jac(4)</code> فيها 9 عُقَد.</p>
+<p class="small"><b>التعقيد:</b> عدد الاستدعاءات ينمو بشكل أُسّي: <code class="i">O(2^n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex33">
+<h2>تمرين 33: صعود الدرج بخطوة أو خطوتين <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>درج فيه <code class="i">n</code> درجة. نصعد في كل مرة درجة واحدة أو درجتين. اكتبوا <code class="i">int Stairs(int n)</code> تعيد عدد الطرق المختلفة للصعود (لـ 3 درجات: 3 طرق: <code class="i">1+1+1</code>، <code class="i">1+2</code>، <code class="i">2+1</code>).</p>
+<div class="out">Stairs(0..10) = 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89</div>
+<details><summary>تلميح</summary><p class="small">أين كنتم قبل الخطوة الأخيرة؟ إمّا على الدرجة <code class="i">n-1</code> أو <code class="i">n-2</code>. اجمعوا الطرق.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Stairs(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Stairs(n - 1) + Stairs(n - 2);
+}
+</pre>
+<p class="small">الخطوة الأخيرة إما 1 (من <code class="i">n-1</code>) أو 2 (من <code class="i">n-2</code>) فنجمع طرق الحالتين. القيم تطابق فيبوناتشي: 1، 1، 2، 3، 5، 8 … (من التشغيل). حالات التوقّف <code class="i">n ≤ 1</code> تعيد 1 (طريقة واحدة: لا شيء/درجة).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(2^n)</code> (استدعاءان بلا تخزين مسبق).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex34">
+<h2>تمرين 34: مسارات في شبكة <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>شبكة من <code class="i">r</code> صفًّا و<code class="i">c</code> عمودًا. نبدأ من الزاوية العلوية اليسرى وننتقل خطوة إلى اليمين أو إلى الأسفل فقط حتى الزاوية السفلية اليمنى. اكتبوا <code class="i">int Paths(int r, int c)</code> تعيد عدد المسارات.</p>
+<div class="out">Paths(3, 3) = 6
+Paths(3, 7) = 28
+Paths(5, 5) = 70
+Paths(1, 9) = 1</div>
+<details><summary>تلميح</summary><p class="small">ما عدد المسارات إذا كان للشبكة صف واحد فقط؟ وإلا فآخر خطوة أتت من الأعلى أو من اليسار.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol34">
+<h2>حلّ تمرين 34: مسارات في شبكة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Paths(int r, int c)
+{
+    if (r == 1 || c == 1) return 1;
+    return Paths(r - 1, c) + Paths(r, c - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">إذا كان <code class="i">r == 1</code> أو <code class="i">c == 1</code> فهناك مسار واحد. وإلا فآخر خطوة أتت من خلية أعلى (<code class="i">Paths(r-1, c)</code>) أو من خلية يسار (<code class="i">Paths(r, c-1)</code>). جدول القيم هو «مثلث باسكال» مقلوب.</p>
+<p class="small"><b>التعقيد:</b> زمن أُسّي تقريبًا <code class="i">O(2^(r+c))</code> بدون تخزين مسبق.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex35">
+<h2>تمرين 35: مثلث باسكال <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>في مثلث باسكال كل عدد هو مجموع العددين فوقه، وحوافّ كل صف 1. اكتبوا <code class="i">int Pascal(int r, int c)</code> تعيد العدد في الصف <code class="i">r</code> والموضع <code class="i">c</code> (يبدآن من 0) واطبعوا بها الصف السادس.</p>
+<div class="out">Pascal(6, 3) = 20
+row 6: 1 6 15 20 15 6 1</div>
+<details><summary>تلميح</summary><p class="small">حالة التوقّف: <code class="i">c == 0</code> أو <code class="i">c == r</code>. وإلا اجمعوا عددَي الصف السابق.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+static int Pascal(int r, int c)
+{
+    if (c == 0 || c == r) return 1;
+    return Pascal(r - 1, c - 1) + Pascal(r - 1, c);
+}
+</pre>
+<p class="small"><code class="i">Pascal(r,c) = Pascal(r-1,c-1) + Pascal(r-1,c)</code>. الحواف تعيد 1. الصف السادس: 1 6 15 20 15 6 1 (مجموعه 64 = <code class="i">2^6</code>). هذه أعداد «اختيار <code class="i">c</code> من <code class="i">r</code>».</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(2^r)</code> بدون تخزين مسبق.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex36">
+<h2>تمرين 36: أبراج هانوي <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>ثلاثة أعمدة A وB وC، وعلى A أقراص مرتّبة (الأكبر في الأسفل). ننقل قرصًا واحدًا كل مرة، ولا نضع قرصًا كبيرًا فوق أصغر. اكتبوا <code class="i">int Hanoi(int n, char from, char to, char via)</code> تطبع النقلات وتعيد عددها.</p>
+<div class="out">disk 1: A -&gt; B
+disk 2: A -&gt; C
+disk 1: B -&gt; C
+
+Hanoi(3) moves = 7
+Hanoi(10) moves = 1023, 2^10 - 1 = 1023</div>
+<details><summary>تلميح</summary><p class="small">لنقل <code class="i">n</code> قرصًا: انقلوا <code class="i">n-1</code> إلى العمود المساعد، ثم القرص الأكبر، ثم انقلوا <code class="i">n-1</code> من المساعد إلى الهدف.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol36">
+<h2>حلّ تمرين 36: أبراج هانوي</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Hanoi(int n, char from, char to, char via)
+{
+    if (n == 0) return 0;
+    int c = Hanoi(n - 1, from, via, to);
+    Console.WriteLine("disk " + n + ": " + from + " -&gt; " + to);
+    return c + 1 + Hanoi(n - 1, via, to, from);
+}
+</pre>
+</div>
+<div>
+<p class="small">ثقوا بالاستدعاء الذاتي: <code class="i">Hanoi(n-1, from, via, to)</code> ينقل <code class="i">n-1</code> قرصًا بعيدًا، نطبع نقل القرص <code class="i">n</code>، ثم <code class="i">Hanoi(n-1, via, to, from)</code>. بدّلنا أدوار الأعمدة في كل استدعاء. عدد النقلات <code class="i">T(n) = 2T(n-1) + 1 = 2^n - 1</code> (<code class="i">n=10</code> ← 1023 من التشغيل).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(2^n)</code> وهو أمثل: لا يمكن بنقلات أقل.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex37">
+<h2>تمرين 37: كل المجموعات الجزئية <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">void Subsets(int[] a, int i, string cur)</code> تطبع كل المجموعات الجزئية لعناصر <code class="i">a</code> (كل مجموعة في سطر، والفارغة أيضًا). الاستدعاء <code class="i">Subsets(a, 0, "")</code>. كم سطرًا سيُطبع لمصفوفة طولها 10؟</p>
+<details><summary>تلميح</summary><p class="small">لكل عنصر خياران: يدخل المجموعة أو لا. <code class="i">cur</code> تحمل ما اخترناه حتى الآن.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol37">
+<h2>حلّ تمرين 37: كل المجموعات الجزئية</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static void Subsets(int[] a, int i, string cur)
+{
+    if (i == a.Length)
+    {
+        Console.WriteLine("{ " + cur + "}");
+        return;
+    }
+    Subsets(a, i + 1, cur);
+    Subsets(a, i + 1, cur + a[i] + " ");
+}
+</pre>
+</div>
+<div>
+<div class="out">{ }
+{ 3 }
+{ 2 }
+{ 2 3 }
+{ 1 }
+{ 1 3 }
+{ 1 2 }
+{ 1 2 3 }</div>
+</div>
+</div>
+<p class="small">عند <code class="i">i == a.Length</code> (قررنا في كل العناصر) نطبع <code class="i">cur</code>. استدعاءان لكل عنصر: بدونه وبه ( <code class="i">cur + a[i] + " "</code> ). عدد المجموعات <code class="i">2^n</code> ← لطول 10: 1024 سطرًا.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(2^n)</code> لأن عدد المخرجات نفسه <code class="i">2^n</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex38">
+<h2>تمرين 38: سلاسل ثنائية بلا واحدين متجاورين <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">int NoAdj(int n, string cur)</code> تطبع كل السلاسل الثنائية بطول <code class="i">n</code> التي لا يظهر فيها <b class="en">11</b> (واحدان متجاوران) وتعيد عددها. ثم اكتشفوا أيّ متتالية معروفة تشكّلها الأعداد لـ <code class="i">n = 1…8</code>.</p>
+<div class="out">n=1..8: 2 3 5 8 13 21 34 55 </div>
+<details><summary>تلميح</summary><p class="small">يمكن دائمًا إضافة 0. أما 1 فلا يجوز إلا إذا كان آخر رمز في <code class="i">cur</code> هو 0 (أو لا يوجد رمز).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol38">
+<h2>حلّ تمرين 38: سلاسل ثنائية بلا واحدين متجاورين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int NoAdj(int n, string cur)
+{
+    if (n == 0)
+    {
+        Console.WriteLine(cur);
+        return 1;
+    }
+    int cnt = NoAdj(n - 1, cur + "0");
+    if (cur == "" || cur[cur.Length - 1] == '0')
+        cnt += NoAdj(n - 1, cur + "1");
+    return cnt;
+}
+</pre>
+</div>
+<div>
+<div class="out">000
+001
+010
+100
+101
+
+count n=3: 5</div>
+</div>
+</div>
+<p class="small">الاستدعاء الأول يضيف 0 دائمًا، والثاني يضيف 1 بشرط <code class="i">cur == ""</code> أو ينتهي بـ 0. الأعداد 2، 3، 5، 8، 13، 21، 34، 55 هي <b>فيبوناتشي</b>. السبب: السلسلة تنتهي بـ 0 (ما قبلها أي سلسلة بطول <code class="i">n-1</code>) أو بـ 10 (ما قبلها سلسلة بطول <code class="i">n-2</code>).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(F(n))</code> ~ <code class="i">O(1.6^n)</code>.</p>
+</details>
+</section>
+
+<section class="slide exam" id="ex39">
+<h2>تمرين 39: تتبّع عمليتين متبادلتين <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>العمليتان <code class="i">A</code> و<code class="i">B</code> تستدعي كل منهما الأخرى. احسبوا <code class="i">A(5)</code> بجدول استدعاءات (من يستدعي من ومع أي قيمة وماذا يعيد).</p>
+<pre class="code xs">
+static int A(int n)
+{
+    if (n &lt;= 0) return 0;
+    return B(n - 1) + 2;
+}
+static int B(int n)
+{
+    if (n &lt;= 0) return 1;
+    return A(n / 2) * 3;
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">ابدؤوا من <code class="i">A(5)</code> ← <code class="i">B(4)</code> ← <code class="i">A(2)</code> ← <code class="i">B(1)</code> ← <code class="i">A(0)</code>. ثم ارجعوا بالنتائج.</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol39">
+<h2>حلّ تمرين 39: تتبّع عمليتين متبادلتين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">A(5) = 8
+B(4) = 6
+A(2) = 2
+B(1) = 0
+A(1) = 3</div>
+</div>
+<div>
+<p class="small">النزول: <code class="i">A(5) ← B(4) ← A(2) ← B(1) ← A(0)</code>. الصعود: <code class="i">A(0) = 0</code>، <code class="i">B(1) = 0*3 = 0</code>، <code class="i">A(2) = 0 + 2 = 2</code>، <code class="i">B(4) = 2*3 = 6</code>، <code class="i">A(5) = 6 + 2 = 8</code> (مطابق للتشغيل). كل استدعاء يقترب من شرط التوقّف عبر العمليتين معًا.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex40">
+<h2>تمرين 40: مجموع الأرقام المتناوب <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>اكتبوا عمليتين متبادلتين <code class="i">Plus(n)</code> و<code class="i">Minus(n)</code>: <code class="i">Plus</code> تأخذ الرقم الأخير بإشارة موجبة وتترك الباقي لـ <code class="i">Minus</code> التي تأخذ الرقم التالي بإشارة سالبة، وهكذا بالتناوب (9275 ← <code class="i">5 − 7 + 2 − 9</code> = −9). ما علاقة ذلك بقابلية القسمة على 11؟</p>
+<div class="out">Plus(9275) = -9
+Plus(2728) = 11   (2728 = 11 * 248)
+Plus(1234) = 2
+Plus(0) = 0</div>
+<details><summary>تلميح</summary><p class="small">كلتاهما تتوقّف عند <code class="i">n == 0</code> وتعيد 0.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol40">
+<h2>حلّ تمرين 40: مجموع الأرقام المتناوب</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Plus(int n)
+{
+    if (n == 0) return 0;
+    return n % 10 + Minus(n / 10);
+}
+static int Minus(int n)
+{
+    if (n == 0) return 0;
+    return -(n % 10) + Plus(n / 10);
+}
+</pre>
+</div>
+<div>
+<p class="small">كل عملية تعالج رقمًا وتستدعي الأخرى على <code class="i">n / 10</code>. اختبار القسمة على 11: العدد يقبل القسمة على 11 إذا وفقط إذا كان مجموعه المتناوب يقبل القسمة على 11 (مثلًا 2728: القيمة 11 ← <code class="i">2728 = 11 × 248</code>).</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(d)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex41">
+<h2>تمرين 41: نص يتناوب فيه a وb <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>نص «صحيح» إذا بدأ بـ <code class="i">a</code> وتبادل <code class="i">a</code> و<code class="i">b</code> وانتهى بـ <code class="i">b</code> (مثل <code class="i">"abab"</code> و<code class="i">"ab"</code> لا <code class="i">"aba"</code> ولا <code class="i">"abba"</code> ولا فارغ). اكتبوا عمليتين متبادلتين <code class="i">WantA(s, i)</code> و<code class="i">WantB(s, i)</code> (الأولى «أنتظر a هنا» والثانية «أنتظر b هنا»).</p>
+<div class="out">"abab" -&gt; True
+"ab" -&gt; True
+"aba" -&gt; False
+"abba" -&gt; False
+"b" -&gt; False
+"" -&gt; False
+"ababab" -&gt; True</div>
+<details><summary>تلميح</summary><p class="small"><code class="i">WantA</code> تفشل عند انتهاء النص. <code class="i">WantB</code> تنجح إذا قرأت b وكان ذلك آخر رمز، وإلا تنتظر a.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol41">
+<h2>حلّ تمرين 41: نص يتناوب فيه a وb</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool WantA(string s, int i)
+{
+    if (i == s.Length) return false;
+    return s[i] == 'a' &amp;&amp; WantB(s, i + 1);
+}
+static bool WantB(string s, int i)
+{
+    if (i == s.Length) return false;
+    if (s[i] != 'b') return false;
+    return i + 1 == s.Length || WantA(s, i + 1);
+}
+</pre>
+</div>
+<div>
+<p class="small"><code class="i">WantA(s,i)</code>: النص منتهٍ ← <code class="i">false</code>، وإلا يجب <code class="i">s[i]=='a'</code> ثم <code class="i">WantB(s, i+1)</code>. <code class="i">WantB(s,i)</code>: النص منتهٍ ← <code class="i">false</code>، يجب <code class="i">b</code>، وإذا كان آخر رمز ← <code class="i">true</code> وإلا <code class="i">WantA(s,i+1)</code>. هذه «آلة حالات» من حالتين.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex42">
+<h2>تمرين 42: المتتاليتان الأنثوية والذكرية <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>عُرِّفت متتاليتان: <code class="i">F(0) = 1</code>، <code class="i">M(0) = 0</code>، و<code class="i">F(n) = n − M(F(n−1))</code>، <code class="i">M(n) = n − F(M(n−1))</code>. اكتبوا العمليتين المتبادلتين، واطبعوا القيم من 0 إلى 12، ثم فسّروا لماذا تتوقّف العمليتان رغم أن الاستدعاء ليس على <code class="i">n-1</code> مباشرة.</p>
+<div class="out">F(0..12): 1 1 2 2 3 3 4 5 5 6 6 7 8 
+M(0..12): 0 0 1 2 2 3 4 4 5 6 6 7 7 </div>
+<details><summary>تلميح</summary><p class="small">ابدؤوا بحساب <code class="i">F(1)</code> و<code class="i">M(1)</code> يدويًا. لاحظوا أن الوسيط في الاستدعاء الخارجي صار تعبيرًا يحتوي استدعاءً.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol42">
+<h2>حلّ تمرين 42: المتتاليتان الأنثوية والذكرية</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int F(int n)
+{
+    if (n == 0) return 1;
+    return n - M(F(n - 1));
+}
+static int M(int n)
+{
+    if (n == 0) return 0;
+    return n - F(M(n - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">لحساب <code class="i">F(n)</code> نحتاج أولًا <code class="i">F(n-1)</code> (وسيط أصغر) ثم <code class="i">M</code> على القيمة الناتجة. الحقيقة المهمّة: <code class="i">F(k) ≤ k</code> و<code class="i">M(k) ≤ k</code> لكل <code class="i">k ≥ 1</code>، فالوسيط الذي يُمرَّر إلى العملية الأخرى لا يتجاوز <code class="i">n-1</code> فيقترب من شرط التوقّف. الحالة الحدّية تتبّعوها يدويًا: <code class="i">F(1) = 1 - M(F(0)) = 1 - M(1) = 1 - 0 = 1</code>. القيم متقاربة جدًا (حوالي <code class="i">n / 1.618</code> للأنثوية).</p>
+<p class="small"><b>التعقيد:</b> بدون تخزين مسبق ينمو زمن الحساب بسرعة؛ لكن عمليًا القيم المدخلة صغيرة.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex43">
+<h2>تمرين 43: توليد كل الأقواس المتوازنة <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">int Parens(int open, int close, string cur)</code> تطبع كل التراكيب الصحيحة لـ <code class="i">n</code> زوجًا من الأقواس (مثل <code class="i">(())</code> و<code class="i">()()</code> لـ <code class="i">n=2</code> ولا <code class="i">)(</code>) وتعيد عددها. الاستدعاء الأولي <code class="i">Parens(n, n, "")</code> (<code class="i">open</code> و<code class="i">close</code> = ما تبقّى لنا لنضعه).</p>
+<div class="out">((()))
+(()())
+(())()
+()(())
+()()()</div>
+<details><summary>تلميح</summary><p class="small">متى يُسمح بوضع «(»؟ ومتى يُسمح بوضع «)»؟ (يوجد قوس مفتوح لم يُغلَق بعد.)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol43">
+<h2>حلّ تمرين 43: توليد كل الأقواس المتوازنة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Parens(int open, int close, string cur)
+{
+    if (open == 0 &amp;&amp; close == 0)
+    {
+        Console.WriteLine(cur);
+        return 1;
+    }
+    int cnt = 0;
+    if (open &gt; 0) cnt += Parens(open - 1, close, cur + "(");
+    if (close &gt; open) cnt += Parens(open, close - 1, cur + ")");
+    return cnt;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=1..7: 1 2 5 14 42 132 429 </div>
+</div>
+</div>
+<p class="small">نضع «(» ما دام <code class="i">open &gt; 0</code>. ونضع «)» فقط إذا كان عدد الأقواس المتبقّية للإغلاق أكبر من عدد المتبقّية للفتح (<code class="i">close &gt; open</code>) أي يوجد قوس مفتوح ينتظر. نتوقّف عند نفاد الاثنين. لـ <code class="i">n=1..7</code> يعيد: 1 2 5 14 42 132 429 (أعداد كاتالان).</p>
+<p class="small"><b>التعقيد:</b> عدد المخرجات هو عدد كاتالان ~ <code class="i">4^n / n^1.5</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex44">
+<h2>تمرين 44: مشكلة يوسيفوس <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>يقف <code class="i">n</code> شخصًا في دائرة مرقّمين من 0 إلى <code class="i">n-1</code>، ونُخرج كل مرة الشخص الـ <code class="i">k</code> (نعدّ من التالي للمُخرَج) إلى أن يبقى واحد. اكتبوا <code class="i">int Josephus(int n, int k)</code> تعيد رقم الناجي. تلميح تراجعي: بعد إخراج أول شخص تصير الدائرة من <code class="i">n-1</code> والترقيم يزاح بـ <code class="i">k</code>.</p>
+<div class="out">Josephus(7, 3) = 3  (person number 4)
+Josephus(41, 3) = 30  (person number 31)
+Josephus(1, 5) = 0</div>
+<details><summary>تلميح</summary><p class="small">لو عرفتم الناجي في دائرة <code class="i">n-1</code> (بترقيم جديد يبدأ من بعد المُخرَج)، فكيف تحوّلونه إلى ترقيم دائرة <code class="i">n</code>؟</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol44">
+<h2>حلّ تمرين 44: مشكلة يوسيفوس</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Josephus(int n, int k)
+{
+    if (n == 1) return 0;
+    return (Josephus(n - 1, k) + k) % n;
+}
+</pre>
+</div>
+<div>
+<p class="small">عند <code class="i">n == 1</code> الناجي رقم 0. وإلا: <code class="i">(Josephus(n-1,k) + k) % n</code> — نحوّل رقم الناجي في الدائرة الأصغر إلى الدائرة الكبيرة بإزاحة <code class="i">k</code> (والباقي <code class="i">% n</code> لإغلاق الدائرة). تحقّقنا من الحل بمحاكاة حرفية (مصفوفة <code class="i">bool</code>) لكل <code class="i">n ≤ 60</code> و<code class="i">k ≤ 7</code>: النتائج متطابقة.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code> بينما المحاكاة <code class="i">O(n·k)</code> أو أكثر.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>فيبوناتشي وأكرمان وأقاربهما</h2>
+  <p class="muted">متتاليات وعوائل دوال نموّها سريع.</p>
+</section>
+
+<section class="slide" id="ex45">
+<h2>تمرين 45: فيبوناتشي بمُجمِّعين <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>اكتبوا <code class="i">long FibFast(int n, long a, long b)</code> تعيد <code class="i">Fib(n)</code> باستدعاء ذاتي واحد فقط (استدعاء ذيلي)، حيث <code class="i">a</code> و<code class="i">b</code> عددان متتاليان من المتتالية. الاستدعاء الأولي <code class="i">FibFast(n, 0, 1)</code>.</p>
+<div class="out">FibFast(10, 0, 1) = 55
+FibFast(50, 0, 1) = 12586269025
+FibFast(90, 0, 1) = 2880067194370816120</div>
+<details><summary>تلميح</summary><p class="small">بعد خطوة يصير الزوج <code class="i">(a, b)</code> هو <code class="i">(b, a+b)</code>. متى تكون <code class="i">a</code> هي الجواب؟</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol45">
+<h2>حلّ تمرين 45: فيبوناتشي بمُجمِّعين</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static long FibFast(int n, long a, long b)
+{
+    if (n == 0) return a;
+    return FibFast(n - 1, b, a + b);
+}
+</pre>
+</div>
+<div>
+<p class="small">ننقل نافذة من عددين على المتتالية: <code class="i">(0,1) → (1,1) → (1,2) → …</code>، وبعد <code class="i">n</code> خطوة تكون <code class="i">a</code> هي <code class="i">Fib(n)</code>. شرط التوقّف <code class="i">n == 0</code> ويعيد <code class="i">a</code>. نستعمل <code class="i">long</code> لأن <code class="i">Fib(90)</code> أكبر من حدّ <code class="i">int</code>.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code> بدل <code class="i">O(2^n)</code> للحل الساذج.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex46">
+<h2>تمرين 46: كم استدعاءً في فيبوناتشي الساذجة؟ <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>العداد <code class="i">calls</code> يزداد 1 في كل استدعاء. احسبوا بالتتبّع عدد الاستدعاءات لـ <code class="i">Fib(n)</code> عند <code class="i">n = 0…5</code>، ثم خمّنوا علاقة بين <code class="i">calls(n)</code> وقيم <code class="i">Fib</code> واختبروها على <code class="i">n = 10</code>.</p>
+<pre class="code xs">
+static int calls = 0;
+static int Fib(int n)
+{
+    calls++;
+    if (n &lt;= 1) return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">جرّبوا <code class="i">2 * Fib(n+1) - 1</code>. أو استنتجوا: <code class="i">calls(n) = 1 + calls(n-1) + calls(n-2)</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol46">
+<h2>حلّ تمرين 46: كم استدعاءً في فيبوناتشي الساذجة؟</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">n=0: Fib=0, calls=1
+n=1: Fib=1, calls=1
+n=2: Fib=1, calls=3
+n=3: Fib=2, calls=5
+n=4: Fib=3, calls=9
+n=5: Fib=5, calls=15
+n=6: Fib=8, calls=25
+n=7: Fib=13, calls=41
+n=8: Fib=21, calls=67
+n=9: Fib=34, calls=109
+n=10: Fib=55, calls=177
+calls for Fib(25) = 242785</div>
+</div>
+<div>
+<p class="small"><code class="i">calls(n) = 1 + calls(n-1) + calls(n-2)</code> مع <code class="i">calls(0)=calls(1)=1</code> ← الصيغة المغلقة: <code class="i">calls(n) = 2*Fib(n+1) - 1</code>. من التشغيل: <code class="i">n=10</code> ← <code class="i">177 = 2×89−1.</code> و<code class="i">Fib(25)</code> يحتاج 242785 استدعاءً: الزمن يتضاعف تقريبًا (×1.6) مع كل زيادة بـ 1.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(2^n)</code> (دقيقًا <code class="i">O(1.618^n)</code>).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex47">
+<h2>تمرين 47: من الجمع إلى القوّة بالتراجع <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>نملك فقط العمليتين «+1» و«−1» (استعملوا <code class="i">b - 1</code> و<code class="i">+ 1</code>). اكتبوا تراجعيًا: <code class="i">Add(a,b)</code> (بتكرار +1) ثم <code class="i">Mul(a,b)</code> (بتكرار <code class="i">Add</code>) ثم <code class="i">Pow(a,b)</code> (بتكرار <code class="i">Mul</code>). كل عملية تستدعي التي قبلها في «الدرج».</p>
+<div class="out">Add(8, 5) = 13
+Mul(7, 6) = 42
+Pow(2, 10) = 1024
+Pow(3, 4) = 81</div>
+<details><summary>تلميح</summary><p class="small">الأعداد <code class="i">b ≥ 0</code>. <code class="i">Add(a,0) = a</code>، <code class="i">Mul(a,0) = 0</code>، <code class="i">Pow(a,0) = 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol47">
+<h2>حلّ تمرين 47: من الجمع إلى القوّة بالتراجع</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Add(int a, int b)
+{
+    if (b == 0) return a;
+    return Add(a, b - 1) + 1;
+}
+static int Mul(int a, int b)
+{
+    if (b == 0) return 0;
+    return Add(a, Mul(a, b - 1));
+}
+static int Pow(int a, int b)
+{
+    if (b == 0) return 1;
+    return Mul(a, Pow(a, b - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">كل عملية = «كرّر العملية التي تحتها <code class="i">b</code> مرة»: الضرب جمع متكرر والقوة ضرب متكرر. هذا ما تعمّمه دالة «هايبر» (التمرين التالي). يتبيّن أيضًا لماذا <code class="i">Pow</code> بطيئة: عدد الاستدعاءات الداخلية يتضاعف بين الطبقات.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">Add</code> تكلّف <code class="i">O(b)</code>، و<code class="i">Mul</code> <code class="i">O(a·b)</code> خطوات +1، و<code class="i">Pow</code> أضخم.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex48">
+<h2>تمرين 48: دالة هايبر: تعميم الجمع والضرب والقوّة <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>عُرِّفت <code class="i">Hyper(lvl, a, b)</code>: <code class="i">Hyper(0,a,b) = b+1</code>؛ وعندما <code class="i">b = 0</code>: تعيد <code class="i">a</code> إذا <code class="i">lvl = 1</code>، و0 إذا <code class="i">lvl = 2</code>، و1 إذا <code class="i">lvl ≥ 3</code>؛ وإلا <code class="i">Hyper(lvl, a, b) = Hyper(lvl-1, a, Hyper(lvl, a, b-1))</code>. اكتبوها، ثم خمّنوا ماذا تحسب كل قيمة من <code class="i">lvl</code> (1 و2 و3 و4) واختبروا تخمينكم.</p>
+<div class="out">Hyper(1, 5, 3) = 8
+Hyper(2, 5, 3) = 15
+Hyper(3, 2, 10) = 1024
+Hyper(4, 2, 3) = 16
+Hyper(4, 3, 2) = 27
+Hyper(4, 2, 2) = 4</div>
+<details><summary>تلميح</summary><p class="small">احسبوا بيدكم <code class="i">Hyper(1,5,3)</code> و<code class="i">Hyper(2,5,3)</code> لترَوا النمط. المستوى 4 «برج قوى».</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol48">
+<h2>حلّ تمرين 48: دالة هايبر: تعميم الجمع والضرب والقوّة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static long Hyper(int lvl, long a, long b)
+{
+    if (lvl == 0) return b + 1;
+    if (b == 0)
+    {
+        if (lvl == 1) return a;
+        if (lvl == 2) return 0;
+        return 1;
+    }
+    return Hyper(lvl - 1, a, Hyper(lvl, a, b - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">المستوى 1 = جمع (<code class="i">8 = 5+3</code>)، 2 = ضرب (15)، 3 = قوّة (<code class="i">1024 = 2^10</code>)، 4 = «تكرار القوّة» أي برج: <code class="i">Hyper(4,2,3) = 2^(2^2) = 16</code>، <code class="i">Hyper(4,3,2) = 3^3 = 27</code>. كل مستوى هو «كرّر المستوى الأدنى <code class="i">b</code> مرة» — تمامًا كالتمرين السابق. تحذير: <code class="i">Hyper(4,2,4) = 65536</code> صحيح رياضيًا لكنه يحتاج عمق راصة استدعاءات هائلًا؛ لا تشغّلوه.</p>
+<p class="small"><b>التعقيد:</b> النمو هائل؛ نفس عائلة أكرمان (انظروا D03B).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex49">
+<h2>تمرين 49: تمثيل زيكندورف بفيبوناتشي <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>كل عدد موجب هو مجموع أعداد فيبوناتشي مختلفة وغير متجاورة (تمثيل زيكندورف). الطريقة الجشعة: خذوا أكبر عدد فيبوناتشي لا يتجاوز <code class="i">n</code>، اطرحوه، وكرّروا على الباقي. اكتبوا <code class="i">void Zeck(int n)</code> تطبع هذه الأعداد، مع عملية مساعدة تعيد أكبر عدد فيبوناتشي ≤ <code class="i">n</code>.</p>
+<div class="out">89 8 3 
+34 13 3 </div>
+<details><summary>تلميح</summary><p class="small">للمساعدة: <code class="i">LargestFib(n, a, b)</code> تزلق الزوج المتتالي حتى يتجاوز <code class="i">b</code> العدد <code class="i">n</code> فتعيد <code class="i">a</code> (ابدؤوا بـ 1 و2).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol49">
+<h2>حلّ تمرين 49: تمثيل زيكندورف بفيبوناتشي</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int LargestFib(int n, int a, int b)
+{
+    if (b &gt; n) return a;
+    return LargestFib(n, b, a + b);
+}
+static void Zeck(int n)
+{
+    if (n == 0) return;
+    int f = LargestFib(n, 1, 2);
+    Console.Write(f + " ");
+    Zeck(n - f);
+}
+</pre>
+</div>
+<div>
+<p class="small">كل استدعاء يطبع أكبر فيبوناتشي ثم يتابع على الباقي <code class="i">n - f</code>. يتوقّف لأن الباقي دائمًا أصغر من <code class="i">n</code>، وبعد طرح أكبر فيبوناتشي يصير الباقي أصغر من فيبوناتشي السابق له فلا يتجاور عددان. مثال: <code class="i">100 = 89 + 8 + 3</code> (من التشغيل).</p>
+<p class="small"><b>التعقيد:</b> عدد الاستدعاءات <code class="i">O(log n)</code> (الباقي يقلّ بسرعة) وكل مساعد <code class="i">O(log n)</code>: المجموع <code class="i">O(log² n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex50">
+<h2>تمرين 50: متتالية على نمط أكرمان <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>احسبوا يدويًا <code class="i">G(1, 3)</code> و<code class="i">G(2, 3)</code> (اكتبوا كل الاستدعاءات). ثم خمّنوا صيغة مباشرة لـ <code class="i">G(1, n)</code> بعد حساب <code class="i">n = 0…3</code>.</p>
+<pre class="code xs">
+static int G(int m, int n)
+{
+    if (m == 0) return n + 2;
+    if (n == 0) return m;
+    return G(m - 1, G(m, n - 1));
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">ابدؤوا بـ <code class="i">G(1,0) = 1</code> (الحالة <code class="i">n == 0</code>) ثم <code class="i">G(1,n) = G(0, G(1,n-1)) = G(1,n-1) + 2</code>.</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol50">
+<h2>حلّ تمرين 50: متتالية على نمط أكرمان</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">G(1, 3) = 7
+G(2, 3) = 23
+G(1, 0..5) = 1 3 5 7 9 11 
+G(2, 0..5) = 2 5 11 23 47 95 </div>
+</div>
+<div>
+<p class="small"><code class="i">G(1,n)</code> = <code class="i">G(1,n-1) + 2</code> مع <code class="i">G(1,0) = 1</code> ← <code class="i">2n + 1</code>: <code class="i">G(1,3) = 7</code>. وللمستوى 2: <code class="i">G(2,n) = G(1, G(2,n-1)) = 2*G(2,n-1) + 1</code> مع <code class="i">G(2,0) = 2</code>: 2، 5، 11، 23 ← <code class="i">G(2,3) = 23</code> (يطابق <code class="i">3·2^n - 1</code>). القيم من التشغيل مطابقة.</p>
+<p class="small"><b>التعقيد:</b> النمو يتسارع مع كل مستوى (جمع ← ضرب ← قوّة …) مثل أكرمان.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">6</div>
+  <h2>تعقيد زمن التشغيل Big-O</h2>
+  <p class="muted">عدّ الخطوات، رتبة النمو، التراجع والحلقات معًا.</p>
+</section>
+
+<section class="slide" id="ex51">
+<h2>تمرين 51: كم مرة يُنفَّذ الجسم؟ أربع حلقات تكرار <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>لكل حلقة تكرار: كم مرة يُنفَّذ <code class="i">c++</code> عندما <code class="i">n = 100</code>؟ وما رتبة النمو بدلالة <code class="i">n</code>؟</p>
+<pre class="code xs">
+for (int i = 0; i &lt; n; i++)            // A
+    c++;
+for (int i = 0; i &lt; n; i++)            // B
+    for (int j = 0; j &lt; n; j++)
+        c++;
+for (int i = 1; i &lt; n; i *= 2)         // C
+    c++;
+for (int i = 0; i &lt; n; i += 5)         // D
+    c++;
+</pre>
+<details><summary>تلميح</summary><p class="small">في C يتضاعف <code class="i">i</code> كل مرة (1، 2، 4، …). في D القفزة ثابتة 5.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">n=100: loopA=100 loopB=10000 loopC=7 loopD=20</div>
+<p class="small">A: <code class="i">n</code> مرة ← <code class="i">O(n)</code>. B: <code class="i">n·n</code> ← <code class="i">O(n²)</code>. C: <code class="i">log₂ n</code> تقريبًا ← <code class="i">O(log n)</code>. D: <code class="i">n/5</code> ← <code class="i">O(n)</code> (الثابت <code class="i">1/5</code> يُهمَل). القيم الفعلية لـ <code class="i">n = 100</code>: <code class="i">A=100</code>، <code class="i">B=10000</code>، <code class="i">C=7</code>، <code class="i">D=20</code> (من التشغيل).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex52">
+<h2>تمرين 52: رتّبوا رتب النمو <span class="lvl l1">سهل</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>رتّبوا من الأسرع (أقل نموًّا) إلى الأبطأ: <code class="i">O(n²)</code>، <code class="i">O(2^n)</code>، <code class="i">O(log n)</code>، <code class="i">O(n)</code>، <code class="i">O(1)</code>، <code class="i">O(n log n)</code>، <code class="i">O(√n)</code>. ثم اذكروا مثالًا مألوفًا لثلاث منها.</p>
+<details><summary>تلميح</summary><p class="small">جرّبوا <code class="i">n = 1024</code>: <code class="i">log n = 10</code>، <code class="i">√n = 32</code>، <code class="i">n log n ≈ 10240</code>، <code class="i">n² ≈ مليون</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<p class="small"><code class="i">O(1) &lt; O(log n) &lt; O(√n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2^n)</code>. أمثلة: <code class="i">O(1)</code> الوصول إلى <code class="i">a[i]</code>، <code class="i">O(log n)</code> البحث الثنائي، <code class="i">O(n)</code> البحث الخطي، <code class="i">O(n²)</code> الفرز الفقاعي، <code class="i">O(2^n)</code> فيبوناتشي الساذجة.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex53">
+<h2>تمرين 53: حلقة داخلية تعتمد على الخارجية <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>كم مرة يُنفَّذ <code class="i">t++</code> بدلالة <code class="i">n</code>؟ جرّبوا <code class="i">n = 5</code> يدويًا ثم عمّموا، وحدّدوا رتبة النمو.</p>
+<pre class="code xs">
+int t = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; i; j++)
+        t++;
+</pre>
+<div class="out">n=10: 45   n(n-1)/2 = 45
+n=100: 4950   n(n-1)/2 = 4950
+n=1000: 499500   n(n-1)/2 = 499500</div>
+<details><summary>تلميح</summary><p class="small"><code class="i">i = 0</code> ← 0 مرة، <code class="i">i = 1</code> ← 1 مرة، … <code class="i">i = n-1</code> ← <code class="i">n-1</code> مرة. اجمعوا.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<p class="small">المجموع <code class="i">0 + 1 + 2 + … + (n-1) = n(n-1)/2</code> (من التشغيل: <code class="i">n=10</code> ← 45، <code class="i">n=1000</code> ← 499500). بإهمال الثابت ½ والحدّ الأصغر ← <code class="i">O(n²)</code>: نصف المربّع لكنه يبقى تربيعيًا.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n²)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide exam" id="ex54">
+<h2>تمرين 54: حلقة داخلية تتضاعف <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>ما قيمة <code class="i">t</code> عند <code class="i">n = 16</code>؟ وما رتبة نمو زمن التشغيل؟ علّلوا.</p>
+<pre class="code xs">
+int t = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 1; j &lt; n; j *= 2)
+        t++;
+</pre>
+<details><summary>تلميح</summary><p class="small">كم مرة تُنفَّذ الحلقة الداخلية لقيمة ثابتة من <code class="i">i</code>؟ (قيم <code class="i">j</code>: 1، 2، 4، 8 …)</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">n=16: 64
+n=1024: 10240
+n=65536: 1048576</div>
+<p class="small">الحلقة الداخلية تُنفَّذ <code class="i">log₂ n</code> مرة (<code class="i">n=16</code> ← 4: 1، 2، 4، 8) في كل دورة من الخارجية، والخارجية <code class="i">n</code> مرة، فالمجموع <code class="i">n · log n</code> (<code class="i">n=16</code> ← 64، <code class="i">n=1024</code> ← 10240 من التشغيل). الرتبة <code class="i">O(n log n)</code>.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n log n)</code>.</p>
+</details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="ex55">
+<h2>تمرين 55: حلقة تقسم على 10 <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>كم دورة تنفّذ هذه الحلقة بدلالة <code class="i">n</code>؟ وهل هي <code class="i">O(n)</code>؟ جرّبوا <code class="i">n = 987654</code>.</p>
+<pre class="code xs">
+int t = 0;
+while (n &gt; 0)
+{
+    t++;
+    n = n / 10;
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">كم رقمًا في <code class="i">n</code>؟ كلما ضربنا <code class="i">n</code> في 10 أضفنا رقمًا واحدًا.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">n=7: 1 iterations
+n=987654: 6 iterations
+n=123456789: 9 iterations</div>
+<p class="small">عدد الدورات = عدد أرقام <code class="i">n</code> ≈ <code class="i">log₁₀ n</code> ← <code class="i">O(log n)</code> وليس <code class="i">O(n)</code>. من التشغيل: 987654 ← 6 دورات، و123456789 ← 9 دورات. (عدد الأرقام ينمو ببطء: مليار لا يتجاوز 10 أرقام.)</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(log n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide exam" id="ex56">
+<h2>تمرين 56: اختبار الأوّلية وحلقة الجذر التربيعي <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>ما أسوأ عدد دورات لهذه العملية بدلالة <code class="i">n</code>؟ ما رتبتها؟ ولماذا يكفي الفحص حتى <code class="i">i*i ≤ n</code> بدل <code class="i">n-1</code>؟</p>
+<pre class="code xs">
+static bool IsPrime(int n)
+{
+    for (int i = 2; i * i &lt;= n; i++)
+    {
+        if (n % i == 0) return false;
+    }
+    return n &gt;= 2;
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">الحلقة تتوقّف عندما يصير <code class="i">i</code> أكبر من الجذر التربيعي لـ <code class="i">n</code>. إذا كان <code class="i">n = a·b</code> فأحد العاملين <code class="i">≤ √n</code>.</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol56">
+<h2>حلّ تمرين 56: اختبار الأوّلية وحلقة الجذر التربيعي</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">n=97: prime=True, iterations=8
+n=1000003: prime=True, iterations=999
+n=999999937: prime=True, iterations=31621</div>
+</div>
+<div>
+<p class="small">أسوأ حالة: <code class="i">n</code> أوّلي فنكمل حتى <code class="i">i ≈ √n</code> ← <code class="i">O(√n)</code> دورة. من التشغيل: 97 ← 8 دورات، 1000003 ← 999، و999999937 ← 31621 فقط! لو فحصنا حتى <code class="i">n-1</code> لاحتجنا <code class="i">O(n)</code>: فرق ضخم. لو كان لـ <code class="i">n</code> عاملان كبيران فلا يمكن أن يكونا معًا أكبر من <code class="i">√n</code>.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(√n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex57">
+<h2>تمرين 57: البحث الخطي: أفضل وأسوأ ومتوسّط <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>مصفوفة طولها <code class="i">n</code> بعناصر مختلفة، نبحث بحلقة تكرار عن عنصر موجود. كم مقارنة في أفضل حالة؟ في أسوأ حالة؟ وكم في المتوسّط إذا كان أي موضع محتملًا بالتساوي؟ (احسبوا لـ <code class="i">n = 10</code>).</p>
+<details><summary>تلميح</summary><p class="small">العنصر في الموضع <code class="i">k</code> يحتاج <code class="i">k+1</code> مقارنة. المتوسّط = مجموع الكل ÷ <code class="i">n</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">n=10: best=1 worst=10, sum over all targets=55, average=5.5</div>
+<p class="small">الأفضل: 1 (الأول) ← <code class="i">O(1)</code>. الأسوأ: <code class="i">n</code> (الأخير أو غير موجود) ← <code class="i">O(n)</code>. المتوسّط: <code class="i">(1 + 2 + … + n) / n = (n+1)/2</code> (<code class="i">n=10</code> ← 5.5 من التشغيل) ← يبقى <code class="i">O(n)</code> لأن ½ ثابت. عادة نذكر الأسوأ في الامتحان إلا إذا سُئلنا عن غيره.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n)</code> في الأسوأ.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex58">
+<h2>تمرين 58: كم دورة يحتاج البحث الثنائي؟ <span class="lvl l2">متوسط</span></h2>
+<div class="st">
+<p>في مصفوفة مرتّبة طولها <code class="i">n</code> نعتمد البحث الثنائي (حلقة تكرار). ما أكبر عدد دورات ممكن عندما <code class="i">n = 1000</code>؟ وعندما <code class="i">n = 1000000</code>؟ أعطوا صيغة عامة.</p>
+<details><summary>تلميح</summary><p class="small">كم مرة نقسم 1000 على 2 حتى نصل إلى 1؟ (ثم أضيفوا دورة أخيرة.)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol58">
+<h2>حلّ تمرين 58: كم دورة يحتاج البحث الثنائي؟</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xxs">
+static int BinSteps(int[] a, int x)
+{
+    int lo = 0, hi = a.Length - 1, steps = 0;
+    while (lo &lt;= hi)
+    {
+        steps++;
+        int mid = (lo + hi) / 2;
+        if (a[mid] == x) return steps;
+        if (a[mid] &lt; x) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return steps;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=10: worst number of loop rounds = 4
+n=1000: worst number of loop rounds = 10
+n=1000000: worst number of loop rounds = 20</div>
+</div>
+</div>
+<p class="small">كل دورة تُنصّف المجال: الأسوأ <code class="i">⌊log₂ n⌋ + 1</code> دورة. من تشغيل كامل على كل الأهداف الممكنة: <code class="i">n=1000</code> ← 10 دورات، <code class="i">n=1000000</code> ← 20 دورة فقط (مقابل مليون للبحث الخطي). الرتبة <code class="i">O(log n)</code>.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(log n)</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex59">
+<h2>تمرين 59: استدعاءان على النصف مقابل استدعاء واحد <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>لـ <code class="i">n = 16</code> كم استدعاءً ينتج عن <code class="i">Foo9(n)</code> وعن <code class="i">Hoo(n)</code>؟ وما رتبة كل منهما؟ ماذا يعيد <code class="i">Foo9(16)</code>؟</p>
+<pre class="code xs">
+static int Foo9(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Foo9(n / 2) + Foo9(n / 2);
+}
+static int Hoo(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Hoo(n / 2);
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">ارسموا الشجرة: في <code class="i">Foo9</code> كل مستوى يضاعف عدد العُقَد وعدد المستويات <code class="i">log n</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol59">
+<h2>حلّ تمرين 59: استدعاءان على النصف مقابل استدعاء واحد</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">n=1: Foo calls=1, Hoo calls=1
+n=2: Foo calls=3, Hoo calls=2
+n=4: Foo calls=7, Hoo calls=3
+n=8: Foo calls=15, Hoo calls=4
+n=16: Foo calls=31, Hoo calls=5
+n=64: Foo calls=127, Hoo calls=7
+n=1024: Foo calls=2047, Hoo calls=11</div>
+</div>
+<div>
+<p class="small"><code class="i">Foo9</code>: مستويات <code class="i">log n</code> وعدد العُقَد يتضاعف: <code class="i">1 + 2 + 4 + … + n = 2n-1</code> ← <code class="i">O(n)</code> (<code class="i">n=16</code> ← 31). <code class="i">Hoo</code>: سلسلة من استدعاء واحد <code class="i">log n</code> مرة ← <code class="i">O(log n)</code> (<code class="i">n=16</code> ← 5). و<code class="i">Foo9(16) = 16</code> (مجموع أوراق 1). فرق مهم: استدعاءان على النصف ≠ استدعاء واحد.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">Foo9</code>: <code class="i">O(n)</code>، <code class="i">Hoo</code>: <code class="i">O(log n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex60">
+<h2>تمرين 60: حلقة تكرار داخل عملية تراجعية <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>ماذا تعيد <code class="i">Goo11(16)</code>؟ وما رتبة زمن التشغيل بدلالة <code class="i">n</code>؟ (عمل الحلقة والاستدعاءات معًا).</p>
+<pre class="code xs">
+static int Goo11(int n)
+{
+    if (n &lt;= 1) return 0;
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+        c++;
+    return c + Goo11(n / 2);
+}
+</pre>
+<details><summary>تلميح</summary><p class="small">سجّلوا لكل مستوى استدعاء: قيمة <code class="i">n</code> وعمل الحلقة. ثم اجمعوا: 16، 8، 4، …</p></details>
+</div>
+<div class="src">على نمط الامتحان — صياغة جديدة</div>
+</section>
+
+<section class="slide" id="sol60">
+<h2>حلّ تمرين 60: حلقة تكرار داخل عملية تراجعية</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<div class="out">Goo(16) = 30
+Goo(64) = 126
+Goo(1024) = 2046</div>
+</div>
+<div>
+<p class="small">المستويات: <code class="i">n = 16, 8, 4, 2</code> (عند 1 نتوقّف) والحلقة تعدّ <code class="i">n</code> في كل مستوى: <code class="i">16 + 8 + 4 + 2 = 30</code>. المجموع <code class="i">n + n/2 + n/4 + … ≈ 2n</code> ← <code class="i">O(n)</code> وليس <code class="i">O(n log n)</code> لأن الحلقة تتناقص إلى النصف مع كل مستوى. (من التشغيل: 16 ← 30، 64 ← 126، 1024 ← 2046.)</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex61">
+<h2>تمرين 61: ثلاثة استدعاءات في كل مرة <span class="lvl l3">صعب</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>كم استدعاءً ينتج عن <code class="i">T3(n)</code> لـ <code class="i">n = 0…5</code>؟ استنتجوا العلاقة والصيغة العامة وتعقيد الزمن. ماذا يحدث عند <code class="i">n = 40</code>؟</p>
+<pre class="code xs">
+static int T3(int n)
+{
+    if (n == 0) return 1;
+    return T3(n - 1) + T3(n - 1) + T3(n - 1);
+}
+</pre>
+<details><summary>تلميح</summary><p class="small"><code class="i">calls(n) = 1 + 3 * calls(n-1)</code> مع <code class="i">calls(0) = 1</code>. وجدوا النمط: 1، 4، 13، 40 …</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<div class="out">n=0: calls=1
+n=1: calls=4
+n=2: calls=13
+n=3: calls=40
+n=4: calls=121
+n=5: calls=364
+n=6: calls=1093</div>
+<p class="small">1، 4، 13، 40، 121، 364 (من التشغيل) ← <code class="i">calls(n) = (3^(n+1) - 1) / 2</code> ← <code class="i">O(3^n)</code>. عند <code class="i">n = 40</code> يتجاوز عدد الاستدعاءات <code class="i">10^19</code> — عمليًا لا ينتهي أبدًا (مع أن عمق الراصة 40 فقط!).</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(3^n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex62">
+<h2>تمرين 62: التكلفة المخفية في Substring <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>نقارن حلّين لعكس نص: <code class="i">Rev(s)</code> (من تمرين «عكس نص»: تستعمل <code class="i">Substring(1)</code>) و<code class="i">RevIdx(s, i)</code> بمؤشر يبدأ من <code class="i">s.Length - 1</code> وينزل. كلاهما استدعاء واحد في كل مرة وعمقه <code class="i">n</code>. فهل رتبة زمنهما واحدة؟ قيسوا عدد الرموز المنسوخة.</p>
+<details><summary>تلميح</summary><p class="small"><code class="i">Substring(1)</code> تبني نصًّا جديدًا وتنسخ كل الرموز الباقية. كم رمزًا تنسخ في الاستدعاءات المتتالية؟ (n-1، n-2، …)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol62">
+<h2>حلّ تمرين 62: التكلفة المخفية في Substring</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static string RevIdx(string s, int i)
+{
+    if (i &lt; 0) return "";
+    return s[i] + RevIdx(s, i - 1);
+}
+</pre>
+</div>
+<div>
+<div class="out">n=10: chars copied by Substring = 45, same result = True
+n=100: chars copied by Substring = 4950, same result = True
+n=1000: chars copied by Substring = 499500, same result = True</div>
+</div>
+</div>
+<p class="small">في <code class="i">Rev</code> ينسخ كل استدعاء النص المتبقّي: <code class="i">(n-1) + (n-2) + … + 1 = n(n-1)/2</code> رمزًا ← <code class="i">O(n²)</code> (<code class="i">n=1000</code> ← 499500 من التشغيل). في <code class="i">RevIdx</code> لا نسخ للمدخل. الدرس: عدد الاستدعاءات لا يكفي، احسبوا عمل كل استدعاء. (الإلصاق <code class="i">s[i] + …</code> ما زال ينسخ النتيجة الجزئية.)</p>
+<p class="small"><b>التعقيد:</b> Rev: <code class="i">O(n²)</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex63">
+<h2>تمرين 63: هل في المصفوفة تكرار؟ حلّان <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>مصفوفة <code class="i">a</code> فيها <code class="i">n</code> عددًا بين 0 و999. عملية <code class="i">HasDupPairs</code> تقارن كل زوج، وعملية <code class="i">HasDupCount</code> تستعمل مصفوفة عدّ بطول 1000. ما رتبة كل منهما؟ ومتى يتفوّق كل حلّ؟ (قارنوا لـ <code class="i">n = 1000</code> بلا تكرار.)</p>
+<details><summary>تلميح</summary><p class="small">في الأول عدد الأزواج <code class="i">n(n-1)/2</code>. في الثاني <code class="i">n</code> فحصًا بالإضافة إلى إنشاء المصفوفة (طول <code class="i">m</code>).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol63">
+<h2>حلّ تمرين 63: هل في المصفوفة تكرار؟ حلّان</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols">
+<div>
+<pre class="code xxs">
+static bool HasDupPairs(int[] a)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j]) return true;
+    return false;
+}
+</pre>
+</div>
+<div>
+<pre class="code xxs">
+static bool HasDupCount(int[] a, int m)
+{
+    int[] cnt = new int[m];
+    foreach (int x in a)
+    {
+        if (cnt[x] &gt; 0) return true;
+        cnt[x]++;
+    }
+    return false;
+}
+</pre>
+</div>
+</div>
+<div class="out">one duplicate: HasDupPairs = True, HasDupCount = True
+no duplicate: HasDupPairs = False, HasDupCount = False, pairs compared = 499500</div>
+<p class="small"><code class="i">HasDupPairs</code>: <code class="i">O(n²)</code> (499500 مقارنة لـ <code class="i">n=1000</code>) وذاكرة <code class="i">O(1)</code>. <code class="i">HasDupCount</code>: <code class="i">O(n + m)</code> وذاكرة <code class="i">O(m)</code> (m حجم المجال). نبادل ذاكرة بزمن؛ لكن لا يصلح إذا كان المجال ضخمًا (مليار).</p>
+</details>
+</section>
+
+<section class="slide" id="ex64">
+<h2>تمرين 64: زوج مجموعه S في مصفوفة مرتّبة <span class="lvl l4">تحدٍّ</span></h2>
+<div class="st">
+<p>مصفوفة مرتّبة تصاعديًا. اكتبوا <code class="i">bool HasPairSum(int[] a, int s)</code> تفحص هل يوجد عنصران (في موضعين مختلفين) مجموعهما <code class="i">s</code> بزمن <code class="i">O(n)</code> فقط وليس <code class="i">O(n²)</code>.</p>
+<div class="out">a = {1, 3, 4, 6, 9, 12, 15}, S=18 -&gt; True
+S=2 -&gt; False
+S=10 -&gt; True
+S=30 -&gt; False</div>
+<details><summary>تلميح</summary><p class="small">ضعوا مؤشّرًا في البداية وآخر في النهاية. إذا كان المجموع أصغر من <code class="i">s</code> فأيّ مؤشّر يتحرّك؟ ولماذا لا نخسر حلًّا؟</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol64">
+<h2>حلّ تمرين 64: زوج مجموعه S في مصفوفة مرتّبة</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xxs">
+static bool HasPairSum(int[] a, int s)
+{
+    int lo = 0, hi = a.Length - 1;
+    while (lo &lt; hi)
+    {
+        int t = a[lo] + a[hi];
+        if (t == s) return true;
+        if (t &lt; s) lo++;
+        else hi--;
+    }
+    return false;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=2000, no pair: brute force pairs = 1999000, two pointers rounds = 1999</div>
+</div>
+</div>
+<p class="small">إذا كان <code class="i">a[lo] + a[hi] &lt; s</code> فلا يمكن لـ <code class="i">a[lo]</code> أن يكوّن الزوج مع أي عنصر ≤ <code class="i">a[hi]</code> (كلها أصغر) ← نحرّك <code class="i">lo</code>. وإذا كان أكبر نحرّك <code class="i">hi</code> بالمنطق المعاكس. كل دورة تقرّب المؤشّرين: أقل من <code class="i">n</code> دورة. من التشغيل لـ <code class="i">n = 2000</code> بلا زوج: القوّة الغاشمة 1999000 زوج، والمؤشّران 1999 دورة.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n)</code> زمنًا و<code class="i">O(1)</code> ذاكرة.</p>
+</details>
+</section>
+
+<section class="slide" id="ex65">
+<h2>تمرين 65: الثوابت مهمّة للأحجام الصغيرة <span class="lvl l2">متوسط</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>الخوارزمية X تنفّذ <code class="i">100·n</code> خطوة، والخوارزمية Y تنفّذ <code class="i">n²</code> خطوة. أيّهما أسرع عند <code class="i">n = 10</code>؟ و<code class="i">n = 1000</code>؟ عند أي <code class="i">n</code> يتساويان؟ وماذا نتعلّم عن Big-O؟</p>
+<div class="out">n=10: 100n=1000  n^2=100
+n=50: 100n=5000  n^2=2500
+n=100: 100n=10000  n^2=10000
+n=200: 100n=20000  n^2=40000
+n=1000: 100n=100000  n^2=1000000</div>
+<details><summary>تلميح</summary><p class="small">حلّوا <code class="i">100·n = n²</code>.</p></details>
+</div>
+<details class="sol"><summary>الحل</summary>
+<p class="small">Y أسرع للأعداد الصغيرة (<code class="i">n=10</code>: 100 مقابل 1000)، ويتساويان عند <code class="i">n = 100</code>، وبعدها X أسرع بكثير (<code class="i">n=1000</code>: 100000 مقابل 1000000). Big-O يصف سلوك النمو لـ <code class="i">n</code> الكبير فقط؛ لا يقول من الأسرع عند عدد صغير.</p>
+<p class="small"><b>التعقيد:</b> <code class="i">O(n)</code> مقابل <code class="i">O(n²)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex66">
+<h2>تمرين 66: عمق راصة الاستدعاءات <span class="lvl l3">صعب</span></h2>
+<div class="st">
+<p>مجموع <code class="i">1..n</code> بعملية <code class="i">SumTo(n)</code> التراجعية. ما أقصى عدد استدعاءات «مفتوحة» معًا (عمق الراصة) بدلالة <code class="i">n</code>؟ وما الخطر عند <code class="i">n = 1000000</code>؟ وكيف نتجنّبه؟</p>
+<details><summary>تلميح</summary><p class="small">العداد <code class="i">depth</code> يزيد عند الدخول وينقص عند الخروج؛ <code class="i">maxDepth</code> هو الأعلى الذي وصل إليه.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol66">
+<h2>حلّ تمرين 66: عمق راصة الاستدعاءات</h2>
+<details class="sol" open><summary>الحل</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int depth = 0, maxDepth = 0;
+static int SumTo(int n)
+{
+    depth++;
+    if (depth &gt; maxDepth) maxDepth = depth;
+    int r = 0;
+    if (n &gt; 0) r = n + SumTo(n - 1);
+    depth--;
+    return r;
+}
+</pre>
+</div>
+<div>
+<div class="out">SumTo(10) = 55, max depth = 11
+SumTo(1000) = 500500, max depth = 1001</div>
+</div>
+</div>
+<p class="small">العمق <code class="i">n + 1</code> (<code class="i">n=1000</code> ← 1001 من التشغيل) ← ذاكرة <code class="i">O(n)</code> على الراصة. عند مليون استدعاء تمتلئ راصة الاستدعاءات ويحدث «تجاوز» (Stack Overflow) ويتوقّف البرنامج — لا نشغّله للتجربة. الحل: حلقة تكرار (عمق 1، ذاكرة <code class="i">O(1)</code>) أو معادلة مباشرة <code class="i">n(n+1)/2</code>.</p>
+<p class="small"><b>التعقيد:</b> زمن <code class="i">O(n)</code>، ذاكرة راصة <code class="i">O(n)</code>.</p>
+</details>
+</section>
+
+<section class="slide recap">
+  <h2>اقتراحات لواجبات بيتية</h2>
+  <ul>
+    <li><span class="lvl l1">سهل</span> <b>إحماء:</b> 1، 3، 13، 19، 51</li>
+    <li><span class="lvl l2">متوسط</span> <b>تدريب أساسي:</b> 6، 14، 21، 33، 39، 55</li>
+    <li><span class="lvl l3">صعب</span> <b>مستوى امتحان:</b> 10، 17، 28، 26، 60، 56</li>
+    <li><span class="lvl l4">تحدٍّ</span> <b>للموهوبين:</b> 31، 44، 42، 62، 64</li>
+    <li><b>ورقة التعقيد:</b> 52، 53، 54، 58، 59، 61</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 1: أعداد صحيحة وأرقام (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>1</td><td>مجموع المربّعات</td><td><span class="lvl l1">سهل</span></td><td>5</td></tr>
+<tr><td>2</td><td>جداء الأرقام</td><td><span class="lvl l1">سهل</span></td><td>6</td></tr>
+<tr><td>3</td><td>عدّ الأصفار في العدد</td><td><span class="lvl l1">سهل</span></td><td>7</td></tr>
+<tr><td>4</td><td>الواحدات في التمثيل الثنائي</td><td><span class="lvl l1">سهل</span></td><td>8</td></tr>
+<tr><td>5</td><td>أرقام متزايدة بصرامة</td><td><span class="lvl l2">متوسط</span></td><td>9</td></tr>
+<tr><td>6</td><td>القاسم المشترك الأكبر (إقليدس)</td><td><span class="lvl l2">متوسط</span></td><td>10</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 1: أعداد صحيحة وأرقام (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>7</td><td>خطوات كولاتس</td><td><span class="lvl l2">متوسط</span></td><td>11</td></tr>
+<tr><td>8</td><td>الجذر الرقمي</td><td><span class="lvl l2">متوسط</span></td><td>12</td></tr>
+<tr><td>9</td><td>كم عددًا مجموع أرقامه زوجي؟</td><td><span class="lvl l2">متوسط</span></td><td>13</td></tr>
+<tr><td>10</td><td>عدد متناظر بلا نص</td><td><span class="lvl l3">صعب</span></td><td>15</td></tr>
+<tr><td>11</td><td>فواصل الآلاف</td><td><span class="lvl l3">صعب</span></td><td>17</td></tr>
+<tr><td>12</td><td>الضرب الروسي</td><td><span class="lvl l3">صعب</span></td><td>18</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 2: الذهاب والإياب</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>13</td><td>ماذا يطبع؟ الطباعة بعد الاستدعاء</td><td><span class="lvl l1">سهل</span></td><td>21</td></tr>
+<tr><td>14</td><td>ماذا يطبع؟ قبل وبعد الاستدعاء</td><td><span class="lvl l2">متوسط</span></td><td>22</td></tr>
+<tr><td>15</td><td>طباعة أرقام بالتناوب</td><td><span class="lvl l2">متوسط</span></td><td>23</td></tr>
+<tr><td>16</td><td>ساعة رملية من النجوم</td><td><span class="lvl l3">صعب</span></td><td>24</td></tr>
+<tr><td>17</td><td>تتبّع بطباعتين واستدعاءين</td><td><span class="lvl l3">صعب</span></td><td>26</td></tr>
+<tr><td>18</td><td>مسطرة الأعداد</td><td><span class="lvl l3">صعب</span></td><td>28</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 3: مصفوفات ونصوص (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>19</td><td>عدّ الأعداد الموجبة في مصفوفة</td><td><span class="lvl l1">سهل</span></td><td>30</td></tr>
+<tr><td>20</td><td>طباعة المصفوفة بالعكس بلا حلقة تكرار</td><td><span class="lvl l1">سهل</span></td><td>31</td></tr>
+<tr><td>21</td><td>موضع أصغر عنصر</td><td><span class="lvl l2">متوسط</span></td><td>32</td></tr>
+<tr><td>22</td><td>عدّ الأزواج المتجاورة المتساوية</td><td><span class="lvl l2">متوسط</span></td><td>33</td></tr>
+<tr><td>23</td><td>عدّ الحروف المتحرّكة</td><td><span class="lvl l1">سهل</span></td><td>34</td></tr>
+<tr><td>24</td><td>حذف رمز من نص</td><td><span class="lvl l2">متوسط</span></td><td>36</td></tr>
+<tr><td>25</td><td>عكس نص</td><td><span class="lvl l2">متوسط</span></td><td>37</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 3: مصفوفات ونصوص (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>26</td><td>هل هو نص جزئي بالترتيب؟</td><td><span class="lvl l3">صعب</span></td><td>38</td></tr>
+<tr><td>27</td><td>متناظر مع تجاهل الفراغات</td><td><span class="lvl l3">صعب</span></td><td>39</td></tr>
+<tr><td>28</td><td>ضغط نص بالتكرار المتتالي</td><td><span class="lvl l3">صعب</span></td><td>41</td></tr>
+<tr><td>29</td><td>أول ظهور في مصفوفة مرتّبة</td><td><span class="lvl l3">صعب</span></td><td>43</td></tr>
+<tr><td>30</td><td>دمج مصفوفتين مرتّبتين</td><td><span class="lvl l3">صعب</span></td><td>45</td></tr>
+<tr><td>31</td><td>قسمة مصفوفة إلى مجموعتين متساويتي المجموع</td><td><span class="lvl l4">تحدٍّ</span></td><td>47</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 4: استدعاء مزدوج ومتبادل (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>32</td><td>متتالية بحدّين سابقين</td><td><span class="lvl l1">سهل</span></td><td>50</td></tr>
+<tr><td>33</td><td>صعود الدرج بخطوة أو خطوتين</td><td><span class="lvl l2">متوسط</span></td><td>52</td></tr>
+<tr><td>34</td><td>مسارات في شبكة</td><td><span class="lvl l2">متوسط</span></td><td>53</td></tr>
+<tr><td>35</td><td>مثلث باسكال</td><td><span class="lvl l2">متوسط</span></td><td>55</td></tr>
+<tr><td>36</td><td>أبراج هانوي</td><td><span class="lvl l3">صعب</span></td><td>56</td></tr>
+<tr><td>37</td><td>كل المجموعات الجزئية</td><td><span class="lvl l3">صعب</span></td><td>58</td></tr>
+<tr><td>38</td><td>سلاسل ثنائية بلا واحدين متجاورين</td><td><span class="lvl l3">صعب</span></td><td>60</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 4: استدعاء مزدوج ومتبادل (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>39</td><td>تتبّع عمليتين متبادلتين</td><td><span class="lvl l2">متوسط</span></td><td>62</td></tr>
+<tr><td>40</td><td>مجموع الأرقام المتناوب</td><td><span class="lvl l2">متوسط</span></td><td>64</td></tr>
+<tr><td>41</td><td>نص يتناوب فيه a وb</td><td><span class="lvl l3">صعب</span></td><td>66</td></tr>
+<tr><td>42</td><td>المتتاليتان الأنثوية والذكرية</td><td><span class="lvl l4">تحدٍّ</span></td><td>68</td></tr>
+<tr><td>43</td><td>توليد كل الأقواس المتوازنة</td><td><span class="lvl l4">تحدٍّ</span></td><td>70</td></tr>
+<tr><td>44</td><td>مشكلة يوسيفوس</td><td><span class="lvl l4">تحدٍّ</span></td><td>72</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 5: فيبوناتشي وأكرمان وأقاربهما</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>45</td><td>فيبوناتشي بمُجمِّعين</td><td><span class="lvl l2">متوسط</span></td><td>75</td></tr>
+<tr><td>46</td><td>كم استدعاءً في فيبوناتشي الساذجة؟</td><td><span class="lvl l3">صعب</span></td><td>77</td></tr>
+<tr><td>47</td><td>من الجمع إلى القوّة بالتراجع</td><td><span class="lvl l2">متوسط</span></td><td>79</td></tr>
+<tr><td>48</td><td>دالة هايبر: تعميم الجمع والضرب والقوّة</td><td><span class="lvl l4">تحدٍّ</span></td><td>81</td></tr>
+<tr><td>49</td><td>تمثيل زيكندورف بفيبوناتشي</td><td><span class="lvl l4">تحدٍّ</span></td><td>83</td></tr>
+<tr><td>50</td><td>متتالية على نمط أكرمان</td><td><span class="lvl l3">صعب</span></td><td>85</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 6: تعقيد زمن التشغيل Big-O (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>51</td><td>كم مرة يُنفَّذ الجسم؟ أربع حلقات تكرار</td><td><span class="lvl l1">سهل</span></td><td>88</td></tr>
+<tr><td>52</td><td>رتّبوا رتب النمو</td><td><span class="lvl l1">سهل</span></td><td>89</td></tr>
+<tr><td>53</td><td>حلقة داخلية تعتمد على الخارجية</td><td><span class="lvl l2">متوسط</span></td><td>90</td></tr>
+<tr><td>54</td><td>حلقة داخلية تتضاعف</td><td><span class="lvl l2">متوسط</span></td><td>91</td></tr>
+<tr><td>55</td><td>حلقة تقسم على 10</td><td><span class="lvl l2">متوسط</span></td><td>92</td></tr>
+<tr><td>56</td><td>اختبار الأوّلية وحلقة الجذر التربيعي</td><td><span class="lvl l3">صعب</span></td><td>93</td></tr>
+<tr><td>57</td><td>البحث الخطي: أفضل وأسوأ ومتوسّط</td><td><span class="lvl l2">متوسط</span></td><td>95</td></tr>
+<tr><td>58</td><td>كم دورة يحتاج البحث الثنائي؟</td><td><span class="lvl l2">متوسط</span></td><td>96</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>فهرس القسم 6: تعقيد زمن التشغيل Big-O (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>التمرين</th><th>المستوى</th><th>شريحة</th></tr>
+<tr><td>59</td><td>استدعاءان على النصف مقابل استدعاء واحد</td><td><span class="lvl l3">صعب</span></td><td>98</td></tr>
+<tr><td>60</td><td>حلقة تكرار داخل عملية تراجعية</td><td><span class="lvl l3">صعب</span></td><td>100</td></tr>
+<tr><td>61</td><td>ثلاثة استدعاءات في كل مرة</td><td><span class="lvl l3">صعب</span></td><td>102</td></tr>
+<tr><td>62</td><td>التكلفة المخفية في Substring</td><td><span class="lvl l4">تحدٍّ</span></td><td>103</td></tr>
+<tr><td>63</td><td>هل في المصفوفة تكرار؟ حلّان</td><td><span class="lvl l3">صعب</span></td><td>105</td></tr>
+<tr><td>64</td><td>زوج مجموعه S في مصفوفة مرتّبة</td><td><span class="lvl l4">تحدٍّ</span></td><td>107</td></tr>
+<tr><td>65</td><td>الثوابت مهمّة للأحجام الصغيرة</td><td><span class="lvl l2">متوسط</span></td><td>109</td></tr>
+<tr><td>66</td><td>عمق راصة الاستدعاءات</td><td><span class="lvl l3">صعب</span></td><td>110</td></tr>
+</table>
+</section>
+
+</body>
+</html>

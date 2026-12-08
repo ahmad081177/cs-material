@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بنك تمارين: switch والمصفوفات الثنائية والحلقات المتداخلة</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="20">
+<meta name="lesson:id" content="B20X">
+<meta name="lesson:summary" content="59 تمرينًا مصنّفة (سهل / متوسط / صعب / تحدٍّ) على switch والمصفوفات الثنائية والحلقات المتداخلة، بحلول مجرَّبة، لتوزيعها واجبًا بيتيًا.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>بنك تمارين: switch والمصفوفات الثنائية والحلقات المتداخلة</h1>
+  <div class="sub">59 تمرينًا مصنّفة حسب الصعوبة، كلها بحلول مجرَّبة</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">بنك تمارين B18–B20</span></div>
+</section>
+
+<section class="slide">
+  <h2>كيف نستعمل هذا البنك؟</h2>
+  <ul>
+    <li class="fragment">كل تمرين على شريحة: <b>نص</b>، <b>مثال</b> مع مخرجات من تشغيل فعلي، <b>تلميح</b> أحيانًا، ثم <b>الحل</b> الكامل بعد الضغط على «الحل».</li>
+    <li class="fragment">الحلول مكتوبة بـ C# بأسلوب الامتحان، وكل حلّ مُترجَم ومُشغَّل واختُبر على الأمثلة الظاهرة.</li>
+    <li class="fragment">العلامة <span class="tag">على نمط الامتحان</span> تعني أن السؤال بصيغة أسئلة نموذج 899371 (تتبّع، هدف العملية، كتابة).</li>
+    <li class="fragment">لا حاجة لحلّها كلها: أعطوا الطلاب <b>بضعة تمارين</b> في كل مرة، من مستويات مختلفة. الأقوياء يتقدّمون إلى «صعب» و«تحدٍّ».</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>سلّم الصعوبة</h2>
+  <ul>
+    <li class="fragment"><span class="lvl l1">سهل</span> فكرة واحدة من الدروس، تطبيق مباشر (من 5 إلى 10 أسطر).</li>
+    <li class="fragment"><span class="lvl l2">متوسط</span> فكرتان معًا، أو تتبّع نحو 10 خطوات، أو مقارنة بين حالتين.</li>
+    <li class="fragment"><span class="lvl l3">صعب</span> مستوى الامتحان: تصميم الحلّ مع الحالات الحدّية والتعامل مع الحدود.</li>
+    <li class="fragment"><span class="lvl l4">تحدٍّ</span> يتجاوز الامتحان المعتاد ويحتاج فكرة أو خوارزمية معروفة.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">ملاحظة</b>التصنيف تقدير لما يلائم طالبًا عاديًا في الصف. جرّبوا دائمًا الحل على ورقة (جدول تتبّع) قبل كتابة الشيفرة.</div>
+</section>
+
+<section class="slide">
+  <h2>عملية مساعدة تظهر في الأمثلة: <span class="en">Show</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">لطباعة المصفوفات الثنائية في المخرجات استعملنا العملية <code class="i">Show</code> (مجرد عملية مساعدة، ليست جزءًا من الحل المطلوب). نسخة <code class="i">char[,]</code> تطبع الرموز كما هي، ونسخة <code class="i">bool[,]</code> تطبع <code class="i">#</code> للقيمة <code class="i">true</code> و<code class="i">.</code> للقيمة <code class="i">false</code>.</p>
+    </div>
+    <pre class="code xs">
+static void Show(int[,] m)
+{
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+    {
+        string s = "";
+        for (int j = 0; j &lt; m.GetLength(1); j++)
+            s += m[i, j].ToString().PadLeft(3);
+        Console.WriteLine(s);
+    }
+}
+    </pre>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2><span class="en">switch</span>: الاختيار بين حالات</h2>
+</section>
+
+<section class="slide">
+  <h2>تمرين 1: نوع اليوم <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">DayType(int d)</code> تستقبل رقم يوم في الأسبوع (<code class="i">1</code> = الأحد) وتُرجع <code class="i">"work"</code> للأيام <code class="i">1</code> إلى <code class="i">5</code>، و<code class="i">"rest"</code> لليومين <code class="i">6</code> و<code class="i">7</code>، و<code class="i">"invalid"</code> لأي رقم آخر. استعملوا <code class="i">switch</code>.</p>
+      <pre class="code xxs">
+DayType(3)
+DayType(7)
+DayType(9)
+</pre>
+      <div class="out">work
+rest
+invalid</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static string DayType(int d)
+{
+    switch (d)
+    {
+        case 1: case 2: case 3: case 4: case 5:
+            return "work";
+        case 6: case 7:
+            return "rest";
+        default:
+            return "invalid";
+    }
+}
+</pre>
+      <div class="small">الحالات المتتالية بلا شيفرة بينها «تتجمّع» وتشترك في نفس التعليمات. <code class="i">return</code> تُنهي الحالة فلا نحتاج <code class="i">break</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 2: إشارة المرور <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Light(char c)</code>: الرمز <code class="i">'R'</code> أو <code class="i">'r'</code> ← <code class="i">"stop"</code>، <code class="i">'Y'</code> أو <code class="i">'y'</code> ← <code class="i">"wait"</code>، <code class="i">'G'</code> أو <code class="i">'g'</code> ← <code class="i">"go"</code>، وأي رمز آخر ← <code class="i">"?"</code>.</p>
+      <pre class="code xxs">
+Light('r')
+Light('G')
+Light('x')
+</pre>
+      <div class="out">stop
+go
+?</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static string Light(char c)
+{
+    switch (c)
+    {
+        case 'R': case 'r': return "stop";
+        case 'Y': case 'y': return "wait";
+        case 'G': case 'g': return "go";
+        default: return "?";
+    }
+}
+</pre>
+      <div class="small">حرف كبير وحرف صغير = رمزان مختلفان، لذلك نكتب حالة لكل منهما ونجمعهما.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 3: قيمة الرقم الروماني <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">RomanValue(char c)</code> تُرجع قيمة الرمز الروماني: <code class="i">I=1، V=5، X=10، L=50، C=100، D=500، M=1000</code>، وتُرجع <code class="i">0</code> لأي رمز آخر.</p>
+      <pre class="code xxs">
+RomanValue('X')
+RomanValue('M')
+RomanValue('z')
+</pre>
+      <div class="out">10
+1000
+0</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int RomanValue(char c)
+{
+    switch (c)
+    {
+        case 'I': return 1;
+        case 'V': return 5;
+        case 'X': return 10;
+        case 'L': return 50;
+        case 'C': return 100;
+        case 'D': return 500;
+        case 'M': return 1000;
+        default: return 0;
+    }
+}
+</pre>
+      <div class="small">جدول بحث صغير: كل حالة تُرجع قيمتها مباشرة. ستفيدنا هذه العملية في التمرين «من روماني إلى عدد».</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 4: ماذا تُرجع <span class="en">Foo</span>؟ <span class="lvl l1">سهل</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">ماذا يُطبع في الشيفرة التالية؟ اكتبوا قيمة كل استدعاء ثم المجموع.</p>
+      <pre class="code xs">
+static int Foo(int x)
+{
+    switch (x)
+    {
+        case 1: case 2: return 10;
+        case 3: return 20;
+        case 4: case 5: case 6: return x * 2;
+        default: return 0;
+    }
+}
+
+Console.WriteLine(Foo(2) + Foo(3) + Foo(6) + Foo(9));
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">42</div>
+      <div class="small">الاستدعاءات: <code class="i">Foo(2)=10</code>، <code class="i">Foo(3)=20</code>، <code class="i">Foo(6)=12</code> (لأن <code class="i">x * 2</code>)، <code class="i">Foo(9)=0</code> (<code class="i">default</code>). المجموع 42.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 5: لوحة مفاتيح الهاتف <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">على لوحة مفاتيح هاتف قديم: <code class="i">abc</code> ← <code class="i">2</code>، <code class="i">def</code> ← <code class="i">3</code>، <code class="i">ghi</code> ← <code class="i">4</code>، <code class="i">jkl</code> ← <code class="i">5</code>. اكتبوا عملية <code class="i">Keypad(string w)</code> تُرجع نصًّا من الأرقام يقابل الكلمة (بدون اهتمام بحالة الحرف). أي رمز آخر يصبح <code class="i">'0'</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+Keypad("Jail")
+Keypad("Bad Egg")
+</pre>
+      <div class="out">5245
+2230344</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 5: لوحة مفاتيح الهاتف <span class="lvl l2">متوسط</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static string Keypad(string w)
+{
+    string r = "";
+    w = w.ToLower();
+    for (int i = 0; i &lt; w.Length; i++)
+    {
+        switch (w[i])
+        {
+            case 'a': case 'b': case 'c': r += "2"; break;
+            case 'd': case 'e': case 'f': r += "3"; break;
+            case 'g': case 'h': case 'i': r += "4"; break;
+            case 'j': case 'k': case 'l': r += "5"; break;
+            default: r += "0"; break;
+        }
+    }
+    return r;
+}
+</pre>
+      <div class="small"><code class="i">ToLower()</code> توحّد حالة الحروف مرة واحدة قبل الحلقة، ثم <code class="i">switch</code> داخل <code class="i">for</code> يمرّ على كل رمز.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 6: سعر التذاكر <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Total(string kind, int n)</code> تُرجع ثمن <code class="i">n</code> تذاكر: <code class="i">"child"</code> = 10 شيكل، <code class="i">"student"</code> = 15، <code class="i">"adult"</code> = 25، <code class="i">"senior"</code> = 12 (بدون اهتمام بحالة الحروف). عند شراء <code class="i">10</code> تذاكر أو أكثر يُخصم <code class="i">10%</code>. إن كان النوع غير معروف فأرجعوا <code class="i">-1</code>.</p>
+      <pre class="code xxs">
+Total("Adult", 3)
+Total("CHILD", 10)
+Total("dog", 2)
+</pre>
+      <div class="out">75
+90
+-1</div>
+      <details><summary class="small">تلميح</summary><div class="small">الخصم <code class="i">10%</code> = الضرب في <code class="i">9</code> ثم القسمة على <code class="i">10</code> (أعداد صحيحة).</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int Total(string kind, int n)
+{
+    int price;
+    switch (kind.ToLower())
+    {
+        case "child": price = 10; break;
+        case "student": price = 15; break;
+        case "adult": price = 25; break;
+        case "senior": price = 12; break;
+        default: return -1;
+    }
+    int sum = price * n;
+    if (n &gt;= 10)
+        sum = sum * 9 / 10;
+    return sum;
+}
+</pre>
+      <div class="small"><code class="i">switch</code> على نص مسموح. <code class="i">default</code> تُنهي العملية مبكرًا بـ <code class="i">return -1</code>، وإلا يبقى <code class="i">price</code> بلا قيمة فيرفض المترجم الاستعمال.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 7: آلة الشريط الصغيرة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">آلة لها شريط من 4 خانات قيمها <code class="i">0</code> ومؤشر يبدأ عند الخانة <code class="i">0</code>. الأوامر: <code class="i">+</code> يزيد الخانة الحالية، <code class="i">-</code> ينقصها، <code class="i">&gt;</code> ينقل المؤشر خانة لليمين (إن لم يكن في الأخيرة)، <code class="i">&lt;</code> ينقله لليسار (إن لم يكن في الأولى). اكتبوا <code class="i">Run(string prog)</code> تنفّذ البرنامج وتُرجع محتوى الخانات مفصولًا بفواصل.</p>
+      <pre class="code xxs">
+Run("++&gt;+++&lt;-")
+Run("&gt;&gt;&gt;&gt;&gt;+&lt;&lt;&lt;&lt;&lt;&lt;-")
+</pre>
+      <div class="out">1,3,0,0
+-1,0,0,1</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static string Run(string prog)
+{
+    int[] c = new int[4];
+    int p = 0;
+    for (int i = 0; i &lt; prog.Length; i++)
+    {
+        switch (prog[i])
+        {
+            case '+': c[p]++; break;
+            case '-': c[p]--; break;
+            case '&gt;': if (p &lt; 3) p++; break;
+            case '&lt;': if (p &gt; 0) p--; break;
+        }
+    }
+    return c[0] + "," + c[1] + "," + c[2] + "," + c[3];
+}
+</pre>
+      <div class="small">رمز غير معروف لا يطابق أي حالة فلا يحدث شيء (لا نحتاج <code class="i">default</code>). الحراسة <code class="i">if (p &lt; 3)</code> تمنع الخروج من حدود المصفوفة.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 8: ماذا تُرجع <span class="en">Sod</span>؟ وما هدفها؟ <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">ماذا تُرجع <code class="i">Sod("UURDL")</code>؟ ثم: ما هدف العملية؟ (فكّروا: ماذا يمثّل كل رمز؟)</p>
+      <pre class="code xxs">
+static int Sod(string s)
+{
+    int r = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        switch (s[i])
+        {
+            case 'U': r++; break;
+            case 'D': r--; break;
+            case 'R': r += 10; break;
+            case 'L': r -= 10; break;
+        }
+    }
+    return r;
+}
+
+Console.WriteLine(Sod("UURDL"));
+Console.WriteLine(Sod("RRRUU"));
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">1
+32</div>
+      <div class="small">نتتبّع: <code class="i">U</code> ← <code class="i">+1</code>، <code class="i">U</code> ← <code class="i">+1</code>، <code class="i">R</code> ← <code class="i">+10</code>، <code class="i">D</code> ← <code class="i">-1</code>، <code class="i">L</code> ← <code class="i">-10</code>. الهدف: ترجمة سلسلة حركات (أعلى/أسفل/يمين/يسار) إلى «إزاحة» واحدة على لوحة عرضها <code class="i">10</code>: رقم الخانة يتغيّر بـ <code class="i">±1</code> عموديًا و<code class="i">±10</code> أفقيًا.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 9: تتبّع: <span class="en">switch</span> داخل <span class="en">for</span> <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">تتبّعوا الشيفرة وبيّنوا ماذا تطبع. انتبهوا: <code class="i">break</code> داخل <code class="i">switch</code> تُنهي الـ<code class="i">switch</code> فقط، وحلقة <code class="i">for</code> تتابع دورتها، فتُنفَّذ بعدها التعليمة <code class="i">sum *= 2</code> دائمًا.</p>
+      <pre class="code xxs">
+int[] a = {3, 0, 5, 9, 2, 7};
+int sum = 0;
+for (int i = 0; i &lt; a.Length; i++)
+{
+    switch (a[i])
+    {
+        case 0: sum += 10; break;
+        case 9: sum += 100; break;
+        case 2: case 3: sum += 1; break;
+        default: sum += a[i]; break;
+    }
+    sum *= 2;
+}
+Console.WriteLine(sum);
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">1282</div>
+      <div class="small">نتتبّع <code class="i">sum</code> بعد كل عنصر (الجمع داخل <code class="i">switch</code> ثم الضرب في 2): العنصر 3 ← 1 ثم 2؛ العنصر 0 ← 12 ثم 24؛ العنصر 5 ← 29 ثم 58؛ العنصر 9 ← 158 ثم 316؛ العنصر 2 ← 317 ثم 634؛ العنصر 7 ← 641 ثم 1282. يُطبع الناتج النهائي.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 10: الروبوت على الشبكة <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">روبوت يبدأ عند <code class="i">(0,0)</code> ويواجه الشمال (<code class="i">y</code> يزيد). الأوامر: <code class="i">F</code> خطوة إلى الأمام، <code class="i">R</code> استدارة يمينًا، <code class="i">L</code> استدارة يسارًا. اكتبوا <code class="i">Robot(string cmds)</code> تُرجع موضعه النهائي بصيغة <code class="i">"x,y"</code>.</p>
+      <details><summary class="small">تلميح</summary><div class="small">عند الاستدارة يسارًا استعملوا <code class="i">(dir + 3) % 4</code> كي لا تحصلوا على قيمة سالبة.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+Robot("FFRFFLF")
+Robot("RRFF")
+Robot("FRFRFRFR")
+</pre>
+      <div class="out">2,3
+0,-2
+0,0</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 10: الروبوت على الشبكة <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static string Robot(string cmds)
+{
+    int x = 0, y = 0, dir = 0;   // 0=N 1=E 2=S 3=W
+    for (int i = 0; i &lt; cmds.Length; i++)
+    {
+        switch (cmds[i])
+        {
+            case 'R': dir = (dir + 1) % 4; break;
+            case 'L': dir = (dir + 3) % 4; break;
+</pre>
+        <pre class="code xxs">
+            case 'F':
+                switch (dir)
+                {
+                    case 0: y++; break;
+                    case 1: x++; break;
+                    case 2: y--; break;
+                    default: x--; break;
+                }
+                break;
+        }
+    }
+    return x + "," + y;
+}
+</pre>
+      </div>
+      <div class="small">نحتفظ باتجاه رقمي <code class="i">dir</code>. اليمين = <code class="i">+1</code> والشمال = <code class="i">+3</code> (أي <code class="i">-1</code> بدون سالب) ثم <code class="i">% 4</code>. حركة <code class="i">F</code> تعتمد على الاتجاه: <code class="i">switch</code> داخل <code class="i">switch</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 11: البوابة الدوّارة (آلة حالات) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">بوابة دوّارة حالتها إمّا مقفلة أو مفتوحة. الحدث <code class="i">'c'</code> (قطعة نقود): تفتح البوابة (وإن كانت مفتوحة أصلًا فالقطعة «ضائعة»). الحدث <code class="i">'p'</code> (دفع): إن كانت مفتوحة يمرّ شخص وتُقفل، وإن كانت مقفلة لا يحدث شيء. اكتبوا <code class="i">Gate(string ev)</code> تُرجع النص <code class="i">"passed,lost"</code> أي عدد من مرّوا ثم عدد القطع الضائعة، مثل <code class="i">"2,1"</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+Gate("cpcpp")
+Gate("ccpcp")
+Gate("ppp")
+</pre>
+      <div class="out">2,0
+2,1
+0,0</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 11: البوابة الدوّارة (آلة حالات) <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static string Gate(string ev)
+{
+    bool open = false;
+    int passed = 0, lost = 0;
+    for (int i = 0; i &lt; ev.Length; i++)
+    {
+        switch (ev[i])
+        {
+</pre>
+        <pre class="code xxs">
+            case 'c':
+                if (open) lost++;
+                open = true;
+                break;
+            case 'p':
+                if (open) passed++;
+                open = false;
+                break;
+        }
+    }
+    return passed + "," + lost;
+}
+</pre>
+      </div>
+      <div class="small">المتغيّر <code class="i">open</code> هو «الحالة» التي تتذكّر ما حدث سابقًا؛ كل حدث يقرأ الحالة ثم يغيّرها. هذا نموذج صغير لما يسمى آلة الحالات.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 12: من روماني إلى عدد <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">FromRoman(string s)</code> تحوّل عددًا رومانيًا صحيحًا إلى عدد عادي. القاعدة: إن كان رمز أصغر من الرمز الذي بعده (مثل <code class="i">IV</code>) فيُطرح، وإلا يُجمع. استعملوا العملية <code class="i">RomanValue</code> من تمرين «قيمة الرقم الروماني».</p>
+      <pre class="code xxs">
+FromRoman("XIV")
+FromRoman("MCMXCIV")
+FromRoman("")
+</pre>
+      <div class="out">14
+1994
+0</div>
+      <details><summary class="small">تلميح</summary><div class="small">في <code class="i">XIV</code>: <code class="i">X</code> يُجمع، <code class="i">I</code> أصغر من <code class="i">V</code> فيُطرح، <code class="i">V</code> يُجمع: <code class="i">10 - 1 + 5</code>.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int FromRoman(string s)
+{
+    int total = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        int v = RomanValue(s[i]);
+        if (i + 1 &lt; s.Length &amp;&amp; v &lt; RomanValue(s[i + 1]))
+            total -= v;
+        else
+            total += v;
+    }
+    return total;
+}
+</pre>
+      <div class="small">نقارن كل رمز بالرمز التالي له، والشرط <code class="i">i + 1 &lt; s.Length</code> يسبق قراءة <code class="i">s[i + 1]</code> لحماية الرمز الأخير.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 13: هل هذا تاريخ صحيح؟ <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">IsValidDate(int d, int m, int y)</code> تُرجع <code class="i">true</code> إذا كان التاريخ موجودًا فعلًا. أيام الأشهر: 30 يومًا لأشهر <code class="i">4, 6, 9, 11</code>، و31 للباقي، وشباط (<code class="i">2</code>) فيه 29 في السنة الكبيسة و28 في غيرها. السنة كبيسة إذا قبلت القسمة على <code class="i">4</code> ولم تقبل القسمة على <code class="i">100</code>، إلا إذا قبلت القسمة على <code class="i">400</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+IsValidDate(29, 2, 2024)
+IsValidDate(29, 2, 1900)
+IsValidDate(31, 4, 2025)
+IsValidDate(5, 13, 2025)
+</pre>
+      <div class="out">True
+False
+False
+False</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 13: هل هذا تاريخ صحيح؟ <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static bool IsValidDate(int d, int m, int y)
+{
+    int days;
+    switch (m)
+    {
+        case 4: case 6: case 9: case 11:
+            days = 30;
+            break;
+        case 1: case 3: case 5: case 7:
+        case 8: case 10: case 12:
+            days = 31;
+            break;
+</pre>
+        <pre class="code xxs">
+        case 2:
+            if (y % 4 == 0 &amp;&amp; (y % 100 != 0 || y % 400 == 0))
+                days = 29;
+            else
+                days = 28;
+            break;
+        default:
+            return false;
+    }
+    return d &gt;= 1 &amp;&amp; d &lt;= days;
+}
+</pre>
+      </div>
+      <div class="small">نحسب عدد أيام الشهر بـ <code class="i">switch</code> ثم نقارن اليوم به. حالات الحدّ: شهر خارج <code class="i">1..12</code>، يوم <code class="i">0</code>، سنة مثل <code class="i">1900</code> (تقبل القسمة على 100 لا على 400).</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 14: قراءة الرقم رقمًا رقمًا <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Spell(int n)</code> تطبع أسماء أرقام العدد <code class="i">n</code> (<code class="i">n &gt;= 0</code>) بالإنجليزية من اليسار إلى اليمين، بينها فراغ. مثلًا <code class="i">407</code> ← <code class="i">four zero seven</code>. افترضوا وجود <code class="i">DigitName(int d)</code> التي تُرجع اسم رقم واحد (أنجزوها بـ <code class="i">switch</code> أيضًا، عشر حالات).</p>
+      <pre class="code xxs">
+Spell(407);
+Spell(0);
+Spell(90210);
+</pre>
+      <div class="out">four zero seven
+zero
+nine zero two one zero</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void Spell(int n)
+{
+    int p = 1;
+    while (p * 10 &lt;= n)
+        p = p * 10;
+    while (p &gt; 0)
+    {
+        Console.Write(DigitName(n / p % 10));
+        if (p &gt; 1)
+            Console.Write(" ");
+        p = p / 10;
+    }
+    Console.WriteLine();
+}
+</pre>
+      <div class="small">نبحث عن أكبر قوة للعدد <code class="i">10</code> لا تتجاوز <code class="i">n</code>، ثم نستخرج كل رقم بـ <code class="i">n / p % 10</code> وننزل بالقوة. لو بدأنا بـ <code class="i">n % 10</code> لحصلنا على الأرقام بالعكس.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 15: حاسبة الصيغة اللاحقة <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">في «الصيغة اللاحقة» تأتي العملية بعد العددين: <code class="i">"34+2*"</code> تعني <code class="i">(3+4)*2</code>. اكتبوا <code class="i">EvalPostfix(string s)</code> تحسب قيمتها (أعداد من رقم واحد، والعمليات <code class="i">+ - * /</code>، والنص صحيح دائمًا). استعملوا مصفوفة كـ«راصة» ومتغيّر <code class="i">top</code>، وعملية مساعدة <code class="i">Apply</code> فيها <code class="i">switch</code>.</p>
+      <details><summary class="small">تلميح</summary><div class="small">جرّبوا <code class="i">"93-"</code> يدويًا: الراصة <code class="i">[9,3]</code> ثم <code class="i">9 - 3 = 6</code>.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+EvalPostfix("34+2*")
+EvalPostfix("93-4/")
+EvalPostfix("512+4*+3-")
+</pre>
+      <div class="out">14
+1
+14</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 15: حاسبة الصيغة اللاحقة <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int Apply(char op, int a, int b)
+{
+    switch (op)
+    {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        default: return a / b;
+    }
+}
+</pre>
+        <pre class="code xxs">
+static int EvalPostfix(string s)
+{
+    int[] st = new int[s.Length];
+    int top = 0;            // number of values in st
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        if (s[i] &gt;= '0' &amp;&amp; s[i] &lt;= '9')
+        {
+            st[top] = s[i] - '0';
+            top++;
+        }
+        else
+        {
+            top--;
+            st[top - 1] = Apply(s[i], st[top - 1], st[top]);
+        }
+    }
+    return st[0];
+}
+</pre>
+      </div>
+      <div class="small">رقم ← نضعه في المصفوفة. عملية ← نأخذ آخر عددين (الأعلى هو الطرف الثاني) ونضع النتيجة مكان الأول. الترتيب مهم في الطرح والقسمة: <code class="i">st[top - 1]</code> هو الطرف الأيسر.</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>المصفوفات الثنائية</h2>
+</section>
+
+<section class="slide">
+  <h2>تمرين 16: مصفوفة الوحدة <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Identity(int n)</code> تُرجع مصفوفة مربّعة <code class="i">n × n</code> فيها <code class="i">1</code> على القطر الرئيسي و<code class="i">0</code> في باقي الخانات.</p>
+      <pre class="code xxs">
+Show(Identity(4));
+</pre>
+      <div class="out">  1  0  0  0
+  0  1  0  0
+  0  0  1  0
+  0  0  0  1</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int[,] Identity(int n)
+{
+    int[,] m = new int[n, n];
+    for (int i = 0; i &lt; n; i++)
+        m[i, i] = 1;
+    return m;
+}
+</pre>
+      <div class="small">المصفوفة الجديدة تبدأ كلها أصفارًا، فيكفي حلقة واحدة تكتب على القطر <code class="i">m[i, i]</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 17: لوحة الشطرنج <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Checker(int r, int c)</code> تُرجع لوحة <code class="i">char[,]</code> حجمها <code class="i">r × c</code>، الخانة <code class="i">(0,0)</code> فيها <code class="i">'#'</code> وتتناوب مع <code class="i">'.'</code> أفقيًا وعموديًا.</p>
+      <pre class="code xxs">
+Show(Checker(3, 5));
+</pre>
+      <div class="out">#.#.#
+.#.#.
+#.#.#</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static char[,] Checker(int r, int c)
+{
+    char[,] b = new char[r, c];
+    for (int i = 0; i &lt; r; i++)
+    {
+        for (int j = 0; j &lt; c; j++)
+        {
+            if ((i + j) % 2 == 0)
+                b[i, j] = '#';
+            else
+                b[i, j] = '.';
+        }
+    }
+    return b;
+}
+</pre>
+      <div class="small">الخانات المتجاورة يختلف مجموع مؤشريها <code class="i">i + j</code> زوجيًا وفرديًا بالتناوب.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 18: مجموع الزوايا <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">CornerSum(int[,] m)</code> تُرجع مجموع الخانات الأربع في زوايا المصفوفة (أي حجم يبدأ من <code class="i">1 × 1</code>).</p>
+      <pre class="code xxs">
+int[,] m = {{1, 2, 3}, {4, 5, 6}};
+CornerSum(m)
+int[,] one = {{7}};
+CornerSum(one)
+</pre>
+      <div class="out">14
+28</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CornerSum(int[,] m)
+{
+    int r = m.GetLength(0);
+    int c = m.GetLength(1);
+    return m[0, 0] + m[0, c - 1] + m[r - 1, 0] + m[r - 1, c - 1];
+}
+</pre>
+      <div class="small">آخر صفّ مؤشره <code class="i">GetLength(0) - 1</code>، وآخر عمود <code class="i">GetLength(1) - 1</code>. في مصفوفة <code class="i">1 × 1</code> الخانة نفسها هي الزوايا الأربع فتُحسب أربع مرات (<code class="i">28</code>).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 19: كم خانة أكبر من <span class="en">t</span>؟ <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">CountAbove(int[,] m, int t)</code> تُرجع عدد الخانات التي قيمتها أكبر من <code class="i">t</code>.</p>
+      <pre class="code xxs">
+int[,] m = {{3, 8, 1}, {9, 4, 7}};
+CountAbove(m, 4)
+CountAbove(m, 9)
+</pre>
+      <div class="out">3
+0</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountAbove(int[,] m, int t)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+        for (int j = 0; j &lt; m.GetLength(1); j++)
+            if (m[i, j] &gt; t)
+                cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">نمط العدّ بشرط، لكن على كل خانات المصفوفة بحلقتين متداخلتين.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 20: تبديل صفّين <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">SwapRows(int[,] m, int a, int b)</code> تبدّل مكان الصفّين <code class="i">a</code> و<code class="i">b</code> في المصفوفة نفسها (لا تُنشئ مصفوفة جديدة).</p>
+      <pre class="code xxs">
+int[,] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+SwapRows(m, 0, 2);
+Show(m);
+</pre>
+      <div class="out">  7  8  9
+  4  5  6
+  1  2  3</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static void SwapRows(int[,] m, int a, int b)
+{
+    for (int j = 0; j &lt; m.GetLength(1); j++)
+    {
+        int t = m[a, j];
+        m[a, j] = m[b, j];
+        m[b, j] = t;
+    }
+}
+</pre>
+      <div class="small">نبدّل خانة بخانة في عمود <code class="i">j</code> بواسطة متغيّر مؤقت. المصفوفة تُمرَّر كتوجيهة فالتغيير يظهر عند المستدعي.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 21: مجموع إطار المصفوفة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">BorderSum(int[,] m)</code> تُرجع مجموع الخانات الواقعة على حافة المصفوفة (الصفّ الأول والأخير والعمود الأول والأخير)، وكل خانة تُحسب مرة واحدة.</p>
+      <pre class="code xxs">
+int[,] m = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 1, 2, 3}};
+BorderSum(m)
+</pre>
+      <div class="out">38</div>
+      <details><summary class="small">تلميح</summary><div class="small">الخانة على الحافة إذا كان صفّها الأول أو الأخير، أو عمودها الأول أو الأخير.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int BorderSum(int[,] m)
+{
+    int r = m.GetLength(0), c = m.GetLength(1), s = 0;
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+            if (i == 0 || i == r - 1 || j == 0 || j == c - 1)
+                s += m[i, j];
+    return s;
+}
+</pre>
+      <div class="small">نمرّ على كل الخانات ونجمع فقط إن كانت على الحافة؛ الشرط بـ <code class="i">||</code> يضمن عدم العدّ المزدوج للزوايا. بديل: أربع حلقات منفصلة لكن حينها نخصم الزوايا.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 22: الصفّ الأكثر أصفارًا <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">RowMostZeros(int[,] m)</code> تُرجع مؤشر الصفّ الذي فيه أكبر عدد من الأصفار (عند التعادل: أول صفّ منها).</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[,] m = {{0, 1, 0}, {2, 0, 0},
+             {0, 0, 5}, {1, 2, 3}};
+RowMostZeros(m)
+</pre>
+      <div class="out">0</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 22: الصفّ الأكثر أصفارًا <span class="lvl l2">متوسط</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static int RowMostZeros(int[,] m)
+{
+    int best = 0, bestRow = 0;
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+    {
+        int z = 0;
+        for (int j = 0; j &lt; m.GetLength(1); j++)
+            if (m[i, j] == 0)
+                z++;
+        if (z &gt; best)
+        {
+            best = z;
+            bestRow = i;
+        }
+    }
+    return bestRow;
+}
+</pre>
+      <div class="small">نعدّ أصفار كل صفّ في عدّاد يُصفَّر عند بداية كل صفّ، ثم نقارنه بأفضل عدد. المقارنة بـ <code class="i">&gt;</code> (وليست <code class="i">&gt;=</code>) تُبقي أول صفّ عند التعادل. إن لم يوجد صفر في أي صفّ تُرجع <code class="i">0</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 23: مثلّث باسكال <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Pascal(int n)</code> تُرجع مصفوفة <code class="i">n × n</code> فيها مثلّث باسكال: أول عمود <code class="i">1</code> دائمًا، وكل خانة (في المثلّث) = الخانة التي فوقها + التي فوق يسارها. باقي الخانات أصفار.</p>
+      <pre class="code xxs">
+Show(Pascal(5));
+</pre>
+      <div class="out">  1  0  0  0  0
+  1  1  0  0  0
+  1  2  1  0  0
+  1  3  3  1  0
+  1  4  6  4  1</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int[,] Pascal(int n)
+{
+    int[,] p = new int[n, n];
+    for (int i = 0; i &lt; n; i++)
+    {
+        p[i, 0] = 1;
+        for (int j = 1; j &lt;= i; j++)
+            p[i, j] = p[i - 1, j - 1] + p[i - 1, j];
+    }
+    return p;
+}
+</pre>
+      <div class="small">الحلقة الداخلية تنتهي عند <code class="i">j &lt;= i</code> (المثلّث) وتبدأ من <code class="i">1</code>، لأن العمود <code class="i">0</code> كُتب سابقًا. في الصفّ <code class="i">0</code> لا تُنفَّذ الحلقة فلا نقرأ <code class="i">p[-1, ...]</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 24: تتبّع مصفوفة مثلّثية <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">تتبّعوا الشيفرة وبيّنوا ماذا تطبع. ارسموا جدولًا فيه <code class="i">i</code> و<code class="i">j</code> وقيمة الإضافة إلى <code class="i">s</code>.</p>
+      <pre class="code xs">
+int[,] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+int s = 0;
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt;= i; j++)
+        s += m[i, j] * (i - j + 1);
+Console.WriteLine(s);
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">60</div>
+      <div class="small">الخانات التي تُزار: <code class="i">(0,0)</code>، <code class="i">(1,0)</code>، <code class="i">(1,1)</code>، <code class="i">(2,0)</code>، <code class="i">(2,1)</code>، <code class="i">(2,2)</code> (المثلّث السفلي). الإضافات: <code class="i">1×1 + 4×2 + 5×1 + 7×3 + 8×2 + 9×1 = 1+8+5+21+16+9</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 25: ما هدف <span class="en">Mmm</span>؟ <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">ماذا تُرجع <code class="i">Mmm(a)</code> للمصفوفة المعطاة؟ وما هدف العملية بكلمات؟</p>
+      <pre class="code xxs">
+static int Mmm(int[,] m)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+    {
+        bool ok = true;
+        for (int j = 1; j &lt; m.GetLength(1); j++)
+            if (m[i, j] &lt;= m[i, j - 1])
+                ok = false;
+        if (ok)
+            cnt++;
+    }
+    return cnt;
+}
+
+int[,] a = {{1, 3, 5}, {2, 2, 9}, {4, 6, 8}, {9, 1, 0}};
+Console.WriteLine(Mmm(a));
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">2</div>
+      <div class="small">الصفّ ينجح (<code class="i">ok</code> تبقى <code class="i">true</code>) فقط إذا كانت كل خانة أكبر <b>تمامًا</b> من التي قبلها. الصفّان <code class="i">0</code> و<code class="i">2</code> فقط. الهدف: عدد الصفوف المتزايدة تمامًا (من اليسار إلى اليمين).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 26: من فاز في إكس–أو؟ <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">لوحة إكس–أو <code class="i">char[,]</code> حجمها <code class="i">3 × 3</code> الخانات فيها <code class="i">'X'</code> أو <code class="i">'O'</code> أو <code class="i">'.'</code> (فارغة). اكتبوا <code class="i">Winner(char[,] b)</code> تُرجع <code class="i">'X'</code> أو <code class="i">'O'</code> إن وُجد صفّ أو عمود أو قطر كله لنفس اللاعب، وإلا <code class="i">'-'</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+char[,] g = {{'X','O','X'},
+              {'O','X','O'},
+              {'O','X','X'}};
+Winner(g)
+char[,] h = {{'O','X','.'},
+              {'O','X','.'},
+              {'O','.','X'}};
+Winner(h)
+char[,] e = new char[3, 3];
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt; 3; j++) e[i, j] = '.';
+Winner(e)
+</pre>
+      <div class="out">X
+O
+-</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 26: من فاز في إكس–أو؟ <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static char Winner(char[,] b)
+{
+    for (int i = 0; i &lt; 3; i++)
+    {
+        if (b[i, 0] != '.' &amp;&amp; b[i, 0] == b[i, 1] &amp;&amp; b[i, 1] == b[i, 2])
+            return b[i, 0];
+        if (b[0, i] != '.' &amp;&amp; b[0, i] == b[1, i] &amp;&amp; b[1, i] == b[2, i])
+            return b[0, i];
+    }
+    if (b[1, 1] != '.' &amp;&amp; b[0, 0] == b[1, 1] &amp;&amp; b[1, 1] == b[2, 2])
+        return b[1, 1];
+    if (b[1, 1] != '.' &amp;&amp; b[0, 2] == b[1, 1] &amp;&amp; b[1, 1] == b[2, 0])
+        return b[1, 1];
+    return '-';
+}
+</pre>
+      <div class="small">حلقة واحدة تفحص الصفّ <code class="i">i</code> والعمود <code class="i">i</code> معًا، ثم القطران خارجها. لا تنسوا استبعاد الخلايا الفارغة، وإلا فثلاث خانات فارغة في صفّ تُعدّ «فوزًا».</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 27: تدوير المصفوفة 90 درجة <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Rotate90(int[,] m)</code> تُرجع مصفوفة جديدة هي <code class="i">m</code> بعد تدويرها 90 درجة مع عقارب الساعة. لاحظوا أن حجمها يصبح <code class="i">c × r</code> إذا كان حجم الأصل <code class="i">r × c</code>.</p>
+      <pre class="code xxs">
+int[,] m = {{1, 2, 3}, {4, 5, 6}};
+Show(Rotate90(m));
+</pre>
+      <div class="out">  4  1
+  5  2
+  6  3</div>
+      <details><summary class="small">تلميح</summary><div class="small">الخانة <code class="i">1</code> (في <code class="i">(0,0)</code>) تذهب إلى أعلى يمين الناتج، أي <code class="i">(0, r - 1)</code>.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int[,] Rotate90(int[,] m)
+{
+    int r = m.GetLength(0), c = m.GetLength(1);
+    int[,] res = new int[c, r];
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+            res[j, r - 1 - i] = m[i, j];
+    return res;
+}
+</pre>
+      <div class="small">الصفّ الأول من الأصل يصبح العمود الأخير من الناتج: الخانة <code class="i">(i, j)</code> تذهب إلى <code class="i">(j, r - 1 - i)</code>. جرّبوا الصيغة على خانة واحدة قبل كتابة الحلقة.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 28: ملء المصفوفة بشكل أفعواني <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Snake(int r, int c)</code> تُرجع مصفوفة <code class="i">r × c</code> مملوءة بالأعداد <code class="i">1, 2, 3, ...</code>: الصفّ <code class="i">0</code> من اليسار لليمين، الصفّ <code class="i">1</code> من اليمين لليسار، وهكذا بالتناوب.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+Show(Snake(3, 4));
+</pre>
+      <div class="out">  1  2  3  4
+  8  7  6  5
+  9 10 11 12</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 28: ملء المصفوفة بشكل أفعواني <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int[,] Snake(int r, int c)
+{
+    int[,] m = new int[r, c];
+    int k = 1;
+    for (int i = 0; i &lt; r; i++)
+    {
+        if (i % 2 == 0)
+            for (int j = 0; j &lt; c; j++)
+            {
+                m[i, j] = k;
+                k++;
+            }
+</pre>
+        <pre class="code xxs">
+        else
+            for (int j = c - 1; j &gt;= 0; j--)
+            {
+                m[i, j] = k;
+                k++;
+            }
+    }
+    return m;
+}
+</pre>
+      </div>
+      <div class="small">عدّاد <code class="i">k</code> واحد يمتدّ على كل الصفوف، واتجاه الحلقة الداخلية يتحدّد بزوجية الصفّ. لاحظوا أن التصريح عن <code class="i">j</code> مرتين في فرعين مختلفين مسموح.</div>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 29: كاسحة الألغام <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">لوحة <code class="i">char[,]</code> فيها <code class="i">'*'</code> (لغم) و<code class="i">'.'</code> (خالية). اكتبوا <code class="i">MineCounts(char[,] b)</code> تُرجع مصفوفة <code class="i">int[,]</code> بنفس الحجم: في كل خانة خالية عدد الألغام في الخانات الثماني المجاورة لها، وفي خانة اللغم <code class="i">-1</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+char[,] b = {{'*','.','.'},
+              {'.','.','*'},
+              {'.','.','.'}};
+Show(MineCounts(b));
+</pre>
+      <div class="out"> -1  2  1
+  1  2 -1
+  0  1  1</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 29: كاسحة الألغام <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int[,] MineCounts(char[,] b)
+{
+    int r = b.GetLength(0), c = b.GetLength(1);
+    int[,] res = new int[r, c];
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+        {
+            if (b[i, j] == '*')
+                res[i, j] = -1;
+</pre>
+        <pre class="code xxs">
+            else
+                for (int a = i - 1; a &lt;= i + 1; a++)
+                    for (int d = j - 1; d &lt;= j + 1; d++)
+                        if (a &gt;= 0 &amp;&amp; a &lt; r &amp;&amp; d &gt;= 0 &amp;&amp; d &lt; c)
+                            if (b[a, d] == '*')
+                                res[i, j]++;
+        }
+    return res;
+}
+</pre>
+      </div>
+      <div class="small">حلقتان تزوران الجيران (من <code class="i">i - 1</code> إلى <code class="i">i + 1</code>) داخل حلقتين تزوران كل خانة. فحص الحدود يأتي <b>قبل</b> قراءة <code class="i">b[a, d]</code> (شرطان متداخلان: داخل المصفوفة، ثم لغم). الخانة نفسها ليست لغمًا فلا تؤثر.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 30: نقاط السرج <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">«نقطة سرج» هي خانة قيمتها أصغر أو تساوي كل خانات صفّها، وأكبر أو تساوي كل خانات عمودها. اكتبوا <code class="i">SaddleCount(int[,] m)</code> تُرجع عدد نقاط السرج.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[,] m = {{3, 5, 4}, {1, 2, 6}, {7, 5, 9}};
+SaddleCount(m)
+int[,] z = {{4, 4}, {4, 4}};
+SaddleCount(z)
+</pre>
+      <div class="out">1
+4</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 30: نقاط السرج <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int SaddleCount(int[,] m)
+{
+    int r = m.GetLength(0), c = m.GetLength(1), cnt = 0;
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+        {
+            bool minRow = true, maxCol = true;
+            for (int k = 0; k &lt; c; k++)
+                if (m[i, k] &lt; m[i, j])
+                    minRow = false;
+</pre>
+        <pre class="code xxs">
+            for (int k = 0; k &lt; r; k++)
+                if (m[k, j] &gt; m[i, j])
+                    maxCol = false;
+            if (minRow &amp;&amp; maxCol)
+                cnt++;
+        }
+    return cnt;
+}
+</pre>
+      </div>
+      <div class="small">لكل خانة نفحص صفّها بحلقة وعمودها بحلقة (ثلاث حلقات متداخلة جزئيًا). بسبب «أصغر أو يساوي» يمكن أن تتعدّد النقاط عند التساوي (<code class="i">z</code>: الأربع كلها).</div>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 31: هل المربّع سحري؟ <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">مربّع سحري: مصفوفة <code class="i">n × n</code> مجموع كل صفّ وكل عمود وكل من القطرين فيها يساوي نفس العدد. اكتبوا <code class="i">IsMagic(int[,] m)</code> تُرجع <code class="i">true</code> إذا كانت المصفوفة كذلك (لا يُشترط أن تكون القيم مختلفة).</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[,] a = {{2, 7, 6}, {9, 5, 1}, {4, 3, 8}};
+IsMagic(a)
+int[,] b = {{1, 2}, {3, 4}};
+IsMagic(b)
+</pre>
+      <div class="out">True
+False</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 31: هل المربّع سحري؟ <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static bool IsMagic(int[,] m)
+{
+    int n = m.GetLength(0);
+    int target = 0;
+    for (int j = 0; j &lt; n; j++)
+        target += m[0, j];
+    int d1 = 0, d2 = 0;
+    for (int i = 0; i &lt; n; i++)
+</pre>
+        <pre class="code xxs">
+    {
+        int row = 0, col = 0;
+        for (int j = 0; j &lt; n; j++)
+        {
+            row += m[i, j];
+            col += m[j, i];
+        }
+        if (row != target || col != target)
+            return false;
+        d1 += m[i, i];
+        d2 += m[i, n - 1 - i];
+    }
+    return d1 == target &amp;&amp; d2 == target;
+}
+</pre>
+      </div>
+      <div class="small">المجموع المرجعي من الصفّ الأول، ثم حلقة واحدة تحسب صفّ <code class="i">i</code> وعمود <code class="i">i</code> معًا (<code class="i">m[i,j]</code> و<code class="i">m[j,i]</code>) وتجمع القطرين. <code class="i">return false</code> مبكرة عند أول اختلاف.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 32: ترتيب كل صفّ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">SortRows(int[,] m)</code> ترتّب كل صفّ في المصفوفة تصاعديًا (في نفس المصفوفة)، بدون استعمال أي عملية جاهزة للترتيب.</p>
+      <pre class="code xxs">
+int[,] m = {{5, 2, 9, 1}, {8, 8, 3, 0}, {1, 2, 3, 4}};
+SortRows(m);
+Show(m);
+</pre>
+      <div class="out">  1  2  5  9
+  0  3  8  8
+  1  2  3  4</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void SortRows(int[,] m)
+{
+    int c = m.GetLength(1);
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+        for (int pass = 0; pass &lt; c - 1; pass++)
+            for (int j = 0; j &lt; c - 1 - pass; j++)
+                if (m[i, j] &gt; m[i, j + 1])
+                {
+                    int t = m[i, j];
+                    m[i, j] = m[i, j + 1];
+                    m[i, j + 1] = t;
+                }
+}
+</pre>
+      <div class="small">التصنيف الفقاعي من الدرس B17 مطبَّق على صفّ <code class="i">i</code> بالتتابع: حلقة للصفوف خارجية، وحلقتا الفقاعي داخلها. المقارنة <code class="i">m[i, j]</code> مع <code class="i">m[i, j + 1]</code> فقط داخل الصفّ.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 33: ضرب المصفوفات <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Multiply(int[,] a, int[,] b)</code> تُرجع حاصل ضرب المصفوفتين (عدد أعمدة <code class="i">a</code> يساوي عدد صفوف <code class="i">b</code>). الخانة <code class="i">(i, j)</code> في الناتج = مجموع <code class="i">a[i, t] * b[t, j]</code> على كل <code class="i">t</code>.</p>
+      <pre class="code xxs">
+int[,] a = {{1, 2, 3}, {4, 5, 6}};
+int[,] b = {{1, 0}, {0, 1}, {2, 2}};
+Show(Multiply(a, b));
+</pre>
+      <div class="out">  7  8
+ 16 17</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int[,] Multiply(int[,] a, int[,] b)
+{
+    int r = a.GetLength(0), k = a.GetLength(1), c = b.GetLength(1);
+    int[,] p = new int[r, c];
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+            for (int t = 0; t &lt; k; t++)
+                p[i, j] += a[i, t] * b[t, j];
+    return p;
+}
+</pre>
+      <div class="small">ثلاث حلقات: صفوف <code class="i">a</code>، أعمدة <code class="i">b</code>، والمجمِّع على البُعد المشترك <code class="i">k</code>. حجم الناتج <code class="i">r × c</code>. تعقيد زمن التشغيل: <code class="i">r · c · k</code> (<code class="i">n³</code> للمربّعات).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 34: كم طريقًا في الشبكة؟ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">شبكة <code class="i">r × c</code>. نبدأ من الخانة العليا اليسرى ونريد الوصول إلى السفلى اليمنى بالتحرّك يمينًا أو للأسفل فقط. اكتبوا <code class="i">Paths(int r, int c)</code> تُرجع عدد الطرق المختلفة.</p>
+      <pre class="code xxs">
+Paths(3, 3)
+Paths(3, 7)
+Paths(1, 5)
+</pre>
+      <div class="out">6
+28
+1</div>
+      <details><summary class="small">تلميح</summary><div class="small">لتصل إلى الخانة <code class="i">(i, j)</code> أنت قادم إمّا من الأعلى أو من اليسار.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int Paths(int r, int c)
+{
+    int[,] g = new int[r, c];
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+        {
+            if (i == 0 || j == 0)
+                g[i, j] = 1;
+            else
+                g[i, j] = g[i - 1, j] + g[i, j - 1];
+        }
+    return g[r - 1, c - 1];
+}
+</pre>
+      <div class="small">نملأ المصفوفة صفًّا صفًّا: عدد الطرق إلى خانة = عدد الطرق إلى التي فوقها + عدد الطرق إلى التي على يسارها. الصفّ الأول والعمود الأول فيهما طريق واحد فقط.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 35: ملء حلزوني <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Spiral(int n)</code> تُرجع مصفوفة <code class="i">n × n</code> مملوءة بـ <code class="i">1..n²</code> على شكل حلزون يبدأ من أعلى اليسار باتجاه اليمين مع عقارب الساعة.</p>
+      <details><summary class="small">تلميح</summary><div class="small">الحلّ الآخر: أربعة حدود <code class="i">top, bottom, left, right</code> تضيق بعد كل ضلع.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+Show(Spiral(4));
+Show(Spiral(3));
+</pre>
+      <div class="out">  1  2  3  4
+ 12 13 14  5
+ 11 16 15  6
+ 10  9  8  7
+  1  2  3
+  8  9  4
+  7  6  5</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 35: ملء حلزوني <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int[,] Spiral(int n)
+{
+    int[,] m = new int[n, n];
+    int[] di = {0, 1, 0, -1};     // right, down, left, up
+    int[] dj = {1, 0, -1, 0};
+    int i = 0, j = 0, d = 0;
+    for (int k = 1; k &lt;= n * n; k++)
+    {
+        m[i, j] = k;
+        int ni = i + di[d], nj = j + dj[d];
+        bool bad = ni &lt; 0 || ni &gt;= n || nj &lt; 0 || nj &gt;= n;
+</pre>
+        <pre class="code xxs">
+        if (bad || m[ni, nj] != 0)
+        {
+            d = (d + 1) % 4;
+            ni = i + di[d];
+            nj = j + dj[d];
+        }
+        i = ni;
+        j = nj;
+    }
+    return m;
+}
+</pre>
+      </div>
+      <div class="small">مصفوفتان صغيرتان تصفان الاتجاهات الأربعة (يمين، أسفل، يسار، أعلى). نتقدّم في الاتجاه الحالي، وإذا خرجنا عن المصفوفة أو اصطدمنا بخانة مملوءة (<code class="i">!= 0</code>) نستدير: <code class="i">d = (d + 1) % 4</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 36: لعبة الحياة: جيل واحد <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">لوحة <code class="i">bool[,]</code> (<code class="i">true</code> = حيّة). اكتبوا <code class="i">LifeStep(bool[,] g)</code> تُرجع لوحة الجيل التالي: خلية حيّة تبقى حيّة إن كان لها 2 أو 3 جيران أحياء (من 8)، وخلية ميتة تحيا إن كان لها 3 جيران بالضبط، وغير ذلك تموت/تبقى ميتة. خارج اللوحة = ميّت.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+bool[,] g = new bool[5, 5];
+g[2, 1] = true; g[2, 2] = true; g[2, 3] = true;
+Show(g);
+Show(LifeStep(g));
+</pre>
+      <div class="out">.....
+.....
+.###.
+.....
+.....
+.....
+..#..
+..#..
+..#..
+.....</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 36: لعبة الحياة: جيل واحد <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int Live(bool[,] g, int i, int j)
+{
+    int r = g.GetLength(0), c = g.GetLength(1), cnt = 0;
+    for (int a = i - 1; a &lt;= i + 1; a++)
+        for (int b = j - 1; b &lt;= j + 1; b++)
+            if (a &gt;= 0 &amp;&amp; a &lt; r &amp;&amp; b &gt;= 0 &amp;&amp; b &lt; c)
+                if (g[a, b])
+                    cnt++;
+    if (g[i, j])
+        cnt--;
+    return cnt;
+}
+</pre>
+        <pre class="code xxs">
+static bool[,] LifeStep(bool[,] g)
+{
+    int r = g.GetLength(0), c = g.GetLength(1);
+    bool[,] n = new bool[r, c];
+    for (int i = 0; i &lt; r; i++)
+        for (int j = 0; j &lt; c; j++)
+        {
+            int k = Live(g, i, j);
+            if (g[i, j])
+                n[i, j] = (k == 2 || k == 3);
+            else
+                n[i, j] = (k == 3);
+        }
+    return n;
+}
+</pre>
+      </div>
+      <div class="small">لا نعدّل اللوحة القديمة أثناء الحساب: الجيل كله يُحسب من القديمة ويُكتب في لوحة جديدة. نعدّ المربّع <code class="i">3 × 3</code> كله ثم ننقص الخلية نفسها إن كانت حيّة. المثال «وامض» يتناوب بين أفقي وعمودي.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 37: هل شبكة سودوكو <span class="en">4×4</span> صحيحة؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">شبكة <code class="i">int[,]</code> حجمها <code class="i">4 × 4</code> قيمها بين <code class="i">1</code> و<code class="i">4</code>. اكتبوا <code class="i">SudokuOk(int[,] g)</code> تُرجع <code class="i">true</code> إذا كان في كل صفّ وكل عمود وكل مربّع <code class="i">2 × 2</code> من المربّعات الأربعة كل رقم من <code class="i">1</code> إلى <code class="i">4</code> مرة واحدة بالضبط.</p>
+      <details><summary class="small">تلميح</summary><div class="small">المربّع رقم <code class="i">u</code>: في <code class="i">u = 3</code> يبدأ من الصفّ <code class="i">2</code> والعمود <code class="i">2</code>.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[,] g = {{1,2,3,4},{3,4,1,2},
+             {2,1,4,3},{4,3,2,1}};
+SudokuOk(g)
+g[3, 3] = 2;
+SudokuOk(g)
+</pre>
+      <div class="out">True
+False</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 37: هل شبكة سودوكو <span class="en">4×4</span> صحيحة؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static bool SudokuOk(int[,] g)
+{
+    for (int u = 0; u &lt; 4; u++)
+    {
+        int[] row = new int[5], col = new int[5], box = new int[5];
+        for (int t = 0; t &lt; 4; t++)
+        {
+            row[g[u, t]]++;
+            col[g[t, u]]++;
+            box[g[u / 2 * 2 + t / 2, u % 2 * 2 + t % 2]]++;
+        }
+        for (int v = 1; v &lt;= 4; v++)
+            if (row[v] != 1 || col[v] != 1 || box[v] != 1)
+                return false;
+    }
+    return true;
+}
+</pre>
+      <div class="small">الرقم <code class="i">u</code> هو الصفّ والعمود والمربّع رقم <code class="i">u</code> معًا، ومصفوفات عدّ صغيرة تتحقق أن كل رقم ظهر مرة. بداية المربّع: الصفّ <code class="i">u / 2 * 2</code> والعمود <code class="i">u % 2 * 2</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 38: ملكات لا تتهاجم <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">لوحة <code class="i">bool[,]</code> حجمها <code class="i">n × n</code>، <code class="i">true</code> = توجد ملكة. اكتبوا <code class="i">QueensSafe(bool[,] b)</code> تُرجع <code class="i">true</code> إذا لا توجد ملكتان في نفس الصفّ أو العمود أو القطر.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+bool[,] b = new bool[4, 4];
+b[0, 1] = true; b[1, 3] = true;
+b[2, 0] = true; b[3, 2] = true;
+QueensSafe(b)
+b[3, 2] = false; b[3, 3] = true;
+QueensSafe(b)
+</pre>
+      <div class="out">True
+False</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 38: ملكات لا تتهاجم <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static bool Attacks(int i, int j, int a, int d)
+{
+    return i == a || j == d || i - j == a - d || i + j == a + d;
+}
+static bool QueensSafe(bool[,] b)
+{
+    int n = b.GetLength(0);
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++)
+            for (int a = 0; a &lt; n; a++)
+                for (int d = 0; d &lt; n; d++)
+                    if (b[i, j] &amp;&amp; b[a, d] &amp;&amp; (i != a || j != d) &amp;&amp; Attacks(i, j, a, d))
+                        return false;
+    return true;
+}
+</pre>
+      <div class="small">لكل ملكة نفحص كل ملكة أخرى. عملية مساعدة <code class="i">Attacks</code> تفحص الصفّ والعمود والقطرين: القطر الرئيسي <code class="i">i - j == a - d</code> والمعاكس <code class="i">i + j == a + d</code>. الشرط <code class="i">(i != a || j != d)</code> يستثني الملكة نفسها. التعقيد <code class="i">n⁴</code> — يكفي لهذا الحجم.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 39: مستطيلات الزوايا <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">مصفوفة <code class="i">int[,]</code> قيمها <code class="i">0</code> و<code class="i">1</code>. «مستطيل زوايا» هو اختيار صفّين مختلفين وعمودين مختلفين بحيث تكون الخانات الأربع التقاطعية كلها <code class="i">1</code>. اكتبوا <code class="i">CornerRects(int[,] m)</code> تُرجع عدد المستطيلات المختلفة.</p>
+      <details><summary class="small">تلميح</summary><div class="small">إن كان بين صفّين 3 أعمدة مشتركة فكم زوج أعمدة يمكن اختياره منها؟</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[,] m = {{1,0,1,1},{1,1,1,0},{0,1,1,1}};
+CornerRects(m)
+</pre>
+      <div class="out">3</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 39: مستطيلات الزوايا <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static int CornerRects(int[,] m)
+{
+    int r = m.GetLength(0), c = m.GetLength(1), total = 0;
+    for (int i = 0; i &lt; r; i++)
+        for (int k = i + 1; k &lt; r; k++)
+        {
+            int common = 0;
+            for (int j = 0; j &lt; c; j++)
+                if (m[i, j] == 1 &amp;&amp; m[k, j] == 1)
+                    common++;
+            total += common * (common - 1) / 2;
+        }
+    return total;
+}
+</pre>
+      <div class="small">نثبّت زوج صفوف <code class="i">(i, k)</code> ونعدّ الأعمدة المشتركة (<code class="i">1</code> في الصفّين). كل زوج أعمدة من المشتركة يعطي مستطيلًا: <code class="i">common * (common - 1) / 2</code>. حلّ ساذج بأربع حلقات ينجح أيضًا لكنه أبطأ.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 40: مربّع سحري فردي <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">طريقة «سيامية» لبناء مربّع سحري <code class="i">n × n</code> (<code class="i">n</code> فردي): نضع <code class="i">1</code> في منتصف الصفّ الأول، ثم كل عدد تالٍ نضعه خطوة واحدة للأعلى ولليمين (مع الالتفاف حول الحواف)، فإن كانت الخانة مشغولة وضعناه تحت الخانة الأخيرة مباشرة. اكتبوا <code class="i">Siamese(int n)</code>.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+Show(Siamese(3));
+IsMagic(Siamese(5))
+IsMagic(Siamese(7))
+</pre>
+      <div class="out">  8  1  6
+  3  5  7
+  4  9  2
+True
+True</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 40: مربّع سحري فردي <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int[,] Siamese(int n)
+{
+    int[,] m = new int[n, n];
+    int i = 0, j = n / 2;
+    for (int k = 1; k &lt;= n * n; k++)
+    {
+        m[i, j] = k;
+        int ni = (i + n - 1) % n, nj = (j + 1) % n;
+        if (m[ni, nj] != 0)
+</pre>
+        <pre class="code xxs">
+        {
+            ni = (i + 1) % n;
+            nj = j;
+        }
+        i = ni;
+        j = nj;
+    }
+    return m;
+}
+</pre>
+      </div>
+      <div class="small">الالتفاف بالباقي: «للأعلى» = <code class="i">(i + n - 1) % n</code> (بدون سالب)، «لليمين» = <code class="i">(j + 1) % n</code>. الخانة المشغولة تعني <code class="i">!= 0</code> لأن المصفوفة تبدأ أصفارًا. تحقّقنا من أن النتيجة سحرية بعملية <code class="i">IsMagic</code> من تمرين «هل المربّع سحري؟».</div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الحلقات المتداخلة: أشكال وعدّ وأزواج</h2>
+</section>
+
+<section class="slide">
+  <h2>تمرين 41: مربّع أرقام الأسطر <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">RowsOfN(int n)</code> تطبع <code class="i">n</code> أسطر، في السطر رقم <code class="i">i</code> يظهر الرقم <code class="i">i</code> مكرّرًا <code class="i">n</code> مرات (<code class="i">n</code> حتى 9).</p>
+      <pre class="code xxs">
+RowsOfN(4);
+</pre>
+      <div class="out">1111
+2222
+3333
+4444</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static void RowsOfN(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+    {
+        for (int j = 1; j &lt;= n; j++)
+            Console.Write(i);
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">الخارجية = الأسطر، الداخلية = ما يُكتب في السطر الواحد، و<code class="i">WriteLine()</code> بعد انتهاء الداخلية.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 42: ماذا يُطبع؟ حلقة داخلية تبدأ من <span class="en">i</span> <span class="lvl l1">سهل</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">تتبّعوا الشيفرة وبيّنوا بالضبط ما يُطبع (بعد كل رقم فراغ).</p>
+      <pre class="code xs">
+for (int i = 1; i &lt;= 3; i++)
+{
+    for (int j = i; j &lt;= 3; j++)
+        Console.Write(i * j + " ");
+    Console.WriteLine();
+}
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">1 2 3 
+4 6 
+9 </div>
+      <div class="small">السطر <code class="i">i=1</code>: <code class="i">j=1,2,3</code> ← <code class="i">1 2 3</code>. السطر <code class="i">i=2</code>: <code class="i">j=2,3</code> ← <code class="i">4 6</code>. السطر <code class="i">i=3</code>: <code class="i">j=3</code> ← <code class="i">9</code>. لاحظوا أن الحلقة الداخلية تبدأ من <code class="i">i</code> فتقصر مع كل سطر.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 43: مستطيل مفرّغ <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Hollow(int r, int c)</code> تطبع مستطيلًا من النجوم حجمه <code class="i">r × c</code> حافته نجوم وداخله فراغات.</p>
+      <pre class="code xxs">
+Hollow(4, 7);
+</pre>
+      <div class="out">*******
+*     *
+*     *
+*******</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void Hollow(int r, int c)
+{
+    for (int i = 0; i &lt; r; i++)
+    {
+        for (int j = 0; j &lt; c; j++)
+        {
+            if (i == 0 || i == r - 1 || j == 0 || j == c - 1)
+                Console.Write("*");
+            else
+                Console.Write(" ");
+        }
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">قاعدة الشكل: نسأل في كل خانة <code class="i">(i, j)</code> «هل أنا على الحافة؟». هذا نفس شرط مجموع الإطار في المصفوفات.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 44: حرف <span class="en">X</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">XShape(int n)</code> (<code class="i">n</code> فردي) تطبع مربّعًا <code class="i">n × n</code> فيه <code class="i">'*'</code> على القطرين و<code class="i">'.'</code> في الباقي.</p>
+      <pre class="code xxs">
+XShape(5);
+XShape(1);
+</pre>
+      <div class="out">*...*
+.*.*.
+..*..
+.*.*.
+*...*
+*</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void XShape(int n)
+{
+    for (int i = 0; i &lt; n; i++)
+    {
+        for (int j = 0; j &lt; n; j++)
+        {
+            if (j == i || j == n - 1 - i)
+                Console.Write("*");
+            else
+                Console.Write(".");
+        }
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">القطر الرئيسي <code class="i">j == i</code> والمعاكس <code class="i">j == n - 1 - i</code>. في الوسط (<code class="i">n</code> فردي) يتقاطعان في خانة واحدة. لو كان <code class="i">n</code> زوجيًا لما وُجد تقاطع.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 45: مثلّث فلويد <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا عملية <code class="i">Floyd(int n)</code> تطبع <code class="i">n</code> أسطر من الأعداد المتتالية: السطر الأول عدد واحد، الثاني عددان، وهكذا، والعدّ مستمرّ بين الأسطر.</p>
+      <pre class="code xxs">
+Floyd(5);
+</pre>
+      <div class="out">1 
+2 3 
+4 5 6 
+7 8 9 10 
+11 12 13 14 15 </div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void Floyd(int n)
+{
+    int k = 1;
+    for (int i = 1; i &lt;= n; i++)
+    {
+        for (int j = 1; j &lt;= i; j++)
+        {
+            Console.Write(k + " ");
+            k++;
+        }
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">العدّاد <code class="i">k</code> يُعرَّف <b>خارج</b> الحلقتين كي لا يُصفَّر مع كل سطر؛ عدد الأعداد في السطر <code class="i">i</code> هو <code class="i">i</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 46: أزواج مجموعها يقبل القسمة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا <code class="i">CountPairsDiv(int n, int k)</code> تُرجع عدد الأزواج <code class="i">(a, b)</code> حيث <code class="i">1 ≤ a &lt; b ≤ n</code> ومجموعهما <code class="i">a + b</code> يقبل القسمة على <code class="i">k</code>.</p>
+      <pre class="code xxs">
+CountPairsDiv(5, 3)
+CountPairsDiv(10, 5)
+CountPairsDiv(1, 2)
+</pre>
+      <div class="out">4
+9
+0</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountPairsDiv(int n, int k)
+{
+    int cnt = 0;
+    for (int a = 1; a &lt;= n; a++)
+        for (int b = a + 1; b &lt;= n; b++)
+            if ((a + b) % k == 0)
+                cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">البدء من <code class="i">b = a + 1</code> يضمن <code class="i">a &lt; b</code> فيُعدّ كل زوج مرة واحدة. عدد الأزواج الممكنة <code class="i">n(n-1)/2</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 47: الأعداد التامّة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">العدد التامّ يساوي مجموع قواسمه الأصغر منه (مثل <code class="i">6 = 1+2+3</code>). اكتبوا <code class="i">Perfect(int n)</code> تطبع كل الأعداد التامّة من <code class="i">2</code> حتى <code class="i">n</code>.</p>
+      <pre class="code xxs">
+Perfect(500);
+</pre>
+      <div class="out">6 28 496 </div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void Perfect(int n)
+{
+    for (int x = 2; x &lt;= n; x++)
+    {
+        int sum = 0;
+        for (int d = 1; d &lt; x; d++)
+            if (x % d == 0)
+                sum += d;
+        if (sum == x)
+            Console.Write(x + " ");
+    }
+    Console.WriteLine();
+}
+</pre>
+      <div class="small">لكل <code class="i">x</code> نصفّر <code class="i">sum</code> ونجمع قواسمه بحلقة داخلية. التحسين: يكفي الفحص حتى <code class="i">x / 2</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 48: ثلاثيات أرقام متزايدة <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا <code class="i">CountTriples(int s)</code> تُرجع عدد الثلاثيات <code class="i">a &lt; b &lt; c</code> من الأرقام <code class="i">1..9</code> مجموعها <code class="i">s</code>.</p>
+      <pre class="code xxs">
+CountTriples(15)
+CountTriples(24)
+CountTriples(30)
+</pre>
+      <div class="out">8
+1
+0</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountTriples(int s)
+{
+    int cnt = 0;
+    for (int a = 1; a &lt;= 9; a++)
+        for (int b = a + 1; b &lt;= 9; b++)
+            for (int c = b + 1; c &lt;= 9; c++)
+                if (a + b + c == s)
+                    cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">ثلاث حلقات، كل واحدة تبدأ بعد سابقتها فلا تتكرر ثلاثية بترتيب آخر. الخطوات الكلية <code class="i">84</code> (عدد طرق اختيار 3 أرقام من 9).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 49: طرق الدفع <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">بكم طريقة يمكن دفع مبلغ <code class="i">n</code> شيكلًا بقطع من <code class="i">1</code> و<code class="i">2</code> و<code class="i">5</code> (بأي عدد من كل قطعة؟ الترتيب لا يهمّ). اكتبوا <code class="i">CoinWays(int n)</code> بحلقتين فقط.</p>
+      <pre class="code xxs">
+CoinWays(10)
+CoinWays(0)
+CoinWays(20)
+</pre>
+      <div class="out">10
+1
+29</div>
+      <details><summary class="small">تلميح</summary><div class="small">ما بقي بعد الخمسات والاثنين يُدفع كله بقطع <code class="i">1</code> — خيار واحد.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CoinWays(int n)
+{
+    int cnt = 0;
+    for (int fives = 0; fives * 5 &lt;= n; fives++)
+        for (int twos = 0; fives * 5 + twos * 2 &lt;= n; twos++)
+            cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">نختار عدد قطع الخمسات وعدد قطع الاثنين، وما تبقّى يُدفع بقطع الواحد شيكل بطريقة وحيدة؛ لذلك لا نحتاج حلقة ثالثة. كل زوج صالح = طريقة.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 50: كم عدد المقلوبات؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">«مقلوب» في مصفوفة هو زوج مواضع <code class="i">i &lt; j</code> فيه <code class="i">a[i] &gt; a[j]</code>. اكتبوا <code class="i">Inversions(int[] a)</code> تُرجع عدد المقلوبات.</p>
+      <pre class="code xxs">
+Inversions(new int[] {3, 1, 2})
+Inversions(new int[] {5, 4, 3, 2, 1})
+Inversions(new int[] {1, 2, 3})
+</pre>
+      <div class="out">2
+10
+0</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int Inversions(int[] a)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] &gt; a[j])
+                cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">نمط «كل الأزواج» (<code class="i">j = i + 1</code>). ملاحظة: عدد المقلوبات يساوي عدد التبديلات التي يجريها التصنيف الفقاعي على المصفوفة.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 51: ما هدف <span class="en">Goo</span>؟ وكم مقارنة؟ <span class="lvl l2">متوسط</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">أ) ماذا تُرجع <code class="i">Goo</code> للمصفوفة المعطاة؟ ب) ما هدفها؟ ج) كم مرة يُنفَّذ الشرط <code class="i">a[i] + a[j] == 0</code> في أسوأ حالة لمصفوفة طولها <code class="i">n</code>؟</p>
+      <pre class="code xs">
+static bool Goo(int[] a)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] + a[j] == 0)
+                return true;
+    return false;
+}
+
+Console.WriteLine(Goo(new int[] {4, -1, 7, 1}));
+Console.WriteLine(Goo(new int[] {4, 3, 7}));
+</pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">True
+False</div>
+      <div class="small">أ) تُرجع <code class="i">true</code> (الزوج <code class="i">-1</code> و<code class="i">1</code>). ب) هل في المصفوفة عنصران (من موضعين مختلفين) مجموعهما صفر. ج) في أسوأ حالة (لا يوجد زوج) يُفحص كل زوج: <code class="i">n(n-1)/2</code> مرة، أي رتبة النمو <code class="i">n²</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 52: هرم رقمي متناظر <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا <code class="i">PalPyramid(int n)</code> (<code class="i">n</code> حتى 9) تطبع هرمًا أرقامه تصعد من <code class="i">1</code> إلى <code class="i">i</code> ثم تنزل إلى <code class="i">1</code> في السطر <code class="i">i</code>، ويكون الهرم متمركزًا بفراغات في البداية.</p>
+      <pre class="code xxs">
+PalPyramid(5);
+</pre>
+      <div class="out">    1
+   121
+  12321
+ 1234321
+123454321</div>
+      <details><summary class="small">تلميح</summary><div class="small">الرقم الأعلى <code class="i">i</code> يظهر مرة واحدة؛ لذلك النزول يبدأ من <code class="i">i - 1</code>.</div></details>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static void PalPyramid(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+    {
+        for (int s = 0; s &lt; n - i; s++)
+            Console.Write(" ");
+        for (int d = 1; d &lt;= i; d++)
+            Console.Write(d);
+        for (int d = i - 1; d &gt;= 1; d--)
+            Console.Write(d);
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">السطر <code class="i">i</code> = <code class="i">n - i</code> فراغ + صعود <code class="i">1..i</code> + نزول <code class="i">i-1..1</code>. ثلاث حلقات داخلية متتابعة (لا متداخلة) داخل الخارجية.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>تمرين 53: الساعة الرملية <span class="lvl l3">صعب</span> <span class="tag">على نمط الامتحان</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا <code class="i">Hourglass(int n)</code> (<code class="i">n</code> فردي) تطبع ساعة رملية من النجوم: السطر الأول <code class="i">n</code> نجمة، وعرض كل سطر ينقص بنجمتين حتى سطر الوسط (نجمة واحدة) ثم يزيد، وكل سطر متمركز بالفراغات.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+Hourglass(7);
+</pre>
+      <div class="out">*******
+ *****
+  ***
+   *
+  ***
+ *****
+*******</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 53: الساعة الرملية <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static void Hourglass(int n)
+{
+    int mid = n / 2;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int dist = mid - i;
+        if (dist &lt; 0)
+            dist = -dist;
+        int w = 2 * dist + 1;
+        for (int s = 0; s &lt; (n - w) / 2; s++)
+            Console.Write(" ");
+        for (int t = 0; t &lt; w; t++)
+            Console.Write("*");
+        Console.WriteLine();
+    }
+}
+</pre>
+      <div class="small">بدل كتابة نصفين نحسب «البعد عن سطر الوسط» <code class="i">dist</code> فيصير العرض <code class="i">2 * dist + 1</code>. الفراغات = <code class="i">(n - w) / 2</code>. فكرة مفيدة لكل الأشكال المتناظرة.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 54: ثلاثيات فيثاغورس <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">اكتبوا <code class="i">Pyth(int n)</code> تطبع كل الثلاثيات <code class="i">a ≤ b ≤ c ≤ n</code> التي تحقّق <code class="i">a² + b² = c²</code>، ثلاثية في كل سطر، وتُرجع عددها.</p>
+      <pre class="code xxs">
+Pyth(20)
+</pre>
+      <div class="out">3 4 5
+5 12 13
+6 8 10
+8 15 17
+9 12 15
+12 16 20
+6</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int Pyth(int n)
+{
+    int cnt = 0;
+    for (int a = 1; a &lt;= n; a++)
+        for (int b = a; b &lt;= n; b++)
+            for (int c = b; c &lt;= n; c++)
+                if (a * a + b * b == c * c)
+                {
+                    Console.WriteLine(a + " " + b + " " + c);
+                    cnt++;
+                }
+    return cnt;
+}
+</pre>
+      <div class="small">البدء من <code class="i">b = a</code> و<code class="i">c = b</code> يمنع تكرار نفس الثلاثية بترتيب مختلف. التعقيد <code class="i">n³</code>. (أُرجِع العدد وطُبع بعد الثلاثيات.)</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 55: كم مربّعًا في الشبكة؟ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">شبكة من <code class="i">r × c</code> خانة. اكتبوا <code class="i">CountSquares(int r, int c)</code> تُرجع عدد المربّعات (بأي حجم، أضلاعها على خطوط الشبكة). مثلًا في شبكة <code class="i">2 × 3</code>: 6 مربّعات صغيرة + مربّعان <code class="i">2 × 2</code>.</p>
+      <pre class="code xxs">
+CountSquares(2, 3)
+CountSquares(8, 8)
+CountSquares(1, 9)
+</pre>
+      <div class="out">8
+204
+9</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountSquares(int r, int c)
+{
+    int cnt = 0;
+    for (int k = 1; k &lt;= r &amp;&amp; k &lt;= c; k++)
+        for (int i = 0; i + k &lt;= r; i++)
+            for (int j = 0; j + k &lt;= c; j++)
+                cnt++;
+    return cnt;
+}
+</pre>
+      <div class="small">نختار ضلع المربّع <code class="i">k</code> ثم موضع زاويته العليا اليسرى <code class="i">(i, j)</code> بحيث يبقى داخل الشبكة (<code class="i">i + k &lt;= r</code>). في الشبكة <code class="i">8 × 8</code> (رقعة الشطرنج) نحصل على <code class="i">204</code>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 56: أكبر مجموع لمقطع متتالٍ <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا <code class="i">MaxSubSum(int[] a)</code> تُرجع أكبر مجموع ممكن لمقطع متتالٍ غير فارغ من المصفوفة (القيم قد تكون سالبة).</p>
+      <details><summary class="small">تلميح</summary><div class="small">إذا بدأتم بـ <code class="i">best = 0</code> فماذا يحدث للمصفوفة <code class="i">{-3, -1, -2}</code>؟</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[] a = {2, -5, 3, 4, -2, 6, -10, 1};
+MaxSubSum(a)
+MaxSubSum(new int[] {-3, -1, -2})
+</pre>
+      <div class="out">11
+-1</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 56: أكبر مجموع لمقطع متتالٍ <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <pre class="code xxs">
+static int MaxSubSum(int[] a)
+{
+    int best = a[0];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        int s = 0;
+        for (int j = i; j &lt; a.Length; j++)
+        {
+            s += a[j];
+            if (s &gt; best)
+                best = s;
+        }
+    }
+    return best;
+}
+</pre>
+      <div class="small">لكل بداية <code class="i">i</code> نمدّ النهاية <code class="i">j</code> ونحدّث المجموع الجاري بدل إعادة الجمع (فنتجنب حلقة ثالثة). <code class="i">best</code> يبدأ من <code class="i">a[0]</code> وليس <code class="i">0</code> لأن كل الأعداد قد تكون سالبة. التعقيد <code class="i">n²</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 57: قيم مشتركة بلا تكرار <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا <code class="i">CommonDistinct(int[] a, int[] b)</code> تُرجع عدد القيم المختلفة في <code class="i">a</code> التي تظهر أيضًا في <code class="i">b</code> (كل قيمة تُعدّ مرة واحدة حتى لو تكرّرت).</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+int[] a = {1, 2, 2, 3, 5, 5};
+int[] b = {5, 2, 2, 9, 1};
+CommonDistinct(a, b)
+CommonDistinct(new int[] {4, 4}, b)
+</pre>
+      <div class="out">3
+0</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 57: قيم مشتركة بلا تكرار <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int CommonDistinct(int[] a, int[] b)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        bool seenBefore = false;
+        for (int j = 0; j &lt; i; j++)
+            if (a[j] == a[i])
+                seenBefore = true;
+</pre>
+        <pre class="code xxs">
+        if (!seenBefore)
+            for (int j = 0; j &lt; b.Length; j++)
+                if (b[j] == a[i])
+                {
+                    cnt++;
+                    break;
+                }
+    }
+    return cnt;
+}
+</pre>
+      </div>
+      <div class="small">الحلقة الأولى تتخطّى القيم التي ظهرت سابقًا في <code class="i">a</code> (نظرة إلى الوراء)، والثانية تبحث عن القيمة في <code class="i">b</code> وتتوقف عند أول ظهور (<code class="i">break</code> تخرج من الداخلية فقط).</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 58: تقويم الشهر <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا <code class="i">Calendar(int start, int days)</code> تطبع تقويم شهر: <code class="i">start</code> هو يوم أول الشهر (<code class="i">0</code> = الأحد ... <code class="i">6</code> = السبت) و<code class="i">days</code> عدد أيامه. أول سطر <code class="i">Su Mo Tu We Th Fr Sa</code>، وكل يوم يأخذ ثلاثة رموز.</p>
+      <details><summary class="small">تلميح</summary><div class="small">فكّروا في المصفوفة الثنائية الافتراضية: كل خانة <code class="i">(r, c)</code> ترقيمها <code class="i">r * 7 + c</code>، ثم أزيحوها بـ <code class="i">start</code>.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+Calendar(3, 30);
+</pre>
+      <div class="out">Su Mo Tu We Th Fr Sa
+          1  2  3  4 
+ 5  6  7  8  9 10 11 
+12 13 14 15 16 17 18 
+19 20 21 22 23 24 25 
+26 27 28 29 30       </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 58: تقويم الشهر <span class="lvl l3">صعب</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static void Calendar(int start, int days)
+{
+    Console.WriteLine("Su Mo Tu We Th Fr Sa");
+    int rows = (start + days + 6) / 7;
+    for (int r = 0; r &lt; rows; r++)
+    {
+        for (int c = 0; c &lt; 7; c++)
+</pre>
+        <pre class="code xxs">
+        {
+            int d = r * 7 + c - start + 1;
+            if (d &lt; 1 || d &gt; days)
+                Console.Write("   ");
+            else if (d &lt; 10)
+                Console.Write(" " + d + " ");
+            else
+                Console.Write(d + " ");
+        }
+        Console.WriteLine();
+    }
+}
+</pre>
+      </div>
+      <div class="small">عدد الأسطر <code class="i">(start + days + 6) / 7</code> (قسمة بالتقريب للأعلى). رقم اليوم في الخانة <code class="i">(r, c)</code> هو <code class="i">r * 7 + c - start + 1</code>؛ خارج المجال <code class="i">1..days</code> نطبع فراغًا.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 59: كم قسمًا متناظرًا في النص؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">اكتبوا <code class="i">PalSubstrings(string s)</code> تُرجع عدد المقاطع المتتالية من النص (من الموضع <code class="i">i</code> إلى <code class="i">j</code>) التي تُقرأ من الجهتين بنفس الشكل. المقاطع التي تختلف بمواضعها تُعدّ منفصلة حتى لو تطابق نصها.</p>
+      <details><summary class="small">تلميح</summary><div class="small">«aaa» فيه مقاطع: <code class="i">a</code> ثلاث مرات، <code class="i">aa</code> مرتان، <code class="i">aaa</code> مرة.</div></details>
+    </div>
+    <div>
+      <pre class="code xxs">
+PalSubstrings("abba")
+PalSubstrings("abc")
+PalSubstrings("aaa")
+</pre>
+      <div class="out">6
+3
+6</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 59: كم قسمًا متناظرًا في النص؟ <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="sol-body">
+      <div class="cols">
+        <pre class="code xxs">
+static int PalSubstrings(string s)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+        for (int j = i; j &lt; s.Length; j++)
+        {
+            bool pal = true;
+            int l = i, r = j;
+            while (l &lt; r)
+</pre>
+        <pre class="code xxs">
+            {
+                if (s[l] != s[r])
+                    pal = false;
+                l++;
+                r--;
+            }
+            if (pal)
+                cnt++;
+        }
+    return cnt;
+}
+</pre>
+      </div>
+      <div class="small">حلقتان لاختيار كل زوج <code class="i">(i, j)</code>، وحلقة ثالثة (<code class="i">while</code>) تفحص التناظر بمؤشرين يتقاربان. تعقيد <code class="i">n³</code>. مقطع من رمز واحد متناظر دائمًا.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>فهرس التمارين: <span class="lvl l1">سهل</span> (11)</h2>
+  <div class="cols c3">
+    <ul class="small">
+      <li><b>1</b> نوع اليوم <span class="muted tiny">[switch]</span></li>
+      <li><b>2</b> إشارة المرور <span class="muted tiny">[switch]</span></li>
+      <li><b>3</b> قيمة الرقم الروماني <span class="muted tiny">[switch]</span></li>
+      <li><b>4</b> ماذا تُرجع <span class="en">Foo</span>؟ <span class="muted tiny">[switch]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>16</b> مصفوفة الوحدة <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>17</b> لوحة الشطرنج <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>18</b> مجموع الزوايا <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>19</b> كم خانة أكبر من <span class="en">t</span>؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>20</b> تبديل صفّين <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>41</b> مربّع أرقام الأسطر <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>42</b> ماذا يُطبع؟ حلقة داخلية تبدأ من <span class="en">i</span> <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>فهرس التمارين: <span class="lvl l2">متوسط</span> (18)</h2>
+  <div class="cols c3">
+    <ul class="small">
+      <li><b>5</b> لوحة مفاتيح الهاتف <span class="muted tiny">[switch]</span></li>
+      <li><b>6</b> سعر التذاكر <span class="muted tiny">[switch]</span></li>
+      <li><b>7</b> آلة الشريط الصغيرة <span class="muted tiny">[switch]</span></li>
+      <li><b>8</b> ماذا تُرجع <span class="en">Sod</span>؟ وما هدفها؟ <span class="muted tiny">[switch]</span></li>
+      <li><b>21</b> مجموع إطار المصفوفة <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>22</b> الصفّ الأكثر أصفارًا <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>23</b> مثلّث باسكال <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>24</b> تتبّع مصفوفة مثلّثية <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>25</b> ما هدف <span class="en">Mmm</span>؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>43</b> مستطيل مفرّغ <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>44</b> حرف <span class="en">X</span> <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>45</b> مثلّث فلويد <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>46</b> أزواج مجموعها يقبل القسمة <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>47</b> الأعداد التامّة <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>48</b> ثلاثيات أرقام متزايدة <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>49</b> طرق الدفع <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>50</b> كم عدد المقلوبات؟ <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>51</b> ما هدف <span class="en">Goo</span>؟ وكم مقارنة؟ <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>فهرس التمارين: <span class="lvl l3">صعب</span> (22)</h2>
+  <div class="cols c3">
+    <ul class="small">
+      <li><b>9</b> تتبّع: <span class="en">switch</span> داخل <span class="en">for</span> <span class="muted tiny">[switch]</span></li>
+      <li><b>10</b> الروبوت على الشبكة <span class="muted tiny">[switch]</span></li>
+      <li><b>11</b> البوابة الدوّارة (آلة حالات) <span class="muted tiny">[switch]</span></li>
+      <li><b>12</b> من روماني إلى عدد <span class="muted tiny">[switch]</span></li>
+      <li><b>13</b> هل هذا تاريخ صحيح؟ <span class="muted tiny">[switch]</span></li>
+      <li><b>14</b> قراءة الرقم رقمًا رقمًا <span class="muted tiny">[switch]</span></li>
+      <li><b>26</b> من فاز في إكس–أو؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>27</b> تدوير المصفوفة 90 درجة <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>28</b> ملء المصفوفة بشكل أفعواني <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>29</b> كاسحة الألغام <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>30</b> نقاط السرج <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>31</b> هل المربّع سحري؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>32</b> ترتيب كل صفّ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>33</b> ضرب المصفوفات <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>34</b> كم طريقًا في الشبكة؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>52</b> هرم رقمي متناظر <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>53</b> الساعة الرملية <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>54</b> ثلاثيات فيثاغورس <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>55</b> كم مربّعًا في الشبكة؟ <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>56</b> أكبر مجموع لمقطع متتالٍ <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>57</b> قيم مشتركة بلا تكرار <span class="muted tiny">[حلقات متداخلة]</span></li>
+      <li><b>58</b> تقويم الشهر <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>فهرس التمارين: <span class="lvl l4">تحدٍّ</span> (8)</h2>
+  <div class="cols c3">
+    <ul class="small">
+      <li><b>15</b> حاسبة الصيغة اللاحقة <span class="muted tiny">[switch]</span></li>
+      <li><b>35</b> ملء حلزوني <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>36</b> لعبة الحياة: جيل واحد <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>37</b> هل شبكة سودوكو <span class="en">4×4</span> صحيحة؟ <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>38</b> ملكات لا تتهاجم <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>39</b> مستطيلات الزوايا <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+    </ul>
+    <ul class="small">
+      <li><b>40</b> مربّع سحري فردي <span class="muted tiny">[مصفوفات ثنائية]</span></li>
+      <li><b>59</b> كم قسمًا متناظرًا في النص؟ <span class="muted tiny">[حلقات متداخلة]</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>الخلاصة: عدد التمارين</h2>
+  <table>
+    <tr><th>الموضوع</th><th>سهل</th><th>متوسط</th><th>صعب</th><th>تحدٍّ</th><th>المجموع</th></tr>
+    <tr><td><span class="en">switch</span></td><td>4</td><td>4</td><td>6</td><td>1</td><td><b>15</b></td></tr>
+    <tr><td>مصفوفات ثنائية</td><td>5</td><td>5</td><td>9</td><td>6</td><td><b>25</b></td></tr>
+    <tr><td>حلقات متداخلة</td><td>2</td><td>9</td><td>7</td><td>1</td><td><b>19</b></td></tr>
+    <tr><td><b>الكل</b></td><td><b>11</b></td><td><b>18</b></td><td><b>22</b></td><td><b>8</b></td><td><b>59</b></td></tr>
+  </table>
+  <div class="callout">لكل تمرين حلّ كامل ومثال مُشغَّل. اختاروا من الفهرس بحسب الموضوع والمستوى.</div>
+</section>
+
+<section class="slide recap">
+  <h2>اقتراح لأربع مجموعات واجب</h2>
+  <ul>
+    <li><span class="lvl l1">سهل</span> <b>مجموعة 1:</b> التمارين <code class="i">1</code>، <code class="i">2</code>، <code class="i">16</code>، <code class="i">17</code>، <code class="i">41</code>، <code class="i">42</code></li>
+    <li><span class="lvl l2">متوسط</span> <b>مجموعة 2:</b> التمارين <code class="i">5</code>، <code class="i">6</code>، <code class="i">21</code>، <code class="i">22</code>، <code class="i">43</code>، <code class="i">44</code></li>
+    <li><span class="lvl l3">صعب</span> <b>مجموعة 3:</b> التمارين <code class="i">9</code>، <code class="i">10</code>، <code class="i">26</code>، <code class="i">27</code>، <code class="i">52</code>، <code class="i">53</code></li>
+    <li><span class="lvl l4">تحدٍّ</span> <b>مجموعة 4:</b> التمارين <code class="i">15</code>، <code class="i">35</code>، <code class="i">59</code></li>
+  </ul>
+  <div class="callout"><b class="h">فكرة</b>من يُنهي مجموعة بسهولة ينتقل إلى التي بعدها. من يحبّ التحدّي يجرّب تمرينًا إضافيًا من «تحدٍّ» كل أسبوع.</div>
+</section>
+
+</body>
+</html>

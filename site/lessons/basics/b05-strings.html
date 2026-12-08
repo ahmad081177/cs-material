@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السلاسل النصية (string)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="5">
+<meta name="lesson:id" content="B05">
+<meta name="lesson:summary" content="النص كسلسلة من الرموز: Length وفهرس الرمز s[i] وIndexOf وLastIndexOf وContains والدمج والمقارنة، وToUpper وToLower للمقارنة بدون حالة، ثم Substring وحلقة على النص (متقدّم).">
+<meta name="lesson:minutes" content="50">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>السلاسل النصية</h1>
+  <div class="sub">التعامل مع النص: <span class="en">string</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B05</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>كيف نسأل الحاسوب عن كلمة؟</h2>
+  <p>عندنا كلمة <code class="i">"Hello"</code> مخزّنة في متغيّر. نريد أن نعرف:</p>
+  <ul>
+    <li class="fragment">كم رمزًا فيها؟</li>
+    <li class="fragment">ما هو الرمز الأول؟ وما هو الأخير؟</li>
+    <li class="fragment">هل فيها الحرف <code class="i">l</code>؟ وفي أيّ مكان؟</li>
+    <li class="fragment">هل هي مساوية للكلمة <code class="i">"hello"</code>؟</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">اليوم</b>نتعلّم الأدوات التي تجيب عن هذه الأسئلة. وهي من أكثر ما يُسأل عنه في الامتحان.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التمييز بين الرمز <code class="i">char</code> والنص <code class="i">string</code> (<code class="i">'a'</code> مقابل <code class="i">"a"</code>).</li>
+    <li class="fragment">استعمال <code class="i">Length</code> والمؤشر <code class="i">s[i]</code> (يبدأ من 0) وحساب آخر مؤشر.</li>
+    <li class="fragment">استعمال <code class="i">IndexOf</code> و <code class="i">LastIndexOf</code> و <code class="i">Contains</code> وتفسير النتيجة <code class="i">-1</code>.</li>
+    <li class="fragment">دمج النصوص ومقارنتها بـ <code class="i">==</code>، والتعرّف على خطأ زمن التشغيل عند الخروج عن حدود النص.</li>
+    <li class="fragment">مقارنة نصوص بدون الاهتمام بالحالة باستعمال <code class="i">ToLower()</code> و <code class="i">ToUpper()</code>.</li>
+    <li class="fragment">تتبّع وكتابة مقاطع قصيرة تستعمل <code class="i">Substring</code> (متقدّم).</li>
+  </ul>
+</section>
+
+<!-- 4 STRING AS SEQUENCE -->
+<section class="slide">
+  <h2>النص = سلسلة من الرموز مرقّمة من 0</h2>
+  <p><span class="term">النص<span class="en">string</span></span> هو سلسلة من <span class="term">الرموز<span class="en">char</span></span>. كل رمز له رقم مكان يسمّى <span class="term">المؤشر<span class="en">index</span></span>.</p>
+  <div data-array="H,e,l,l,o" data-name="s" data-tags="0:first,4:last"></div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>العدّ يبدأ من <b>0</b> لا من 1. في <code class="i">"Hello"</code> خمسة رموز، ومؤشراتها: <code class="i">0 1 2 3 4</code>.</div>
+  <pre class="code fragment">
+string s = "Hello";
+  </pre>
+</section>
+
+<!-- 5 LENGTH -->
+<section class="slide">
+  <h2>الخاصية <span class="en">Length</span>: عدد الرموز</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="نخزّن نصًّا من 5 رموز|Length تعطي عدد الرموز|الفراغ أيضًا رمز يُحسب|النص الفارغ طوله 0">
+string s = "Hello";
+Console.WriteLine(s.Length);
+Console.WriteLine("a b".Length);
+Console.WriteLine("".Length);
+    </pre>
+    <div class="out fragment">5
+3
+0</div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b><code class="i">Length</code> بدون أقواس <code class="i">()</code>، وتُكتب بعد نقطة: <code class="i">s.Length</code>. وهي <b>عدد</b> الرموز وليست مؤشر آخر رمز.</div>
+</section>
+
+<!-- 6 INDEXER -->
+<section class="slide">
+  <h2>الوصول إلى رمز: <span class="en">s[i]</span></h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="s نصّ من 5 رموز|الرمز الأول عند المؤشر 0|الرمز الأخير عند المؤشر 4|آخر رمز دائمًا عند s.Length - 1">
+string s = "Hello";
+Console.WriteLine(s[0]);
+Console.WriteLine(s[4]);
+Console.WriteLine(s[s.Length - 1]);
+    </pre>
+    <div class="out fragment">H
+o
+o</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>المؤشرات الصحيحة من <code class="i">0</code> إلى <code class="i">s.Length - 1</code>. نتيجة <code class="i">s[i]</code> من النمط <code class="i">char</code>.</div>
+</section>
+
+<!-- 7 INDEXER WITH VARIABLE -->
+<section class="slide">
+  <h2>المؤشر قد يكون متغيّرًا أو تعبيرًا</h2>
+  <p>توقّعوا الناتج قبل أن تروه:</p>
+  <div class="cols">
+  <pre class="code">
+string s = "Hello";
+int i = 1;
+Console.WriteLine(s[i]);
+Console.WriteLine(s[i + 2]);
+Console.WriteLine(s[s.Length - 2]);
+  </pre>
+  <div class="out fragment">e
+l
+l</div></div>
+  <div class="callout fragment"><b class="h">كيف؟</b><code class="i">s[1]='e'</code> ثم <code class="i">s[3]='l'</code> ثم <code class="i">s[5-2]=s[3]='l'</code>. نحسب التعبير داخل القوسين أولًا.</div>
+</section>
+
+<!-- 7b MIDDLE CHAR -->
+<section class="slide">
+  <h2>مثال: الرمز الأوسط</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="نص من 5 رموز|5 / 2 = 2 (قسمة صحيحة) فنأخذ s[2]|نص من 4 رموز|4 / 2 = 2 فنأخذ s[2]: الرمز الثالث">
+string a = "Hello";
+Console.WriteLine(a[a.Length / 2]);
+string b = "Sara";
+Console.WriteLine(b[b.Length / 2]);
+    </pre>
+    <div class="out fragment">l
+r</div>
+  </div>
+  <div data-array="H,e,l,l,o" data-name="a" data-hl="2" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">ربط بدرس القسمة</b>المؤشر يجب أن يكون <code class="i">int</code>، و <code class="i">Length / 2</code> قسمة صحيحة تحذف الكسر. في الطول الفردي نحصل على الرمز الأوسط تمامًا.</div>
+</section>
+
+<!-- 8 CHAR VS STRING -->
+<section class="slide">
+  <h2>رمز أم نص؟ <span class="en">'a'</span> مقابل <span class="en">"a"</span></h2>
+  <table class="cmp">
+    <tr><th>الكتابة</th><th>النمط</th><th>ماذا يحمل؟</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">'a'</code></td><td><code class="i">char</code></td><td>رمز واحد بالضبط (علامة اقتباس مفردة)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">"a"</code></td><td><code class="i">string</code></td><td>نص (علامتا اقتباس مزدوجتان) ولو كان فيه رمز واحد</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">""</code></td><td><code class="i">string</code></td><td>نص فارغ، طوله 0 (لا يوجد <code class="i">''</code> فارغ)</td></tr>
+  </table>
+  <div class="cols fragment">
+    <pre class="code sm">
+char c = "H";
+    </pre>
+    <div class="out">error CS0029: Cannot implicitly convert type 'string' to 'char'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">إذن</b><code class="i">s[0]</code> رمز، فنقارنه بـ <code class="i">'H'</code> وليس بـ <code class="i">"H"</code>.</div>
+</section>
+
+<!-- 9 OUT OF RANGE -->
+<section class="slide">
+  <h2>خطأ زمن التشغيل: خارج حدود النص</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2" data-caps="طول النص 5، مؤشراته من 0 إلى 4|المؤشر 5 غير موجود!">
+string s = "Hello";
+Console.WriteLine(s[5]);
+    </pre>
+    <div class="out fragment">Unhandled exception.
+System.IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">خطأ «الواحد الزائد» (off-by-one)</b>أكثر خطأ شيوعًا: <code class="i">s[s.Length]</code> بدل <code class="i">s[s.Length - 1]</code>. الترجمة تنجح، والبرنامج يتوقف عند التشغيل. وكذلك <code class="i">s[-1]</code> وأيّ مؤشر على نصّ فارغ <code class="i">""</code>.</div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="slide">
+  <h2>اختبار سريع: المؤشرات <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">إذا كان <code class="i">string s = "Sara";</code> فماذا يعطي <code class="i">s[s.Length - 1]</code> ؟</div>
+    <button class="opt ltr">'S'</button><button class="opt ltr">'r'</button><button class="opt ltr">'a'</button><button class="opt">خطأ في زمن التشغيل</button>
+    <div class="why callout ok">الطول 4، فآخر مؤشر 3 وهو الرمز <code class="i">'a'</code>. أما <code class="i">s[s.Length]</code> فهو <code class="i">s[4]</code> ويسبّب خطأً.</div>
+  </div>
+</section>
+
+<!-- 11 INDEXOF -->
+<section class="slide">
+  <h2><span class="en">IndexOf</span>: أين يوجد؟</h2>
+  <p>تعطي <b>مؤشر أول ظهور</b> لرمز أو لنص جزئي داخل النص، وتعطي <code class="i">-1</code> إن لم تجده.</p>
+  <div data-array="H,e,l,l,o" data-name="s" data-hl="2,3"></div>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3" data-caps="أول l عند المؤشر 2|النص الجزئي lo يبدأ عند 3|z غير موجود فالنتيجة -1">
+Console.WriteLine(s.IndexOf('l'));
+Console.WriteLine(s.IndexOf("lo"));
+Console.WriteLine(s.IndexOf('z'));
+    </pre>
+    <div class="out fragment">2
+3
+-1</div>
+  </div>
+</section>
+
+<!-- 12 INDEXOF MORE -->
+<section class="slide">
+  <h2><span class="en">IndexOf</span> و <span class="en">LastIndexOf</span></h2>
+  <table class="cmp">
+    <tr><th>التعبير (على <code class="i">"Hello"</code>)</th><th>النتيجة</th><th>التفسير</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf('l')</code></td><td class="ltr">2</td><td>أول ظهور من اليسار</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.LastIndexOf('l')</code></td><td class="ltr">3</td><td>آخر ظهور (البحث من النهاية)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf("ll")</code></td><td class="ltr">2</td><td>مؤشر <b>بداية</b> النص الجزئي</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.LastIndexOf('H')</code></td><td class="ltr">0</td><td>ظهور واحد: الأول والأخير متطابقان</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf('h')</code></td><td class="ltr">-1</td><td>الأحرف حسّاسة للحالة: <code class="i">h</code> غير <code class="i">H</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">تذكّروا</b>كلتاهما تُرجعان مؤشرًا من البداية (من 0) دائمًا، وتُرجعان <code class="i">-1</code> عند عدم الوجود.</div>
+</section>
+
+<!-- 13 -1 USE -->
+<section class="slide">
+  <h2>الاستفادة من <span class="en">-1</span></h2>
+  <p>النتيجة <code class="i">-1</code> تخبرنا أن الرمز غير موجود. (الشرط <code class="i">if</code> في الدرس B07.)</p>
+  <div class="cols">
+  <pre class="code sm" data-walk="1|2-3|4|5" data-caps="موضع أول a|موضع آخر a، ونطبعهما|a غير موجود: -1|مؤشر بداية na">
+int pos = "banana".IndexOf('a');
+int last = "banana".LastIndexOf('a');
+Console.WriteLine(pos + " " + last);
+Console.WriteLine("banana".IndexOf('x'));
+Console.WriteLine("banana".IndexOf("na"));
+  </pre>
+  <div class="out fragment">1 5
+-1
+2</div></div>
+  <p class="fragment small">تحذير: <code class="i">s[s.IndexOf('x')]</code> يسبّب خطأً إذا لم يوجد الحرف (المؤشر -1).</p>
+</section>
+
+<!-- 14 CONTAINS -->
+<section class="slide">
+  <h2><span class="en">Contains</span>: هل يحتوي؟</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="نص جزئي موجود: true|غير موجود: false|الحالة مهمة|نتيجة Contains من النمط bool يمكن دمجها بـ &&">
+Console.WriteLine("Hello".Contains("ell"));
+Console.WriteLine("Hello".Contains("z"));
+Console.WriteLine("Hello".Contains("L"));
+Console.WriteLine("Hello".Contains("el") && "Hello".Contains("lo"));
+    </pre>
+    <div class="out fragment">True
+False
+False
+True</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفرق عن IndexOf</b><code class="i">Contains</code> تجيب بنعم/لا، و <code class="i">IndexOf</code> بالمكان: <code class="i">s.Contains(x)</code> تساوي <code class="i">s.IndexOf(x) != -1</code>.</div>
+</section>
+
+<!-- 15 CONCAT -->
+<section class="slide">
+  <h2>دمج النصوص بالعامل <span class="en">+</span></h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="نصّان|دمج مباشر بدون فراغ|نضيف فراغًا كنص بينهما|نضيف رمزًا">
+string a = "Ab", b = "cd";
+Console.WriteLine(a + b);
+Console.WriteLine(a + " " + b);
+Console.WriteLine(a + '!');
+    </pre>
+    <div class="out fragment">Abcd
+Ab cd
+Ab!</div>
+  </div>
+  <div class="callout fragment"><b class="h">فكرة</b>الدمج يُنتج نصًّا <b>جديدًا</b> ولا يغيّر النصّين الأصليين. (والاستيفاء <code class="i">$"…"</code> من الدرس B04 يفعل الشيء نفسه.)</div>
+</section>
+
+<!-- 16 CONCAT TRAP -->
+<section class="slide">
+  <h2>فخّ الدمج: النص مع الأعداد والرموز</h2>
+  <div class="cols">
+  <pre class="code sm">
+Console.WriteLine("n" + 5 + 3);
+Console.WriteLine("n" + (5 + 3));
+Console.WriteLine(5 + 3 + "n");
+Console.WriteLine('a' + 'b');
+Console.WriteLine("" + 'a' + 'b');
+  </pre>
+  <div class="out fragment">n53
+n8
+8n
+195
+ab</div></div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>التنفيذ من اليسار إلى اليمين، ومع <code class="i">string</code> النتيجة نص. أما <code class="i">char + char</code> فجمع أعداد (97 + 98). الحيلة: ابدؤوا بـ <code class="i">""</code>.</div>
+</section>
+
+<!-- 17 EQUALITY -->
+<section class="slide">
+  <h2>مقارنة النصوص بـ <span class="en">==</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="نصّان متطابقان تمامًا|حروف كبيرة وصغيرة تختلف|نستعمل != للاختلاف|رمز مع رمز نقارن بعلامة اقتباس مفردة">
+Console.WriteLine("abc" == "abc");
+Console.WriteLine("abc" == "ABC");
+Console.WriteLine("abc" != "abd");
+Console.WriteLine("Hello"[0] == 'H');
+    </pre>
+    <div class="out fragment">True
+False
+True
+True</div>
+  </div>
+  <div class="callout fragment"><b class="h">النتيجة</b>تعبير بولياني (<code class="i">true</code> أو <code class="i">false</code>). التساوي يتطلّب نفس الرموز والترتيب والحالة.</div>
+</section>
+
+<!-- 17b TOUPPER/TOLOWER -->
+<section class="slide">
+  <h2><span class="en">ToUpper</span> و <span class="en">ToLower</span>: تغيير حالة الأحرف</h2>
+  <p>العمليتان تُرجعان <b>نصًّا جديدًا</b> كل أحرفه كبيرة (<code class="i">ToUpper</code>) أو صغيرة (<code class="i">ToLower</code>). الأرقام والفراغات والرموز لا تتغيّر.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="نصّ فيه حروف كبيرة وصغيرة|كل الأحرف كبيرة|كل الأحرف صغيرة|النص الأصلي لم يتغيّر!|الأرقام والرموز تبقى كما هي">
+string s = "Hello World";
+Console.WriteLine(s.ToUpper());
+Console.WriteLine(s.ToLower());
+Console.WriteLine(s);
+Console.WriteLine("abc123!".ToUpper());
+    </pre>
+    <div class="out fragment">HELLO WORLD
+hello world
+Hello World
+ABC123!</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>كتابة <code class="i">s.ToUpper();</code> وحدها لا تفعل شيئًا، لأن النص لا يتغيّر من الداخل. احفظوا النتيجة: <code class="i">s = s.ToUpper();</code> وتذكّروا الأقواس <code class="i">()</code>.</div>
+</section>
+
+<!-- 17c CASE-INSENSITIVE COMPARE -->
+<section class="slide">
+  <h2>مقارنة بدون الاهتمام بالحالة</h2>
+  <p>هل <code class="i">"Haifa"</code> و <code class="i">"hAIFA"</code> نفس الكلمة؟ بالعامل <code class="i">==</code> لا. الحيلة: نحوّل الاثنين إلى نفس الحالة ثم نقارن.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="نصّان يختلفان في الحالة فقط|مقارنة مباشرة|نحوّل الاثنين إلى أحرف صغيرة ثم نقارن|تنظيف المُدخَل: نقرأ ونحوّل مباشرة|والآن المقارنة مع yes تنجح">
+string a = "Haifa", b = "hAIFA";
+Console.WriteLine(a == b);
+Console.WriteLine(a.ToLower() == b.ToLower());
+string ans = Console.ReadLine().ToLower();
+Console.WriteLine(ans == "yes");
+    </pre>
+    <div class="out fragment">False
+True
+<span class="in">YeS</span>
+True</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نمط «توحيد الحالة» (normalising)</b>عند قراءة إجابة من المستخدم حوّلوها إلى أحرف صغيرة أولًا، فلا يهمّ إن كتب <code class="i">YES</code> أو <code class="i">Yes</code> أو <code class="i">yes</code>.</div>
+</section>
+
+<!-- 18 IMMUTABLE -->
+<section class="slide">
+  <h2>النص لا يتغيّر من الداخل <span class="tag">فكرة</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+string s = "Hello";
+s[0] = 'J';
+    </pre>
+    <div class="out fragment">error CS0200: ... 'string.this[int]'
+cannot be assigned to -- it is read only</div>
+  </div>
+  <p class="fragment small">الحل: نبني نصًّا جديدًا ونضعه في المتغيّر.</p>
+  <div class="cols">
+  <pre class="code sm fragment">
+string t = s;
+s = "J" + s.Substring(1);
+Console.WriteLine(s + " " + t);
+  </pre>
+  <div class="out fragment">Jello Hello</div></div>
+</section>
+
+<!-- 19 CHAR ARITHMETIC -->
+<section class="slide">
+  <h2>الرمز عدد: <code class="i">'a'=97</code> و <code class="i">'0'=48</code></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="رقم الرمز a|الرمز التالي: نحوّل الناتج إلى char|بدون التحويل الناتج عدد|رمز رقم ناقص '0' يعطي قيمته|رقم الرمز '7' هو 55">
+char c = 'a';
+Console.WriteLine((char)(c + 1));
+Console.WriteLine(c + 1);
+Console.WriteLine('7' - '0');
+Console.WriteLine((int)'7');
+    </pre>
+    <div class="out fragment">b
+98
+7
+55</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">للتذكّر</b><code class="i">c - '0'</code> تحوّل رمز رقم إلى قيمته، و <code class="i">(char)(c + 1)</code> تعطي الرمز التالي.</div>
+</section>
+
+<!-- 19b CHAR ALPHABET -->
+<section class="slide">
+  <h2>أمثلة: الحروف مرتّبة كالأعداد</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="الحرف الذي يبعد 3 عن a|آخر حرف كبير: A + 25|بُعد c عن a في الأبجدية|الحرف التالي للرمز الأول من Hello">
+Console.WriteLine((char)('a' + 3));
+Console.WriteLine((char)('A' + 25));
+Console.WriteLine('c' - 'a');
+Console.WriteLine((char)("Hello"[0] + 1));
+    </pre>
+    <div class="out fragment">d
+Z
+2
+I</div>
+  </div>
+  <div class="callout fragment"><b class="h">الفكرة</b>الحروف الصغيرة متتالية في الجدول (<code class="i">a</code> ثم <code class="i">b</code> ...) وكذلك الكبيرة. فالفرق بين حرفين يعطي <b>عدد المسافات</b> بينهما، والجمع على حرف ثم <code class="i">(char)</code> يعطي حرفًا جديدًا.</div>
+</section>
+
+<!-- 20 MISTAKES -->
+<section class="slide">
+  <h2>أخطاء شائعة في هذا الدرس</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>لماذا؟</th><th>الصحيح</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[s.Length]</code></td><td>آخر مؤشر هو الطول ناقص 1</td><td class="ltr"><code class="i">s[s.Length-1]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.Length()</code></td><td>Length خاصية بلا أقواس</td><td class="ltr"><code class="i">s.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] == "H"</code></td><td>مقارنة char مع string</td><td class="ltr"><code class="i">s[0] == 'H'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] = 'J'</code></td><td>النص غير قابل للتعديل</td><td class="ltr"><code class="i">s = "J" + s.Substring(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.ToUpper();</code></td><td>النص لا يتغيّر والنتيجة ضاعت</td><td class="ltr"><code class="i">s = s.ToUpper();</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">'a' + 'b'</code></td><td>جمع أعداد (195)</td><td class="ltr"><code class="i">"" + 'a' + 'b'</code></td></tr>
+  </table>
+</section>
+
+<!-- 21 SECTION -->
+<section class="slide section">
+  <div class="num">متقدّم</div>
+  <h2>قصّ جزء من النص: <span class="en">Substring</span></h2>
+</section>
+
+<!-- 22 SUBSTRING 1 -->
+<section class="slide">
+  <h2><span class="en">Substring</span>: قصّ جزء من النص <span class="tag">متقدّم</span></h2>
+  <div data-array="H,e,l,l,o" data-name="s" data-hl="1,2,3"></div>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="من المؤشر 1 حتى النهاية|من المؤشر 1 بطول 3 رموز (الوسيط الثاني هو الطول وليس مؤشر النهاية)|بداية 0 وطول 1: الرمز الأول كنص|من المؤشر 3 حتى النهاية: آخر رمزين">
+Console.WriteLine(s.Substring(1));
+Console.WriteLine(s.Substring(1, 3));
+Console.WriteLine(s.Substring(0, 1));
+Console.WriteLine(s.Substring(3));
+    </pre>
+    <div class="out fragment">ello
+ell
+H
+lo</div>
+  </div>
+</section>
+
+<!-- 23 SUBSTRING EDGE -->
+<section class="slide">
+  <h2>حدود <span class="en">Substring</span> <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+string s = "Hello";
+Console.WriteLine("[" + s.Substring(5) + "]");
+Console.WriteLine(s.Substring(3, 5));
+    </pre>
+    <div>
+      <div class="out fragment">[]</div>
+      <div class="out fragment">Unhandled exception.
+System.ArgumentOutOfRangeException:
+Index and length must refer to a location
+within the string. (Parameter 'length')</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>يجب أن يكون <code class="i">start + len &lt;= s.Length</code>. بداية تساوي الطول تعطي نصًّا فارغًا، وأكثر من ذلك (أو طول زائد) يسبّب <code class="i">ArgumentOutOfRangeException</code>. وهو خطأ زمن تشغيل أيضًا.</div>
+</section>
+
+<!-- 24 EMAIL -->
+<section class="slide">
+  <h2>مثال: فصل اسم المستخدم عن النطاق <span class="tag">متقدّم</span></h2>
+  <p>نبحث عن علامة <code class="i">@</code> ثم نقصّ ما قبلها وما بعدها.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="عنوان بريد|مؤشر العلامة @ (هنا 4)|ما قبلها: من 0 وطول at|ما بعدها: من at+1 حتى النهاية">
+string m = "dana@mail.com";
+int at = m.IndexOf('@');
+Console.WriteLine(m.Substring(0, at));
+Console.WriteLine(m.Substring(at + 1));
+    </pre>
+    <div class="out fragment">dana
+mail.com</div>
+  </div>
+  <div class="callout fragment"><b class="h">نمط مفيد</b>نفس الفكرة لفصل الاسم الأول عن الأخير: <code class="i">full = "Sara Omar"</code> فنبحث عن الفراغ <code class="i">' '</code> وقد أعطتنا النتيجة <code class="i">Sara</code> و <code class="i">Omar</code>.</div>
+</section>
+
+<!-- 24b CAPITALISE -->
+<section class="slide">
+  <h2>مثال: جعل أول حرف كبيرًا <span class="tag">متقدّم</span></h2>
+  <p>نريد تحويل <code class="i">"aHMAD"</code> إلى <code class="i">"Ahmad"</code>: أول رمز كبير والباقي صغير. نجمع <code class="i">Substring</code> مع <code class="i">ToUpper</code> و <code class="i">ToLower</code>.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="الاسم كما كتبه المستخدم|أول رمز كنص، نحوّله إلى حرف كبير|الباقي من المؤشر 1، نحوّله إلى صغير|ندمج القطعتين|النتيجة">
+string n = "aHMAD";
+string first = n.Substring(0, 1).ToUpper();
+string rest = n.Substring(1).ToLower();
+string res = first + rest;
+Console.WriteLine(res);
+    </pre>
+    <div class="out fragment">Ahmad</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لماذا <code class="i">Substring(0, 1)</code> وليس <code class="i">n[0]</code>؟</b>لأن <code class="i">n[0]</code> رمز (<code class="i">char</code>) وليس له <code class="i">ToUpper()</code> بلا وسيط: <code class="i">n[0].ToUpper()</code> خطأ ترجمة <code class="i">CS1501</code>. و <code class="i">Substring(0, 1)</code> تعطي نصًّا طوله 1. وعلى نصّ فارغ <code class="i">""</code> تسبّب خطأ زمن تشغيل.</div>
+</section>
+
+<!-- 25 LOOP PREVIEW -->
+<section class="slide">
+  <h2>معاينة: المرور على كل رموز النص <span class="tag">متقدّم</span></h2>
+  <p>الحلقة <code class="i">for</code> (B09) والشرط <code class="i">if</code> (B07) سنتعلّمهما لاحقًا بالتفصيل. هنا نرى فقط الفكرة: المؤشر <code class="i">i</code> يتغيّر من 0 حتى آخر رمز.</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+string t = "hello";
+int count = 0;
+for (int i = 0; i &lt; t.Length; i++)
+{
+    if (t[i] == 'l') count++;
+}
+Console.WriteLine(count);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>t[i]</th><th>t[i]=='l'</th><th>count</th></tr>
+      <tr><td>0</td><td>h</td><td>false</td><td>0</td></tr>
+      <tr><td>1</td><td>e</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>l</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>l</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>o</td><td>false</td><td>2</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">2</div>
+</section>
+
+<!-- 25b COUNT IGNORING CASE -->
+<section class="slide">
+  <h2>مثال: عدّ حرف بدون الاهتمام بالحالة <span class="tag">متقدّم</span></h2>
+  <p>كم مرة يظهر الحرف <code class="i">e</code> (كبيرًا أو صغيرًا) في <code class="i">"Eve ate Eggs"</code>؟ نحوّل النص إلى أحرف صغيرة أولًا ثم نعدّ.</p>
+  <div class="cols">
+    <pre class="code xs">
+string w = "Eve ate Eggs";
+string t = w.ToLower();
+int c1 = 0, c2 = 0;
+for (int i = 0; i &lt; w.Length; i++)
+{
+    if (w[i] == 'e') c1++;
+    if (t[i] == 'e') c2++;
+}
+Console.WriteLine(c1 + " " + c2);
+    </pre>
+    <div>
+      <div class="out fragment">2 4</div>
+      <div class="callout fragment"><b class="h">لماذا؟</b><code class="i">t</code> هو <code class="i">"eve ate eggs"</code>. في <code class="i">w</code> الحرفان <code class="i">'E'</code> الكبيران لا يساويان <code class="i">'e'</code>، فيُهمَلان في <code class="i">c1</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 EXAM 1 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> <span class="lvl l3">صعب</span></h2>
+  <p>ما الذي تطبعه الشيفرة التالية؟ (اكتبوا كل سطر ناتج.)</p>
+  <div class="cols">
+    <pre class="code sm">
+string w = "banana";
+int a = w.IndexOf('a');
+int b = w.LastIndexOf('a');
+int c = w.IndexOf("na");
+int d = w.IndexOf('x');
+Console.WriteLine(a + b);
+Console.WriteLine(w.Substring(c, 2) + d);
+Console.WriteLine(w[a] + "" + w[b - 1]);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">6
+na-1
+an</div>
+      <div class="small">قيم: <code class="i">a=1, b=5, c=2, d=-1</code>. السطر الأول جمع أعداد 1+5. الثاني <code class="i">"na"+(-1)</code>. الثالث <code class="i">w[1]='a'</code> و <code class="i">w[4]='n'</code>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، أسئلة «ماذا تطبع الشيفرة؟» في الفصل الأول</div>
+</section>
+
+<!-- 27 EXAM 2 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">رمز وعدد</span> <span class="lvl l2">متوسط</span></h2>
+  <p>في المتغيّر <code class="i">s</code> رقم امتحان. ماذا يطبع كل سطر؟ وما الفرق بين السطرين الثاني والثالث؟</p>
+  <div class="cols">
+    <pre class="code sm">
+string s = "exam2026";
+Console.WriteLine(s.Length);
+Console.WriteLine(s[4] + s[5]);
+Console.WriteLine("" + s[4] + s[5]);
+Console.WriteLine(s[s.Length - 1] - '0');
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">8
+98
+20
+6</div>
+      <div class="small"><code class="i">'2'+'0'</code> جمع رقمي الرمزين 50 و 48 = 98. أما الدمج مع <code class="i">""</code> فيعطي <code class="i">"20"</code>. آخر سطر: <code class="i">'6' - '0'</code> يعطي العدد 6.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 28 EXAM 3 -->
+<section class="slide exam">
+  <h2>اكتبوا برنامجًا <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p>المتغيّر <code class="i">email</code> يحمل عنوان بريد، مثل <code class="i">"dana@mail.com"</code>. اكتبوا مقطعًا يطبع سطرين: <code class="i">User: …</code> و <code class="i">Domain: …</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string email = "dana@mail.com";
+int at = email.IndexOf('@');
+Console.WriteLine("User: " + email.Substring(0, at));
+Console.WriteLine("Domain: " + email.Substring(at + 1));
+    </pre>
+    <div class="out">User: dana
+Domain: mail.com</div></div>
+    <div class="small">تحقّقوا من الحالة الخاصة: ماذا يحدث إذا لم تكن <code class="i">@</code> موجودة؟ (<code class="i">at = -1</code> فيسبّب <code class="i">Substring(0, -1)</code> خطأً.)</div>
+  </details>
+</section>
+
+<!-- 28b EXAM 4 -->
+<section class="slide exam">
+  <h2>اكتبوا برنامجًا <span class="tag">كتابة</span> <span class="lvl l1">سهل</span></h2>
+  <p>اكتبوا برنامجًا يقرأ اسمًا ويطبع في ثلاثة أسطر: أول رمز، آخر رمز، وعدد الرموز.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string name = Console.ReadLine();
+Console.WriteLine("First: " + name[0]);
+Console.WriteLine("Last: " + name[name.Length - 1]);
+Console.WriteLine("Length: " + name.Length);
+    </pre>
+    <div class="out"><span class="in">Sara</span>
+First: S
+Last: a
+Length: 4</div></div>
+    <div class="small muted">الأقواس هنا غير لازمة لأن <code class="i">name.Length</code> عدد يُلصَق بنصّ.</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، سؤال 3 (معالجة نص بسيطة)</div>
+</section>
+
+<!-- 28c EXAM 5 -->
+<section class="slide exam">
+  <h2>اكتبوا برنامجًا <span class="tag">ToLower / ToUpper</span> <span class="lvl l2">متوسط</span></h2>
+  <p>يقرأ البرنامج كلمة ويطبع <code class="i">True</code> إذا كان أول رمز فيها يساوي آخر رمز (بدون الاهتمام بالحالة)، وإلا يطبع <code class="i">False</code>. (اطبعوا نتيجة المقارنة مباشرة؛ الشرط <code class="i">if</code> في الدرس B07.)</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string w = Console.ReadLine().ToLower();
+Console.WriteLine(w[0] == w[w.Length - 1]);
+    </pre>
+    <div class="out"><span class="in">Level</span>
+True</div></div>
+    <div class="small">لو قارنّا <code class="i">"Level"[0]</code> مع <code class="i">"Level"[4]</code> بدون <code class="i">ToLower()</code> لحصلنا على <code class="i">False</code> (الرمزان <code class="i">'L'</code> و <code class="i">'l'</code> مختلفان). حوّلنا النص <b>قبل</b> أخذ الرموز.</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، معالجة نص بسيطة</div>
+</section>
+
+<!-- 29 QUIZ 2 -->
+<section class="slide">
+  <h2>اختبار سريع: ماذا يطبع؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q"><code class="i">Console.WriteLine("Level"[0] == "Level"[4]);</code> ما الناتج؟</div>
+    <button class="opt ltr">False</button><button class="opt ltr">True</button><button class="opt">خطأ في الترجمة</button>
+    <div class="why callout ok">الرمزان <code class="i">'L'</code> (مؤشر 0) و <code class="i">'l'</code> (مؤشر 4) مختلفان في الحالة، فالنتيجة False. الحالة مهمة دائمًا.</div>
+  </div>
+</section>
+
+<!-- 30 RECAP -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>النص سلسلة رموز مؤشراتها <code class="i">0 … s.Length-1</code>. <code class="i">s[i]</code> رمز من النمط <code class="i">char</code>.</li>
+    <li><code class="i">'a'</code> رمز، <code class="i">"a"</code> نص. الخروج عن الحدود يسبّب <code class="i">IndexOutOfRangeException</code>.</li>
+    <li><code class="i">IndexOf</code> و <code class="i">LastIndexOf</code> تعطيان مؤشرًا أو <code class="i">-1</code>. <code class="i">Contains</code> تعطي <code class="i">bool</code>.</li>
+    <li>الدمج بـ <code class="i">+</code> ينتج نصًّا جديدًا. المقارنة بـ <code class="i">==</code>. النص لا يُعدَّل من الداخل.</li>
+    <li><code class="i">ToLower()</code> و <code class="i">ToUpper()</code> تُرجعان نصًّا جديدًا؛ نستعملهما قبل المقارنة أو العدّ لنتجاهل الحالة.</li>
+    <li>(متقدّم) <code class="i">Substring(start)</code> و <code class="i">Substring(start, len)</code>، والمرور على النص بحلقة <code class="i">for</code>.</li>
+  </ul>
+</section>
+
+<!-- 31 HOMEWORK -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> لـ <code class="i">string s = "Programming";</code> اكتبوا بالتتبّع قيم: <code class="i">s.Length</code> و <code class="i">s[0]</code> و <code class="i">s[s.Length - 1]</code> و <code class="i">s.IndexOf('g')</code> و <code class="i">s.LastIndexOf('g')</code>.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يطبع أول رمز وآخر رمز من نص معطى، ثم طوله.</li>
+    <li><span class="lvl l2">متوسط</span> ما الفرق بين <code class="i">"3" + 4</code> و <code class="i">'3' + 4</code> و <code class="i">'3' - '0' + 4</code>؟ جرّبوا وفسّروا.</li>
+    <li><span class="lvl l3">صعب</span> (متقدّم) اكتبوا برنامجًا يفصل <code class="i">"Sara Omar"</code> إلى الاسم الأول والاسم الأخير باستعمال <code class="i">IndexOf</code> و <code class="i">Substring</code>.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا عبارة تطبع <code class="i">True</code> إذا كان النص المُدخَل يساوي <code class="i">"Bagrut"</code> بغضّ النظر عن الحالة.</li>
+    <li><span class="lvl l2">متوسط</span> (متقدّم) اكتبوا مقطعًا يحوّل <code class="i">"sARA"</code> إلى <code class="i">"Sara"</code> (أول رمز كبير والباقي صغير).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: برنامج يطبع هل أول رمز في نص يساوي آخر رمز فيه (مثل <code class="i">"level"</code>)، دون حلقات.</li>
+  </ol>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 33 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>حلّ الواجب (للمراجعة بعد المحاولة)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 1: Programming</summary>
+      <p class="small"><code class="i">Length</code> = 11 · <code class="i">s[0]</code> = <code class="i">'P'</code> · <code class="i">s[s.Length - 1]</code> = <code class="i">'g'</code> · <code class="i">IndexOf('g')</code> = 3 · <code class="i">LastIndexOf('g')</code> = 10</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 2: أول وآخر رمز وطول</summary>
+      <pre class="code xxs">
+string s = "Hello";
+Console.WriteLine(s[0]);
+Console.WriteLine(s[s.Length - 1]);
+Console.WriteLine(s.Length);
+      </pre>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 3: ثلاث مقارنات</summary>
+      <p class="small"><code class="i">"3" + 4</code> ← نص <code class="i">34</code> · <code class="i">'3' + 4</code> ← <code class="i">51 + 4 = 55</code> (الرمز عدد) · <code class="i">'3' - '0' + 4</code> ← <code class="i">3 + 4 = 7</code></p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">صعب</span> 4 (متقدّم) و 7 ★</summary>
+      <pre class="code xxs">
+string full = "Sara Omar";
+int sp = full.IndexOf(' ');
+Console.WriteLine(full.Substring(0, sp));
+Console.WriteLine(full.Substring(sp + 1));
+Console.WriteLine(full[0] == full[full.Length - 1]);
+      </pre>
+      <p class="small">يطبع <code class="i">Sara</code> ثم <code class="i">Omar</code> ثم <code class="i">False</code>. (لـ <code class="i">"level"</code> تطبع <code class="i">True</code>.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33b HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب (تابع)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 5: مقارنة بدون حالة</summary>
+      <pre class="code xxs">
+string x = Console.ReadLine();
+Console.WriteLine(x.ToLower() == "bagrut");
+      </pre>
+      <p class="small">للمُدخَل <code class="i">BaGrUt</code> تطبع <code class="i">True</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 6 (متقدّم): أول حرف كبير</summary>
+      <pre class="code xxs">
+string n = "sARA";
+n = n.Substring(0, 1).ToUpper()
+  + n.Substring(1).ToLower();
+Console.WriteLine(n);
+      </pre>
+      <p class="small">يطبع <code class="i">Sara</code>.</p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

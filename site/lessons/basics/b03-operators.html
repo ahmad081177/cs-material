@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العمليات الحسابية والعوامل</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="3">
+<meta name="lesson:id" content="B03">
+<meta name="lesson:summary" content="العوامل + - * / %، الأولويات والأقواس، استعمالات القسمة والباقي (زوجي/فردي، أرقام العدد، الدقائق والثواني)، العوامل المركّبة و ++ و --، وتتبّع التعابير.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>العمليات الحسابية</h1>
+  <div class="sub">الجمع والقسمة والباقي، وما بينها من أولويات</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B03</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>في المكتبة: كم يُدفع وكم يعود؟</h2>
+  <p>اشترت ليلى 3 دفاتر، سعر كلّ دفتر 15 شيكلًا، ودفعت ورقة من فئة 100 شيكل.</p>
+  <p class="fragment"><b>كم الحساب؟ وكم الباقي الذي يردّه البائع؟</b></p>
+  <div class="cols fragment">
+    <div class="callout"><b class="h">الحساب</b><code class="i">3 * 15 = 45</code></div>
+    <div class="callout ok"><b class="h">الباقي</b><code class="i">100 - 45 = 55</code></div>
+  </div>
+  <p class="fragment">في هذا الدرس نتعلّم كيف يحسب البرنامج، وكيف نطلب منه حسابات أذكى: كم ورقة من فئة 10 ندفع؟ وهل العدد زوجي؟ وما رقم آحاده؟</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">استعمال العوامل <code class="i">+ - * / %</code> على <code class="i">int</code> و <code class="i">double</code>، وتحديد نمط الناتج.</li>
+    <li class="fragment">حساب قيمة تعبير حسابي حسب <b>الأولويات</b> والأقواس.</li>
+    <li class="fragment">استعمال <code class="i">%</code> و <code class="i">/</code> في مسائل: زوجي/فردي، أرقام العدد، تحويل الثواني، الفكّة.</li>
+    <li class="fragment">استعمال العوامل المركّبة <code class="i">+= -= *= /= %=</code> و <code class="i">++</code> و <code class="i">--</code>.</li>
+    <li class="fragment">تتبّع سلسلة تعابير في جدول وكتابة ما يطبعه البرنامج.</li>
+  </ul>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== OPERATORS TABLE ========== -->
+<section class="slide">
+  <h2>العوامل الحسابية الخمسة</h2>
+  <table class="cmp">
+    <tr><th>العامل <span class="en tiny">(operator)</span></th><th>المعنى</th><th>مثال</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">+</code></td><td>جمع</td><td class="ltr"><code class="i">17 + 5</code></td><td class="ltr">22</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">-</code></td><td>طرح</td><td class="ltr"><code class="i">17 - 5</code></td><td class="ltr">12</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">*</code></td><td>ضرب</td><td class="ltr"><code class="i">17 * 5</code></td><td class="ltr">85</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">/</code></td><td>قسمة</td><td class="ltr"><code class="i">17 / 5</code></td><td class="ltr">3 &nbsp;(قسمة صحيحة)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">%</code></td><td><b>الباقي</b> (modulo)</td><td class="ltr"><code class="i">17 % 5</code></td><td class="ltr">2</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">لاحظوا</b>الضرب <code class="i">*</code> وليس <code class="i">x</code>، ولا يمكن حذفه: <code class="i">2a</code> خطأ، والصواب <code class="i">2 * a</code>.</div>
+</section>
+
+<!-- 5 ========== BOOKS ========== -->
+<section class="slide">
+  <h2>مثال 1: حساب الدفاتر</h2>
+  <div class="cols">
+    <div>
+      <pre class="code lnum" data-walk="1|2|3|4-5"
+           data-caps="عدد الدفاتر وسعر الدفتر|المبلغ الإجمالي: ضرب|الباقي من ورقة 100: طرح|نطبع المبلغ ثم الباقي">
+int books = 3, price = 15;
+int total = books * price;
+int change = 100 - total;
+Console.WriteLine(total);
+Console.WriteLine(change);
+      </pre>
+    </div>
+    <div class="out fragment">45
+55</div>
+  </div>
+  <div class="callout fragment"><b class="h">النمط</b>نخزّن نتيجة كل حساب في متغيّر له اسم واضح، ثم نستعمله. وإذا تغيّر السعر غيّرناه في مكان واحد.</div>
+</section>
+
+<!-- 6 ========== DIVISION RECAP ========== -->
+<section class="slide">
+  <h2>القسمة: صحيحة أم عشرية؟</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(17 / 5);
+Console.WriteLine(17 / 5.0);
+Console.WriteLine(17.0 / 5);
+Console.WriteLine(17.5 / 5);
+    </pre>
+    <div class="out fragment">3
+3.4
+3.4
+3.5</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">تذكير من الدرس السابق</b><code class="i">int / int</code> يعطي <code class="i">int</code> ويحذف الكسر. وإذا كان أحد الطرفين <code class="i">double</code> فالناتج <code class="i">double</code>. وقاعدة النمط نفسها تنطبق على <code class="i">+ - *</code>.</div>
+</section>
+
+<!-- 7 ========== MODULO ========== -->
+<section class="slide">
+  <h2>عامل الباقي <code class="i">%</code></h2>
+  <div class="callout"><b class="h">الفكرة</b>القسمة الصحيحة تعطي <b>خارج القسمة</b> (<code class="i">/</code>) و<b>الباقي</b> (<code class="i">%</code>). مثلًا 17 ÷ 5: <code class="i">17 = 5 * 3 + 2</code> إذن <code class="i">17 / 5 = 3</code> و <code class="i">17 % 5 = 2</code>.</div>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine(17 % 5);
+Console.WriteLine(10 % 2);
+Console.WriteLine(3 % 7);
+Console.WriteLine(20 % 4);
+Console.WriteLine(0 % 5);
+    </pre>
+    <div class="out fragment">2
+0
+3
+0
+0</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">الباقي دائمًا <b>أصغر من المقسوم عليه</b>: نتيجة <code class="i">n % 5</code> بين 0 و 4.</li>
+    <li class="fragment">إذا كان المقسوم أصغر من المقسوم عليه: <code class="i">3 % 7 = 3</code> (7 لا تدخل في 3 أبدًا).</li>
+    <li class="fragment">إذا انقسم تمامًا فالباقي 0.</li>
+  </ul>
+</section>
+
+<!-- 8 ========== EVEN / ODD ========== -->
+<section class="slide">
+  <h2>استعمال 1: اختبار زوجي / فردي</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(14 % 2);
+Console.WriteLine(7 % 2);
+Console.WriteLine(0 % 2);
+Console.WriteLine(25 % 2);
+    </pre>
+    <div class="out fragment">0
+1
+0
+1</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b><code class="i">n % 2 == 0</code> ← العدد <b>زوجي</b>. <code class="i">n % 2 == 1</code> ← العدد <b>فردي</b> (للأعداد الموجبة). سنستعمل هذا الاختبار في درس الشروط.</div>
+  <div class="callout fragment"><b class="h">وبالمثل</b><code class="i">n % 5 == 0</code> يعني أن <code class="i">n</code> من مضاعفات 5. و <code class="i">n % 10 == 0</code> يعني أنه ينتهي بصفر.</div>
+</section>
+
+<!-- 9 ========== LAST DIGIT ========== -->
+<section class="slide">
+  <h2>استعمال 2: رقم الآحاد وحذف الرقم الأخير</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5"
+           data-caps="العدد 4739|n % 10 = الباقي من القسمة على 10 = رقم الآحاد|n / 10 = قسمة صحيحة: نحذف رقم الآحاد|رقم العشرات: احذف الآحاد ثم خذ الآحاد من الباقي|الرقم الأول (من 4 أرقام): n / 1000">
+int n = 4739;
+Console.WriteLine(n % 10);
+Console.WriteLine(n / 10);
+Console.WriteLine(n / 10 % 10);
+Console.WriteLine(n / 1000);
+      </pre>
+    </div>
+    <div class="out fragment">9
+473
+3
+4</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الأداتان الأهمّ</b><code class="i">n % 10</code> ← <b>آخر رقم</b>. <code class="i">n / 10</code> ← العدد <b>بدون آخر رقم</b>. سنستعملهما كثيرًا في الحلقات التكرارية.</div>
+</section>
+
+<!-- 10 ========== DIGITS TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: تفكيك عدد من ثلاثة أرقام</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int n = 275;
+int u = n % 10;
+n = n / 10;
+int t = n % 10;
+n = n / 10;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>n</th><th>u</th><th>t</th></tr>
+      <tr><td>1</td><td class="chg">275</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>275</td><td class="chg">5</td><td>?</td></tr>
+      <tr><td>3</td><td class="chg">27</td><td>5</td><td>?</td></tr>
+      <tr><td>4</td><td>27</td><td>5</td><td class="chg">7</td></tr>
+      <tr><td>5</td><td class="chg">2</td><td>5</td><td>7</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">النتيجة</b>الآحاد 5، العشرات 7، وما تبقّى في <code class="i">n</code> هو رقم المئات 2. وإعادة تركيب العدد: <code class="i">2 * 100 + 7 * 10 + 5 = 275</code>.</div>
+</section>
+
+<!-- 11 ========== SECONDS ========== -->
+<section class="slide">
+  <h2>استعمال 3: تحويل الثواني</h2>
+  <div class="cols">
+    <div>
+      <h3>إلى دقائق وثوانٍ</h3>
+      <pre class="code sm">
+int sec = 745;
+int min = sec / 60;
+int rest = sec % 60;
+Console.WriteLine(min);
+Console.WriteLine(rest);
+      </pre>
+      <div class="out fragment">12
+25</div>
+      <p class="small fragment">745 ثانية = 12 دقيقة و 25 ثانية.</p>
+    </div>
+    <div class="fragment">
+      <h3>إلى ساعات ودقائق وثوانٍ</h3>
+      <pre class="code sm">
+int t = 7384;
+Console.WriteLine(t / 3600);
+Console.WriteLine(t % 3600 / 60);
+Console.WriteLine(t % 60);
+      </pre>
+      <div class="out fragment">2
+3
+4</div>
+      <p class="small fragment">ساعتان و 3 دقائق و 4 ثوانٍ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== COINS ========== -->
+<section class="slide">
+  <h2>استعمال 4: الفكّة والعملات</h2>
+  <p>نريد دفع 87 شيكلًا بأقل عدد من الأوراق: عشرات، ثم خمسات، ثم آحاد.</p>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5|6-8"
+           data-caps="المبلغ 87|عدد أوراق العشرة: 87 / 10 = 8|يبقى 87 % 10 = 7|عدد الخمسات: 7 / 5 = 1|يبقى 7 % 5 = 2|نطبع: 8 عشرات، 1 خمسة، 2 شيكل مفرد">
+int amt = 87;
+int tens = amt / 10;
+amt = amt % 10;
+int fives = amt / 5;
+amt = amt % 5;
+Console.WriteLine(tens);
+Console.WriteLine(fives);
+Console.WriteLine(amt);
+      </pre>
+    </div>
+    <div class="out fragment">8
+1
+2</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">النمط</b>«<code class="i">/</code> يقول كم، و <code class="i">%</code> يقول كم تبقّى». نكرّر للفئة الأصغر.</div>
+</section>
+
+<!-- 13 ========== TIME CYCLE ========== -->
+<section class="slide">
+  <h2>استعمال 5: حسابات دائرية (الساعة والأسبوع)</h2>
+  <div class="cols">
+    <pre class="code sm">
+int h = 20;
+Console.WriteLine((h + 7) % 24);
+int day = 5;
+Console.WriteLine((day + 10) % 7);
+    </pre>
+    <div class="out fragment">3
+1</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">الساعة 20، وبعد 7 ساعات: <code class="i">27 % 24 = 3</code>، أي الثالثة صباحًا من اليوم التالي.</li>
+    <li class="fragment">اليوم رقم 5 (نرقّم الأيام 0 إلى 6)، وبعد 10 أيام: <code class="i">15 % 7 = 1</code>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>عندما تعود القيم إلى البداية بعد حدّ معيّن <code class="i">m</code> نستعمل <code class="i">% m</code>. والنتيجة دائمًا بين 0 و <code class="i">m - 1</code>.</div>
+</section>
+
+<!-- 14 ========== PRECEDENCE ========== -->
+<section class="slide">
+  <h2>الأولويات: من ينفَّذ أولًا؟</h2>
+  <table class="cmp">
+    <tr><th>الأولوية</th><th>العوامل</th><th>الاتجاه عند التساوي</th></tr>
+    <tr class="fragment"><td>1 (الأعلى)</td><td class="ltr"><code class="i">( )</code> الأقواس</td><td>الأعمق أولًا</td></tr>
+    <tr class="fragment"><td>2</td><td class="ltr"><code class="i">*</code> &nbsp; <code class="i">/</code> &nbsp; <code class="i">%</code></td><td>من اليسار إلى اليمين</td></tr>
+    <tr class="fragment"><td>3 (الأدنى)</td><td class="ltr"><code class="i">+</code> &nbsp; <code class="i">-</code></td><td>من اليسار إلى اليمين</td></tr>
+  </table>
+  <div class="cols">
+    <pre class="code sm fragment">
+Console.WriteLine(2 + 3 * 4);
+Console.WriteLine((2 + 3) * 4);
+Console.WriteLine(10 - 4 - 3);
+Console.WriteLine(10 - (4 - 3));
+    </pre>
+    <div class="out fragment">14
+20
+3
+9</div>
+  </div>
+</section>
+
+<!-- 15 ========== STEP-BY-STEP EVALUATION ========== -->
+<section class="slide">
+  <h2>نحسب خطوة بخطوة: <code class="i">20 - 6 / 2 * 3 + 1</code></h2>
+  <ol class="ltr">
+    <li class="fragment">20 - <b>6 / 2</b> * 3 + 1 &nbsp;&rarr;&nbsp; 20 - 3 * 3 + 1</li>
+    <li class="fragment">20 - <b>3 * 3</b> + 1 &nbsp;&rarr;&nbsp; 20 - 9 + 1</li>
+    <li class="fragment"><b>20 - 9</b> + 1 &nbsp;&rarr;&nbsp; 11 + 1</li>
+    <li class="fragment"><b>11 + 1</b> &nbsp;&rarr;&nbsp; <b>12</b></li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">الطريقة</b>ابحثوا أولًا عن <code class="i">* / %</code> وانفّذوها من اليسار، ثم <code class="i">+ -</code> من اليسار. في كل خطوة أعيدوا كتابة التعبير مختصرًا. (تأكّدنا بالتشغيل: الناتج 12.)</div>
+</section>
+
+<!-- 16 ========== EVALUATE 4 ========== -->
+<section class="slide">
+  <h2>مثال: احسبوا يدويًّا ثم تحقّقوا</h2>
+  <table class="cmp">
+    <tr><th>التعبير</th><th>خطوات الحل</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">7 + 8 / 2</code></td><td class="ltr">7 + 4</td><td class="ltr"><b>11</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(7 + 8) / 2</code></td><td class="ltr">15 / 2 (قسمة صحيحة)</td><td class="ltr"><b>7</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2 + 3 * 4 % 5</code></td><td class="ltr">2 + 12 % 5 &rarr; 2 + 2</td><td class="ltr"><b>4</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">-3 + 10 % 4 * 2</code></td><td class="ltr">-3 + 2 * 2 &rarr; -3 + 4</td><td class="ltr"><b>1</b></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b><code class="i">*</code> و <code class="i">/</code> و <code class="i">%</code> لها نفس الأولوية، فننفّذها <b>بالترتيب من اليسار</b>. فالتعبير <code class="i">100 / 10 * 5</code> يساوي 50، أما <code class="i">100 / (10 * 5)</code> فيساوي 2.</div>
+</section>
+
+<!-- 17 ========== MIXED ========== -->
+<section class="slide">
+  <h2>تعابير تجمع <code class="i">int</code> و <code class="i">double</code></h2>
+  <p>كل عملية تُحسَب على حدة، ونمطها يحدّده نمط <b>طرفيها</b> فقط.</p>
+  <table class="cmp">
+    <tr><th>التعبير</th><th>الخطوات</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">5 / 2 * 2.0</code></td><td class="ltr">2 * 2.0</td><td class="ltr"><b>4</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2.0 * 5 / 2</code></td><td class="ltr">10.0 / 2</td><td class="ltr"><b>5</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">1 / 2 + 0.5</code></td><td class="ltr">0 + 0.5</td><td class="ltr"><b>0.5</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3 + 4 / 2.0</code></td><td class="ltr">3 + 2.0</td><td class="ltr"><b>5</b></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">الترتيب مهم</b>الأول والثاني متشابهان لكن ناتجهما 4 و 5: أين تقع القسمة الصحيحة؟</div>
+</section>
+
+<!-- 18 ========== AVERAGE TRAP ========== -->
+<section class="slide">
+  <h2>فخّ المعدّل: الأولويات والقسمة</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3">
+int a = 7, b = 8;
+double m1 = (a + b) / 2;
+double m2 = (a + b) / 2.0;
+double m3 = a + b / 2;
+    </pre></div>
+    <div class="fragment">
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">m1</code></td><td class="ltr">15 / 2 = 7 (قسمة صحيحة)</td></tr>
+        <tr><td class="ltr"><code class="i">m2</code></td><td class="ltr">15 / 2.0 = 7.5</td></tr>
+        <tr><td class="ltr"><code class="i">m3</code></td><td class="ltr">7 + 8 / 2 = 11</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">المعدّل الصحيح</b><code class="i">(a + b) / 2.0</code>: أقواس حول المجموع، وقسمة على عدد عشري. القيم المخزّنة فعليًّا: <code class="i">m1 = 7</code> و <code class="i">m2 = 7.5</code> و <code class="i">m3 = 11</code>.</div>
+</section>
+
+<!-- 19 ========== COMPOUND ASSIGNMENT ========== -->
+<section class="slide">
+  <h2>الاختصارات: العوامل المركّبة</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code lnum sm" data-walk="1|2|3|4|5|6">
+int x = 10;
+x += 5;
+x -= 3;
+x *= 2;
+x /= 5;
+x %= 3;
+      </pre>
+    </div>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>x</th><th>معناه</th></tr>
+      <tr><td>1</td><td class="chg">10</td><td class="ltr">x = 10</td></tr>
+      <tr><td>2</td><td class="chg">15</td><td class="ltr">x = x + 5</td></tr>
+      <tr><td>3</td><td class="chg">12</td><td class="ltr">x = x - 3</td></tr>
+      <tr><td>4</td><td class="chg">24</td><td class="ltr">x = x * 2</td></tr>
+      <tr><td>5</td><td class="chg">4</td><td class="ltr">x = x / 5</td></tr>
+      <tr><td>6</td><td class="chg">1</td><td class="ltr">x = x % 3</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b><code class="i">x op= e;</code> تعني <code class="i">x = x op (e);</code> فالتعبير الأيمن يُحسَب كاملًا أولًا.</div>
+</section>
+
+<!-- 20 ========== COMPOUND PITFALLS ========== -->
+<section class="slide">
+  <h2>تنبيه: الطرف الأيمن كلّه بين قوسين</h2>
+  <div class="cols">
+    <pre class="code sm">
+int z = 7;
+z *= 2 + 3;
+int w = 7;
+w = w * 2 + 3;
+Console.WriteLine(z);
+Console.WriteLine(w);
+    </pre>
+    <div class="out fragment">35
+17</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الفرق</b><code class="i">z *= 2 + 3</code> تعني <code class="i">z = z * (2 + 3)</code> فتعطي 35، أما <code class="i">w * 2 + 3</code> فتعطي 17.</div>
+  <div class="cols fragment">
+    <div class="callout"><b class="h"><code class="i">double</code></b><pre class="code xs">double d = 10;  d /= 4;   // 2.5</pre></div>
+    <div class="callout"><b class="h"><code class="i">int</code></b><pre class="code xs">int i = 10;  i /= 4;   // 2</pre></div>
+  </div>
+</section>
+
+<!-- 21 ========== INCREMENT / DECREMENT ========== -->
+<section class="slide">
+  <h2>الزيادة والنقصان بواحد: <code class="i">++</code> و <code class="i">--</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5">
+int y = 5;
+y++;
+++y;
+y--;
+--y;
+      </pre>
+    </div>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>y</th></tr>
+      <tr><td>1</td><td class="chg">5</td></tr>
+      <tr><td>2</td><td class="chg">6</td></tr>
+      <tr><td>3</td><td class="chg">7</td></tr>
+      <tr><td>4</td><td class="chg">6</td></tr>
+      <tr><td>5</td><td class="chg">5</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">كتعليمة مستقلّة</b><code class="i">y++;</code> و <code class="i">++y;</code> يعنيان تمامًا <code class="i">y = y + 1;</code> (أو <code class="i">y += 1;</code>)، وكذلك <code class="i">y--</code> هو <code class="i">y = y - 1</code>. لا فرق بينهما عندما يُكتبان وحدهما.</div>
+</section>
+
+<!-- 22 ========== ADVANCED PRE/POST ========== -->
+<section class="slide">
+  <h2>داخل تعبير: <code class="i">y++</code> و <code class="i">++y</code> مختلفان <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+int p = 5;
+int q = p++;
+int r = 5;
+int s = ++r;
+Console.WriteLine(p);
+Console.WriteLine(q);
+Console.WriteLine(r);
+Console.WriteLine(s);
+    </pre>
+    <div class="out fragment">6
+5
+6
+6</div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">p++</code>: تُستعمل القيمة <b>القديمة</b> (5) في التعبير، ثم تزيد <code class="i">p</code>.</li>
+    <li class="fragment"><code class="i">++r</code>: تزيد <code class="i">r</code> <b>أولًا</b> ثم تُستعمل القيمة الجديدة (6).</li>
+  </ul>
+  <div class="callout warn fragment"><b class="h">نصيحة</b>اكتبوا <code class="i">++</code> تعليمة وحدها في كودكم، لكن اعرفوا قاعدتها إن قرأتموها في سؤال.</div>
+</section>
+
+<!-- 23 ========== TRACE SEQUENCE 1 ========== -->
+<section class="slide">
+  <h2>تتبّع: سلسلة تعابير مع <code class="i">+=</code> و <code class="i">++</code></h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int A = 5, B = 3, C = 0;
+A += B;
+B *= 2;
+C = A - B;
+A++;
+C += A * B;
+B--;
+A %= B;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>A</th><th>B</th><th>C</th></tr>
+      <tr><td>1</td><td class="chg">5</td><td class="chg">3</td><td class="chg">0</td></tr>
+      <tr><td>2</td><td class="chg">8</td><td>3</td><td>0</td></tr>
+      <tr><td>3</td><td>8</td><td class="chg">6</td><td>0</td></tr>
+      <tr><td>4</td><td>8</td><td>6</td><td class="chg">2</td></tr>
+      <tr><td>5</td><td class="chg">9</td><td>6</td><td>2</td></tr>
+      <tr><td>6</td><td>9</td><td>6</td><td class="chg">56</td></tr>
+      <tr><td>7</td><td>9</td><td class="chg">5</td><td>56</td></tr>
+      <tr><td>8</td><td class="chg">4</td><td>5</td><td>56</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 24 ========== TRACE SEQUENCE 2: DIGITS ========== -->
+<section class="slide">
+  <h2>تتبّع: مجموع أرقام العدد 358</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int n = 358, sum = 0;
+int d1 = n % 10;
+n = n / 10;
+int d2 = n % 10;
+n /= 10;
+int d3 = n;
+sum = d1 + d2 + d3;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>n</th><th>d1</th><th>d2</th><th>d3</th><th>sum</th></tr>
+      <tr><td>1</td><td class="chg">358</td><td>?</td><td>?</td><td>?</td><td class="chg">0</td></tr>
+      <tr><td>2</td><td>358</td><td class="chg">8</td><td>?</td><td>?</td><td>0</td></tr>
+      <tr><td>3</td><td class="chg">35</td><td>8</td><td>?</td><td>?</td><td>0</td></tr>
+      <tr><td>4</td><td>35</td><td>8</td><td class="chg">5</td><td>?</td><td>0</td></tr>
+      <tr><td>5</td><td class="chg">3</td><td>8</td><td>5</td><td>?</td><td>0</td></tr>
+      <tr><td>6</td><td>3</td><td>8</td><td>5</td><td class="chg">3</td><td>0</td></tr>
+      <tr><td>7</td><td>3</td><td>8</td><td>5</td><td>3</td><td class="chg">16</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 25 ========== WHAT IS PRINTED ========== -->
+<section class="slide">
+  <h2>ماذا يطبع؟ احسبوا بصمت ثم تحقّقوا <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(7 / 2 * 2 + 7 % 2);
+Console.WriteLine(10 % 3 * 3);
+Console.WriteLine(5 + 3 / 2);
+Console.WriteLine(8 / 3 * 3 + 8 % 3);
+    </pre>
+    <div class="out fragment">7
+3
+6
+8</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">الأول: <code class="i">3 * 2 + 1 = 7</code> &nbsp; الثاني: <code class="i">1 * 3 = 3</code> &nbsp; الثالث: <code class="i">5 + 1 = 6</code></li>
+    <li class="fragment">الرابع: <code class="i">2 * 3 + 2 = 8</code>. هذا ليس صدفة: <code class="i">(a / b) * b + a % b</code> يساوي دائمًا <code class="i">a</code> (للأعداد الموجبة).</li>
+  </ul>
+</section>
+
+<!-- 26 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>المشكلة</th><th>الصواب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2a</code> أو <code class="i">(a+b)(c+d)</code></td><td>الضرب لا يُحذف</td><td class="ltr"><code class="i">2 * a</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a + b / 2</code> للمعدّل</td><td>القسمة تسبق الجمع</td><td class="ltr"><code class="i">(a + b) / 2.0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double v = 1 / 3;</code></td><td>قسمة صحيحة = 0</td><td class="ltr"><code class="i">1.0 / 3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x =+ 1;</code> أو <code class="i">x =- 1;</code></td><td>تعني إسناد +1 أو -1 فقط</td><td class="ltr"><code class="i">x += 1;</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">5 / 0</code> (صحيح)</td><td>خطأ زمن التشغيل</td><td>تجنّبوا القسمة والباقي على 0</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n % 10</code> لحذف الرقم</td><td>هذا هو الرقم نفسه!</td><td class="ltr"><code class="i">n / 10</code> للحذف</td></tr>
+  </table>
+</section>
+
+<!-- 27 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p>أكملوا جدول التتبّع، وماذا تحمل المتغيّرات في النهاية؟</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int e1 = 12, e2 = 5, e3 = 0;
+e3 = e1 / e2;
+e1 = e1 % e2;
+e2 += e3 * 4;
+e3 = e2 % e1 + e3;
+e1--;
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>السطر</th><th>e1</th><th>e2</th><th>e3</th></tr>
+        <tr><td>1</td><td>12</td><td>5</td><td>0</td></tr>
+        <tr><td>2</td><td>12</td><td>5</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td class="chg">2</td><td>5</td><td>2</td></tr>
+        <tr><td>4</td><td>2</td><td class="chg">13</td><td>2</td></tr>
+        <tr><td>5</td><td>2</td><td>13</td><td class="chg">3</td></tr>
+        <tr><td>6</td><td class="chg">1</td><td>13</td><td>3</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 1 (جدول تتبّع)</div>
+</section>
+
+<!-- 28 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ماذا تعمل؟</span> <span class="lvl l3">صعب</span></h2>
+  <p>العدد <code class="i">w</code> مكوّن من رقمين. (أ) ماذا يطبع المقطع عندما <code class="i">w = 47</code>؟ (ب) ما هدف المقطع؟ (ج) ماذا يطبع عندما <code class="i">w = 90</code>؟</p>
+  <div class="cols">
+    <pre class="code sm lnum">
+int w = 47;
+int u = w / 10;
+int t = w % 10;
+int r = t * 10 + u;
+Console.WriteLine(r);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="small"><b>(أ)</b> <code class="i">u = 4</code> ، <code class="i">t = 7</code> ، <code class="i">r = 74</code> ← يطبع <code class="i">74</code>.</div>
+      <div class="small"><b>(ب)</b> يقلب ترتيب رقمَي العدد (الآحاد تصبح عشرات).</div>
+      <div class="small"><b>(ج)</b> <code class="i">u = 9</code> ، <code class="i">t = 0</code> ← يطبع <code class="i">9</code> (وليس 09).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 1 (ما هدف الشيفرة؟ اختبروا حالة حدّية)</div>
+</section>
+
+<!-- 29 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>اكتبوا برنامجًا فيه <code class="i">total = 5000</code> (ثوانٍ) يطبع في ثلاثة أسطر: الساعات، الدقائق، الثواني.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int total = 5000;
+        Console.WriteLine(total / 3600);
+        Console.WriteLine(total % 3600 / 60);
+        Console.WriteLine(total % 60);
+    }
+}
+    </pre>
+    <div><div class="out">1
+23
+20</div><div class="small">5000 ثانية = 1 ساعة و 23 دقيقة و 20 ثانية.</div></div></div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، سؤال 3 (كتابة برنامج قصير)</div>
+</section>
+
+<!-- 29b ========== EXAM 4: WRITE EXPRESSIONS ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">اكتبوا التعبير</span> <span class="lvl l2">متوسط</span></h2>
+  <p>المتغيّر <code class="i">n</code> يحمل عددًا من أربعة أرقام، مثلًا <code class="i">int n = 6194;</code> اكتبوا تعبيرًا لكل ممّا يلي ثم احسبوا قيمته لهذا العدد:</p>
+  <div class="cols">
+    <ol class="small">
+      <li>رقم الآحاد.</li>
+      <li>العدد بعد حذف رقم الآحاد.</li>
+      <li>رقم العشرات.</li>
+      <li>رقم الآلاف.</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">n % 10</code></td><td class="ltr">4</td></tr>
+        <tr><td class="ltr"><code class="i">n / 10</code></td><td class="ltr">619</td></tr>
+        <tr><td class="ltr"><code class="i">n / 10 % 10</code></td><td class="ltr">9</td></tr>
+        <tr><td class="ltr"><code class="i">n / 1000</code></td><td class="ltr">6</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 1 (استعمال <code class="i">/</code> و <code class="i">%</code> على أرقام العدد)</div>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">ما قيمة التعبير <code class="i">9 + 14 % 4 * 3</code> ؟</div>
+    <button class="opt ltr">15</button>
+    <button class="opt ltr">24</button>
+    <button class="opt ltr">69</button>
+    <div class="why callout ok"><code class="i">14 % 4 = 2</code> ثم <code class="i">2 * 3 = 6</code> ثم <code class="i">9 + 6 = 15</code>. الجمع يأتي أخيرًا.</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>العوامل: <code class="i">+ - * / %</code>. نمط الناتج يحدّده نمط الطرفين: <code class="i">int</code> مع <code class="i">int</code> يعطي <code class="i">int</code>.</li>
+    <li><code class="i">/</code> الصحيحة تحذف الكسر، و <code class="i">%</code> تعطي الباقي (أصغر من المقسوم عليه).</li>
+    <li>الأنماط الكلاسيكية: <code class="i">n % 2</code> (زوجي/فردي) · <code class="i">n % 10</code> (آخر رقم) · <code class="i">n / 10</code> (حذف آخر رقم) · <code class="i">sec / 60</code> و <code class="i">sec % 60</code>.</li>
+    <li>الأولوية: الأقواس ← <code class="i">* / %</code> ← <code class="i">+ -</code> ، والتساوي من اليسار.</li>
+    <li><code class="i">x += e</code> تعني <code class="i">x = x + (e)</code> ، و <code class="i">x++</code> تعني <code class="i">x = x + 1</code>.</li>
+    <li>نتتبّع بتعليمة واحدة في كل صفّ من جدول، ونحسب التعبير حسب الأولويات.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l2">متوسط</span> احسبوا يدويًّا ثم تحقّقوا بالحاسوب: <code class="i">17 % 6</code> ، <code class="i">20 % 7 * 2</code> ، <code class="i">(3 + 4) * 2 - 10 / 4</code> ، <code class="i">1 / 2 * 6.0</code> ، <code class="i">6.0 * 1 / 2</code></li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا فيه <code class="i">n = 8392</code> ويطبع: آخر رقم، رقم العشرات، رقم المئات، رقم الآلاف.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يحوّل 9000 ثانية إلى ساعات ودقائق وثوانٍ.</li>
+    <li><span class="lvl l2">متوسط</span> سعر قميص 64 شيكلًا ودفعتم 200: اكتبوا برنامجًا يطبع كم ورقة من فئة 50 وكم من فئة 20 وكم شيكلًا مفردًا يعود إليكم.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا في جدول: <code class="i">int a = 4, b = 9; a += b / 2; b %= a; a--; b *= a - 3;</code></li>
+    <li><span class="lvl l2">متوسط</span> الساعة الآن 22 ويبدأ فيلم بعد 5 ساعات: اكتبوا برنامجًا يطبع ساعة بدايته (باستعمال <code class="i">%</code>).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: عدد من رقمين <code class="i">w</code>. اكتبوا تعبيرًا واحدًا يعطي مجموع رقميه، وآخر يعطي حاصل ضربهما.</li>
+  </ol>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب (للمراجعة بعد المحاولة)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 1: التعابير</summary>
+      <p class="small"><code class="i">17 % 6</code> = 5 · <code class="i">20 % 7 * 2</code> = 12 · <code class="i">(3 + 4) * 2 - 10 / 4</code> = 12 · <code class="i">1 / 2 * 6.0</code> = 0 · <code class="i">6.0 * 1 / 2</code> = 3</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 2 و 3: أرقام وثوانٍ</summary>
+      <pre class="code xs">
+n % 10        // 2
+n / 10 % 10   // 9
+n / 100 % 10  // 3
+n / 1000      // 8
+      </pre>
+      <p class="small">9000 ثانية: <code class="i">9000 / 3600 = 2</code> ساعة، <code class="i">9000 % 3600 / 60 = 30</code> دقيقة، <code class="i">9000 % 60 = 0</code> ثانية.</p>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 4 و 6: الفكّة والساعة</summary>
+      <p class="small">يعود <code class="i">200 - 64 = 136</code>: <code class="i">136 / 50 = 2</code> ورقتان من 50، ثم <code class="i">136 % 50 / 20 = 1</code> ورقة من 20، ثم <code class="i">136 % 50 % 20 = 16</code> شيكلًا مفردًا.</p>
+      <p class="small">الساعة: <code class="i">(22 + 5) % 24 = 3</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">صعب</span> 5 و 7 ★</summary>
+      <p class="small">التتبّع ينتهي بـ <code class="i">a = 7</code> و <code class="i">b = 4</code> (بعد الأسطر: <code class="i">a = 8</code>، <code class="i">b = 1</code>، <code class="i">a = 7</code>، <code class="i">b = 4</code>).</p>
+      <p class="small">المجموع: <code class="i">w / 10 + w % 10</code> · الضرب: <code class="i">w / 10 * (w % 10)</code></p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

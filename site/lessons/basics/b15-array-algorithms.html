@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خوارزميات على المصفوفات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="15">
+<meta name="lesson:id" content="B15">
+<meta name="lesson:summary" content="المجموع والمعدّل، الأكبر ومؤشّره، العدّ، البحث الخطّي، المعكوس، الإزاحة، المقارنة، الإدراج والحذف، وأسئلة بأسلوب الامتحان.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>خوارزميات على المصفوفات</h1>
+  <div class="sub">مجموع، أكبر، بحث، معكوس، إزاحة… بحلقات تكرار كتبناها بأيدينا</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B15</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>مصفوفة علامات: ما أعلى علامة؟ وأين هي؟</h2>
+  <div data-array="72,95,64,88,95,70" data-name="marks"></div>
+  <p class="fragment">بالعين نرى الجواب فورًا. لكن الحاسوب لا «يرى»: يقرأ خانة واحدة في كل مرّة، ولا يعرف شيئًا عن بقيّة الخانات.</p>
+  <p class="fragment">كيف نصنع خوارزمية تجد الأكبر؟ وماذا لو وُجدت أعلى علامة مرّتين؟</p>
+  <div class="callout ok fragment"><b class="h">اليوم</b>نتعلّم مجموعة <b>أنماط</b> صغيرة على المصفوفات. أسئلة الامتحان تكاد تكون دائمًا تنويعًا على هذه الأنماط.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة عمليات ثابتة على مصفوفة: مجموع، معدّل، أكبر وأصغر ومؤشّر الأكبر، عدّ بشرط.</li>
+    <li class="fragment">كتابة <span class="term">البحث الخطّي<span class="en">linear search</span></span> بطريقتين: بمتغيّر علَم وبـ <code class="i">return</code> مبكّر.</li>
+    <li class="fragment">عكس مصفوفة في مكانها، وإزاحتها، ونسخها ومقارنتها، والإدراج والحذف.</li>
+    <li class="fragment">اختبار الحالات الحدّية: مصفوفة بخانة واحدة، أو فارغة.</li>
+    <li class="fragment">كتابة عملية تأخذ مصفوفة وتبني مصفوفة جديدة (كما في الامتحان).</li>
+  </ul>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== TEMPLATE ========== -->
+<section class="slide">
+  <h2>القالب العام: عملية على مصفوفة</h2>
+  <pre class="code" data-walk="1|3|4-5|6" data-caps="الاسم + المصفوفة بارامتر + النمط المُرجَع|متغيّر (أو أكثر) نجهّزه قبل الحلقة|المسح: نمرّ على كل المؤشّرات ونحدّث المتغيّر|بعد الحلقة: نُرجع النتيجة">
+static int Foo(int[] arr)
+{
+    int result = 0;                      // 1) prepare
+    for (int i = 0; i &lt; arr.Length; i++)   // 2) scan
+        result += arr[i];                // 3) update
+    return result;                       // 4) return
+}
+  </pre>
+  <div class="callout fragment"><b class="h">الأنماط الأربعة</b>تجهيز ← مسح ← تحديث ← إرجاع. كل خوارزميات اليوم تغيّر فقط <b>التجهيز</b> و<b>التحديث</b>. وفي أسئلة الامتحان: اكتبوا العملية كما في هذا الشكل: <code class="i">static</code> + النمط + الاسم + <code class="i">(int[] arr)</code>.</div>
+</section>
+
+<!-- 5 ========== SUM ========== -->
+<section class="slide">
+  <h2>المسألة 1: المجموع <span class="tag">المُجمِّع</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+static int Sum(int[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        sum += arr[i];
+    return sum;
+}
+      </pre>
+      <div data-array="4,9,2,7,5" data-name="arr"></div>
+    </div>
+    <div>
+      <div class="small">الاستدعاء <code class="i">Sum(arr)</code> يُرجع <b>27</b>.</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>sum</th></tr>
+        <tr><td>–</td><td>–</td><td>0</td></tr>
+        <tr><td>0</td><td>4</td><td class="chg">4</td></tr>
+        <tr><td>1</td><td>9</td><td class="chg">13</td></tr>
+        <tr><td>2</td><td>2</td><td class="chg">15</td></tr>
+        <tr><td>3</td><td>7</td><td class="chg">22</td></tr>
+        <tr><td>4</td><td>5</td><td class="chg">27</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>المسألة 2: المعدّل: انتبهوا للقسمة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static double Average(int[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        sum += arr[i];
+    return (double)sum / arr.Length;
+}
+      </pre>
+    </div>
+    <div>
+      <p class="small">لـ <code class="i">{4, 9, 2, 7, 5}</code>: المجموع 27 والعدد 5.</p>
+      <table class="cmp">
+        <tr class="fragment"><td class="ltr"><code class="i">sum / arr.Length</code></td><td class="ltr">5 (قسمة صحيحة: ضاع الكسر!)</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">(double)sum / arr.Length</code></td><td class="ltr">5.4</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">حالة حدّية</b>في مصفوفة فارغة <code class="i">arr.Length = 0</code> والنتيجة <code class="i">NaN</code> (ليست عددًا). في الامتحان يُقال عادةً «المصفوفة ليست فارغة» فلا نتحقّق من ذلك.</div>
+</section>
+
+<!-- 7 ========== MAX IDEA ========== -->
+<section class="slide">
+  <h2>المسألة 3: الأكبر <span class="en">FindMax</span>: الفكرة</h2>
+  <p>نفكّر كمن يمسك «أفضل علامة حتى الآن» ويقارنها بكل علامة جديدة.</p>
+  <pre class="code sm" data-walk="3|4|5-6|7" data-caps="نبدأ بأوّل خانة: هي الأكبر حتى الآن|نمرّ على الباقي من المؤشّر 1|إذا وجدنا خانة أكبر نحدّث max|بعد المسح max هو الأكبر">
+static int FindMax(int[] arr)
+{
+    int max = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &gt; max)
+            max = arr[i];
+    return max;
+}
+  </pre>
+  <div class="callout bad fragment"><b class="h">فخّ: <code class="i">int max = 0;</code></b>لـ <code class="i">{-8, -3, -5}</code> تعطي 0 (ليس حدًّا في المصفوفة) بدل <b>-3</b>. لذلك نبدأ من <code class="i">arr[0]</code>.</div>
+</section>
+
+<!-- 8 ========== MAX TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">FindMax</span> على <span class="en">{4, 9, 2, 7, 5}</span></h2>
+  <div class="cols">
+    <div>
+      <div data-array="4,9,2,7,5" data-name="arr" data-tags="1:max"></div>
+      <p class="fragment small">الأكبر وُجد عند المؤشّر 1، وبقيّة الحدود أصغر منه فلم يتغيّر <code class="i">max</code>.</p>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>arr[i]</th><th>arr[i] &gt; max</th><th>max</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>4</td></tr>
+      <tr><td>1</td><td>9</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>2</td><td>2</td><td>false</td><td>9</td></tr>
+      <tr><td>3</td><td>7</td><td>false</td><td>9</td></tr>
+      <tr><td>4</td><td>5</td><td>false</td><td>9</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">الأصغر</b>نفس الشيفرة تمامًا مع <code class="i">&lt;</code> بدل <code class="i">&gt;</code>. جرّبوا: <code class="i">FindMin</code>.</div>
+</section>
+
+<!-- 9 ========== INDEX OF MAX ========== -->
+<section class="slide">
+  <h2>المسألة 4: مؤشّر الأكبر <span class="en">IndexOfMax</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int IndexOfMax(int[] arr)
+{
+    int idx = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; arr[idx])
+            idx = i;
+    }
+    return idx;
+}
+    </pre>
+    <div>
+      <p class="small">نحفظ <b>المؤشّر</b> لا القيمة: القيمة نستخرجها بـ <code class="i">arr[idx]</code>.</p>
+      <div data-array="72,95,64,88,95,70" data-name="marks" data-hl="1" data-tags="1:idx"></div>
+      <p class="small fragment">هنا العلامة 95 تظهر مرّتين: بسبب الشرط <code class="i">&gt;</code> (وليس <code class="i">&gt;=</code>) نحصل على <b>أول</b> ظهور (المؤشّر 1). وبـ <code class="i">&gt;=</code> نحصل على آخر ظهور (المؤشّر 4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== COUNT-IF / SUM-IF ========== -->
+<section class="slide">
+  <h2>المسألة 5: العدّ بشرط، والجمع بشرط</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int CountEven(int[] arr)
+{
+    int count = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 == 0)
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <pre class="code xs">
+static int SumAbove(int[] arr, int limit)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; limit)
+            sum += arr[i];
+    }
+    return sum;
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div data-array="3,8,6,5,10" data-name="e"></div>
+    <div class="out fragment">CountEven(e) = 3  (8, 6, 10)
+SumAbove(e, 5) = 24  (8+6+10)</div>
+  </div>
+  <p class="small fragment">النمط واحد: <b>شرط داخل الحلقة</b>. العدّ يزيد <code class="i">count++</code>، والجمع يضيف <code class="i">sum += arr[i]</code>.</p>
+</section>
+
+<!-- 10b ========== FOREACH VERSIONS ========== -->
+<section class="slide">
+  <h2>نفس الأنماط بـ <code class="i">foreach</code> (حين لا نحتاج المؤشّر)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(int[] arr)
+{
+    int count = 0;
+    foreach (int v in arr)
+    {
+        if (v % 2 == 0)
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+static bool Contains(int[] arr, int x)
+{
+    foreach (int v in arr)
+    {
+        if (v == x)
+            return true;
+    }
+    return false;
+}
+      </pre>
+      <div class="out fragment">CountEven(e) = 3
+Contains(e, 6) = True</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">متى لا يصلح؟</b>حين نحتاج <b>المؤشّر</b> (<code class="i">IndexOf</code>، <code class="i">IndexOfMax</code>)، أو نقارن <code class="i">arr[i]</code> بـ <code class="i">arr[i+1]</code>، أو <b>نغيّر</b> الحدود (<code class="i">CS1656</code>): هناك نستعمل <code class="i">for</code>.</div>
+</section>
+
+<!-- 11 ========== LINEAR SEARCH IDEA ========== -->
+<section class="slide">
+  <h2>المسألة 6: البحث الخطّي <span class="en">Linear Search</span></h2>
+  <p>المسألة: هل العدد <code class="i">x = 6</code> موجود في المصفوفة؟ وأين؟</p>
+  <div class="cols c3">
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="0:i"></div></div>
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="1:i"></div></div>
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="2:i" data-hl="2"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>نفحص الخانات <b>واحدة بعد واحدة</b>. وجدنا 6 عند المؤشّر 2: نتوقف! وإن وصلنا إلى النهاية فالعدد غير موجود.</div>
+</section>
+
+<!-- 12 ========== SEARCH: FLAG ========== -->
+<section class="slide">
+  <h2>البحث بمتغيّر علَم <span class="en">(flag)</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="3|4-8|9">
+static bool Contains(int[] arr, int x)
+{
+    bool found = false;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] == x)
+            found = true;
+    }
+    return found;
+}
+      </pre>
+    </div>
+    <div>
+      <ul>
+        <li class="fragment">نرفع «علَمًا» <code class="i">found</code> يقول: لم أجد بعد.</li>
+        <li class="fragment">عند الإيجاد نغيّره إلى <code class="i">true</code>.</li>
+        <li class="fragment">في النهاية نُرجع العلَم.</li>
+      </ul>
+      <div class="out fragment">Contains(e, 6) = True
+Contains(e, 7) = False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">عيب</b>الحلقة تكمل حتى النهاية حتى بعد الإيجاد. صحيحة لكنها أبطأ. والبديل في الشريحة التالية.</div>
+</section>
+
+<!-- 13 ========== SEARCH: RETURN ========== -->
+<section class="slide">
+  <h2>البحث بـ <span class="en">return</span> مبكّر: مؤشّر أو <span class="en">-1</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm">
+static int IndexOf(int[] arr, int x)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] == x)
+            return i;
+    }
+    return -1;
+}
+      </pre>
+      <div class="callout warn fragment"><b class="h">أين <code class="i">return -1</code>؟</b>بعد الحلقة وليس داخلها! لو كانت داخل الحلقة لأرجعت <code class="i">-1</code> بعد فحص أوّل خانة فقط.</div>
+    </div>
+    <div>
+      <div class="small">تتبّع <code class="i">IndexOf(e, 6)</code>:</div>
+      <table class="trace">
+        <tr><th>i</th><th>e[i]</th><th>e[i] == 6</th></tr>
+        <tr><td>0</td><td>3</td><td>false</td></tr>
+        <tr><td>1</td><td>8</td><td>false</td></tr>
+        <tr><td>2</td><td>6</td><td class="chg">true ← return 2</td></tr>
+      </table>
+      <div class="small fragment"><code class="i">IndexOf(e, 7)</code> يمرّ على كل الخانات ثم يُرجع <b>-1</b> (لأن -1 ليس مؤشّرًا صالحًا).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== ALL / ANY ========== -->
+<section class="slide">
+  <h2>المسألة 7: «هل كلّها…؟» و«هل أيٌّ منها…؟»</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool AllEven(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 != 0)
+            return false;
+    }
+    return true;
+}
+static bool AnyNegative(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &lt; 0)
+            return true;
+    }
+    return false;
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">القاعدة</b><b>الكلّ</b>: نبحث عن <b>حالة تكسر</b> الشرط ← <code class="i">return false</code>، وإن لم نجد نُرجع <code class="i">true</code>.<br><b>الأيّ</b>: نبحث عن <b>حالة تحقّقه</b> ← <code class="i">return true</code>، وإلا <code class="i">false</code>.</div>
+      <div class="out fragment">AllEven({2,4,6}) = True
+AllEven({3,8,6,5,10}) = False
+AnyNegative({1,-2,3}) = True</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14b ========== FLAG LOOP: IS EVERYBODY ========== -->
+<section class="slide">
+  <h2>نمط العلَم في «هل كلّهم…؟» <span class="tag">سنحتاجه في الفرز</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+static bool AllPositive(int[] arr)
+{
+    bool ok = true;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &lt;= 0)
+            ok = false;
+    }
+    return ok;
+}
+      </pre>
+      <div class="small fragment">نفترض «نعم»، ونغيّر العلَم إلى <code class="i">false</code> عند <b>أول مخالف</b> ولا نعيده إلى <code class="i">true</code>.</div>
+    </div>
+    <div>
+      <div class="small">تتبّع على <code class="i">{3, -1, 4}</code>:</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>ok</th></tr>
+        <tr><td>–</td><td>–</td><td>true</td></tr>
+        <tr><td>0</td><td>3</td><td>true</td></tr>
+        <tr><td>1</td><td>-1</td><td class="chg">false</td></tr>
+        <tr><td>2</td><td>4</td><td>false</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">النتيجة</b>على <code class="i">{3,-1,4}</code> تُرجِع <code class="i">false</code>. في الفرز (B17) نستعمل العلَم لنعرف: «هل حدث تبديل في هذه الجولة؟».</div>
+</section>
+
+<!-- 15 ========== IS SORTED ========== -->
+<section class="slide">
+  <h2>المسألة 8: هل المصفوفة مرتّبة تصاعديًّا؟</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static bool IsSorted(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+    {
+        if (arr[i] &gt; arr[i + 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment">نقارن كل خانة بجارتها، فنتوقف عند <code class="i">Length - 1</code> لئلا يخرج <code class="i">arr[i + 1]</code> عن الحدود.</div>
+    </div>
+    <div>
+      <div data-array="1,5,4,9" data-name="q" data-hl="1,2"></div>
+      <table class="trace">
+        <tr><th>i</th><th>q[i]</th><th>q[i+1]</th><th>q[i] &gt; q[i+1]</th></tr>
+        <tr><td>0</td><td>1</td><td>5</td><td>false</td></tr>
+        <tr><td>1</td><td>5</td><td>4</td><td class="chg">true ← return false</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== REVERSE: STATES ========== -->
+<section class="slide">
+  <h2>المسألة 9: عكس المصفوفة في مكانها: الفكرة</h2>
+  <p class="small">مؤشّران: <code class="i">L</code> = <code class="i">left</code> من البداية و <code class="i">R</code> = <code class="i">right</code> من النهاية. نبدّل خانتيهما ثم نقترب من الوسط.</p>
+  <div class="cols c3">
+  <div><div data-array="1,2,3,4,5" data-tags="0:L,4:R" data-hl="0,4"></div><div class="small center">البداية</div></div>
+  <div class="fragment"><div data-array="5,2,3,4,1" data-tags="1:L,3:R" data-hl="1,3"></div><div class="small center">بعد تبديل أول</div></div>
+  <div class="fragment"><div data-array="5,4,3,2,1" data-tags="2:L=R" data-hl="2"></div><div class="small center">بعد تبديل ثانٍ: التقيا</div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نتوقف</b>حين يلتقي المؤشّران (<code class="i">left &lt; right</code> تصير خاطئة). الخانة الوسطى تبقى مكانها. لا نحتاج إلى مصفوفة ثانية.</div>
+</section>
+
+<!-- 17 ========== REVERSE: CODE ========== -->
+<section class="slide">
+  <h2>عكس المصفوفة: الشيفرة والتتبّع</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="3-4|5|7-9|10-11" data-caps="مؤشّران: أوّل خانة وآخر خانة|نكرّر ما دام left قبل right|التبديل بمتغيّر مؤقّت temp|نقرّب المؤشّرين من الوسط">
+static void Reverse(int[] arr)
+{
+    int left = 0;
+    int right = arr.Length - 1;
+    while (left &lt; right)
+    {
+        int temp = arr[left];
+        arr[left] = arr[right];
+        arr[right] = temp;
+        left++;
+        right--;
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <table class="trace">
+        <tr><th>left</th><th>right</th><th>arr بعد التبديل</th></tr>
+        <tr><td>0</td><td>4</td><td class="chg">5 2 3 4 1</td></tr>
+        <tr><td>1</td><td>3</td><td class="chg">5 4 3 2 1</td></tr>
+        <tr><td>2</td><td>2</td><td>انتهت الحلقة</td></tr>
+      </table>
+      <div class="callout warn fragment"><b class="h">لماذا <code class="i">temp</code>؟</b><code class="i">a[0]=a[1]; a[1]=a[0];</code> على <code class="i">{1, 2}</code> تعطي <code class="i">2 2</code>: ضاعت القيمة 1!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== COPY + COMPARE ========== -->
+<section class="slide">
+  <h2>المسألة 10: نسخ مصفوفة ومقارنة مصفوفتين</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Copy(int[] arr)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        res[i] = arr[i];
+    return res;
+}
+static bool AreEqual(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+        return false;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] != b[i])
+            return false;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment"><code class="i">Copy</code>: مصفوفة جديدة مستقلّة (تذكّروا <code class="i">b = a</code>).</li>
+        <li class="fragment"><code class="i">AreEqual</code>: أوّلًا الحجم، ثم حدٌّ بحدّ. أوّل اختلاف ← <code class="i">false</code>.</li>
+      </ul>
+      <div class="out fragment">AreEqual({1,2}, {1,2}) = True
+AreEqual({1,2}, {1,3}) = False
+AreEqual({1,2}, {1,2,3}) = False</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== SHIFT LEFT ========== -->
+<section class="slide">
+  <h2>المسألة 11: إزاحة خانة واحدة إلى اليسار (تدوير)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static void ShiftLeft(int[] arr)
+{
+    int first = arr[0];
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+        arr[i] = arr[i + 1];
+    arr[arr.Length - 1] = first;
+}
+      </pre>
+      <div data-array="1,2,3,4,5" data-name="قبل"></div>
+      <div data-array="2,3,4,5,1" data-name="بعد" class="fragment" data-hl="4"></div>
+    </div>
+    <div>
+      <div class="small">يجب أن نحفظ <code class="i">first</code> قبل أن تُكتب فوقه الخانة 0.</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr بعد الإسناد</th></tr>
+        <tr><td>0</td><td>2 2 3 4 5</td></tr>
+        <tr><td>1</td><td>2 3 3 4 5</td></tr>
+        <tr><td>2</td><td>2 3 4 4 5</td></tr>
+        <tr><td>3</td><td>2 3 4 5 5</td></tr>
+        <tr><td>آخر سطر</td><td class="chg">2 3 4 5 1</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ========== SHIFT RIGHT ========== -->
+<section class="slide">
+  <h2>الإزاحة إلى اليمين: الاتجاه مهمّ!</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static void ShiftRight(int[] arr)
+{
+    int last = arr[arr.Length - 1];
+    for (int i = arr.Length - 1; i &gt; 0; i--)
+        arr[i] = arr[i - 1];
+    arr[0] = last;
+}
+      </pre>
+      <div class="callout bad fragment"><b class="h">لو مسحنا من البداية</b><code class="i">arr[i+1] = arr[i]</code> مع <code class="i">i = 0, 1, …</code> على <code class="i">{1,2,3,4,5}</code> تعطي <code class="i">1 1 1 1 1</code>: كل خانة تنسخ ما كتبناه توًّا! <b>القاعدة:</b> يسار ← مسح للأمام، يمين ← مسح للخلف.</div>
+    </div>
+    <table class="trace sm">
+      <tr><th>i</th><th>arr</th></tr>
+      <tr><td>4</td><td>1 2 3 4 4</td></tr>
+      <tr><td>3</td><td>1 2 3 3 4</td></tr>
+      <tr><td>2</td><td>1 2 2 3 4</td></tr>
+      <tr><td>1</td><td>1 1 2 3 4</td></tr>
+      <tr><td>آخر سطر</td><td class="chg">5 1 2 3 4</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 21 ========== INSERT / DELETE ========== -->
+<section class="slide">
+  <h2>المسألة 12: إدراج حدّ وحذف حدّ (مصفوفة جديدة)</h2>
+  <p class="small">حجم المصفوفة ثابت، فنبني مصفوفة بحجم جديد وننسخ إليها مع إزاحة.</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Insert(int[] arr, int pos, int x)
+{
+    int[] res = new int[arr.Length + 1];
+    for (int i = 0; i &lt; pos; i++)
+        res[i] = arr[i];
+    res[pos] = x;
+    for (int i = pos; i &lt; arr.Length; i++)
+        res[i + 1] = arr[i];
+    return res;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">Insert({10,20,30,40}, 2, 99)</code></div>
+      <div data-array="10,20,30,40" data-name="arr"></div>
+      <div data-array="10,20,99,30,40" data-name="res" data-hl="2" class="fragment"></div>
+      <div class="small fragment"><code class="i">Delete({10,20,30,40}, 1)</code> ← <code class="i">10 30 40</code> (نتخطّى الخانة 1 وننسخ ما بعدها إلى مؤشّر أقل بواحد).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== SECOND MAX ========== -->
+<section class="slide">
+  <h2>المسألة 13: ثاني أكبر قيمة <span class="tag">تفكير</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int SecondMax(int[] arr)
+{
+    int max = arr[0];
+    int second = int.MinValue;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; max)
+        {
+            second = max;
+            max = arr[i];
+        }
+        else if (arr[i] &gt; second &amp;&amp; arr[i] &lt; max)
+            second = arr[i];
+    }
+    return second;
+}
+    </pre>
+    <div>
+      <div class="small">لـ <code class="i">{3, 8, 6, 5, 10}</code>:</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>max</th><th>second</th></tr>
+        <tr><td>–</td><td>–</td><td>3</td><td>MinValue</td></tr>
+        <tr><td>1</td><td>8</td><td>8</td><td class="chg">3</td></tr>
+        <tr><td>2</td><td>6</td><td>8</td><td class="chg">6</td></tr>
+        <tr><td>3</td><td>5</td><td>8</td><td>6</td></tr>
+        <tr><td>4</td><td>10</td><td class="chg">10</td><td class="chg">8</td></tr>
+      </table>
+      <div class="small fragment">عندما يظهر أكبر جديد فإن الأكبر القديم ينزل ليصير «الثاني».</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22b ========== SECOND MAX DUPLICATES ========== -->
+<section class="slide">
+  <h2>ثاني أكبر قيمة: ماذا لو تكرّر الأكبر؟ <code class="i">{5, 5}</code></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>المصفوفة</th><th>الشيفرة السابقة</th></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{5, 5}</code></td><td class="ltr"><b><code class="i">-2147483648</code></b> (<code class="i">int.MinValue</code>)</td></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{3, 8, 8}</code></td><td class="ltr">3</td></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{3, 8, 6, 5, 10}</code></td><td class="ltr">8</td></tr>
+    </table>
+    <div>
+      <div class="callout warn fragment small"><b class="h">لماذا؟</b>الشرط <code class="i">arr[i] &lt; max</code> يتجاهل أي حدّ يساوي الأكبر، فلا يجد «ثانيًا» في <code class="i">{5, 5}</code>.</div>
+      <div class="small fragment">يجب أن <b>نقرّر</b> معنى «الثاني»: قيمة <b>مختلفة</b> (الشيفرة السابقة) أو «الحدّ الثاني مع التكرار»:</div>
+    </div>
+  </div>
+  <pre class="code xs fragment">
+else if (arr[i] &gt; second)      // instead of: arr[i] &gt; second &amp;&amp; arr[i] &lt; max
+    second = arr[i];
+  </pre>
+  <div class="callout ok fragment small"><b class="h">مع التعديل</b><code class="i">{5, 5}</code> ← 5 ، <code class="i">{3, 8, 8}</code> ← 8. اقرؤوا السؤال: هل المقصود قيمة مختلفة؟</div>
+</section>
+
+<!-- 22c ========== DISTINCT 1 ========== -->
+<section class="slide">
+  <h2>المسألة 14: إزالة التكرار <span class="en">Distinct</span> <span class="tag">متقدّم</span></h2>
+  <p class="small">اكتبوا عملية <code class="i">Distinct</code> تستقبل مصفوفة أعدادًا صحيحة وتُرجِع مصفوفة <b>جديدة</b> فيها الأعداد الأصلية <b>بدون تكرار</b>. حافظوا على المصفوفة الأصلية؛ ولا يُشترط ترتيب في الناتج.</p>
+  <div data-array="-8,13,2,0,5,-8,2,10,0" data-name="arr"></div>
+  <p class="small fragment">الناتج المطلوب: <code class="i">{-8, 13, 2, 0, 5, 10}</code></p>
+  <div class="cols">
+    <ul class="small">
+      <li class="fragment">نبني مصفوفة <b>مساعدة</b> <code class="i">temp</code> بحجم <code class="i">arr</code>، وعدّادًا <code class="i">size</code> لعدد الخانات المستعملة فيها.</li>
+      <li class="fragment">نمرّ على <code class="i">arr</code>: إذا لم يكن الحدّ موجودًا في <code class="i">temp</code> نضيفه.</li>
+      <li class="fragment">في النهاية نبني <code class="i">res</code> بالحجم <code class="i">size</code> الصحيح ونُرجِعها.</li>
+    </ul>
+    <div>
+      <pre class="code xs fragment">
+static bool Contains(int[] arr, int size, int x)
+{
+    for (int i = 0; i &lt; size; i++)
+        if (arr[i] == x) return true;
+    return false;
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+<!-- 22d ========== DISTINCT 2 ========== -->
+<section class="slide">
+  <h2><span class="en">Distinct</span> بمصفوفة مساعدة: الشيفرة والتتبّع <span class="tag">متقدّم</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3-4|5-10|11-13" data-caps="مصفوفة مساعدة وعدّاد|لكل حدّ: إن لم يكن في أول size خانة من temp نضعه ونزيد size|ننسخ أول size خانة إلى مصفوفة بالحجم الصحيح">
+static int[] Distinct(int[] arr)
+{
+    int[] temp = new int[arr.Length];
+    int size = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (!Contains(temp, size, arr[i]))
+        {
+            temp[size] = arr[i];
+            size++;
+        }
+    int[] res = new int[size];
+    for (int i = 0; i &lt; size; i++)
+        res[i] = temp[i];
+    return res;
+}
+    </pre>
+    <div>
+      <table class="trace xs">
+      <tr><th>i</th><th>arr[i]</th><th>موجود؟</th><th>size</th><th>temp (المستعمل)</th></tr>
+      <tr><td>0</td><td>-8</td><td>false</td><td class="chg">1</td><td class="ltr">-8</td></tr>
+      <tr><td>1</td><td>13</td><td>false</td><td class="chg">2</td><td class="ltr">-8 13</td></tr>
+      <tr><td>2</td><td>2</td><td>false</td><td class="chg">3</td><td class="ltr">-8 13 2</td></tr>
+      <tr><td>3</td><td>0</td><td>false</td><td class="chg">4</td><td class="ltr">-8 13 2 0</td></tr>
+      <tr><td>4</td><td>5</td><td>false</td><td class="chg">5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>5</td><td>-8</td><td>true</td><td>5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>6</td><td>2</td><td>true</td><td>5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>7</td><td>10</td><td>false</td><td class="chg">6</td><td class="ltr">-8 13 2 0 5 10</td></tr>
+      <tr><td>8</td><td>0</td><td>true</td><td>6</td><td class="ltr">-8 13 2 0 5 10</td></tr>
+      </table>
+      <div class="callout bad small fragment"><b class="h">لماذا <code class="i">size</code>؟</b>الخانات غير المستعملة قيمتها <code class="i">0</code>، فلو بحثنا فيها لحُذف <code class="i">0</code> من الناتج خطأً.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22e ========== DISTINCT 3 ========== -->
+<section class="slide">
+  <h2><span class="en">Distinct</span> بدون مصفوفة مساعدة، وكم خطوة؟ <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Count(int[] arr, int x, int pos)
+{   // appearances of x from index pos on
+    int c = 0;
+    for (int i = pos; i &lt; arr.Length; i++)
+        if (arr[i] == x) c++;
+    return c;
+}
+static int[] Distinct(int[] arr)
+{
+    int n = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (Count(arr, arr[i], i) == 1) n++;
+    int[] res = new int[n];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (Count(arr, arr[i], i) == 1)
+        { res[k] = arr[i]; k++; }
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">نحتفظ بالحدّ <code class="i">arr[i]</code> فقط إذا لم يظهر <b>بعد</b> مكانه (أي هذا آخر ظهور له).</p>
+      <div class="out fragment">13 5 -8 2 10 0</div>
+      <p class="small fragment">الناتج صحيح بترتيب آخر (يحتفظ بآخر ظهور بدل أول ظهور): لا يُشترط ترتيب.</p>
+      <table class="cmp small fragment">
+        <tr><th>عدد الحدود n</th><th>10</th><th>100</th><th>1000</th></tr>
+        <tr><td>مقارنات الطريقة 1 (كلها مختلفة)</td><td>45</td><td>4950</td><td>499500</td></tr>
+      </table>
+      <p class="small fragment">عندما يكبر <code class="i">n</code> عشر مرّات تكبر الخطوات نحو <b>100</b> مرّة: زمن التشغيل «تربيعي» (<code class="i">n × n</code>). الطريقتان كلتاهما كذلك.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== EDGE CASES ========== -->
+<section class="slide">
+  <h2>الحالات الحدّية: ماذا لو…؟</h2>
+  <table class="cmp">
+    <tr><th>العملية</th><th>مصفوفة بخانة واحدة</th><th>مصفوفة فارغة</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Sum</code></td><td>قيمتها الوحيدة</td><td>0 (صحيح)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">FindMax</code></td><td>الحدّ نفسه (الحلقة لا تعمل)</td><td>خطأ: <code class="i">arr[0]</code> غير موجودة (<code class="i">IndexOutOfRangeException</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">IsSorted</code></td><td><code class="i">true</code></td><td><code class="i">true</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">AllEven</code></td><td>حسب القيمة</td><td><code class="i">true</code> (لا حالة تكسر الشرط)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">ShiftLeft</code></td><td>لا تغيير</td><td>خطأ مثل <code class="i">FindMax</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">النصيحة</b>قبل أن تسلّموا الحلّ: جرّبوا عليه مصفوفة من خانة واحدة، ومصفوفة تكون فيها الإجابة في أوّلها وفي آخرها.</div>
+</section>
+
+<!-- 24 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في خوارزميات المصفوفات</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>الصواب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int max = 0;</code></td><td>ابدؤوا من <code class="i">arr[0]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">sum / arr.Length</code> للمعدّل</td><td><code class="i">(double)sum / arr.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">return -1</code> داخل الحلقة</td><td>بعد الحلقة. و<code class="i">return false</code> للبحث كذلك</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">arr[i+1]</code> مع <code class="i">i &lt; Length</code></td><td>الحلقة حتى <code class="i">Length - 1</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a[0]=a[1]; a[1]=a[0];</code></td><td>متغيّر <code class="i">temp</code> للتبديل</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">foreach (int v in a) v = 0;</code></td><td><code class="i">CS1656</code>: للتغيير نستعمل <code class="i">for</code> و <code class="i">a[i] = 0</code></td></tr>
+    <tr class="fragment"><td>تعديل المصفوفة الأصلية بينما السؤال يطلب مصفوفة جديدة</td><td>اقرؤوا الملاحظات: «لا تغيّروا المصفوفة» تعني: ابنوا مصفوفة جديدة</td></tr>
+  </table>
+</section>
+
+<!-- 25 ========== EXAM 1: TRACE ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">تتبّعوا <code class="i">What(k)</code> بجدول واكتبوا ما تُرجِعه، ثم ما هدف العملية؟ <code class="i">k = {3, 5, 4, 4, 8, 9, 1}</code></p>
+  <div class="cols">
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int c = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; arr[i - 1])
+            c++;
+    }
+    return c;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>i</th><th>k[i]</th><th>k[i-1]</th><th>c</th></tr>
+        <tr><td>1</td><td>5</td><td>3</td><td>1</td></tr>
+        <tr><td>2</td><td>4</td><td>5</td><td>1</td></tr>
+        <tr><td>3</td><td>4</td><td>4</td><td>1</td></tr>
+        <tr><td>4</td><td>8</td><td>4</td><td>2</td></tr>
+        <tr><td>5</td><td>9</td><td>8</td><td>3</td></tr>
+        <tr><td>6</td><td>1</td><td>9</td><td>3</td></tr>
+      </table>
+      <div class="small">تُرجِع <b>3</b>: عدد المرّات التي كان فيها الحدّ <b>أكبر</b> من الحدّ الذي قبله (الارتفاعات).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2025، سؤال 1</div>
+</section>
+
+<!-- 26 ========== EXAM 2: WRITE (new array) ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">كتابة</span> مصفوفة جديدة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">مصفوفة <code class="i">temps</code> فيها درجات حرارة أيام متتالية (حجمها 2 على الأقل). اكتبوا <code class="i">Diffs</code> تُرجِع مصفوفة جديدة حجمها أقل بواحد، فيها الفرق بين كل يوم واليوم الذي قبله. لا تغيّروا <code class="i">temps</code>.</p>
+  <div class="cols">
+    <div>
+      <div data-array="20,23,19,25,25" data-name="temps"></div>
+      <div data-array="3,-4,6,0" data-name="res" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int[] Diffs(int[] temps)
+{
+    int[] res = new int[temps.Length - 1];
+    for (int i = 0; i &lt; res.Length; i++)
+        res[i] = temps[i + 1] - temps[i];
+    return res;
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 2 (بناء مصفوفة من مصفوفة)</div>
+</section>
+
+<!-- 27 ========== EXAM 3: WRITE bool with helper ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">كتابة</span> عدّ وقرار <span class="lvl l3">صعب</span></h2>
+  <p class="small">علامات الطلاب في المصفوفة <code class="i">marks</code>. اكتبوا <code class="i">MoreThanHalf(marks, limit)</code> التي تُرجِع <code class="i">true</code> إذا كان أكثر من نصف العلامات <b>أكبر</b> من <code class="i">limit</code>، وإلا <code class="i">false</code>.</p>
+  <div class="cols">
+    <div class="small">مثال <code class="i">limit = 70</code>:<br><code class="i">{80,55,90,60,75}</code> ← <code class="i">true</code> (3 من 5)<br><code class="i">{80,55,90,60}</code> ← <code class="i">false</code> (2 من 4 ليست أكثر من النصف)</div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static bool MoreThanHalf(int[] marks, int limit)
+{
+    int count = 0;
+    for (int i = 0; i &lt; marks.Length; i++)
+    {
+        if (marks[i] &gt; limit)
+            count++;
+    }
+    return count * 2 &gt; marks.Length;   // no division
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 2 (العملية <span class="en">MostFined</span>)</div>
+</section>
+
+<!-- 28 ========== EXAM 4: MIRROR ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">كتابة</span> مؤشّران <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">IsMirror(arr)</code> التي تُرجِع <code class="i">true</code> إذا كانت المصفوفة تُقرأ نفسها من الطرفين (حدّها الأول يساوي الأخير، والثاني يساوي ما قبل الأخير…).</p>
+  <div class="cols">
+    <div class="small">
+      <code class="i">{1,2,3,2,1}</code> ← <code class="i">true</code><br>
+      <code class="i">{1,2,3,4}</code> ← <code class="i">false</code><br>
+      <code class="i">{5}</code> ← <code class="i">true</code>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static bool IsMirror(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length / 2; i++)
+    {
+        if (arr[i] != arr[arr.Length - 1 - i])
+            return false;
+    }
+    return true;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 29 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا تُرجِع <code class="i">IndexOf(arr, 7)</code> إذا لم يكن 7 في المصفوفة؟</div>
+    <button class="opt ltr">0</button><button class="opt ltr">-1</button><button class="opt ltr">arr.Length</button><button class="opt ltr">IndexOutOfRangeException</button>
+    <div class="why callout ok">نُرجع <code class="i">-1</code> لأنه ليس مؤشّرًا صالحًا. الإرجاع 0 يُفهم «وُجد في الخانة 0».</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>القالب: <b>تجهيز ← مسح ← تحديث ← إرجاع</b>. المجموع والعدّ يبدآن من 0، والأكبر يبدأ من <code class="i">arr[0]</code>.</li>
+    <li>المعدّل: <code class="i">(double)sum / arr.Length</code>. مؤشّر الأكبر: نحفظ <code class="i">idx</code> ونقارن <code class="i">arr[i] &gt; arr[idx]</code>.</li>
+    <li>البحث الخطّي: علَم، أو <code class="i">return i</code> داخل الحلقة و<code class="i">return -1</code> بعدها. «الكلّ» ← <code class="i">return false</code> عند أول كسر.</li>
+    <li>المعكوس بمؤشّرين و<code class="i">temp</code>؛ الإزاحة تحفظ الخانة الخارجة أوّلًا، والاتجاه حسب الإزاحة.</li>
+    <li>مصفوفة جديدة: <code class="i">new int[...]</code> + حلقة + <code class="i">return</code>. جرّبوا دائمًا خانة واحدة وحالات الأطراف.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">FindMin</code> و<code class="i">IndexOfMin</code>، وتتبّعوهما على <code class="i">{6, 2, 9, 2, 7}</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">CountGreater(arr, x)</code> و<code class="i">AverageOfEven(arr)</code> (معدّل الحدود الزوجية فقط؛ ماذا لو لا يوجد زوجي؟).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">LastIndexOf(arr, x)</code>: آخر مؤشّر يظهر فيه <code class="i">x</code> أو <code class="i">-1</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">IsAscendingStrict</code> (أصغر تمامًا) و<code class="i">IsConstant</code> (كل الحدود متساوية).</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا <code class="i">ShiftRightBy(arr, k)</code> تُزيح <code class="i">k</code> خانات بتكرار <code class="i">ShiftRight</code></li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">int[] Evens(int[] arr)</code> تُرجِع مصفوفة جديدة فيها الحدود الزوجية فقط (تلميح: اعدّوها أوّلًا).</li>
+    <li><span class="lvl l4">تحدٍّ</span> (متقدّم) اكتبوا <code class="i">CountDistinct(arr)</code> (عدد القيم المختلفة) و<code class="i">Common(a, b)</code> (المشتركة بلا تكرار).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا <code class="i">MaxJump(arr)</code>: أكبر فرق مطلق بين حدّين متجاورين (مصفوفة من خانتين على الأقل).</li>
+  </ol>
+</section>
+
+<!-- HW SOL 1 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int FindMin(int[] arr)
+{
+    int m = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &lt; m) m = arr[i];
+    return m;
+}
+static int IndexOfMin(int[] arr)
+{
+    int idx = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &lt; arr[idx]) idx = i;
+    return idx;
+}
+    </pre>
+    <pre class="code xxs">
+static int CountGreater(int[] arr, int x)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] &gt; x) c++;
+    return c;
+}
+static int LastIndexOf(int[] arr, int x)
+{
+    for (int i = arr.Length - 1; i &gt;= 0; i--)
+        if (arr[i] == x) return i;
+    return -1;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b>على <code class="i">{6,2,9,2,7}</code>: <code class="i">FindMin = 2</code>، <code class="i">IndexOfMin = 1</code> (أول ظهور)، <code class="i">CountGreater(a,5) = 3</code>، <code class="i">LastIndexOf(a,2) = 3.</code></div>
+</section>
+
+<!-- HW SOL 2 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static double AverageOfEven(int[] arr)
+{
+    int s = 0, c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) { s += arr[i]; c++; }
+    if (c == 0) return 0;   // no even elements
+    return (double)s / c;
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsAscendingStrict(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+        if (arr[i] &gt;= arr[i + 1]) return false;
+    return true;
+}
+static bool IsConstant(int[] arr)
+{
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] != arr[0]) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">AverageOfEven({6,2,9,2,7}) = 3.33</code>… و <code class="i">AverageOfEven({3,5}) = 0</code> (اتّفقنا أن نُرجع 0). <code class="i">IsAscendingStrict({1,2,2}) = False</code>، <code class="i">IsConstant({4,4,4}) = True.</code></div>
+</section>
+
+<!-- HW SOL 3 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void ShiftRightBy(int[] arr, int k)
+{
+    for (int j = 0; j &lt; k; j++) ShiftRight(arr);
+}
+static int[] Evens(int[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) c++;
+    int[] res = new int[c]; int p = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) { res[p] = arr[i]; p++; }
+    return res;
+}
+    </pre>
+    <pre class="code xxs">
+static int MaxJump(int[] arr)   // ★
+{
+    int best = 0;
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+    {
+        int d = arr[i + 1] - arr[i];
+        if (d &lt; 0) d = -d;
+        if (d &gt; best) best = d;
+    }
+    return best;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">ShiftRightBy({1,2,3,4,5}, 2)</code> ← <code class="i">4 5 1 2 3</code> ، <code class="i">Evens({3,8,6,5,10})</code> ← <code class="i">8 6 10</code> ، <code class="i">MaxJump({4,10,3,5})</code> ← 7.</div>
+</section>
+
+<!-- HW SOL 4 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (4) <span class="tag">متقدّم</span> <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountDistinct(int[] arr)
+{
+    int[] d = Distinct(arr);
+    return d.Length;
+}
+    </pre>
+    <pre class="code xxs">
+static int[] Common(int[] a, int[] b)
+{
+    int[] t = new int[a.Length];
+    int n = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        if (Contains(b, b.Length, a[i]) &amp;&amp; !Contains(t, n, a[i]))
+        { t[n] = a[i]; n++; }
+    int[] res = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        res[i] = t[i];
+    return res;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">CountDistinct({4,4,4}) = 1</code>. <code class="i">Common({1,5,2,5,7,1}, {5,7,9,5,1})</code> ← <code class="i">1 5 7</code>. الفكرة: نضيف <code class="i">a[i]</code> إذا وُجد في <code class="i">b</code> ولم نضفه من قبل. (<code class="i">Contains</code> و<code class="i">Distinct</code> من الشريحتين السابقتين.)</div>
+</section>
+
+</body>
+</html>

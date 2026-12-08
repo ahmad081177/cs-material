@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفئات I: كائنات وصفات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="21">
+<meta name="lesson:id" content="B21">
+<meta name="lesson:summary" content="ما هي الفئة والكائن؟ الصفات الخاصة، التغليف، عمليات القراءة والكتابة Get/Set، عمليات الفئة، التوجيهات، null.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الفئات I: كائنات وصفات</h1>
+  <div class="sub">نصنع أنماطًا جديدة من المعطيات: <span class="en">class</span> و <span class="en">object</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B21</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>نريد حفظ بيانات 3 طلاب: الاسم والعلامة</h2>
+  <p>بما تعلّمناه حتى الآن نحتاج مصفوفتين متوازيتين:</p>
+  <pre class="code sm">
+string[] names = { "Sara", "Omar", "Lina" };
+int[]    grades = { 90, 75, 62 };
+  </pre>
+  <p class="fragment">ثم نضيف العمر، والصف، والبريد... فتصبح 5 مصفوفات يجب أن نرتّبها معًا، وأي خطأ في فرز واحدة يفسد الباقي!</p>
+  <div class="callout fragment"><b class="h">الفكرة</b>لماذا لا نصنع نمطًا اسمه <code class="i">Student</code> يجمع كل ما يخصّ الطالب في «علبة» واحدة؟ هذا بالضبط ما تفعله <b>الفئة</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التمييز بين <b>الفئة</b> (المخطّط) و<b>الكائن</b> (الشيء المصنوع منها) ورسم الكائن في الذاكرة.</li>
+    <li class="fragment">كتابة فئة بصفات <code class="i">private</code> وعمليات <code class="i">Get/Set</code> وعمليات تستعمل الصفات.</li>
+    <li class="fragment">إنشاء كائنات بـ <code class="i">new</code> واستدعاء عملياتها، وتتبّع كود يستعمل كائنات.</li>
+    <li class="fragment">فهم أن متغيّرين قد يشيران إلى الكائن نفسه، وما معنى <code class="i">null</code>.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== CLASS VS OBJECT ========== -->
+<section class="slide">
+  <h2>الفئة مخطّط، والكائن شيء حقيقي</h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h"><span class="term">فئة<span class="en">class</span></span> = مخطّط</b>تصف <b>ما نعرفه</b> عن كل طالب: له اسم وله علامة. لا تحتوي على بيانات طالب بعينه.</div>
+      <div class="callout ok fragment"><b class="h"><span class="term">كائن<span class="en">object</span></span> = شيء مصنوع</b>طالب حقيقي له اسم وعلامة فعليّان. نسمّيه أيضًا <span class="term">ظهور<span class="en">instance</span></span> للفئة. من فئة واحدة نصنع كائنات كثيرة.</div>
+    </div>
+    <div>
+      <div class="viz" style="gap:14px;justify-content:center">
+        <div class="frame"><b>Student</b><br>name<br>grade</div>
+      </div>
+      <p class="muted small" style="text-align:center">المخطّط (الفئة)</p>
+      <div class="viz fragment" style="gap:14px;justify-content:center">
+        <div class="frame cur"><b>Student</b><br>name = "Sara"<br>grade = 90</div>
+        <div class="frame cur"><b>Student</b><br>name = "Omar"<br>grade = 75</div>
+      </div>
+      <p class="muted small fragment" style="text-align:center">كائنان من الفئة نفسها</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== CLASS DECLARATION ========== -->
+<section class="slide">
+  <h2>كتابة فئة: الصفات الخاصة</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|3|4|1-5"
+         data-caps="الكلمة class واسم الفئة (نبدأه بحرف كبير)|صفة اسمها x من نمط int|صفة ثانية اسمها y|الفئة Point: كل كائن منها يحمل x و y خاصّين به">
+class Point
+{
+    private int x;
+    private int y;
+}
+    </pre>
+    </div>
+    <table class="cmp">
+      <tr><td class="ltr"><code class="i">private</code></td><td>خاصّة: لا يصل إليها إلا كود الفئة نفسها</td></tr>
+      <tr><td class="ltr"><code class="i">int</code></td><td>نمط الصفة</td></tr>
+      <tr><td class="ltr"><code class="i">x</code></td><td>اسم الصفة (<span class="term">صفة<span class="en">field</span></span>)</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">أين نكتبها؟</b>الفئة <code class="i">Point</code> في كتلة <code class="i">class</code> مستقلّة <b>بجانب</b> الفئة <code class="i">Program</code> (وليس داخلها).</div>
+</section>
+
+<!-- 7 ========== NEW ========== -->
+<section class="slide">
+  <h2>صنع كائن: <span class="en">new</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|1|1"
+         data-caps="Point p: نعرّف متغيّر p ليحمل توجيهة (reference) إلى كائن من النمط Point|new Point(): يصنع كائنًا جديدًا في الذاكرة|علامة = تربط التوجيهة p بالكائن">
+Point p = new Point();
+    </pre>
+    <div class="callout fragment"><b class="h">ثلاث خطوات في سطر واحد</b>نمط المتغيّر ← الكائن الجديد ← الربط بينهما.</div>
+    </div>
+    <div>
+      <div class="viz fragment" style="gap:6px;align-items:center;justify-content:center">
+        <div class="box"><small>p</small>●</div>
+        <div class="larr">→</div>
+        <div class="frame cur"><b>Point</b><br>x = 0<br>y = 0</div>
+      </div>
+      <p class="small muted fragment" style="text-align:center">المتغيّر <code class="i">p</code> لا يحتوي الكائن، بل <b>سهمًا</b> يشير إليه.</p>
+      <div class="callout ok fragment small"><b class="h">قيم ابتدائية (جرّبناها)</b><code class="i">int</code> و <code class="i">double</code>: <code class="i">0</code><br><code class="i">bool</code>: <code class="i">false</code> &nbsp;&nbsp; <code class="i">string</code>: <code class="i">null</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== PRIVATE ERROR ========== -->
+<section class="slide">
+  <h2>جرّبنا أن نصل إلى صفة خاصة من <span class="en">Main</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+class Point
+{
+    private int x;
+}
+class Program
+{
+    static void Main()
+    {
+        Point p = new Point();
+        p.x = 5;
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">error CS0122: 'Point.x' is inaccessible due to its protection level</div>
+      <div class="callout warn fragment"><b class="h">لماذا؟</b>الصفة <code class="i">private</code> مقفلة أمام كل كود خارج الفئة. لذلك نحتاج «باب» رسميًّا للتعامل معها.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== ENCAPSULATION ========== -->
+<section class="slide">
+  <h2>التغليف: لماذا نجعل الصفات خاصة؟</h2>
+  <div class="callout"><b class="h"><span class="term">تغليف<span class="en">Encapsulation</span></span></b>نخبّئ الصفات داخل الفئة، ونسمح للخارج بالتعامل معها <b>فقط</b> عبر عمليات نكتبها نحن.</div>
+  <p class="fragment"><b>مثال الصرّاف الآلي:</b> لا تدخل يدك إلى الخزنة، بل تضغط أزرارًا، والآلة تتحقّق من طلبك: «هل يوجد رصيد كاف؟».</p>
+  <ul>
+    <li class="fragment">تحمي القيم من تعديل خاطئ (علامة 500، رصيد سالب...).</li>
+    <li class="fragment">يمكننا تغيير طريقة التخزين داخل الفئة دون كسر كود الآخرين.</li>
+    <li class="fragment">البرنامج أسهل فهمًا: نعرف أن الصفة لا يغيّرها إلا كود الفئة.</li>
+  </ul>
+</section>
+
+<!-- 11 ========== GET/SET ========== -->
+<section class="slide">
+  <h2>عمليتا القراءة والكتابة: <span class="en">Get</span> و <span class="en">Set</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="3-4|5|6|6"
+         data-caps="الصفات خاصة|عملية قراءة: تُرجِع قيمة x. لها نمط إرجاع int ولا تأخذ شيئًا|عملية كتابة: لا تُرجِع شيئًا (void) وتأخذ قيمة جديدة|this.x هي صفة الكائن، و x وحدها هي البارامتر">
+class Point
+{
+    private int x;
+    private int y;
+    public int GetX() { return x; }
+    public void SetX(int x) { this.x = x; }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout ok fragment"><b class="h">عملية عامة <code class="i">public</code></b>يستطيع أي كود استدعاءها.</div>
+      <p class="small fragment">تسمية الامتحان: <code class="i">GetX</code> و <code class="i">SetX</code> (عمليات عادية، وليست <code class="i">property</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== THIS ========== -->
+<section class="slide">
+  <h2><span class="en">this</span>: «هذا الكائن»</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+public void SetX(int x)
+{
+    this.x = x;
+}
+      </pre>
+      <ul class="small">
+        <li class="fragment"><code class="i">this.x</code> ← صفة <b>هذا</b> الكائن.</li>
+        <li class="fragment"><code class="i">x</code> بمفردها ← البارامتر (الأقرب).</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <div class="callout bad"><b class="h">خطأ شائع</b>نسيان <code class="i">this</code>:</div>
+      <pre class="code sm">
+public void SetX(int x)
+{
+    x = x;   // x = x !
+}
+      </pre>
+      <div class="out">p.SetX(7); GetX() ← 0</div>
+    </div>
+  </div>
+  <div class="callout warn fragment">كلتا الـ <code class="i">x</code> هنا هي البارامتر، فلا شيء يصل إلى الصفة. (أو نسمّي البارامتر باسم آخر مثل <code class="i">v</code> ونكتب <code class="i">x = v;</code>.)</div>
+</section>
+
+<!-- 13 ========== USING GET/SET: TRACE ========== -->
+<section class="slide">
+  <h2>الاستعمال في <span class="en">Main</span> وجدول التتبّع</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+Point p = new Point();
+p.SetX(3);
+p.SetY(4);
+Console.WriteLine(p.GetX() + " " + p.GetY());
+p.SetX(p.GetX() + 10);
+Console.WriteLine(p.GetX());
+    </pre>
+    <table class="trace">
+      <tr><th>السطر</th><th>x</th><th>y</th><th>يُطبع</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+      <tr><td>2</td><td class="chg">3</td><td>0</td><td></td></tr>
+      <tr><td>3</td><td>3</td><td class="chg">4</td><td></td></tr>
+      <tr><td>4</td><td>3</td><td>4</td><td>3 4</td></tr>
+      <tr><td>5</td><td class="chg">13</td><td>4</td><td></td></tr>
+      <tr><td>6</td><td>13</td><td>4</td><td>13</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">النقطة</b>نكتب الكائن ثم نقطة ثم العملية: <code class="i">p.SetX(3)</code>. وللتعديل بناءً على القيمة القديمة نقرأ بـ <code class="i">Get</code> ونكتب بـ <code class="i">Set</code> (السطر 5).</div>
+</section>
+
+<!-- 14 ========== FULL PROGRAM ========== -->
+<section class="slide">
+  <h2>برنامج كامل: فئة + <span class="en">Program</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+class Point
+{
+    private int x;
+    public int GetX() { return x; }
+    public void SetX(int x) { this.x = x; }
+}
+class Program
+{
+    static void Main()
+    {
+        Point p = new Point();
+        p.SetX(3);
+        Console.WriteLine(p.GetX());
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">3</div>
+      <div class="callout fragment"><b class="h">شكل البرنامج</b>فئة (أو أكثر) تصف الكائنات، ثم <code class="i">Program</code> فيها <code class="i">Main</code> تصنع الكائنات وتستعملها. (اختصرنا الصفة <code class="i">y</code> لضيق المكان.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== METHODS USING FIELDS ========== -->
+<section class="slide">
+  <h2>عمليات تستعمل الصفات: <span class="en">Area()</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs">
+class Rectangle
+{
+    private int width;
+    private int height;
+    // Get/Set ...
+    public int Area()
+    {
+        return width * height;
+    }
+    public int Perimeter()
+    {
+        return 2 * (width + height);
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Rectangle r = new Rectangle();
+r.SetWidth(5);
+r.SetHeight(3);
+Console.WriteLine(r.Area());
+Console.WriteLine(r.Perimeter());
+      </pre>
+      <div class="out fragment">15
+16</div>
+    </div>
+  </div>
+  <p class="small fragment">العملية تقرأ <code class="i">width</code> و <code class="i">height</code> مباشرة، لأنها <b>داخل</b> الفئة: لا تحتاج إلى <code class="i">Get</code>، ولا بارامترات.</p>
+</section>
+
+<!-- 16 ========== RECT TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع كائن: كيف تتغيّر صفاته؟</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+Rectangle r = new Rectangle();
+r.SetWidth(5);
+Console.WriteLine(r.Area());
+r.SetHeight(3);
+Console.WriteLine(r.Area());
+r.SetWidth(10);
+Console.WriteLine(r.Area());
+    </pre>
+    <table class="trace">
+      <tr><th>السطر</th><th>width</th><th>height</th><th>يُطبع</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+      <tr><td>2</td><td class="chg">5</td><td>0</td><td></td></tr>
+      <tr><td>3</td><td>5</td><td>0</td><td>0</td></tr>
+      <tr><td>4</td><td>5</td><td class="chg">3</td><td></td></tr>
+      <tr><td>5</td><td>5</td><td>3</td><td>15</td></tr>
+      <tr><td>6</td><td class="chg">10</td><td>3</td><td></td></tr>
+      <tr><td>7</td><td>10</td><td>3</td><td>30</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">السطر 3: المساحة 0 لأن الارتفاع ما زال 0 (قيمته الابتدائية).</p>
+</section>
+
+<!-- 18 ========== BANK ACCOUNT ========== -->
+<section class="slide">
+  <h2>مثال: حساب بنكي <span class="en">BankAccount</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class BankAccount
+{
+    private int balance;
+    public int GetBalance() { return balance; }
+    public void Deposit(int amount)
+    {
+        balance = balance + amount;
+    }
+    public bool Withdraw(int amount)
+    {
+        if (amount &gt; balance) return false;
+        balance = balance - amount;
+        return true;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">لا يوجد <code class="i">SetBalance</code> عن قصد: لا نريد أن يغيّر أحد الرصيد كما يشاء.</p>
+      <table class="trace">
+        <tr><th>السطر في Main</th><th>balance</th><th>يُطبع</th></tr>
+        <tr><td class="ltr"><code class="i">Deposit(100)</code></td><td class="chg">100</td><td></td></tr>
+        <tr><td class="ltr"><code class="i">Withdraw(30)</code></td><td class="chg">70</td><td>True</td></tr>
+        <tr><td class="ltr"><code class="i">Withdraw(500)</code></td><td>70</td><td>False</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== STUDENT ========== -->
+<section class="slide">
+  <h2>مثال: طالب <span class="en">Student</span> وعملية <span class="en">IsPassing</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    // GetName, SetName, GetGrade, SetGrade ...
+    public bool IsPassing()
+    {
+        return grade &gt;= 55;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student();
+Console.WriteLine(s.GetName() + "|" + s.GetGrade() + "|" + s.IsPassing());
+s.SetName("Sara");
+s.SetGrade(80);
+Console.WriteLine(s.GetName() + " " + s.IsPassing());
+      </pre>
+      <div class="out fragment">|0|False
+Sara True</div>
+    </div>
+  </div>
+  <p class="small fragment">قبل أي <code class="i">Set</code> الاسم <code class="i">null</code> (يظهر فراغًا في الطباعة) والعلامة 0. عملية بوليانية مثل <code class="i">IsPassing</code> تُرجِع <code class="i">bool</code> مباشرة من تعبير.</p>
+</section>
+
+<!-- 19b PRINT CONVENTION -->
+<section class="slide">
+  <h2>اصطلاحنا: عملية <span class="en">Print()</span> وعملية <span class="en">SetGrade</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public void SetName(string name) { this.name = name; }
+    public void SetGrade(int grade) { this.grade = grade; }
+    public void Print()
+    {
+        Console.WriteLine(name + ": " + grade);
+    }
+}
+</pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student();
+s.SetName("Sara");
+s.SetGrade(80);
+s.Print();
+</pre>
+      <div class="out fragment">Sara: 80</div>
+    </div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">SetGrade</code> عملية كتابة عادية: <code class="i">void</code> تأخذ قيمة جديدة وتضعها في الصفة. (في الدرس القادم نضيف فحص القيمة داخل <code class="i">Set</code>.)</li>
+    <li class="fragment"><code class="i">Print()</code> عملية <code class="i">void</code> بلا بارامترات تطبع حالة الكائن بنفسها. سنستعملها في الدرس B23 لطباعة كائنات المصفوفة: <code class="i">arr[i].Print()</code>.</li>
+  </ul>
+</section>
+
+<!-- 20 ========== MANY OBJECTS ========== -->
+<section class="slide">
+  <h2>كل كائن له صفاته الخاصة</h2>
+  <div class="cols">
+    <pre class="code sm">
+Point a = new Point();
+Point b = new Point();
+a.SetX(1);
+a.SetY(2);
+b.SetX(10);
+b.SetY(20);
+    </pre>
+    <div class="viz fragment" style="flex-direction:column;gap:14px;align-items:flex-start">
+      <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>a</small>●</div><div class="larr">→</div><div class="frame cur"><b>Point</b> x = 1, y = 2</div></div>
+      <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>b</small>●</div><div class="larr">→</div><div class="frame cur"><b>Point</b> x = 10, y = 20</div></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">العملية نفسها، كائنات مختلفة</b><code class="i">a.GetX()</code> تُرجِع 1 و <code class="i">b.GetX()</code> تُرجِع 10. العملية تعمل على الكائن الذي استُدعيَت عليه.</div>
+</section>
+
+<!-- 21 ========== ALIASING ========== -->
+<section class="slide">
+  <h2>توجيهتان إلى كائن واحد (<span class="en">Aliasing</span>)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1-2|3|4|5"
+           data-caps="a توجيهة إلى كائن x = 1|q = a ينسخ التوجيهة فقط: لا كائن جديد|q.SetX(9) يغيّر الكائن الذي يشير إليه الاثنان|a.GetX() تُرجِع 9 أيضًا">
+Point a = new Point();
+a.SetX(1);
+Point q = a;
+q.SetX(9);
+Console.WriteLine(a.GetX());
+      </pre>
+      <div class="out fragment">9</div>
+    </div>
+    <div class="viz fragment" style="gap:8px;align-items:center;justify-content:flex-start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>a</small>●</div><div class="larr">↘</div></div>
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>q</small>●</div><div class="larr">↗</div></div>
+      </div>
+      <div class="frame cur"><b>Point</b><br>x = 9<br>y = 0</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الإسناد بين كائنين لا ينسخ الكائن</b>بل ينسخ السهم فقط. (نسخ كائن حقيقي يحتاج «عملية بنائية ناسخة» في الدرس القادم.)</div>
+</section>
+
+<!-- 22 ========== EQUALITY OF REFERENCES ========== -->
+<section class="slide">
+  <h2><code class="i">==</code> بين كائنين: هل هما الكائن نفسه؟</h2>
+  <div class="cols">
+    <pre class="code sm">
+Point a = new Point();
+Point q = a;
+Point c1 = new Point();
+Point c2 = new Point();
+Console.WriteLine(a == q);
+Console.WriteLine(c1 == c2);
+    </pre>
+    <div class="out fragment">True
+False</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">ماذا يقارن <code class="i">==</code>؟</b>يقارن <b>السهمين</b>: هل يشيران إلى كائن واحد؟ كائنان منفصلان لهما الصفات نفسها: <code class="i">False</code>. لمقارنة الصفات نكتب عملية بأنفسنا (الدرس القادم).</div>
+</section>
+
+<!-- 23 ========== OBJECT TO METHOD ========== -->
+<section class="slide">
+  <h2>كائن بارامتر في عملية: يتغيّر الأصل</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+static void Move5(Point pt)
+{
+    pt.SetX(pt.GetX() + 5);
+}
+// in Main:
+Point p = new Point();
+p.SetX(4);
+Move5(p);
+Console.WriteLine(p.GetX());
+    </pre>
+    <div>
+      <div class="out fragment">9</div>
+      <div class="callout fragment"><b class="h">لماذا تغيّر <code class="i">p</code>؟</b>تُنسَخ <b>التوجيهة</b> إلى <code class="i">pt</code>، فيشير الاثنان إلى الكائن نفسه. عكس <code class="i">int</code> الذي تُنسخ قيمته.</div>
+    </div>
+  </div>
+  <p class="small fragment">العملية الخارجية <code class="i">static</code> تستعمل <code class="i">Get</code> و <code class="i">Set</code>، لأنها خارج الفئة ولا ترى الصفات الخاصة.</p>
+</section>
+
+<!-- 24 ========== RETURN OBJECT ========== -->
+<section class="slide">
+  <h2>عملية تُرجِع كائنًا</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Rectangle Bigger(Rectangle a, Rectangle b)
+{
+    if (a.Area() &gt;= b.Area())
+        return a;
+    return b;
+}
+// in Main:
+Rectangle r1 = new Rectangle();
+r1.SetWidth(5); r1.SetHeight(3);
+Rectangle r2 = new Rectangle();
+r2.SetWidth(2); r2.SetHeight(9);
+Rectangle big = Bigger(r1, r2);
+Console.WriteLine(big.GetWidth() + "x" + big.GetHeight());
+    </pre>
+    <div>
+      <div class="out fragment">2x9</div>
+      <div class="callout ok fragment"><b class="h">نمط الإرجاع</b>النمط هنا <code class="i">Rectangle</code>. نُرجِع <b>توجيهة</b> إلى أحد الكائنين الموجودين، لا كائنًا جديدًا. (مساحتاهما 15 و 18.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== NULL ========== -->
+<section class="slide">
+  <h2><code class="i">null</code> والخطأ <span class="en">NullReferenceException</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Point p = null;
+Console.WriteLine("before");
+Console.WriteLine(p.GetX());
+      </pre>
+      <div class="viz" style="gap:6px;align-items:center;justify-content:flex-start">
+        <div class="box"><small>p</small>●</div><div class="larr">→</div><span class="lnull">null</span>
+      </div>
+    </div>
+    <div>
+      <div class="out fragment">before
+Unhandled exception.
+System.NullReferenceException:
+Object reference not set to
+an instance of an object.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">المعنى</b><code class="i">null</code> = التوجيهة لا تشير إلى كائن. استدعاء عملية عليها خطأ في <b>زمن التشغيل</b>. الحلّ: اصنعوا الكائن بـ <code class="i">new</code> قبل استعماله، أو افحصوا <code class="i">if (p != null)</code>.</div>
+</section>
+
+<!-- 26 ========== INSTANCE VS STATIC ========== -->
+<section class="slide">
+  <h2>عمليات الكائن ليست <span class="en">static</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Point p = new Point();
+Console.WriteLine(GetX());
+      </pre>
+      <div class="out fragment small">error CS0103: The name 'GetX' does not exist in the current context</div>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+Point.SetX(7);
+      </pre>
+      <div class="out small">error CS0120: An object reference is required for the non-static field, method, or property 'Point.SetX(int)'</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>عمليات الفئة (<code class="i">GetX</code>، <code class="i">Area</code>...) <b>تنتمي إلى كائن</b>: لا نكتب <code class="i">static</code> قبلها، ونستدعيها على كائن <code class="i">p.GetX()</code>. أمّا <code class="i">Main</code> و <code class="i">Move5</code> فعمليات <code class="i">static</code> لا تنتمي إلى كائن.</div>
+</section>
+
+<!-- 27 ========== TOSTRING ========== -->
+<section class="slide">
+  <h2><code class="i">ToString</code>: كيف يُطبَع الكائن؟ <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Point p = new Point();
+p.SetX(3);
+p.SetY(4);
+Console.WriteLine(p);
+      </pre>
+      <div class="out fragment">Point</div>
+      <p class="small fragment">بلا شيء إضافي يُطبع اسم الفئة فقط.</p>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+// inside class Point
+public override string ToString()
+{
+    return "(" + x + "," + y + ")";
+}
+      </pre>
+      <div class="out fragment">(3,4)</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">ملاحظة</b>الكلمة <code class="i">override</code> تعني «نستبدل السلوك الجاهز». عند <code class="i">WriteLine(p)</code> أو <code class="i">"P=" + p</code> تُستدعى <code class="i">ToString()</code> تلقائيًّا. في امتحانات سابقة تظهر عملية كهذه جاهزة، ويكفيكم فهم أنها «تعطي نصًّا يصف الكائن».</div>
+</section>
+
+<!-- 28 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في الفئات</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة</th><th>الصحيح</th></tr>
+    <tr class="fragment"><td>نسيان <code class="i">new</code></td><td><code class="i">null</code> ← استثناء</td><td><code class="i">Point p = new Point();</code></td></tr>
+    <tr class="fragment"><td>الوصول للصفة الخاصة <code class="i">p.x</code></td><td>خطأ ترجمة CS0122</td><td><code class="i">p.GetX()</code></td></tr>
+    <tr class="fragment"><td><code class="i">x = x;</code> في <code class="i">Set</code></td><td>لا شيء يتغيّر</td><td><code class="i">this.x = x;</code></td></tr>
+    <tr class="fragment"><td>ظنّ أن <code class="i">q = a</code> ينسخ الكائن</td><td>كائن واحد باسمين</td><td>الدرس القادم</td></tr>
+    <tr class="fragment"><td>الاستدعاء بلا كائن <code class="i">GetX()</code></td><td>خطأ ترجمة</td><td><code class="i">p.GetX()</code></td></tr>
+  </table>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">كتابة عمليات</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">معطاة الفئة <code class="i">Product</code> بالصفتين <code class="i">price</code> (<code class="i">double</code>) و <code class="i">quantity</code> (<code class="i">int</code>)، وتوجد عمليات <code class="i">Get/Set</code> لهما. اكتبوا داخل الفئة: أ) <code class="i">Total()</code> تُرجِع <code class="i">price * quantity</code>. ب) <code class="i">IsBulk()</code> تُرجِع <code class="i">true</code> إذا كانت الكمية 10 أو أكثر. ج) <code class="i">Restock(int n)</code> تضيف n وحدة إلى الكمية.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+public double Total()
+{
+    return price * quantity;
+}
+public bool IsBulk()
+{
+    return quantity &gt;= 10;
+}
+    </pre>
+    <pre class="code xs">
+public void Restock(int n)
+{
+    quantity = quantity + n;
+}
+// test: price 2.5, quantity 8
+// Total = 20,  IsBulk = False
+// Restock(4): quantity 12, Total = 30, IsBulk = True
+    </pre></div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 4 (فئة وعمليات داخلها).</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">تتبّع كائنات</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا يُطبع؟ ارسموا الكائنات والتوجيهات.</p>
+  <div class="cols">
+    <pre class="code xs">
+Rectangle r1 = new Rectangle();
+r1.SetWidth(4);
+r1.SetHeight(2);
+Rectangle r2 = r1;
+r2.SetWidth(10);
+Rectangle r3 = new Rectangle();
+r3.SetWidth(r1.GetWidth());
+r3.SetHeight(r1.GetHeight());
+r3.SetHeight(7);
+Console.WriteLine(r1.Area() + " "
+    + r2.Area() + " " + r3.Area());
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">• <code class="i">r2 = r1</code>: كائن واحد، فتغيير العرض إلى 10 يظهر في الاثنين: 10×2 = <b>20</b>.</p>
+      <p class="small">• <code class="i">r3</code> كائن جديد نسخنا إليه 10 و 2 ثم غيّرنا ارتفاعه إلى 7: 10×7 = <b>70</b>، ولم يتأثّر <code class="i">r1</code>.</p>
+      <div class="out">20 20 70</div>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة فئة</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا فئة <code class="i">Temperature</code> بصفة خاصة <code class="i">celsius</code> (<code class="i">double</code>) مع <code class="i">Get/Set</code>، وعملية <code class="i">ToFahrenheit()</code> تُرجِع <code class="i">celsius * 9 / 5 + 32</code>، وعملية <code class="i">IsFreezing()</code> تُرجِع <code class="i">true</code> إذا كانت الدرجة 0 أو أقل.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+class Temperature
+{
+    private double celsius;
+    public double GetCelsius()
+    {
+        return celsius;
+    }
+    public void SetCelsius(double celsius)
+    {
+        this.celsius = celsius;
+    }
+    ...
+    </pre>
+    <pre class="code xs">
+    public double ToFahrenheit()
+    {
+        return celsius * 9 / 5 + 32;
+    }
+    public bool IsFreezing()
+    {
+        return celsius &lt;= 0;
+    }
+}
+// 100 → 212 False ;  -5 → 23 True
+    </pre></div>
+  </details>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">عملية تأخذ كائنًا آخر</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في الفئة <code class="i">Rectangle</code> اكتبوا عملية <code class="i">SameArea(Rectangle other)</code> تُرجِع <code class="i">true</code> إذا كانت مساحة المستطيل تساوي مساحة <code class="i">other</code>. ثم اكتبوا عملية خارجية <code class="i">static bool IsSquare(Rectangle r)</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+// inside class Rectangle
+public bool SameArea(Rectangle other)
+{
+    return Area() == other.Area();
+}
+// a: 6x2, b: 3x4  ← a.SameArea(b) = True
+    </pre>
+    <pre class="code xs">
+// outside the class (in Program)
+static bool IsSquare(Rectangle r)
+{
+    return r.GetWidth() == r.GetHeight();
+}
+    </pre></div>
+    <div class="tiny muted">داخل الفئة يمكن أيضًا كتابة <code class="i">other.width</code> مباشرة (الخاصّ خاصّ بالفئة لا بالكائن)، أمّا خارجها فلا بدّ من <code class="i">Get</code>.</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 5 (عملية داخلية تقارن بكائن آخر).</div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">بعد <code class="i ltr">Point a = new Point(); Point b = a; b.SetX(5);</code> ماذا تُرجِع <code class="i">a.GetX()</code> ؟</div>
+    <button class="opt">0</button><button class="opt">5</button><button class="opt">خطأ في الترجمة</button><button class="opt">NullReferenceException</button>
+    <div class="why callout ok">المتغيّران يشيران إلى كائن واحد، فتعديل الكائن عبر <code class="i">b</code> يظهر عبر <code class="i">a</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>الفئة</b> مخطّط (صفات + عمليات)، و<b>الكائن</b> شيء مصنوع بـ <code class="i">new</code>. المتغيّر يحمل <b>توجيهة</b> (سهمًا) إلى الكائن.</li>
+    <li><b>التغليف</b>: الصفات <code class="i">private</code>، والتعامل معها عبر عمليات <code class="i">public</code>: <code class="i">GetX()</code> و <code class="i">SetX(int x)</code>.</li>
+    <li>العمليات داخل الفئة تقرأ الصفات مباشرة، وتُستدعى على كائن: <code class="i">p.Area()</code> (بلا <code class="i">static</code>).</li>
+    <li><code class="i">q = a</code> لا ينسخ الكائن، و <code class="i">==</code> يقارن التوجيهتين. وكائن بارامتر يتغيّر أصله.</li>
+    <li><code class="i">null</code> = لا كائن: استدعاء عملية عليه يرمي <code class="i">NullReferenceException</code>.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا فئة <code class="i">Circle</code> بصفة <code class="i">radius</code> مع <code class="i">Get/Set</code> وعملية <code class="i">Area()</code> (استعملوا <code class="i">Math.PI</code>).</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا فئة <code class="i">Counter</code> بصفة <code class="i">count</code> وعمليات <code class="i">Increment()</code> و <code class="i">Reset()</code> و <code class="i">GetCount()</code>، وتتبّعوا 5 استدعاءات.</li>
+    <li><span class="lvl l2">متوسط</span> في <code class="i">BankAccount</code> أضيفوا عملية <code class="i">AddInterest(int percent)</code> تضيف نسبة مئوية من الرصيد.</li>
+    <li><span class="lvl l2">متوسط</span> ارسموا الكائنات والتوجيهات في سؤال الامتحان 2 بعد تغيير السطر <code class="i">Rectangle r2 = r1;</code> إلى <code class="i">new Rectangle()</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا فئة <code class="i">Student</code> بالصفتين <code class="i">name</code> و <code class="i">grade</code>، وعملية خارجية <code class="i">Better(Student a, Student b)</code> تُرجِع الطالب الأعلى علامة.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا فئة <code class="i">Time</code> بصفتي الساعة والدقيقة، وعملية <code class="i">AddMinutes(int m)</code> تضبط الساعة والدقيقة بعد الإضافة.</li>
+  </ol>
+  <p class="tiny muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 36 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) إلى (3)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+class Circle
+{
+    private double radius;
+    public double GetRadius() { return radius; }
+    public void SetRadius(double radius)
+    {
+        this.radius = radius;
+    }
+    public double Area()
+    {
+        return Math.PI * radius * radius;
+    }
+}
+class Counter
+{
+    private int count;
+    public void Increment() { count++; }
+    public void Reset() { count = 0; }
+    public int GetCount() { return count; }
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// inside BankAccount
+public void AddInterest(int percent)
+{
+    balance = balance + balance * percent / 100;
+}
+</pre>
+      <p class="small">دائرة نصف قطرها 2: <code class="i">Area()</code> = <span class="en">12.566370614359172</span>.</p>
+      <p class="small">تتبّع <code class="i">Counter</code>: ثلاث <code class="i">Increment()</code> ثم <code class="i">GetCount()</code> = <b class="en">3</b>؛ بعد <code class="i">Reset()</code> وواحدة أخرى = <b class="en">1</b>.</p>
+      <p class="small">رصيد 100، سحب 30 (70)، ثم <code class="i">AddInterest(10)</code> ← <b class="en">77</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 37 HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (4) إلى (★)</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>(4)</b> <span class="lvl l2">متوسط</span> مع <code class="i">r2 = new Rectangle()</code> يصبح <code class="i">r2</code> كائنًا مستقلًّا. <code class="i">r1</code> يبقى 4×2 (مساحته 8)، و<code class="i">r2</code> هو 10×0 (مساحته 0)، و<code class="i">r3</code> يأخذ العرض 4 ثم الارتفاع 7 (مساحته 28).</p>
+      <div class="out">8 0 28</div>
+      <pre class="code xxs">
+// (5)
+static Student Better(Student a, Student b)
+{
+    if (a.GetGrade() &gt;= b.GetGrade())
+        return a;
+    return b;
+}
+</pre>
+    </div>
+    <div>
+      <pre class="code xxs">
+// (★) inside class Time
+public void AddMinutes(int m)
+{
+    int total = hour * 60 + minute + m;
+    hour = total / 60 % 24;
+    minute = total % 60;
+}
+</pre>
+      <p class="small">تجربة: <span class="en">10:45</span> + 30 دقيقة ← <span class="en">11:15</span>، ثم إضافة 14 ساعة ← <span class="en">1:15</span>.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

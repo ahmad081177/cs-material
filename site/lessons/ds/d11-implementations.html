@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تنفيذ الراصة والدور</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="11">
+<meta name="lesson:id" content="D11">
+<meta name="lesson:summary" content="ما بداخل الراصة والدور: التنفيذ بمصفوفة وبسلسلة حلقات، الدور الدائري، الدور من راصتين، والمقارنة بين التنفيذات في الكفاءة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>تنفيذ الراصة والدور</h1>
+  <div class="sub">ماذا يوجد داخل الصندوق؟ مصفوفة أم سلسلة حلقات؟</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D11</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>استعملنا <span class="en">Stack</span> و <span class="en">Queue</span> كثيرًا... فمن كتبهما؟</h2>
+  <pre class="code sm">
+Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+st.Push(5);
+st.Push(8);
+Console.WriteLine(st.Pop());
+  </pre>
+  <p class="fragment">نحن لا نعرف كيف تُخزَّن القيم داخل <code class="i">st</code>، ولا نحتاج أن نعرف: يكفي أن نعرف <b>العمليات</b> المسموحة.</p>
+  <div class="callout fragment"><b class="h">اليوم</b>نفتح الصندوق ونكتب بأنفسنا فئات لها نفس العمليات، بطريقتين مختلفتين: <b>مصفوفة</b> أو <b>سلسلة حلقات</b>. وهذا يظهر في الامتحان بصيغة: فئة صفتها سلسلة حلقات (أو مصفوفة)، واكتبوا عملية فيها (مثل <span class="en">Remove(n, pr)</span> في صيف 2025).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التمييز بين <b>الواجهة</b> (ما تفعله العمليات) و<b>التنفيذ</b> (كيف تُخزَّن المعطيات).</li>
+    <li class="fragment">تنفيذ <span class="term">راصة<span class="en">Stack</span></span> بمصفوفة وعدّاد، وتتبّع حالتها.</li>
+    <li class="fragment">تنفيذ الراصة والدور بسلسلة حلقات (<code class="i">top</code> أو <code class="i">head</code> و <code class="i">tail</code>) مع حالة الدور الفارغ.</li>
+    <li class="fragment">فهم الدور الدائري بمصفوفة <span class="tag">متقدّم</span> وتنفيذ دور من راصتين.</li>
+    <li class="fragment">مقارنة التنفيذات في الكفاءة (<b class="en">O(1)</b> مقابل <b class="en">O(n)</b>) وكتابة عمليات إضافية على فئة معطاة.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== ADT ========== -->
+<section class="slide">
+  <h2>الواجهة والتنفيذ</h2>
+  <div class="flow">
+    <div class="st">برنامجنا<small>يستدعي Push / Pop</small></div><div class="ar">←</div>
+    <div class="st cur">الواجهة<small>Interface: أسماء العمليات وما تفعله</small></div><div class="ar">←</div>
+    <div class="st">التنفيذ<small>Implementation: مصفوفة؟ حلقات؟</small></div>
+  </div>
+  <ul>
+    <li class="fragment"><b>الواجهة</b> لا تتغيّر: <code class="i">IsEmpty / Push / Pop / Top</code> للراصة، و <code class="i">IsEmpty / Insert / Remove / Head</code> للدور.</li>
+    <li class="fragment"><b>التنفيذ</b> يمكن أن يتغيّر دون أن يلاحظ البرنامج شيئًا، ما دامت العمليات تعطي نفس النتائج.</li>
+    <li class="fragment">الصفات في الفئة <b>خاصة</b> (<code class="i">private</code>): لا يصل إليها إلا كود الفئة (التغليف، B21).</li>
+  </ul>
+</section>
+
+<!-- 5 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>الراصة بواسطة مصفوفة</h2>
+</section>
+
+<!-- 6 ========== ARRAY STACK IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: مصفوفة + عدّاد</h2>
+  <p class="small">نحجز مصفوفة <code class="i">data</code> ونحتفظ بعدّاد <code class="i">count</code> = عدد الحدود الموجودة فعلًا. القاع في الخانة 0 والقمة في الخانة <code class="i">count - 1</code>.</p>
+  <div data-array="4,7,1,0,0" data-name="data" data-hl="0,1,2" data-dim="3,4" data-tags="2:Top,3:count"></div>
+  <ul>
+    <li class="fragment"><code class="i">count == 0</code> ← الراصة فارغة. <code class="i">count == data.Length</code> ← ممتلئة.</li>
+    <li class="fragment">الخانة التي ستستقبل الحدّ الجديد هي <code class="i">data[count]</code>.</li>
+    <li class="fragment">القمة هي <code class="i">data[count - 1]</code>. هنا <code class="i">count = 3</code> فالقمة <code class="i">1</code>.</li>
+  </ul>
+</section>
+
+<!-- 7 ========== ARRAY STACK CODE ========== -->
+<section class="slide">
+  <h2>الفئة <span class="en">ArrayStack</span>: الهيكل</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-3|5-9|10">
+class ArrayStack
+{
+    private int[] data;
+    private int count;
+
+    public ArrayStack(int capacity)
+    {
+        data = new int[capacity];
+        count = 0;
+    }
+    public bool IsEmpty() { return count == 0; }
+    ...
+}
+    </pre>
+    <div>
+      <p class="fragment">الصفات خاصة: المصفوفة والعدّاد.</p>
+      <p class="fragment">العملية البنائية تنشئ المصفوفة بالسعة المطلوبة، وتبدأ بلا حدود.</p>
+      <div class="callout warn fragment"><b class="h">سعة ثابتة</b>حجم المصفوفة لا يتغيّر بعد إنشائها (B14). لذلك هذه الراصة <b>محدودة</b>. سنرى ما يحدث عند الامتلاء.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== PUSH/POP/TOP ========== -->
+<section class="slide">
+  <h2>العمليات: <span class="en">Push</span> و <span class="en">Pop</span> و <span class="en">Top</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1-5|6-9|10-13" data-caps="Push: نكتب في الخانة الحرة data[count] ثم نزيد العدّاد|Top: نقرأ القمة data[count-1] ولا نغيّر شيئًا|Pop: ننقص العدّاد أولًا فتصير data[count] هي القمة السابقة، ونُرجعها">
+public void Push(int v)
+{
+    data[count] = v;
+    count++;
+}
+public int Top()
+{
+    return data[count - 1];
+}
+public int Pop()
+{
+    count--;
+    return data[count];
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">كلها <span class="en">O(1)</span></b>عدد قليل من الخطوات مهما كان عدد الحدود.</div>
+      <div class="callout warn fragment"><b class="h">الترتيب مهم</b>في <code class="i">Push</code>: اكتب ثم زد. وفي <code class="i">Pop</code>: انقص ثم اقرأ.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: سعة 5</h2>
+  <table class="trace sm">
+    <tr><th>العملية</th><th>محتوى data (كل الخانات)</th><th>count</th><th>تُرجِع</th></tr>
+    <tr><td class="ltr">new ArrayStack(5)</td><td class="ltr">[0,0,0,0,0]</td><td>0</td><td>–</td></tr>
+    <tr><td class="ltr">Push(4)</td><td class="ltr">[4,0,0,0,0]</td><td class="chg">1</td><td>–</td></tr>
+    <tr><td class="ltr">Push(7)</td><td class="ltr">[4,7,0,0,0]</td><td class="chg">2</td><td>–</td></tr>
+    <tr><td class="ltr">Push(1)</td><td class="ltr">[4,7,1,0,0]</td><td class="chg">3</td><td>–</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,1,0,0]</td><td class="chg">2</td><td class="ltr">1</td></tr>
+    <tr><td class="ltr">Push(9)</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">3</td><td>–</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">2</td><td class="ltr">9</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">1</td><td class="ltr">7</td></tr>
+  </table>
+</section>
+
+<!-- 10 ========== GARBAGE ========== -->
+<section class="slide">
+  <h2>ملاحظة مهمة: <span class="en">Pop</span> لا تمسح القيمة</h2>
+  <div data-array="4,7,9,0,0" data-name="data" data-hl="0" data-dim="1,2,3,4" data-tags="1:count"></div>
+  <p class="small">بعد الجدول السابق: <code class="i">count = 1</code>، فالراصة فيها حدّ واحد (4) فقط. الخانتان 7 و 9 ما زالتا في المصفوفة، لكنهما <b>خارج الراصة</b> لأن <code class="i">count</code> لا يصل إليهما.</p>
+  <div class="callout ok fragment"><b class="h">لماذا لا نمسحها؟</b>غير ضروري: أول <code class="i">Push</code> يكتب فوقها. الذي يحدّد الراصة هو <code class="i">count</code> وليس محتوى المصفوفة. (في سؤال التتبّع: اكتبوا المصفوفة كاملة ثم أشيروا إلى <code class="i">count</code>.)</div>
+</section>
+
+<!-- 11 ========== FULL / EMPTY ========== -->
+<section class="slide">
+  <h2>الراصة الممتلئة والفارغة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+ArrayStack t = new ArrayStack(2);
+t.Push(1);
+t.Push(2);
+t.Push(3);   // full!
+      </pre>
+      <div class="out fragment">IndexOutOfRangeException</div>
+      <pre class="code xs fragment">
+ArrayStack u = new ArrayStack(3);
+u.Pop();     // empty!
+      </pre>
+      <div class="out fragment">IndexOutOfRangeException   (and count == -1 !)</div>
+    </div>
+    <div>
+      <p class="small fragment">الخطأ الثاني أسوأ: توقّف البرنامج لكن <code class="i">count</code> صار <b>-1</b>، فالفئة صارت تالفة.</p>
+      <div class="callout fragment"><b class="h">الحماية</b>في الامتحان نفترض أن العمليات تُستدعى بشكل سليم. وللحماية نفحص قبل التعديل:</div>
+      <pre class="code xs fragment">
+public int Pop()
+{
+    if (count == 0)
+        throw new Exception("empty");
+    count--;
+    return data[count];
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== GROW ========== -->
+<section class="slide">
+  <h2>راصة تكبر عند الامتلاء <span class="tag">متقدّم</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5|6-9|10-12" data-caps="إذا امتلأت المصفوفة...|ننشئ مصفوفة بضعف الحجم|ننسخ الحدود إلى المصفوفة الجديدة|نستبدل المصفوفة، ثم نكمل الإدراج كالعادة">
+public void Push(int v)
+{
+    if (count == data.Length)
+    {
+        int[] bigger = new int[data.Length * 2];
+        for (int i = 0; i &lt; count; i++)
+            bigger[i] = data[i];
+        data = bigger;
+    }
+    data[count] = v;
+    count++;
+}
+    </pre>
+    <div>
+      <p class="small">بدأنا بسعة 2 وأدخلنا 9 قيم. السعة بعد كل <code class="i">Push</code> (جُرّبت):</p>
+      <div class="out fragment">2 2 4 4 8 8 8 8 16</div>
+      <p class="small fragment">النسخ يكلّف <b class="en">O(n)</b> لكنه يحدث نادرًا (عند 2 و 4 و 8 و 16...)، فمعظم الـ <code class="i">Push</code> يبقى <b class="en">O(1)</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Z1 ========== MYSTACK GENERIC ========== -->
+<section class="slide">
+  <h2>راصة المعلّم العامّة: <span class="en">MyStack&lt;T&gt;</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+class MyStack&lt;T&gt;
+{
+    private static readonly int DEFAULT_SIZE = 32;
+    private static readonly int INCREASE_BY = 32;
+    private T[] data;
+    private int index;   // top position, -1 = empty
+
+    public MyStack()
+    {
+        data = new T[DEFAULT_SIZE];
+        index = -1;
+    }
+    public bool IsEmpty() { return index == -1; }
+    ...
+}
+    </pre>
+    <pre class="code xxs">
+public T Top()
+{
+    if (index &lt; 0)
+        throw new InvalidOperationException(
+            "Error: access empty stack");
+    return data[index];
+}
+public T Pop()
+{
+    if (index &lt; 0)
+        throw new InvalidOperationException(
+            "Error: Trying to remove from empty stack");
+    return data[index--];
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small"><b>الفرق عن <code class="i" dir="ltr">ArrayStack</code>:</b> المتغيّر <code class="i" dir="ltr">index</code> هو موقع القمّة، أي <code class="i" dir="ltr">count - 1</code> (وفي راصة فارغة <code class="i" dir="ltr">-1</code>). <code class="i" dir="ltr">T</code> نمط عام فتصلح الفئة لأعداد ونصوص. وثوابت السعة لها أسماء بدل «أعداد سحرية». <code class="i" dir="ltr">Pop</code> على راصة فارغة تُلقي استثناء برسالة (تشغيل فعليّ).</span></div>
+</section>
+
+<!-- Z2 ========== PUSH + INCREASE ========== -->
+<section class="slide">
+  <h2><span class="en">Push</span> مع زيادة السعة بمقدار ثابت</h2>
+  <div class="cols">
+    <pre class="code xxs">
+public void Push(T t)
+{
+    if (index == data.Length - 1)
+        IncreaseData();
+    data[++index] = t;
+}
+private void IncreaseData()
+{
+    T[] temp = new T[data.Length + INCREASE_BY];
+    for (int i = 0; i &lt; data.Length; i++)
+        temp[i] = data[i];
+    data = temp;
+}
+    </pre>
+    <table class="trace xs">
+      <tr><th>Push</th><th>الحجم</th><th>السعة</th><th>نُسخ حتى الآن</th></tr>
+      <tr><td>10</td><td>1</td><td>3</td><td>0</td></tr>
+      <tr><td>20</td><td>2</td><td>3</td><td>0</td></tr>
+      <tr><td>30</td><td>3</td><td>3</td><td>0</td></tr>
+      <tr><td>40</td><td>4</td><td class="chg">6</td><td class="chg">3</td></tr>
+      <tr><td>50</td><td>5</td><td>6</td><td>3</td></tr>
+      <tr><td>60</td><td>6</td><td>6</td><td>3</td></tr>
+      <tr><td>70</td><td>7</td><td class="chg">9</td><td class="chg">9</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><span class="small"><code class="i" dir="ltr">++index</code> تزيد ثم تكتب في الخانة الجديدة. الجدول لراصة تبدأ بسعة 3 وتزيد 3 (بدل 32) كي نرى الزيادة بسرعة؛ ملء المصفوفة يستدعي <code class="i" dir="ltr">IncreaseData</code> التي تنسخ كل الحدود: <code class="i" dir="ltr">O(n)</code> في تلك المرّة فقط.</span></div>
+</section>
+
+<!-- Z3 ========== GROWTH COMPARISON ========== -->
+<section class="slide">
+  <h2>زيادة ثابتة أم مضاعفة؟ كم نسخة تُجرى</h2>
+  <p class="small">نبدأ بسعة 32 ونُجري <code class="i" dir="ltr">n</code> مرّة <code class="i" dir="ltr">Push</code>. عدد نسخ الحدود الإجمالي (من تشغيل فعليّ):</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th>زيادة 32 كل مرّة</th><th>مضاعفة السعة</th></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">192</td><td class="ltr">96</td></tr>
+    <tr class="fragment"><td class="ltr">1,000</td><td class="ltr">15,872</td><td class="ltr">992</td></tr>
+    <tr class="fragment"><td class="ltr">10,000</td><td class="ltr">1,562,496</td><td class="ltr">16,352</td></tr>
+  </table>
+  <div class="callout ok fragment"><span class="small">من <code class="i" dir="ltr">n = 1,000</code> إلى <code class="i" dir="ltr">n = 10,000</code> زادت نُسخ «الزيادة بـ 32» نحو 100 مرّة، أي <code class="i" dir="ltr">O(n²)</code> لمجموع <code class="i" dir="ltr">Push</code> المتتالية. أمّا نُسخ المضاعفة فبقيت قريبة من <code class="i" dir="ltr">n</code> أي <code class="i" dir="ltr">O(n)</code>. و<code class="i" dir="ltr">Push</code> الواحدة في أسوأ حالة <code class="i" dir="ltr">O(n)</code>، كما كتب المعلّم في تعليق <code class="i" dir="ltr">Push</code></span></div>
+</section>
+
+<!-- Z4 ========== EXTRA OPS ========== -->
+<section class="slide">
+  <h2>تمرين: أضيفوا عمليات داخل <span class="en">MyStack</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+public int Size() { return index + 1; }
+public void Clear() { index = -1; }
+public bool Contains(T v)
+{
+    for (int i = 0; i &lt;= index; i++)
+        if (data[i].Equals(v))
+            return true;
+    return false;
+}
+public T SecondTop()
+{
+    if (index &lt; 1)
+        throw new InvalidOperationException(
+            "Error: fewer than two items");
+    return data[index - 1];
+}
+    </pre>
+    <ul class="small">
+      <li class="fragment"><code class="i" dir="ltr">Size</code> و<code class="i" dir="ltr">Clear</code>: <code class="i" dir="ltr">O(1)</code>. لا حاجة لـ <code class="i" dir="ltr">Pop</code> مرارًا: يكفي تغيير <code class="i" dir="ltr">index</code>.</li>
+      <li class="fragment"><code class="i" dir="ltr">Contains</code>: مرور على المصفوفة من 0 إلى <code class="i" dir="ltr">index</code> (لا نلمس الراصة): <code class="i" dir="ltr">O(n)</code>. نقارن بـ <code class="i" dir="ltr">Equals</code> لأن <code class="i" dir="ltr">T</code> عام.</li>
+      <li class="fragment"><code class="i" dir="ltr">SecondTop</code>: الحدّ تحت القمّة بلا حذف. على راصة بحدّ واحد تُلقي استثناء.</li>
+      <li class="fragment">تشغيل فعليّ بعد 7 مرّات <code class="i" dir="ltr">Push</code> (10 إلى 70): <code class="i" dir="ltr">SecondTop</code> ← 60، <code class="i" dir="ltr">Contains(30)</code> ← <code class="i" dir="ltr">true</code>، <code class="i" dir="ltr">Contains(35)</code> ← <code class="i" dir="ltr">false</code>، وبعد <code class="i" dir="ltr">Clear</code> الراصة فارغة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 13 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الراصة بواسطة سلسلة حلقات</h2>
+</section>
+
+<!-- 14 ========== LIST STACK IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: القمة = رأس السلسلة</h2>
+  <p class="small">لا حاجة إلى سعة محدّدة: كل حدّ جديد حلقة جديدة. الصفة الوحيدة <code class="i">top</code> (توجيهة إلى الحلقة العليا). <code class="i">Push(9)</code> تضيف حلقة <b>في البداية</b>:</p>
+  <div class="small muted">قبل</div>
+  <div data-list="1>7>4" data-name="top"></div>
+  <div class="small muted fragment ltr">top = new Node&lt;int&gt;(9, top);</div>
+  <div data-list="9>1>7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">لماذا البداية؟</b>الإضافة في البداية بلا مسح: <b class="en">O(1)</b>. الإضافة في النهاية تحتاج مسح السلسلة كلها: <b class="en">O(n)</b>.</div>
+</section>
+
+<!-- 15 ========== LIST STACK CODE ========== -->
+<section class="slide">
+  <h2>الفئة <span class="en">ListStack</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4|5|6|7-12" data-caps="صفة واحدة: توجيهة إلى الحلقة العليا (null = فارغة)|الراصة فارغة إذا لم توجد حلقة|حلقة جديدة تشير إلى القديمة وتصبح هي القمة|القمة: قيمة الحلقة الأولى|نحفظ القيمة ثم ننتقل إلى الحلقة التالية ونُرجع ما حفظناه">
+class ListStack
+{
+    private Node&lt;int&gt; top;
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+    public int Top() { return top.GetValue(); }
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout warn"><b class="h">لا نغيّر الترتيب في <code class="i">Pop</code></b>لو كتبنا <code class="i">top = top.GetNext()</code> أولًا لضاعت القيمة التي نريد إرجاعها.</div>
+      <p class="small fragment">ما الذي يحدث لـ <code class="i">top == null</code> في <code class="i">Top()</code>؟ <code class="i">NullReferenceException</code> (الراصة فارغة). والراصة الجاهزة أيضًا لا تسمح بـ <code class="i">Top</code> على راصة فارغة، فنفترض دائمًا أننا فحصنا <code class="i">IsEmpty()</code> قبلها.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== LIST STACK TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: <span class="en">ListStack</span></h2>
+  <div class="small muted ltr">Push(4)  Push(7)  Push(1)</div>
+  <div data-list="1>7>4" data-name="top" data-hl="0"></div>
+  <div class="small muted fragment ltr">Pop()  ⇒  returns 1</div>
+  <div data-list="7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="small muted fragment ltr">Push(9)</div>
+  <div data-list="9>7>4" data-name="top" data-hl="0" class="fragment"></div>
+</section>
+
+<!-- 17 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الدور بواسطة سلسلة حلقات</h2>
+</section>
+
+<!-- 18 ========== LIST QUEUE IDEA ========== -->
+<section class="slide">
+  <h2>الدور يحتاج توجيهتين: <span class="en">head</span> و <span class="en">tail</span></h2>
+  <div data-list="5>8>2" data-name="head" data-tags="0:head,2:tail"></div>
+  <ul>
+    <li class="fragment"><code class="i">Remove</code> من البداية: <code class="i">head = head.GetNext()</code> — سهل.</li>
+    <li class="fragment"><code class="i">Insert</code> في <b>النهاية</b>: لو احتفظنا بـ <code class="i">head</code> فقط لاضطررنا لمسح السلسلة كل مرة: <b class="en">O(n)</b>.</li>
+    <li class="fragment">لذلك نحتفظ أيضًا بـ <code class="i">tail</code> = توجيهة إلى <b>الحلقة الأخيرة</b>: <code class="i">tail.SetNext(n); tail = n;</code> فتصير الإضافة <b class="en">O(1)</b>.</li>
+  </ul>
+</section>
+
+<!-- 19 ========== LIST QUEUE CODE ========== -->
+<section class="slide">
+  <h2>الفئة <span class="en">ListQueue</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3|4|5-9|10|11-17">
+class ListQueue
+{
+    private Node&lt;int&gt; head, tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null) { head = n; tail = n; }
+        else { tail.SetNext(n); tail = n; }
+    }
+    public int Head() { return head.GetValue(); }
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">ثلاث حالات</b>فارغ ← فيه حلقة واحدة ← فيه عدة حلقات. تأكّدوا أن كل عملية تعمل في الثلاث.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ========== LIST QUEUE TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: <span class="en">ListQueue</span></h2>
+  <table class="trace sm">
+    <tr><th>العملية</th><th>السلسلة من head</th><th>tail</th><th>تُرجِع</th></tr>
+    <tr><td class="ltr">(new)</td><td class="ltr">null</td><td class="ltr">null</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(5)</td><td class="ltr chg">5</td><td class="chg">5</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(8)</td><td class="ltr">5 → 8</td><td class="chg">8</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(2)</td><td class="ltr">5 → 8 → 2</td><td class="chg">2</td><td>–</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">8 → 2</td><td>2</td><td class="ltr">5</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">2</td><td>2</td><td class="ltr">8</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">null</td><td class="chg ltr">null</td><td class="ltr">2</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا للسطر الأخير</b>بعد إخراج الحلقة الأخيرة صار <code class="i">head == null</code> ويجب أن تصير <code class="i">tail == null</code> أيضًا.</div>
+</section>
+
+<!-- 21 ========== TAIL BUG ========== -->
+<section class="slide">
+  <h2>خطأ شائع: نسيان <span class="en">tail = null</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// Insert tests "tail == null"
+// Remove forgot tail = null
+b.Insert(1);
+b.Remove();
+b.Insert(2);
+Console.WriteLine(b.IsEmpty());
+    </pre>
+    <div>
+      <div class="out fragment">True</div>
+      <p class="small fragment">أدخلنا 2 ومع ذلك يقول إن الدور فارغ! لأن <code class="i">tail</code> بقيت تشير إلى الحلقة القديمة المحذوفة، فربطنا 2 بها وبقيت <code class="i">head</code> تساوي <code class="i">null</code>.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>كلما صار الدور فارغًا: <code class="i">head</code> و <code class="i">tail</code> كلتاهما <code class="i">null</code>. (جُرّب الخطأ فعلًا: النتيجة <code class="i">True</code>.)</div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>الدور بواسطة مصفوفة</h2>
+</section>
+
+<!-- 23 ========== NAIVE ========== -->
+<section class="slide">
+  <h2>المحاولة الساذجة: <span class="en">Remove</span> تُزيح كل الحدود</h2>
+  <div class="cols">
+    <pre class="code xs">
+public int Remove()
+{
+    int v = data[0];
+    for (int i = 1; i &lt; size; i++)
+        data[i - 1] = data[i];
+    size--;
+    return v;
+}
+    </pre>
+    <div>
+      <p class="small">الحدّ الأول دائمًا في الخانة 0، فبعد حذفه نُزيح الباقي خانة إلى اليسار.</p>
+      <div data-array="1,2,3,4" data-name="data"></div>
+      <div data-array="2,3,4,4" data-name="data" data-hl="0,1,2" class="fragment"></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">كم هذا بطيء؟</b>أدخلنا 1000 حدّ ثم أخرجناها كلها: الإزاحات (جُرّب) = <b class="en">499500</b>. أي <b class="en">O(n)</b> لكل <code class="i">Remove</code>.</div>
+</section>
+
+<!-- 24 ========== CIRCULAR IDEA ========== -->
+<section class="slide">
+  <h2>الحل: دور دائري <span class="tag">متقدّم</span></h2>
+  <p class="small">لا نُزيح شيئًا. نحتفظ بـ <code class="i">head</code> (مؤشّر الحدّ الأول) و <code class="i">size</code> (العدد). الحدّ الجديد يدخل في المؤشّر <code class="i">(head + size) % data.Length</code> — فإذا وصلنا إلى النهاية نعود إلى البداية.</p>
+  <div data-array="5,6,3,4" data-name="data" data-hl="2,3,0,1" data-tags="2:head"></div>
+  <div class="callout fragment"><b class="h">مثال</b>السعة 4، <code class="i">head = 2</code>، <code class="i">size = 4</code>: الحدود بالترتيب في المؤشّرات <code class="i">2, 3, 0, 1</code> أي <code class="i">3, 4, 5, 6</code>. الباقي على القسمة <code class="i">%</code> هو الذي «يلفّ» المؤشّر.</div>
+</section>
+
+<!-- 25 ========== CIRCULAR CODE ========== -->
+<section class="slide">
+  <h2>الفئة <span class="en">ArrayQueue</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3-4|5|6|7-11|12|13-19">
+class ArrayQueue
+{
+    private int[] data;
+    private int head, size;
+    public ArrayQueue(int capacity) { data = new int[capacity]; }
+    public bool IsEmpty() { return size == 0; }
+    public void Insert(int v)
+    {
+        data[(head + size) % data.Length] = v;
+        size++;
+    }
+    public int Head() { return data[head]; }
+    public int Remove()
+    {
+        int v = data[head];
+        head = (head + 1) % data.Length;
+        size--;
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout ok"><b class="h">كل العمليات <span class="en">O(1)</span></b>لا توجد حلقات تكرار. فقط حساب مؤشّر.</div>
+      <div class="callout warn fragment"><b class="h">حدّ</b>ما زالت السعة ثابتة: <code class="i">size == data.Length</code> ← ممتلئ.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 ========== CIRCULAR TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع الدور الدائري: سعة 4</h2>
+  <table class="trace sm">
+    <tr><th>العملية</th><th>data</th><th>head</th><th>size</th></tr>
+    <tr><td class="ltr">Insert(1)</td><td class="ltr">[1,0,0,0]</td><td>0</td><td class="chg">1</td></tr>
+    <tr><td class="ltr">Insert(2)</td><td class="ltr">[1,2,0,0]</td><td>0</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Insert(3)</td><td class="ltr">[1,2,3,0]</td><td>0</td><td class="chg">3</td></tr>
+    <tr><td class="ltr">Remove() → 1</td><td class="ltr">[1,2,3,0]</td><td class="chg">1</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Remove() → 2</td><td class="ltr">[1,2,3,0]</td><td class="chg">2</td><td class="chg">1</td></tr>
+    <tr><td class="ltr">Insert(4)</td><td class="ltr">[1,2,3,4]</td><td>2</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Insert(5)</td><td class="ltr chg">[5,2,3,4]</td><td>2</td><td class="chg">3</td></tr>
+    <tr><td class="ltr">Insert(6)</td><td class="ltr chg">[5,6,3,4]</td><td>2</td><td class="chg">4</td></tr>
+  </table>
+  <div class="callout fragment small">عند <code class="i">Insert(5)</code>: <code class="i">(2 + 2) % 4 = 0</code> فعدنا إلى الخانة 0. الدور الآن: <code class="i">3, 4, 5, 6</code>.</div>
+</section>
+
+<!-- 27 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>الواجهة نفسها، تنفيذ مختلف تمامًا</h2>
+</section>
+
+<!-- 28 ========== TWO STACKS ========== -->
+<section class="slide">
+  <h2>دور مبنيّ من راصتين <span class="tag">متقدّم</span></h2>
+  <p class="small">نستعمل <code class="i">Stack&lt;int&gt;</code> الجاهزة فقط: راصة <code class="i">inS</code> للإدخال وراصة <code class="i">outS</code> للإخراج.</p>
+  <div class="cols">
+    <div class="center"><div class="small muted">Insert(1), Insert(2), Insert(3)</div><div data-stack="1,2,3" data-name="inS"></div></div>
+    <div class="center fragment"><div class="small muted">نقلنا الكل إلى outS (ينعكس الترتيب)</div><div data-stack="3,2,1" data-name="outS"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>الراصة تعكس الترتيب. نقلها إلى راصة ثانية يعكسه <b>مرة أخرى</b>، فتصير القمة هي أقدم حدّ: <code class="i">1</code>. هذا هو ترتيب الدور (FIFO).</div>
+</section>
+
+<!-- 29 ========== TWO STACKS CODE ========== -->
+<section class="slide">
+  <h2>كود الدور من راصتين</h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5|6-10|11-12">
+class TwoStackQueue
+{
+    private Stack&lt;int&gt; inS = new Stack&lt;int&gt;();
+    private Stack&lt;int&gt; outS = new Stack&lt;int&gt;();
+    public bool IsEmpty() { return inS.IsEmpty() &amp;&amp; outS.IsEmpty(); }
+    public void Insert(int v) { inS.Push(v); }
+    private void Move()
+    {
+        if (outS.IsEmpty())
+            while (!inS.IsEmpty())
+                outS.Push(inS.Pop());
+    }
+    public int Head() { Move(); return outS.Top(); }
+    public int Remove() { Move(); return outS.Pop(); }
+}
+    </pre>
+    <div>
+      <p class="small">تجربة: <code class="i">Insert 1,2,3</code> ثم <code class="i">Remove</code>، ثم <code class="i">Insert 4</code> ثم ثلاث <code class="i">Remove</code>:</p>
+      <div class="out fragment">1
+2 3 4</div>
+      <div class="callout warn fragment small"><b class="h">ننقل فقط إذا كانت <code class="i">outS</code> فارغة</b>وإلا اختلط الترتيب. <code class="i">Remove</code> قد تكلّف <b class="en">O(n)</b> مرة واحدة، لكن كل حدّ ينتقل مرة واحدة فقط.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 30 ========== COMPARISON ========== -->
+<section class="slide">
+  <h2>مقارنة التنفيذات في الكفاءة</h2>
+  <table class="cmp">
+    <tr><th>التنفيذ</th><th class="ltr">Push / Insert</th><th class="ltr">Pop / Remove</th><th>ملاحظة</th></tr>
+    <tr class="fragment"><td>راصة بمصفوفة</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>سعة محدودة (إلا إذا كبّرناها)</td></tr>
+    <tr class="fragment"><td>راصة بحلقات</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>مرنة، وكل حدّ يأخذ توجيهة إضافية</td></tr>
+    <tr class="fragment"><td>دور بحلقات (head, tail)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>بدون tail تصير Insert بـ O(n)</td></tr>
+    <tr class="fragment"><td>دور بمصفوفة ساذج</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td><td>إزاحة كل الحدود</td></tr>
+    <tr class="fragment"><td>دور دائري بمصفوفة</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>سعة ثابتة</td></tr>
+    <tr class="fragment"><td>دور من راصتين</td><td class="ltr">O(1)</td><td class="ltr">O(n) أسوأ حالة</td><td>يعتمد على Stack الجاهزة</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">قاعدة الامتحان</b>عمليات <code class="i">Stack</code> و <code class="i">Queue</code> الجاهزة (<code class="i">Push, Pop, Top, Insert, Remove, Head, IsEmpty</code>) كلها <b class="en">O(1)</b>؛ احسبوا التعقيد بعدد مرات استدعائها.</div>
+</section>
+
+<!-- 31 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> راصة بمصفوفة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في الفئة <code class="i">ArrayStack</code> من الشريحة 8 نُفّذ المقطع التالي. اكتبوا محتوى المصفوفة <code class="i">data</code> كلها وقيمة <code class="i">count</code> وقيمتي <code class="i">x</code> و <code class="i">y</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+ArrayStack s = new ArrayStack(6);
+s.Push(3);
+s.Push(8);
+s.Push(5);
+int x = s.Pop();
+s.Push(x + s.Top());
+s.Push(2);
+int y = s.Pop();
+s.Push(y * s.Pop());
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>بعد السطر</th><th>data</th><th>count</th></tr>
+        <tr><td class="ltr">Push 3, 8, 5</td><td class="ltr">[3,8,5,0,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">x = Pop() = 5</td><td class="ltr">[3,8,5,0,0,0]</td><td>2</td></tr>
+        <tr><td class="ltr">Push(5 + 8)</td><td class="ltr">[3,8,13,0,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">Push(2)</td><td class="ltr">[3,8,13,2,0,0]</td><td>4</td></tr>
+        <tr><td class="ltr">y = Pop() = 2</td><td class="ltr">[3,8,13,2,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">Pop() = 13 ثم Push(26)</td><td class="ltr">[3,8,26,2,0,0]</td><td>3</td></tr>
+      </table>
+      <div class="small">النتيجة (جُرّبت): <code class="i">[3,8,26,2,0,0]</code> و <code class="i">count = 3</code> و <code class="i">x = 5</code> و <code class="i">y = 2</code>. الحدّ 2 ما زال في المصفوفة لكنه خارج الراصة.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: منهاج 899271 الفصل 6 (تنفيذ بنية معطيات بمصفوفة)</div>
+</section>
+
+<!-- 32 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> عمليات إضافية <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ArrayQueue</code> عمليتين: <code class="i">public int Last()</code> تُرجِع آخر حدّ أُدخل دون حذفه (هنا 6)، و <code class="i">public bool Contains(int x)</code> تُرجِع هل <code class="i">x</code> في الدور. لا تغيّروا الدور.</p>
+  <div class="cols">
+    <div class="center"><div class="small muted ltr">data = [5,6,3,4], head = 2, size = 4</div><div data-array="5,6,3,4" data-name="data" data-tags="2:head"></div></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+public int Last()
+{
+    return data[(head + size - 1) % data.Length];
+}
+public bool Contains(int x)
+{
+    for (int i = 0; i &lt; size; i++)
+        if (data[(head + i) % data.Length] == x)
+            return true;
+    return false;
+}
+      </pre>
+      <div class="small">نمسح <code class="i">size</code> حدّ فقط من <code class="i">head</code> (جُرّبتا). <code class="i">Last</code>: <b class="en">O(1)</b>، <code class="i">Contains</code>: <b class="en">O(n)</b>.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> سلسلة الحلقات <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في <code class="i">ListQueue</code> (الشريحة 19) أضيفوا: <b>أ.</b> <code class="i">public int Size()</code> تُرجِع عدد الحدود. <b>ب.</b> <code class="i">public void Clear()</code> تُفرغ الدور. <b>ج.</b> ما تعقيد كلٍّ منهما؟ وكيف نجعل <code class="i">Size</code> بتعقيد <b class="en">O(1)</b>؟</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear()
+{
+    head = null;
+    tail = null;
+}
+      </pre>
+      <div class="small"><code class="i">Size</code>: <b class="en">O(n)</b> (مسح كل الحلقات). <code class="i">Clear</code>: <b class="en">O(1)</b> — نقطع الرابط فقط ويتكفّل النظام بالباقي. لجعل <code class="i">Size</code> بتعقيد <b class="en">O(1)</b> نضيف صفة <code class="i">count</code> تزيد في <code class="i">Insert</code> وتنقص في <code class="i">Remove</code> وتصفَّر في <code class="i">Clear</code>.</div>
+    </div>
+  </details>
+</section>
+
+<!-- 34 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">لماذا نحتاج <code class="i">tail</code> في الدور المبنيّ بسلسلة حلقات؟</div>
+    <button class="opt">لتسريع <code class="i">Remove</code></button>
+    <button class="opt">لجعل <code class="i">Insert</code> بتعقيد <code class="i">O(1)</code> دون مسح السلسلة</button>
+    <button class="opt">لأن <code class="i">head</code> وحدها لا تكفي لتخزين القيم</button>
+    <div class="why callout ok"><code class="i">Remove</code> تعمل على <code class="i">head</code> أصلًا. الإضافة في النهاية هي التي تحتاج الوصول إلى الحلقة الأخيرة فورًا.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>اختبار سريع: ماذا في المصفوفة؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">راصة بمصفوفة سعتها 4 فيها <code class="i">[4,7,9,0]</code> و <code class="i">count = 3</code>. بعد <code class="i">Pop()</code> ثم <code class="i">Push(1)</code> ما محتوى <code class="i">data</code> في النهاية؟</div>
+    <button class="opt ltr">[4,7,0,0]</button><button class="opt ltr">[4,7,9,1]</button><button class="opt ltr">[4,7,1,0]</button>
+    <div class="why callout ok">Pop تنقص count إلى 2 (دون مسح 9)، ثم Push تكتب 1 في <code class="i">data[2]</code> فوق 9، فيعود count إلى 3: <code class="i">[4,7,1,0]</code> و <code class="i">count = 3</code>.</div>
+  </div>
+</section>
+
+<!-- 35 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الواجهة ثابتة والتنفيذ يتغيّر: الراصة والدور يمكن بناؤهما بمصفوفة أو بسلسلة حلقات.</li>
+    <li>راصة بمصفوفة: <code class="i">data</code> و <code class="i">count</code>. <code class="i">Push</code>: اكتب ثم زد. <code class="i">Pop</code>: انقص ثم اقرأ. القيمة المحذوفة تبقى في المصفوفة.</li>
+    <li>راصة بحلقات: <code class="i">top</code> = الرأس. دور بحلقات: <code class="i">head</code> و <code class="i">tail</code>، وعند الفراغ كلتاهما <code class="i">null</code>.</li>
+    <li>دور بمصفوفة: الإزاحة بطيئة <b class="en">O(n)</b>؛ الدور الدائري <code class="i">% data.Length</code> سريع <b class="en">O(1)</b>.</li>
+    <li>دور من راصتين: <code class="i">inS</code> و <code class="i">outS</code>، ننقل فقط حين تفرغ <code class="i">outS</code>.</li>
+  </ul>
+</section>
+
+<!-- 36 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> أضيفوا <code class="i">Size()</code> و <code class="i">Clear()</code> إلى <code class="i">ArrayStack</code> وإلى <code class="i">ListStack</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا دور دائريًا سعته 3: <code class="i">Insert 1, 2, 3; Remove; Insert 4; Remove; Insert 5</code>. ارسموا <code class="i">data</code> و <code class="i">head</code> و <code class="i">size</code> بعد كل خطوة.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">Bottom()</code> في <code class="i">ListStack</code> تُرجِع الحدّ الأسفل دون حذف شيء. ما تعقيدها؟ وفي <code class="i">ArrayStack</code>؟</li>
+    <li><span class="lvl l2">متوسط</span> في <code class="i">ListQueue</code> ماذا يحدث لو نسينا السطر <code class="i">tail = n;</code> في فرع <code class="i">else</code> من <code class="i">Insert</code>؟ ارسموا السلسلة بعد ثلاث إضافات.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: نفّذوا <b>راصة</b> باستعمال <b>دورين</b> (<code class="i">Queue</code> جاهز) فقط. <span class="tag">متقدّم</span></li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 37 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البند 1 والبند 3)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// ArrayStack
+public int Size() { return count; }
+public void Clear() { count = 0; }
+
+// ListStack
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = top; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear() { top = null; }
+    </pre>
+    <pre class="code xxs">
+// ListStack
+public int Bottom()
+{
+    Node&lt;int&gt; p = top;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p.GetValue();
+}
+// ArrayStack
+public int Bottom() { return data[0]; }
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">ملاحظات</b><code class="i">Size</code> و <code class="i">Clear</code> في الراصة بمصفوفة <b class="en">O(1)</b>. في الراصة بحلقات <code class="i">Size</code> هي <b class="en">O(n)</b> و <code class="i">Bottom</code> أيضًا <b class="en">O(n)</b>، بينما في المصفوفة <code class="i">Bottom</code> هي <b class="en">O(1)</b>. (البند 2 على نمط جدول الشريحة 26.)</div>
+</section>
+
+<!-- 38 ========== HW SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البنود 2 و 4 و 5)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>العملية (سعة 3)</th><th>data</th><th>head</th><th>size</th></tr>
+      <tr><td class="ltr">Insert 1, 2, 3</td><td class="ltr">[1,2,3]</td><td>0</td><td>3</td></tr>
+      <tr><td class="ltr">Remove() → 1</td><td class="ltr">[1,2,3]</td><td class="chg">1</td><td class="chg">2</td></tr>
+      <tr><td class="ltr">Insert(4)</td><td class="ltr chg">[4,2,3]</td><td>1</td><td class="chg">3</td></tr>
+      <tr><td class="ltr">Remove() → 2</td><td class="ltr">[4,2,3]</td><td class="chg">2</td><td class="chg">2</td></tr>
+      <tr><td class="ltr">Insert(5)</td><td class="ltr chg">[4,5,3]</td><td>2</td><td class="chg">3</td></tr>
+    </table>
+    <pre class="code xxs">
+// 5: stack from two queues q1, q2
+public void Push(int v)
+{
+    q2.Insert(v);
+    while (!q1.IsEmpty())
+        q2.Insert(q1.Remove());
+    Queue&lt;int&gt; t = q1; q1 = q2; q2 = t;
+}
+public int Pop() { return q1.Remove(); }
+    </pre>
+  </div>
+  <ul class="small">
+    <li><span class="lvl l2">متوسط</span> <b>2.</b> الدور في النهاية: <code class="i">3, 4, 5</code> (جُرّب).</li>
+    <li><span class="lvl l2">متوسط</span> <b>4.</b> بلا <code class="i">tail = n;</code> في <code class="i">else</code> تبقى <code class="i">tail</code> على الحلقة الأولى، فتُربط كل جديدة بها وتضيع الوسطى. بعد 1 و 2 و 3 تبقى السلسلة <code class="i">1 → 3</code> (جُرّب).</li>
+    <li><span class="lvl l4">تحدٍّ</span> <b>5.</b> الجديد يدخل أولًا ثم يلحق به القديم فيكون القمة. <code class="i">Push</code> هنا <b class="en">O(n)</b> و <code class="i">Pop</code> <b class="en">O(1)</b>. بعد <code class="i">Push 1, 2, 3</code> تُخرِج <code class="i">Pop</code> ثلاث مرات: <code class="i">3, 2, 1</code> (جُرّب).</li>
+  </ul>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المصفوفات أحادية البعد</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="14">
+<meta name="lesson:id" content="B14">
+<meta name="lesson:summary" content="المصفوفة: صفّ من الخانات باسم واحد. الإنشاء، المؤشّر، التمرير بـ for و foreach، المصفوفة كتوجيهة (reference)، وتمريرها إلى العمليات.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>المصفوفات أحادية البعد</h1>
+  <div class="sub">صفٌّ من الخانات باسم واحد <span class="en">int[]</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B14</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>علامات 30 طالبًا: كم متغيّرًا نحتاج؟</h2>
+  <pre class="code sm">
+int grade1 = 85;
+int grade2 = 70;
+int grade3 = 92;
+// ... 27 more variables ...
+int grade30 = 66;
+  </pre>
+  <p class="fragment">وإذا أردنا حساب المجموع؟ سنكتب <code class="i">grade1 + grade2 + ... + grade30</code>. وإذا صار الصف 300 طالب؟</p>
+  <div class="callout ok fragment"><b class="h">الحلّ</b>نحتاج «علبة كبيرة» فيها خانات مرقّمة، ولها اسم واحد، فنمرّ على خاناتها بحلقة تكرار <code class="i">for</code> التي تعلّمناها. هذه هي <b>المصفوفة</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">تعريف مصفوفة بأنماط مختلفة، وإنشاؤها بالحجم أو بقائمة قيم، ومعرفة قيمها الابتدائية.</li>
+    <li class="fragment">قراءة وكتابة الخانة <code class="i">a[i]</code> واستعمال <code class="i">Length</code> دون الخروج عن الحدود.</li>
+    <li class="fragment">المرور على المصفوفة بـ <code class="i">for</code> و <code class="i">foreach</code> وتتبّع ذلك بجدول.</li>
+    <li class="fragment">فهم أن المصفوفة <b>توجيهة</b> (reference)، وما يترتّب على ذلك عند الإسناد والمقارنة والتمرير إلى عملية.</li>
+    <li class="fragment">كتابة عمليات تستقبل مصفوفة أو تُرجِعها.</li>
+  </ul>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>ما هي المصفوفة؟</h2>
+  <div class="callout"><b class="h">التعريف</b><span class="term">المصفوفة<span class="en">Array</span></span> هي مجموعة <b>حدود</b> (elements) من <b>نمط واحد</b>، مخزّنة بجانب بعضها، باسم واحد. لكل حدّ رقم يسمّى <span class="term">المؤشّر<span class="en">index</span></span>.</div>
+  <div data-array="85,70,92,66,78" data-name="grades" data-tags="0:first,4:last"></div>
+  <ul>
+    <li class="fragment">الأرقام تحت الخانات هي المؤشّرات، وتبدأ من <b>0</b> وليس من 1.</li>
+    <li class="fragment">عدد الخانات يُحدَّد عند الإنشاء ولا يتغيّر بعد ذلك.</li>
+    <li class="fragment">كل الحدود من نفس النمط: كلها <code class="i">int</code> أو كلها <code class="i">string</code>...</li>
+  </ul>
+</section>
+
+<!-- 5 ========== DECLARE ========== -->
+<section class="slide">
+  <h2>إنشاء مصفوفة بالحجم</h2>
+  <pre class="code" data-walk="1|1|1" data-caps="int[] : النمط «مصفوفة أعداد صحيحة»، و a : اسمها|new int[5] : احجز 5 خانات من نمط int|النتيجة: 5 خانات مؤشّراتها من 0 إلى 4">
+int[] a = new int[5];
+  </pre>
+  <div data-array="0,0,0,0,0" data-name="a" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">لاحظوا</b>لم نكتب أي قيمة، ومع ذلك الخانات ليست فارغة: C# تملؤها بقيمة ابتدائية حسب النمط (الشريحة التالية).</div>
+</section>
+
+<!-- 6 ========== DEFAULTS ========== -->
+<section class="slide">
+  <h2>القيم الابتدائية للخانات</h2>
+  <table class="cmp">
+    <tr><th>الإنشاء</th><th>قيمة كل خانة</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new int[3]</code></td><td class="ltr"><code class="i">0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new double[3]</code></td><td class="ltr"><code class="i">0</code> (أي 0.0)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new bool[3]</code></td><td class="ltr"><code class="i">false</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new char[3]</code></td><td>الرمز الذي رقمه 0 (<code class="i">'\0'</code>)، غير مرئي</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new string[3]</code></td><td class="ltr"><code class="i">null</code> (لا شيء)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">تنبيه</b>خانة <code class="i">string</code> الابتدائية هي <code class="i">null</code> وليست <code class="i">""</code>. استدعاء <code class="i">names[0].Length</code> عليها يسبّب خطأً في زمن التشغيل.</div>
+</section>
+
+<!-- 7 ========== INITIALIZER ========== -->
+<section class="slide">
+  <h2>إنشاء مصفوفة بقائمة قيم</h2>
+  <pre class="code">
+int[] p = {4, 8, 15};
+string[] names = {"Sara", "Omar", "Lina"};
+char[] letters = {'c', 'a', 't'};
+  </pre>
+  <div class="cols">
+    <div data-array="4,8,15" data-name="p"></div>
+    <div data-array="Sara,Omar,Lina" data-name="names"></div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>الحجم يساوي عدد القيم في القائمة، فلا حاجة إلى <code class="i">new</code>. نستعمل هذه الطريقة حين تكون القيم معروفة مسبقًا. هذه الصياغة تُكتب <b>فقط</b> عند التعريف.</div>
+</section>
+
+<!-- 8 ========== INDEX + LENGTH ========== -->
+<section class="slide">
+  <h2>المؤشّر و <span class="en">Length</span></h2>
+  <div data-array="4,8,15,16,23" data-name="p" data-tags="0:p[0],2:p[2],4:p[4]" data-hl="4"></div>
+  <ul>
+    <li class="fragment"><code class="i">p.Length</code> = عدد الخانات = <b>5</b> (خاصية، بدون أقواس).</li>
+    <li class="fragment">مؤشّرات الخانات: من <code class="i">0</code> حتى <code class="i">p.Length - 1</code>.</li>
+    <li class="fragment">آخر خانة: <code class="i">p[p.Length - 1]</code> وقيمتها 23. والمؤشّر قد يكون متغيّرًا أو تعبيرًا: <code class="i">p[i + 1]</code>.</li>
+  </ul>
+  <div class="callout warn fragment"><b class="h">لا يوجد <code class="i">p[5]</code></b>هناك 5 خانات لكن آخر مؤشّر هو 4. هذا مصدر الخطأ الأشهر في المصفوفات.</div>
+</section>
+
+<!-- 9 ========== READ/WRITE STATES ========== -->
+<section class="slide">
+  <h2>القراءة والكتابة: <span class="en">a[i]</span></h2>
+  <p class="small">بدأنا بـ <code class="i">int[] a = new int[5];</code> ونُنفّذ التعليمات واحدة بعد أخرى. تتبّعوا الحالة:</p>
+  <div class="cols wide-r">
+    <div class="fragment ltr"><code class="i">a[1] = 7;</code><div data-array="0,7,0,0,0" data-name="a" data-hl="1"></div></div>
+    <div class="fragment ltr"><code class="i">a[3] = a[1] + 2;</code><div data-array="0,7,0,9,0" data-name="a" data-hl="3"></div></div>
+  </div>
+  <div class="cols wide-r">
+    <div class="fragment ltr"><code class="i">a[0] = a[3] - a[1];</code><div data-array="2,7,0,9,0" data-name="a" data-hl="0"></div></div>
+    <div class="fragment ltr"><code class="i">a[4] = a[0] + a[1] + a[3];</code><div data-array="2,7,0,9,18" data-name="a" data-hl="4"></div></div>
+  </div>
+</section>
+
+<!-- 11 ========== OUT OF RANGE ========== -->
+<section class="slide">
+  <h2>الخروج عن الحدود</h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3" data-caps="3 خانات: المؤشّرات 0 و 1 و 2|لا بأس: p[2] هي الخانة الأخيرة|لا توجد خانة 3: يتوقف البرنامج!">
+int[] p = {4, 8, 15};
+Console.WriteLine(p[2]);
+Console.WriteLine(p[3]);
+    </pre></div>
+    <div data-array="4,8,15" data-name="p"></div>
+  </div>
+  <div class="out fragment">15
+Unhandled exception. System.IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+  <div class="callout bad fragment"><b class="h">خطأ في زمن التشغيل</b>المترجم لا يكتشفه (إلا في حالات واضحة)، فالبرنامج يُترجَم ثم يتوقف عند التنفيذ. نفس الخطأ يحدث مع المؤشّر السالب.</div>
+</section>
+
+<!-- 12 ========== TRAVERSE FOR ========== -->
+<section class="slide">
+  <h2>المرور على المصفوفة بحلقة <span class="en">for</span></h2>
+  <div class="cols wide-l"><div>
+  <pre class="code sm" data-walk="1|2|3-4" data-caps="نعدّ المؤشّر i من 0 حتى آخر خانة|الشرط i &lt; Length (وليس &lt;=)|نقرأ الخانة a[i] ونطبعها">
+int[] a = {4, 8, 15, 3};
+for (int i = 0; i &lt; a.Length; i++)
+{
+    Console.WriteLine("a[" + i + "] = " + a[i]);
+}
+  </pre></div>
+  <div class="out fragment">a[0] = 4
+a[1] = 8
+a[2] = 15
+a[3] = 3</div></div>
+  <div class="callout ok fragment"><b class="h">نمط «المسح»</b>الصيغة <code class="i">for (int i = 0; i &lt; a.Length; i++)</code> هي القالب الذي سنستعمله مئات المرّات. احفظوها كما هي.</div>
+</section>
+
+<!-- 13 ========== SUM TRACE ========== -->
+<section class="slide">
+  <h2>مثال: مجموع حدود المصفوفة</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int[] g = {4, 8, 15, 3};
+int sum = 0;
+for (int i = 0; i &lt; g.Length; i++)
+{
+    sum += g[i];
+}
+Console.WriteLine(sum);
+      </pre>
+      <div data-array="4,8,15,3" data-name="g"></div>
+    </div>
+    <div>
+      <table class="trace">
+        <tr><th>i</th><th>g[i]</th><th>sum</th></tr>
+        <tr><td>–</td><td>–</td><td>0</td></tr>
+        <tr><td>0</td><td>4</td><td class="chg">4</td></tr>
+        <tr><td>1</td><td>8</td><td class="chg">12</td></tr>
+        <tr><td>2</td><td>15</td><td class="chg">27</td></tr>
+        <tr><td>3</td><td>3</td><td class="chg">30</td></tr>
+      </table>
+      <div class="out fragment">30</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== FOREACH ========== -->
+<section class="slide">
+  <h2>حلقة <span class="en">foreach</span>: بدون مؤشّر</h2>
+  <div class="cols">
+    <pre class="code sm">
+int sum = 0;
+foreach (int v in g)
+{
+    sum += v;
+}
+Console.WriteLine(sum);
+    </pre>
+    <div>
+      <p>تُقرأ: «لكلّ <code class="i">v</code> من نمط <code class="i">int</code> داخل <code class="i">g</code>».</p>
+      <p class="fragment">في كل دورة يأخذ <code class="i">v</code> قيمة الحدّ التالي: 4 ثم 8 ثم 15 ثم 3.</p>
+      <div class="out fragment">30</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">متى؟</b>حين نريد <b>قراءة</b> كل الحدود بالترتيب ولا نحتاج إلى رقم الخانة. الشيفرة أقصر وأقل عرضة للخطأ.</div>
+</section>
+
+<!-- 15 ========== FOREACH LIMITS ========== -->
+<section class="slide">
+  <h2>حدود <span class="en">foreach</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+foreach (int v in a)
+{
+    v = v * 2;   // error!
+}
+      </pre>
+      <div class="out fragment">error CS1656: Cannot assign to 'v'
+because it is a 'foreach iteration variable'</div>
+      <p class="fragment small">المتغيّر <code class="i">v</code> نسخة للقراءة فقط. لا نستطيع تغيير المصفوفة عن طريقه.</p>
+    </div>
+    <table class="cmp fragment">
+      <tr><th></th><th class="ltr">for</th><th class="ltr">foreach</th></tr>
+      <tr><td>قراءة الحدود</td><td>نعم</td><td>نعم</td></tr>
+      <tr><td>تغيير الحدود</td><td>نعم</td><td>لا</td></tr>
+      <tr><td>معرفة المؤشّر</td><td>نعم</td><td>لا</td></tr>
+      <tr><td>بداية/نهاية/قفزات</td><td>نعم</td><td>لا (كل الحدود)</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>إذا احتجنا إلى المؤشّر، أو إلى تغيير قيمة، أو إلى مسح جزء من المصفوفة: نستعمل <code class="i">for</code>.</div>
+</section>
+
+<!-- 15b ========== DOUBLE EACH ========== -->
+<section class="slide">
+  <h2>مثال: تغيير الحدود بـ <span class="en">for</span> (مضاعفة)</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int[] d = {4, 8, 15};
+for (int i = 0; i &lt; d.Length; i++)
+{
+    d[i] = d[i] * 2;
+}
+      </pre>
+      <div data-array="8,16,30" data-name="d" class="fragment"></div>
+    </div>
+    <table class="trace sm">
+      <tr><th>i</th><th>d[i] قبل</th><th>d[i] بعد</th></tr>
+      <tr><td>0</td><td>4</td><td class="chg">8</td></tr>
+      <tr><td>1</td><td>8</td><td class="chg">16</td></tr>
+      <tr><td>2</td><td>15</td><td class="chg">30</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">لاحظوا</b>هنا نحتاج <code class="i">for</code> لأننا <b>نكتب</b> في الخانة <code class="i">d[i]</code>. مع <code class="i">foreach</code> كان سيظهر <code class="i">CS1656</code>.</div>
+</section>
+
+<!-- 16 ========== OTHER TYPES ========== -->
+<section class="slide">
+  <h2>مصفوفات من أنماط أخرى</h2>
+  <div class="cols">
+    <pre class="code sm">
+double[] prices = {9.5, 12.25, 3};
+string[] names = {"Sara", "Omar", "Lina"};
+char[] letters = {'c', 'a', 't'};
+bool[] flags = new bool[3];
+flags[1] = true;
+    </pre>
+    <div>
+      <div data-array="9.5,12.25,3" data-name="prices"></div>
+      <div data-array="Sara,Omar,Lina" data-name="names"></div>
+      <div data-array="'c','a','t'" data-name="letters"></div>
+      <div data-array="false,true,false" data-name="flags" data-hl="1"></div>
+    </div>
+  </div>
+  <p class="small fragment">تعليمات مفيدة: <code class="i">names[1].Length</code> ← 4 ، <code class="i">names[2][0]</code> ← <code class="i">'L'</code>. فخانة النص نص عاديّ نستعمل عليه ما تعلّمناه.</p>
+</section>
+
+<!-- 17 ========== INPUT ========== -->
+<section class="slide">
+  <h2>برنامج كامل: إدخال 5 أعداد وطباعتها معكوسة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] nums = new int[5];
+        for (int i = 0; i &lt; nums.Length; i++)
+        {
+            Console.Write("Enter number " + i + ": ");
+            nums[i] = int.Parse(Console.ReadLine());
+        }
+        Console.WriteLine("Reversed:");
+        for (int i = nums.Length - 1; i &gt;= 0; i--)
+            Console.WriteLine(nums[i]);
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">Enter number 0: 4
+Enter number 1: 8
+Enter number 2: 15
+Enter number 3: 16
+Enter number 4: 23
+Reversed:
+23
+16
+15
+8
+4</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== PRINT METHOD ========== -->
+<section class="slide">
+  <h2>طباعة مصفوفة: عملية <span class="en">Print</span></h2>
+  <div class="callout bad"><b class="h">خطأ شائع</b><code class="i">Console.WriteLine(a);</code> لا تطبع الحدود! تطبع اسم النمط: <code class="i">System.Int32[]</code>. يجب أن نمرّ على الحدود بحلقة.</div>
+  <pre class="code sm fragment">
+static void Print(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        Console.Write(arr[i] + " ");
+    Console.WriteLine();
+}
+  </pre>
+  <p class="fragment small">من الآن نستعمل <code class="i">Print(a)</code> لنرى الحالة. هذه عملية <code class="i">void</code> ببارامتر من نمط <code class="i">int[]</code> (كما في درس العمليات الثابتة).</p>
+</section>
+
+<!-- 20 ========== MEMORY MODEL ========== -->
+<section class="slide">
+  <h2>ماذا يحمل المتغيّر <span class="en">a</span>؟</h2>
+  <div class="cols">
+    <div>
+      <p>المتغيّر <code class="i">int x = 5;</code> يحمل <b>القيمة</b> نفسها.</p>
+      <div class="center"><div class="box"><small>x</small>5</div></div>
+    </div>
+    <div class="fragment">
+      <p>أما <code class="i">int[] a = {7, 8, 9};</code> فالمصفوفة تُخزَّن في مكان آخر، و <code class="i">a</code> يحمل <b>توجيهة</b> (عنوانًا) إليها.</p>
+    </div>
+  </div>
+  <div class="viz fragment" style="align-items:center;gap:14px;margin-top:10px">
+    <div class="box"><small>a</small>●</div><span style="font-size:48px;color:var(--accent)">⟶</span><div data-array="7,8,9"></div>
+  </div>
+  <div class="callout fragment"><b class="h">لماذا مهمّ؟</b>لأن نسخ المتغيّر <code class="i">a</code> ينسخ <b>التوجيهة</b> فقط، لا المصفوفة! وهذا ما سنرى الآن.</div>
+</section>
+
+<!-- 21 ========== ALIASING ========== -->
+<section class="slide">
+  <h2>الإسناد <span class="en">b = a</span> لا ينسخ المصفوفة</h2>
+  <pre class="code sm" data-walk="1|2|3|4" data-caps="مصفوفة واحدة، a يشير إليها|b يأخذ نفس التوجيهة: لا مصفوفة جديدة|نغيّر عبر b|نقرأ عبر a: رأينا التغيير (يُطبع 99 99)!">
+int[] a = {1, 2, 3};
+int[] b = a;
+b[0] = 99;
+Console.WriteLine(a[0] + " " + b[0]);
+  </pre>
+  <div class="viz fragment" style="gap:10px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:6px"><div class="box"><small>a</small>●</div><div class="box"><small>b</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div>
+    <div data-array="99,2,3" data-hl="0" style="align-self:center"></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">اسمان لمصفوفة واحدة</b>نسمّي ذلك <span class="term">تسمية مزدوجة<span class="en">aliasing</span></span>. أيّ تغيير عبر أحد الاسمين يراه الآخر.</div>
+</section>
+
+<!-- 22 ========== == TRAP ========== -->
+<section class="slide">
+  <h2>فخّ المقارنة <span class="en">a == b</span></h2>
+  <div class="cols">
+  <pre class="code sm">
+int[] u = {1, 2, 3};
+int[] v = {1, 2, 3};
+int[] w = u;
+Console.WriteLine(u == v);
+Console.WriteLine(u == w);
+  </pre>
+  <div class="out fragment">False
+True</div></div>
+  <div class="viz fragment" style="gap:10px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:6px"><div class="box"><small>u</small>●</div><div class="box"><small>w</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div><div data-array="1,2,3" style="align-self:center"></div>
+    <span style="width:30px"></span>
+    <div class="box"><small>v</small>●</div><span style="font-size:36px;color:var(--accent)">⟶</span><div data-array="1,2,3" style="align-self:center"></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b><code class="i">==</code> يقارن <b>التوجيهتين</b> (هل هي المصفوفة نفسها؟) لا الحدود. المقارنة الحقيقية بحلقة (الدرس القادم).</div>
+</section>
+
+<!-- 23 ========== COPY ========== -->
+<section class="slide">
+  <h2>نسخة حقيقية: نكتبها بحلقة</h2>
+  <div class="cols wide-l">
+    <div><pre class="code sm" data-walk="1|2|3-4|5" data-caps="الأصل|مصفوفة جديدة بنفس الحجم|ننسخ الحدود واحدًا واحدًا|التعديل على النسخة لا يمسّ الأصل">
+int[] x = {10, 20, 35};
+int[] z = new int[x.Length];
+for (int i = 0; i &lt; x.Length; i++)
+    z[i] = x[i];
+z[0] = -1;
+    </pre></div>
+    <div class="fragment">
+      <div data-array="10,20,35" data-name="x"></div>
+      <div data-array="-1,20,35" data-name="z" data-hl="0"></div>
+    </div>
+  </div>
+  <p class="fragment small">صارت <code class="i">x</code> و <code class="i">z</code> مصفوفتين مستقلّتين.</p>
+</section>
+
+<!-- 24 ========== PASS: INT vs ARRAY ========== -->
+<section class="slide">
+  <h2>التمرير إلى عملية: عدد مقابل مصفوفة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static void Inc(int x)
+{
+    x = x + 1;
+}
+// in Main:
+int k = 5;
+Inc(k);
+Console.WriteLine(k);
+      </pre>
+      <div class="out fragment">5</div>
+      <p class="small fragment">تمرير <b>بالقيمة</b> (درس B13): العملية تعمل على نسخة، فلا يتغيّر <code class="i">k</code>.</p>
+    </div>
+    <div>
+      <pre class="code sm">
+static void IncAll(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        arr[i]++;
+}
+// in Main:
+int[] h = {1, 2, 3};
+IncAll(h);
+Print(h);
+      </pre>
+      <div class="out fragment">2 3 4</div>
+      <p class="small fragment">تُنسخ <b>التوجيهة</b> فقط، فتعمل العملية على المصفوفة الأصلية نفسها: التغيير يظهر في الخارج.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== PASS TRACE ========== -->
+<section class="slide">
+  <h2>رسم الذاكرة أثناء استدعاء <span class="en">IncAll(h)</span></h2>
+  <div class="viz" style="gap:14px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="box"><small>h (Main)</small>●</div><div class="box fragment"><small>arr (IncAll)</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span class="fragment" style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div>
+    <div data-array="1,2,3" style="align-self:center"></div>
+  </div>
+  <div class="cols">
+    <div class="fragment"><p class="small">بعد <code class="i">arr[i]++</code> لكل خانة:</p><div data-array="2,3,4" data-hl="0,1,2"></div></div>
+    <div class="callout fragment"><b class="h">انتبهوا</b>لو كتبنا داخل العملية <code class="i">arr = new int[3];</code> فهذا يغيّر التوجيهة <b>المنسوخة</b> فقط، فلا يتأثّر <code class="i">h</code>. أما <code class="i">arr[0] = ...</code> فيغيّر المصفوفة الأصلية.</div>
+  </div>
+</section>
+
+<!-- 26 ========== RETURN ARRAY ========== -->
+<section class="slide">
+  <h2>عملية تُرجِع مصفوفة</h2>
+  <div class="cols wide-l">
+    <div><pre class="code sm" data-walk="1|3|4-5|6" data-caps="النمط المُرجَع int[]|ننشئ مصفوفة جديدة بحجم n|ننسخ الحدود: كل خانة = مربّع مؤشّرها|نُرجع التوجيهة إلى المصفوفة الجديدة">
+static int[] Squares(int n)
+{
+    int[] res = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        res[i] = i * i;
+    return res;
+}
+    </pre></div>
+    <div>
+      <pre class="code sm fragment">
+int[] q = Squares(6);
+Print(q);
+      </pre>
+      <div class="out fragment">0 1 4 9 16 25</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نمط «مصفوفة النتائج»</b>ننشئ <code class="i">res</code> جديدة، نملؤها في حلقة، ثم نُرجعها. المصفوفة الجديدة تبقى حيّة بعد انتهاء العملية. (في الامتحان اقرؤوا: هل نغيّر المصفوفة الأصلية أم نُرجع جديدة؟)</div>
+</section>
+
+<!-- 27a ========== COPY PART ========== -->
+<section class="slide">
+  <h2>مثال: نسخ جزء من مصفوفة مع فحص الحجم</h2>
+  <p class="small">عملية مساعدة تنسخ أول <code class="i">size</code> حدّ من مصفوفة إلى أخرى، وتتأكّد أولًا أنّ المصفوفتين كبيرتان بما يكفي. ثم نبني عليها <code class="i">FirstK</code>.</p>
+  <div class="cols">
+    <pre class="code xxs" data-walk="1-8|9-14" data-caps="CopyPart: إن كانت إحدى المصفوفتين أصغر من size نطبع خطأً بدل أن ننسخ|FirstK: مصفوفة جديدة بحجم k ثم نستدعي CopyPart">
+static void CopyPart(int[] src, int[] dst, int size)
+{
+    if (src.Length &lt; size || dst.Length &lt; size)
+        Console.WriteLine("Error");
+    else
+        for (int i = 0; i &lt; size; i++)
+            dst[i] = src[i];
+}
+static int[] FirstK(int[] arr, int k)
+{
+    int[] res = new int[k];
+    CopyPart(arr, res, k);
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">لتكن <code class="i">a = {5, 8, 2, 9}</code>:</p>
+      <table class="cmp small">
+        <tr><th>الاستدعاء</th><th>النتيجة</th></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">FirstK(a, 2)</code></td><td class="ltr">5 8</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">CopyPart(a, big, 6)</code></td><td>يطبع <code class="i">Error</code> (فيها 4 خانات فقط)</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">CopyPart(a, big, 3)</code></td><td class="ltr">big = 5 8 2 0 0 0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 27b ========== MORE PRACTICE ========== -->
+<section class="slide">
+  <h2>تمارين إضافية بحلولها <span class="tag">مصفوفة جديدة</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">1) <code class="i">Concat(a, b)</code>: مصفوفة جديدة فيها حدود <code class="i">a</code> ثم <code class="i">b</code>. 2) <code class="i">Has(arr, x)</code>: هل <code class="i">x</code> موجود؟ 3) <code class="i">ReverseNew(arr)</code>: مصفوفة جديدة معكوسة والأصلية لا تتغيّر.</p>
+  <div class="cols">
+    <details class="sol"><summary>1: Concat</summary>
+      <pre class="code xxs">
+static int[] Concat(int[] a, int[] b)
+{
+    int[] res = new int[a.Length + b.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        res[i] = a[i];
+    for (int i = 0; i &lt; b.Length; i++)
+        res[a.Length + i] = b[i];
+    return res;
+}
+      </pre>
+      <p class="small"><code class="i">Concat({1,2}, {7,8,9})</code> ← <code class="i">1 2 7 8 9</code></p>
+    </details>
+    <details class="sol"><summary>2 و 3: Has و ReverseNew</summary>
+      <pre class="code xxs">
+static bool Has(int[] arr, int x)
+{
+    foreach (int v in arr)
+        if (v == x) return true;
+    return false;
+}
+static int[] ReverseNew(int[] arr)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        res[arr.Length - 1 - i] = arr[i];
+    return res;
+}
+      </pre>
+      <p class="small"><code class="i">ReverseNew({5,8,2,9})</code> ← <code class="i">9 2 8 5</code></p>
+    </details>
+  </div>
+</section>
+
+<!-- 28 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة / الصواب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i &lt;= a.Length</code></td><td>خروج عن الحدود في آخر دورة. الصواب <code class="i">i &lt; a.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a[a.Length]</code></td><td>الآخر هو <code class="i">a[a.Length - 1]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a.Length()</code> / <code class="i">a.length</code></td><td>في <span class="en">C#</span>: <code class="i">Length</code> بحرف كبير وبدون أقواس</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">b = a;</code> للنسخ</td><td>لا ينسخ! اسم ثانٍ للمصفوفة نفسها</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (a == b)</code></td><td>يقارن التوجيهتين، لا الحدود</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Console.WriteLine(a)</code></td><td>تطبع <code class="i">System.Int32[]</code> لا الحدود</td></tr>
+  </table>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">تتبّعوا بجدول تتبّع على <code class="i">What(w)</code> حيث <code class="i">w = {5, 1, 7, 2, 9, 4}</code>، واكتبوا ما تُرجِعه العملية. ثم: ماذا تحسب العملية؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int s = 0;
+    for (int i = 1; i &lt; arr.Length; i += 2)
+    {
+        s += arr[i];
+    }
+    return s;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>s</th></tr>
+        <tr><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>3</td><td>2</td><td>3</td></tr>
+        <tr><td>5</td><td>4</td><td>7</td></tr>
+      </table>
+      <div class="small">تُرجِع <b>7</b>: مجموع الحدود ذات المؤشّرات <b>الفردية</b>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2025، سؤال 1 (تتبّع عملية على مصفوفة)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">ماذا تعمل؟</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ما هدف العملية <code class="i">Foo</code>؟ جرّبوا <code class="i">{3, 6, 9, 12}</code>، ثم فكّروا: هل تتغيّر المصفوفة الأصلية؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Foo(int[] a)
+{
+    int[] r = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        r[a.Length - 1 - i] = a[i];
+    }
+    return r;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div data-array="3,6,9,12" data-name="a"></div>
+      <div data-array="12,9,6,3" data-name="r"></div>
+      <div class="small">تُرجِع مصفوفة جديدة فيها الحدود <b>بترتيب معكوس</b> (12 9 6 3). المصفوفة <code class="i">a</code> لا تتغيّر.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">مصفوفة <code class="i">arr</code> فيها علامات الطلاب. اكتبوا عملية <code class="i">Flags</code> تأخذ <code class="i">arr</code> والعدد <code class="i">limit</code> وتُرجِع مصفوفة جديدة بنفس الحجم: في كل خانة <b>1</b> إذا كانت العلامة في نفس المؤشّر أكبر من <code class="i">limit</code> وإلا <b>0</b>. لا تغيّروها.</p>
+  <div class="cols">
+    <div>
+            <div class="small muted ltr">limit = 70</div><div data-array="40,75,90,60,75" data-name="arr"></div>
+      <div data-array="0,1,1,0,1" data-name="res" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int[] Flags(int[] arr, int limit)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; limit)
+            res[i] = 1;
+    }
+    return res;
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 2 (مصفوفة جديدة من مصفوفة)</div>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">ماذا يُطبع؟</span> توجيهات <span class="lvl l3">صعب</span></h2>
+  <p class="small">ماذا تطبع كل <code class="i">Print</code> في البرنامج التالي؟</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] x = {10, 20, 30};
+int[] y = x;
+y[1] = 0;
+x[2] = x[2] + y[1] + 5;
+Print(x);
+Print(y);
+int[] z = new int[3];
+for (int i = 0; i &lt; 3; i++)
+    z[i] = x[i];
+z[0] = -1;
+Print(x);
+Print(z);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">10 0 35
+10 0 35
+10 0 35
+-1 0 35</div>
+      <div class="small"><code class="i">y</code> هو <code class="i">x</code> نفسها، فالتغييران ظهرا في الاثنتين: <code class="i">x[2] = 30 + 0 + 5</code>. بعد النسخ صارت <code class="i">z</code> مستقلّة.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">مصفوفة <code class="i">int[] a = new int[4];</code> ثم <code class="i">a[1] = 6; a[2] = a[1] + a[3];</code> ما قيمة <code class="i">a[2]</code>؟</div>
+    <button class="opt ltr">0</button><button class="opt ltr">12</button><button class="opt ltr">6</button><button class="opt ltr">IndexOutOfRangeException</button>
+    <div class="why callout ok">الخانة <code class="i">a[3]</code> لم تُكتب فقيمتها 0، فالمجموع <code class="i">6 + 0 = 6</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>المصفوفة: حدود من نمط واحد باسم واحد، مؤشّراتها <code class="i">0 … Length-1</code>، وحجمها ثابت.</li>
+    <li><code class="i">new int[n]</code> تملأ بـ 0 (و <code class="i">false</code> و <code class="i">null</code> حسب النمط)، أو نكتب القيم <code class="i">{1, 2, 3}</code>.</li>
+    <li>المسح: <code class="i">for (int i = 0; i &lt; a.Length; i++)</code>، أو <code class="i">foreach</code> للقراءة فقط بدون مؤشّر.</li>
+    <li>الخروج عن الحدود ← <code class="i">IndexOutOfRangeException</code> في زمن التشغيل.</li>
+    <li>المصفوفة <b>توجيهة</b>: <code class="i">b = a</code> اسم ثانٍ، <code class="i">a == b</code> يقارن التوجيهتين، والعمليات التي تستقبلها قد تغيّرها. النسخ الحقيقي بحلقة.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> أنشئوا مصفوفة من 6 أعداد واطبعوها بـ <code class="i">for</code> ثم بـ <code class="i">foreach</code>، وتتبّعوا الحالة على الورق.</li>
+    <li><span class="lvl l1">سهل</span> اقرؤوا 5 علامات من المستخدم واطبعوا مجموعها.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">static void Fill(int[] arr, int v)</code> تضع <code class="i">v</code> في كل الخانات. هل يظهر التغيير في <code class="i">Main</code>؟ لماذا؟</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static int[] Copy(int[] arr)</code> تُرجِع نسخة حقيقية، وبرهنوا ذلك بتعديل النسخة وطباعة الأصل.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static int[] Negate(int[] arr)</code> تُرجِع مصفوفة جديدة كل حدودها معكوسة الإشارة.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: لماذا لا تعمل هذه العملية؟ <code class="i">static void Swap(int a, int b)</code> لتبديل خانتين؟ اكتبوا <code class="i">static void Swap(int[] arr, int i, int j)</code> التي تعمل.</li>
+  </ol>
+</section>
+
+<!-- 36 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void Fill(int[] arr, int v)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        arr[i] = v;
+}
+static int[] Copy(int[] arr)
+{
+    int[] c = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        c[i] = arr[i];
+    return c;
+}
+    </pre>
+    <pre class="code xxs">
+static int[] Negate(int[] arr)
+{
+    int[] c = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        c[i] = -arr[i];
+    return c;
+}
+static void Swap(int[] arr, int i, int j)
+{
+    int t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">Fill(a, 7)</code> ← <code class="i">7 7 7 7 7 7</code> (ويظهر في <code class="i">Main</code>) · <code class="i">Swap(s,0,2)</code> على <code class="i">{8,5,2}</code> ← <code class="i">2 5 8</code>. أما <code class="i">Swap(int a, int b)</code> فتبدّل نسختين فقط. (البندان 1 و2 كما في الشريحة 13.)</div>
+</section>
+
+</body>
+</html>

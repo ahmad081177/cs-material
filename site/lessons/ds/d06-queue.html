@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدور Queue</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="6">
+<meta name="lesson:id" content="D06">
+<meta name="lesson:summary" content="الدور Queue: أول من يدخل أول من يخرج (FIFO). العمليات Insert و Remove و Head و IsEmpty، الاستثناء عند الدور الفارغ، حيلة التدوير q.Insert(q.Remove())، وتتبّع حلقات الدور بأسلوب الامتحان وتعقيدها.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الدور</h1>
+  <div class="sub"><span class="en">Queue&lt;T&gt;</span>: أول من يدخل هو أول من يخرج</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D06</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>الوقوف في الدور عند الفرن</h2>
+  <ul>
+    <li class="fragment">من وصل <b>أوّلًا</b> يُخدَّم <b>أوّلًا</b>. والقادم الجديد يقف في <b>نهاية</b> الدور.</li>
+    <li class="fragment">نفس الشيء: مهامّ الطابعة، رسائل الشبكة، مكالمات مركز الخدمة.</li>
+    <li class="fragment">قارنوا مع الراصة (D05): هناك نصل إلى <b>الأحدث</b>، وهنا إلى <b>الأقدم</b>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">الفكرة</b><span class="term">الدور<span class="en">Queue</span></span> يضيف من طرف (الذيل) ويُخرج من الطرف الآخر (الرأس). وهو «عادل»: لا أحد يتجاوز غيره.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح قاعدة <b>FIFO</b> ورسم الدور (الرأس على اليسار والذيل على اليمين) بعد كل عملية.</li>
+    <li class="fragment">استعمال <code class="i">Insert, Remove, Head, IsEmpty</code> وتتبّع محتوى الدور.</li>
+    <li class="fragment">تجنّب الخطأ عند الدور الفارغ، وفهم «حيلة التدوير» <code class="i">q.Insert(q.Remove())</code>.</li>
+    <li class="fragment">كتابة عمليات على دور تُبقيه كما هو (حجم، نسخ، أكبر حدّ، عدّ).</li>
+    <li class="fragment">تتبّع عملية غامضة على دور (على نمط الامتحان)، وذكر هدفها وتعقيدها.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>ما هو الدور؟</h2>
+</section>
+
+<!-- 5 ========== FIFO ========== -->
+<section class="slide">
+  <h2>الدور: <span class="en">FIFO</span></h2>
+  <div class="callout"><b class="h">التعريف</b><span class="term">الدور<span class="en">Queue</span></span> مجموعة حدود مرتّبة: نُضيف في <b>الذيل</b> (Tail) ونُخرج ونقرأ من <b>الرأس</b> (Head).</div>
+  <div class="center"><div data-queue="5,8,3" data-name="q"></div></div>
+  <ul>
+    <li class="fragment"><b>FIFO</b> = First In, First Out: أول من دخل أول من يخرج.</li>
+    <li class="fragment">الحدّ 5 دخل أوّلًا فهو في الرأس، والحدّ 3 دخل أخيرًا فهو في الذيل.</li>
+    <li class="fragment">في رسوم الامتحان: <b>الرأس يسارًا والذيل يمينًا</b>، كما نقرأ الأعداد.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== API ========== -->
+<section class="slide">
+  <h2>عمليات الدور <span class="en">Queue&lt;T&gt;</span></h2>
+  <table class="cmp">
+    <tr><th>العملية</th><th>ماذا تعمل؟</th><th>ما ترجعه</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Queue&lt;int&gt; q = new Queue&lt;int&gt;();</code></td><td>تنشئ دورًا فارغًا</td><td>—</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.IsEmpty()</code></td><td>هل الدور فارغ؟</td><td class="ltr"><code class="i">bool</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Insert(v)</code></td><td>تضع <code class="i">v</code> في <b>الذيل</b></td><td>لا شيء (<code class="i">void</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Remove()</code></td><td><b>تُخرج</b> حدّ الرأس وتحذفه</td><td>قيمة الحدّ</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Head()</code></td><td><b>تقرأ</b> حدّ الرأس دون حذفه</td><td>قيمة الحدّ</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">الاسم</b><code class="i">Insert</code> هنا تعني «ضع في الذيل» (وليس في أيّ مكان). و<code class="i">Remove</code> تعني «أخرج الرأس». لا توجد عملية تقرأ الذيل أو الحجم.</div>
+</section>
+
+<!-- 7 ========== FIRST INSERT ========== -->
+<section class="slide">
+  <h2>خطوة بخطوة: الإنشاء و <span class="en">Insert</span></h2>
+  <pre class="code" data-walk="1|2|3|4" data-caps="دور أعداد صحيحة فارغ|IsEmpty ترجع true|Insert(5): 5 هو الأول فهو الرأس والذيل معًا|Insert(8): 8 يقف بعد 5 في الذيل">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+Console.WriteLine(q.IsEmpty());
+q.Insert(5);
+q.Insert(8);
+  </pre>
+  <div class="cols">
+    <div class="out fragment">True</div>
+    <div class="center fragment"><div data-queue="5,8" data-name="q"></div></div>
+  </div>
+</section>
+
+<!-- 8 ========== INSERT STATES ========== -->
+<section class="slide">
+  <h2><span class="en">Insert</span>: حالة الدور بعد كل تعليمة</h2>
+  <p class="small">بدأنا بدور فارغ. تتبّعوا بصريًّا:</p>
+  <div class="cols c3">
+    <div class="center fragment"><code class="i">q.Insert(5);</code><div data-queue="5" data-name="q"></div></div>
+    <div class="center fragment"><code class="i">q.Insert(8);</code><div data-queue="5,8" data-name="q"></div></div>
+    <div class="center fragment"><code class="i">q.Insert(3);</code><div data-queue="5,8,3" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">ملاحظة</b>كل <code class="i">Insert</code> يضيف في الذيل. الرأس لا يتغيّر إلا إذا كان الدور فارغًا.</div>
+</section>
+
+<!-- 9 ========== REMOVE STATES ========== -->
+<section class="slide">
+  <h2><span class="en">Remove</span>: يُخرج حدّ الرأس ويعيده</h2>
+  <p class="small">نبدأ من الدور <code class="i">5, 8, 3</code> (الرأس 5):</p>
+  <div class="cols c3">
+    <div class="center"><code class="i">&nbsp;</code><div data-queue="5,8,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="ltr small"><code class="i">q.Remove()</code> returns <b>5</b></div><div data-queue="8,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="ltr small"><code class="i">q.Remove()</code> returns <b>8</b></div><div data-queue="3" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">الترتيب محفوظ</b>دخلت 5 ثم 8 ثم 3، وخرجت 5 ثم 8: <b>نفس</b> ترتيب الدخول (عكس الراصة).</div>
+</section>
+
+<!-- 10 ========== HEAD VS REMOVE ========== -->
+<section class="slide">
+  <h2><span class="en">Head</span> أم <span class="en">Remove</span>؟</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-2|3|4-5" data-caps="دور: 5 ثم 8 ثم 3 (الرأس 5)|Head تقرأ 5 دون حذفه: الدور كما هو|Remove تُرجع 5 وتحذفه: صار 8 في الرأس">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+q.Insert(5); q.Insert(8); q.Insert(3);
+Console.WriteLine(q.Head());
+Console.WriteLine(q.Remove());
+Console.WriteLine(q.Head());
+    </pre>
+    <div>
+      <div class="out fragment">5
+5
+8</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الفرق</b><code class="i">Head()</code> «تنظر فقط»، <code class="i">Remove()</code> «تأخذ». استدعاءان متتاليان لـ <code class="i">Remove()</code> يخرجان حدّين.</div>
+</section>
+
+<!-- 11 ========== TRACE SEQUENCE ========== -->
+<section class="slide">
+  <h2>تتبّع سلسلة تعليمات</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+q.Insert(4);
+q.Insert(7);
+int a = q.Remove();
+q.Insert(a * 2);
+q.Insert(q.Head() + 1);
+int b = q.Remove() + q.Remove();
+    </pre>
+    <table class="trace sm">
+      <tr><th>السطر</th><th>الدور (الرأس ← الذيل)</th><th>a</th><th>b</th></tr>
+      <tr><td>3</td><td class="ltr">4, 7</td><td>–</td><td>–</td></tr>
+      <tr><td>4</td><td class="ltr">7</td><td class="chg">4</td><td>–</td></tr>
+      <tr><td>5</td><td class="ltr">7, 8</td><td>4</td><td>–</td></tr>
+      <tr><td>6</td><td class="ltr">7, 8, 8</td><td>4</td><td>–</td></tr>
+      <tr><td>7</td><td class="ltr">8</td><td>4</td><td class="chg">15</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا السطر 6</b><code class="i">q.Head()</code> = 7 فأضفنا 8 (دون حذف الرأس). في السطر 7 خرج 7 ثم 8: المجموع 15، وبقي الثمانية الثانية.</div>
+</section>
+
+<!-- T1 ========== TRACE BY DRAWING ========== -->
+<section class="slide">
+  <h2>تتبّعوا بالرسم: ثلاثة برامج قصيرة <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ارسموا الدور (الرأس على اليسار) بعد كل تعليمة، <b>دون تشغيل</b>. ثم افتحوا الجواب.</p>
+  <div class="cols c3">
+    <div>
+      <pre class="code xxs">
+Queue&lt;int&gt; a = new Queue&lt;int&gt;();
+Queue&lt;int&gt; b = new Queue&lt;int&gt;();
+a.Insert(20);
+a.Insert(7);
+b.Insert(a.Head());
+a.Insert(a.Remove() * a.Remove());
+if (a.Head() &gt; 100)
+    b.Insert(a.Remove());
+      </pre>
+      <div class="out fragment">a = []   b = [20,140]</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+Queue&lt;int&gt; z = new Queue&lt;int&gt;();
+for (int i = 1; i &lt;= 7; i++)
+    z.Insert(i * 10);
+for (int i = 1; i &lt;= 3; i++)
+    z.Insert(z.Remove());
+Console.WriteLine(z);
+      </pre>
+      <div class="out fragment">[40,50,60,70,10,20,30]</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+Queue&lt;string&gt; s1 = new Queue&lt;string&gt;();
+Queue&lt;string&gt; s2 = new Queue&lt;string&gt;();
+s1.Insert("ab");
+s1.Insert("cd");
+s2.Insert(s1.Remove());
+s1.Insert(s2.Head() + s1.Head());
+s2.Insert(s1.Remove() + "!");
+      </pre>
+      <div class="out fragment">s1 = [abcd]   s2 = [ab,cd!]</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">ثلاث عادات</b><span class="small">(1) التعبير <code class="i" dir="ltr">a.Remove() * a.Remove()</code> يُنفَّذ من اليسار إلى اليمين. (2) الحلقة الثانية تدوّر 3 مرّات فقط. (3) <code class="i" dir="ltr">Head</code> لا تُخرج، <code class="i" dir="ltr">Remove</code> تُخرج. (تشغيل فعليّ لكل البرامج)</span></div>
+</section>
+
+<!-- 12 ========== EXCEPTION ========== -->
+<section class="slide">
+  <h2>خطأ: <span class="en">Remove</span> على دور فارغ</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3" data-caps="دور فارغ|IsEmpty ترجع true|Remove: لا يوجد حدّ نُخرجه!">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+Console.WriteLine(q.IsEmpty());
+Console.WriteLine(q.Remove());
+    </pre>
+    <div class="out fragment">True
+Unhandled exception. System.InvalidOperationException: Queue is empty</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">استثناء في زمن التشغيل</b>البرنامج يتوقّف. نفس الشيء مع <code class="i">Head()</code> على دور فارغ. (نصّ الرسالة يتبع المكتبة.)</div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>قبل أيّ <code class="i">Remove</code> أو <code class="i">Head</code> تأكّدوا أن الدور <b>ليس فارغًا</b>.</div>
+</section>
+
+<!-- 13 ========== GUARD + GENERICS ========== -->
+<section class="slide">
+  <h2>الحارس <span class="en">IsEmpty</span> والأنماط العامّة</h2>
+  <div class="cols">
+    <pre class="code sm">
+if (!q.IsEmpty())
+    Console.WriteLine(q.Head());
+
+while (!q.IsEmpty())
+{
+    q.Remove();
+}
+
+Queue&lt;string&gt; names = new Queue&lt;string&gt;();
+names.Insert("Sara");
+names.Insert("Omar");
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment"><code class="i">while (!q.IsEmpty())</code>: قالب تفريغ الدور.</li>
+        <li class="fragment">دور واحد = نمط واحد بين <code class="i">&lt; &gt;</code>: <code class="i">Queue&lt;int&gt;</code> أو <code class="i">Queue&lt;string&gt;</code>.</li>
+        <li class="fragment">تشغيل فعليّ: <code class="i">names.Head()</code> ← <code class="i">Sara</code> ، و<code class="i">names.Remove()</code> ← <code class="i">Sara</code> ، ثم <code class="i">names.Head()</code> ← <code class="i">Omar</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>أنماط الامتحان على الدور</h2>
+</section>
+
+<!-- 15 ========== PRINT ========== -->
+<section class="slide">
+  <h2>النمط 1: المسح بتفريغ الدور</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2-5|6" data-caps="Print تستقبل دورًا|ما دام ليس فارغًا: نُخرج الرأس ونطبعه|سطر جديد">
+static void Print(Queue&lt;int&gt; q)
+{
+    while (!q.IsEmpty())
+    {
+        Console.Write(q.Remove() + " ");
+    }
+    Console.WriteLine();
+}
+    </pre>
+    <div>
+      <p class="small">على دور <code class="i">4, 7, 2, 9</code> (الرأس 4):</p>
+      <div class="out fragment">4 7 2 9</div>
+      <p class="small fragment">تُطبَع بترتيب الدخول (من الرأس إلى الذيل). والدور بعدها <b>فارغ</b>!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== SUM TRACE ========== -->
+<section class="slide">
+  <h2>النمط 2: مجموع حدود الدور</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Sum(Queue&lt;int&gt; q)
+{
+    int sum = 0;
+    while (!q.IsEmpty())
+        sum += q.Remove();
+    return sum;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الدور قبل</th><th>Remove</th><th>sum</th></tr>
+      <tr><td class="ltr">4, 7, 2, 9</td><td>4</td><td class="chg">4</td></tr>
+      <tr><td class="ltr">7, 2, 9</td><td>7</td><td class="chg">11</td></tr>
+      <tr><td class="ltr">2, 9</td><td>2</td><td class="chg">13</td></tr>
+      <tr><td class="ltr">9</td><td>9</td><td class="chg">22</td></tr>
+      <tr><td>فارغ</td><td>–</td><td>22</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة</b><code class="i">Sum</code> ترجع <b class="en">22</b> (تشغيل فعليّ). مثل الراصة، لكن الترتيب هنا بترتيب الدخول، وبعد الاستدعاء يكون الدور <b>فارغًا</b>.</div>
+</section>
+
+<!-- 17 ========== ROTATE ========== -->
+<section class="slide">
+  <h2>حيلة التدوير: <span class="en">q.Insert(q.Remove())</span></h2>
+  <pre class="code sm">
+q.Insert(q.Remove());   // move the head to the tail
+  </pre>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small">البداية</div><div data-queue="1,2,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="small">تدوير 1</div><div data-queue="2,3,1" data-name="q"></div></div>
+    <div class="center fragment"><div class="small">تدوير 2</div><div data-queue="3,1,2" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفائدة</b>نمرّ على كل الحدود ولا نخسر أيّ حدّ. بعد <code class="i">n</code> تدويرات يعود الدور كما كان (تشغيل فعليّ: بعد 3 تدويرات <code class="i">1, 2, 3</code>). هذه أهمّ حيلة في أسئلة الدور!</div>
+</section>
+
+<!-- 18 ========== TRANSFER PRESERVES ========== -->
+<section class="slide">
+  <h2>النقل بين دورين يحفظ الترتيب</h2>
+  <p class="small">ننقل من <code class="i">src</code> إلى <code class="i">dst</code> بالتكرار: <code class="i">dst.Insert(src.Remove())</code></p>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small">البداية</div><div data-queue="1,2,3" data-name="src"></div></div>
+    <div class="center fragment"><div class="small">بعد نقل حدّين</div><div data-queue="3" data-name="src"></div><div data-queue="1,2" data-name="dst"></div></div>
+    <div class="center fragment"><div class="small">النهاية</div><div data-queue="1,2,3" data-name="dst"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفرق عن الراصة (D05)</b>النقل بين راصتين <b>يعكس</b>، أما النقل بين دورين فيُبقي الترتيب. لذلك نقلة واحدة تكفي للاستعادة.</div>
+</section>
+
+<!-- 19 ========== SIZE + COPY ========== -->
+<section class="slide">
+  <h2>مثال: حجم الدور ونسخه</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+    </pre>
+    <pre class="code xxs">
+static Queue&lt;int&gt; Copy(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; c = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        t.Insert(x);
+        c.Insert(x);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">نتائج تشغيل</b><code class="i">Size</code> على <code class="i">3, 1, 3, 3, 2</code> ← <b class="en">5</b> والدور كما هو. و<code class="i">Copy</code> على <code class="i">6, 2, 9, 4</code> ثم <code class="i">c.Insert(100)</code> تعطي <code class="i">6, 2, 9, 4, 100</code> بينما الأصل <code class="i">6, 2, 9, 4</code>.</div>
+</section>
+
+<!-- 20 ========== COUNT/MAX BY ROTATION ========== -->
+<section class="slide">
+  <h2>مثال: عدّ وأكبر حدّ بالتدوير</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int CountVal(Queue&lt;int&gt; q, int v)
+{
+    int n = Size(q);
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x == v) c++;
+        q.Insert(x);
+    }
+    return c;
+}
+    </pre>
+    <pre class="code xs">
+static int Max(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int m = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &gt; m) m = x;
+        q.Insert(x);
+    }
+    return m;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النمط</b>نعرف <code class="i">n</code> أوّلًا، ثم ندوّر <code class="i">n</code> مرّة: كل حدّ يمرّ على الرأس مرّة واحدة وكلها تعود إلى مكانها. نتائج تشغيل: عدد 3 في <code class="i">3,1,3,3,2</code> ← <b class="en">3</b>، وأكبر حدّ في <code class="i">6,2,9,4</code> ← <b class="en">9</b>.</div>
+</section>
+
+<!-- 21 ========== REFERENCE ========== -->
+<section class="slide">
+  <h2>الدور يُمرَّر كتوجيهة أيضًا</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Change(Queue&lt;int&gt; q)
+{
+    q.Insert(99);
+}
+// in Main:
+Queue&lt;int&gt; z = new Queue&lt;int&gt;();
+z.Insert(1); z.Insert(2);
+Change(z);
+    </pre>
+    <div>
+      <div class="center fragment"><div data-queue="1,2,99" data-name="z"></div></div>
+      <p class="small fragment">تشغيل فعليّ: بعد <code class="i">Change(z)</code> تحتوي <code class="i">z</code> على 99.</p>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">نتيجة</b>عملية تُفرغ الدور المُمرَّر إليها تُفرغ دور المستدعي نفسه. استعيدوه (بنسخة مساعدة أو بالتدوير) إلا إذا طلب السؤال غير ذلك.</div>
+</section>
+
+<!-- U1 ========== TOOLBOX PRINT ========== -->
+<section class="slide">
+  <h2>أدوات الدور (1): الطباعة مع الحفاظ على الدور</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void Print(Queue&lt;int&gt; que)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    while (!que.IsEmpty())
+    {
+        Console.Write(que.Head() + "-&gt;");
+        tmp.Insert(que.Remove());
+    }
+    while (!tmp.IsEmpty())
+        que.Insert(tmp.Remove());
+    Console.WriteLine();
+}
+    </pre>
+    <pre class="code xxs">
+static void PrintReverse(Queue&lt;int&gt; que)
+{
+    Stack&lt;int&gt; s1 = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; s2 = new Stack&lt;int&gt;();
+    while (!que.IsEmpty())
+        s1.Push(que.Remove());
+    while (!s1.IsEmpty())
+    {
+        Console.Write(s1.Top() + "-&gt;");
+        s2.Push(s1.Pop());
+    }
+    while (!s2.IsEmpty())
+        que.Insert(s2.Pop());
+    Console.WriteLine();
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">على الدور <code class="i" dir="ltr">4, 7, 2, 9</code> (تشغيل فعليّ): <code class="i" dir="ltr">Print</code> تطبع <code class="i" dir="ltr">4-&gt;7-&gt;2-&gt;9-&gt;</code> و<code class="i" dir="ltr">PrintReverse</code> تطبع <code class="i" dir="ltr">9-&gt;2-&gt;7-&gt;4-&gt;</code> والدور يبقى كما كان. بـ<b>راصة واحدة</b> ينعكس الدور (<code class="i" dir="ltr">9, 2, 7, 4</code>)، لذلك نعكس مرّتين.</span></div>
+</section>
+
+<!-- U2 ========== TOOLBOX LAST / REMOVELAST ========== -->
+<section class="slide">
+  <h2>أدوات الدور (2): آخر حدّ وحذفه</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Last(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int last = -1;
+    while (!q.IsEmpty())
+    {
+        last = q.Remove();
+        tmp.Insert(last);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return last;
+}
+    </pre>
+    <pre class="code xxs">
+static int RemoveLast(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int last = -1;
+    while (!q.IsEmpty())
+    {
+        last = q.Remove();
+        tmp.Insert(last);
+    }
+    while (!tmp.IsEmpty())
+    {
+        int x = tmp.Remove();
+        if (!tmp.IsEmpty()) q.Insert(x);
+    }
+    return last;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">على <code class="i" dir="ltr">4, 7, 2, 9</code>: <code class="i" dir="ltr">Last</code> تُرجع 9 والدور كما هو؛ <code class="i" dir="ltr">RemoveLast</code> تُرجع 9 ويصير الدور <code class="i" dir="ltr">4, 7, 2</code>. الدور الفارغ: تُرجعان <code class="i" dir="ltr">-1</code> (نفترض الحدود غير سالبة). الحيلة: إذا صار <code class="i" dir="ltr">tmp</code> فارغًا بعد <code class="i" dir="ltr">Remove</code> فهذا هو الأخير فلا نعيده.</span></div>
+</section>
+
+<!-- U3 ========== AVERAGE + PRIMES ========== -->
+<section class="slide">
+  <h2>حافظوا على الدور: متوسّط الزوجية وعدد الأوليّة</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static double AverageEven(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int sum = 0, count = 0;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x % 2 == 0) { sum += x; count++; }
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    if (count == 0) return 0;
+    return (double)sum / count;
+}
+    </pre>
+    <pre class="code xxs">
+// IsPrime(int n): see B13
+static int CountPrimes(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (IsPrime(x)) c++;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">تشغيل فعليّ: <code class="i" dir="ltr">AverageEven</code> على <code class="i" dir="ltr">4,7,2,9,6</code> تُرجع <b class="en">4</b>، وعلى <code class="i" dir="ltr">3,5</code> (لا زوجي) تُرجع <b class="en">0</b> بدل القسمة على صفر. <code class="i" dir="ltr">CountPrimes</code> على <code class="i" dir="ltr">49,48,7,280,11,1240,15</code> تُرجع <b class="en">2</b>. كلتاهما <code class="i" dir="ltr">O(n)</code>.</span></div>
+</section>
+
+<!-- U4 ========== EXISTS + UNIQUE ========== -->
+<section class="slide">
+  <h2>محو التكرار: <span class="en">Unique</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool Exists(Queue&lt;int&gt; q, int v)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool found = false;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x == v) found = true;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return found;
+}
+    </pre>
+    <pre class="code xxs">
+static void Unique(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (!Exists(res, x))
+            res.Insert(x);
+    }
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="center fragment"><div data-queue="1,2,3,2,4,3" data-name="q"></div><div class="tiny">قبل</div></div>
+    <div class="center fragment"><div data-queue="1,2,3,4" data-name="q"></div><div class="tiny">بعد <code class="i" dir="ltr">Unique</code> (أوّل ظهور يبقى) · التعقيد <code class="i" dir="ltr">O(n²)</code></div></div>
+  </div>
+</section>
+
+<!-- U5 ========== SORTED ========== -->
+<section class="slide">
+  <h2>الدور المرتّب تنازليًّا: إدخال وفحص</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void InsertSorted(Queue&lt;int&gt; q, int val)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty() &amp;&amp; val &lt; q.Head())
+        res.Insert(q.Remove());
+    res.Insert(val);
+    while (!q.IsEmpty())
+        res.Insert(q.Remove());
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsDescending(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool ok = true;
+    int prev = int.MaxValue;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &gt;= prev) ok = false;
+        prev = x;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return ok;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">الأكبر في الرأس. على <code class="i" dir="ltr">13,8,7,2,0</code>: إدخال 6 يعطي <code class="i" dir="ltr">13,8,7,6,2,0</code>، وإدخال 14 يعطي <code class="i" dir="ltr">14,13,8,7,2,0</code>. و<code class="i" dir="ltr">IsDescending</code> تُرجع <code class="i" dir="ltr">true</code> لـ <code class="i" dir="ltr">13,8,7,2,0</code> وللفارغ، و<code class="i" dir="ltr">false</code> لـ <code class="i" dir="ltr">13,8,8,2</code> (التساوي ممنوع).</span></div>
+</section>
+
+<!-- 22 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>تتبّع حلقة على الدور</h2>
+</section>
+
+<!-- 23 ========== MMM CODE ========== -->
+<section class="slide">
+  <h2>عملية غامضة <span class="en">Mmm</span> (على نمط الامتحان)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+static int Mmm(Queue&lt;int&gt; q, int z)
+{
+    int num = 0, y = 0;
+    while (q.Head() &gt; 0)
+    {
+        int x = q.Remove();
+        if (x % z == 0) num++;
+        else y = y + x;
+        q.Insert(x);
+    }
+    return num + y;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>الخطوة 1:</b> تتبّعوا على مثال صغير.</li>
+        <li class="fragment"><b>الخطوة 2:</b> خمّنوا الهدف.</li>
+        <li class="fragment"><b>الخطوة 3:</b> جرّبوا حالة حدّية.</li>
+      </ul>
+      <div class="callout fragment small"><b class="h">لاحظوا</b>السطر 9 يعيد <code class="i">x</code> إلى الذيل: <b>تدوير</b>. والحلقة تتوقّف عندما يصبح الرأس <b>غير موجب</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 ========== MMM TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Mmm</span>: الدور <code class="i">3, 4, 6, -1, 5</code> و <code class="i">z = 3</code></h2>
+  <table class="trace">
+    <tr><th>x</th><th>x % z == 0</th><th>num</th><th>y</th><th>الدور بعد التدوير</th><th>Head</th></tr>
+    <tr><td>–</td><td>–</td><td>0</td><td>0</td><td class="ltr">3, 4, 6, -1, 5</td><td>3</td></tr>
+    <tr><td>3</td><td>true</td><td class="chg">1</td><td>0</td><td class="ltr">4, 6, -1, 5, 3</td><td>4</td></tr>
+    <tr><td>4</td><td>false</td><td>1</td><td class="chg">4</td><td class="ltr">6, -1, 5, 3, 4</td><td>6</td></tr>
+    <tr><td>6</td><td>true</td><td class="chg">2</td><td>4</td><td class="ltr">-1, 5, 3, 4, 6</td><td>-1</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">النتيجة</b>الشرط <code class="i">Head() &gt; 0</code> صار خاطئًا فتخرج الحلقة، وتُرجع <code class="i">2 + 4</code> = <b class="en">6</b> (تشغيل فعليّ).</div>
+</section>
+
+<!-- 25 ========== MMM PURPOSE ========== -->
+<section class="slide">
+  <h2>هدف <span class="en">Mmm</span> وتعقيدها وحالة خاصّة</h2>
+  <ul>
+    <li class="fragment"><b>الهدف:</b> نمرّ على الحدود <b>الموجبة</b> من الرأس حتى أوّل حدّ غير موجب. نعدّ مضاعفات <code class="i">z</code> (<code class="i">num</code>) ونجمع غير المضاعفات (<code class="i">y</code>) ونُرجع <code class="i">num + y</code>.</li>
+    <li class="fragment"><b>التعقيد:</b> الحلقة تدور على الأكثر <code class="i">n - 1</code> دورة (كل حدّ يمرّ مرّة)، والدورة <code class="i">O(1)</code> ← <code class="i">O(n)</code>.</li>
+    <li class="fragment">الدور يُترك <b>مدوَّرًا</b>: الرأس صار الحدّ غير الموجب (يختلف عن الأصل).</li>
+  </ul>
+  <div class="callout bad fragment"><b class="h">ماذا لو لا يوجد حدّ غير موجب؟</b>مثلًا الدور <code class="i">4, 6</code> مع <code class="i">z = 2</code>: شرط الحلقة لا يصير خاطئًا أبدًا فيتكرّر التنفيذ بلا نهاية (شغّلناه ورأينا <code class="i">num</code> تزداد باستمرار). لذلك يُكتب في السؤال «<b>شرط مسبق</b>» عن الدخل، أو تستعمل الحلّ المعروف: <b>حيلة العلامة</b> (الشريحة التالية).</div>
+</section>
+
+<!-- 25b ========== MARKER TRICK ========== -->
+<section class="slide">
+  <h2>حيلة العلامة: نُدخل <span class="en">0</span> وندوّر دورة كاملة</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountBig(Queue&lt;int&gt; q, int k)
+{
+    q.Insert(0);            // marker
+    int c = 0;
+    while (q.Head() &gt; 0)
+    {
+        int x = q.Remove();
+        if (x &gt; k) c++;
+        q.Insert(x);
+    }
+    q.Remove();             // remove marker
+    return c;
+}
+    </pre>
+    <div>
+      <p class="tiny">الدور <code class="i">5, 2, 8, 3</code> (كلها موجبة) و <code class="i">k = 4</code>:</p>
+      <table class="trace xs">
+        <tr><th>x</th><th>c</th><th>الدور بعد التدوير</th></tr>
+        <tr><td>5</td><td class="chg">1</td><td class="ltr">2, 8, 3, 0, 5</td></tr>
+        <tr><td>2</td><td>1</td><td class="ltr">8, 3, 0, 5, 2</td></tr>
+        <tr><td>8</td><td class="chg">2</td><td class="ltr">3, 0, 5, 2, 8</td></tr>
+        <tr><td>3</td><td>2</td><td class="ltr">0, 5, 2, 8, 3</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">الفكرة</b>بلا عملية حجم: نضع في الذيل علامة لا تساوي أيّ حدّ (<code class="i">0</code> لأن الحدود موجبة) وندوّر حتى تصل إلى الرأس. عندها دارت الحدود <b>دورة كاملة</b> وعادت بترتيبها، فنحذفها. النتيجة <code class="i">2</code> (تشغيل فعليّ). صيف 2025: <span class="en">Mmm</span> تبدأ بـ <code class="i">q.Insert(0)</code>.</div>
+</section>
+
+<!-- 26 ========== NESTED ROTATION O(n^2) ========== -->
+<section class="slide">
+  <h2>تدوير داخل تدوير: <span class="en">O(n²)</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static bool HasDup(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    bool f = false;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        for (int j = 0; j &lt; n - 1; j++)
+        {
+            int y = q.Remove();
+            if (y == x) f = true;
+            q.Insert(y);
+        }
+        q.Insert(x);
+    }
+    return f;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">نأخذ <code class="i">x</code> ونقارنه بكل الباقين (تدوير كامل).</li>
+        <li class="fragment">تشغيل فعليّ: <code class="i">4, 7, 1, 7</code> ← <code class="i">True</code>؛ <code class="i">4, 7, 1, 8</code> ← <code class="i">False</code>. ويعود الدور كما كان.</li>
+      </ul>
+      <div class="callout warn fragment small"><b class="h">التعقيد</b>حلقة <code class="i">n</code> فيها حلقة <code class="i">n-1</code>، وفي كل دورة <code class="i">O(1)</code>: <b><code class="i">O(n²)</code></b>. وحدّ الحجم <code class="i">Size</code> ما زال <code class="i">O(n)</code> فلا يغيّر.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 ========== COMPLEXITY ========== -->
+<section class="slide">
+  <h2>تعقيد زمن التشغيل مع الدور</h2>
+  <table class="cmp">
+    <tr><th>العملية</th><th>التعقيد</th><th>السبب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Insert, Remove, Head, IsEmpty</code></td><td class="ltr"><code class="i">O(1)</code></td><td>تعمل في الرأس أو الذيل فقط (نفترضها ثابتة الزمن)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Print, Sum, Size, Copy</code></td><td class="ltr"><code class="i">O(n)</code></td><td>كل حدّ يخرج مرّة (أو مرّتين) ويُعالَج <code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">CountVal, Max</code></td><td class="ltr"><code class="i">O(n)</code></td><td><code class="i">Size</code> ثم <code class="i">n</code> تدويرات: <code class="i">n + n</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">HasDup</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>تدوير كامل لكل حدّ</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">في الامتحان</b>اكتبوا: «الحلقة تدور <code class="i">n</code> مرّة وفي كل دورة <code class="i">O(1)</code> (لأن <code class="i">Insert</code> و<code class="i">Remove</code> ثابتتان) ← <code class="i">O(n)</code>».</div>
+</section>
+
+<!-- 28 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة مع الدور</h2>
+  <div class="callout bad fragment"><b class="h">1. <code class="i">Remove</code>/<code class="i">Head</code> على دور فارغ</b>استثناء. مثال: حلقة <code class="i">for</code> تدور أكثر من الحجم.</div>
+  <div class="callout bad fragment"><b class="h">2. نسيان الاستعادة</b>بعد <code class="i">Size</code> أو <code class="i">Count</code> يجب أن يعود الدور كما كان (تدوير <b>كامل</b> بالضبط، لا أقل ولا أكثر).</div>
+  <div class="callout bad fragment"><b class="h">3. شرط توقّف لا يتحقّق</b>مثل <code class="i">while (q.Head() &gt; 0)</code> على دور كل حدوده موجبة: حلقة لا نهائية.</div>
+  <div class="callout bad fragment"><b class="h">4. الخلط مع الراصة</b>الراصة تعكس عند النقل، والدور يحفظ الترتيب. والرأس هو أوّل من دخل، لا آخر من دخل.</div>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّع حلقة على الدور</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">استعملوا <code class="i">Mmm</code> من الشريحة 23. الدور <code class="i">q</code>: <code class="i">5, 2, 7, 10, 0, 4</code> (الرأس 5) و<code class="i">z = 5</code>. (أ) تتبّعوا بجدول. (ب) ما القيمة المُرجَعة وما محتوى الدور بعد الاستدعاء؟ (ج) ما تعقيد زمن التشغيل؟ علّلوا.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>x</th><th>num</th><th>y</th><th>الدور</th></tr>
+        <tr><td>5</td><td>1</td><td>0</td><td class="ltr">2,7,10,0,4,5</td></tr>
+        <tr><td>2</td><td>1</td><td>2</td><td class="ltr">7,10,0,4,5,2</td></tr>
+        <tr><td>7</td><td>1</td><td>9</td><td class="ltr">10,0,4,5,2,7</td></tr>
+        <tr><td>10</td><td>2</td><td>9</td><td class="ltr">0,4,5,2,7,10</td></tr>
+      </table>
+      <p class="small">(ب) ترجع <b class="en">11</b>، والدور <code class="i">0, 4, 5, 2, 7, 10</code>.</p>
+      <p class="small">(ج) <code class="i">O(n)</code>: كل حدّ يمرّ مرّة، والدورة <code class="i">O(1)</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025، سؤال 2 (Mmm، تتبّع وهدف وتعقيد)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">اكتبوا عملية + تستعمل سابقتها</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">(أ) اكتبوا <code class="i">Size(Queue&lt;int&gt; q)</code> تُرجِع عدد الحدود وتُبقي الدور كما هو. (ب) اكتبوا <code class="i">Avg(Queue&lt;int&gt; q)</code> تُرجِع <b>متوسّط</b> الحدود (<code class="i">double</code>) دون تغيير الدور. استعملوا (أ). الدور غير فارغ.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static double Avg(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int s = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        s += x;
+        q.Insert(x);
+    }
+    return (double)s / n;
+}
+      </pre>
+      <div>
+        <p class="small">نحسب <code class="i">n</code> بـ <code class="i">Size</code>، ثم ندوّر <code class="i">n</code> مرّة ونجمع. التحويل <code class="i">(double)</code> ضروري حتى لا تكون القسمة صحيحة.</p>
+        <p class="small">تشغيل فعليّ: <code class="i">4, 7, 1</code> ← <code class="i">4</code>. التعقيد <code class="i">O(n)</code>.</p>
+      </div>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 1 (بند ب يستعمل العملية المكتوبة في بند أ)</div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">ماذا تعمل العملية؟</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Queue&lt;int&gt; Goo(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    if (q.IsEmpty()) return r;
+    int m = q.Remove();
+    r.Insert(m);
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &gt; m) { m = x; r.Insert(x); }
+    }
+    return r;
+}
+      </pre>
+      <p class="small">على <code class="i">3, 1, 4, 4, 2, 6, 5</code>: ما الدور المُرجَع؟ حال <code class="i">q</code> بعدها؟ هدف العملية؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="center"><div data-queue="3,4,6" data-name="Goo(q)"></div></div>
+      <p class="small"><code class="i">q</code> صار <b>فارغًا</b> (تشغيل فعليّ).</p>
+      <p class="small"><b>الهدف:</b> تُرجع (بترتيب ظهورها) الحدود التي <b>أكبر من كل ما قبلها</b> (الأرقام القياسية الجديدة).</p>
+    </details>
+  </div>
+</section>
+
+<!-- 32 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q"><code class="i">Insert(1); Insert(2); Remove(); Insert(3);</code> ثم ماذا ترجع <code class="i">Head()</code>؟</div>
+    <button class="opt">1</button>
+    <button class="opt">2</button>
+    <button class="opt">3</button>
+    <button class="opt">استثناء</button>
+    <div class="why callout ok">بعد <code class="i">Remove()</code> خرج <code class="i">1</code> (الأقدم) وبقي <code class="i">2</code>، ثم أُضيف 3 في الذيل: الدور <code class="i">2, 3</code> والرأس 2 (تشغيل فعليّ: 2).</div>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">دور <code class="i">8, 3, 5</code> (الرأس 8). نُنفّذ <code class="i">x = Remove(); Insert(x + 1); Insert(Remove() * 2);</code> ما محتوى الدور (من الرأس)؟</div>
+    <button class="opt ltr">3, 5, 9, 6</button>
+    <button class="opt ltr">5, 9, 6</button>
+    <button class="opt ltr">3, 5, 9</button>
+    <div class="why callout ok"><code class="i">x = 8</code>؛ أُضيف 9 فصار الدور <code class="i">3, 5, 9</code>؛ ثم <code class="i">Remove()</code> أخرج 3 وضُرب بـ 2 وأُضيف 6: <code class="i">5, 9, 6</code> (تشغيل فعليّ).</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الدور <b>FIFO</b>: نضيف في الذيل (<code class="i">Insert</code>) ونُخرج من الرأس (<code class="i">Remove</code>) ونقرأ الرأس (<code class="i">Head</code>).</li>
+    <li>الدور الفارغ + <code class="i">Remove</code>/<code class="i">Head</code> = استثناء؛ والقالب <code class="i">while (!q.IsEmpty())</code>.</li>
+    <li>التدوير <code class="i">q.Insert(q.Remove())</code> يُبقي الحدود؛ بعد <code class="i">n</code> تدويرات يعود الدور كما كان.</li>
+    <li>النقل بين دورين يحفظ الترتيب (على عكس الراصة).</li>
+    <li>الأنماط <code class="i">O(n)</code>، والتدوير المتداخل <code class="i">O(n²)</code>. اكتبوا التعليل دائمًا.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">Min(Queue&lt;int&gt; q)</code> تُرجِع أصغر حدّ وتُبقي الدور كما هو.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">Evens(Queue&lt;int&gt; q)</code> تُرجِع دورًا جديدًا فيه الحدود الزوجية بنفس ترتيبها، والدور الأصلي كما هو.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">IsSortedUp(Queue&lt;int&gt; q)</code> (من الرأس إلى الذيل غير متناقصة) وأبقوا الدور كما هو.</li>
+    <li><span class="lvl l3">صعب</span> ★ اكتبوا <code class="i">Merge(a, b)</code>: دوران مرتّبان تصاعديًّا ← دور جديد مرتّب فيه كل الحدود.</li>
+    <li><span class="lvl l3">صعب</span> في دور كل عدد فيه يظهر مرّة أو مرّتين على الأكثر: اكتبوا <code class="i">Couples(q)</code> التي تُرجع دورًا جديدًا فيه الأعداد التي ظهرت مرّتين (كل عدد مرّة واحدة)، ويبقى <code class="i">q</code> كما هو. استعملوا <code class="i">Exists</code> من الدرس.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">RotateRight(q)</code> التي تنقل <b>آخر</b> حدّ إلى الرأس (<code class="i">1,2,3,4</code> ← <code class="i">4,1,2,3</code>). ما تعقيدها؟</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <div class="callout"><b class="h">الحلول</b>في الشرائح الثلاث التالية (جرّبوا قبل أن تنظروا).</div>
+</section>
+
+<!-- 36 ========== HW SOL 1 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1، 2)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Min(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int m = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &lt; m) m = x;
+        q.Insert(x);
+    }
+    return m;
+}
+    </pre>
+    <pre class="code xs">
+static Queue&lt;int&gt; Evens(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    int n = Size(q);
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x % 2 == 0) r.Insert(x);
+        q.Insert(x);
+    }
+    return r;
+}
+    </pre>
+  </div>
+  <p class="small">تشغيل فعليّ: <code class="i">Min</code> على <code class="i">5,2,8,1,9</code> ← 1. و<code class="i">Evens</code> على <code class="i">3,4,7,6,10</code> ← <code class="i">4, 6, 10</code> والأصل كما هو.</p>
+</section>
+
+<!-- 37 ========== HW SOL 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3، 4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsSortedUp(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    bool ok = true;
+    int prev = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &lt; prev) ok = false;
+        prev = x;
+        q.Insert(x);
+    }
+    return ok;
+}
+    </pre>
+    <pre class="code xs">
+static Queue&lt;int&gt; Merge(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        if (a.Head() &lt;= b.Head()) r.Insert(a.Remove());
+        else r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty()) r.Insert(a.Remove());
+    while (!b.IsEmpty()) r.Insert(b.Remove());
+    return r;
+}
+    </pre>
+  </div>
+  <p class="small">تشغيل فعليّ: <code class="i">1,3,3,8</code> ← <code class="i">True</code>؛ <code class="i">1,5,3</code> ← <code class="i">False</code>؛ <code class="i">Merge</code> لـ <code class="i">1,4,9</code> و<code class="i">2,3,10,11</code> ← <code class="i">1,2,3,4,9,10,11</code>. التعقيد <code class="i">O(n + m)</code>.</p>
+</section>
+
+<!-- HW SOL 3 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (5، 6)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Queue&lt;int&gt; Couples(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        tmp.Insert(x);
+        if (Exists(q, x))
+            res.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}
+    </pre>
+    <pre class="code xxs">
+static void RotateRight(Queue&lt;int&gt; q)
+{
+    if (q.IsEmpty()) return;
+    int n = Size(q);
+    for (int i = 0; i &lt; n - 1; i++)
+        q.Insert(q.Remove());
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li><code class="i">Couples</code>: بعد إخراج <code class="i">x</code> نسأل: هل يظهر في <b>الباقي</b>؟ إن ظهر فهذه أوّل نسختيه. تشغيل فعليّ على <code class="i">4,8,4,9,8,7</code> تُعطي <code class="i">4,8</code> والدور كما هو، وعلى <code class="i">1,2,3</code> تُعطي دورًا فارغًا.</li>
+    <li><code class="i">RotateRight</code>: <code class="i">n-1</code> تدويرة تضع الأخير في الرأس. تُعطي <code class="i">1,2,3,4</code> ← <code class="i">4,1,2,3</code>. التعقيد <code class="i">O(n)</code> (<code class="i">Size</code> ثم <code class="i">n-1</code> تدويرة).</li>
+  </ul>
+</section>
+
+</body>
+</html>

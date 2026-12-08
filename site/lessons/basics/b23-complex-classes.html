@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فئات مركّبة: مصفوفة كائنات وفئات فيها مصفوفة أو كائن</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="23">
+<meta name="lesson:id" content="B23">
+<meta name="lesson:summary" content="مصفوفة كائنات، فئة فيها مصفوفة، فئة فيها كائن من فئة أخرى، النسخ السطحي والعميق، وأسئلة الفصل الثاني.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>فئات مركّبة</h1>
+  <div class="sub">مصفوفة كائنات · فئة فيها مصفوفة · فئة فيها كائن</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B23</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>سؤال الـ 30 نقطة: الأكثر تكرارًا في الامتحان</h2>
+  <p>في الفصل الثاني من نموذجي 899371 لصيف 2025 وصيف 2026 تجيبون عن سؤالين من ثلاثة، وكل سؤال بـ 30 نقطة (وفي نموذج 2024 والموعد البديل لـ 2026 تختارون 4 أسئلة من 6 بـ 25 نقطة). أسئلة الفئات المركّبة موجودة في كلّ النماذج.</p>
+  <div class="cols c3">
+    <div class="callout fragment"><b class="h">1) مصفوفة كائنات</b><code class="i">Order[] allOrders</code><br>عملية <b>خارجية</b> تمرّ على المصفوفة وتحسب منها.</div>
+    <div class="callout warn fragment"><b class="h">2) فئة فيها كائن</b>الفئة <code class="i">Client</code> فيها صفة من نمط <code class="i">Birthdate</code>.</div>
+    <div class="callout ok fragment"><b class="h">3) فئة فيها مصفوفة</b>الفئة <code class="i">ReportCard</code> فيها <code class="i">Subject[]</code> ومعها عدّاد.</div>
+  </div>
+  <p class="fragment">اليوم نبني الأنواع الثلاثة خطوة بخطوة، ونتدرّب على أسئلة بأجزاء (أ) (ب) (ج) حيث <b>كل جزء يستعمل ما قبله</b>.</p>
+  <div class="src">على نمط: نموذج 899371 صيف 2026، سؤالان 4 و 5؛ ونموذج 899381 صيف 2021، سؤال 2.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">إنشاء مصفوفة كائنات وملئها بـ <code class="i">new</code> وتجنّب خطأ <code class="i">NullReferenceException</code>.</li>
+    <li class="fragment">كتابة أنماط المرور على مصفوفة كائنات: مجموع، أكبر، بحث، عدّ، تصنيف.</li>
+    <li class="fragment">كتابة فئة تحتوي مصفوفة مع عدّاد للخانات المستعملة، وعملياتها.</li>
+    <li class="fragment">كتابة فئة تحتوي كائنًا من فئة أخرى، والتمييز بين النسخ السطحي والعميق.</li>
+    <li class="fragment">كتابة عمليات ثابتة تستقبل مصفوفة كائنات، وحلّ سؤال بأجزاء يعتمد بعضها على بعض.</li>
+  </ul>
+</section>
+
+<!-- 4 RECAP + FULL PROGRAM -->
+<section class="slide">
+  <h2>تذكير: برنامج كامل بفئة <span class="en">Student</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public Student(string name, int grade)
+    {
+        this.name = name;
+        this.grade = grade;
+    }
+    public string GetName() { return name; }
+    public int GetGrade() { return grade; }
+    public void SetGrade(int g) { grade = g; }
+    public void Print()
+    { Console.WriteLine(name + ": " + grade); }
+}
+</pre>
+    <div>
+      <pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Student s = new Student("Ahmad", 85);
+        s.Print();
+    }
+}
+</pre>
+      <div class="out fragment">Ahmad: 85</div>
+    </div>
+  </div>
+  <p class="fragment">كائن واحد في متغيّر واحد. فماذا لو كان في الصف <b>30 طالبًا</b>؟ لا نكتب 30 متغيّرًا، بل <b>مصفوفة</b>.</p>
+</section>
+
+<!-- 5 ARRAY OF REFERENCES -->
+<section class="slide">
+  <h2>النوع 1: مصفوفة كائنات: مصفوفة من <span class="term">التوجيهات<span class="en">references</span></span></h2>
+  <pre class="code">
+Student[] arr = new Student[3];
+</pre>
+  <div class="viz" style="gap:10px;align-items:flex-start"><div class="name">arr</div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">0</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">1</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">2</div></div></div></div>
+  <ul>
+    <li class="fragment"><code class="i">new Student[3]</code> تنشئ <b>ثلاث خانات فقط</b>، وكل خانة تحمل توجيهة إلى كائن.</li>
+    <li class="fragment">لم يُنشأ أيّ كائن <code class="i">Student</code> بعد! الخانات تحمل <code class="i">null</code> (لا شيء).</li>
+  </ul>
+  <div class="callout fragment"><b class="h">تشبيه</b>ثلاثة خطّافات فارغة على الحائط: الخطّافات موجودة، لكن لا توجد معاطف عليها بعد.</div>
+</section>
+
+<!-- 6 NULL TRAP -->
+<section class="slide">
+  <h2>الفخ الأول: خانة تحمل <code class="i">null</code></h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3" data-caps="ننشئ المصفوفة: ثلاث خانات فارغة|الخانة تحمل null: يُطبع True|نستدعي عملية على null: خطأ!">
+Student[] arr = new Student[3];
+Console.WriteLine(arr[0] == null);
+arr[0].Print();
+</pre></div>
+    <div><div class="out fragment">True</div><div class="out fragment">Unhandled exception.
+System.NullReferenceException:
+Object reference not set to
+an instance of an object.</div></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b><code class="i">arr[i].Print()</code> لا تعمل إلا إذا كانت الخانة تحمل <b>كائنًا</b>. نقطة بعد <code class="i">null</code> تعني خطأ زمن تشغيل. الحل: املؤوا الخانة بـ <code class="i">new</code> <b>قبل</b> استعمالها.</div>
+</section>
+
+<!-- 7 FILL -->
+<section class="slide">
+  <h2>ملء المصفوفة: <span class="en">new</span> لكل خانة</h2>
+  <pre class="code sm">
+for (int i = 0; i &lt; arr.Length; i++)
+{
+    arr[i] = new Student("S" + i, 60 + 10 * i);
+}
+</pre>
+  <div class="viz" style="gap:10px;align-items:flex-start"><div class="name">arr</div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">0</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S0<br>60</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">1</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S1<br>70</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">2</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S2<br>80</div></div></div>
+  <p class="fragment">أنشأنا <b>ثلاثة كائنات</b> منفصلة، والمصفوفة تعرف أين كلٌّ منها.</p>
+</section>
+
+<!-- 8 INIT AND TRAVERSE -->
+<section class="slide">
+  <h2>طرق أخرى للملء، والمرور على الكائنات</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Student[] arr2 =
+{
+    new Student("Ahmad", 85),
+    new Student("Laila", 92)
+};
+foreach (Student s in arr2)
+    s.Print();
+</pre>
+      <div class="out fragment">Ahmad: 85
+Laila: 92</div>
+    </div>
+    <div>
+      <pre class="code xs">
+Student[] arr3 = new Student[2];
+arr3[0] = new Student("Omar", 70);
+arr3[1] = new Student("Rana", 58);
+for (int i = 0; i &lt; arr3.Length; i++)
+    arr3[i].Print();
+</pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">عن foreach</b><code class="i">s.SetGrade(...)</code> تغيّر الكائن في المصفوفة، أمّا <code class="i">s = new Student(...)</code> فخطأ ترجمة <code class="i">CS1656</code>: متغيّر <code class="i">foreach</code> للقراءة فقط.</div>
+</section>
+
+<!-- 9 SUM/AVG -->
+<section class="slide">
+  <h2>نمط 1: المجموع والمعدّل <span class="en">Average</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code xs">
+static double Average(Student[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        sum = sum + arr[i].GetGrade();
+    }
+    return (double)sum / arr.Length;
+}
+</pre>
+    </div>
+    <div>
+      <table class="trace">
+  <tr><th>i</th><th>arr[i].GetGrade()</th><th>sum</th></tr>
+  <tr><td>–</td><td>–</td><td>0</td></tr>
+  <tr><td>0</td><td>85</td><td class="chg">85</td></tr>
+  <tr><td>1</td><td>92</td><td class="chg">177</td></tr>
+  <tr><td>2</td><td>67</td><td class="chg">244</td></tr>
+  <tr><td>3</td><td>74</td><td class="chg">318</td></tr>
+  <tr><td>4</td><td>58</td><td class="chg">376</td></tr>
+</table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>المعدّل <span class='en'>376 / 5 = 75.2</span>. نجمع ما تُرجعه <code class="i">GetGrade()</code>، و<code class="i">(double)</code> حتى لا تكون القسمة صحيحة.</div>
+</section>
+
+<!-- 10 MAX -->
+<section class="slide">
+  <h2>نمط 2: الطالب الأعلى علامة <span class="en">Best</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+static Student Best(Student[] arr)
+{
+    Student best = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i].GetGrade() &gt; best.GetGrade())
+            best = arr[i];
+    }
+    return best;
+}
+</pre>
+    </div>
+    <div>
+      <table class="trace">
+  <tr><th>i</th><th>arr[i]</th><th>GetGrade()</th><th>best</th></tr>
+  <tr><td>–</td><td>–</td><td>–</td><td>Ahmad</td></tr>
+  <tr><td>1</td><td>Laila</td><td>92</td><td class="chg">Laila</td></tr>
+  <tr><td>2</td><td>Salma</td><td>67</td><td>Laila</td></tr>
+  <tr><td>3</td><td>Yousef</td><td>74</td><td>Laila</td></tr>
+  <tr><td>4</td><td>Rana</td><td>58</td><td>Laila</td></tr>
+</table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نحتفظ بالكائن لا بالعلامة</b><code class="i">best</code> توجيهة إلى الكائن كلّه، فنُرجع الاسم والعلامة معًا: <code class="i">Best(arr).Print()</code> يطبع <b class='en'>Laila: 92</b>. إن أردنا العلامة فقط يكفي متغيّر <code class="i">int max</code>.</div>
+</section>
+
+<!-- 11 FIND/COUNT -->
+<section class="slide">
+  <h2>نمط 3 و 4: البحث والعدّ</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Student Find(Student[] arr, string name)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetName() == name)
+            return arr[i];
+    return null;
+}
+</pre>
+      <div class="out fragment">Salma: 67
+True</div>
+    </div>
+    <div>
+      <pre class="code xs">
+static int CountPass(Student[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+            c++;
+    return c;
+}
+</pre>
+      <div class="out fragment">4</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">النتيجة قد تكون null</b><code class="i">Find(arr, "Omar")</code> تُرجع <code class="i">null</code>. اختبروا <code class="i">if (f != null)</code> قبل أن تستعملوا النتيجة.</div>
+</section>
+
+<!-- 12 BUBBLE SORT -->
+<section class="slide">
+  <h2>نمط 5: التصنيف بالفقاعات حسب العلامة</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3-5|7|9-11" data-caps="جولات المقارنة كما في درس التصنيف|نقارن العلامتين عبر GetGrade|نبدّل الكائنين (التوجيهتين) باستعمال متغيّر مساعد من نمط Student">
+static void Sort(Student[] arr)
+{
+    for (int pass = 1; pass &lt; arr.Length; pass++)
+    {
+        for (int i = 0; i &lt; arr.Length - pass; i++)
+        {
+            if (arr[i].GetGrade() &gt; arr[i + 1].GetGrade())
+            {
+                Student t = arr[i];
+                arr[i] = arr[i + 1];
+                arr[i + 1] = t;
+            }
+        }
+    }
+}
+</pre></div>
+    <div>
+      <table class="trace">
+        <tr><th>جولة</th><th class="en">A=Ahmad L=Laila S=Salma Y=Yousef R=Rana</th></tr>
+        <tr><td>0</td><td class="ltr en">A85 L92 S67 Y74 R58</td></tr>
+        <tr><td>1</td><td class="ltr en">A85 S67 Y74 R58 <span class="chg">L92</span></td></tr>
+        <tr><td>2</td><td class="ltr en">S67 Y74 R58 <span class="chg">A85</span> L92</td></tr>
+        <tr><td>3</td><td class="ltr en">S67 R58 <span class="chg">Y74</span> A85 L92</td></tr>
+        <tr><td>4</td><td class="ltr en">R58 S67 Y74 A85 L92</td></tr>
+      </table>
+      <div class="callout bad fragment"><b class="h">خطأ شائع</b>نبدّل <b>الكائنات</b> لا العلامات فقط، وإلا بقيت الأسماء في أماكنها.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ALIASING -->
+<section class="slide">
+  <h2>توجيهتان لنفس الكائن، ونسخ المصفوفة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Student a = arr[0];
+a.SetGrade(100);
+arr[0].Print();
+
+Student[] other = arr;
+other[1].SetGrade(5);
+arr[1].Print();
+</pre>
+      <div class="out fragment">S0: 100
+S1: 5</div>
+    </div>
+    <div>
+      <pre class="code xs">
+Student[] cp = new Student[3];
+for (int i = 0; i &lt; 3; i++)
+    cp[i] = arr[i];
+cp[2].SetGrade(1);
+arr[2].Print();
+Console.WriteLine(cp == arr);
+</pre>
+      <div class="out fragment">S2: 1
+False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">نسخ سطحي</b>الإسناد بين توجيهتين <b>لا ينسخ</b> الكائن. حتى مع مصفوفة جديدة (<code class="i">cp == arr</code> هي <code class="i">False</code>) الكائنات مشتركة. النسخ العميق: <code class="i">cp[i] = new Student(arr[i].GetName(), arr[i].GetGrade())</code>.</div>
+</section>
+
+<!-- 15 CLASSROOM IDEA -->
+<section class="slide">
+  <h2>النوع 2: فئة فيها مصفوفة: <span class="en">Classroom</span></h2>
+  <p>لا نعرف عدد الطلاب مسبقًا: نحجز مصفوفة بسعة (<span class="en">capacity</span>) ونحتفظ بـ<b>عدّاد</b> للخانات <b>المستعملة</b>.</p>
+  <div class="center"><div class="box" style="align-items:stretch;padding:6px 16px"><small>Classroom</small><div style="text-align:center">count = 2</div><div class="viz" style="gap:10px;align-items:flex-start"><div class="name">students</div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">0</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box"><small>Student</small>Ahmad<br>85</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">1</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box"><small>Student</small>Laila<br>92</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">2</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">3</div></div></div></div></div></div>
+  <ul>
+    <li class="fragment">الخانات <code class="i">0 … count-1</code> تحمل كائنات، والباقي <code class="i">null</code>.</li>
+    <li class="fragment">نضيف في الخانة <code class="i">count</code> ثم نزيد العدّاد؛ ونمرّ حتى <code class="i">count</code> <b>لا</b> حتى <code class="i">Length</code>.</li>
+  </ul>
+</section>
+
+<!-- 16 CLASSROOM CODE -->
+<section class="slide">
+  <h2>فئة <span class="en">Classroom</span>: الصفات والبناء والإضافة</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="3-4|6-10|11-14" data-caps="صفتان خاصّتان: المصفوفة والعدّاد|العملية البنائية تحجز المصفوفة (كلّها null) وتبدأ العدّاد من 0|ممتلئة عندما يساوي العدّاد سعة المصفوفة">
+class Classroom
+{
+    private Student[] students;
+    private int count;
+
+    public Classroom(int capacity)
+    {
+        students = new Student[capacity];
+        count = 0;
+    }
+    public bool IsFull()
+    {
+        return count == students.Length;
+    }
+</pre></div>
+    <div>
+      <pre class="code sm">
+    public bool Add(Student s)
+    {
+        if (IsFull())
+            return false;
+        students[count] = s;
+        count++;
+        return true;
+    }
+    public int GetCount()
+    {
+        return count;
+    }
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ADD TRACE -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Add</span> بسعة 2: <code class="i">new Classroom(2)</code></h2>
+  <table class="trace">
+  <tr><th>الاستدعاء</th><th>count قبل</th><th>IsFull()</th><th>الخانة المملوءة</th><th>count بعد</th><th>يُرجع</th></tr>
+  <tr><td>c.Add(X)</td><td>0</td><td>false</td><td>students[0]</td><td class="chg">1</td><td>true</td></tr>
+  <tr><td>c.Add(Y)</td><td>1</td><td>false</td><td>students[1]</td><td class="chg">2</td><td>true</td></tr>
+  <tr><td>c.Add(Z)</td><td>2</td><td>true</td><td>–</td><td>2</td><td class="chg">false</td></tr>
+</table>
+  <div class="callout fragment"><b class="h">لاحظوا</b>الإضافة الثالثة رُفضت بلا أيّ خطأ. بدون فحص <code class="i">IsFull()</code> كنّا سنكتب في <code class="i">students[2]</code> وهي غير موجودة: <b class="en">IndexOutOfRangeException</b>.</div>
+  
+</section>
+
+<!-- 18 AVG/FIND -->
+<section class="slide">
+  <h2>عمليات الفئة: المرور حتى <code class="i">count</code></h2>
+  <div class="cols">
+    <pre class="code xs">
+public double Average()
+{
+    if (count == 0)
+        return 0;
+    int sum = 0;
+    for (int i = 0; i &lt; count; i++)
+        sum = sum + students[i].GetGrade();
+    return (double)sum / count;
+}
+</pre>
+    <pre class="code xs">
+public Student Find(string name)
+{
+    for (int i = 0; i &lt; count; i++)
+        if (students[i].GetName() == name)
+            return students[i];
+    return null;
+}
+</pre>
+  </div>
+  <p class="fragment tiny">مع Ahmad 85 وLaila 92 وSalma 67: <span class="en">81.33333333333333</span>؛ وبعد Rana 58: <span class="en">75.5</span>.</p>
+  <div class="callout bad fragment"><b class="h">الخطأ الأشهر</b><code class="i">i &lt; students.Length</code> على مصفوفة نصف ممتلئة يصطدم بأول <code class="i">null</code>: <b class='en'>NullReferenceException</b>.</div>
+</section>
+
+<!-- 19 ENCAPSULATION -->
+<section class="slide">
+  <h2>التغليف: لا تُسلّموا مصفوفتكم الداخلية</h2>
+  <p class="tiny">في <code class="i">Classroom d</code> طالبان علامتاهما 50 و 60 (المعدّل 55).</p>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+public Student[] GetStudents()
+{
+    return students;
+}
+// Main:
+Student[] r = d.GetStudents();
+r[0] = null;
+Console.WriteLine(d.Average());
+</pre>
+      <div class="out fragment small">System.NullReferenceException</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+public Student[] GetStudentsCopy()
+{
+    Student[] copy = new Student[count];
+    for (int i = 0; i &lt; count; i++)
+        copy[i] = students[i];
+    return copy;
+}
+// Main:
+cp = d.GetStudentsCopy();
+cp[0] = null;         // Average: 55
+cp[1].SetGrade(100);  // Average: 75
+</pre>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">الدرس</b>إرجاع <code class="i">students</code> يسلّم الخارج مفتاح الداخل. نسخة المصفوفة أفضل، لكن الكائنات تبقى مشتركة (نسخ سطحي): <code class="i">SetGrade(100)</code> غيّرت المعدّل إلى 75.</div>
+</section>
+
+<!-- 20 CLASS IN CLASS -->
+<section class="slide">
+  <h2>النوع 3: فئة فيها كائن: <span class="en">Rectangle</span> فيها نقطتان</h2>
+  <p>الصفة <code class="i">topLeft</code> ليست أرقامًا بل <b>توجيهة</b> إلى كائن <code class="i">Point</code> آخر. لكل مستطيل كائنا <code class="i">Point</code> خاصّان به.</p>
+  <div class="center"><div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div class="box" style="align-items:stretch;padding:6px 18px"><small>Rectangle</small><div style="display:flex;gap:30px"><span>topLeft ●</span><span>bottomRight ●</span></div></div><div style="display:flex;gap:150px;font-size:26px;color:var(--brand);line-height:1"><span>↙</span><span>↘</span></div><div style="display:flex;gap:70px"><div class="box fragment"><small>Point</small>x = 1<br>y = 1</div><div class="box fragment"><small>Point</small>x = 5<br>y = 4</div></div></div></div>
+  <div class="callout fragment"><b class="h">نمشي عبر السلسلة</b><code class="i">topLeft.GetX()</code>: اذهب إلى الكائن الذي تشير إليه <code class="i">topLeft</code> واطلب منه <code class="i">GetX</code>.</div>
+</section>
+
+<!-- 21 RECTANGLE -->
+<section class="slide">
+  <h2>فئة <span class="en">Rectangle</span>: العملية البنائية والعمليات</h2>
+  <div class="cols">
+    <div><pre class="code xs" data-walk="6-10|11-14" data-caps="العملية البنائية تُنشئ النقطتين بنفسها|Width تمشي عبر التوجيهتين إلى GetX (وHeight كذلك؛ وPrint تطبع النقطتين)">
+class Rectangle
+{
+    private Point topLeft;
+    private Point bottomRight;
+
+    public Rectangle(int x1, int y1, int x2, int y2)
+    {
+        topLeft = new Point(x1, y1);
+        bottomRight = new Point(x2, y2);
+    }
+    public int Width()
+    {
+        return bottomRight.GetX() - topLeft.GetX();
+    }
+    public int Area() { return Width() * Height(); }
+</pre></div>
+    <div>
+      <pre class="code xs">
+public void MoveRight(int d)
+{
+    topLeft.SetX(topLeft.GetX() + d);
+    bottomRight.SetX(bottomRight.GetX() + d);
+}
+</pre>
+      <pre class="code xs">
+Rectangle r = new Rectangle(1, 1, 5, 4);
+Console.WriteLine(r.Width() + " "
+   + r.Height() + " " + r.Area());
+r.MoveRight(2);
+r.Print();
+</pre>
+      <div class="out fragment">4 3 12
+(3,1)
+(7,4)</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- 22 CIRCLE -->
+<section class="slide">
+  <h2>مثال آخر: دائرة مركزها <code class="i">Point</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Circle
+{
+    private Point center;
+    private int radius;
+    public Circle(int x, int y, int r)
+    {
+        center = new Point(x, y);
+        radius = r;
+    }
+    public bool Contains(Point p)
+    {
+        int dx = p.GetX() - center.GetX();
+        int dy = p.GetY() - center.GetY();
+        return dx * dx + dy * dy &lt;= radius * radius;
+    }
+}
+</pre>
+    <div>
+      <p class="small"><code class="i">Circle c = new Circle(0, 0, 5);</code></p>
+      <table class="trace">
+  <tr><th>النقطة</th><th>dx²+dy²</th><th>≤ 25؟</th><th>النتيجة</th></tr>
+  <tr><td>(3,4)</td><td>25</td><td>نعم</td><td class="chg">True</td></tr>
+  <tr><td>(4,4)</td><td>32</td><td>لا</td><td class="chg">False</td></tr>
+</table>
+      <div class="callout ok fragment"><b class="h">سنحتاجها</b>فكرة «نقطة داخل دائرة» هي أساس درس مونتي كارلو (B24).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 CTOR ALIAS -->
+<section class="slide">
+  <h2>عملية بنائية تستقبل الكائنات: انتبهوا للتوجيهة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+public Rectangle(Point tl, Point br)
+{
+    topLeft = tl;
+    bottomRight = br;
+}
+</pre>
+      <pre class="code sm">
+Point a = new Point(0, 0);
+Point b = new Point(2, 3);
+Rectangle q = new Rectangle(a, b);
+a.SetX(10);
+q.Print();
+</pre>
+      <div class="out fragment">(10,0)
+(2,3)</div>
+    </div>
+    <div>
+      <p><b>ما حدث:</b></p>
+      <ul class="small">
+        <li class="fragment"><code class="i">topLeft = tl</code> تنسخ <b>التوجيهة</b> لا الكائن.</li>
+        <li class="fragment">فصار <code class="i">a</code> و<code class="i">q.topLeft</code> يشيران إلى نفس <code class="i">Point</code>.</li>
+        <li class="fragment">تغيير <code class="i">a</code> من الخارج غيّر المستطيل <b>من وراء ظهره</b>!</li>
+      </ul>
+      <div class="callout ok fragment"><b class="h">الحل</b>إن أردنا مستطيلًا مستقلًّا: <code class="i">topLeft = new Point(tl)</code> (باستعمال العملية البنائية الناسخة لـ <code class="i">Point</code>). وفي الامتحان اتّبعوا ما يطلبه السؤال.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 COPY CTOR -->
+<section class="slide">
+  <h2>العملية البنائية الناسخة: سطحية أم عميقة؟</h2>
+  <div class="cols">
+    <div>
+      <h3>سطحية (خطأ غالبًا)</h3>
+      <pre class="code sm">
+topLeft = other.topLeft;
+bottomRight = other.bottomRight;
+</pre>
+      <div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div style="display:flex;gap:30px"><div class="box"><small>r1</small>Rectangle</div><div class="box"><small>copy</small>Rectangle</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↘ ↙</div><div class="box" style="border-color:var(--accent)"><small>Point ×2 (مشتركان)</small>(1,1) (5,4)</div></div>
+      <div class="out fragment">After copy.MoveRight(10):
+r1 → (11,1)  (15,4)</div>
+    </div>
+    <div>
+      <h3>عميقة (الصحيح)</h3>
+      <pre class="code sm">
+topLeft = new Point(other.topLeft);
+bottomRight = new Point(other.bottomRight);
+</pre>
+      <div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div style="display:flex;gap:30px"><div class="box"><small>r</small>Rectangle</div><div class="box"><small>copy</small>Rectangle</div></div><div style="font-size:30px;color:var(--brand);line-height:1;display:flex;gap:90px"><span>↓</span><span>↓</span></div><div style="display:flex;gap:30px"><div class="box"><small>Point ×2</small>(1,1) (5,4)</div><div class="box"><small>Point ×2</small>(1,1) (5,4)</div></div></div>
+      <div class="out fragment">After copy.MoveRight(10):
+r → (1,1)  (5,4)
+copy → (11,1)  (15,4)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 STATIC -->
+<section class="slide">
+  <h2>النوع 4: عمليات ثابتة تستقبل مصفوفة كائنات</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Student[] Passed(Student[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+            c++;
+    Student[] res = new Student[c];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+        {
+            res[k] = arr[i];
+            k++;
+        }
+    return res;
+}
+</pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">العملية الثابتة خارج الفئة: الصفات <code class="i">private</code> فلا تصلها إلا عبر <code class="i">Get</code> (وإلّا <b class="en">CS0122</b>).</li>
+        <li class="fragment">نعدّ أولًا ثم ننشئ المصفوفة بحجمها الصحيح ونملؤها بعدّاد <code class="i">k</code>.</li>
+        <li class="fragment">النتيجة: 4 طلاب، وهي <b>نفس الكائنات</b>: <code class="i">p[0].SetGrade(50)</code> غيّرت Ahmad في <code class="i">arr</code>.</li>
+        <li class="fragment"><code class="i">Student[] arr</code> توجيهة تُمرَّر بالقيمة: تغيير الكائنات داخل العملية يظهر في الخارج، أمّا <code class="i">arr = new Student[5]</code> داخلها فلا يغيّر شيئًا (جرّبناها: الطول بقي 2).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 MISTAKES -->
+<section class="slide">
+  <h2>أخطاء تُضيّع النقاط</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>ماذا يحدث؟</th><th>العلاج</th></tr>
+    <tr class="fragment"><td>نسيان <code class="i">new</code> للخانة أو للكائن الداخلي</td><td><span class="en">NullReferenceException</span></td><td>أنشئوا كل كائن قبل استعماله</td></tr>
+    <tr class="fragment"><td>المرور حتى <code class="i">Length</code> في مصفوفة نصف ممتلئة</td><td>الوصول إلى <code class="i">null</code></td><td>حتى <code class="i">count</code></td></tr>
+    <tr class="fragment"><td>تبديل العلامات بدل الكائنات</td><td>الأسماء لا تتحرّك</td><td>متغيّر مساعد <code class="i">Student t</code></td></tr>
+    <tr class="fragment"><td>ظنّ أنّ <code class="i">a = b</code> تنسخ الكائن</td><td>كائن واحد بتوجيهتين</td><td><code class="i">new</code> + نسخ الصفات</td></tr>
+    <tr class="fragment"><td>الوصول إلى <code class="i">arr[i].grade</code> من عملية ثابتة</td><td>خطأ ترجمة <span class="en">CS0122</span></td><td><code class="i">GetGrade()</code></td></tr>
+    <tr class="fragment"><td>معدّل بقسمة صحيحة</td><td>يضيع الكسر</td><td><code class="i">(double)sum / n</code></td></tr>
+  </table>
+</section>
+
+<!-- 27 EXAM 1 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">مصفوفة كائنات: 10 + 6 + 14</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">الفئة <code class="i">Phone</code>: <code class="i">model</code> نص، <code class="i">price</code> عشري، <code class="i">stock</code> صحيح (الكمية). افترضوا وجود <code class="i">Get/Set</code>.<br>
+  <b>(أ)</b> عملية بنائية تستقبل الطراز والسعر وتجعل الكمية 0. <b>(ب)</b> عملية <code class="i">IsAvailable</code> تُرجع <code class="i">true</code> إذا الكمية أكبر من 0.<br>
+  <b>(ج)</b> عملية ثابتة <code class="i">CheapestAvailable(Phone[] arr)</code> (بلا <code class="i">null</code>) تُرجع <b>أرخص جهاز متوفّر</b> أو <code class="i">null</code>. استعملوا (ب). <span class="muted tiny">— على نمط: نموذج 899371 صيف 2026، سؤال 4.</span></p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-r">
+      <pre class="code xs">
+public Phone(string model, double price)
+{
+    this.model = model;
+    this.price = price;
+    stock = 0;
+}
+public bool IsAvailable()
+{
+    return stock &gt; 0;
+}
+</pre>
+      <pre class="code xs">
+static Phone CheapestAvailable(Phone[] arr)
+{
+    Phone best = null;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].IsAvailable() &amp;&amp; (best == null ||
+            arr[i].GetPrice() &lt; best.GetPrice()))
+            best = arr[i];
+    return best;
+}
+</pre>
+    </div>
+  </details>
+</section>
+
+<!-- 28 EXAM 2A -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">فئة فيها مصفوفة</span> (أ) (ب) <span class="lvl l3">صعب</span></h2>
+  <p class="small">الفئة <code class="i">Car</code>: <code class="i">plate</code> رقم اللوحة، <code class="i">hours</code> ساعات الوقوف (مع <code class="i">Get</code>). الفئة <code class="i">Parking</code> (موقف) فيها <code class="i">Car[] cars</code> وعدّاد <code class="i">count</code>.<br>
+  <b>(أ)</b> اكتبوا العملية البنائية: تستقبل السعة (6 نقاط).<br>
+  <b>(ب)</b> اكتبوا <code class="i">bool Add(Car c)</code>: تضيف السيّارة إن وُجد مكان وكان رقم لوحتها غير مسجّل، وتُرجع هل أُضيفت (12 نقطة). <span class="muted tiny">— على نمط: نموذج 899381 صيف 2021، سؤال 2.</span></p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+public Parking(int capacity)
+{
+    cars = new Car[capacity];
+    count = 0;
+}
+</pre>
+      <pre class="code xs">
+public bool Add(Car c)
+{
+    if (count == cars.Length) return false;
+    for (int i = 0; i &lt; count; i++)
+        if (cars[i].GetPlate() == c.GetPlate())
+            return false;
+    cars[count] = c;
+    count++;
+    return true;
+}
+</pre>
+    </div>
+  </details>
+</section>
+
+<!-- 28b EXAM 2C -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">فئة فيها مصفوفة</span> (ج) <span class="lvl l2">متوسط</span></h2>
+  <p class="small"><b>(ج)</b> (12 نقطة) اكتبوا في <code class="i">Parking</code> العملية <code class="i">Car Longest()</code>: تُرجع السيّارة صاحبة أطول وقوف، أو <code class="i">null</code> إن كان الموقف فارغًا. <br>فكّروا قبل الحل: ما حدود الحلقة؟ ولماذا نفحص <code class="i">count == 0</code> أوّلًا؟</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+public Car Longest()
+{
+    if (count == 0)
+        return null;
+    Car best = cars[0];
+    for (int i = 1; i &lt; count; i++)
+        if (cars[i].GetHours() &gt; best.GetHours())
+            best = cars[i];
+    return best;
+}
+</pre>
+      <div class="small">
+        <ul>
+          <li><code class="i">cars[0]</code> لا توجد قيمة صالحة فيها إذا كان <code class="i">count</code> صفرًا، فنُرجع <code class="i">null</code> قبل أن نقرأها.</li>
+          <li>الحلقة حتى <code class="i">count</code> وليس <code class="i">cars.Length</code>.</li>
+          <li>نحتفظ بالتوجيهة <code class="i">best</code> لنُرجع السيّارة كلّها.</li>
+        </ul>
+        <div class="tiny">جرّبناها: بعد 111 (ساعتان) و222 (5 ساعات) و333 (ساعة) تُرجع <code class="i">Longest()</code> اللوحة <b class="en">222</b>.</div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 29 EXAM 3 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">فئة فيها كائن: 10 + 6 + 14</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">الفئة <code class="i">Time</code>: <code class="i">hour</code> و<code class="i">minute</code>. الفئة <code class="i">Flight</code>: <code class="i">code</code> نص، <code class="i">departure</code> و<code class="i">arrival</code> من نمط <code class="i">Time</code> (نفس اليوم).<br>
+  <b>(أ)</b> في <code class="i">Time</code>: <code class="i">int ToMinutes()</code> (منذ منتصف الليل) و<code class="i">bool IsBefore(Time other)</code>. <b>(ب)</b> في <code class="i">Flight</code>: <code class="i">int Duration()</code> بالدقائق.<br>
+  <b>(ج)</b> عملية ثابتة <code class="i">Earliest(Flight[] arr)</code> تُرجع الرحلة الأبكر إقلاعًا. استعملوا ما سبق. <span class="muted tiny">— على نمط: نموذج 899371 صيف 2026، سؤال 5.</span></p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+public int ToMinutes()
+{ return hour * 60 + minute; }
+public bool IsBefore(Time other)
+{ return ToMinutes() &lt; other.ToMinutes(); }
+public int Duration()
+{
+    return arrival.ToMinutes()
+         - departure.ToMinutes();
+}
+</pre>
+      <pre class="code xs">
+static Flight Earliest(Flight[] arr)
+{
+    Flight first = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i].GetDeparture().IsBefore(
+                first.GetDeparture()))
+            first = arr[i];
+    return first;
+}
+</pre>
+    </div>
+    <div class="tiny">جرّبناه: مدّة LY1 (9:30 إلى 12:05) هي <b class="en">155</b> دقيقة، والأبكر بين LY1 وLY2 (6:45) وLY3 (14:00) هي <b class="en">LY2</b>.</div>
+  </details>
+</section>
+
+<!-- 30 QUIZ -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما الذي يحدث عند تنفيذ هذه الأسطر؟
+      <pre class="code sm">Student[] arr = new Student[2];
+arr[0] = new Student("A", 50);
+Console.WriteLine(arr[0].GetGrade() + arr[1].GetGrade());</pre></div>
+    <button class="opt">يُطبع 50</button>
+    <button class="opt">يُطبع 100</button>
+    <button class="opt">خطأ زمن تشغيل (<span class="en">NullReferenceException</span>)</button>
+    <div class="why callout ok">الخانة <code class="i">arr[1]</code> ما زالت <code class="i">null</code>، فاستدعاء <code class="i">GetGrade()</code> عليها يوقف البرنامج.</div>
+  </div>
+</section>
+
+<!-- 31 RECAP -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>مصفوفة كائنات</b> = مصفوفة توجيهات: <code class="i">new Student[n]</code> تعطي خانات <code class="i">null</code>؛ لكل خانة <code class="i">new</code>.</li>
+    <li>أنماط المرور (مجموع، أكبر، بحث، عدّ، تصنيف) هي نفسها، لكن نقرأ القيم بـ <code class="i">GetX()</code> وفي التصنيف نبدّل الكائنات.</li>
+    <li><b>فئة فيها مصفوفة</b>: العملية البنائية تحجزها، والعدّاد <code class="i">count</code> يحدّد المستعمل؛ نمرّ حتى <code class="i">count</code>.</li>
+    <li><b>فئة فيها كائن</b>: الصفة توجيهة؛ ننشئ الكائن الداخلي، ونحذر من المشاركة (aliasing) والنسخ السطحي.</li>
+    <li>في الامتحان: كل جزء يستعمل ما قبله، وتأكّدوا من <code class="i">null</code> ومن حدود المصفوفة.</li>
+  </ul>
+</section>
+
+<!-- 32 HOMEWORK -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> فئة <code class="i">Book</code> (عنوان، سعر): أنشئوا مصفوفة من 4 كتب بحلقة تكرار واطبعوها.</li>
+    <li><span class="lvl l2">متوسط</span> عمليات ثابتة: مجموع الأسعار، الكتاب الأغلى، عدد الكتب الأغلى من سعر معيّن.</li>
+    <li><span class="lvl l2">متوسط</span> صنّفوا الكتب حسب السعر بالفقاعات واطبعوا بعد كل جولة.</li>
+    <li><span class="lvl l2">متوسط</span> فئة <code class="i">Team</code> فيها <code class="i">Player[] players</code> وعدّاد: <code class="i">Add</code>، <code class="i">IsFull</code>، مجموع الأهداف، أفضل لاعب.</li>
+    <li><span class="lvl l3">صعب</span> أضيفوا إلى <code class="i">Circle</code> عملية بنائية ناسخة <b>عميقة</b> وجرّبوا تحريك النسخة.</li>
+    <li><span class="lvl l3">صعب</span> مستوى الامتحان: ابنوا سؤالًا من ثلاثة أجزاء كما في «رحلة»: فئة <code class="i">Hotel</code> فيها <code class="i">Room[]</code> ثم عملية ثابتة تستعمل الجزء السابق.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: في <code class="i">Classroom</code> اكتبوا <code class="i">Remove(string name)</code> التي تحذف طالبًا وتزيح الباقين وتنقص العدّاد.</li>
+  </ol>
+  <p class="tiny muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 33 HW SOL 1 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) إلى (3)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+Book[] bs = new Book[4];
+int[] pr = { 50, 20, 80, 35 };
+for (int i = 0; i &lt; bs.Length; i++)
+    bs[i] = new Book("B" + i, pr[i]);
+for (int i = 0; i &lt; bs.Length; i++)
+    bs[i].Print();   // B0: 50 ... B3: 35
+static int Sum(Book[] a)
+{
+    int s = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        s = s + a[i].GetPrice();
+    return s;
+}
+static Book Dearest(Book[] a)
+{
+    Book b = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+        if (a[i].GetPrice() &gt; b.GetPrice())
+            b = a[i];
+    return b;
+}
+</pre>
+    <div>
+      <p class="small">لأسعار <span class="en">50, 20, 80, 35</span>: <code class="i">Sum</code> = <b class="en">185</b>، <code class="i">Dearest</code> = <b class="en">B2</b>، وعدد الكتب الأغلى من 30 = <b class="en">3</b> (نفس نمط <code class="i">CountPass</code>).</p>
+      <p class="small">(3) التصنيف: كما في <code class="i">Sort</code> مع المقارنة بـ <code class="i">GetPrice()</code> وطباعة المصفوفة في نهاية كل جولة خارجية:</p>
+      <div class="out small">pass 1: 20 50 35 80
+pass 2: 20 35 50 80
+pass 3: 20 35 50 80</div>
+    </div>
+  </div>
+</section>
+
+<!-- 34 HW SOL 2 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (4) و (5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (4) in Team
+public bool Add(Player p)
+{
+    if (count == players.Length)
+        return false;
+    players[count] = p;
+    count++;
+    return true;
+}
+// TotalGoals: like Average, without the division
+public Player Best()
+{
+    if (count == 0) return null;
+    Player b = players[0];
+    for (int i = 1; i &lt; count; i++)
+        if (players[i].GetGoals() &gt; b.GetGoals())
+            b = players[i];
+    return b;
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// (5) deep copy in Circle
+public Circle(Circle other)
+{
+    center = new Point(other.center);
+    radius = other.radius;
+}
+</pre>
+      <p class="small">(4) فريق بسعة 3 وأهداف 3 و5 و1: رابع <code class="i">Add</code> يُرجع <b class="en">False</b>، <code class="i">TotalGoals</code> = <b class="en">9</b>، <code class="i">Best</code> هو صاحب 5.</p>
+      <p class="small">(5) <code class="i">Circle</code> مركزها <span class="en">(1,1)</span>؛ نسخة منها حُرِّكت 10 يمينًا: الأصل <b class="en">1</b> والنسخة <b class="en">11</b>. ولو كتبنا <code class="i">center = other.center</code> لصارت <b class="en">11</b> في الاثنتين.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 HW SOL 3 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (6) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (6) sample answer
+// class Room: number, booked, Book()
+class Hotel
+{
+    private Room[] rooms;
+    public Hotel(int n)
+    {
+        rooms = new Room[n];
+        for (int i = 0; i &lt; n; i++)
+            rooms[i] = new Room(100 + i);
+    }
+    public int BookMany(int k)
+    {
+        int c = 0;
+        for (int i = 0; i &lt; rooms.Length &amp;&amp; c &lt; k; i++)
+            if (rooms[i].Book())
+                c++;
+        return c;
+    }
+}
+</pre>
+    <div>
+      <p class="small">جزء (أ): <code class="i">Room</code> فيها <code class="i">Book()</code> تحجز الغرفة إن كانت حرّة وتُرجع هل نجح الحجز. جزء (ب): <code class="i">Hotel</code> تنشئ الغرف بـ <code class="i">new</code> لكل خانة. جزء (ج): <code class="i">BookMany</code> تستعمل (أ).</p>
+      <p class="small">تجربة: فندق بـ 4 غرف: <code class="i">h.BookMany(3)</code> ← <b class="en">3</b>، ثم <code class="i">h.BookMany(3)</code> ← <b class="en">1</b> (بقيت غرفة واحدة).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 36 HW SOL 4 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (★) <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (★) in Classroom
+public bool Remove(string name)
+{
+    int idx = -1;
+    for (int i = 0; i &lt; count &amp;&amp; idx == -1; i++)
+        if (students[i].GetName() == name)
+            idx = i;
+    if (idx == -1) return false;
+    for (int i = idx; i &lt; count - 1; i++)
+        students[i] = students[i + 1];
+    students[count - 1] = null;
+    count--;
+    return true;
+}
+</pre>
+      <p class="small">تجربة (★): لاعبون <span class="en">a b c</span>، <code class="i">Remove("b")</code> ← <b class="en">True</b> والعدّاد 2 والباقي <span class="en">a c</span>.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

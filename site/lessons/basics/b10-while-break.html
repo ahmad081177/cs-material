@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حلقة while و break</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="10">
+<meta name="lesson:id" content="B10">
+<meta name="lesson:summary" content="حلقة while عندما لا نعرف عدد التكرارات: القراءة حتى قيمة منهية، مرشّح الإدخال، break، حلقات الأرقام (عدّ/جمع/عكس)، وتتبّع while في الامتحان، مع do-while وأسئلة عكسية.">
+<meta name="lesson:minutes" content="65">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>حلقة التكرار <span class="en">while</span> و <span class="en">break</span></h1>
+  <div class="sub">نكرّر حتى يتحقّق شرط، حتى لو لم نعرف عدد المرّات</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B10</span><span class="pill">★ تكرار عالٍ في الامتحان</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>اجمعوا أعدادًا يدخلها المستخدم... حتى يكتب 0</h2>
+  <p>كم عددًا سيُدخل؟ 3؟ 10؟ مئة؟ <b>لا نعرف</b> مسبقًا.</p>
+  <p class="fragment">حلقة <code class="i">for</code> مناسبة عندما <b>نعرف عدد الدورات</b> (من 1 إلى n). هنا لا نعرفه؛ نعرف فقط <b>متى نتوقّف</b>.</p>
+  <div class="callout fragment"><b class="h">لبنة جديدة</b>«كرّر <b>ما دام</b> الشرط صحيحًا». هذه هي <span class="term">حلقة التكرار<span class="en">while loop</span></span>: تتوقّف فقط عندما يصير شرطها <code class="i">false</code>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة حلقة <code class="i">while</code>، وتحويل حلقة <code class="i">for</code> إليها والعكس.</li>
+    <li class="fragment">قراءة أعداد حتى <b>قيمة منهية</b> (مثل 0)، وبناء <b>مرشّح إدخال</b> يعيد السؤال حتى يصحّ الجواب.</li>
+    <li class="fragment">استعمال <code class="i">break</code> للخروج، و <code class="i">while (true)</code> بأمان.</li>
+    <li class="fragment">كتابة حلقات الأرقام: عدّ الخانات، مجموعها، وعكس العدد.</li>
+    <li class="fragment">تتبّع حلقات <code class="i">while</code> بجدول تتبّع، وحلّ أسئلة «ماذا يطبع؟» و«جدوا المُدخل».</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SYNTAX ========== -->
+<section class="slide">
+  <h2>صيغة <span class="en">while</span> وتنفيذها</h2>
+  <pre class="code" data-walk="1|2-4|5"
+       data-caps="الشرط يُفحص أولًا قبل كل دورة، حتى قبل الدورة الأولى|ما دام الشرط true ننفّذ كل تعليمات الجسم|ثم نعود إلى فحص الشرط. وعندما يصير false نتابع بما بعد الحلقة">
+while (condition)
+{
+    // body
+}
+// after the loop
+  </pre>
+  <div class="flow">
+    <div class="st fragment">شرط؟<small>true / false</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">الجسم<small>تنفيذ التعليمات</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">ارجعوا إلى «شرط؟»</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">في الجسم يجب أن يتغيّر شيء</b>يؤثّر على الشرط، وإلا لن ينتهي التكرار أبدًا. <code class="i">while</code> لا تحدّث شيئًا تلقائيًّا (على عكس <code class="i">i++</code> في <code class="i">for</code>).</div>
+</section>
+
+<!-- 5 ========== SMALLEST EXAMPLE ========== -->
+<section class="slide">
+  <h2>أصغر مثال: العدّ من 1 إلى 5</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int i = 1;
+while (i &lt;= 5)
+{
+    Console.Write(i + " ");
+    i++;
+}
+      </pre>
+      <div class="out fragment">1 2 3 4 5 </div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt;= 5</th><th>يطبع</th></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>4</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">5</td></tr>
+      <tr><td>6</td><td>false</td><td>-</td></tr>
+    </table>
+  </div>
+  <p class="small muted fragment">الأجزاء الثلاثة موجودة: <b>البداية</b> قبل الحلقة، <b>الشرط</b> في الرأس، <b>التحديث</b> داخل الجسم.</p>
+</section>
+
+<!-- 6 ========== FOR VS WHILE ========== -->
+<section class="slide">
+  <h2><span class="en">for</span> أم <span class="en">while</span>؟</h2>
+  <table class="cmp">
+    <tr><th></th><th><code class="i">for</code></th><th><code class="i">while</code></th></tr>
+    <tr class="fragment"><td>متى؟</td><td>نعرف عدد الدورات (من… إلى…)</td><td>نعرف شرط التوقّف فقط</td></tr>
+    <tr class="fragment"><td>أمثلة</td><td>اطبعوا 1..100، جدول الضرب، المجموع حتى n</td><td>اقرؤوا حتى 0، كرّروا السؤال حتى الجواب الصحيح، أرقام عدد</td></tr>
+    <tr class="fragment"><td>البداية والتحديث</td><td>في رأس الحلقة</td><td>نكتبهما بأنفسنا (قبلها وداخلها)</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">قاعدة الإبهام</b>أي حلقة <code class="i">for</code> يمكن كتابتها بـ <code class="i">while</code>، لكن العكس <b>لا</b> يصحّ بسهولة (كالقراءة حتى 0). اختاروا الأوضح.</div>
+</section>
+
+<!-- 7 ========== CONVERT ========== -->
+<section class="slide">
+  <h2>التحويل بين <span class="en">for</span> و <span class="en">while</span></h2>
+  <div class="cols">
+    <div>
+            <pre class="code sm">
+for (int i = 10; i &gt; 0; i -= 3)
+{
+    Console.Write(i + " ");
+}
+      </pre>
+    </div>
+    <div class="fragment">
+            <pre class="code sm">
+int i = 10;
+while (i &gt; 0)
+{
+    Console.Write(i + " ");
+    i -= 3;
+}
+      </pre>
+    </div>
+  </div>
+  <div class="out fragment">10 7 4 1 </div>
+  <p class="small fragment"><b>الوصفة:</b> البداية قبل الحلقة، الشرط في الأقواس، والتحديث <b>آخر</b> الجسم.</p>
+</section>
+
+<!-- 8 ========== SENTINEL: PROBLEM ========== -->
+<section class="slide">
+  <h2>مثال 1: القراءة حتى الصفر</h2>
+  <div class="callout"><b class="h">المسألة</b>اقرؤوا أعدادًا صحيحة حتى يُدخل المستخدم <b>0</b> (القيمة المنهية <span class="en">Sentinel</span>، ولا تُحتسَب)، ثم اطبعوا مجموعها.</div>
+  <p class="fragment"><b>الخوارزمية بالكلمات:</b></p>
+  <ol>
+    <li class="fragment">المجموع = 0. اقرأ عددًا <code class="i">x</code>.</li>
+    <li class="fragment">ما دام <code class="i">x</code> لا يساوي 0: أضف <code class="i">x</code> إلى المجموع، ثم اقرأ عددًا جديدًا.</li>
+    <li class="fragment">اطبع المجموع.</li>
+  </ol>
+  <div class="callout warn fragment"><b class="h">لاحظوا نمط «اقرأ ← افحص ← عالج ← اقرأ»</b>القراءة الأولى <b>قبل</b> الحلقة، والقراءة التالية <b>آخر</b> الجسم.</div>
+</section>
+
+<!-- 9 ========== SENTINEL: CODE ========== -->
+<section class="slide">
+  <h2>الشيفرة: مجموع حتى الصفر</h2>
+  <pre class="code xs lnum" data-walk="1|2-3|4|5-9|10"
+       data-caps="المجموع يبدأ بصفر|نطلب العدد الأول ونقرؤه قبل الحلقة|الشرط: ما دام العدد ليس القيمة المنهية|نضيف إلى المجموع ثم نقرأ العدد التالي (يغيّر x فيؤثّر على الشرط)|بعد الخروج نطبع المجموع">
+int sum = 0;
+Console.Write("Number: ");
+int x = int.Parse(Console.ReadLine());
+while (x != 0)
+{
+    sum += x;
+    Console.Write("Number: ");
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Sum = " + sum);
+  </pre>
+</section>
+
+<!-- 10 ========== SENTINEL: TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: المُدخلات 4 ثم 5 ثم 3 ثم 0</h2>
+  <div class="cols">
+    <div class="out">Number: 4
+Number: 5
+Number: 3
+Number: 0
+Sum = 12</div>
+    <table class="trace">
+      <tr><th>x</th><th>x != 0</th><th>sum</th></tr>
+      <tr><td>4</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">12</td></tr>
+      <tr><td>0</td><td>false</td><td>12</td></tr>
+    </table>
+  </div>
+  <p class="small muted">(الأعداد 4 و 5 و 3 و 0 كتبها المستخدم؛ الباقي طبعه البرنامج.)</p>
+</section>
+
+<!-- 11 ========== SENTINEL: VARIATIONS ========== -->
+<section class="slide">
+  <h2>اختبروا: حالات «غريبة»</h2>
+  <table class="cmp">
+    <tr><th>المُدخلات</th><th>ماذا يحدث؟</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr">0</td><td>الشرط false من البداية: الجسم لا يُنفَّذ أبدًا</td><td class="ltr">Sum = 0</td></tr>
+    <tr class="fragment"><td class="ltr">7, −2, 0</td><td>الأعداد السالبة مقبولة (الصفر فقط ينهي)</td><td class="ltr">Sum = 5</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">سؤال</b>ماذا لو أدخل المستخدم <code class="i">0</code> بين الأعداد، أي «5، 0، 3»؟ الحلقة تنتهي عند أول صفر: المجموع 5 ويُهمَل 3. هذا ما تعنيه القيمة المنهية.</div>
+</section>
+
+<!-- 12 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>مثال 2: معدّل العلامات (حتى <span class="en">-1</span>)</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int sum = 0, count = 0;
+Console.Write("Grade (-1 to stop): ");
+int g = int.Parse(Console.ReadLine());
+while (g != -1)
+{
+    sum += g;
+    count++;
+    Console.Write("Grade (-1 to stop): ");
+    g = int.Parse(Console.ReadLine());
+}
+if (count == 0)
+    Console.WriteLine("No grades");
+else
+    Console.WriteLine("Average = " +
+                      (double)sum / count);
+    </pre>
+    <div>
+      <div class="out fragment">Grade (-1 to stop): 85
+Grade (-1 to stop): 90
+Grade (-1 to stop): -1
+Average = 87.5</div>
+      <div class="out fragment">Grade (-1 to stop): -1
+No grades</div>
+    </div>
+  </div>
+  <p class="tiny muted fragment">إن لم يُدخَل شيء فـ <code class="i">count = 0</code>: لا نقسم على صفر. و <code class="i">(double)sum</code> كي لا تكون القسمة صحيحة.</p>
+</section>
+
+<!-- 13 ========== MAX ========== -->
+<section class="slide">
+  <h2>مثال 3: أكبر عدد حتى الصفر</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int max = int.Parse(Console.ReadLine());
+int count = 0;
+int x = max;
+while (x != 0)
+{
+    if (x &gt; max) max = x;
+    count++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("count = " + count +
+                  ", max = " + max);
+    </pre>
+    <table class="trace sm">
+      <tr><th>x</th><th>x &gt; max</th><th>max</th><th>count</th></tr>
+      <tr><td>3</td><td>false</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>9</td><td>true</td><td class="chg">9</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>false</td><td>9</td><td class="chg">3</td></tr>
+      <tr><td>9</td><td>false</td><td>9</td><td class="chg">4</td></tr>
+      <tr><td>2</td><td>false</td><td>9</td><td class="chg">5</td></tr>
+      <tr><td>0</td><td>-</td><td>9</td><td>5</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">لماذا نبدأ بـ max = أول عدد؟</b>لو بدأنا بـ <code class="i">max = 0</code> فالمُدخلات <code class="i">-3 -8 -1 0</code> تعطي 0 خطأً، والصحيح <code class="i">-1</code>.</div>
+</section>
+
+<!-- 14 ========== INPUT FILTER ========== -->
+<section class="slide">
+  <h2>مرشّح الإدخال: كرّر السؤال حتى يصحّ الجواب</h2>
+  <p>اقرؤوا عمرًا بين 1 و 120، وكرّروا السؤال إن كان خارج المجال.</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+Console.Write("Age (1-120): ");
+int age = int.Parse(Console.ReadLine());
+while (age &lt; 1 || age &gt; 120)
+{
+    Console.WriteLine("Invalid age!");
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Age accepted: " + age);
+    </pre>
+    <div class="out fragment">Age (1-120): -5
+Invalid age!
+Age (1-120): 200
+Invalid age!
+Age (1-120): 0
+Invalid age!
+Age (1-120): 17
+Age accepted: 17</div>
+  </div>
+  <p class="tiny muted fragment">شرط الحلقة هو «الإدخال خاطئ» (نفي <code class="i">age &gt;= 1 &amp;&amp; age &lt;= 120</code>). ولو كان العمر 30 من أول مرّة فلا تُنفَّذ الحلقة.</p>
+</section>
+
+<!-- 15 ========== WHILE TRUE + BREAK ========== -->
+<section class="slide">
+  <h2><span class="en">while (true)</span> و <span class="en">break</span></h2>
+  <div class="cols wide-r">
+    <div><pre class="code xs" data-walk="1-2|4-5|6-7|8|10">
+int age;
+while (true)
+{
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+    if (age &gt;= 1 &amp;&amp; age &lt;= 120)
+        break;
+    Console.WriteLine("Invalid age!");
+}
+Console.WriteLine("Age accepted: " + age);
+    </pre></div>
+    <div>
+      <div class="callout"><b class="h">break</b>تُنهي الحلقة فورًا وتنتقل إلى ما بعدها (السطر 10).</div>
+      <div class="callout ok fragment"><b class="h">الفائدة</b>القراءة مكتوبة <b>مرّة واحدة</b> فقط (بدل مرّتين). الإدخال نفسه (−5، 200، 0، 17) يعطي <b>نفس المخرجات</b> تمامًا.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">أمان</b>كل <code class="i">while (true)</code> يجب أن يكون في جسمها <code class="i">break</code> يمكن الوصول إليه، وإلا لا تنتهي.</div>
+</section>
+
+<!-- 16 ========== DO WHILE ========== -->
+<section class="slide">
+  <h2>حلقة <span class="en">do … while</span> <span class="tag">متقدّم</span></h2>
+  <p>الفرق الوحيد: الشرط يُفحص <b>بعد</b> الجسم، فالجسم يُنفَّذ <b>مرّة واحدة على الأقل</b>. (المنهاج الرسمي لا يشترطها، لكنها واردة في كتب كثيرة؛ يجب أن تقرؤوها.)</p>
+  <div class="cols">
+    <pre class="code xs">
+int age;
+do
+{
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+} while (age &lt; 1 || age &gt; 120);
+Console.WriteLine("Age accepted: " + age);
+    </pre>
+    <div class="out fragment">Age (1-120): -5
+Age (1-120): 17
+Age accepted: 17</div>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا ;</b>في نهاية <code class="i">while (…)</code> هنا فاصلة منقوطة (وهي <b>صحيحة</b> فقط في <code class="i">do-while</code>). كل ما نحلّه بها نحلّه بـ <code class="i">while</code>، وفي الامتحان استعملوا <code class="i">while</code>.</div>
+</section>
+
+<!-- 16b ========== DO WHILE vs WHILE ========== -->
+<section class="slide">
+  <h2><span class="en">do … while</span> مقابل <span class="en">while</span></h2>
+  <p class="small">الشرط خاطئ من البداية (<code class="i">x = 5</code>): ماذا يحدث؟</p>
+  <div class="cols">
+    <pre class="code xxs">
+int x = 5, c = 0;
+while (x &gt; 10)
+{
+    x -= 6;
+    c++;
+}
+    </pre>
+    <pre class="code xxs">
+int x = 5, c = 0;
+do
+{
+    x -= 6;
+    c++;
+} while (x &gt; 10);
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">while ← x = 5, c = 0</div>
+    <div class="out fragment">do-while ← x = -1, c = 1</div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">متى تفيد؟</b>عندما نريد تنفيذ الجسم مرّة على الأقل، مثل عدّ خانات العدد حتى للصفر: <code class="i">do { cnt++; n /= 10; } while (n &gt; 0);</code> تعطي <code class="i">cnt = 1</code> للعدد 0 (بينما <code class="i">while</code> تعطي 0).</div>
+</section>
+
+<!-- 17 ========== DIGITS: IDEA ========== -->
+<section class="slide">
+  <h2>حلقات الأرقام: الأداتان <span class="en">% 10</span> و <span class="en">/ 10</span></h2>
+  <p>من درس العمليات الحسابية، مع <code class="i">n = 4729</code>:</p>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">n % 10</code></td><td class="ltr">9</td><td>الخانة الأخيرة (الآحاد)</td></tr>
+    <tr class="fragment"><td><code class="i">n / 10</code></td><td class="ltr">472</td><td>العدد بعد حذف الخانة الأخيرة (قسمة صحيحة)</td></tr>
+  </table>
+  <pre class="code sm fragment">
+while (n &gt; 0)
+{
+    int d = n % 10;   // take the last digit
+    // ... use d ...
+    n /= 10;          // remove it
+}
+  </pre>
+  <p class="small fragment">تنتهي الحلقة عندما يصير <code class="i">n = 0</code>. عدد الدورات = عدد الخانات.</p>
+</section>
+
+<!-- 18 ========== DIGITS: COUNT & SUM ========== -->
+<section class="slide">
+  <h2>عدّ الخانات ومجموعها (<span class="en">n = 4729</span>)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 4729, cnt = 0, sum = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    cnt++;
+    sum += d;
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n &gt; 0</th><th>d</th><th>n بعد /10</th><th>cnt</th><th>sum</th></tr>
+      <tr><td>true</td><td>9</td><td>472</td><td class="chg">1</td><td class="chg">9</td></tr>
+      <tr><td>true</td><td>2</td><td>47</td><td class="chg">2</td><td class="chg">11</td></tr>
+      <tr><td>true</td><td>7</td><td>4</td><td class="chg">3</td><td class="chg">18</td></tr>
+      <tr><td>true</td><td>4</td><td>0</td><td class="chg">4</td><td class="chg">22</td></tr>
+      <tr><td>false</td><td>-</td><td>0</td><td>4</td><td>22</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">cnt = 4, sum = 22</div>
+</section>
+
+<!-- 19 ========== DIGITS: REVERSE ========== -->
+<section class="slide">
+  <h2>عكس العدد: <span class="en">rev = rev * 10 + d</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 4729, rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    rev = rev * 10 + d;
+    n /= 10;
+}
+Console.WriteLine(rev);
+    </pre>
+    <table class="trace">
+      <tr><th>n</th><th>d</th><th>rev = rev*10 + d</th></tr>
+      <tr><td>4729</td><td>9</td><td class="chg">0*10 + 9 = 9</td></tr>
+      <tr><td>472</td><td>2</td><td class="chg">9*10 + 2 = 92</td></tr>
+      <tr><td>47</td><td>7</td><td class="chg">92*10 + 7 = 927</td></tr>
+      <tr><td>4</td><td>4</td><td class="chg">927*10 + 4 = 9274</td></tr>
+      <tr><td>0</td><td>-</td><td>9274</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>كل رقم نأخذه من اليمين نضعه في «يمين» العدد الجديد: نزيح ما سبق منزلة (×10) ثم نضيفه.</div>
+</section>
+
+<!-- 20 ========== DIGITS: EDGE CASES ========== -->
+<section class="slide">
+  <h2>اختبروا: حالات حدّية لحلقات الأرقام</h2>
+  <table class="cmp">
+    <tr><th>n</th><th>cnt</th><th>sum</th><th>rev</th><th>ملاحظة</th></tr>
+    <tr class="fragment"><td class="ltr">7</td><td>1</td><td>7</td><td>7</td><td>خانة واحدة: دورة واحدة</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td>3</td><td>1</td><td>1</td><td>الأصفار في نهاية العدد تختفي في العكس (001 = 1)</td></tr>
+    <tr class="fragment"><td class="ltr">0</td><td>0</td><td>0</td><td>0</td><td>الشرط <code class="i">n &gt; 0</code> false من البداية فيظهر «0 خانة» (الصحيح 1)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>للعدد 0: إذا كان مطلوبًا أن يعطي عدد الخانات 1، عالجوه بشرط خاص قبل الحلقة. والأعداد السالبة: نأخذ <code class="i">Math.Abs(n)</code> أولًا لأن <code class="i">n &gt; 0</code> تفشل فورًا.</div>
+</section>
+
+<!-- 21 ========== COLLATZ ========== -->
+<section class="slide">
+  <h2>حلقة تتبّع شهيرة: سلسلة كولاتز</h2>
+  <p class="small">زوجي: اقسموه على 2. فردي: اضربوه في 3 وأضيفوا 1. كرّروا حتى 1 وعدّوا الخطوات.</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 6, steps = 0;
+while (n != 1)
+{
+    if (n % 2 == 0) n = n / 2;
+    else n = 3 * n + 1;
+    steps++;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>n (قبل)</th><th>زوجي؟</th><th>n (بعد)</th><th>steps</th></tr>
+      <tr><td>6</td><td>true</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>false</td><td>10</td><td class="chg">2</td></tr>
+      <tr><td>10</td><td>true</td><td>5</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>false</td><td>16</td><td class="chg">4</td></tr>
+      <tr><td>16, 8, 4, 2</td><td>true ×4</td><td>8, 4, 2, 1</td><td class="chg">8</td></tr>
+    </table>
+  </div>
+  <p class="tiny muted fragment">لـ 7: 16 خطوة. ولـ 27: <b>111 خطوة</b>! ولا أحد يعرف إن كانت تصل إلى 1 دائمًا.</p>
+</section>
+
+<!-- 22 ========== FIRST NUMBER ========== -->
+<section class="slide">
+  <h2>إيجاد أول عدد يحقّق شرطًا</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>1)</b> أول <code class="i">n</code> يجعل <code class="i">1+2+…+n &gt; 100</code></p>
+      <pre class="code xs">
+int n = 0, sum = 0;
+while (sum &lt;= 100)
+{
+    n++;
+    sum += n;
+}
+      </pre>
+      <div class="out fragment">n = 14, sum = 105</div>
+      <div class="tiny muted fragment">(عند n=13 المجموع 91، وعند 14 صار 105)</div>
+    </div>
+    <div>
+      <p class="small fragment"><b>2)</b> أول قوّة للعدد 2 تتجاوز 1000</p>
+      <pre class="code xs fragment">
+int p = 1;
+while (p &lt;= 1000)
+    p *= 2;
+      </pre>
+      <div class="out fragment">p = 1024</div>
+      <p class="small fragment"><b>3)</b> أول مضاعف لـ 7 بعد 100</p>
+      <pre class="code xs fragment">
+int x = 101;
+while (x % 7 != 0)
+    x++;
+      </pre>
+      <div class="out fragment">x = 105</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== COMPOUND CONDITION ========== -->
+<section class="slide">
+  <h2>شرط مركّب: حلقتان في واحدة</h2>
+  <p>اجمعوا أرقام العدد من اليمين <b>حتى ينتهي العدد أو يصل المجموع إلى 20</b> (<code class="i">n = 98765</code>).</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int sum = 0;
+while (n &gt; 0 &amp;&amp; sum &lt; 20)
+{
+    sum += n % 10;
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n &gt; 0 &amp;&amp; sum &lt; 20</th><th>sum</th><th>n</th></tr>
+      <tr><td>true</td><td class="chg">5</td><td>9876</td></tr>
+      <tr><td>true</td><td class="chg">11</td><td>987</td></tr>
+      <tr><td>true</td><td class="chg">18</td><td>98</td></tr>
+      <tr><td>true</td><td class="chg">26</td><td>9</td></tr>
+      <tr><td>false (sum &lt; 20)</td><td>26</td><td>9</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">النتيجة: <code class="i">sum = 26</code> و <code class="i">n = 9</code>. تستمر الحلقة ما دام <b>الشرطان</b> صحيحين، وتخرج عند فشل <b>أيّ</b> منهما. تجاوز المجموع 20 لأن الفحص قبل الدورة.</p>
+</section>
+
+<!-- 24 ========== INFINITE LOOPS ========== -->
+<section class="slide">
+  <h2>فخاخ <span class="en">while</span>: الحلقات اللانهائية</h2>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">while (i &lt; 5) { Console.WriteLine(i); }</code></td><td>نسينا <code class="i">i++</code>: الشرط لا يتغيّر أبدًا</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (i &lt; 5) { i--; }</code></td><td>التحديث بعكس الاتجاه</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (x != 0) { sum += x; }</code></td><td>نسينا القراءة التالية داخل الحلقة: <code class="i">x</code> ثابت</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (n &gt; 0);</code></td><td>الفاصلة المنقوطة تجعل الجسم فارغًا فلا يتغيّر <code class="i">n</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">قبل التشغيل اسألوا</b>«أيّ متغيّر في الشرط يتغيّر داخل الجسم؟ وهل يقترب من جعل الشرط false؟» إن كان الجواب لا ← الحلقة لا تنتهي.</div>
+</section>
+
+<!-- 25 ========== EXAM A ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">(أ) تتبّعوا بجدول فيه الأعمدة <code class="i">n</code> و <code class="i">c</code> وما يلزم، واكتبوا ما يُطبَع. (ب) اكتبوا قيمة <code class="i">n</code> (أكبر من 10) يطبع لها البرنامج <b>1</b> في السطر الثاني.</p>
+  <div class="cols">
+    <pre class="code xs">
+int n = 100;
+int c = 0;
+while (n &gt; 10)
+{
+    n = (int)Math.Sqrt(n) + n % 7;
+    c++;
+}
+Console.WriteLine(n);
+Console.WriteLine(c);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n &gt; 10</th><th>sqrt</th><th>n % 7</th><th>n جديد</th><th>c</th></tr>
+        <tr><td>100</td><td>true</td><td>10</td><td>2</td><td>12</td><td>1</td></tr>
+        <tr><td>12</td><td>true</td><td>3</td><td>5</td><td>8</td><td>2</td></tr>
+        <tr><td>8</td><td>false</td><td>-</td><td>-</td><td>-</td><td>2</td></tr>
+      </table>
+      <div class="small">يطبع: <b class="en">8</b> ثم <b class="en">2</b>.<br>(ب) مثلًا <code class="i">n = 50</code> ← 7 + 1 = 8 ← الحلقة تنتهي بعد دورة واحدة ← يطبع 8 و 1. وكذلك <code class="i">n = 30</code> (يطبع 7 و 1).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 1 (حلقة while بجذر ومربّع).</div>
+</section>
+
+<!-- 26 ========== EXAM B ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ماذا تفعل؟</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">(أ) ماذا يُطبَع عندما <code class="i">n = 25791</code>؟ (ب) ما هدف الحلقة؟ (ج) أعطوا أصغر عدد من ثلاث خانات يطبع 3.</p>
+  <div class="cols">
+    <pre class="code xs">
+int c = 0;
+while (n &gt; 0)
+{
+    if (n % 10 % 2 == 1)
+        c++;
+    n /= 10;
+}
+Console.WriteLine(c);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n%10</th><th>فردي؟</th><th>c</th></tr>
+        <tr><td>25791</td><td>1</td><td>true</td><td>1</td></tr>
+        <tr><td>2579</td><td>9</td><td>true</td><td>2</td></tr>
+        <tr><td>257</td><td>7</td><td>true</td><td>3</td></tr>
+        <tr><td>25</td><td>5</td><td>true</td><td>4</td></tr>
+        <tr><td>2</td><td>2</td><td>false</td><td>4</td></tr>
+      </table>
+      <div class="small">(أ) 4. (ب) تعدّ الخانات <b>الفردية</b> في العدد. (ج) المطلوب 3 خانات فردية كلها: <b class="en">111</b>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «ماذا تفعل الشيفرة؟» وحلقات الأرقام، نموذج 899371، الفصل الأول.</div>
+</section>
+
+<!-- 27 ========== EXAM C ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا برنامجًا يقرأ أعدادًا صحيحة حتى القيمة <b class="en">-1</b> (غير محتسبة). العدد الأول هو «عدد المقارنة». اطبعوا كم عددًا من الأعداد التالية <b>أكبر</b> من العدد الأول.</p>
+  <div class="cols">
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+int first = int.Parse(Console.ReadLine());
+int count = 0;
+int x = int.Parse(Console.ReadLine());
+while (x != -1)
+{
+    if (x &gt; first)
+        count++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(count);
+      </pre>
+    </details>
+    <details class="sol"><summary>اختبارات</summary>
+      <table class="trace sm" data-static>
+        <tr><th>المُدخلات</th><th>يطبع</th></tr>
+        <tr><td>5 8 2 9 5 -1</td><td>2</td></tr>
+        <tr><td>1 2 3 4 -1</td><td>3</td></tr>
+        <tr><td>5 -1</td><td>0</td></tr>
+      </table>
+      <div class="tiny muted">حدّية: لا توجد أعداد بعد الأول. وقيمة مساوية (5) لا تُعدّ.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «اكتبوا برنامجًا» بقراءة حتى قيمة منهية، نموذج 899371.</div>
+</section>
+
+<!-- 28 ========== EXAM D ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">جدوا المُدخل</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">ما قيم <code class="i">n</code> (موجبة) التي يطبع لها البرنامج <b>7</b>؟ وماذا تحسب الحلقة بدلالة <code class="i">n</code>؟</p>
+  <div class="cols">
+    <pre class="code xs">
+int a = 0, b = 1;
+while (n &gt; 0)
+{
+    a = a + b;
+    b = b * 2;
+    n = n - 3;
+}
+Console.WriteLine(a);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n (البداية)</th><th>دورات</th><th>a</th></tr>
+        <tr><td>1 .. 3</td><td>1</td><td>1</td></tr>
+        <tr><td>4 .. 6</td><td>2</td><td>3</td></tr>
+        <tr><td>7 .. 9</td><td>3</td><td>7</td></tr>
+        <tr><td>10 .. 12</td><td>4</td><td>15</td></tr>
+      </table>
+      <div class="small">كل دورة تضيف 1 ثم 2 ثم 4 ... فيكون <code class="i">a</code> = 2<sup>k</sup> − 1 حيث k عدد الدورات. الجواب: <b class="en">n = 7, 8, 9</b>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «جدوا المُدخل للناتج المعطى»، نموذج 899371.</div>
+</section>
+
+<!-- 28b ========== EXAM E ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 5 <span class="tag">تتبّع + عكسي</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) ماذا تطبع لـ <code class="i">n = 5290</code>؟ (ب) اكتبوا قيمة <code class="i">n</code> تطبع لها الشيفرة <b class="en">21</b>. هل توجد غيرها؟</p>
+  <div class="cols">
+    <pre class="code xs">
+int r = 0;
+while (n &gt; 0)
+{
+    r = r * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(r);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n % 10</th><th>r</th></tr>
+        <tr><td>5290</td><td>-</td><td>0</td></tr>
+        <tr><td>529</td><td>0</td><td>0</td></tr>
+        <tr><td>52</td><td>9</td><td>9</td></tr>
+        <tr><td>5</td><td>2</td><td>92</td></tr>
+        <tr><td>0</td><td>5</td><td>925</td></tr>
+      </table>
+      <div class="small">(أ) <b class="en">925</b> (الصفر الأخير سقط). (ب) الشيفرة تعكس العدد، فنعكس 21 فنأخذ <b class="en">12</b>. وكذلك <b class="en">120</b> و <b class="en">1200</b> (الأصفار في آخر العدد لا تظهر في العكس).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، الفصل الأول، حلقة أرقام مع بند عكسي</div>
+</section>
+
+<!-- 29 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا يطبع: <code class="i">int n = 100; int c = 0; while (n &gt; 0) { c++; n /= 10; }</code> ثم <code class="i">Console.WriteLine(c)</code> ؟</div>
+    <button class="opt">2</button><button class="opt">4</button><button class="opt">3</button><button class="opt">100</button>
+    <div class="why callout ok">n: 100 ← 10 ← 1 ← 0. ثلاث دورات = ثلاث خانات.</div>
+  </div>
+</section>
+
+<!-- 29b ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2): <span class="en">do … while</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">ماذا يطبع؟ <code class="i">int k = 5; do { Console.Write(k); k++; } while (k &lt; 3);</code></div>
+    <button class="opt ltr">5</button><button class="opt">لا شيء</button><button class="opt ltr">5 6 7</button>
+    <div class="why callout ok">الجسم يُنفَّذ مرّة قبل أي فحص: يطبع 5 ثم <code class="i">k = 6</code>، والشرط <code class="i">6 &lt; 3</code> خاطئ فنخرج. (مع <code class="i">while</code> العادية لا يطبع شيئًا.)</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">while (شرط) { جسم }</code>: يُفحص الشرط قبل كل دورة، وقد لا يُنفَّذ الجسم أبدًا. يجب أن يتغيّر في الجسم ما يؤثّر على الشرط.</li>
+    <li><b>for</b> إذا عرفنا عدد الدورات، <b>while</b> إذا عرفنا شرط التوقّف فقط. التحويل: بداية قبل، تحديث آخر الجسم.</li>
+    <li>قراءة حتى قيمة منهية: <b>اقرأ ← while (≠ القيمة) { عالج؛ اقرأ }</b>. ومرشّح الإدخال: كرّر ما دام الإدخال <b>خاطئًا</b>.</li>
+    <li><code class="i">break</code> تخرج من الحلقة. وحلقة الأرقام: <code class="i">d = n % 10; n /= 10;</code> حتى <code class="i">n == 0</code>.</li>
+    <li>اختبروا دائمًا: لا دورات، دورة واحدة، العدد 0، والقيمة الحدّية.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اقرؤوا أعدادًا حتى 0 واطبعوا كم عددًا منها زوجي.</li>
+    <li><span class="lvl l2">متوسط</span> اقرؤوا علامات حتى <span class="en">-1</span> واطبعوا أعلى علامة وأدناها (انتبهوا إلى حالة عدم وجود علامات).</li>
+    <li><span class="lvl l1">سهل</span> اقرؤوا كلمة سرّ (عدد) وكرّروا حتى يُدخَل 1234، وعدّوا المحاولات.</li>
+    <li><span class="lvl l3">صعب</span> اقرؤوا عددًا واطبعوا مجموع خاناته، وهل هو «متناظر» (يساوي عكسه).</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا بجدول: <code class="i">int n = 345, s = 0; while (n &gt; 0) { s = s * 10 + n % 10 + 1; n /= 10; }</code></li>
+    <li><span class="lvl l2">متوسط</span> حوّلوا كل حلقة <code class="i">for</code> في واجب الدرس السابق إلى <code class="i">while</code>.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اقرؤوا عددًا موجبًا وكرّروا «مجموع الخانات» حتى يصير العدد من خانة واحدة (مثلًا 98765 ← 35 ← 8). لا تستعملوا <code class="i">break</code> إن أمكن.</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>حلّ الواجب (1، 2)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) كم عددًا زوجيًّا (حتى 0) <span class="lvl l1">سهل</span></summary>
+      <pre class="code xxs">
+int cnt = 0;
+int x = int.Parse(Console.ReadLine());
+while (x != 0)
+{
+    if (x % 2 == 0) cnt++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(cnt);
+      </pre>
+      <div class="tiny muted ltr">4 7 0 → 1 · 0 → 0</div>
+    </details>
+    <details class="sol"><summary>2) أعلى علامة وأدناها (حتى −1) <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+int g = int.Parse(Console.ReadLine());
+if (g == -1) Console.WriteLine("No grades");
+else
+{
+    int hi = g, lo = g;
+    while (g != -1)
+    {
+        if (g &gt; hi) hi = g;
+        if (g &lt; lo) lo = g;
+        g = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(hi + " " + lo);
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب (3، 4)</h2>
+  <div class="cols">
+    <details class="sol"><summary>3) كلمة السرّ وعدّ المحاولات <span class="lvl l1">سهل</span></summary>
+      <pre class="code xxs">
+int tries = 1;
+int p = int.Parse(Console.ReadLine());
+while (p != 1234)
+{
+    tries++;
+    p = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(tries);
+      </pre>
+      <div class="tiny muted ltr">1111 5555 1234 → 3</div>
+    </details>
+    <details class="sol"><summary>4) مجموع الخانات وهل متناظر <span class="lvl l3">صعب</span></summary>
+      <pre class="code xxs">
+int n = int.Parse(Console.ReadLine());
+int orig = n, s = 0, rev = 0;
+while (n &gt; 0)
+{
+    s += n % 10;
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(s + " " + (rev == orig));
+      </pre>
+      <div class="tiny muted ltr">1221 → 6 True · 345 → 12 False</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>حلّ الواجب (5)</h2>
+  <details class="sol"><summary>5) تتبّع <span class="en">s = s*10 + n%10 + 1</span> <span class="lvl l2">متوسط</span></summary>
+    <div class="cols">
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n % 10</th><th>s</th></tr>
+        <tr><td>345</td><td>-</td><td>0</td></tr>
+        <tr><td>34</td><td>5</td><td>6</td></tr>
+        <tr><td>3</td><td>4</td><td>65</td></tr>
+        <tr><td>0</td><td>3</td><td>654</td></tr>
+      </table>
+      <div class="small">قيمة <code class="i">s</code> النهائية: <b class="en">654</b> (عكس 345 مع إضافة 1 لكل رقم).</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 4 -->
+<section class="slide">
+  <h2>حلّ الواجب (6، 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary>6) من <span class="en">for</span> إلى <span class="en">while</span> <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+for (int i = 1; i &lt;= 10; i++)
+    sum += i;
+// ↓
+int i = 1;
+while (i &lt;= 10)
+{
+    sum += i;
+    i++;
+}
+      </pre>
+      <div class="tiny muted">البداية قبل الحلقة، والتحديث آخر الجسم.</div>
+    </details>
+    <details class="sol"><summary>7) ★ جمع الخانات حتى خانة واحدة <span class="lvl l4">تحدٍّ</span></summary>
+      <pre class="code xxs">
+while (n &gt;= 10)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    n = s;
+}
+Console.WriteLine(n);
+      </pre>
+      <div class="tiny muted"><span class="ltr">98765 → 35 → 8</span> (حلقة داخل حلقة؛ بلا <code class="i">break</code>).</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

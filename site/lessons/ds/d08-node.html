@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحلقة Node والتوجيهات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="8">
+<meta name="lesson:id" content="D08">
+<meta name="lesson:summary" content="التوجيهة (reference) والحلقة Node: كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>الحلقة <span class="en">Node</span> والتوجيهات</h1>
+  <div class="sub">سلسلة حلقات يربط كلٌّ منها بالتالية <span class="en">Node&lt;T&gt;</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D08</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>مشكلة المصفوفة</h2>
+  <div class="ltr"><div data-array="3,5,7,0,0" data-name="a" data-tags="2:last"></div></div>
+  <ul>
+    <li class="fragment">حجمها ثابت: إن امتلأت لا نستطيع إضافة حدّ.</li>
+    <li class="fragment">لإدخال حدّ في الوسط نزيح كل ما بعده خانة خانة.</li>
+    <li class="fragment">تحتاج إلى مساحة متصلة في الذاكرة.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>لنجعل كل حدّ في «علبة» مستقلة (<b>حلقة</b>)، وفي كل علبة حدّ واحد + <b>توجيهة</b> إلى العلبة التالية. نضيف علبة جديدة بتغيير توجيهة واحدة فقط. هذه هي <b>السلسلة</b>.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح الفرق بين متغيّر يحمل <b>قيمة</b> ومتغيّر يحمل <span class="term">توجيهة<span class="en">reference</span></span>، ورسم ذلك.</li>
+    <li class="fragment">استعمال الحلقة <span class="term">حلقة<span class="en">Node</span></span> وعملياتها: <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+    <li class="fragment">بناء <span class="term">سلسلة حلقات<span class="en">chain of nodes</span></span> بيدنا بطريقتين، ورسمها بعد كل تعليمة.</li>
+    <li class="fragment">فهم <code class="i">null</code>، والاسمين لحلقة واحدة، وخطر <b>ضياع التوجيهة</b>.</li>
+  </ul>
+</section>
+
+<!-- 4 SECTION -->
+<section class="slide section"><div class="num">1</div><h2>التوجيهة: ماذا يحمل المتغيّر؟</h2></section>
+
+<!-- 5 VALUE VS REF -->
+<section class="slide">
+  <h2>متغيّر يحمل قيمة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code" data-walk="1|2|3|4" data-caps="a صندوق فيه 5|b ينسخ القيمة 5 إلى صندوق ثانٍ|نغيّر b فقط|a لم يتغيّر: طُبع 5 7">
+int a = 5;
+int b = a;
+b = 7;
+Console.WriteLine(a + " " + b);
+      </pre>
+      <div class="out fragment">5 7</div>
+    </div>
+    <div class="center fragment">
+      <div class="viz"><div class="box"><small>a</small>5</div><div class="box"><small>b</small>7</div></div>
+      <div class="muted small">صندوقان مستقلان</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">الأنماط البسيطة</b><code class="i">int, double, char, bool</code>: المتغيّر يحمل القيمة نفسها، والإسناد <b>ينسخها</b>.</div>
+</section>
+
+<!-- 6 REF -->
+<section class="slide">
+  <h2>متغيّر يحمل توجيهة</h2>
+  <pre class="code" data-walk="1" data-caps="new ينشئ حلقة جديدة في الذاكرة، والمتغيّر p يحمل توجيهة إليها (عنوانها)">
+Node&lt;int&gt; p = new Node&lt;int&gt;(5);
+  </pre>
+  <div class="center fragment"><div data-list="5" data-name="p"></div><div class="small">السهم من <code class="i">p</code> هو التوجيهة. والحلقة فيها: القيمة 5 + توجيهة للتالية (هنا <code class="i">null</code>).</div></div>
+  <div class="callout fragment"><b class="h">كما في B14 و B21</b>المصفوفات والكائنات (و Node منها) تُخزَّن في مكان، والمتغيّر يحمل <b>التوجيهة</b> إليه. لا نقول «مؤشّر»: هذه كلمة المصفوفات (index).</div>
+</section>
+
+<!-- 7 ALIAS -->
+<section class="slide">
+  <h2>اسمان لحلقة واحدة</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="1|2|3|4" data-caps="حلقة قيمتها 5، و p يشير إليها|q ينسخ التوجيهة: لا حلقة جديدة|نغيّر القيمة عبر q|p يرى التغيير: 9 9 True">
+Node&lt;int&gt; p = new Node&lt;int&gt;(5);
+Node&lt;int&gt; q = p;
+q.SetValue(9);
+Console.WriteLine(p.GetValue() + " " + q.GetValue() + " " + (p == q));
+      </pre>
+      <div class="out fragment">9 9 True</div>
+    </div>
+    <div class="center fragment">
+      <div class="viz ltr"><div class="box"><small>p</small>●</div><div class="box"><small>q</small>●</div></div>
+      <div class="ltr"><div data-list="9" data-name="p,q" data-hl="0"></div></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b><code class="i">p == q</code> يسأل: هل هما التوجيهة نفسها (الحلقة نفسها)؟ وليس: هل القيمتان متساويتان. حلقة جديدة <code class="i">new Node&lt;int&gt;(9)</code> قيمتها 9 تعطي <code class="i">p == r</code> ← <code class="i">False</code> (جُرّبت).</div>
+</section>
+
+<!-- 8 NULL -->
+<section class="slide">
+  <h2><code class="i">null</code>: توجيهة لا تشير إلى شيء</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2" data-caps="p لا يشير إلى أي حلقة|لا توجد حلقة لنسألها: خطأ في زمن التشغيل">
+Node&lt;int&gt; p = null;
+Console.WriteLine(p.GetValue());
+    </pre>
+    <div class="center">
+      <div class="viz ltr"><div class="box"><small>p</small>null</div></div>
+      <div class="out fragment">NullReferenceException</div>
+    </div>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">null</code> تعني «لا حلقة». نستعملها لنهاية السلسلة، ولسلسلة <b>فارغة</b>.</li>
+    <li class="fragment">أي استدعاء عملية عبر <code class="i">null</code> يرمي <code class="i">NullReferenceException</code> (جُرّبت).</li>
+    <li class="fragment">الفحص الآمن: <code class="i">if (p != null)</code> قبل أي <code class="i">p.GetValue()</code>.</li>
+  </ul>
+</section>
+
+<!-- 9 SECTION -->
+<section class="slide section"><div class="num">2</div><h2>الحلقة Node وبناء السلسلة</h2></section>
+
+<!-- 10 ANATOMY -->
+<section class="slide">
+  <h2>الحلقة: قيمة + توجيهة</h2>
+  <div class="center"><div data-list="3>5>7" data-name="lst"></div></div>
+  <table class="cmp">
+    <tr><th>العملية</th><th>ماذا تفعل</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">GetValue()</code></td><td>تُرجع القيمة المخزّنة في الحلقة</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">GetNext()</code></td><td>تُرجع <b>توجيهة</b> إلى الحلقة التالية (أو <code class="i">null</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">SetValue(v)</code> / <code class="i">SetNext(n)</code></td><td>تغيّر القيمة / تغيّر التوجيهة للتالية</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">HasNext()</code></td><td><code class="i">true</code> إن كان <code class="i">GetNext() != null</code></td></tr>
+  </table>
+</section>
+
+<!-- 11 CONSTRUCTORS -->
+<section class="slide">
+  <h2>العمليتان البنائيتان والنمط العام</h2>
+  <pre class="code sm" data-walk="1|2|3-4" data-caps="حلقة بدون تالية: next = null|حلقة تشير إلى حلقة موجودة|الحلقة عامة (generic): نمط القيمة بين الأقواس <> ">
+Node&lt;int&gt; n = new Node&lt;int&gt;(7);
+Node&lt;int&gt; m = new Node&lt;int&gt;(5, n);
+Node&lt;string&gt; w = new Node&lt;string&gt;("ali", new Node&lt;string&gt;("sara"));
+Console.WriteLine(w.GetValue() + " " + w.GetNext().GetValue());
+  </pre>
+  <div class="cols">
+    <div class="center fragment"><div data-list="5>7" data-name="m"></div></div>
+    <div class="center fragment"><div data-list="ali>sara" data-name="w"></div><div class="out">ali sara</div></div>
+  </div>
+  <p class="small fragment">في <code class="i">Node&lt;T&gt;</code> الحرف <code class="i">T</code> هو نمط القيمة، ونمط الحلقتين في السلسلة الواحدة واحد.</p>
+</section>
+
+<!-- 12 BUILD BACKWARD -->
+<section class="slide">
+  <h2>بناء سلسلة 3 ← 5 ← 7 بيدنا</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="نبدأ من الأخيرة: لا تالية لها|حلقة 5 تشير إلى حلقة 7|حلقة 3 تشير إلى حلقة 5|والاسم lst يحمل توجيهة إلى الأولى">
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(7);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(5, n3);
+Node&lt;int&gt; n1 = new Node&lt;int&gt;(3, n2);
+Node&lt;int&gt; lst = n1;
+    </pre>
+    <div class="center">
+      <div class="fragment ltr"><div data-list="7" data-name="n3"></div></div>
+      <div class="fragment ltr"><div data-list="5>7" data-name="n2"></div></div>
+      <div class="fragment ltr"><div data-list="3>5>7" data-name="n1"></div></div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">قاعدة</b>نبني من <b>الأخيرة إلى الأولى</b> لأن العملية البنائية تحتاج توجيهة إلى حلقة <i>موجودة</i>. السلسلة تُعرَف بتوجيهة إلى <b>أولى</b> حلقاتها.</div>
+</section>
+
+<!-- 13 OTHER WAYS -->
+<section class="slide">
+  <h2>طريقتان أخريان لبناء السلسلة نفسها</h2>
+  <div class="cols">
+    <div>
+      <div class="small">1) بتعبير واحد:</div>
+      <pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3,
+    new Node&lt;int&gt;(5,
+        new Node&lt;int&gt;(7)));
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="small">2) من الأولى بـ <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3);
+lst.SetNext(new Node&lt;int&gt;(5));
+lst.GetNext().SetNext(new Node&lt;int&gt;(7));
+      </pre>
+    </div>
+  </div>
+  <div class="center fragment"><div data-list="3>5>7" data-name="lst"></div></div>
+  <p class="small fragment">الثلاث تعطي السلسلة نفسها (جُرّبت وطُبعت بالمرور عليها: <code class="i">3&gt;5&gt;7</code>). في الطريقة 2 نتقدّم بـ <code class="i">GetNext()</code> إلى الحلقة الأخيرة الحالية ثم نعدّل توجيهتها بـ <code class="i">SetNext</code>.</p>
+</section>
+
+<!-- NEW:A -->
+<!-- A INTNODE -->
+<section class="slide">
+  <h2>كيف بُنيت الفئة؟ <span class="en">IntNode</span> بأيدينا</h2>
+  <div class="cols">
+<pre class="code xxs">
+class IntNode
+{
+    private int value;
+    private IntNode next;
+    public IntNode(int value, IntNode next)
+    {
+        this.value = value;
+        this.next = next;
+    }
+    public IntNode(int value) : this(value, null) { }
+}
+</pre><pre class="code xxs">
+public int GetValue() { return value; }
+public IntNode GetNext() { return next; }
+public void SetValue(int value) { this.value = value; }
+public void SetNext(IntNode next) { this.next = next; }
+public bool HasNext() { return next != null; }
+public override string ToString()
+{
+    return value + " --&gt; " + next;
+}
+</pre>
+  </div>
+  <ul class="small">
+    <li class="fragment">الحلقة كائن له <b>صفتان خاصتان</b>: <code class="i">value</code> و <code class="i">next</code> (من النمط <code class="i">IntNode</code> نفسه!). هذا ما يجعلها «تشير» إلى حلقة أخرى.</li>
+    <li class="fragment">العمليتان البنائيتان: الأولى تأخذ القيمة والتوجيهة؛ والثانية تعطي <code class="i">null</code> (السطر <code class="i">: this(value, null)</code> يستدعي الأولى، وهو اختصار اختياري).</li>
+    <li class="fragment"><code class="i">Node&lt;int&gt;</code> في Unit4 هي <code class="i">IntNode</code> بنمط عام <code class="i">T</code>. جُرّبت: <code class="i">new IntNode(13, new IntNode(15))</code> تطبع <code class="i">13 --&gt; 15 --&gt; </code>.</li>
+  </ul>
+  <div class="src">من مادة الأستاذ: «بناء الفئة IntNode» — الصفات الخاصة والعمليات الست</div>
+</section>
+<!-- /NEW:A -->
+
+<!-- NEW:B -->
+<!-- B EX1 -->
+<section class="slide">
+  <h2>تدريب 1: اكتبوا الأوامر <span class="tag">تدريب</span> <span class="lvl l1">سهل</span></h2>
+  <div class="cols">
+    <ol class="small">
+      <li>ابنوا السلسلة <code class="i">13&gt;15&gt;17</code> بتعبير واحد (<code class="i">lst</code>).</li>
+      <li class="fragment">أدخلوا الحلقة <code class="i">7</code> <b>بين</b> 15 و 17.</li>
+      <li class="fragment">أضيفوا الحلقة <code class="i">20</code> في <b>بداية</b> السلسلة (وحدّثوا <code class="i">lst</code>).</li>
+      <li class="fragment">غيّروا قيمة الحلقة <b>الأخيرة</b> إلى <code class="i">0</code> (بدون حلقة تكرار).</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(13,
+    new Node&lt;int&gt;(15, new Node&lt;int&gt;(17)));
+Node&lt;int&gt; second = lst.GetNext();
+second.SetNext(new Node&lt;int&gt;(7, second.GetNext()));
+// 13&gt;15&gt;7&gt;17
+lst = new Node&lt;int&gt;(20, lst);
+// 20&gt;13&gt;15&gt;7&gt;17
+lst.GetNext().GetNext().GetNext().GetNext().SetValue(0);
+// 20&gt;13&gt;15&gt;7&gt;0
+</pre>
+<p class="small">الإدخال في الوسط: <b>الجديدة تأخذ التالية أولًا</b>. الإدخال في البداية: الجديدة تُنشأ وتشير إلى القديمة ثم <code class="i">lst</code> تتحرّك إليها. كل الأسطر جُرّبت.</p>
+</details>
+  </div>
+  <div class="src">على نمط مادة الأستاذ «سلسلة الحلقات المترابطة Node» (أمثلة الربط والإضافة) — كل النتائج جُرّبت</div>
+</section>
+<!-- /NEW:B -->
+
+<!-- 14 READ -->
+<section class="slide">
+  <h2>القراءة بسلسلة <span class="en">GetNext()</span></h2>
+  <div class="center"><div data-list="3>5>7" data-name="lst"></div></div>
+  <table class="cmp">
+    <tr><th>التعبير</th><th>الحلقة التي نصل إليها</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetValue()</code></td><td>الأولى</td><td class="ltr">3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetValue()</code></td><td>الثانية</td><td class="ltr">5</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().GetValue()</code></td><td>الثالثة</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().HasNext()</code></td><td>الثالثة: هل لها تالية؟</td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().GetNext()</code></td><td>بعد الأخيرة</td><td class="ltr">null</td></tr>
+  </table>
+  <p class="small fragment">(كلها جُرّبت.) كل <code class="i">GetNext()</code> إضافية تتقدّم حلقة واحدة.</p>
+</section>
+
+<!-- 15 BEYOND -->
+<section class="slide">
+  <h2>الخطأ الأشهر: «تجاوز» آخر حلقة</h2>
+  <pre class="code sm" data-walk="1|2" data-caps="GetNext() للأخيرة تُرجع null: لا خطأ هنا|ثم GetValue() على null: خطأ في زمن التشغيل">
+Node&lt;int&gt; x = lst.GetNext().GetNext().GetNext();
+Console.WriteLine(x.GetValue());
+  </pre>
+  <div class="out fragment">NullReferenceException</div>
+  <div class="callout bad fragment"><b class="h">القاعدة</b>قبل كل <code class="i">GetNext()</code> اسألوا: هل هذه الحلقة موجودة؟ وهل لها تالية؟ التعبير <code class="i">p.GetNext().GetValue()</code> يفترض أن <code class="i">p.HasNext()</code> صحيحة.</div>
+</section>
+
+<!-- 16 SECTION -->
+<section class="slide section"><div class="num">3</div><h2>التنقّل والتعديل</h2></section>
+
+<!-- 17 WALK -->
+<section class="slide">
+  <h2>التوجيهة المتحرّكة: <code class="i">p = p.GetNext()</code></h2>
+  <pre class="code sm">
+Node&lt;int&gt; p = lst;
+p = p.GetNext();
+p = p.GetNext();
+p = p.GetNext();
+  </pre>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">p = lst</div><div data-list="3>5>7" data-name="lst" data-tags="0:p"></div></div>
+    <div class="center fragment"><div class="small">p = p.GetNext()</div><div data-list="3>5>7" data-name="lst" data-tags="1:p"></div></div>
+  </div>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">p = p.GetNext()</div><div data-list="3>5>7" data-name="lst" data-tags="2:p"></div></div>
+    <div class="center fragment"><div class="small">p = p.GetNext()  (p == null)</div><div data-list="3>5>7" data-name="lst" data-tags="3:p"></div></div>
+  </div>
+</section>
+
+<!-- 18 SETVALUE -->
+<section class="slide">
+  <h2>تغيير قيمة في الوسط</h2>
+  <pre class="code sm">lst.GetNext().SetValue(9);</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">قبل</div><div data-list="3>5>7" data-name="lst" data-hl="1"></div></div>
+    <div class="center fragment"><div class="small">بعد (جُرّبت: 3&gt;9&gt;7)</div><div data-list="3>9>7" data-name="lst" data-hl="1"></div></div>
+  </div>
+  <p class="fragment small">نلاحظ أن أحدًا من التوجيهات لم يتغيّر: غيّرنا <b>القيمة</b> داخل الحلقة فقط.</p>
+</section>
+
+<!-- 19 SETNEXT SKIP -->
+<section class="slide">
+  <h2>تغيير توجيهة: تخطّي حلقة</h2>
+  <pre class="code sm">lst.SetNext(lst.GetNext().GetNext());</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">قبل</div><div data-list="3>5>7" data-name="lst"></div></div>
+    <div class="center fragment"><div class="small">بعد: الحلقة الأولى تشير إلى الثالثة</div><div data-list="3>7" data-name="lst"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">حذف!</b>لم يعد أحد يشير إلى حلقة 5 فصارت خارج السلسلة (نتجاهلها؛ المنظّف الآلي للذاكرة يتكفّل بها). هذا هو أساس <b>حذف</b> حلقة، وسنتقنه في D09. (جُرّبت: <code class="i">3&gt;7</code>.)</div>
+</section>
+
+<!-- 20 LOST -->
+<section class="slide">
+  <h2>خطر: ضياع التوجيهة</h2>
+  <pre class="code sm">lst.SetNext(null);</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">قبل</div><div data-list="1>2>3" data-name="lst"></div></div>
+    <div class="center fragment"><div class="small">بعد</div><div data-list="1" data-name="lst"></div></div>
+  </div>
+  <div class="callout bad fragment"><b class="h">ضاعت الحلقتان 2 و 3</b>كانت التوجيهة الوحيدة إليهما داخل الحلقة الأولى، وكتبنا فوقها. <b>قبل أن تغيّروا توجيهة، احفظوا ما تشير إليه في متغيّر</b> إن كنتم ستحتاجونه.</div>
+</section>
+
+<!-- 21 INSERT AFTER -->
+<section class="slide">
+  <h2>إدخال حلقة: الترتيب مهمّ</h2>
+  <p class="small">نريد إدخال <code class="i">2</code> بين 1 و 3. الحلقة الجديدة <code class="i">nn</code>:</p>
+  <div class="cols c3 ltr">
+    <div class="center"><div class="small">البداية</div><div data-list="1>3" data-name="lst"></div><div data-list="2" data-name="nn"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">nn.SetNext(lst.GetNext())</code></div><div data-list="1>3" data-name="lst"></div><div data-list="2>3" data-name="nn"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">lst.SetNext(nn)</code></div><div data-list="1>2>3" data-name="lst"></div><div class="small ok">1&gt;2&gt;3 (جُرّبت)</div></div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">لو عكسنا الترتيب</b><code class="i">lst.SetNext(nn)</code> أولًا ثم <code class="i">nn.SetNext(lst.GetNext())</code>: ضاعت التوجيهة إلى 3 و <code class="i">nn</code> تشير إلى نفسها، سلسلة دائرية لا تنتهي (المرور عليها لم ينتهِ عندما جرّبناه).</div>
+</section>
+
+<!-- NEW:C -->
+<!-- C EX2 PREDICT -->
+<section class="slide">
+  <h2>تدريب 2: ماذا تطبع؟ (اسمان لحلقة واحدة) <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols c3">
+    <div><pre class="code xxs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1,
+  new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = a.GetNext();
+b.SetValue(b.GetValue() * 10);
+Console.WriteLine(
+    a.GetNext().GetValue());
+</pre><div class="out fragment">20</div>
+      <p class="small fragment"><code class="i">b</code> هي الحلقة الثانية نفسها (اسم آخر لها).</p></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(5);
+Node&lt;int&gt; b = new Node&lt;int&gt;(5);
+Node&lt;int&gt; c = a;
+Console.WriteLine(a == b);
+Console.WriteLine(a == c);
+bool same = a.GetValue()
+    == b.GetValue();
+Console.WriteLine(same);
+</pre><div class="out fragment">False
+True
+True</div>
+      <p class="small fragment"><code class="i">==</code> على الحلقات تقارن <b>التوجيهتين</b> (نفس الحلقة؟) لا القيمتين.</p></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; x = new Node&lt;int&gt;(4,
+    new Node&lt;int&gt;(6));
+Node&lt;int&gt; y = x.GetNext();
+y.SetNext(x);
+Console.WriteLine(
+    x.GetNext().GetNext().GetValue());
+</pre><div class="out fragment">4</div>
+      <p class="small fragment">صارت السلسلة <b>دائرية</b>: لا <code class="i">null</code> في آخرها!</p></div>
+  </div>
+  <div class="src">على نمط مادة الأستاذ «سلسلة الحلقات المترابطة Node» (أمثلة الربط والإضافة) — كل النتائج جُرّبت</div>
+</section>
+<!-- /NEW:C -->
+
+<!-- NEW:D -->
+<!-- D EX3 EXCEPTIONS -->
+<section class="slide">
+  <h2>تدريب 3: ما الناتج؟ استثناء أم لا؟ <span class="tag">تدريب</span> <span class="lvl l1">سهل</span></h2>
+  <table class="cmp">
+    <tr><th>الشيفرة</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Node&lt;int&gt; n = new Node&lt;int&gt;(3); n.GetNext().GetValue();</code></td><td class="ltr">NullReferenceException</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Node&lt;int&gt; n = null; n.HasNext();</code></td><td class="ltr">NullReferenceException</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n.GetNext().HasNext();</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n = n.GetNext().GetNext(); n == null</code></td><td class="ltr">True (لا استثناء: <code class="i">n</code> صارت <code class="i">null</code> فقط)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n.GetNext().GetNext().GetValue();</code></td><td class="ltr">NullReferenceException</td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">القاعدة</b>الاستثناء يقع عندما <b>نستدعي عملية على <code class="i">null</code></b>؛ أمّا حمل <code class="i">null</code> فلا يسبّب شيئًا. (جُرّبت. <code class="i">(1&gt;2)</code> = السلسلة <code class="i">1&gt;2</code>.)</div>
+</section>
+<!-- /NEW:D -->
+
+<!-- NEW:E -->
+<!-- E EX4 DRAW -->
+<section class="slide">
+  <h2>تدريب 4: ارسموا السلسلة بعد الأوامر <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div><pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3,
+  new Node&lt;int&gt;(6, new Node&lt;int&gt;(9)));
+Node&lt;int&gt; p = lst.GetNext();
+p.SetValue(p.GetValue() + lst.GetValue());
+lst.SetNext(p.GetNext());
+p.SetNext(null);
+</pre><details class="sol"><summary>الحل</summary>
+<div class="small">ماذا تُمثّل <code class="i">lst</code> و <code class="i">p</code>؟</div><div class="ltr"><div data-list="3>9" data-name="lst"></div></div><div class="ltr"><div data-list="9" data-name="p"></div></div><p class="small"><code class="i">SetValue</code> تجعل الثانية 9؛ <code class="i">lst.SetNext</code> تتخطّاها؛ و <code class="i">p.SetNext(null)</code> تفصلها: <code class="i">p</code> حلقة وحيدة خارج السلسلة.</p>
+</details></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(1,
+                  new Node&lt;int&gt;(5));
+Node&lt;int&gt; q = lst;
+q.SetNext(new Node&lt;int&gt;(3, q.GetNext()));
+q = q.GetNext();
+q.SetNext(new Node&lt;int&gt;(4, q.GetNext()));
+</pre><details class="sol"><summary>الحل</summary>
+<div class="small">بعد الإدخال الأول، ثم بعد الإدخال الثاني:</div><div class="ltr"><div data-list="1>3>5" data-name="lst" data-tags="0:q"></div></div><div class="ltr"><div data-list="1>3>4>5" data-name="lst" data-tags="1:q"></div></div><p class="small">كل إدخال: الجديدة تأخذ التالية أولًا. (جُرّبت.)</p>
+</details></div>
+  </div>
+</section>
+<!-- /NEW:E -->
+
+<!-- NEW:F -->
+<!-- F EX5 WRITE -->
+<section class="slide">
+  <h2>تدريب 5: اكتبوا بدون حلقة تكرار <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">السلسلة <code class="i">lst</code> هي <code class="i">4&gt;8&gt;15&gt;16</code> (4 حلقات). اكتبوا:</p>
+  <div class="cols wide-r">
+    <ol class="small">
+      <li class="fragment">تعليمات تبدّل <b>قيمتي</b> الأولى والأخيرة ← <code class="i">16&gt;8&gt;15&gt;4</code>.</li>
+      <li class="fragment">تعبيرًا يُرجع مجموع قيم أول ثلاث حلقات.</li>
+      <li class="fragment">تعليمة تحذف الحلقة <b>الثالثة</b> ← <code class="i">4&gt;8&gt;16</code>.</li>
+      <li class="fragment">تعليمة تضيف حلقة <code class="i">23</code> في <b>النهاية</b> ← <code class="i">4&gt;8&gt;15&gt;16&gt;23</code>.</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xxs">
+// 1
+int t = lst.GetValue();
+Node&lt;int&gt; last = lst.GetNext().GetNext().GetNext();
+lst.SetValue(last.GetValue());
+last.SetValue(t);
+// 2  (= 27)
+lst.GetValue() + lst.GetNext().GetValue()
+    + lst.GetNext().GetNext().GetValue()
+// 3
+lst.GetNext().SetNext(lst.GetNext().GetNext().GetNext());
+// 4
+lst.GetNext().GetNext().GetNext().SetNext(new Node&lt;int&gt;(23));
+</pre><p class="small">كل بند جُرّب على نسخة جديدة من السلسلة. في (1) نحتاج متغيّرًا مساعدًا <code class="i">t</code> كما في تبديل متغيّرين.</p>
+</details>
+  </div>
+</section>
+<!-- /NEW:F -->
+
+<!-- NEW:G -->
+<!-- G EX6 BUGS -->
+<section class="slide">
+  <h2>تدريب 6: ابحثوا عن الخطأ <span class="tag">تدريب</span> <span class="lvl l1">سهل</span></h2>
+  <table class="cmp">
+    <tr><th>المطلوب</th><th>الشيفرة</th><th>ما يحدث فعلًا</th></tr>
+    <tr class="fragment"><td>إدخال 7 بعد حلقة 2 في <code class="i">2&gt;9</code></td><td class="ltr"><code class="i">lst.SetNext(new Node&lt;int&gt;(7));</code></td><td class="ltr">2&gt;7 — ضاعت 9!</td></tr>
+    <tr class="fragment"><td>حذف الثانية من <code class="i">1&gt;2&gt;3</code></td><td class="ltr"><code class="i">lst.SetNext(lst.GetNext());</code></td><td class="ltr">1&gt;2&gt;3 — لم يتغيّر شيء</td></tr>
+    <tr class="fragment"><td>«نسخ» الأولى ثم تصفيرها</td><td class="ltr"><code class="i">Node&lt;int&gt; n = lst; n.SetValue(0);</code></td><td class="ltr">قيمة <code class="i">lst</code> الأولى صارت 0</td></tr>
+  </table>
+  <div class="cols">
+    <div class="callout ok fragment small"><b class="h">الإصلاح 1 و 2</b>(1) <code class="i">lst.SetNext(new Node&lt;int&gt;(7, lst.GetNext()))</code> ← <code class="i">2&gt;7&gt;9</code>. (2) <code class="i">lst.SetNext(lst.GetNext().GetNext())</code> ← <code class="i">1&gt;3</code>.</div>
+    <div class="callout warn fragment small"><b class="h">3</b>لا نسخ بالإسناد: <code class="i">n = lst</code> يجعل الاسمين لحلقة واحدة. النسخة تحتاج <code class="i">new Node&lt;int&gt;(lst.GetValue())</code>.</div>
+  </div>
+</section>
+<!-- /NEW:G -->
+
+<!-- 22 ARRAY VS LIST -->
+<section class="slide">
+  <h2>مصفوفة أم سلسلة حلقات؟</h2>
+  <table class="cmp">
+    <tr><th></th><th>المصفوفة</th><th>سلسلة الحلقات</th></tr>
+    <tr class="fragment"><td>الحجم</td><td>ثابت</td><td>يكبر ويصغر</td></tr>
+    <tr class="fragment"><td>الوصول للحدّ رقم <code class="i">i</code></td><td class="ltr"><code class="i">a[i]</code> مباشرة</td><td>نمشي من الأولى حلقة حلقة</td></tr>
+    <tr class="fragment"><td>الإدخال/الحذف في الوسط</td><td>إزاحة الحدود</td><td>تغيير توجيهة أو اثنتين</td></tr>
+    <tr class="fragment"><td>الحدّ الأخير</td><td class="ltr"><code class="i">a[a.Length-1]</code></td><td>نمشي حتى الأخيرة</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">لا مؤشّر index</b>في السلسلة لا يوجد <code class="i">lst[2]</code>. الوصول الوحيد: التوجيهة الأولى ثم <code class="i">GetNext()</code>.</div>
+</section>
+
+<!-- 23 QUIZ -->
+<section class="slide">
+  <h2>اختبار سريع 1 <span class="lvl l1">سهل</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; x = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2));
+Node&lt;int&gt; y = x;
+y = y.GetNext();
+y.SetValue(8);
+  </pre>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا يطبع <code class="i">x.GetValue()</code> ؟</div>
+    <button class="opt ltr">8</button><button class="opt ltr">1</button><button class="opt ltr">2</button>
+    <div class="why callout ok">الإسناد <code class="i">y = y.GetNext()</code> حرّك <code class="i">y</code> إلى الحلقة الثانية دون تغيير <code class="i">x</code>. ثم غيّرنا قيمة الثانية: السلسلة <code class="i">1&gt;8</code>، و <code class="i">x.GetValue()</code> = 1 (جُرّبت).</div>
+  </div>
+</section>
+
+<!-- 24 QUIZ 2 -->
+<section class="slide">
+  <h2>اختبار سريع 2 <span class="lvl l2">متوسط</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; x = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2));
+Node&lt;int&gt; y = x;
+y.SetValue(8);
+y = new Node&lt;int&gt;(0);
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما السلسلة التي يحملها <code class="i">x</code> الآن؟</div>
+    <button class="opt ltr">1&gt;2</button><button class="opt ltr">0</button><button class="opt ltr">8&gt;2</button>
+    <div class="why callout ok"><code class="i">y.SetValue(8)</code> غيّر الحلقة المشتركة. بعدها <code class="i">y = new ...</code> وجّه <code class="i">y</code> إلى حلقة جديدة وبقي <code class="i">x</code> على <code class="i">8&gt;2</code> (جُرّبت).</div>
+  </div>
+</section>
+
+<!-- NEW:H -->
+<!-- H QUIZ3 -->
+<section class="slide">
+  <h2>اختبار سريع 3 <span class="lvl l2">متوسط</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1,
+    new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = a.GetNext();
+a.SetNext(b.GetNext());
+Console.WriteLine(b.GetNext().GetValue());
+</pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا تطبع الشيفرة؟</div>
+    <button class="opt ltr">2</button><button class="opt ltr">NullReferenceException</button><button class="opt ltr">3</button>
+    <div class="why callout ok">السطر 4 جعل <code class="i">a</code> تتخطّى الحلقة 2 (صارت السلسلة <code class="i">1&gt;3</code>) لكن <code class="i">b</code> ما زالت تشير إلى الحلقة 2، وتاليتها لم تتغيّر: 3 (جُرّبت).</div>
+  </div>
+</section>
+<!-- /NEW:H -->
+
+<!-- 25 MISTAKES -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة / الصواب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">p.GetNext().GetValue()</code> والأخيرة</td><td>استثناء <code class="i">NullReferenceException</code>. افحصوا <code class="i">HasNext()</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q = p</code> «لنسخ» الحلقة</td><td>اسم ثانٍ لحلقة واحدة، لا نسخة</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">p.GetValue() == q.GetValue()</code> بدل <code class="i">p == q</code></td><td>قيمتان متساويتان لا تعني حلقة واحدة</td></tr>
+    <tr class="fragment"><td>تغيير <code class="i">SetNext</code> قبل حفظ التالية</td><td>ضياع بقية السلسلة</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst = lst.GetNext()</code> دون حفظ الأولى</td><td>لا طريق للرجوع: ضاعت الأولى</td></tr>
+    <tr class="fragment"><td>كتابة <code class="i">lst[0]</code> أو <code class="i">lst.Length</code></td><td>لا يوجد؛ فقط عمليات الحلقة</td></tr>
+  </table>
+</section>
+
+<!-- 26 EXAM 1 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">رسم</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ارسموا السلسلتين اللتين تبدآن عند <code class="i">lst</code> وعند <code class="i">n3</code> بعد تنفيذ الشيفرة، واكتبوا قيم حلقاتها.</p>
+  <div class="cols">
+    <pre class="code xs">
+Node&lt;int&gt; n1 = new Node&lt;int&gt;(4);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(7, n1);
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(2, n2);
+Node&lt;int&gt; lst = n3;
+n1.SetValue(n2.GetValue() + lst.GetValue());
+lst = lst.GetNext();
+lst.SetNext(new Node&lt;int&gt;(5, n1));
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">قبل السطر 5 السلسلة <code class="i">2&gt;7&gt;4</code>. بعده <code class="i">n1</code> قيمتها 9 (7 + 2). بعد السطر 6 <code class="i">lst</code> على 7.</p>
+      <div class="ltr"><div data-list="7>5>9" data-name="lst"></div></div>
+      <div class="ltr"><div data-list="2>7>5>9" data-name="n3"></div></div>
+    </details>
+  </div>
+  <div class="src">على نمط: رسم السلسلة قبل وبعد تغيير التوجيهات، كما في نموذج 899271 (صيف 2025 سؤال 1، صيف 2026 سؤال 2) — النتائج جُرّبت</div>
+</section>
+
+<!-- 27 EXAM 2 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا تطبع الشيفرة؟ ارسموا السلسلة بعد كل تعليمة.</p>
+  <div class="cols">
+    <pre class="code xs">
+Node&lt;int&gt; p = new Node&lt;int&gt;(1,
+    new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; q = p.GetNext();
+q.SetValue(q.GetValue() * 10);
+p.SetNext(q.GetNext());
+Console.WriteLine(p.GetNext().GetValue() + " "
+    + q.GetValue() + " " + q.HasNext());
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="ltr"><div data-list="1>2>3" data-name="p" data-tags="1:q"></div></div>
+      <div class="ltr"><div data-list="1>20>3" data-name="p" data-tags="1:q"></div></div>
+      <div class="ltr"><div data-list="1>3" data-name="p"></div></div>
+      <p class="small"><code class="i">q</code> بقيت على الحلقة 20 المنفصلة (<code class="i">20&gt;3</code>) فتُطبع: <b class="en">3 20 True</b></p>
+    </details>
+  </div>
+  <div class="src">على نمط: تتبّع توجيهات سلسلة كما في نموذج 899271 (صيف 2025 سؤال 1) — النتيجة جُرّبت</div>
+</section>
+
+<!-- 28 EXAM 3 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small"><code class="i">lst</code> تشير إلى سلسلة من 3 حلقات <code class="i">1&gt;2&gt;3</code>. اكتبوا تعليمات (بدون إنشاء حلقات جديدة وبدون <code class="i">SetValue</code>) تجعل <code class="i">lst</code> تشير إلى <code class="i">3&gt;2&gt;1</code>.</p>
+  <div class="cols">
+    <div class="center"><div class="ltr"><div data-list="1>2>3" data-name="lst"></div></div><div class="small">←</div><div class="ltr"><div data-list="3>2>1" data-name="lst"></div></div></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+Node&lt;int&gt; b = lst.GetNext();
+Node&lt;int&gt; c = b.GetNext();
+c.SetNext(b);
+b.SetNext(lst);
+lst.SetNext(null);
+lst = c;
+      </pre>
+      <p class="small">نحفظ الثانية والثالثة أولًا (خطر الضياع!)، نعكس كل توجيهة، نقطع توجيهة الأولى القديمة، وأخيرًا ننقل <code class="i">lst</code>. (جُرّبت: <code class="i">3&gt;2&gt;1</code>.)</p>
+    </details>
+  </div>
+  <div class="src">على نمط: كتابة تعليمات تغيّر توجيهات سلسلة كما في نموذج 899271 (صيف 2026 سؤال 2)</div>
+</section>
+
+<!-- NEW:I -->
+<!-- I EXAM4 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">من الرسم إلى التعليمات</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">السلسلة <code class="i">lst</code> قبل التنفيذ وبعده كما في الرسم. اكتبوا تعليمات تنتقل بها من الحالة الأولى إلى الثانية <b>بدون إنشاء حلقات</b> وبدون <code class="i">SetValue</code>، ثم ارسموا السلسلة بعد كل تعليمة.</p>
+  <div class="cols">
+    <div class="center"><div class="small">قبل</div><div class="ltr"><div data-list="6>2>9>1" data-name="lst"></div></div><div class="small">بعد</div><div class="ltr"><div data-list="6>9>1>2" data-name="lst"></div></div></div>
+    <details class="sol"><summary>الحل</summary>
+<pre class="code xs">
+Node&lt;int&gt; sec = lst.GetNext();
+Node&lt;int&gt; last = sec.GetNext().GetNext();
+lst.SetNext(sec.GetNext());
+last.SetNext(sec);
+sec.SetNext(null);
+</pre><p class="small">نحفظ الثانية <code class="i">sec</code> والأخيرة <code class="i">last</code> أولًا قبل أن نغيّر أي توجيهة. بعد السطر 3: <code class="i">6&gt;9&gt;1</code>. بعد السطر 4: صارت 2 بعد 1 لكنها ما زالت تشير إلى 9 (دائرة!). السطر 5 يقطعها فتنتهي السلسلة بـ <code class="i">null</code>. النتيجة <code class="i">6&gt;9&gt;1&gt;2</code> (جُرّبت).</p>
+</details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 2 (تغيير توجيهات سلسلة معطاة برسم قبل/بعد)</div>
+</section>
+<!-- /NEW:I -->
+
+<!-- 29 RECAP -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>متغيّر الكائن/الحلقة يحمل <b>توجيهة</b>؛ الإسناد ينسخ التوجيهة لا الحلقة، و <code class="i">==</code> يقارن التوجيهتين.</li>
+    <li>الحلقة <code class="i">Node&lt;T&gt;</code>: قيمة + توجيهة للتالية. العمليات: <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+    <li>السلسلة تُعرَف بتوجيهة إلى أولى حلقاتها، وتنتهي بـ <code class="i">null</code>. نبنيها من الأخيرة إلى الأولى.</li>
+    <li><code class="i">GetNext()</code> على <code class="i">null</code>/<code class="i">GetValue()</code> على <code class="i">null</code> ← <code class="i">NullReferenceException</code>.</li>
+    <li>قبل تغيير توجيهة احفظوا ما تشير إليه؛ وفي الإدخال ابدؤوا بتوجيهة الحلقة الجديدة.</li>
+  </ul>
+</section>
+
+<!-- 30 HOMEWORK -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> ابنوا السلسلة <code class="i">10&gt;20&gt;30&gt;40</code> بالطرق الثلاث، وارسموها.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا تعبيرًا يُرجع قيمة الحلقة الثالثة من <code class="i">lst</code>، وآخر يُرجع <code class="i">HasNext()</code> للرابعة.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا تعليمة واحدة تحذف الحلقة <b>الثالثة</b> من <code class="i">10&gt;20&gt;30&gt;40</code>.</li>
+    <li><span class="lvl l2">متوسط</span> على <code class="i">1&gt;3</code> أدخلوا حلقة قيمتها 2 في الوسط، ثم حلقة قيمتها 4 في النهاية. ارسموا بعد كل تعليمة.</li>
+    <li><span class="lvl l2">متوسط</span> ماذا يطبع <code class="i">Node&lt;int&gt; a = new Node&lt;int&gt;(1); Node&lt;int&gt; b = a; b.SetNext(new Node&lt;int&gt;(2)); Console.WriteLine(a.HasNext());</code> ولماذا؟</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: <code class="i">lst</code> = <code class="i">1&gt;2&gt;3&gt;4</code>. بدّلوا الحلقتين الأولى والثانية <b>بتغيير التوجيهات فقط</b> ← <code class="i">2&gt;1&gt;3&gt;4</code>.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 31 HW SOL -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (مختصر)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// 2
+lst.GetNext().GetNext().GetValue()
+lst.GetNext().GetNext().GetNext().HasNext()
+// 3 (remove the third node)
+lst.GetNext().SetNext(
+    lst.GetNext().GetNext().GetNext());
+// 6 (swap first two nodes)
+Node&lt;int&gt; second = lst.GetNext();
+lst.SetNext(second.GetNext());
+second.SetNext(lst);
+lst = second;
+    </pre>
+    <div class="callout ok small"><b class="h">إجابات</b>5) يطبع <b class="en">True</b>: <code class="i">b</code> و <code class="i">a</code> اسمان للحلقة نفسها فإضافة تالية عبر <code class="i">b</code> تُرى عبر <code class="i">a</code>. 4) <code class="i">SetNext</code> للحلقة الجديدة أولًا ثم للقديمة (انظروا الشريحة 23). 1 و 4: في الشريحة التالية.</div>
+  </div>
+</section>
+
+<!-- 32 HW SOL 2 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البندان 1 و 4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// 1 (way 1: from the last node)
+Node&lt;int&gt; n4 = new Node&lt;int&gt;(40);
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(30, n4);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(20, n3);
+Node&lt;int&gt; lst = new Node&lt;int&gt;(10, n2);
+// way 2: one expression
+lst = new Node&lt;int&gt;(10, new Node&lt;int&gt;(20,
+    new Node&lt;int&gt;(30, new Node&lt;int&gt;(40))));
+    </pre>
+    <pre class="code xs">
+// 4: lst = 1 > 3
+Node&lt;int&gt; nn = new Node&lt;int&gt;(2);
+nn.SetNext(lst.GetNext());
+lst.SetNext(nn);
+// now 1 > 2 > 3: add 4 at the end
+Node&lt;int&gt; last = new Node&lt;int&gt;(4);
+lst.GetNext().GetNext().SetNext(last);
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b>الطريقتان تعطيان <code class="i">10&gt;20&gt;30&gt;40</code> (والطريقة 3: <code class="i">SetNext</code> من الأولى). والبند 4 يعطي <code class="i">1&gt;2&gt;3&gt;4</code> بعد الإدخال في الوسط ثم في النهاية. الحلقة الجديدة تأخذ توجيهتها أولًا قبل أن نغيّر توجيهة <code class="i">lst</code>.</div>
+</section>
+
+
+
+
+
+
+<!-- NEW:K -->
+<!-- K HW2 -->
+<section class="slide">
+  <h2>تمارين إضافية للواجب (مع الحل)</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> ابدؤوا بـ <code class="i">Node&lt;int&gt; lst = null;</code> ثم أضيفوا القيم 1 ثم 2 ثم 3 <b>كل مرة في بداية</b> السلسلة. ما الناتج؟</li>
+    <li class="fragment"><span class="lvl l1">سهل</span> على <code class="i">1&gt;2&gt;3</code> بدّلوا <b>القيمتين</b> الأولى والثانية بـ <code class="i">SetValue</code> فقط.</li>
+    <li class="fragment"><span class="lvl l2">متوسط</span> هل <code class="i">n.GetNext() == null</code> و <code class="i">!n.HasNext()</code> دائمًا متكافئان؟ ولماذا؟</li>
+  </ol>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+// 1
+Node&lt;int&gt; lst = null;
+lst = new Node&lt;int&gt;(1, lst);
+lst = new Node&lt;int&gt;(2, lst);
+lst = new Node&lt;int&gt;(3, lst);   // 3&gt;2&gt;1
+</pre><pre class="code xxs">
+// 2
+int t = lst.GetValue();
+lst.SetValue(lst.GetNext().GetValue());
+lst.GetNext().SetValue(t);     // 2&gt;1&gt;3
+</pre></div>
+<p class="small">(1) <code class="i">lst = new Node&lt;int&gt;(v, lst)</code> هي «إضافة في البداية»، وسنحوّلها إلى عملية في D09 (<code class="i">AddFirst</code>). (3) نعم لأن <code class="i">HasNext()</code> هي بالضبط <code class="i">next != null</code>، ويشترط أن تكون <code class="i">n</code> نفسها ليست <code class="i">null</code>.</p>
+</details>
+</section>
+<!-- /NEW:K -->
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المتغيّرات وأنماط المعطيات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="2">
+<meta name="lesson:id" content="B02">
+<meta name="lesson:summary" content="المتغيّر كصندوق في الذاكرة، الأنماط int و double و char و string و bool، الإسناد والتتبّع، التبديل، المدى، والتحويل بين int و double.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>المتغيّرات وأنماط المعطيات</h1>
+  <div class="sub">كيف يتذكّر البرنامج القيم؟</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B02</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>برنامج بلا ذاكرة؟</h2>
+  <p>في الدرس الماضي كتبنا <code class="i">Console.WriteLine(3 + 4);</code> وكانت الأرقام مكتوبة داخل السطر.</p>
+  <p class="fragment"><b>مشكلة:</b> سعر الكتاب 45 شيكلًا، ونريد استعمال هذا السعر في عشرة أماكن من البرنامج. ثم ارتفع السعر إلى 50!</p>
+  <p class="fragment">هل نغيّر الرقم في عشرة أماكن؟ وماذا لو نسينا مكانًا واحدًا؟</p>
+  <div class="callout ok fragment"><b class="h">الحل</b>نخزّن القيمة مرّة واحدة في «صندوق» له اسم، ونستعمل الاسم أينما نريد. هذا الصندوق هو <b>المتغيّر</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">تعريف <span class="term">متغيّر<span class="en">Variable</span></span> من النمط المناسب: <code class="i">int</code> و <code class="i">double</code> و <code class="i">char</code> و <code class="i">string</code> و <code class="i">bool</code>.</li>
+    <li class="fragment">إسناد قيمة إلى متغيّر وتغييرها، وتتبّع قيم المتغيّرات سطرًا بسطر في جدول.</li>
+    <li class="fragment">تبديل قيمتَي متغيّرين بمتغيّر مساعد.</li>
+    <li class="fragment">معرفة مدى <code class="i">int</code> وخطر تجاوزه، وفهم <b>القسمة الصحيحة</b>.</li>
+    <li class="fragment">التحويل بين <code class="i">int</code> و <code class="i">double</code> (ضمنيًّا وبالتحويل الصريح <code class="i">(int)</code> و <code class="i">(double)</code>).</li>
+  </ul>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== WHAT IS A VARIABLE ========== -->
+<section class="slide">
+  <h2>المتغيّر: صندوق في الذاكرة له اسم</h2>
+  <div class="cols">
+    <div>
+      <p>لكل متغيّر ثلاثة أشياء:</p>
+      <ul>
+        <li class="fragment"><b>النمط</b> <span class="en">(type)</span>: أيّ نوع من القيم يستطيع أن يحمل.</li>
+        <li class="fragment"><b>الاسم</b>: نستعمله لنصل إلى الصندوق.</li>
+        <li class="fragment"><b>القيمة</b>: ما بداخل الصندوق الآن.</li>
+      </ul>
+    </div>
+    <div class="center">
+      <div class="box fragment"><small>price</small>45</div>
+      <div class="muted small fragment">النمط <code class="i">int</code> · الاسم <code class="i">price</code> · القيمة <code class="i">45</code></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">اسمه «متغيّر» لأن قيمته تتغيّر</b>يمكننا أن نمسح ما في الصندوق ونضع قيمة جديدة. أما الاسم والنمط فيبقيان.</div>
+</section>
+
+<!-- 5 ========== DECLARATION ========== -->
+<section class="slide">
+  <h2>التعريف والتهيئة</h2>
+  <pre class="code lnum" data-walk="1|2|3|4"
+       data-caps="تعريف (declaration) متغيّر عدد صحيح: صندوق فارغ اسمه age|إسناد (assignment): نضع 16 في الصندوق|تعريف وتهيئة (initialization) في سطر واحد: الأكثر استعمالًا|تعريف عدّة متغيّرات من نمط واحد في سطر واحد">
+int age;
+age = 16;
+int grade = 90;
+int a = 1, b = 2, c = 3;
+  </pre>
+  <div class="callout fragment"><b class="h">الصيغة العامة</b><code class="i">type name = value;</code> &nbsp; النمط ثم الاسم ثم علامة <code class="i">=</code> ثم القيمة. وفي نهاية السطر <code class="i">;</code></div>
+</section>
+
+<!-- 6 ========== EQUALS IS NOT MATH ========== -->
+<section class="slide">
+  <h2>علامة <code class="i">=</code> تعني «ضع»، وليست «يساوي»</h2>
+  <div class="cols">
+    <div>
+      <pre class="code">
+int x = 5;
+x = 9;
+x = x + 1;
+Console.WriteLine(x);
+      </pre>
+      <div class="out fragment">10</div>
+    </div>
+    <div>
+      <p class="fragment">السطر <code class="i">x = x + 1;</code> في الرياضيات مستحيل، أمّا في البرمجة فمعناه:</p>
+      <ol>
+        <li class="fragment">احسب الطرف <b>الأيمن</b> أولًا: <code class="i">9 + 1 = 10</code>.</li>
+        <li class="fragment">ضع النتيجة في الصندوق <b>الأيسر</b> <code class="i">x</code>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الاتجاه</b>الإسناد يسير دائمًا من اليمين إلى اليسار: <code class="i">المتغيّر = تعبير</code>. وأيّ قيمة قديمة تُمسح.</div>
+</section>
+
+<!-- 7 ========== MEMORY BOX DIAGRAM ========== -->
+<section class="slide">
+  <h2>الصندوق قبل الإسناد وبعده</h2>
+  <pre class="code lnum" data-walk="1|2|3"
+       data-caps="الصندوق x يحمل 5|نمسح 5 ونضع 9|نحسب 9 + 1 ونضع 10">
+int x = 5;
+x = 9;
+x = x + 1;
+  </pre>
+  <div class="cols c3">
+    <div class="center"><div class="box"><small>x</small>5</div><div class="muted small">بعد السطر 1</div></div>
+    <div class="center fragment"><div class="box"><small>x</small>9</div><div class="muted small">بعد السطر 2 (5 ضاعت)</div></div>
+    <div class="center fragment"><div class="box"><small>x</small>10</div><div class="muted small">بعد السطر 3</div></div>
+  </div>
+</section>
+
+<!-- 8 ========== FIVE TYPES TABLE ========== -->
+<section class="slide">
+  <h2>الأنماط الخمسة التي سنستعملها</h2>
+  <table class="cmp">
+    <tr><th>النمط</th><th>ماذا يحمل؟</th><th>أمثلة على القيم</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int</code></td><td><span class="term">عدد صحيح<span class="en">integer</span></span></td><td class="ltr"><code class="i">16 &nbsp; -3 &nbsp; 0 &nbsp; 2024</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double</code></td><td><span class="term">عدد عشري<span class="en">real number</span></span></td><td class="ltr"><code class="i">12.5 &nbsp; -0.75 &nbsp; 3.0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">char</code></td><td><span class="term">رمز<span class="en">character</span></span> واحد (حرف أو رقم أو إشارة)</td><td class="ltr"><code class="i">'A' &nbsp; 'z' &nbsp; '7' &nbsp; '?'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">string</code></td><td><span class="term">نص<span class="en">string</span></span>: سلسلة رموز</td><td class="ltr"><code class="i">"Sara" &nbsp; "Hello World" &nbsp; ""</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">bool</code></td><td>قيمة <span class="term">بوليانية<span class="en">boolean</span></span>: صح أو خطأ</td><td class="ltr"><code class="i">true &nbsp; false</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">علامات الاقتباس</b>الرمز بين علامة اقتباس <b>مفردة</b> <code class="i">'A'</code>، والنص بين علامتين <b>مزدوجتين</b> <code class="i">"A"</code>.</div>
+</section>
+
+<!-- 9 ========== FIVE TYPES IN CODE ========== -->
+<section class="slide">
+  <h2>مثال 1: متغيّر من كل نمط</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3|4|5|6-10"
+         data-caps="عمر الطالبة: عدد صحيح|سعر: عدد عشري|علامة: رمز واحد|اسم: نص|هل نجحت؟ قيمة بوليانية|نطبع كل متغيّر بـ WriteLine">
+int age = 16;
+double price = 12.5;
+char grade = 'A';
+string name = "Sara";
+bool passed = true;
+Console.WriteLine(age);
+Console.WriteLine(price);
+Console.WriteLine(grade);
+Console.WriteLine(name);
+Console.WriteLine(passed);
+    </pre></div>
+    <div class="out fragment">16
+12.5
+A
+Sara
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لاحظوا</b>القيمة <code class="i">true</code> تُكتب بحرف صغير في الشيفرة، لكنها تُطبع <code class="i">True</code>.</div>
+</section>
+
+<!-- 10 ========== VARIABLE VS TEXT ========== -->
+<section class="slide">
+  <h2>اسم المتغيّر بين علامتي اقتباس يصبح نصًّا</h2>
+  <div class="cols">
+    <pre class="code">
+int age = 16;
+Console.WriteLine("age");
+Console.WriteLine(age);
+Console.WriteLine(age + 1);
+Console.WriteLine(age);
+    </pre>
+    <div class="out fragment">age
+16
+17
+16</div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>السطر الثالث حسب <code class="i">age + 1</code> وطبع النتيجة 17، لكنه <b>لم يغيّر</b> الصندوق: عاد السطر الأخير وطبع 16. لتغيير الصندوق نحتاج إلى إسناد.</div>
+</section>
+
+<!-- 11 ========== TRACE 1 ========== -->
+<section class="slide">
+  <h2>تتبّع 1: جدول قيم المتغيّرات</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int a = 4;
+int b = 7;
+a = b;
+b = a + 3;
+a = a + b;
+b = a - b;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>a</th><th>b</th></tr>
+      <tr><td>1</td><td class="chg">4</td><td>?</td></tr>
+      <tr><td>2</td><td>4</td><td class="chg">7</td></tr>
+      <tr><td>3</td><td class="chg">7</td><td>7</td></tr>
+      <tr><td>4</td><td>7</td><td class="chg">10</td></tr>
+      <tr><td>5</td><td class="chg">17</td><td>10</td></tr>
+      <tr><td>6</td><td>17</td><td class="chg">7</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">طريقة التتبّع</b>سطر واحد في كل مرة: احسبوا الطرف الأيمن بالقيم الحالية، ثم غيّروا المتغيّر الأيسر فقط. القيم التي لم تتغيّر تُنسخ كما هي.</div>
+</section>
+
+<!-- 13 ========== SWAP WRONG ========== -->
+<section class="slide">
+  <h2>مسألة: بدّلوا قيمتَي <code class="i">a</code> و <code class="i">b</code> <span class="lvl l2">متوسط</span></h2>
+  <p>كان <code class="i">a = 3</code> و <code class="i">b = 8</code>. نريد أن يصبح <code class="i">a = 8</code> و <code class="i">b = 3</code>. جرّب زميلنا هذا:</p>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int a = 3, b = 8;
+a = b;
+b = a;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>a</th><th>b</th></tr>
+      <tr><td>1</td><td class="chg">3</td><td class="chg">8</td></tr>
+      <tr><td>2</td><td class="chg">8</td><td>8</td></tr>
+      <tr><td>3</td><td>8</td><td class="chg">8</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">النتيجة خاطئة</b>بعد السطر 2 ضاعت القيمة 3 نهائيًّا، فصار المتغيّران يحملان 8. يجب أن نحفظ 3 في مكان آمن قبل أن نمحوها.</div>
+</section>
+
+<!-- 14 ========== SWAP RIGHT ========== -->
+<section class="slide">
+  <h2>التبديل الصحيح بمتغيّر مساعد</h2>
+  <div class="cols wide-r">
+    <div><pre class="code lnum" data-walk="1|2|3|4"
+         data-caps="a = 3 و b = 8|ننقذ قيمة a في المتغيّر المساعد temp|الآن نستطيع محو a: نضع فيه قيمة b|نضع في b القيمة المحفوظة في temp">
+int a = 3, b = 8;
+int temp = a;
+a = b;
+b = temp;
+    </pre></div>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>a</th><th>b</th><th>temp</th></tr>
+      <tr><td>1</td><td class="chg">3</td><td class="chg">8</td><td>?</td></tr>
+      <tr><td>2</td><td>3</td><td>8</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td class="chg">8</td><td>8</td><td>3</td></tr>
+      <tr><td>4</td><td>8</td><td class="chg">3</td><td>3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">نمط «التبديل»</b>ثلاث خطوات: احفظ الأول في <code class="i">temp</code> ← انسخ الثاني إلى الأول ← انسخ <code class="i">temp</code> إلى الثاني. (مثل تبديل محتوى كوبين: نحتاج كوبًا ثالثًا فارغًا.)</div>
+</section>
+
+<!-- 15 ========== NAMING ========== -->
+<section class="slide">
+  <h2>قواعد تسمية المتغيّرات</h2>
+  <div class="cols">
+    <div>
+      <h3>قواعد إلزامية</h3>
+      <ul>
+        <li class="fragment">تبدأ بحرف إنجليزي أو <code class="i">_</code>، وليس برقم.</li>
+        <li class="fragment">حروف وأرقام و <code class="i">_</code> فقط: لا مسافات ولا <code class="i">-</code>.</li>
+        <li class="fragment">لا تكون كلمة محجوزة: <code class="i">int</code>، <code class="i">class</code>، <code class="i">double</code>...</li>
+        <li class="fragment">حسّاسة لحالة الأحرف: <code class="i">Age</code> غير <code class="i">age</code>.</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <h3>مقبول وغير مقبول</h3>
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">total2</code></td><td>مقبول</td></tr>
+        <tr><td class="ltr"><code class="i">my_age</code></td><td>مقبول</td></tr>
+        <tr><td class="ltr"><code class="i">2total</code></td><td>خطأ: يبدأ برقم</td></tr>
+        <tr><td class="ltr"><code class="i">my age</code></td><td>خطأ: مسافة</td></tr>
+        <tr><td class="ltr"><code class="i">class</code></td><td>خطأ: كلمة محجوزة</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">عرف جيّد</b>اختاروا اسمًا يشرح المعنى: <code class="i">price</code> أفضل من <code class="i">x</code>. نبدأ الاسم بحرف صغير، وإن تكوّن من كلمتين نكتب <code class="i">totalPrice</code>.</div>
+</section>
+
+<!-- 17 ========== TYPE MISMATCH ========== -->
+<section class="slide">
+  <h2>خطأ شائع: القيمة لا تناسب النمط</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int a = 3.5;
+string s = 'A';
+char c = "A";
+int n = "5";
+bool b = 1;
+      </pre>
+    </div>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">int</code> لا يحمل كسرًا: استعملوا <code class="i">double</code>.</li>
+        <li class="fragment">النص بين <b>مزدوجتين</b>: <code class="i">"A"</code>.</li>
+        <li class="fragment">الرمز بين <b>مفردتين</b>: <code class="i">'A'</code>.</li>
+        <li class="fragment"><code class="i">"5"</code> نص وليس عددًا (سنحوّله في درس الإدخال).</li>
+        <li class="fragment"><code class="i">bool</code> لا يحمل 1، بل <code class="i">true</code> أو <code class="i">false</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">كلها أخطاء صياغة</b>يرفضها المترجم قبل التشغيل. مثلًا: <code class="i">Cannot implicitly convert type 'double' to 'int'</code></div>
+</section>
+
+<!-- 18 ========== UNASSIGNED ========== -->
+<section class="slide">
+  <h2>خطأ شائع: استعمال متغيّر لم نعطه قيمة</h2>
+  <div class="cols">
+    <pre class="code">
+int total;
+Console.WriteLine(total);
+    </pre>
+    <div class="out fragment">error CS0165: Use of unassigned
+local variable 'total'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>الصندوق المعرَّف دون قيمة لا يُقرأ. أعطوا كل متغيّر قيمة بداية (تهيئة) قبل استعماله، ولو كانت <code class="i">0</code>.</div>
+  <div class="callout fragment"><b class="h">وأيضًا</b>لا نعرّف المتغيّر نفسه مرّتين في المكان نفسه: <code class="i">int a = 1; int a = 2;</code> خطأ. نكتب <code class="i">int</code> مرّة واحدة، وبعدها <code class="i">a = 2;</code></div>
+</section>
+
+<!-- 19 ========== INT RANGE ========== -->
+<section class="slide">
+  <h2>مدى <code class="i">int</code>: صندوق له حجم محدود</h2>
+  <p><code class="i">int</code> يحمل عددًا صحيحًا بين حدّين فقط:</p>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(int.MinValue);
+Console.WriteLine(int.MaxValue);
+    </pre>
+    <div class="out fragment">-2147483648
+2147483647</div>
+  </div>
+  <p class="fragment">أي نحو ±2.1 مليار. يكفي لأعمار وعلامات وأسعار، لكنه لا يكفي لعدد سكان العالم!</p>
+  <div class="callout warn fragment"><b class="h">ماذا لو تجاوزنا الحدّ؟</b>لا يعطي البرنامج رسالة خطأ. انظروا في الشريحة التالية.</div>
+</section>
+
+<!-- 20 ========== OVERFLOW ========== -->
+<section class="slide">
+  <h2>تجاوز المدى <span class="en">(Overflow)</span></h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3|4"
+         data-caps="أكبر عدد يستطيع int حمله|نضيف 1: نتجاوز الحدّ|يلتفّ العدّاد إلى أصغر عدد!|ملياران + ملياران لا يساويان أربعة مليارات">
+int big = int.MaxValue;
+big = big + 1;
+Console.WriteLine(big);
+int m = 2000000000;
+Console.WriteLine(m + m);
+    </pre></div>
+    <div class="out fragment">-2147483648
+-294967296</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">خطأ منطقي صامت</b>نتيجة غير معقولة (سالبة!) دون أيّ رسالة. إذا توقّعتم أعدادًا ضخمة جدًّا فاستعملوا <code class="i">double</code> (أو نمطًا أوسع مثل <code class="i">long</code> تعرفونه لاحقًا).</div>
+</section>
+
+<!-- 21 ========== DOUBLE ========== -->
+<section class="slide">
+  <h2><code class="i">double</code>: الأعداد العشرية</h2>
+  <div class="cols">
+    <pre class="code">
+double a = 12.5;
+double b = 5;
+double c = 1.0 / 3;
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(c);
+Console.WriteLine(0.1 + 0.2);
+    </pre>
+    <div class="out fragment">12.5
+5
+0.3333333333333333
+0.30000000000000004</div>
+  </div>
+  <ul>
+    <li class="fragment">الفاصلة العشرية <b>نقطة</b> وليست فاصلة: <code class="i">12.5</code></li>
+    <li class="fragment">القيمة <code class="i">5.0</code> تُطبع <code class="i">5</code> (الصفر العشري لا يُطبع).</li>
+    <li class="fragment"><code class="i">double</code> تقريبي: في آخر الرقم فروق صغيرة جدًّا (<code class="i">0.1 + 0.2</code>). لذلك لا نقارن <code class="i">double</code> بـ <code class="i">==</code> (درس الشروط).</li>
+  </ul>
+</section>
+
+<!-- 22 ========== INTEGER DIVISION ========== -->
+<section class="slide">
+  <h2>فخّ القسمة الصحيحة</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(7 / 2);
+Console.WriteLine(7.0 / 2);
+Console.WriteLine(7 / 2.0);
+Console.WriteLine(9 / 10);
+Console.WriteLine(-7 / 2);
+    </pre>
+    <div class="out fragment">3
+3.5
+3.5
+0
+-3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>إذا كان الطرفان <code class="i">int</code> فالناتج <code class="i">int</code>: <b>يُحذف الكسر</b> (لا تقريب!). يكفي أن يكون أحد الطرفين <code class="i">double</code> ليصبح الناتج عشريًّا.</div>
+</section>
+
+<!-- 23 ========== DIVISION INTO DOUBLE VARIABLE ========== -->
+<section class="slide">
+  <h2>الفخّ الأكبر: <code class="i">double</code> لا ينقذ القسمة</h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3"
+         data-caps="7 و 2 عددان صحيحان|القسمة صحيحة أولًا (3) ثم تُخزَّن 3 في double فتصبح 3.0|نطبع النتيجة">
+int c = 7, e = 2;
+double res = c / e;
+Console.WriteLine(res);
+    </pre></div>
+    <div class="out fragment">3</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">خطأ معروف</b>الحساب يتمّ <b>قبل</b> الإسناد، ونمط الصندوق الأيسر لا يؤثّر عليه. القسمة <code class="i">7 / 2</code> أعطت 3 ثم وُضعت في <code class="i">double</code>.</div>
+  <p class="fragment">كيف نحصل على 3.5؟ بتحويل أحد الطرفين إلى <code class="i">double</code> قبل القسمة، وهذا موضوع الشريحتين القادمتين.</p>
+</section>
+
+<!-- 24 ========== IMPLICIT CONVERSION ========== -->
+<section class="slide">
+  <h2>التحويل بين <code class="i">int</code> و <code class="i">double</code></h2>
+  <div class="cols">
+    <div>
+      <h3>من <code class="i">int</code> إلى <code class="i">double</code></h3>
+      <pre class="code sm">
+int w = 5;
+double dw = w;
+Console.WriteLine(dw);
+      </pre>
+      <div class="out fragment">5</div>
+      <p class="small fragment"><b>ضمنيّ (آليّ):</b> آمن، فلا ضياع للمعلومات.</p>
+    </div>
+    <div class="fragment">
+      <h3>من <code class="i">double</code> إلى <code class="i">int</code></h3>
+      <pre class="code sm">
+double pr = 9.99;
+int ip = (int)pr;
+Console.WriteLine(ip);
+      </pre>
+      <div class="out fragment">9</div>
+      <p class="small fragment"><b>صريح:</b> نكتب <code class="i">(int)</code> بأنفسنا. يُحذف الكسر (<b>لا يُقرَّب</b>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== CAST EXAMPLES ========== -->
+<section class="slide">
+  <h2>التحويل الصريح <code class="i">(double)</code> قبل القسمة</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3|4|5-7"
+         data-caps="a و b عددان صحيحان|(double)a ثم القسمة: 7.0 / 2 = 3.5|التحويل بعد القسمة متأخّر: (7 / 2) = 3 ثم 3.0|(int) على عدد عشري يحذف الكسر|نطبع القيم الثلاث">
+int a = 7, b = 2;
+double x = (double)a / b;
+double y = (double)(a / b);
+int z = (int)3.99;
+Console.WriteLine(x);
+Console.WriteLine(y);
+Console.WriteLine(z);
+    </pre></div>
+    <div class="out fragment">3.5
+3
+3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">أين نضع الأقواس؟</b><code class="i">(double)a / b</code> يحوّل <code class="i">a</code> وحده <b>ثم</b> يقسم. أمّا <code class="i">(double)(a / b)</code> فيقسم أولًا قسمة صحيحة ثم يحوّل الناتج: فات الأوان.</div>
+</section>
+
+<!-- 26 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>مثال: معدّل ثلاث علامات</h2>
+  <div class="cols">
+    <pre class="code sm">
+int g1 = 90, g2 = 85, g3 = 96;
+double avg1 = (g1 + g2 + g3) / 3;
+double avg2 = (g1 + g2 + g3) / 3.0;
+double avg3 = (double)(g1 + g2 + g3) / 3;
+Console.WriteLine(avg1);
+Console.WriteLine(avg2);
+Console.WriteLine(avg3);
+    </pre>
+    <div class="out fragment">90
+90.33333333333333
+90.33333333333333</div>
+  </div>
+  <div class="callout fragment"><b class="h">المجموع 271</b><code class="i">271 / 3</code> قسمة صحيحة تعطي 90 وتُضيّع الكسر. المعدّل الصحيح <code class="i">90.33…</code> يحتاج <code class="i">3.0</code> أو <code class="i">(double)</code>.</div>
+</section>
+
+<!-- 27 ========== MIXED TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع 3: أنماط مختلطة</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int i1 = 7;
+double d1 = 2;
+double d2 = i1 / 2;
+double d3 = i1 / d1;
+int i2 = (int)d3;
+double d4 = i2 / 2;
+    </pre>
+    <table class="trace">
+      <tr><th>بعد السطر</th><th>i1</th><th>d1</th><th>d2</th><th>d3</th><th>i2</th><th>d4</th></tr>
+      <tr><td>1</td><td class="chg">7</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>7</td><td class="chg">2</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>3</td><td>7</td><td>2</td><td class="chg">3</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>4</td><td>7</td><td>2</td><td>3</td><td class="chg">3.5</td><td>?</td><td>?</td></tr>
+      <tr><td>5</td><td>7</td><td>2</td><td>3</td><td>3.5</td><td class="chg">3</td><td>?</td></tr>
+      <tr><td>6</td><td>7</td><td>2</td><td>3</td><td>3.5</td><td>3</td><td class="chg">1</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">انتبهوا</b>السطر 3: <code class="i">7 / 2</code> صحيحة = 3. السطر 4: <code class="i">7 / 2.0</code> = 3.5. السطر 6: <code class="i">3 / 2</code> صحيحة = 1. (الرمز <code class="i">?</code> = لم يُعطَ قيمة بعد.)</div>
+</section>
+
+<!-- 29 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة: ملخّص</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>المشكلة</th><th>الصواب</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double r = 1 / 2;</code></td><td>الناتج 0 لا 0.5</td><td class="ltr"><code class="i">1.0 / 2</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int n = 3.7;</code></td><td>لا يترجم</td><td class="ltr"><code class="i">(int)3.7</code> ← 3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a = b; b = a;</code></td><td>نفقد قيمة a</td><td>نستعمل <code class="i">temp</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">char c = "A";</code></td><td>مزدوجتان لرمز</td><td class="ltr"><code class="i">'A'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int total;</code> ثم استعماله</td><td>لم يُهيَّأ</td><td class="ltr"><code class="i">int total = 0;</code></td></tr>
+  </table>
+</section>
+
+<!-- 30 ========== EXAM 1: TRACE ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l1">سهل</span></h2>
+  <p>أكملوا جدول التتبّع ثم اكتبوا ما يطبعه البرنامج.</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int x = 6, y = 4, z = 0;
+z = x - y;
+x = z * y;
+y = x + z;
+z = z + y - x;
+Console.WriteLine(x);
+Console.WriteLine(y);
+Console.WriteLine(z);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace" data-static>
+        <tr><th>السطر</th><th>x</th><th>y</th><th>z</th></tr>
+        <tr><td>1</td><td>6</td><td>4</td><td>0</td></tr>
+        <tr><td>2</td><td>6</td><td>4</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td class="chg">8</td><td>4</td><td>2</td></tr>
+        <tr><td>4</td><td>8</td><td class="chg">10</td><td>2</td></tr>
+        <tr><td>5</td><td>8</td><td>10</td><td class="chg">4</td></tr>
+      </table>
+      <div class="small">يطبع في ثلاثة أسطر: <code class="i">8</code> ثم <code class="i">10</code> ثم <code class="i">4</code></div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 1 (تتبّع قيم المتغيّرات)</div>
+</section>
+
+<!-- 31 ========== EXAM 2: WHAT PRINTS ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ماذا يطبع</span> <span class="lvl l2">متوسط</span></h2>
+  <p>ماذا يطبع هذا المقطع؟ علّلوا كل سطر.</p>
+  <div class="cols">
+    <pre class="code sm lnum">
+int a = 17, b = 5;
+double c = a / b;
+double d = (double)a / b;
+int e = (int)d;
+Console.WriteLine(c);
+Console.WriteLine(d);
+Console.WriteLine(e);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">3
+3.4
+3</div>
+      <div class="small"><code class="i">17 / 5</code> صحيحة = 3 ثم تُخزَّن 3.0 فتُطبع 3. السطر 3: <code class="i">17.0 / 5 = 3.4</code>. السطر 4: حذف الكسر يعطي 3.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 1 (ما الذي تطبعه الشيفرة)</div>
+</section>
+
+<!-- 32 ========== EXAM 3: WRITE ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>كتاب سعره 45 شيكلًا وعليه خصم 20%. اكتبوا برنامجًا يحسب السعر بعد الخصم ويطبعه.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        double price = 45;
+        double discount = 0.2;
+        double finalPrice = price - price * discount;
+        Console.WriteLine(finalPrice);
+    }
+}
+    </pre>
+    <div><div class="out">36</div><div class="small">تنبيه: <code class="i">int discount = 20 / 100;</code> يعطي 0 (قسمة صحيحة).</div></div></div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، سؤال 3 (كتابة برنامج قصير)</div>
+</section>
+
+<!-- 32b ========== EXAM 4: CHOOSE THE TYPE ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">اختيار النمط</span> <span class="lvl l1">سهل</span></h2>
+  <p>اختاروا أنسب نمط لكل متغيّر واكتبوا تعريفه بقيمة بداية مناسبة.</p>
+  <div class="cols">
+    <ol class="small">
+      <li>عدد الطلاب في الصف.</li>
+      <li>معدّل العلامات (فيه كسور).</li>
+      <li>أول حرف من اسم الطالب.</li>
+      <li>هل الباب مفتوح؟</li>
+      <li>اسم المدينة.</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+int students = 28;
+double average = 87.5;
+char initial = 'S';
+bool isOpen = true;
+string city = "Haifa";
+      </pre>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال 3 (تعريف متغيّرات مناسبة)</div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع: ما قيمة <code class="i">r</code>؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q"><code class="i">int a = 9, b = 2; double r = (double)(a / b);</code> &nbsp; ما قيمة <code class="i">r</code>؟</div>
+    <button class="opt ltr">4.5</button>
+    <button class="opt ltr">4</button>
+    <button class="opt ltr">5</button>
+    <div class="why callout ok">الأقواس تجعل <code class="i">a / b</code> قسمة صحيحة أولًا (4)، ثم يُحوَّل الناتج إلى 4.0 فيُطبع 4. للحصول على 4.5 نكتب <code class="i">(double)a / b</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>المتغيّر</b> صندوق في الذاكرة: نمط + اسم + قيمة. <code class="i">type name = value;</code></li>
+    <li>الأنماط: <code class="i">int</code> (صحيح) · <code class="i">double</code> (عشري) · <code class="i">char</code> ('A') · <code class="i">string</code> ("A") · <code class="i">bool</code></li>
+    <li>الإسناد <code class="i">=</code> يحسب اليمين ويضعه في اليسار. نتتبّع سطرًا بسطر في جدول.</li>
+    <li>التبديل: <code class="i">temp = a; a = b; b = temp;</code></li>
+    <li><code class="i">int</code> مداه محدود (نحو ±2.1 مليار) وتجاوزه يعطي نتيجة خاطئة بصمت.</li>
+    <li>قسمة <code class="i">int</code> على <code class="i">int</code> تحذف الكسر. نستعمل <code class="i">(double)a / b</code> أو <code class="i">3.0</code>. و <code class="i">(int)</code> يحذف الكسر ولا يقرّب.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> عرّفوا متغيّرات تحمل: اسمكم، عمركم، طولكم بالمتر (مثل 1.65)، أوّل حرف من اسمكم، وهل أنتم طلاب (<code class="i">true</code>)، ثم اطبعوها.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا في جدول: <code class="i">int a = 5, b = 2; a = a + b; b = a - b; a = a - b;</code> ماذا فعلت هذه الأسطر؟</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يبدّل قيمتَي متغيّرين <code class="i">int</code> باستعمال <code class="i">temp</code> ويطبعهما قبل التبديل وبعده.</li>
+    <li><span class="lvl l2">متوسط</span> احسبوا يدويًّا ثم تحقّقوا بالحاسوب: <code class="i">10 / 4</code> ، <code class="i">10 / 4.0</code> ، <code class="i">(double)(10 / 4)</code> ، <code class="i">(int)2.99</code> ، <code class="i">(int)(-2.99)</code></li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يخزّن ثلاث علامات ويطبع معدّلها بدقّة (<code class="i">double</code>) دون ضياع الكسر.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: ما الناتج المطبوع لـ <code class="i">int n = 1000000; Console.WriteLine(n * n);</code> ولماذا؟ كيف نصلحه باستعمال <code class="i">double</code>؟</li>
+  </ol>
+</section>
+
+<!-- 36 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب (للمراجعة بعد المحاولة)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 1 و 3: تعريف وتبديل</summary>
+      <pre class="code xs">
+string name = "Sara";  int age = 16;
+double height = 1.65;  char initial = 'S';
+bool student = true;
+int a = 3, b = 8;
+int temp = a;  a = b;  b = temp;
+      </pre>
+      <p class="small">بعد التبديل: <code class="i">a = 8</code> و <code class="i">b = 3</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 2: التتبّع</summary>
+      <table class="trace sm" data-static>
+        <tr><th>بعد</th><th>a</th><th>b</th></tr>
+        <tr><td>1</td><td>5</td><td>2</td></tr>
+        <tr><td>2</td><td class="chg">7</td><td>2</td></tr>
+        <tr><td>3</td><td>7</td><td class="chg">5</td></tr>
+        <tr><td>4</td><td class="chg">2</td><td>5</td></tr>
+      </table>
+      <p class="small">تبديل القيمتين <b>بدون</b> متغيّر مساعد.</p>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 4 و 5</summary>
+      <p class="small"><code class="i">10 / 4</code> = 2 · <code class="i">10 / 4.0</code> = 2.5 · <code class="i">(double)(10 / 4)</code> = 2 · <code class="i">(int)2.99</code> = 2 · <code class="i">(int)(-2.99)</code> = -2</p>
+      <p class="small">المعدّل: <code class="i">(g1 + g2 + g3) / 3.0</code> (90, 85, 96 ← 90.33333333333333).</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">صعب</span> 6 ★: التحدّي</summary>
+      <p class="small"><code class="i">n * n</code> يتجاوز المدى (10<sup>12</sup>) فيطبع <code class="i">-727379968</code>. الحل: <code class="i">(double)n * n</code> ← <code class="i">1000000000000</code>.</p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

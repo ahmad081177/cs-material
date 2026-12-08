@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مقدّمة: الخوارزميات وأول برنامج</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="1">
+<meta name="lesson:id" content="B01">
+<meta name="lesson:summary" content="ما هي الخوارزمية؟ كيف نحوّلها إلى برنامج؟ أول برنامج بلغة C# وأنواع الأخطاء.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>مقدّمة في البرمجة</h1>
+  <div class="sub">الخوارزميات وأول برنامج بلغة <span class="en">C#</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B01</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>تخيّلوا روبوتًا ينفّذ كل ما تقولونه حرفيًّا</h2>
+  <p>قلتم له: «حضّر لي كوب شاي».</p>
+  <p class="fragment"><b>ماذا سيفعل؟</b> لا شيء! فهو لا يعرف ما هو الكوب، ولا أين الماء، ولا من أين يبدأ.</p>
+  <p class="fragment">عليكم أن تعطوه <b>خطوات صغيرة، واضحة، ومرتّبة</b>.</p>
+  <div class="callout fragment"><b class="h">الحاسوب هو هذا الروبوت</b>لا يفهم ولا يخمّن. ينفّذ بالضبط ما نكتبه له، بالترتيب الذي كتبناه.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح معنى <span class="term">الخوارزمية<span class="en">Algorithm</span></span> وكتابة خوارزمية بسيطة بالكلمات وتتبّعها في جدول.</li>
+    <li class="fragment">وصف بنية برنامج C# الأساسية: <span class="term">فئة<span class="en">class</span></span> وعملية <code class="i">Main</code>.</li>
+    <li class="fragment">كتابة برنامج يطبع نصًّا وحسابًا على الشاشة بواسطة <code class="i">Console.WriteLine</code>.</li>
+    <li class="fragment">قراءة برنامج بسيط وشرح ما يفعله بكلماته الخاصة.</li>
+    <li class="fragment">التمييز بين أخطاء الصياغة وأخطاء زمن التشغيل والأخطاء المنطقية.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== ALGORITHM: DEFINITION ========== -->
+<section class="slide">
+  <h2>ما هي الخوارزمية؟</h2>
+  <div class="callout"><b class="h">التعريف</b><b>الخوارزمية (Algorithm)</b> هي سلسلة <b>مرتّبة</b> من الخطوات <b>الواضحة</b> لحلّ مسألة ما.</div>
+  <h3 class="fragment">خوارزمية جيّدة تكون:</h3>
+  <ul>
+    <li class="fragment"><b>واضحة:</b> كل خطوة لها معنى واحد فقط، ولا تحتاج إلى تخمين.</li>
+    <li class="fragment"><b>مرتّبة:</b> تغيير ترتيب الخطوات يغيّر النتيجة (وقد يفسدها).</li>
+    <li class="fragment"><b>منتهية:</b> تتوقف بعد عدد محدود من الخطوات وتعطي نتيجة.</li>
+  </ul>
+</section>
+
+<!-- 5 ========== EXAMPLE A ========== -->
+<section class="slide">
+  <h2>مثال 1: تحضير كوب شاي</h2>
+  <ol>
+    <li class="fragment">اغلِ الماء.</li>
+    <li class="fragment">ضع كيس الشاي في الكوب.</li>
+    <li class="fragment">اسكب الماء الساخن في الكوب.</li>
+    <li class="fragment">انتظر ثلاث دقائق.</li>
+    <li class="fragment">أخرج كيس الشاي وأضف السكر.</li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">نمط «التسلسل»</b>الخطوات تُنفَّذ واحدة بعد الأخرى، من الأعلى إلى الأسفل، دون تخطٍّ.</div>
+</section>
+
+<!-- 6 ========== EXAMPLE B ========== -->
+<section class="slide">
+  <h2>مثال 2: العدد الأكبر من بين عددين</h2>
+  <ol>
+    <li class="fragment">اقرأ العددين <b class="en">a</b> و <b class="en">b</b>.</li>
+    <li class="fragment"><b>إذا</b> كان <b class="en">a</b> أكبر من <b class="en">b</b>: النتيجة هي <b class="en">a</b>.</li>
+    <li class="fragment"><b>وإلا</b>: النتيجة هي <b class="en">b</b>.</li>
+    <li class="fragment">اطبع النتيجة.</li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">نمط «الشرط»</b>نختار بين طريقين حسب الحالة. مثلًا: a = 7 و b = 4 ← الناتج 7.</div>
+</section>
+
+<!-- 7 ========== EXAMPLE C ========== -->
+<section class="slide">
+  <h2>مثال 3: مجموع أعداد حتى الصفر</h2>
+  <div class="cols wide-l">
+    <ol>
+      <li class="fragment">اجعل المجموع = 0.</li>
+      <li class="fragment">اقرأ عددًا.</li>
+      <li class="fragment">إذا كان العدد 0: انتقل إلى الخطوة 6.</li>
+      <li class="fragment">أضف العدد إلى المجموع.</li>
+      <li class="fragment">ارجع إلى الخطوة 2.</li>
+      <li class="fragment">اطبع المجموع.</li>
+    </ol>
+    <div class="callout ok fragment"><b class="h">نمط «التكرار»</b>الخطوتان 2–5 تتكرران. إذا أدخلنا 4 ثم 5 ثم 3 ثم 0 فالناتج <b class="en">12</b>.</div>
+  </div>
+</section>
+
+<!-- 7b ========== TRACE OF EXAMPLE C ========== -->
+<section class="slide">
+  <h2>نتتبّع مثال 3 بأنفسنا</h2>
+  <p>أدخل المستخدم الأعداد <b class="en">4</b> ثم <b class="en">5</b> ثم <b class="en">3</b> ثم <b class="en">0</b>. نكتب في جدول ما يحدث في كل دورة:</p>
+  <table class="trace sm">
+    <tr><th>الدورة</th><th>العدد المقروء</th><th>المجموع بعد الإضافة</th></tr>
+    <tr><td>البداية</td><td>-</td><td class="chg">0</td></tr>
+    <tr><td>1</td><td>4</td><td class="chg">4</td></tr>
+    <tr><td>2</td><td>5</td><td class="chg">9</td></tr>
+    <tr><td>3</td><td>3</td><td class="chg">12</td></tr>
+    <tr><td>4</td><td>0 (توقّف)</td><td>12</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">جدول التتبّع</b>هو أهمّ أداة عندنا: نمشي على الخوارزمية خطوة خطوة ونكتب القيم. وهذا ما سيُطلب منكم كثيرًا في الامتحان.</div>
+</section>
+
+<!-- 7c ========== EXAMPLE D: COUNT 1..5 ========== -->
+<section class="slide">
+  <h2>مثال 4: عدّ من 1 إلى 5</h2>
+  <div class="cols wide-l">
+    <ol>
+      <li>اجعل <b class="en">n</b> = 1.</li>
+      <li>اطبع <b class="en">n</b>.</li>
+      <li>زد <b class="en">n</b> بمقدار 1.</li>
+      <li>إذا كان <b class="en">n</b> أصغر من 6 فارجع إلى الخطوة 2، وإلا توقّف.</li>
+    </ol>
+    <table class="trace xs">
+      <tr><th>المطبوع</th><th>n بعد الخطوة 3</th><th>نرجع؟</th></tr>
+      <tr><td>1</td><td class="chg">2</td><td>نعم</td></tr>
+      <tr><td>2</td><td class="chg">3</td><td>نعم</td></tr>
+      <tr><td>3</td><td class="chg">4</td><td>نعم</td></tr>
+      <tr><td>4</td><td class="chg">5</td><td>نعم</td></tr>
+      <tr><td>5</td><td class="chg">6</td><td>لا: توقّف</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">نمط «التكرار»</b>الخطوات 2–4 تتكرر 5 مرات، ولولا شرط التوقّف لاستمرّت إلى الأبد.</div>
+</section>
+
+<!-- 8 ========== THE THREE BUILDING BLOCKS ========== -->
+<section class="slide">
+  <h2>ثلاث لبنات لكل خوارزمية</h2>
+  <div class="cols c3">
+    <div class="callout"><b class="h">1) التسلسل</b>خطوة بعد خطوة.<br>مثال 1 (الشاي).<div class="small muted">نستعمله من اليوم</div></div>
+    <div class="callout warn fragment"><b class="h">2) الشرط</b>إذا… وإلا…<br>مثال 2 (الأكبر).<div class="small muted"><code class="i">if / else</code></div></div>
+    <div class="callout ok fragment"><b class="h">3) التكرار</b>نعيد خطوات عدة مرات.<br>مثال 3 (المجموع).<div class="small muted"><code class="i">for / while</code></div></div>
+  </div>
+  <p class="fragment">كل برامج العالم، مهما كبرت، مبنيّة من هذه اللبنات الثلاث. وسنتعلّمها كلّها في هذا المساق.</p>
+</section>
+
+<!-- 9 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع: الترتيب مهم <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">أيّ ترتيب صحيح لخوارزمية «مجموع عددين»؟</div>
+    <button class="opt">اطبع المجموع ← اقرأ العددين ← احسب المجموع</button>
+    <button class="opt">اقرأ العددين ← احسب المجموع ← اطبع المجموع</button>
+    <button class="opt">احسب المجموع ← اطبع المجموع ← اقرأ العددين</button>
+    <div class="why callout ok">لا يمكن حساب المجموع قبل معرفة العددين، ولا طباعته قبل حسابه.</div>
+  </div>
+</section>
+
+<!-- 9b ========== ALGORITHM WITH A MISTAKE 1 ========== -->
+<section class="slide exam">
+  <h2>خوارزمية فيها خطأ (1) <span class="tag">أين الخطأ؟</span> <span class="lvl l2">متوسط</span></h2>
+  <p>هذه خوارزمية «مجموع أعداد حتى الصفر». أدخلنا <b class="en">4</b> ثم <b class="en">5</b> ثم <b class="en">0</b>. ماذا يحدث؟ أين الخطأ؟</p>
+  <div class="cols">
+    <ol>
+      <li>اجعل المجموع = 0.</li>
+      <li>اقرأ عددًا.</li>
+      <li>إذا كان العدد 0: انتقل إلى الخطوة 6.</li>
+      <li>أضف العدد إلى المجموع.</li>
+      <li>ارجع إلى الخطوة 3.</li>
+      <li>اطبع المجموع.</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">الخطوة 5 ترجع إلى 3 وليس إلى 2، فلا نقرأ عددًا جديدًا. يبقى العدد 4 ونضيفه مرّة بعد مرّة: المجموع يكبر دون توقّف ولا نصل أبدًا إلى الصفر.</p>
+      <div class="callout ok small"><b class="h">التصحيح</b>الخطوة 5: «ارجع إلى الخطوة <b class="en">2</b>».</div>
+    </details>
+  </div>
+</section>
+
+<!-- 9c ========== ALGORITHM WITH A MISTAKE 2 ========== -->
+<section class="slide exam">
+  <h2>خوارزمية فيها خطأ (2) <span class="tag">خطأ منطقي</span> <span class="lvl l1">سهل</span></h2>
+  <p>المطلوب: طباعة العدد <b>الأكبر</b> من عددين. جرّبوا الخوارزمية على <b class="en">a = 7</b> و <b class="en">b = 4</b>.</p>
+  <div class="cols">
+    <ol>
+      <li>اقرأ العددين <b class="en">a</b> و <b class="en">b</b>.</li>
+      <li>إذا كان <b class="en">a</b> أصغر من <b class="en">b</b>: النتيجة هي <b class="en">a</b>.</li>
+      <li>وإلا: النتيجة هي <b class="en">b</b>.</li>
+      <li>اطبع النتيجة.</li>
+    </ol>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">7 ليس أصغر من 4، فننفّذ «وإلا» والنتيجة <b class="en">4</b>. طبعت الخوارزمية العدد <b>الأصغر</b>!</p>
+      <div class="callout ok small"><b class="h">التصحيح</b>نكتب «أكبر من» بدل «أصغر من» في الخطوة 2 (أو نبدّل النتيجتين). هذا خطأ <b>منطقي</b>: لا رسالة، لكن الجواب خاطئ.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 9d ========== QUIZ 1b ========== -->
+<section class="slide">
+  <h2>اختبار سريع: ما نوع الخطأ؟ <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">المطلوب أن يطبع البرنامج الناتج <code class="i">10</code> للحساب 2 × 5، فكتبنا <code class="i">Console.WriteLine("2 * 5");</code> فظهر <code class="i">2 * 5</code>. ما نوع الخطأ؟</div>
+    <button class="opt">خطأ في الصياغة</button>
+    <button class="opt">خطأ في زمن التشغيل</button>
+    <button class="opt">خطأ منطقي</button>
+    <div class="why callout ok">البرنامج ترجم وعمل دون توقّف، لكن النتيجة ليست المطلوبة: هذا خطأ منطقي. (الحل: حذف علامتي الاقتباس لكي يُحسَب الضرب.)</div>
+  </div>
+</section>
+
+<!-- 10 ========== LANGUAGE / COMPILER ========== -->
+<section class="slide">
+  <h2>من الخوارزمية إلى البرنامج</h2>
+  <p>الحاسوب لا يفهم العربية ولا الإنجليزية، بل <b>0 و 1</b> فقط. لذلك نكتب الخوارزمية بـ<span class="term">لغة برمجة<span class="en">Programming language</span></span> (نحن سنستعمل <b class="en">C#</b>)، ويترجمها <span class="term">المترجم<span class="en">Compiler</span></span>.</p>
+  <div class="flow">
+    <div class="st fragment">الشيفرة المصدرية<small>Source code</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">المترجم<small>Compiler</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">برنامج تنفيذي<small>0 و 1</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">تشغيل<small>Run</small></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">دورة العمل</b>نكتب ← نترجم ← نشغّل ← نفحص المخرجات ← نصحّح ونكرّر. إذا وجد المترجم خطأً أعطانا رسالة ولم يشغّل البرنامج.</div>
+</section>
+
+<!-- 11 ========== FIRST PROGRAM: CODE WALK ========== -->
+<section class="slide">
+  <h2>برنامجنا الأول</h2>
+  <pre class="code lnum" data-walk="1|3-4,9|5-6,8|7"
+       data-caps="نستعمل مكتبة System التي فيها Console|كل برنامج يعيش داخل فئة (class) اسمها Program|عملية Main: من هنا يبدأ تنفيذ البرنامج|تعليمة تطبع النص على الشاشة">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Hello, World!");
+    }
+}
+  </pre>
+  <div class="out fragment">Hello, World!</div>
+</section>
+
+<!-- 12 ========== ANATOMY ========== -->
+<section class="slide">
+  <h2>أجزاء البرنامج</h2>
+  <table class="cmp">
+    <tr><td class="ltr"><code class="i">using System;</code></td><td>نستدعي المكتبة التي تحتوي على <code class="i">Console</code>.</td></tr>
+    <tr><td class="ltr"><code class="i">class Program { }</code></td><td>الفئة: «الحاوية» التي نضع داخلها البرنامج.</td></tr>
+    <tr><td class="ltr"><code class="i">static void Main()</code></td><td>العملية التي يبدأ منها التنفيذ، وتُنفَّذ تعليماتها بالترتيب.</td></tr>
+    <tr><td class="ltr"><code class="i">{ }</code></td><td>تحدّد بداية الكتلة ونهايتها.</td></tr>
+    <tr><td class="ltr"><code class="i">;</code></td><td>نهاية كل <b>تعليمة</b> (Statement).</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">الآن: اعتبروه قالبًا ثابتًا</b>معنى <code class="i">static</code> و <code class="i">void</code> سنفهمه بالتفصيل في درس العمليات. ما يهمّنا اليوم هو ما نكتبه داخل <code class="i">Main</code>.</div>
+</section>
+
+<!-- 13 ========== WRITELINE: SEVERAL LINES ========== -->
+<section class="slide">
+  <h2>الطباعة: كل <span class="en">WriteLine</span> تطبع سطرًا</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine("My name is Sara");
+Console.WriteLine("I am 16 years old");
+Console.WriteLine("I love programming");
+    </pre>
+    <div class="out fragment">My name is Sara
+I am 16 years old
+I love programming</div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>بعد كل <code class="i">WriteLine</code> تنتقل الطباعة إلى سطر جديد. والنص الذي نريد طباعته يُكتب بين علامتي اقتباس <code class="i">" "</code>.</div>
+</section>
+
+<!-- 14 ========== TEXT VS CALCULATION ========== -->
+<section class="slide">
+  <h2>نص أم حساب؟</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine("3 + 4");
+Console.WriteLine(3 + 4);
+Console.WriteLine(10 - 4);
+Console.WriteLine(2 * 5);
+    </pre>
+    <div class="out fragment">3 + 4
+7
+6
+10</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">القاعدة</b>ما بين علامتي الاقتباس يُطبع <b>كما هو</b>. وما ليس بينهما يُحسَب أولًا ثم تُطبع نتيجته. (الضرب نكتبه <code class="i">*</code>.)</div>
+</section>
+
+<!-- 15 ========== ORDER OF EXECUTION ========== -->
+<section class="slide">
+  <h2>التنفيذ بالترتيب: من الأعلى إلى الأسفل</h2>
+  <pre class="code lnum" data-walk="1|2|3"
+       data-caps="يطبع: Start|يحسب 5 * 2 ثم يطبع: 10|يطبع: End">
+Console.WriteLine("Start");
+Console.WriteLine(5 * 2);
+Console.WriteLine("End");
+  </pre>
+  <div class="out fragment">Start
+10
+End</div>
+</section>
+
+<!-- 16 ========== COMMENTS ========== -->
+<section class="slide">
+  <h2>التعليقات: ملاحظات للقارئ فقط</h2>
+  <div class="cols">
+    <pre class="code">
+// This line is a comment
+Console.WriteLine("A"); // prints A
+// Console.WriteLine("B");
+Console.WriteLine("C");
+    </pre>
+    <div class="out fragment">A
+C</div>
+  </div>
+  <div class="callout fragment"><b class="h">التعليق</b>كل ما يأتي بعد <code class="i">//</code> في السطر يتجاهله الحاسوب. نستعمله لشرح الشيفرة، أو لتعطيل سطر مؤقتًا (السطر الذي يطبع B لم يُنفَّذ).</div>
+</section>
+
+<!-- 17 ========== PREDICT ========== -->
+<section class="slide">
+  <h2>اقرؤوا وتوقّعوا: ماذا يُطبع؟ <span class="lvl l1">سهل</span></h2>
+  <pre class="code">
+Console.WriteLine("2 * 3");
+Console.WriteLine(2 * 3);
+Console.WriteLine("= 6");
+  </pre>
+  <p class="fragment">فكّروا لدقيقة: أيّ سطر يُحسَب وأيّ سطر يُطبع كما هو؟</p>
+  <div class="out fragment">2 * 3
+6
+= 6</div>
+  <div class="callout ok fragment">السطر الأول والثالث نصّان بين علامتي اقتباس، والثاني حساب نتيجته 6.</div>
+</section>
+
+<!-- 17b ========== EMPTY LINE + BOX ========== -->
+<section class="slide">
+  <h2>سطر فارغ وبطاقة مرتّبة</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5">
+Console.WriteLine("+--------+");
+Console.WriteLine("| Hello  |");
+Console.WriteLine("+--------+");
+Console.WriteLine();
+Console.WriteLine("Bye");
+    </pre>
+    <div class="out fragment">+--------+
+| Hello  |
++--------+
+
+Bye</div>
+  </div>
+  <div class="callout fragment"><b class="h">WriteLine بلا شيء بين القوسين</b>تطبع <b>سطرًا فارغًا</b>. ونطبع الأشكال سطرًا بعد سطر، ونحسب بأنفسنا عدد المسافات لتبدو مرتّبة.</div>
+</section>
+
+<!-- 17c ========== STARS ========== -->
+<section class="slide">
+  <h2>نرسم بالنجوم: مثلّث من أربعة أسطر</h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("*");
+Console.WriteLine("**");
+Console.WriteLine("***");
+Console.WriteLine("****");
+    </pre>
+    <div class="out fragment">*
+**
+***
+****</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">فكّروا</b>كيف تعدّلون البرنامج ليطبع المثلّث مقلوبًا (أربع نجوم ثم ثلاث ثم اثنتان ثم واحدة)؟ <b>نغيّر ترتيب الأسطر فقط.</b> وبعد درس الحلقات سنكتب هذا الشكل بسطر واحد داخل حلقة تكرار.</div>
+</section>
+
+<!-- 17d ========== PREDICT 2 ========== -->
+<section class="slide">
+  <h2>اقرؤوا وتوقّعوا (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.Write("*");
+Console.Write("*");
+Console.WriteLine("*");
+Console.WriteLine("#");
+Console.Write("-");
+Console.WriteLine();
+Console.WriteLine(2 + 3);
+    </pre>
+    <div class="out fragment">***
+#
+-
+5</div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">Write</code> لا تنزل سطرًا: الأسطر الثلاثة الأولى تعطي <code class="i">***</code> في سطر واحد.</li>
+    <li class="fragment"><code class="i">Write("-")</code> ثم <code class="i">WriteLine()</code>: الشرطة ثم الانتقال إلى سطر جديد (لا يظهر سطر فارغ).</li>
+  </ul>
+</section>
+
+<!-- 17e ========== PREDICT 3 ========== -->
+<section class="slide">
+  <h2>اقرؤوا وتوقّعوا (3): نص أم حساب؟ <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("Total");
+Console.WriteLine(4 * 5);
+Console.WriteLine("4 * 5 =");
+Console.WriteLine(4 * 5 - 2);
+Console.WriteLine(9 / 3);
+    </pre>
+    <div class="out fragment">Total
+20
+4 * 5 =
+18
+3</div>
+  </div>
+  <div class="callout fragment"><b class="h">تتبّعوا السطور</b>السطر 1 و 3 نصّان. السطور 2 و 4 و 5 حسابات: <code class="i">20</code> و <code class="i">20 - 2 = 18</code> و <code class="i">9 ÷ 3 = 3</code>. (الضرب يسبق الطرح.)</div>
+</section>
+
+<!-- 18 ========== THREE KINDS OF ERRORS ========== -->
+<section class="slide">
+  <h2>ثلاثة أنواع من الأخطاء</h2>
+  <table class="cmp">
+    <tr><th>النوع</th><th>متى يظهر؟</th><th>مثال</th></tr>
+    <tr class="fragment"><td>خطأ في الصياغة<br><span class="en tiny">Syntax error</span></td><td>عند الترجمة. المترجم يرفض البرنامج.</td><td>نسيان <code class="i">;</code></td></tr>
+    <tr class="fragment"><td>خطأ في زمن التشغيل<br><span class="en tiny">Runtime error</span></td><td>أثناء التشغيل. البرنامج يتوقف فجأة.</td><td>قسمة على صفر</td></tr>
+    <tr class="fragment"><td>خطأ منطقي<br><span class="en tiny">Logic error</span></td><td>لا رسالة! البرنامج يعمل لكن النتيجة خاطئة.</td><td>كتبنا <code class="i">*</code> بدل <code class="i">+</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">الأصعب اكتشافًا</b>الخطأ المنطقي، لأن أحدًا لا يخبرنا به. لذلك نتعلّم أن <b>نتتبّع</b> البرنامج بأنفسنا.</div>
+</section>
+
+<!-- 19 ========== SYNTAX ERRORS ========== -->
+<section class="slide">
+  <h2>أخطاء الصياغة الشائعة</h2>
+  <div class="cols">
+    <div>
+      <h3>1) نسيان الفاصلة المنقوطة</h3>
+      <pre class="code sm">
+Console.WriteLine("Hi")
+      </pre>
+      <div class="out fragment">error CS1002: ; expected</div>
+    </div>
+    <div>
+      <h3 class="fragment">2) الحروف الكبيرة والصغيرة</h3>
+      <pre class="code sm fragment">
+console.WriteLine("Hi");
+      </pre>
+      <div class="out fragment">error CS0103: The name 'console'
+does not exist in the current context</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h"><span class="en">C#</span> حسّاسة لحالة الأحرف</b><code class="i">Console</code> غير <code class="i">console</code>. وتذكّروا أيضًا إغلاق كل <code class="i">{</code> بـ <code class="i">}</code> وكل <code class="i">"</code> بـ <code class="i">"</code>.</div>
+</section>
+
+<!-- 19b ========== MORE SYNTAX ERRORS ========== -->
+<section class="slide">
+  <h2>أخطاء صياغة أخرى</h2>
+  <div class="cols">
+    <div>
+      <h3>3) علامة اقتباس ناقصة</h3>
+      <pre class="code sm">
+Console.WriteLine("Bye);
+      </pre>
+      <div class="out fragment">error CS1010: Newline in constant</div>
+    </div>
+    <div>
+      <h3 class="fragment">4) اسم العملية بحرف خاطئ</h3>
+      <pre class="code sm fragment">
+Console.Writeline("Hi");
+      </pre>
+      <div class="out fragment">error CS0117: 'Console' does not contain a definition for 'Writeline'</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">كيف نقرأ رسالة الخطأ؟</b>ابحثوا عن <b>رقم السطر</b> في الرسالة، وانظروا إلى السطر وإلى ما قبله. المترجم يقول «أين» تقريبًا، ونحن نكتشف «ماذا».</div>
+</section>
+
+<!-- 20 ========== RUNTIME + LOGIC ========== -->
+<section class="slide">
+  <h2>خطأ زمن التشغيل وخطأ منطقي</h2>
+  <div class="cols">
+    <div>
+      <h3>زمن التشغيل</h3>
+      <pre class="code sm">
+int zero = 0;
+Console.WriteLine(10 / zero);
+      </pre>
+      <div class="small muted">(<code class="i">int zero = 0;</code> متغيّر، وسنتعلّمه في الدرس القادم)</div>
+      <div class="out fragment">DivideByZeroException:
+Attempted to divide by zero.</div>
+    </div>
+    <div>
+      <h3 class="fragment">منطقي</h3>
+      <div class="small fragment">المطلوب: طباعة مجموع 3 و 4.</div>
+      <pre class="code sm fragment">
+Console.WriteLine(3 * 4);
+      </pre>
+      <div class="out fragment">12</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">الفرق</b>في الأول توقف البرنامج. في الثاني عمل بسلام لكنه أجاب خطأً (المطلوب 7).</div>
+</section>
+
+<!-- 21 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">تتبّع</span> <span class="lvl l1">سهل</span></h2>
+  <p>اقرؤوا الشيفرة واكتبوا بالضبط ما تطبعه.</p>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("Math");
+Console.WriteLine(8 - 3);
+Console.WriteLine("8 - 3");
+Console.WriteLine(2 * 4);
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">Math
+5
+8 - 3
+8</div>
+      <div class="small">الأول والثالث نصّان يُطبعان كما هما. الثاني والرابع حسابان: <code class="i">8 - 3 = 5</code> و <code class="i">2 * 4 = 8</code>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة القراءة والتتبّع في الفصل الأول من نموذج 899371.</div>
+</section>
+
+<!-- 22 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">أخطاء</span> <span class="lvl l2">متوسط</span></h2>
+  <p>في البرنامج التالي <b>خطآن في الصياغة</b>. أين هما؟ وكيف تصحّحونهما؟</p>
+  <div class="cols">
+    <pre class="code lnum xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        console.WriteLine("Hi")
+        Console.WriteLine("Bye");
+    }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">السطر 6: <code class="i">console</code> يجب أن تكون <code class="i">Console</code> (حرف كبير)، وتنقصه <code class="i">;</code> في النهاية.</p>
+      <div class="tiny muted">يعرض المترجم أخطاء الفاصلة المنقوطة أولًا، وبعد تصحيحها يعرض خطأ الاسم <code class="i">console</code>.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM Q3 / WRITE ========== -->
+<section class="slide exam">
+  <h2>اكتبوا برنامجًا <span class="tag">كتابة</span> <span class="lvl l1">سهل</span></h2>
+  <p>اكتبوا برنامجًا يطبع «بطاقة تعريف» من ثلاثة أسطر: الاسم، العمر، المدينة.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Name: Sara");
+        Console.WriteLine("Age: 16");
+        Console.WriteLine("City: Haifa");
+    }
+}
+    </pre>
+    <div class="out">Name: Sara
+Age: 16
+City: Haifa</div></div>
+  </details>
+</section>
+
+<!-- 23b ========== EXAM: CLASSIFY ERRORS ========== -->
+<section class="slide exam">
+  <h2>صنّفوا الخطأ <span class="tag">أخطاء</span> <span class="lvl l2">متوسط</span></h2>
+  <p>لكل حالة: صياغة أم زمن تشغيل أم منطقي؟</p>
+  <div class="cols">
+    <table class="cmp">
+      <tr><td>أ</td><td class="ltr"><code class="i">Console.WriteLine("Hi);</code></td></tr>
+      <tr><td>ب</td><td>مطلوب مجموع 3 و 4 فكتبنا <code class="i">WriteLine(3 - 4);</code></td></tr>
+      <tr><td>ج</td><td class="ltr"><code class="i">int z = 0; Console.WriteLine(5 / z);</code></td></tr>
+      <tr><td>د</td><td class="ltr"><code class="i">console.WriteLine("x");</code></td></tr>
+    </table>
+    <details class="sol"><summary>الحل</summary>
+      <ul class="small">
+        <li><b>أ</b> صياغة (علامة اقتباس ناقصة).</li>
+        <li><b>ب</b> منطقي (النتيجة <code class="i">-1</code> بدل 7).</li>
+        <li><b>ج</b> زمن تشغيل (قسمة على صفر).</li>
+        <li><b>د</b> صياغة (<code class="i">console</code> بحرف صغير).</li>
+      </ul>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة المفاهيم الأساسية في الفصل الأول من نموذج 899371</div>
+</section>
+
+<!-- 23c ========== EXAM: FILL THE BLANKS ========== -->
+<section class="slide exam">
+  <h2>أكملوا الفراغات <span class="tag">إكمال</span> <span class="lvl l1">سهل</span></h2>
+  <p>أكملوا البرنامج ليطبع <code class="i">Welcome</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+_____ System;
+class Program
+{
+    static void _____()
+    {
+        Console._____("Welcome");
+    }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">الفراغات بالترتيب: <code class="i">using</code> ، <code class="i">Main</code> ، <code class="i">WriteLine</code>.</p>
+      <div class="out">Welcome</div>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>الخوارزمية</b>: خطوات واضحة ومرتّبة ومنتهية. لبناتها: <b>تسلسل، شرط، تكرار</b>.</li>
+    <li>نكتب بلغة برمجة (<span class="en">C#</span>)، فيترجمها <b>المترجم</b> إلى 0 و 1 ثم نشغّل.</li>
+    <li>البرنامج: <code class="i">using System;</code> + فئة <code class="i">Program</code> + عملية <code class="i">Main</code>. كل تعليمة تنتهي بـ <code class="i">;</code></li>
+    <li><code class="i">WriteLine</code> تطبع سطرًا: النص بين علامتي اقتباس يُطبع كما هو، وغيره يُحسَب.</li>
+    <li>الأخطاء: <b>صياغة</b> (قبل التشغيل)، <b>زمن تشغيل</b> (توقف)، <b>منطقي</b> (نتيجة خاطئة).</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l2">متوسط</span> اكتبوا بالكلمات خوارزمية لـ «غسل اليدين»، واذكروا أيّ خطواتها تسلسل وأيّها شرط وأيّها تكرار.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا بالكلمات خوارزمية لحساب سعر منتج بعد خصم 10%.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا وشغّلوا برنامجًا يطبع اسمكم في سطر وصفّكم في سطر آخر.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يطبع نتيجة <code class="i">7 * 6</code> والنص <code class="i">"7 * 6"</code> في سطرين منفصلين.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: أدخلوا عمدًا خطأ صياغة، وآخر منطقيًّا، في برنامج الخطوة 3، واكتبوا ماذا حدث في كل حالة.</li>
+  </ol>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 26 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب (للمراجعة بعد المحاولة)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">متوسط</span> 1 و 2: الخوارزميات (مثال لإجابة)</summary>
+      <p class="small"><b>غسل اليدين:</b> افتح الصنبور (تسلسل) ← ابلّل يديك ← ضع الصابون ← افركهما <b>20 ثانية</b> (تكرار) ← <b>إذا</b> بقي وسخ فأعد الفرك (شرط) ← اشطف ← جفّف.</p>
+      <p class="small"><b>الخصم 10%:</b> اقرأ السعر ← اضرب السعر في 10 وقسّم على 100 (هذا هو الخصم) ← اطرح الخصم من السعر ← اطبع النتيجة.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">سهل</span> 3 و 4: البرنامجان</summary>
+      <p class="small"><code class="i">WriteLine("Sara");</code> ثم <code class="i">WriteLine("Grade 10");</code></p>
+      <p class="small"><code class="i">WriteLine(7 * 6);</code> ثم <code class="i">WriteLine("7 * 6");</code> ← يطبع <code class="i">42</code> ثم <code class="i">7 * 6</code></p>
+    </details>
+  </div>
+  <details class="sol"><summary><span class="lvl l3">صعب</span> 5 ★: التحدّي</summary>
+    <p class="small">خطأ صياغة: حذف <code class="i">;</code> ← الترجمة تفشل برسالة <code class="i">error CS1002: ; expected</code> ولا يعمل البرنامج. خطأ منطقي: كتبنا <code class="i">WriteLine(7 + 6)</code> بدل الضرب ← يعمل ويطبع <code class="i">13</code> بلا أيّ رسالة.</p>
+  </details>
+</section>
+
+</body>
+</html>

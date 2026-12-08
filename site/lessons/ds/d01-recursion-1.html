@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الاستدعاء الذاتي (Recursion) I: الفكرة والتتبّع</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="1">
+<meta name="lesson:id" content="D01">
+<meta name="lesson:summary" content="الاستدعاء الذاتي I: عملية تستدعي نفسها، شرط التوقّف والخطوة التراجعية، راصة الاستدعاءات، وتتبّع f(n) ← f(n-1) بجدول.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الاستدعاء الذاتي (1)</h1>
+  <div class="sub">عملية تستدعي نفسها <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D01</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>كم شخصًا يقف أمامك في الطابور؟</h2>
+  <p class="small">أنتم في طابور طويل ولا تستطيعون رؤية أوّله. ما العمل؟</p>
+  <ol class="small">
+    <li class="fragment">تسألون الشخص الذي أمامكم: «كم شخصًا أمامك؟»</li>
+    <li class="fragment">هو لا يعرف أيضًا، فيسأل من أمامه، وهكذا …</li>
+    <li class="fragment">الأول في الطابور يجيب فورًا: «<b>صفر</b>».</li>
+    <li class="fragment">كل شخص يعود بالجواب لمن خلفه بعد أن <b>يضيف 1</b> (نفسه).</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">هذا هو الاستدعاء الذاتي</b>نحلّ المسألة بالاعتماد على <b>نفس المسألة بحجم أصغر</b>، حتى نصل إلى حالة بسيطة نعرف جوابها مباشرة.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح ما هي <span class="term">عملية تراجعية<span class="en">recursive method</span></span> ومم تتكوّن: <b>شرط التوقّف</b> و<b>الخطوة التراجعية</b>.</li>
+    <li class="fragment">رسم <b>راصة الاستدعاءات</b> (call stack) لاستدعاء ذاتي، وفهم «النزول» و«العودة».</li>
+    <li class="fragment">تتبّع عملية تراجعية بجدول بصيغة <code class="i">f(n) → f(n-1)</code> وتحديد ما تعيده أو تطبعه.</li>
+    <li class="fragment">كتابة عمليات تراجعية بسيطة، واكتشاف أخطاء شائعة (غياب شرط التوقّف مثلًا).</li>
+  </ul>
+  <div class="callout fragment small"><b class="h">لماذا هذا مهم؟</b>التتبّع التراجعي سؤال متكرّر في الفصل الأول من نموذج 899271، وهو الأساس للقوائم والأشجار لاحقًا.</div>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>ما هو الاستدعاء الذاتي؟</h2>
+</section>
+
+<!-- 5 ========== DEFINITION ========== -->
+<section class="slide">
+  <h2>عملية تستدعي نفسها</h2>
+  <p class="small">الجديد عمّا في B13: العملية تستدعي <b>نفسها</b> بمُدخَل <b>أصغر</b>.</p>
+  <div class="cols">
+    <div class="callout ok fragment"><b class="h">1) شرط التوقّف <span class="en">(base case)</span></b>الحالة البسيطة التي نعرف جوابها دون استدعاء ذاتي. <code class="i">return</code> مباشرة.</div>
+    <div class="callout fragment"><b class="h">2) الخطوة التراجعية <span class="en">(recursive step)</span></b>نستدعي العملية نفسها بمسألة <b>أصغر</b> (أقرب إلى شرط التوقّف)، ثم نبني منها الجواب.</div>
+  </div>
+  <pre class="code xs fragment">
+static int F(int n)
+{
+    if (/* simple case */)
+        return /* known answer */;       // 1) base case
+    return ... F(n - 1) ...;             // 2) recursive step
+}
+  </pre>
+  <div class="callout warn fragment small"><b class="h">قاعدة ذهبية</b>اكتبوا شرط التوقّف <b>أولًا</b>، وبدونه لا تنتهي العملية.</div>
+</section>
+
+<!-- 6 ========== COUNTDOWN ========== -->
+<section class="slide">
+  <h2>المثال الأول: العدّ التنازلي</h2>
+  <div class="cols">
+    <pre class="code sm lnum" data-walk="1-4|5-6|7|8"
+         data-caps="شرط التوقّف: إذا وصلنا إلى 0 نطبع Go! ونخرج|وإلا نطبع n ...|... ثم نستدعي نفس العملية بـ n-1 (مسألة أصغر)|مثلًا Countdown(3) تطبع 3 ثم تستدعي Countdown(2) ...">
+static void Countdown(int n)
+{
+    if (n == 0)
+    {
+        Console.WriteLine("Go!");
+        return;
+    }
+    Console.WriteLine(n);
+    Countdown(n - 1);
+}
+    </pre>
+    <div>
+      <p class="small">في <code class="i">Main</code>: <code class="i">Countdown(3);</code></p>
+      <div class="out fragment">3
+2
+1
+Go!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== COUNTDOWN TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">Countdown(3)</span> بصيغة <span class="en">f(n) → f(n-1)</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static void Countdown(int n)
+{
+    if (n == 0)
+    {
+        Console.WriteLine("Go!");
+        return;
+    }
+    Console.WriteLine(n);
+    Countdown(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>الفعل</th></tr>
+      <tr><td>Countdown(3)</td><td>false</td><td class="chg"><span dir="rtl">يطبع 3 ← <span class="en">Countdown(2)</span></span></td></tr>
+      <tr><td>Countdown(2)</td><td>false</td><td class="chg"><span dir="rtl">يطبع 2 ← <span class="en">Countdown(1)</span></span></td></tr>
+      <tr><td>Countdown(1)</td><td>false</td><td class="chg"><span dir="rtl">يطبع 1 ← <span class="en">Countdown(0)</span></span></td></tr>
+      <tr><td>Countdown(0)</td><td>true</td><td class="chg"><span dir="rtl">يطبع <span class="en">Go</span>! ثم <span class="en">return</span></span></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>كل صف في الجدول هو <b>استدعاء جديد</b> له <code class="i">n</code> الخاص به. بعد <code class="i">Countdown(0)</code> نعود إلى الاستدعاءات السابقة، وليس فيها ما يُنفَّذ بعد الاستدعاء الذاتي، فتنتهي بصمت.</div>
+</section>
+
+<!-- 8 ========== CALL STACK ========== -->
+<section class="slide">
+  <h2>راصة الاستدعاءات <span class="en">(Call Stack)</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">كل استدعاء يأخذ <b>إطارًا</b> (frame) فيه بارامتراته ومتغيّراته المحلّية. الاستدعاء الجديد يوضع <b>فوق</b> السابق. هذه هي <span class="term">راصة<span class="en">Stack</span></span> فعلًا: آخر من دخل أول من يخرج.</p>
+      <p class="small fragment">عند الوصول إلى شرط التوقّف يبدأ <b>الخروج</b>: كل إطار يُزال بعد أن ينتهي، ويتابع الإطار الذي تحته.</p>
+      <div class="callout warn fragment small"><b class="h">انتبهوا</b>الإطارات مستقلّة: <code class="i">n</code> في <code class="i">Countdown(2)</code> غير <code class="i">n</code> في <code class="i">Countdown(3)</code>.</div>
+    </div>
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">Countdown(3) &nbsp; n = 3</div>
+        <div class="frame fragment">Countdown(2) &nbsp; n = 2</div>
+        <div class="frame fragment">Countdown(1) &nbsp; n = 1</div>
+        <div class="frame cur fragment">Countdown(0) &nbsp; n = 0</div>
+      </div>
+      <div class="muted small">الأحدث في الأعلى</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>عملية تراجعية تعيد قيمة</h2>
+</section>
+
+<!-- 10 ========== SUM IDEA ========== -->
+<section class="slide">
+  <h2>مجموع الأعداد من 1 إلى <span class="en">n</span></h2>
+  <p class="small">نفكّر هكذا: <code class="i">Sum(4) = 4 + 3 + 2 + 1</code>. لاحظوا أن <code class="i">3 + 2 + 1</code> هو نفسه <code class="i">Sum(3)</code>:</p>
+  <div class="center">
+    <div class="callout fragment"><code class="i">Sum(4) = 4 + Sum(3)</code> &nbsp;&nbsp; <code class="i">Sum(3) = 3 + Sum(2)</code> &nbsp;&nbsp; … &nbsp;&nbsp; <code class="i">Sum(0) = 0</code></div>
+  </div>
+  <div class="cols">
+    <pre class="code sm fragment">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>شرط التوقّف:</b> <code class="i">n == 0</code> ← مجموع «لا شيء» هو 0.</li>
+        <li class="fragment"><b>الخطوة:</b> <code class="i">n + Sum(n-1)</code> (المسألة أصغر بواحد).</li>
+        <li class="fragment">النتيجة: <code class="i">Sum(4)=10</code> و <code class="i">Sum(10)=55</code> (جُرّبت).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== SUM CALL STACK DOWN ========== -->
+<section class="slide">
+  <h2>النزول في <span class="en">Sum(3)</span>: الاستدعاءات تتراكم</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+      <p class="small fragment">لا يمكن حساب <code class="i">3 + Sum(2)</code> قبل معرفة <code class="i">Sum(2)</code>. فيبقى الإطار <b>معلّقًا</b> ننتظر الجواب.</p>
+    </div>
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">Sum(3) = 3 + Sum(2) ؟</div>
+        <div class="frame fragment">Sum(2) = 2 + Sum(1) ؟</div>
+        <div class="frame fragment">Sum(1) = 1 + Sum(0) ؟</div>
+        <div class="frame cur fragment">Sum(0) = 0 ✓</div>
+      </div>
+      <div class="muted small">هنا يتوقّف النزول</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== SUM CALL STACK UP ========== -->
+<section class="slide">
+  <h2>في <span class="en">Sum(4)</span>: النزول ثم العودة بالقيم</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">ننزل حتى الشرط الأساسي ثم <b>نعود</b> ونحسب من الأسفل إلى الأعلى. القيمة المُرجَعة من كل استدعاء تُستعمل في الذي استدعاه.</p>
+      <div class="callout ok fragment small"><b class="h">النتيجة</b><code class="i">Sum(4) = 10</code></div>
+    </div>
+    <table class="trace sm">
+      <tr><th>المرحلة</th><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>نزول</td><td>Sum(4)</td><td>false</td><td>4 + Sum(3) …</td></tr>
+      <tr><td>نزول</td><td>Sum(3)</td><td>false</td><td>3 + Sum(2) …</td></tr>
+      <tr><td>نزول</td><td>Sum(2)</td><td>false</td><td>2 + Sum(1) …</td></tr>
+      <tr><td>نزول</td><td>Sum(1)</td><td>false</td><td>1 + Sum(0) …</td></tr>
+      <tr><td>أساس</td><td>Sum(0)</td><td>true</td><td class="chg">0</td></tr>
+      <tr><td>عودة</td><td>Sum(1)</td><td>–</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>عودة</td><td>Sum(2)</td><td>–</td><td class="chg">2 + 1 = 3</td></tr>
+      <tr><td>عودة</td><td>Sum(3)</td><td>–</td><td class="chg">3 + 3 = 6</td></tr>
+      <tr><td>عودة</td><td>Sum(4)</td><td>–</td><td class="chg">4 + 6 = 10</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 13 ========== REAL RUN ========== -->
+<section class="slide">
+  <h2>نراها فعلًا: طباعة بداية كل استدعاء ونهايته</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Sum(int n)
+{
+    Console.WriteLine("Sum(" + n + ") start");
+    int r;
+    if (n == 0)
+        r = 0;
+    else
+        r = n + Sum(n - 1);
+    Console.WriteLine("Sum(" + n + ") returns " + r);
+    return r;
+}
+    </pre>
+    <div>
+      <p class="small">مخرجات <code class="i">Sum(3)</code> (الإزاحة أضفناها لإظهار العمق):</p>
+      <div class="out fragment">Sum(3) start
+  Sum(2) start
+    Sum(1) start
+      Sum(0) start
+      Sum(0) returns 0
+    Sum(1) returns 1
+  Sum(2) returns 3
+Sum(3) returns 6</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">الشكل «الهرمي»</b>الاستدعاءات تبدأ بالترتيب 3، 2، 1، 0 وتنتهي بالعكس 0، 1، 2، 3. هذا ما نسمّيه راصة (آخر ما بدأ أول ما ينتهي).</div>
+</section>
+
+<!-- 14 ========== RECIPE ========== -->
+<section class="slide">
+  <h2>وصفة كتابة عملية تراجعية</h2>
+  <ol>
+    <li class="fragment"><b>ما أبسط حالة؟</b> (<code class="i">n == 0</code>، أو عدد من رقم واحد …) واكتبوا جوابها ← شرط التوقّف.</li>
+    <li class="fragment"><b>كيف أصغّر المسألة؟</b> (<code class="i">n - 1</code>، <code class="i">n / 10</code> …) ← الاستدعاء الذاتي.</li>
+    <li class="fragment"><b>«ثقوا» بالاستدعاء:</b> افترضوا أن <code class="i">F(n-1)</code> تعطي الجواب الصحيح للمسألة الأصغر. لا تتبّعوها في ذهنكم.</li>
+    <li class="fragment"><b>كيف أبني جواب </b><code class="i">F(n)</code> <b>من جواب</b> <code class="i">F(n-1)</code>؟ (نضيف <code class="i">n</code>، أو نضرب، أو نطبع …)</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">مثال</b>جواب <code class="i">Sum(n-1)</code> هو مجموع 1 … n-1. لنحصل على مجموع 1 … n نضيف <code class="i">n</code> فقط: <code class="i">n + Sum(n-1)</code>.</div>
+</section>
+
+<!-- 15 ========== ITERATIVE VS RECURSIVE ========== -->
+<section class="slide">
+  <h2>الحل بحلقة تكرار والحل التراجعي</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">حلقة تكرار (B09)</div>
+      <pre class="code sm">
+static int SumLoop(int n)
+{
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        s += i;
+    return s;
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">تراجعي</div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">نفس النتيجة</b><code class="i">SumLoop(10) = Sum(10) = 55</code>. الحلقة تُعيد حساب <code class="i">s</code> في دورات، والتراجعي يعيد المسألة إلى نفسها. كل حلّ تراجعي يمكن كتابته بحلقة تكرار، لكن الامتحان يطلب التراجعي صراحة، وهو أبسط بكثير في القوائم والأشجار.</div>
+</section>
+
+<!-- 16 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>أمثلة أخرى بصعوبة متدرّجة</h2>
+</section>
+
+<!-- 17 ========== STARS ========== -->
+<section class="slide">
+  <h2>مثال: طباعة <span class="en">n</span> نجمة (عملية <span class="en">void</span>)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Stars(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write("*");
+    Stars(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>يطبع</th></tr>
+      <tr><td>Stars(3)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(2)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(1)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(0)</td><td>true</td><td>لا شيء</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">المخرجات</b><code class="i">Stars(5)</code> تطبع <b class="en">*****</b>. هنا العملية <code class="i">void</code>: لا تعيد قيمة. «العمل» هو الطباعة، وشرط التوقّف <code class="i">return;</code> فارغ.</div>
+</section>
+
+<!-- 18 ========== MUL ========== -->
+<section class="slide">
+  <h2>مثال: الضرب بالجمع المتكرّر</h2>
+  <p class="small"><code class="i">a × b = a + a + … + a</code> (<code class="i">b</code> مرّات) أي <code class="i">a × b = a + a × (b-1)</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Mul(int a, int b)
+{
+    if (b == 0)
+        return 0;
+    return a + Mul(a, b - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>b == 0</th><th>يعيد</th></tr>
+      <tr><td>Mul(3, 4)</td><td>false</td><td>3 + Mul(3, 3)</td></tr>
+      <tr><td>Mul(3, 3)</td><td>false</td><td>3 + Mul(3, 2)</td></tr>
+      <tr><td>Mul(3, 2)</td><td>false</td><td>3 + Mul(3, 1)</td></tr>
+      <tr><td>Mul(3, 1)</td><td>false</td><td>3 + Mul(3, 0)</td></tr>
+      <tr><td>Mul(3, 0)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">العودة</b><code class="i">Mul(3,1) = 3</code> ← <code class="i">Mul(3,2) = 6</code> ← <code class="i">Mul(3,3) = 9</code> ← <code class="i">Mul(3,4) = 12</code>. والحالات الحدّية: <code class="i">Mul(5,0) = 0</code> و <code class="i">Mul(7,1) = 7</code>. لاحظوا أن <code class="i">a</code> لا يتغيّر والذي يصغر هو <code class="i">b</code>.</div>
+</section>
+
+<!-- 19 ========== SUMEVEN ========== -->
+<section class="slide">
+  <h2>مثال: خطوتان تراجعيتان بشرط</h2>
+  <p class="small"><code class="i">SumEven(n)</code>: مجموع الأعداد الزوجية من 1 إلى <code class="i">n</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int SumEven(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 2 == 0)
+        return n + SumEven(n - 2);
+    return SumEven(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n &lt;= 0</th><th>زوجي؟</th><th>يعيد</th></tr>
+      <tr><td>SumEven(7)</td><td>false</td><td>لا</td><td>SumEven(6)</td></tr>
+      <tr><td>SumEven(6)</td><td>false</td><td>نعم</td><td>6 + SumEven(4)</td></tr>
+      <tr><td>SumEven(4)</td><td>false</td><td>نعم</td><td>4 + SumEven(2)</td></tr>
+      <tr><td>SumEven(2)</td><td>false</td><td>نعم</td><td>2 + SumEven(0)</td></tr>
+      <tr><td>SumEven(0)</td><td>true</td><td>–</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة</b><code class="i">SumEven(7) = 6 + 4 + 2 = 12</code>. يمكن أن يحتوي الاستدعاء الواحد على شروط وعدّة <code class="i">return</code>، ولكل مسار استدعاء يقرّبنا من شرط التوقّف. (جُرّبت: <code class="i">SumEven(10) = 30</code>، و <code class="i">SumEven(1) = 0</code>.)</div>
+</section>
+
+<!-- 20 ========== FOO TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع عملية «غامضة» <span class="en">Foo</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Foo(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return Foo(n - 1) + 2;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n &lt;= 1</th><th>يعيد</th></tr>
+      <tr><td>Foo(4)</td><td>false</td><td>Foo(3) + 2</td></tr>
+      <tr><td>Foo(3)</td><td>false</td><td>Foo(2) + 2</td></tr>
+      <tr><td>Foo(2)</td><td>false</td><td>Foo(1) + 2</td></tr>
+      <tr><td>Foo(1)</td><td>true</td><td class="chg">1</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">من الأسفل إلى الأعلى</b><code class="i">Foo(1) = 1</code> ← <code class="i">Foo(2) = 3</code> ← <code class="i">Foo(3) = 5</code> ← <code class="i">Foo(4) = 7</code>. جرّبوا التنبّؤ: <code class="i">Foo(5)</code> ؟ <span class="fragment">= <b class="en">9</b> (جُرّبت)، فالنمط <code class="i">Foo(n) = 2n - 1</code> لكل <code class="i">n ≥ 1</code>.</span></div>
+</section>
+
+<!-- 21 ========== MMM ========== -->
+<section class="slide">
+  <h2>ماذا تفعل <span class="en">Mmm</span>؟ (هدف العملية)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Mmm(int a, int b)
+{
+    if (a &lt; b)
+        return 0;
+    return 1 + Mmm(a - b, b);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>a &lt; b</th><th>يعيد</th></tr>
+      <tr><td>Mmm(17, 5)</td><td>false</td><td>1 + Mmm(12, 5)</td></tr>
+      <tr><td>Mmm(12, 5)</td><td>false</td><td>1 + Mmm(7, 5)</td></tr>
+      <tr><td>Mmm(7, 5)</td><td>false</td><td>1 + Mmm(2, 5)</td></tr>
+      <tr><td>Mmm(2, 5)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="fragment small"><code class="i">Mmm(17, 5) = 3</code>. و <code class="i">Mmm(20, 5) = 4</code> و <code class="i">Mmm(3, 5) = 0</code> و <code class="i">Mmm(9, 3) = 3</code> (جُرّبت).</div>
+  <div class="callout ok fragment small"><b class="h">الهدف</b>نطرح <code class="i">b</code> من <code class="i">a</code> ونعدّ كم مرّة نستطيع: أي ناتج القسمة الصحيحة <code class="i">a / b</code>. (للعددين الموجبين.) طريقة التفكير: <b>تتبّعوا مثالًا صغيرًا، خمّنوا الهدف، اختبروا حالة حدّية.</b></div>
+</section>
+
+<!-- 21b ========== SUMRANGE ========== -->
+<section class="slide">
+  <h2>مثال: بارامتران ومجال يضيق <span class="en">SumRange</span></h2>
+  <p class="small"><code class="i">SumRange(a, b)</code>: مجموع الأعداد الصحيحة من <code class="i">a</code> إلى <code class="i">b</code>. هنا <b>الذي يتغيّر هو <code class="i">a</code></b> والمجال يضيق حتى <code class="i">a &gt; b</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int SumRange(int a, int b)
+{
+    if (a &gt; b)
+        return 0;
+    return a + SumRange(a + 1, b);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>a &gt; b</th><th>يعيد</th></tr>
+      <tr><td>SumRange(3, 6)</td><td>false</td><td>3 + SumRange(4, 6)</td></tr>
+      <tr><td>SumRange(4, 6)</td><td>false</td><td>4 + SumRange(5, 6)</td></tr>
+      <tr><td>SumRange(5, 6)</td><td>false</td><td>5 + SumRange(6, 6)</td></tr>
+      <tr><td>SumRange(6, 6)</td><td>false</td><td>6 + SumRange(7, 6)</td></tr>
+      <tr><td>SumRange(7, 6)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">العودة (جُرّبت)</b><code class="i">6 ← 11 ← 15 ← 18</code> فتكون <code class="i">SumRange(3, 6) = 18</code>. الحالات الحدّية: <code class="i">SumRange(5, 5) = 5</code> (عدد واحد)، و <code class="i">SumRange(6, 3) = 0</code> (مجال فارغ).</div>
+</section>
+
+<!-- 21c ========== REPEAT ========== -->
+<section class="slide">
+  <h2>مثال: عملية تعيد نصًّا <span class="en">Repeat</span></h2>
+  <p class="small">الاستدعاء الذاتي ليس للأعداد فقط: <code class="i">Repeat(s, n)</code> تعيد النص <code class="i">s</code> مكرَّرًا <code class="i">n</code> مرّة.</p>
+  <div class="cols">
+    <pre class="code sm">
+static string Repeat(string s, int n)
+{
+    if (n == 0)
+        return "";
+    return s + Repeat(s, n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>Repeat("ab", 3)</td><td>false</td><td>"ab" + Repeat("ab", 2)</td></tr>
+      <tr><td>Repeat("ab", 2)</td><td>false</td><td>"ab" + Repeat("ab", 1)</td></tr>
+      <tr><td>Repeat("ab", 1)</td><td>false</td><td>"ab" + Repeat("ab", 0)</td></tr>
+      <tr><td>Repeat("ab", 0)</td><td>true</td><td class="chg">"" (نص فارغ)</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">العودة (جُرّبت)</b><code class="i">"" ← "ab" ← "abab" ← "ababab"</code>. شرط التوقّف يعيد «الحياد» (النص الفارغ للنصوص، <code class="i">0</code> للجمع، <code class="i">1</code> للضرب). و <code class="i">Repeat("-", 5)</code> تعيد <code class="i">-----</code>.</div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>أخطاء شائعة</h2>
+</section>
+
+<!-- 23 ========== NO BASE ========== -->
+<section class="slide">
+  <h2>الخطأ 1: غياب شرط التوقّف الكافي</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+// Main:  Sum(-3)
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">Sum(-3)</code> تستدعي <code class="i">Sum(-4)</code> ثم <code class="i">Sum(-5)</code> … فلا نصل إلى 0 أبدًا!</li>
+        <li class="fragment">كل استدعاء يأخذ إطارًا جديدًا في الراصة. الذاكرة محدودة فتمتلئ.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout bad fragment small"><b class="h">النتيجة</b>ينتهي البرنامج بخطأ زمن التشغيل: <code class="i">StackOverflowException</code> (فيض الراصة). لا يمكن التقاطه، والبرنامج يتوقّف. <b>العلاج:</b> شرط أقوى، <code class="i">if (n &lt;= 0) return 0;</code> أو التأكّد من أن المُدخَل مقبول.</div>
+</section>
+
+<!-- 24 ========== NOT APPROACHING ========== -->
+<section class="slide">
+  <h2>الخطأ 2: الاستدعاء لا يقترب من شرط التوقّف</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n + 1);   // BUG
+}
+    </pre>
+    <div class="callout bad fragment small"><b class="h">لماذا؟</b><code class="i">Sum(3)</code> ← <code class="i">Sum(4)</code> ← <code class="i">Sum(5)</code> … يبتعد عن 0 فلا يتوقّف. <b>سؤال الفحص:</b> هل الوسيط الجديد أقرب إلى شرط التوقّف من القديم؟</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">قائمة فحص قبل الاستدعاء الذاتي</b>(1) شرط التوقّف موجود وهو <b>أول</b> ما يُفحَص. (2) كل استدعاء ذاتي يُصغّر المسألة. (3) كل المُدخَلات الممكنة تصل في النهاية إلى شرط التوقّف.</div>
+</section>
+
+<!-- 25 ========== FORGETTING RETURN ========== -->
+<section class="slide">
+  <h2>الخطأ 3: نسيان استعمال نتيجة الاستدعاء</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return Sum(n - 1);       // forgot n +
+}
+    </pre>
+    <div>
+      <p class="small fragment">تُجرى كل الاستدعاءات وتعيد دائمًا <b>0</b>: <code class="i">Sum(4)</code> تعيد <b class="en">0</b> (جُرّبت). لا خطأ مُترجم، لكن الناتج خاطئ!</p>
+    </div>
+  </div>
+  <div class="cols">
+    <pre class="code sm fragment">
+static int Bad(int n)
+{
+    if (n == 0)
+        return 0;
+    n + Bad(n - 1);          // no return
+}
+    </pre>
+    <div class="out fragment">error CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement
+error CS0161: 'Program.Bad(int)': not all code paths return a value</div>
+  </div>
+</section>
+
+<!-- 25b ========== BUG HUNT ========== -->
+<section class="slide">
+  <h2>اكتشفوا: أيّ استدعاء ينتهي؟ <span class="lvl l2">متوسط</span></h2>
+  <p class="small">لكل عملية استدعاء واحد. اسألوا: هل المُدخَل يصل إلى شرط التوقّف؟ (جُرّبت الحالات التي تنتهي.)</p>
+  <table class="cmp">
+    <tr><th>العملية</th><th>الاستدعاء</th><th>الحكم</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 1) return 1; return n + F(n-1);</code></td><td class="ltr"><code class="i">F(0)</code></td><td>لا ينتهي: يبتعد عن 1 نحو السالب</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n &lt;= 0) return 0; return n + F(n+1);</code></td><td class="ltr"><code class="i">F(3)</code></td><td>لا ينتهي: يبتعد عن 0 (<code class="i">n+1</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n &lt;= 0) return 0; return n + F(n-1);</code></td><td class="ltr"><code class="i">F(-5)</code></td><td>ينتهي فورًا ويعيد 0</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 0) return 0; return n + F(n-2);</code></td><td class="ltr"><code class="i">F(5)</code></td><td>لا ينتهي: يقفز فوق 0 (من 1 إلى <code class="i">-1</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 0) return 0; return n + F(n-2);</code></td><td class="ltr"><code class="i">F(4)</code></td><td>ينتهي: <code class="i">4 + 2 + 0 = 6</code></td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">درس</b>الشرط <code class="i">n == 0</code> يحتاج أن تمرّ القيم بالصفر فعلًا. حين تتغيّر القيمة بقفزات أكبر من 1 استعملوا <code class="i">&lt;=</code>.</div>
+</section>
+
+<!-- 26 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما قيمة <code class="i">Foo(4)</code> للعملية <code class="i">Foo</code> التي في الشريحة 20 ؟</div>
+    <button class="opt ltr">5</button><button class="opt ltr">6</button><button class="opt ltr">7</button><button class="opt ltr">8</button>
+    <div class="why callout ok">Foo(1)=1، Foo(2)=3، Foo(3)=5، Foo(4)=7.</div>
+  </div>
+</section>
+
+<!-- 27 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">كم نجمة تطبع <code class="i">Stars(0)</code> ؟ وكم استدعاءً (بما فيها الأول) يحدث في <code class="i">Stars(4)</code> ؟</div>
+    <button class="opt">0 نجمة و 4 استدعاءات</button><button class="opt">0 نجمة و 5 استدعاءات</button><button class="opt">4 نجوم و 5 استدعاءات</button>
+    <div class="why callout ok"><code class="i">Stars(0)</code> تخرج فورًا بلا طباعة. و <code class="i">Stars(4)</code> تستدعي 4، 3، 2، 1، 0 أي <b>5</b> استدعاءات وتطبع 4 نجوم. دائمًا <code class="i">n + 1</code> استدعاء.</div>
+  </div>
+</section>
+
+<!-- 28 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّعوا</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Goo(int n)
+{
+    if (n == 0)
+        return 0;
+    return Goo(n - 1) + n * n;
+}
+      </pre>
+      <p class="small">(أ) تتبّعوا <code class="i">Goo(4)</code> بجدول <code class="i">f(n) → f(n-1)</code> واكتبوا ما تعيده. (ب) ما هدف العملية؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+        <tr><td>Goo(4)</td><td>false</td><td>Goo(3) + 16 = 14 + 16 = 30</td></tr>
+        <tr><td>Goo(3)</td><td>false</td><td>Goo(2) + 9 = 5 + 9 = 14</td></tr>
+        <tr><td>Goo(2)</td><td>false</td><td>Goo(1) + 4 = 1 + 4 = 5</td></tr>
+        <tr><td>Goo(1)</td><td>false</td><td>Goo(0) + 1 = 0 + 1 = 1</td></tr>
+        <tr><td>Goo(0)</td><td>true</td><td>0</td></tr>
+      </table>
+      <p class="small">(أ) تعيد <b class="en">30</b>. (ب) مجموع مربّعات الأعداد من 1 إلى <code class="i">n</code>: <code class="i">1+4+9+16 = 30</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، السنوات <code class="i">2024</code> إلى <code class="i">2026</code>، أسئلة تتبّع عملية تراجعية (<span class="en">what / Foo / Sod</span>) ثم «ما هدف العملية؟»</div>
+</section>
+
+<!-- 29 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">اكتبوا عملية تراجعية</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) اكتبوا عملية تراجعية <code class="i">SumOdd(int n)</code> تعيد مجموع الأعداد الفردية من 1 إلى <code class="i">n</code> (<code class="i">n</code> موجب). (ب) اكتبوا عملية <code class="i">PrintRange(int a, int b)</code> تطبع الأعداد من <code class="i">a</code> إلى <code class="i">b</code> تصاعديًّا. لا تستعملوا حلقات تكرار.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static int SumOdd(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 2 == 1)
+        return n + SumOdd(n - 2);
+    return SumOdd(n - 1);
+}
+      </pre>
+      <pre class="code xs">
+static void PrintRange(int a, int b)
+{
+    if (a &gt; b)
+        return;
+    Console.Write(a + " ");
+    PrintRange(a + 1, b);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: SumOdd(7) = 16, SumOdd(8) = 16, SumOdd(1) = 1, SumOdd(0) = 0; PrintRange(3, 7) prints "3 4 5 6 7", PrintRange(5, 4) prints nothing</div>
+  </details>
+</section>
+
+<!-- 30 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">هدف العملية</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Hoo(int n)
+{
+    if (n &lt;= 0)
+        return 5;
+    return Hoo(n - 1) * 2;
+}
+      </pre>
+      <p class="small">(أ) ماذا تعيد <code class="i">Hoo(0)</code> و <code class="i">Hoo(1)</code> و <code class="i">Hoo(3)</code>؟ (ب) اكتبوا الصيغة العامة لـ <code class="i">Hoo(n)</code>. (ج) هل تنتهي <code class="i">Hoo(-2)</code>؟ علّلوا.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">Hoo(0) = 5</code> ثم <code class="i">Hoo(1) = 5·2 = 10</code> و <code class="i">Hoo(2) = 20</code> و <code class="i">Hoo(3) = 40</code>.</p>
+      <p class="small">(ب) <code class="i">Hoo(n) = 5 × 2<sup>n</sup></code> للأعداد <code class="i">n ≥ 0</code>.</p>
+      <p class="small">(ج) نعم: الشرط <code class="i">n &lt;= 0</code> يشمل السالب فتعيد <b class="en">5</b> فورًا. لو كان الشرط <code class="i">n == 0</code> لما انتهت (الخطأ 1).</p>
+    </details>
+  </div>
+</section>
+
+<!-- 30b ========== EXAM BRIDGE ========== -->
+<section class="slide">
+  <h2>ماذا يسأل الامتحان عن الاستدعاء الذاتي؟</h2>
+  <p class="small">في نماذج 899271 للسنوات <code class="i">2024</code> إلى <code class="i">2026</code> تأتي العمليات التراجعية غالبًا على <b>قوائم</b> (الحلقة <span class="en">Node</span>) وعلى <b>أشجار</b> (<span class="en">BinNode</span>)، والمهارة هي نفسها التي تعلّمناها هنا:</p>
+  <ol class="small">
+    <li class="fragment"><b>تتبّع</b> عملية <span class="en">what / Foo / Sod</span> على مُدخَل مرسوم ثم كتابة ما تعيده «مع إظهار التتبّع».</li>
+    <li class="fragment"><b>ما هدف العملية؟</b> بجملة واحدة، مع حالة حدّية.</li>
+    <li class="fragment"><b>التعقيد:</b> كم استدعاءً؟ وما عمل كل استدعاء؟ (الدرس D04)</li>
+    <li class="fragment"><b>التصميم:</b> «أعطوا مُدخَلًا يجعل العملية تعيد أكبر قيمة / أصغر قيمة ممكنة».</li>
+    <li class="fragment"><b>الكتابة:</b> عملية تراجعية لمسألة جديدة، مع استعمال بند سابق.</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">الخطة</b>D01–D03: نتقن الفكرة على الأعداد والمصفوفات. ثم نطبّقها على القوائم (D09–D10) والأشجار (D12–D14).</div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>عملية تراجعية = عملية تستدعي نفسها بمسألة <b>أصغر</b>. تتكوّن من <b>شرط توقّف</b> (يُكتب أولًا) و<b>خطوة تراجعية</b>.</li>
+    <li>كل استدعاء يأخذ <b>إطارًا</b> في راصة الاستدعاءات: ننزل حتى شرط التوقّف ثم نعود، والقيم تُحسب أثناء العودة.</li>
+    <li>التتبّع: جدول <code class="i">f(n) → f(n-1)</code> بصفّ لكل استدعاء، ثم نحسب القيم من الأسفل إلى الأعلى.</li>
+    <li>ثقوا بالاستدعاء الأصغر، وفكّروا كيف تبنون جواب <code class="i">F(n)</code> من جواب <code class="i">F(n-1)</code>.</li>
+    <li>أخطاء: لا شرط توقّف (فيض الراصة)، لا اقتراب منه، نسيان استعمال نتيجة الاستدعاء.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> تتبّعوا <code class="i">Sum(5)</code> و <code class="i">Mul(4, 3)</code> بجداول <code class="i">f(n) → f(n-1)</code> ثم أكّدوا بالتشغيل.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">Halves(int n)</code> تعيد كم مرّة يمكن قسمة <code class="i">n</code> على 2 (قسمة صحيحة) حتى يصبح 1 أو أقل.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">Pow2(int n)</code> تعيد <code class="i">2<sup>n</sup></code> دون استعمال <code class="i">Math.Pow</code> أو حلقة تكرار.</li>
+    <li><span class="lvl l2">متوسط</span> ما هدف <code class="i">Mmm(a, b)</code> من الشريحة 21؟ وماذا يحدث لو استُدعيت <code class="i">Mmm(5, 0)</code>؟</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">Tri(int n)</code> تطبع <i>n</i> سطرًا: في الأول <i>n</i> نجمة، وفي الثاني <i>n-1</i> … وفي الأخير نجمة (استعملوا <code class="i">Stars</code>).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا <code class="i">CountDown2(int n)</code> تطبع <code class="i">n, n-2, n-4 …</code> حتى 0 أو 1 (استعملوا شرط توقّف واحد مناسب).</li>
+  </ol>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 33 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Halves(int n)
+{
+    if (n &lt;= 1)
+        return 0;
+    return 1 + Halves(n / 2);
+}
+static int Pow2(int n)
+{
+    if (n == 0)
+        return 1;
+    return 2 * Pow2(n - 1);
+}
+    </pre>
+    <pre class="code xxs">
+static void Tri(int n)
+{
+    if (n == 0)
+        return;
+    Stars(n);
+    Console.WriteLine();
+    Tri(n - 1);
+}
+static void CountDown2(int n)
+{
+    if (n &lt;= 0) { if (n == 0) Console.Write(0); return; }
+    Console.Write(n + " ");
+    CountDown2(n - 2);
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">نتائج (جُرّبت)</b><code class="i">Sum(5)=15 · Mul(4,3)=12 · Halves(20)=4 · Halves(1000)=9 · Pow2(10)=1024</code>. <code class="i">Mmm(a,b)</code> = ناتج القسمة الصحيحة <code class="i">a / b</code>. و <code class="i">Mmm(5,0)</code> لا تنتهي (<code class="i">a</code> ثابت) ← فيض الراصة.</div>
+</section>
+
+</body>
+</html>

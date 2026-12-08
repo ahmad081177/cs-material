@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مصفوفة العدّ (مصفوفة المؤشّرات)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="16">
+<meta name="lesson:id" content="B16">
+<meta name="lesson:summary" content="مصفوفة يكون فيها المؤشّر هو القيمة: عدّ العلامات والأرقام والحروف، الأكثر تكرارًا، الناقص والمكرّر، التبديل (permutation).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>مصفوفة العدّ</h1>
+  <div class="sub">مصفوفة يكون <b>مؤشّرها</b> هو <b>قيمة</b> من مصفوفة أخرى</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B16</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>كم طالبًا حصلوا على 90؟ وعلى 75؟ وعلى 100؟</h2>
+  <div data-array="90,75,90,100,75,90,60,100,75,90" data-name="grades"></div>
+  <p class="fragment">بالطريقة التي نعرفها: لكل علامة ممكنة نكتب حلقة <code class="i">for</code> تعدّ ظهورها. العلامات من 0 إلى 100: <b>101 حلقة</b>، أو 101 عدّاد!</p>
+  <div class="callout ok fragment"><b class="h">فكرة ذكيّة</b>نصنع مصفوفة من 101 خانة: الخانة <code class="i">90</code> تعدّ الذين أخذوا 90، والخانة <code class="i">75</code> تعدّ الذين أخذوا 75... ونمرّ على العلامات <b>مرّة واحدة</b> فقط!</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح فكرة <b>مصفوفة العدّ</b>: مؤشّرها يمثّل قيمة، وخانتها تعدّ كم مرّة ظهرت هذه القيمة.</li>
+    <li class="fragment">بناء مصفوفة عدّ بالصيغة <code class="i">cnt[value]++</code> وتحديد حجمها الصحيح.</li>
+    <li class="fragment">عدّ العلامات والأرقام وحروف نصّ (<code class="i">c - 'a'</code>).</li>
+    <li class="fragment">إيجاد القيمة الأكثر تكرارًا، والقيم الناقصة والمكرّرة، والتحقّق من أن مصفوفتين تتشكّلان من نفس القيم.</li>
+    <li class="fragment">تتبّع مصفوفة العدّ بجدول، وكتابة عملية على نمط الامتحان.</li>
+  </ul>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: المؤشّر = القيمة</h2>
+  <p class="small">الأرقام في المصفوفة <code class="i">d</code> بين 0 و 4. نصنع مصفوفة <code class="i">cnt</code> من 5 خانات: الخانة <code class="i">k</code> تعدّ كم مرّة ظهر العدد <code class="i">k</code> في <code class="i">d</code>.</p>
+  <div data-array="3,1,3,3,0" data-name="d"></div>
+  <div data-array="1,1,0,3,0" data-name="cnt" data-hl="3" data-tags="0:«0»,1:«1»,2:«2»,3:«3»,4:«4»" class="fragment"></div>
+  <p class="fragment small">العدد 3 ظهر ثلاث مرّات ← <code class="i">cnt[3] = 3</code>. والعدد 2 لم يظهر ← <code class="i">cnt[2] = 0</code>.</p>
+  <div class="callout fragment"><b class="h">مؤشّر في <code class="i">cnt</code> = قيمة في <code class="i">d</code></b>نسمّي <code class="i">cnt</code> «مصفوفة العدّ» (<span class="term">مصفوفة مؤشّرات<span class="en">index array</span></span>).</div>
+</section>
+
+<!-- 5 ========== HOW TO BUILD ========== -->
+<section class="slide">
+  <h2>كيف نبنيها؟ سطر واحد داخل حلقة</h2>
+  <pre class="code" data-walk="1|2|3-4|5" data-caps="الأصل: أرقام بين 0 و 4|مصفوفة العدّ: كل الخانات 0 في البداية|لكل حدّ في d: نصل إلى الخانة التي مؤشّرها d[i]|ونزيدها 1">
+int[] d = {3, 1, 3, 3, 0};
+int[] cnt = new int[5];
+for (int i = 0; i &lt; d.Length; i++)
+{
+    cnt[d[i]]++;
+}
+  </pre>
+  <div class="callout ok fragment"><b class="h">نمط «مصفوفة العدّ»</b><code class="i">cnt[ d[i] ]++</code>: القيمة <code class="i">d[i]</code> صارت <b>مؤشّرًا</b> في <code class="i">cnt</code>. احفظوا هذا السطر: هو قلب الدرس.</div>
+</section>
+
+<!-- 6 ========== TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع: كيف تتطوّر مصفوفة العدّ؟</h2>
+  <div class="cols">
+    <div>
+      <div data-array="3,1,3,3,0" data-name="d"></div>
+      <div class="callout small fragment">في كل دورة: خانة واحدة في <code class="i">cnt</code> تزيد بواحد. المجموع النهائي لكل خانات <code class="i">cnt</code> = <code class="i">d.Length</code> = 5.</div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>d[i]</th><th>cnt بعد الدورة</th></tr>
+      <tr><td>–</td><td>–</td><td>0 0 0 0 0</td></tr>
+      <tr><td>0</td><td>3</td><td class="chg">0 0 0 1 0</td></tr>
+      <tr><td>1</td><td>1</td><td class="chg">0 1 0 1 0</td></tr>
+      <tr><td>2</td><td>3</td><td class="chg">0 1 0 2 0</td></tr>
+      <tr><td>3</td><td>3</td><td class="chg">0 1 0 3 0</td></tr>
+      <tr><td>4</td><td>0</td><td class="chg">1 1 0 3 0</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 ========== SIZE ========== -->
+<section class="slide">
+  <h2>ما حجم مصفوفة العدّ؟</h2>
+  <table class="cmp">
+    <tr><th>القيم الممكنة</th><th>الحجم</th><th>لماذا؟</th></tr>
+    <tr class="fragment"><td>0 … 4</td><td class="ltr"><code class="i">new int[5]</code></td><td>أكبر قيمة 4 ← تحتاج المؤشّر 4 ← حجم = <b>أكبر قيمة + 1</b></td></tr>
+    <tr class="fragment"><td>علامات 0 … 100</td><td class="ltr"><code class="i">new int[101]</code></td><td>أكبر قيمة 100</td></tr>
+    <tr class="fragment"><td>أرقام عدد 0 … 9</td><td class="ltr"><code class="i">new int[10]</code></td><td>أكبر رقم 9</td></tr>
+    <tr class="fragment"><td>حروف <code class="i">'a' … 'z'</code></td><td class="ltr"><code class="i">new int[26]</code></td><td>26 حرفًا</td></tr>
+  </table>
+  <div class="callout bad fragment"><b class="h">إذا ظهرت قيمة أكبر من المسموح</b>مثل العلامة 105 مع <code class="i">new int[101]</code>: <code class="i">cnt[105]++</code> تسبّب <code class="i">IndexOutOfRangeException</code>. الحجم يحدّده <b>مدى القيم</b> لا عددها.</div>
+</section>
+
+<!-- 8 ========== TWO LOOPS ========== -->
+<section class="slide">
+  <h2>حلقتان مختلفتان: انتبهوا لأيّ مصفوفة نمرّ!</h2>
+  <div class="cols">
+    <div class="callout"><b class="h">الحلقة 1: على البيانات</b><code class="i">for (i = 0; i &lt; d.Length; i++)</code><br>المؤشّر <code class="i">i</code> هو رقم <b>الطالب</b> (موقع في <code class="i">d</code>).<br>نقرأ <code class="i">d[i]</code> ونزيد <code class="i">cnt[d[i]]</code>.</div>
+    <div class="callout warn fragment"><b class="h">الحلقة 2: على العدّ</b><code class="i">for (v = 0; v &lt; cnt.Length; v++)</code><br>المتغيّر <code class="i">v</code> هو <b>القيمة</b> نفسها (علامة، رقم...).<br>نقرأ <code class="i">cnt[v]</code> = عدد ظهور <code class="i">v</code>.</div>
+  </div>
+  <pre class="code sm fragment">
+for (int v = 0; v &lt; cnt.Length; v++)
+    if (cnt[v] &gt; 0)
+        Console.WriteLine(v + " appears " + cnt[v] + " times");
+  </pre>
+  <p class="small fragment">تسمية <code class="i">v</code> بدل <code class="i">i</code> تساعدكم على تذكّر أنه «قيمة» وليس «موقعًا».</p>
+</section>
+
+<!-- 9 ========== GRADES PROGRAM ========== -->
+<section class="slide">
+  <h2>مثال 1: توزيع العلامات</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int[] CountGrades(int[] grades)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; grades.Length; i++)
+        cnt[grades[i]]++;
+    return cnt;
+}
+// in Main:
+int[] g = {90, 75, 90, 100, 75, 90, 60, 100, 75, 90};
+int[] cg = CountGrades(g);
+for (int v = 0; v &lt; cg.Length; v++)
+    if (cg[v] &gt; 0)
+        Console.WriteLine(v + ": " + cg[v]);
+    </pre>
+    <div>
+      <div class="out fragment">60: 1
+75: 3
+90: 4
+100: 2</div>
+      <p class="small fragment">مصفوفة من 101 خانة، معظمها 0. لا نطبع إلا العلامات التي ظهرت (الشرط <code class="i">cnt[v] &gt; 0</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== DIGITS ========== -->
+<section class="slide">
+  <h2>مثال 2: عدّ أرقام عدد</h2>
+  <p class="small">كم مرّة يظهر كل رقم في العدد <code class="i">1233421</code>؟ نستعمل استخراج الأرقام الذي تعلّمناه (<code class="i">% 10</code> و <code class="i">/ 10</code>).</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[] DigitCounts(int n)
+{
+    int[] cnt = new int[10];
+    while (n &gt; 0)
+    {
+        cnt[n % 10]++;
+        n /= 10;
+    }
+    return cnt;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n</th><th>n % 10</th><th>cnt[n%10]</th></tr>
+      <tr><td>1233421</td><td>1</td><td class="chg">1</td></tr>
+      <tr><td>123342</td><td>2</td><td class="chg">1</td></tr>
+      <tr><td>12334</td><td>4</td><td class="chg">1</td></tr>
+      <tr><td>1233</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>123</td><td>3</td><td class="chg">2</td></tr>
+      <tr><td>12</td><td>2</td><td class="chg">2</td></tr>
+      <tr><td>1</td><td>1</td><td class="chg">2</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 11 ========== DIGITS RESULT ========== -->
+<section class="slide">
+  <h2>نتيجة عدّ الأرقام</h2>
+  <div data-array="0,2,2,2,1,0,0,0,0,0" data-name="cnt" data-hl="1,2,3,4"></div>
+  <ul>
+    <li class="fragment">الرقم 1 ظهر مرّتين، 2 مرّتين، 3 مرّتين، 4 مرّة واحدة، والباقي لم يظهر.</li>
+    <li class="fragment">مجموع الخانات = 7 = عدد أرقام العدد. دائمًا: <b>مجموع مصفوفة العدّ = عدد حدود الأصل</b>.</li>
+    <li class="fragment">أسئلة ممكنة: «هل في العدد رقم مكرّر؟» ← هل توجد خانة <code class="i">&gt; 1</code>؟ «كم رقمًا مختلفًا؟» ← كم خانة <code class="i">&gt; 0</code>؟ (هنا 4).</li>
+  </ul>
+</section>
+
+<!-- 12 ========== LETTERS: idea ========== -->
+<section class="slide">
+  <h2>مثال 3: تكرار حروف نصّ: <span class="en">c - 'a'</span></h2>
+  <p>الحرف ليس عددًا، لكنه يُحوَّل إلى عدد (رمزه). والفرق بين حرفين عدد صحيح:</p>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Console.WriteLine('d' - 'a');
+Console.WriteLine((char)('a' + 3));
+      </pre>
+      <div class="out fragment">3
+d</div>
+    </div>
+    <table class="cmp ltr">
+      <tr><td>letter</td><td><code class="i">'a'</code></td><td><code class="i">'b'</code></td><td><code class="i">'c'</code></td><td><code class="i">'d'</code></td><td>…</td><td><code class="i">'z'</code></td></tr>
+      <tr><td>index</td><td>0</td><td>1</td><td>2</td><td>3</td><td>…</td><td>25</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">الحرف ← مؤشّر</b><code class="i">c - 'a'</code> يعطي 0 للحرف <code class="i">'a'</code> و 1 لـ <code class="i">'b'</code> ... و 25 لـ <code class="i">'z'</code>. والعكس: <code class="i">(char)('a' + i)</code> يعيد الحرف.</div>
+</section>
+
+<!-- 13 ========== LETTERS: code ========== -->
+<section class="slide">
+  <h2>تكرار الحروف في <span class="en">"banana"</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="1-2|3-4|5-7" data-caps="النص (من درس النصوص) و 26 خانة: واحدة لكل حرف|لكل حرف في النص: نحوّله إلى مؤشّر ونزيد خانته|نمرّ على الخانات ونطبع الحروف التي ظهرت">
+string word = "banana";
+int[] f = new int[26];
+for (int i = 0; i &lt; word.Length; i++)
+    f[word[i] - 'a']++;
+for (int i = 0; i &lt; 26; i++)
+    if (f[i] &gt; 0)
+        Console.WriteLine((char)('a' + i) + ": " + f[i]);
+      </pre>
+    </div>
+    <div>
+      <div class="out fragment">a: 3
+b: 1
+n: 2</div>
+    </div>
+  </div>
+  <div data-array="3,1,0,0,0,0,0,0,0,0,0,0,0,2" data-name="f" data-tags="0:a,1:b,13:n" data-hl="0,1,13" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">شرط</b>النص أحرف إنجليزية صغيرة فقط. حرف كبير أو مسافة يعطي مؤشّرًا خارج 0..25 وخطأ في زمن التشغيل.</div>
+</section>
+
+<!-- 13b ========== LETTERS: ToLower ========== -->
+<section class="slide">
+  <h2>حروف كبيرة وصغيرة؟ نستعمل <span class="en">ToLower</span></h2>
+  <p class="small">في <code class="i">"Banana Bread!"</code> حرفان كبيران ومسافة وعلامة تعجّب. نحوّل النص إلى أحرف صغيرة (درس B05) ونتجاهل ما ليس بين <code class="i">'a'</code> و <code class="i">'z'</code>.</p>
+  <div class="cols">
+    <pre class="code xs" data-walk="1-2|3|4-6|7-9" data-caps="النص وتحويله إلى أحرف صغيرة|26 خانة للحروف|نعدّ فقط ما هو حرف بين a و z|نطبع الحروف التي ظهرت">
+string text = "Banana Bread!";
+string t = text.ToLower();
+int[] f = new int[26];
+for (int i = 0; i &lt; t.Length; i++)
+    if (t[i] &gt;= 'a' &amp;&amp; t[i] &lt;= 'z')
+        f[t[i] - 'a']++;
+for (int i = 0; i &lt; 26; i++)
+    if (f[i] &gt; 0)
+        Console.WriteLine((char)('a' + i) + ": " + f[i]);
+    </pre>
+    <div>
+      <div class="out fragment">a: 4
+b: 2
+d: 1
+e: 1
+n: 2
+r: 1</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">بدون <code class="i">ToLower</code> وبدون الشرط</b>الحرف <code class="i">'B'</code> يعطي المؤشّر <code class="i">'B' - 'a' = -31</code> والفراغ و<code class="i">!</code> مثله: <code class="i">IndexOutOfRangeException</code> (جرّبناها).</div>
+</section>
+
+<!-- 14 ========== MODE ========== -->
+<section class="slide">
+  <h2>الأكثر تكرارًا (المنوال): المؤشّر هو الجواب!</h2>
+  <p>في مصفوفة <code class="i">cnt</code> نبحث عن <b>مؤشّر الأكبر</b> (تذكّروا <code class="i">IndexOfMax</code> من الدرس السابق). والمؤشّر هو القيمة المطلوبة.</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static int Mode(int[] arr)  // values 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int best = 0;
+    for (int v = 1; v &lt; cnt.Length; v++)
+    {
+        if (cnt[v] &gt; cnt[best])
+            best = v;
+    }
+    return best;
+}
+    </pre>
+    <div>
+      <div data-array="4,7,4,4,9,7" data-name="arr"></div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-name="cnt" data-hl="4" class="fragment"></div>
+      <div class="small fragment">أكبر خانة في <code class="i">cnt</code> هي <code class="i">cnt[4] = 3</code> ← <code class="i">Mode(arr) = 4</code>. وليس 3!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== MODE: TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع البحث عن الأكبر في <span class="en">cnt</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-name="cnt"></div>
+      <div class="callout warn fragment"><b class="h">خطأ شائع</b>إرجاع <code class="i">cnt[best]</code> (عدد المرّات = 3) بدل <code class="i">best</code> (القيمة = 4). اقرؤوا السؤال: هل يطلب «القيمة» أم «عدد ظهورها»؟</div>
+    </div>
+    <table class="trace xs">
+      <tr><th>v</th><th>cnt[v]</th><th>cnt[v] &gt; cnt[best]</th><th>best</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>3</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>4</td><td>3</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>6</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>7</td><td>2</td><td>false</td><td>4</td></tr>
+      <tr><td>8</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>9</td><td>1</td><td>false</td><td>4</td></tr>
+    </table>
+  </div>
+  </section>
+
+<!-- 16 ========== MODE: ALL ========== -->
+<section class="slide">
+  <h2>إذا تعادلت عدّة قيم؟ نطبعها كلّها</h2>
+  <p class="small">«اطبعوا كل علامة تظهر أكثر عدد من المرّات.» نحتاج مرورًا ثانيًا: أوّلًا نجد أكبر عدّ، ثم نطبع كل قيمة عدّها يساويه.</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void PrintMostFrequent(int[] grades)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; grades.Length; i++)
+        cnt[grades[i]]++;
+    int max = 0;
+    for (int v = 0; v &lt; cnt.Length; v++)
+        if (cnt[v] &gt; max)
+            max = cnt[v];
+    for (int v = 0; v &lt; cnt.Length; v++)
+        if (cnt[v] == max)
+            Console.WriteLine("grade " + v + " appears " + max + " times");
+}
+    </pre>
+    <div>
+      <div class="small">لـ <code class="i">{80, 70, 80, 70, 90}</code>:</div>
+      <div class="out fragment">grade 70 appears 2 times
+grade 80 appears 2 times</div>
+      <div class="small fragment">الأكبر عدّه 2، وتكرّر عند 70 و 80. (ثلاث حلقات: عدّ، أكبر عدّ، طباعة.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== MISSING / DUP ========== -->
+<section class="slide">
+  <h2>مثال 4: الناقص والمكرّر</h2>
+  <p class="small">في المصفوفة <code class="i">md</code> أعداد من 1 إلى 6. أيّ عدد غاب؟ وأيّ عدد تكرّر؟</p>
+  <div class="cols wide-l">
+    <div>
+      <div data-array="2,5,3,2,6,5" data-name="md"></div>
+      <div data-array="0,0,2,1,0,2,1" data-name="cnt" data-tags="0:unused,1:«1»,2:«2»,3:«3»,4:«4»,5:«5»,6:«6»" data-hl="1,4" class="fragment"></div>
+      <div class="out fragment">1 missing
+2 duplicated
+4 missing
+5 duplicated</div>
+    </div>
+    <pre class="code xs fragment">
+int[] cnt = new int[7];
+for (int i = 0; i &lt; md.Length; i++)
+    cnt[md[i]]++;
+for (int v = 1; v &lt;= 6; v++)
+{
+    if (cnt[v] == 0)
+        Console.WriteLine(v + " missing");
+    if (cnt[v] &gt; 1)
+        Console.WriteLine(v + " duplicated");
+}
+    </pre>
+  </div>
+</section>
+
+<!-- 18 ========== PERMUTATION ========== -->
+<section class="slide">
+  <h2>مثال 5: هل مصفوفتان من نفس الحدود؟</h2>
+  <p class="small">مصفوفتان <code class="i">a</code> و <code class="i">b</code> (قيمهما 0..9) «تبديل» لبعضهما إذا كان فيهما نفس الحدود بنفس التكرار، بأيّ ترتيب.</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsPermutation(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+        return false;
+    int[] ca = new int[10];
+    int[] cb = new int[10];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        ca[a[i]]++;
+        cb[b[i]]++;
+    }
+    for (int v = 0; v &lt; 10; v++)
+        if (ca[v] != cb[v])
+            return false;
+    return true;
+}
+    </pre>
+    <div>
+      <div class="small ltr"><code class="i">{1,2,3,2}</code> , <code class="i">{2,3,2,1}</code> → True</div>
+      <div class="small fragment ltr"><code class="i">{1,2,3,2}</code> , <code class="i">{1,2,3,3}</code> → False</div>
+      <div class="callout ok fragment"><b class="h">فائدة</b>لا نحتاج إلى فرز المصفوفتين: نقارن مصفوفتَي العدّ خانة بخانة.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18b ========== DISTINCT COUNT ========== -->
+<section class="slide">
+  <h2>إزالة التكرار بمصفوفة العدّ <span class="en">Distinct</span> <span class="tag">متقدّم</span></h2>
+  <p class="small">في الدرس السابق حلّلنا <code class="i">Distinct</code> بحلقتين (زمن تربيعي). إذا كانت القيم أعدادًا بين 0 و 9 فمصفوفة العدّ تحلّها <b>بمرورين فقط</b>.</p>
+  <div class="cols wide-r">
+    <pre class="code xxs" data-walk="3-5|6-8|9-13" data-caps="نعدّ ظهور كل قيمة|نعدّ كم قيمة مختلفة (كم خانة في cnt ليست 0)|نبني res بالحجم الصحيح ونكتب فيها كل مؤشّر ظهر">
+static int[] Distinct(int[] arr)   // values 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int size = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0) size++;
+    int[] res = new int[size];
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0)
+        { res[k] = v; k++; }
+    return res;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">arr = {4,7,4,4,9,7,0}</code></div>
+      <div data-array="1,0,0,0,3,0,0,2,0,1" data-name="cnt" data-hl="0,4,7,9" class="fragment"></div>
+      <div class="out fragment">0 4 7 9</div>
+      <div class="small fragment">الناتج <b>مرتّب تصاعديًّا</b> تلقائيًّا. الخطوات نحو <code class="i">n + 10</code>، لا <code class="i">n × n</code>: أسرع كثيرًا، لكنّ حجم <code class="i">cnt</code> يتبع مدى القيم.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18c ========== DISTINCT PRACTICE ========== -->
+<section class="slide">
+  <h2>تمارين: بنفس الفكرة (قيم من 0 إلى 9) <span class="tag">متقدّم</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">1) <code class="i">PrintOnlyOnce(arr)</code>: اطبعوا القيم التي تظهر <b>مرّة واحدة فقط</b>. 2) <code class="i">HasDuplicates(arr)</code>: هل في المصفوفة قيمة مكرّرة؟ (توقّفوا فور اكتشافها).</p>
+  <div class="cols">
+    <details class="sol"><summary>1: PrintOnlyOnce</summary>
+      <pre class="code xxs">
+static void PrintOnlyOnce(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] == 1)
+            Console.WriteLine(v);
+}
+      </pre>
+      <p class="small"><code class="i">{4,7,4,4,9,7,0}</code> ← تُطبع <code class="i">0</code> ثم <code class="i">9</code></p>
+    </details>
+    <details class="sol"><summary>2: HasDuplicates</summary>
+      <pre class="code xxs">
+static bool HasDuplicates(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        cnt[arr[i]]++;
+        if (cnt[arr[i]] &gt; 1) return true;
+    }
+    return false;
+}
+      </pre>
+      <p class="small"><code class="i">HasDuplicates({3,1,2})</code> ← <code class="i">False</code></p>
+    </details>
+  </div>
+</section>
+
+<!-- 19 ========== OFFSET ========== -->
+<section class="slide">
+  <h2>إذا لم تبدأ القيم من 0: الإزاحة</h2>
+  <p class="small">أعمار بين 10 و 15. لا نريد 16 خانة نصفها فارغ: نطرح أصغر قيمة.</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] ages = {12, 15, 12, 14, 15, 15};
+int[] cnt = new int[6];   // 10..15
+for (int i = 0; i &lt; ages.Length; i++)
+    cnt[ages[i] - 10]++;
+    </pre>
+    <div>
+      <div data-array="0,0,2,0,1,3" data-name="cnt" data-tags="0:10,1:11,2:12,3:13,4:14,5:15" data-hl="2,4,5"></div>
+      <div class="small fragment">الخانة <code class="i">k</code> تقابل العمر <code class="i">k + 10</code>. فالطباعة: <code class="i">Console.WriteLine((v + 10) + ": " + cnt[v])</code>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الحجم</b>أكبر - أصغر + 1 = 15 - 10 + 1 = 6. وتذكّروا أن القيم السالبة تحتاج دائمًا إزاحة.</div>
+</section>
+
+<!-- 20 ========== COUNTING SORT ========== -->
+<section class="slide">
+  <h2>تصنيف بالعدّ <span class="tag">متقدّم</span></h2>
+  <p class="small">فكرة: بعد العدّ نعرف كم مرّة تظهر كل قيمة، فنكتبها بالترتيب من الأصغر إلى الأكبر. (نتعلّم التصنيف المعتاد في الدرس التالي.)</p>
+  <div class="cols">
+    <pre class="code xxs">
+static int[] CountingSort(int[] arr)  // 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int[] res = new int[arr.Length];
+    int k = 0;
+    for (int v = 0; v &lt; cnt.Length; v++)
+    {
+        for (int j = 0; j &lt; cnt[v]; j++)
+        {
+            res[k] = v;
+            k++;
+        }
+    }
+    return res;
+}
+    </pre>
+    <div>
+      <div data-array="3,1,3,0,2,1,3" data-name="arr"></div>
+      <div data-array="1,2,1,3" data-name="cnt[0..3]" class="fragment"></div>
+      <div data-array="0,1,1,2,3,3,3" data-name="res" class="fragment" data-hl="0,1,2,3,4,5,6"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 20b ========== HISTOGRAM ========== -->
+<section class="slide">
+  <h2>مثال 6: مخطّط أعمدة بالنجوم <code class="i">(histogram)</code></h2>
+  <p class="small">علامات الاختبار القصير بين 0 و 3: <code class="i">{3, 1, 3, 0, 2, 3, 1}</code>. نطبع لكل علامة سطرًا بعدد نجوم يساوي عدد الطلاب.</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] h = new int[4];
+for (int i = 0; i &lt; sc.Length; i++)
+    h[sc[i]]++;
+for (int v = 0; v &lt; h.Length; v++)
+{
+    Console.Write(v + ": ");
+    for (int j = 0; j &lt; h[v]; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+    </pre>
+    <div>
+      <div data-array="1,2,1,3" data-name="h" class="fragment"></div>
+      <div class="out fragment">0: *
+1: **
+2: *
+3: ***</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">حلقة داخل حلقة</b>الخارجية على <b>القيم</b> <code class="i">v</code>، والداخلية تكرّر الطباعة <code class="i">h[v]</code> مرّة (ستتعمّقون في B20).</div>
+</section>
+
+<!-- 20c ========== DICE ========== -->
+<section class="slide">
+  <h2>مثال 7: رمي حجر النرد 60 مرّة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+Random rnd = new Random(5);
+int[] d = new int[7];     // 1..6
+for (int i = 0; i &lt; 60; i++)
+    d[rnd.Next(1, 7)]++;
+for (int v = 1; v &lt;= 6; v++)
+    Console.WriteLine(v + ": " + d[v]);
+    </pre>
+    <div>
+      <div class="out fragment">1: 12
+2: 12
+3: 10
+4: 6
+5: 8
+6: 12</div>
+      <div class="small fragment">مجموع الخانات = 60 دائمًا. (الأعداد نتيجة البذرة 5؛ ببذرة أخرى تتغيّر.)</div>
+    </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">ربطنا درسين</b>أعداد <code class="i">Random</code> (B06) هي «القيم»، ومصفوفة العدّ تعطينا توزيعها. الحجم 7 لأن القيمة الكبرى 6 (الخانة 0 غير مستعملة).</div>
+</section>
+
+<!-- 21 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في مصفوفة العدّ</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>الصواب</th></tr>
+    <tr class="fragment"><td>حجم <code class="i">new int[100]</code> للعلامات 0..100</td><td>أكبر قيمة + 1 = <code class="i">101</code></td></tr>
+    <tr class="fragment"><td>نسيان أن الحلقة الثانية تمرّ على <code class="i">cnt</code> لا على الأصل</td><td>المتغيّر <code class="i">v</code> هو قيمة، و <code class="i">cnt.Length</code> هو الحدّ</td></tr>
+    <tr class="fragment"><td>إرجاع <code class="i">cnt[best]</code> بدل <code class="i">best</code></td><td>اقرؤوا: «القيمة» أم «عدد المرّات»؟</td></tr>
+    <tr class="fragment"><td><code class="i">cnt[d[i]] = 1</code> بدل <code class="i">++</code></td><td>نزيد ولا نكتب فوق العدّ</td></tr>
+    <tr class="fragment"><td>قيم خارج المدى (حرف كبير، علامة 105)</td><td>خطأ <code class="i">IndexOutOfRangeException</code>؛ تأكّدوا من المدى</td></tr>
+    <tr class="fragment"><td>طباعة كل الخانات بما فيها الأصفار</td><td>الشرط <code class="i">if (cnt[v] &gt; 0)</code></td></tr>
+  </table>
+</section>
+
+<!-- 22 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا تحتوي <code class="i">cnt</code> بعد الحلقة الأولى لـ <code class="i">arr = {4, 7, 4, 4, 9, 7}</code>؟ وما تُرجِعه <code class="i">What(arr)</code>؟ وما هدف العملية؟</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int best = 0;
+    for (int v = 1; v &lt; 10; v++)
+    {
+        if (cnt[v] &gt; cnt[best])
+            best = v;
+    }
+    return best;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="small"><code class="i">cnt</code> بعد الحلقة الأولى:</div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-hl="4"></div>
+      <div class="small">تُرجِع <b>4</b>: القيمة <b>الأكثر تكرارًا</b>. عند التعادل تُرجِع الأصغر لأن الشرط <code class="i">&gt;</code> صارم.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2025، سؤال 1 (ما هدف العملية؟)</div>
+</section>
+
+<!-- 23 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">كتابة</span> العدّ <span class="lvl l2">متوسط</span></h2>
+  <p class="small">مصفوفة <code class="i">marks</code> فيها علامات صفّ (كل علامة بين 0 و 100). اكتبوا <code class="i">CountAbove(marks, limit)</code> تُرجِع <b>عدد العلامات المختلفة</b> التي ظهرت في الصفّ وهي أكبر من <code class="i">limit</code>.</p>
+  <div class="cols">
+    <div class="small">مثال: <code class="i">{90, 75, 90, 100, 75, 60}</code> و <code class="i">limit = 70</code> ← <b>3</b> (العلامات 75 و 90 و 100، كل منها تُحسب مرّة واحدة).</div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountAbove(int[] marks, int limit)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; marks.Length; i++)
+        cnt[marks[i]]++;
+    int result = 0;
+    for (int v = limit + 1; v &lt; cnt.Length; v++)
+        if (cnt[v] &gt; 0)
+            result++;
+    return result;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">كتابة</span> أكثر العلامات تكرارًا <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا برنامجًا (أو عملية) تقرأ مصفوفة علامات وتطبع <b>كل</b> علامة تظهر أكبر عدد من المرّات، مع عدد ظهورها.</p>
+  <div class="cols">
+    <div class="small">مثال: <code class="i">{80, 70, 80, 70, 90}</code> ← <code class="i">grade 70 appears 2 times</code> ثم <code class="i">grade 80 appears 2 times</code>.<div class="muted">تلميح: ثلاث حلقات (الشريحة 16).</div></div>
+    <details class="sol"><summary>الحل</summary>
+      <div class="small">نفس <code class="i">PrintMostFrequent</code>: <b>1)</b> <code class="i">cnt[grades[i]]++</code> <b>2)</b> <code class="i">max</code> = أكبر خانة <b>3)</b> نطبع كل <code class="i">v</code> بحيث <code class="i">cnt[v] == max</code>.</div>
+      <div class="out">grade 70 appears 2 times
+grade 80 appears 2 times</div>
+    </details>
+  </div>
+  <div class="src">على نمط: مادة المعلّم (material.MD): مصفوفة علامات وعدد تكرار كل علامة</div>
+</section>
+
+<!-- 25 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">كتابة</span> المكرّر <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">HasDuplicate(arr)</code> تُرجِع <code class="i">true</code> إذا ظهر أيّ عدد مرّتين على الأقل. أعداد المصفوفة بين 0 و 99. استعملوا مصفوفة عدّ واخرجوا مبكّرًا إن أمكن.</p>
+  <div class="cols">
+    <div class="small"><code class="i">{5, 12, 7, 12}</code> ← <code class="i">true</code><br><code class="i">{5, 12, 7, 8}</code> ← <code class="i">false</code></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static bool HasDuplicate(int[] arr)
+{
+    int[] seen = new int[100];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        seen[arr[i]]++;
+        if (seen[arr[i]] &gt; 1)
+            return true;
+    }
+    return false;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 25b ========== EXAM 5 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 5 <span class="tag">ما هدف العملية؟</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا تُرجِع <code class="i">Mmm(1234)</code> و <code class="i">Mmm(1231)</code>؟ وما هدف العملية؟ ولماذا نستطيع الخروج مبكّرًا؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool Mmm(int n)
+{
+    int[] c = new int[10];
+    while (n &gt; 0)
+    {
+        c[n % 10]++;
+        if (c[n % 10] &gt; 1)
+            return false;
+        n /= 10;
+    }
+    return true;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small"><code class="i">Mmm(1234)</code> ← <b class="en">True</b> و <code class="i">Mmm(1231)</code> ← <b class="en">False</b> (الرقم 1 يصل عدّه إلى 2 فنُرجع <code class="i">false</code> فورًا).</p>
+      <p class="small">الهدف: هل <b>كل أرقام العدد مختلفة</b> (لا رقم مكرّر)؟ ويكفي أن نجد رقمًا مكرّرًا واحدًا لنعرف الجواب. (<code class="i">Mmm(90210)</code> ← False.)</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، سؤال «ما هدف العملية؟» (عدّ الأرقام)</div>
+</section>
+
+<!-- 26 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">في <code class="i">int[] cnt = new int[10];</code> بعد تنفيذ <code class="i">cnt[7]++;</code> مرّتين ثم <code class="i">cnt[2]++;</code>، ما مجموع كل حدود <code class="i">cnt</code>؟</div>
+    <button class="opt ltr">3</button><button class="opt ltr">9</button><button class="opt ltr">14</button><button class="opt ltr">1</button>
+    <div class="why callout ok">كل <code class="i">++</code> يزيد حدًّا بواحد: ثلاث زيادات ← المجموع 3 (وهو عدد القيم التي عدَدْناها).</div>
+  </div>
+</section>
+
+<!-- 26b ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">أعمار الطلاب بين 12 و 18. ما حجم مصفوفة العدّ المناسبة مع الإزاحة <code class="i">cnt[age - 12]++</code>؟</div>
+    <button class="opt ltr">18</button><button class="opt ltr">6</button><button class="opt ltr">7</button><button class="opt ltr">19</button>
+    <div class="why callout ok">أكبر - أصغر + 1 = 18 - 12 + 1 = <b>7</b>. العمر 12 ← الخانة 0 والعمر 18 ← الخانة 6.</div>
+  </div>
+</section>
+
+<!-- 27 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>مصفوفة العدّ</b>: مؤشّرها = قيمة، وخانتها = عدد ظهور هذه القيمة. السطر الأساسي: <code class="i">cnt[ arr[i] ]++</code>.</li>
+    <li>الحجم = أكبر قيمة + 1 (علامات: 101، أرقام: 10، حروف: 26). القيم التي لا تبدأ من 0 تحتاج إزاحة.</li>
+    <li>الحروف: <code class="i">c - 'a'</code> إلى مؤشّر، و <code class="i">(char)('a' + i)</code> إلى حرف.</li>
+    <li>الحلقة الأولى على <b>البيانات</b> والثانية على <b>مصفوفة العدّ</b> (<code class="i">v</code> = قيمة).</li>
+    <li>الأكثر تكرارًا: مؤشّر الأكبر في <code class="i">cnt</code>. ناقص: <code class="i">cnt[v] == 0</code>. مكرّر: <code class="i">cnt[v] &gt; 1</code>.</li>
+  </ul>
+</section>
+
+<!-- 28 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> صفّ فيه 12 علامة (0–100): اطبعوا عدد ظهور كل علامة، وتتبّعوا العدّ على 6 علامات.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">int DistinctDigits(int n)</code> ← كم رقمًا مختلفًا في العدد؟ (مثال: 1233421 ← 4).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">bool SameDigits(int a, int b)</code> ← هل للعددين نفس الأرقام بنفس التكرار؟ (مثال: 1123 و 3211).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">char MostFrequentLetter(string s)</code> لنصّ بحروف إنجليزية صغيرة.</li>
+    <li><span class="lvl l3">صعب</span> في مصفوفة فيها أعداد من 1 إلى <code class="i">n</code> (حجمها <code class="i">n</code>) اطبعوا الأعداد الناقصة والمكرّرة.</li>
+    <li><span class="lvl l1">سهل</span> أعمار بين 12 و 18: اطبعوا عدد الطلاب في كل عمر باستعمال الإزاحة.</li>
+    <li><span class="lvl l3">صعب</span> عدّلوا <code class="i">Anagram</code> لتتجاهل الحالة، و(متقدّم) اكتبوا <code class="i">Union(a, b)</code> للقيم 0–9.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: هل كلمتان من نفس الحروف بنفس التكرار (<span class="en">anagram</span>)؟ <code class="i">"listen"</code> و <code class="i">"silent"</code>.</li>
+  </ol>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 2) distinct digits
+static int DistinctDigits(int n)
+{
+    int[] c = new int[10];
+    while (n &gt; 0) { c[n % 10]++; n /= 10; }
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (c[v] &gt; 0) k++;
+    return k;
+}
+    </pre>
+    <pre class="code xs">
+// 3) same digits, same counts
+static bool SameDigits(int a, int b)
+{
+    int[] ca = new int[10];
+    int[] cb = new int[10];
+    while (a &gt; 0) { ca[a % 10]++; a /= 10; }
+    while (b &gt; 0) { cb[b % 10]++; b /= 10; }
+    for (int v = 0; v &lt; 10; v++)
+        if (ca[v] != cb[v]) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">DistinctDigits(1233421) = 4</code> · <code class="i">SameDigits(1123,3211) = True</code> · <code class="i">SameDigits(1123,3221) = False.</code> البند 1: نفس شيفرة الشريحة 9.</div>
+</section>
+
+<!-- 29b ========== HOMEWORK SOLUTIONS 1b ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 4) most frequent letter
+static char MostFrequentLetter(string s)
+{
+    int[] f = new int[26];
+    for (int i = 0; i &lt; s.Length; i++)
+        f[s[i] - 'a']++;
+    int best = 0;
+    for (int i = 1; i &lt; 26; i++)
+        if (f[i] &gt; f[best]) best = i;
+    return (char)('a' + best);
+}
+    </pre>
+    <pre class="code xs">
+// 6) ages 12..18 (offset)
+int[] c = new int[7];
+for (int i = 0; i &lt; ages.Length; i++)
+    c[ages[i] - 12]++;
+for (int v = 0; v &lt; c.Length; v++)
+    if (c[v] &gt; 0)
+        Console.WriteLine((v + 12) + ": " + c[v]);
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">MostFrequentLetter("banana")</code> تُرجِع <code class="i">'a'</code>. على الأعمار <code class="i">{12,18,15,12,13}</code> تُطبع: <code class="i">12: 2 · 13: 1 · 15: 1 · 18: 1</code>.</div>
+</section>
+
+<!-- 30 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 5) values 1..n: missing and duplicated
+static void MissingDup(int[] arr)
+{
+    int n = arr.Length;
+    int[] c = new int[n + 1];
+    for (int i = 0; i &lt; n; i++)
+        c[arr[i]]++;
+    for (int v = 1; v &lt;= n; v++)
+    {
+        if (c[v] == 0) Console.WriteLine(v + " missing");
+        if (c[v] &gt; 1) Console.WriteLine(v + " duplicated");
+    }
+}
+    </pre>
+    <pre class="code xxs">
+// 7) Anagram: +1 for a, -1 for b
+static bool Anagram(string a, string b)
+{
+    if (a.Length != b.Length) return false;
+    int[] f = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        f[a[i] - 'a']++;
+        f[b[i] - 'a']--;
+    }
+    for (int i = 0; i &lt; 26; i++)
+        if (f[i] != 0) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">MissingDup({1,3,3,4})</code> تطبع <code class="i">2 missing</code> و <code class="i">3 duplicated</code>. <code class="i">Anagram("listen","silent") = True</code> و <code class="i">Anagram("abc","abd") = False.</code></div>
+</section>
+
+<!-- 30b ========== HOMEWORK SOLUTIONS 4 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (4) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// at the start of Anagram:
+a = a.ToLower();
+b = b.ToLower();
+// the rest is unchanged
+    </pre>
+    <pre class="code xxs">
+// Union of values 0..9
+static int[] Union(int[] a, int[] b)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; a.Length; i++) cnt[a[i]]++;
+    for (int i = 0; i &lt; b.Length; i++) cnt[b[i]]++;
+    int size = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0) size++;
+    int[] res = new int[size];
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0)
+        { res[k] = v; k++; }
+    return res;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">Anagram("Listen","SILENT") = True</code> · <code class="i">Union({1,5,5}, {5,2,9})</code> ← <code class="i">1 2 5 9</code>.</div>
+</section>
+
+</body>
+</html>

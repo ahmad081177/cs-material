@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفئات II: العمليات البنائية</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="22">
+<meta name="lesson:id" content="B22">
+<meta name="lesson:summary" content="العملية البنائية: الافتراضية، بالبارامترات، الناسخة، واستدعاء عملية بنائية أخرى. التحقّق من القيم، العمليات الخاصة، تصميم فئة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الفئات II: العمليات البنائية</h1>
+  <div class="sub">كائن يولد جاهزًا: <span class="en">Constructors</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B22</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>كائن يُولد «فارغًا»... ونحن ننسى تجهيزه</h2>
+  <pre class="code sm">
+Rectangle r = new Rectangle();
+Console.WriteLine(r.Area());    // 0 ... لأن الصفات كلها 0
+  </pre>
+  <p class="fragment">في الدرس السابق صنعنا الكائن ثم ملأنا صفاته بـ <code class="i">Set</code> سطرًا بعد سطر. إذا نسينا واحدة بقي الكائن في حالة غير صالحة (عرض 0 أو اسم <code class="i">null</code>).</p>
+  <div class="callout fragment"><b class="h">الفكرة</b>أن نحدّد <b>بداية الكائن</b> لحظة صنعه: <code class="i">new Rectangle(4, 5)</code> فيولد مستطيلًا 4×5 جاهزًا. هذا عمل <span class="term">العملية البنائية<span class="en">Constructor</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة عملية بنائية افتراضية، وأخرى ببارامترات، وناسخة، وأخرى تستدعي عملية بنائية ثانية.</li>
+    <li class="fragment">تتبّع ما يحدث عند تنفيذ <code class="i">new</code> وترتيب تنفيذ العمليات البنائية.</li>
+    <li class="fragment">التحقّق من صحة القيم داخل العملية البنائية، واستعمال عمليات <code class="i">private</code> مساعدة.</li>
+    <li class="fragment">تصميم فئة من وصف كلامي: صفات ← عمليات بنائية ← <code class="i">Get/Set</code> ← عمليات السلوك.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== CONSTRUCTOR IDEA ========== -->
+<section class="slide">
+  <h2>العملية البنائية: عملية خاصة تعمل مع <span class="en">new</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="5|5|6-9"
+         data-caps="اسمها هو اسم الفئة تمامًا (Point)|ولا نمط إرجاع لها: لا int ولا حتى void|الجسم: نعطي الصفات قيمًا ابتدائية">
+class Point
+{
+    private int x;
+    private int y;
+    public Point()
+    {
+        x = 0;
+        y = 0;
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout"><b class="h">قاعدتان</b>1) اسمها = اسم الفئة. 2) <b>بلا نمط إرجاع</b>.</div>
+      <div class="callout warn fragment"><b class="h">خطأ</b><code class="i">public int Point()</code> ← <code class="i">CS0542: 'Point': member names cannot be the same as their enclosing type</code> (الاسم نفسه مع نمط إرجاع لا يُقبل).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ========== DEFAULT ========== -->
+<section class="slide">
+  <h2>العملية البنائية الافتراضية (بلا بارامترات)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Rectangle
+{
+    private int width;
+    private int height;
+    public Rectangle()
+    {
+        width = 1;
+        height = 1;
+    }
+    public int Area()
+    {
+        return width * height;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Rectangle r = new Rectangle();
+Console.WriteLine(r.Area());
+      </pre>
+      <div class="out fragment">1</div>
+      <div class="callout ok fragment"><b class="h">حالة ابتدائية صالحة</b>كل مستطيل جديد يبدأ 1×1 بدل 0×0.</div>
+    </div>
+  </div>
+  <p class="small fragment">إذا لم نكتب أيّ عملية بنائية، يضيف <span class="en">C#</span> عملية افتراضية «خفيّة» تُبقي القيم 0 و <code class="i">false</code> و <code class="i">null</code> (هذا ما استعملناه في الدرس السابق).</p>
+</section>
+
+<!-- 6 ========== ONLY PARAM CTOR ========== -->
+<section class="slide">
+  <h2>فخ: كتبنا عملية بنائية ببارامترات فقط</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Point
+{
+    private int x;
+    private int y;
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+// in Main
+Point p = new Point();
+    </pre>
+    <div>
+      <div class="out fragment small">error CS7036: There is no argument
+given that corresponds to the required
+parameter 'x' of 'Point.Point(int, int)'</div>
+      <div class="callout warn fragment"><b class="h">القاعدة</b>بمجرّد أن نكتب <b>أي</b> عملية بنائية، تختفي الافتراضية الخفيّة. إن أردنا <code class="i">new Point()</code> فعلينا كتابتها بأنفسنا.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== PARAM CTOR ========== -->
+<section class="slide">
+  <h2>عملية بنائية ببارامترات</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="5|7|8|12"
+         data-caps="تأخذ قيمتين عند الصنع|الصفة x تأخذ البارامتر x|الصفة y تأخذ البارامتر y|الاستدعاء: القيمتان 3 و 4 تذهبان إلى البارامترين">
+class Point
+{
+    private int x;
+    private int y;
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+// in Main:
+Point p = new Point(3, 4);
+    </pre>
+    </div>
+    <div class="viz fragment" style="gap:6px;align-items:center;justify-content:center">
+      <div class="box"><small>p</small>●</div>
+      <div class="larr">→</div>
+      <div class="frame cur"><b>Point</b><br>x = 3<br>y = 4</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== THIS IN CTOR ========== -->
+<section class="slide">
+  <h2><span class="en">this</span> في العملية البنائية: تجنّبوا <span class="en">x = x</span></h2>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">خطأ</b>الأسماء متطابقة بلا <code class="i">this</code></div>
+      <pre class="code xs">
+public Point(int x, int y)
+{
+    x = x;
+    y = y;
+}
+// new Point(3, 4)
+// GetX() → 0
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">الصحيح (طريقتان)</b></div>
+      <pre class="code xs">
+// 1) this
+this.x = x;
+// 2) different names
+public Point(int px, int py)
+{
+    x = px;
+    y = py;
+}
+      </pre>
+    </div>
+  </div>
+  <p class="small fragment">البارامتر يحجب الصفة التي لها الاسم نفسه. <code class="i">this.x</code> تعني صراحةً «صفة هذا الكائن». (جرّبنا الخطأ: قيمة <code class="i">GetX()</code> بقيت 0.)</p>
+</section>
+
+<!-- 9 ========== TRACE OF NEW ========== -->
+<section class="slide">
+  <h2>ماذا يحدث عند <code class="i">new Point(3, 4)</code> ؟</h2>
+  <div class="cols wide-l">
+    <ol class="small">
+      <li class="fragment">يُحجَز كائن جديد في الذاكرة بصفات <b>ابتدائية</b> (0, 0).</li>
+      <li class="fragment">تُنفَّذ تعليمات العملية البنائية سطرًا سطرًا.</li>
+      <li class="fragment">تُرجَع <b>توجيهة</b> إلى الكائن، فتُسنَد إلى <code class="i">p</code>.</li>
+    </ol>
+    <table class="trace">
+      <tr><th>الخطوة</th><th>x</th><th>y</th></tr>
+      <tr><td>الكائن يُحجَز</td><td class="chg">0</td><td class="chg">0</td></tr>
+      <tr><td class="ltr"><code class="i">this.x = x</code></td><td class="chg">3</td><td>0</td></tr>
+      <tr><td class="ltr"><code class="i">this.y = y</code></td><td>3</td><td class="chg">4</td></tr>
+      <tr><td>ربط <code class="i">p</code> بالكائن</td><td>3</td><td>4</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">(طبعنا قيم الصفات داخل العملية البنائية فرأينا: قبل 0,0 ثم 3,0 ثم 3,4.)</p>
+</section>
+
+<!-- 10 ========== OVERLOADING ========== -->
+<section class="slide">
+  <h2>عدّة عمليات بنائية في فئة واحدة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Point
+{
+    private int x;
+    private int y;
+    public Point()
+    {
+        x = 0;
+        y = 0;
+    }
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">يختار المترجم العملية المناسبة من <b>عدد البارامترات وأنماطها</b>:</p>
+      <table class="cmp">
+        <tr class="fragment"><td class="ltr"><code class="i">new Point()</code></td><td>الأولى</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">new Point(3, 4)</code></td><td>الثانية</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">new Point(5)</code></td><td>خطأ <code class="i">CS7036</code>: لا توجد عملية بنائية ببارامتر واحد (يشتكي المترجم من البارامتر <code class="i">y</code> الناقص)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== CTOR VS METHOD ========== -->
+<section class="slide">
+  <h2>العملية البنائية والعملية العادية</h2>
+  <table class="cmp">
+    <tr><th></th><th>عملية بنائية</th><th>عملية عادية</th></tr>
+    <tr class="fragment"><td>الاسم</td><td>اسم الفئة</td><td>أي اسم (<code class="i">Area</code>)</td></tr>
+    <tr class="fragment"><td>نمط الإرجاع</td><td><b>لا يوجد</b></td><td>موجود (<code class="i">int</code> أو <code class="i">void</code>...)</td></tr>
+    <tr class="fragment"><td>متى تُنفَّذ؟</td><td>مرة واحدة عند <code class="i">new</code></td><td>كلما استدعيناها على كائن</td></tr>
+    <tr class="fragment"><td>كيف نستدعيها؟</td><td class="ltr"><code class="i">new Point(3, 4)</code></td><td class="ltr"><code class="i">p.Area()</code></td></tr>
+    <tr class="fragment"><td>الغرض</td><td>تجهيز الكائن</td><td>سؤال الكائن أو تغييره</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">لا تكتبوا</b><code class="i">p.Point(3, 4)</code> لاحقًا: لا يمكن استدعاء العملية البنائية على كائن موجود.</div>
+</section>
+
+<!-- 12 ========== VALIDATION ========== -->
+<section class="slide">
+  <h2>التحقّق من القيم: حالة ابتدائية صالحة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Person
+{
+    private string name;
+    private int age;
+    public Person(string name, int age)
+    {
+        this.name = name;
+        SetAge(age);
+    }
+    public int GetAge() { return age; }
+    public void SetAge(int age)
+    {
+        if (age &gt;= 0) this.age = age;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Person p1 = new Person("Lina", -5);
+Person p2 = new Person("Omar", 16);
+p2.SetAge(-3);
+Console.WriteLine(p1.GetAge());
+Console.WriteLine(p2.GetAge());
+      </pre>
+      <div class="out fragment">0
+16</div>
+    </div>
+  </div>
+  <p class="small fragment">البنائية تستدعي <code class="i">SetAge</code>: قاعدة «العمر لا يقلّ عن 0» في <b>مكان واحد</b>. القيمة غير الصالحة تُتجاهَل.</p>
+</section>
+
+<!-- 12b STUDENT CONVENTION -->
+<section class="slide">
+  <h2>فئة <span class="en">Student</span> كما سنستعملها في B23</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public Student(string name, int grade)
+    {
+        this.name = name;
+        this.grade = grade;
+    }
+    public string GetName() { return name; }
+    public int GetGrade() { return grade; }
+    public void SetGrade(int g) { grade = g; }
+    public void Print()
+    {
+        Console.WriteLine(name + ": " + grade);
+    }
+}
+</pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student("Sara", 85);
+s.SetGrade(90);
+s.Print();
+</pre>
+      <div class="out fragment">Sara: 90</div>
+      <ul class="small">
+        <li class="fragment">عملية بنائية ببارامترين، <code class="i">Get</code> و<code class="i">Set</code> للعلامة، وعملية <code class="i">Print()</code> تطبع الكائن.</li>
+        <li class="fragment">هذا هو الشكل الذي تراه في الدرس القادم عند وضع الكائنات في مصفوفة.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== PRIVATE METHODS ========== -->
+<section class="slide">
+  <h2>عملية <span class="en">private</span> مساعدة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Account
+{
+    private int balance;
+    private bool IsValid(int amount) { return amount &gt; 0; }
+    public Account(int balance)
+    {
+        this.balance = balance;
+    }
+    public bool Deposit(int amount)
+    {
+        if (!IsValid(amount)) return false;
+        balance = balance + amount;
+        return true;
+    }
+    public int GetBalance() { return balance; }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Account a = new Account(100);
+Console.WriteLine(a.Deposit(-5) + " "
+  + a.Deposit(50) + " " + a.GetBalance());
+      </pre>
+      <div class="out fragment">False True 150</div>
+      <div class="callout warn fragment small">استدعاء <code class="i">a.IsValid(3)</code> في <code class="i">Main</code>: <code class="i">CS0122: 'Account.IsValid(int)' is inaccessible due to its protection level</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== PUBLIC VS PRIVATE METHODS ========== -->
+<section class="slide">
+  <h2>متى <span class="en">public</span> ومتى <span class="en">private</span>؟</h2>
+  <div class="cols">
+    <div class="callout ok"><b class="h"><code class="i">public</code>: واجهة الفئة</b>ما نريد أن يستعمله باقي البرنامج: <code class="i">Deposit</code>, <code class="i">Area</code>, <code class="i">GetX</code>, <code class="i">SetX</code>، والعمليات البنائية.</div>
+    <div class="callout warn fragment"><b class="h"><code class="i">private</code>: تفاصيل داخلية</b>عمليات مساعدة تقسّم العمل الكبير إلى أجزاء صغيرة (<code class="i">IsValid</code>)، لا يحتاجها أحد من الخارج، وقد نغيّرها لاحقًا.</div>
+  </div>
+  <ul>
+    <li class="fragment">الصفات: <code class="i">private</code> تقريبًا دائمًا (التغليف).</li>
+    <li class="fragment">العملية الخاصة تُستدعى من داخل عمليات الفئة فقط، دون كتابة كائن قبلها: <code class="i">IsValid(amount)</code>.</li>
+    <li class="fragment">في الامتحان: «عملية פנימית» = عملية داخل الفئة (عامة)، وليست بالضرورة خاصة.</li>
+  </ul>
+</section>
+
+<!-- 15 ========== COPY CTOR ========== -->
+<section class="slide">
+  <h2>العملية البنائية الناسخة <span class="en">Copy Constructor</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|3-4|8"
+         data-caps="تأخذ كائنًا آخر من الفئة نفسها كبارامتر|تنسخ قيم صفاته إلى الكائن الجديد (داخل الفئة نصل إلى other.x)|الاستدعاء: p2 كائن جديد له قيم p1">
+public Point(Point other)
+{
+    x = other.x;
+    y = other.y;
+}
+// in Main:
+Point p1 = new Point(3, 4);
+Point p2 = new Point(p1);
+    </pre>
+    </div>
+    <div class="callout"><b class="h">الفكرة</b>صنع كائن <b>جديد ومستقلّ</b> بالقيم نفسها. نسخنا القيم لا التوجيهة.<div class="small muted fragment">داخل الفئة يُسمح بـ <code class="i">other.x</code> مباشرة.</div></div>
+  </div>
+</section>
+
+<!-- 16 ========== COPY VS ALIAS ========== -->
+<section class="slide">
+  <h2>النسخ مقابل الإسناد: كائنان أم كائن واحد؟</h2>
+  <div class="cols">
+    <div>
+      <h3>نسخ: <code class="i">p2 = new Point(p1)</code></h3>
+      <div class="viz" style="flex-direction:column;gap:8px;align-items:flex-start">
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p1</small>●</div><div class="larr">→</div><div class="frame cur">x = 3, y = 4</div></div>
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p2</small>●</div><div class="larr">→</div><div class="frame cur">x = 99, y = 4</div></div>
+      </div>
+      <div class="small">بعد <code class="i">p2.SetX(99)</code>: <code class="i">p1.GetX()</code> = 3 و <code class="i">p2.GetX()</code> = 99</div>
+    </div>
+    <div class="fragment">
+      <h3>إسناد: <code class="i">p3 = p1</code></h3>
+      <div class="viz" style="gap:8px;align-items:center;justify-content:flex-start">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p1</small>●</div><div class="larr">↘</div></div>
+          <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p3</small>●</div><div class="larr">↗</div></div>
+        </div>
+        <div class="frame cur">x = 77, y = 4</div>
+      </div>
+      <div class="small">بعد <code class="i">p3.SetX(77)</code>: كلاهما 77</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نتيجة التشغيل</b>للنسخ طُبع <code class="i">3 99</code>، وللإسناد <code class="i">77 77</code>.</div>
+</section>
+
+<!-- 17 ========== COPY CTOR BOOK ========== -->
+<section class="slide">
+  <h2>الناسخة مع صفة نصّية: <span class="en">Book</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Book(Book other)
+{
+    title = other.title;
+    pages = other.pages;
+    pagesRead = other.pagesRead;
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Book b = new Book("Algebra", 200);
+b.Read(50);
+Book c = new Book(b);
+c.Read(500);
+Console.WriteLine(b.GetPagesRead());
+Console.WriteLine(c.GetPagesRead());
+      </pre>
+      <div class="out fragment">50
+200</div>
+    </div>
+  </div>
+  <p class="small fragment">يجب نسخ <b>كل</b> الصفات. نسيان واحدة ينتج نسخة ناقصة. (<code class="i">Read</code> تضيف الصفحات وتتوقّف عند حدّ الكتاب 200، سنكتبها بعد قليل.)</p>
+</section>
+
+<!-- 18 ========== CHAINING ========== -->
+<section class="slide">
+  <h2>عملية بنائية تستدعي أخرى بواسطة <code class="i">this(...)</code></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs" data-walk="5-8|9-14|5|9"
+         data-caps="الافتراضية تستدعي الثنائية بالقيمتين 1 و 1 ثم تنفّذ جسمها|الثنائية هي التي تضع القيم في الصفات|new Chain(): نبدأ من هنا|فتنتقل إلى هنا أولًا ثم نعود">
+class Chain
+{
+    private int a;
+    private int b;
+    public Chain() : this(1, 1)
+    {
+        Console.WriteLine("default ctor");
+    }
+    public Chain(int a, int b)
+    {
+        this.a = a;
+        this.b = b;
+        Console.WriteLine("two-param ctor: " + a + "," + b);
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Chain c = new Chain();
+      </pre>
+      <div class="out fragment">two-param ctor: 1,1
+default ctor</div>
+      <div class="callout warn fragment small">القاعدة: <code class="i">: this(...)</code> تُنفَّذ <b>قبل</b> جسم العملية التي استدعتها.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== CHAIN TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع ترتيب التنفيذ في سلسلة العمليات البنائية</h2>
+  <p class="small">ثلاث عمليات بنائية: <code class="i">Chain()</code> تستدعي <code class="i">this(1, 1)</code>، و <code class="i">Chain(int a)</code> تستدعي <code class="i">this(a, 1)</code>، و <code class="i">Chain(int a, int b)</code> تضع القيم. نصنع <code class="i">new Chain(5)</code>:</p>
+  <table class="trace">
+    <tr><th>#</th><th>ماذا يحدث؟</th><th>a</th><th>b</th><th>يُطبع</th></tr>
+    <tr><td>1</td><td>الكائن يُحجَز</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+    <tr><td>2</td><td><code class="i">Chain(5)</code> تستدعي <code class="i">this(5, 1)</code></td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>3</td><td><code class="i">Chain(5, 1)</code> تضع الصفات</td><td class="chg">5</td><td class="chg">1</td><td class="ltr"><code class="i">two-param ctor: a=5 b=1</code></td></tr>
+    <tr><td>4</td><td>العودة إلى جسم <code class="i">Chain(5)</code></td><td>5</td><td>1</td><td class="ltr"><code class="i">one-param ctor</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">القاعدة</b>الأخيرة في السلسلة (التي لا تستدعي غيرها) تُنفَّذ <b>أولًا</b>، ثم نعود إلى الأولى. (الطباعة من تشغيل فعلي.)</div>
+</section>
+
+<!-- 20 ========== EQUALITY BY HAND ========== -->
+<section class="slide">
+  <h2>مقارنة كائنين بالصفات: نكتبها بأنفسنا</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public bool IsSame(Point p)
+{
+    return x == p.GetX() &amp;&amp; y == p.GetY();
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+// p2 = copy of p1, then p2.SetX(99)
+// p3 = p1 (alias), p3.SetX(77)
+Console.WriteLine(p1.IsSame(p3) + " "
+  + p1.IsSame(p2) + " " + (p1 == p3)
+  + " " + (p1 == p2));
+      </pre>
+      <div class="out fragment">True False True False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">فرق مهم</b><code class="i">IsSame</code> يقارن <b>القيم</b>. و <code class="i">==</code> يقارن <b>التوجيهتين</b>. نسخة بالقيم نفسها: <code class="i">IsSame</code> ← <code class="i">True</code>، لكن <code class="i">==</code> ← <code class="i">False</code>.</div>
+</section>
+
+<!-- 21 ========== RETURN NEW OBJECT ========== -->
+<section class="slide">
+  <h2>عملية تُرجِع كائنًا جديدًا</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Point Mirror()
+{
+    return new Point(y, x);
+}
+public Point Add(Point other)
+{
+    return new Point(x + other.x,
+                     y + other.y);
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Point m = new Point(1, 2).Mirror();
+Point s = new Point(1, 2)
+          .Add(new Point(10, 20));
+      </pre>
+      <div class="out fragment">m = (2, 1)
+s = (11, 22)</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفرق عن <code class="i">Move</code></b><code class="i">Move</code> (<code class="i">void</code>) تغيّر هذا الكائن. أمّا <code class="i">Mirror</code> و <code class="i">Add</code> فتصنعان <b>كائنًا جديدًا</b> وتتركان الأصل كما هو. نمط الإرجاع هنا هو اسم الفئة. (للطباعة استعملنا <code class="i">ToString()</code> كما في B21.)</div>
+</section>
+
+<!-- 22 ========== DESIGN: DESCRIPTION ========== -->
+<section class="slide">
+  <h2>تصميم فئة من وصف كلامي: كتاب <span class="en">Book</span></h2>
+  <div class="callout"><b class="h">الوصف</b>كتاب له عنوان وعدد صفحات، ونتابع كم صفحة قرأنا. عند صنعه لم نقرأ شيئًا. نقرأ عددًا من الصفحات دون أن نتجاوز عدد صفحات الكتاب. نسأل: كم نسبة ما قرأناه؟ وهل أنهينا الكتاب؟</div>
+  <table class="cmp">
+    <tr class="fragment"><td><b>1) الصفات</b></td><td><code class="i">title</code> (string), <code class="i">pages</code> (int), <code class="i">pagesRead</code> (int)</td></tr>
+    <tr class="fragment"><td><b>2) عمليات بنائية</b></td><td><code class="i">Book(string title, int pages)</code> + ناسخة</td></tr>
+    <tr class="fragment"><td><b>3) Get/Set</b></td><td>ما نحتاجه فقط (<code class="i">GetTitle</code>, <code class="i">GetPagesRead</code>)</td></tr>
+    <tr class="fragment"><td><b>4) السلوك</b></td><td><code class="i">Read(int n)</code>, <code class="i">Progress()</code>, <code class="i">IsFinished()</code></td></tr>
+  </table>
+</section>
+
+<!-- 23 ========== DESIGN: CODE ========== -->
+<section class="slide">
+  <h2>الفئة <span class="en">Book</span> كاملة</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Book
+{
+    private string title;
+    private int pages;
+    private int pagesRead;
+    public Book(string title, int pages)
+    {
+        this.title = title;
+        this.pages = pages;
+        pagesRead = 0;
+    }
+    public Book(Book other) { ... }
+    // GetTitle(), GetPagesRead() ...
+    </pre>
+    <pre class="code xs">
+    public void Read(int n)
+    {
+        if (n &lt;= 0) return;
+        pagesRead = pagesRead + n;
+        if (pagesRead &gt; pages)
+            pagesRead = pages;
+    }
+    public double Progress()
+    {
+        return 100.0 * pagesRead / pages;
+    }
+    public bool IsFinished()
+    {
+        return pagesRead == pages;
+    }
+}
+    </pre>
+  </div>
+</section>
+
+<!-- 24 ========== DESIGN: USE ========== -->
+<section class="slide">
+  <h2>نستعمل <span class="en">Book</span> ونتتبّع</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Book b = new Book("Algebra", 200);
+b.Read(50);
+Console.WriteLine(b.Progress());
+Book c = new Book(b);
+c.Read(500);
+Console.WriteLine(c.IsFinished());
+Console.WriteLine(b.GetPagesRead());
+    </pre>
+    <table class="trace sm">
+      <tr><th>السطر</th><th>b.pagesRead</th><th>c.pagesRead</th><th>يُطبع</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td>—</td><td></td></tr>
+      <tr><td>2</td><td class="chg">50</td><td>—</td><td></td></tr>
+      <tr><td>3</td><td>50</td><td>—</td><td>25</td></tr>
+      <tr><td>4</td><td>50</td><td class="chg">50</td><td></td></tr>
+      <tr><td>5</td><td>50</td><td class="chg">200</td><td></td></tr>
+      <tr><td>6</td><td>50</td><td>200</td><td>True</td></tr>
+      <tr><td>7</td><td>50</td><td>200</td><td>50</td></tr>
+    </table>
+  </div>
+  <p class="small fragment"><code class="i">c.Read(500)</code> توقّفت عند 200 (حدّ الكتاب)، ولم يتأثّر <code class="i">b</code> لأن <code class="i">c</code> نسخة مستقلّة.</p>
+</section>
+
+<!-- 25 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في العمليات البنائية</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td>نمط إرجاع للعملية البنائية (<code class="i">void Point()</code>)</td><td>خطأ ترجمة CS0542 (اسم الفئة مع نمط إرجاع)</td></tr>
+    <tr class="fragment"><td><code class="i">x = x;</code> بدل <code class="i">this.x = x;</code></td><td>لا شيء يُنسَخ (بقيت الصفة 0)</td></tr>
+    <tr class="fragment"><td>كتابة ببارامترات فقط ثم <code class="i">new Point()</code></td><td>خطأ ترجمة CS7036</td></tr>
+    <tr class="fragment"><td>الناسخة تنسخ بعض الصفات فقط</td><td>نسخة ناقصة</td></tr>
+    <tr class="fragment"><td><code class="i">q = p</code> ظنًّا أنه نسخ</td><td>كائن واحد باسمين</td></tr>
+    <tr class="fragment"><td>استدعاء عملية <code class="i">private</code> من <code class="i">Main</code></td><td>خطأ ترجمة CS0122</td></tr>
+  </table>
+</section>
+
+<!-- 26 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">عمليات بنائية</span> <span class="lvl l1">سهل</span></h2>
+  <p class="small">معطاة الفئة <code class="i">Ticket</code> بالصفات: <code class="i">movieId</code> (int)، <code class="i">price</code> (double)، <code class="i">seats</code> (int)، <code class="i">vip</code> (bool). اكتبوا: أ) عملية بنائية <code class="i">Ticket(int movieId, double price)</code> تجعل المقاعد 1 والتذكرة غير <code class="i">vip</code>. ب) عملية بنائية ناسخة.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+public Ticket(int movieId, double price)
+{
+    this.movieId = movieId;
+    this.price = price;
+    seats = 1;
+    vip = false;
+}
+    </pre>
+    <pre class="code xs">
+public Ticket(Ticket other)
+{
+    movieId = other.movieId;
+    price = other.price;
+    seats = other.seats;
+    vip = other.vip;
+}
+    </pre></div>
+    <div class="tiny muted">اختبار (جرّبناه): النسخة تحمل المقاعد وحالة vip نفسها لكنها كائن مستقلّ.</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 4 (عملية بنائية تُهيّئ بعض الصفات بقيم ثابتة).</div>
+</section>
+
+<!-- 27 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ترتيب التنفيذ</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">ماذا تُرجِع <code class="i">Get()</code> بعد كلٍّ من الاستدعاءين؟</p>
+  <div class="cols">
+    <pre class="code xs">
+class Sod
+{
+    private int n;
+    public Sod() : this(10)
+    {
+        n = n + 1;
+    }
+    public Sod(int n)
+    {
+        this.n = n * 2;
+    }
+    public int Get() { return n; }
+}
+// Sod a = new Sod();   a.Get() ?
+// Sod b = new Sod(4);  b.Get() ?
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">• <code class="i">new Sod()</code>: تُنفَّذ أولًا <code class="i">Sod(10)</code> فيصير <code class="i">n = 20</code>، ثم يُنفَّذ جسم الافتراضية فيصير 21.</p>
+      <p class="small">• <code class="i">new Sod(4)</code>: <code class="i">n = 4 * 2 = 8</code> (لا سلسلة).</p>
+      <div class="out">21
+8</div>
+    </details>
+  </div>
+</section>
+
+<!-- 28 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">عملية تُرجِع كائنًا</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في الفئة <code class="i">Rectangle</code> (لها عملية بنائية <code class="i">(width, height)</code> و <code class="i">Get/Set</code>) اكتبوا: أ) <code class="i">Scale(int k)</code> تُرجِع مستطيلًا جديدًا أبعاده مضروبة في k دون تغيير الأصل. ب) <code class="i">IsSame(Rectangle r)</code> تُرجِع <code class="i">true</code> إذا تساوى العرضان والارتفاعان.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+public Rectangle Scale(int k)
+{
+    return new Rectangle(width * k,
+                         height * k);
+}
+    </pre>
+    <pre class="code xs">
+public bool IsSame(Rectangle r)
+{
+    return width == r.GetWidth()
+        &amp;&amp; height == r.GetHeight();
+}
+    </pre></div>
+    <div class="tiny muted">اختبار: (2,3).Scale(3) ← 6×9، <code class="i">IsSame</code> مع (2,3) الأصلي ← False.</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 5 (عملية داخلية تأخذ كائنًا من الفئة).</div>
+</section>
+
+<!-- 29 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">تصميم فئة</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">مصباح <code class="i">Lamp</code> بصفتين: <code class="i">on</code> و <code class="i">level</code> (من 0 إلى 10). الافتراضية: مطفأ ومستوى 0. <code class="i">Lamp(int level)</code>: خارج المجال يصير 0، ويضيء إن كان المستوى أكبر من 0. <code class="i">Brighter()</code> ترفع المستوى 1 إن لم يبلغ 10. استعملوا عملية <code class="i">private</code> مساعدة.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols"><pre class="code xs">
+public Lamp() : this(0)
+{
+}
+public Lamp(int level)
+{
+    SetLevel(level);
+}
+public void Brighter()
+{
+    if (level &lt; 10)
+        SetLevel(level + 1);
+}
+    </pre>
+    <pre class="code xs">
+private void SetLevel(int level)
+{
+    if (level &gt;= 0 &amp;&amp; level &lt;= 10)
+        this.level = level;
+    else
+        this.level = 0;
+    on = this.level &gt; 0;
+}
+    </pre></div>
+  </details>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">أيّ التصريحات التالية <b>عملية بنائية</b> صحيحة داخل الفئة <code class="i">Point</code> ؟</div>
+    <button class="opt ltr">public void Point(int x)</button>
+    <button class="opt ltr">public int Point(int x)</button>
+    <button class="opt ltr">public Point(int x)</button>
+    <button class="opt ltr">public point(int x)</button>
+    <div class="why callout ok">العملية البنائية: بلا نمط إرجاع، واسمها مطابق لاسم الفئة تمامًا (بحالة الأحرف نفسها).</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>العملية البنائية</b>: اسمها اسم الفئة، <b>بلا نمط إرجاع</b>، تعمل مرة عند <code class="i">new</code> وتجهّز الصفات.</li>
+    <li>افتراضية <code class="i">Point()</code>، ببارامترات <code class="i">Point(int x, int y)</code> مع <code class="i">this.x = x</code>. وإذا كتبنا واحدة فقط اختفت الخفيّة.</li>
+    <li><b>ناسخة</b> <code class="i">Point(Point other)</code> تصنع كائنًا مستقلًّا. أمّا <code class="i">q = p</code> فمجرّد توجيهة ثانية.</li>
+    <li><code class="i">: this(...)</code> تستدعي عملية بنائية أخرى وتُنفَّذ <b>قبل</b> الجسم. نتتبّع الترتيب بجدول.</li>
+    <li>نتحقّق من القيم في مكان واحد، ونستعمل عمليات <code class="i">private</code> مساعدة، ونكتب <code class="i">IsSame</code> للمقارنة بالقيم.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> أضيفوا إلى <code class="i">Rectangle</code> عملية بنائية افتراضية (1×1) وببارامترين، وناسخة. اكتبوا برنامجًا يختبرها.</li>
+    <li><span class="lvl l1">سهل</span> اكتبوا فئة <code class="i">Student</code> (name, grade) مع عملية بنائية تتحقّق أن العلامة بين 0 و 100، وإلا تصير 0.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">new Chain(7, 8)</code> و <code class="i">new Chain()</code> وارسموا جدولًا بترتيب الطباعة.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا في <code class="i">Point</code> عملية <code class="i">Distance(Point other)</code> تُرجِع المسافة بين نقطتين (<code class="i">Math.Sqrt</code>).</li>
+    <li><span class="lvl l2">متوسط</span> صمّموا فئة <code class="i">Playlist</code> (name، عدد الأغاني، مجموع الدقائق): عمليات بنائية، <code class="i">AddSong(int minutes)</code>، <code class="i">Average()</code>.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: عدّلوا <code class="i">Account</code> بحيث <code class="i">Withdraw</code> تستعمل عملية <code class="i">private</code> للتحقّق ولا تسمح بالسحب أكثر من الرصيد، ثم اكتبوا ناسخة.</li>
+  </ol>
+  <p class="tiny muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 33 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) و (3) و (4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (2) in Student
+public Student(string name, int grade)
+{
+    this.name = name;
+    if (grade &gt;= 0 &amp;&amp; grade &lt;= 100)
+        this.grade = grade;
+    else
+        this.grade = 0;
+}
+// (4) in Point
+public double Distance(Point other)
+{
+    int dx = x - other.x;
+    int dy = y - other.y;
+    return Math.Sqrt(dx * dx + dy * dy);
+}
+</pre>
+    </div>
+    <div>
+      <p class="small"><b>(2)</b> للطالبة بعلامة 85 يُطبع <span class="en">Sara: 85</span>، ولعلامة 140 تصير 0 فيُطبع <span class="en">Omar: 0</span>.</p>
+      <p class="small"><b>(3)</b> <code class="i">new Chain(7, 8)</code> يطبع سطرًا واحدًا فقط:</p>
+      <div class="out small">two-param ctor: 7,8</div>
+      <p class="small"><code class="i">new Chain()</code> يطبع الثنائية ثم الافتراضية:</p>
+      <div class="out small">two-param ctor: 1,1
+default ctor</div>
+      <p class="small"><b>(4)</b> المسافة بين <span class="en">(0,0)</span> و <span class="en">(3,4)</span> = <b class="en">5</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) و (5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (1) in Rectangle
+public Rectangle()
+{
+    width = 1;
+    height = 1;
+}
+public Rectangle(int width, int height)
+{
+    this.width = width;
+    this.height = height;
+}
+public Rectangle(Rectangle other)
+{
+    width = other.width;
+    height = other.height;
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// (5) in Playlist
+public void AddSong(int minutes)
+{
+    songs++;
+    this.minutes = this.minutes + minutes;
+}
+public double Average()
+{
+    if (songs == 0) return 0;
+    return (double)minutes / songs;
+}
+</pre>
+      <p class="small">تجربة: <code class="i">AddSong</code> بـ 10 و5 و6 ← <code class="i">Average()</code> = <b class="en">7</b>؛ وقبل أي أغنية <b class="en">0</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 HOMEWORK SOLUTIONS 3 -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (★) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (★) in Account
+private bool CanWithdraw(int amount)
+{
+    return amount &gt; 0 &amp;&amp; amount &lt;= balance;
+}
+public bool Withdraw(int amount)
+{
+    if (!CanWithdraw(amount))
+        return false;
+    balance = balance - amount;
+    return true;
+}
+public Account(Account other)
+{
+    balance = other.balance;
+}
+</pre>
+      <p class="small">حساب 100: <code class="i">Withdraw(30)</code> ← <b class="en">True</b>، <code class="i">Withdraw(500)</code> ← <b class="en">False</b>، الرصيد 70 والنسخة (قبل السحب) 100.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

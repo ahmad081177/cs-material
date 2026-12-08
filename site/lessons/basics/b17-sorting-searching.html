@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التصنيف والبحث: تصنيف الفقاعات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="17">
+<meta name="lesson:id" content="B17">
+<meta name="lesson:summary" content="تصنيف الفقاعات (Bubble sort) خطوة بخطوة مع التتبّع والتعقيد، ومراجعة البحث الخطّي، ثم البحث الثنائي والتصنيف بالإدراج ودمج مصفوفتين مرتّبتين (متقدّم).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>التصنيف والبحث</h1>
+  <div class="sub">تصنيف الفقاعات <span class="en">Bubble Sort</span> وطرق البحث</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B17</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ورقة العلامات المبعثرة</h2>
+  <p>أمامكم قائمة فيها 1000 علامة بترتيب عشوائي، وعليكم أن تجدوا العلامة <b>الأعلى</b> وتقولوا هل علامة 83 موجودة.</p>
+  <p class="fragment">لو كانت القائمة <b>مرتّبة</b> لصار الأمر أسهل بكثير: الأكبر في النهاية، وكل علامة نبحث عنها نصل إليها بخطوات قليلة.</p>
+  <div class="callout fragment"><b class="h">السؤال اليوم</b>كيف نأخذ مصفوفة غير مرتّبة ونرتّبها <b>بخطوات بسيطة</b> يستطيع الحاسوب تنفيذها؟ وكيف نستفيد من الترتيب في البحث؟</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح فكرة <span class="term">تصنيف الفقاعات<span class="en">Bubble sort</span></span> وتتبّع كل مرور على مصفوفة صغيرة.</li>
+    <li class="fragment">كتابة عملية تصنيف تنازلي وتصاعدي بحلقتَي تكرار متداخلتين، مع التبديل بمتغيّر مساعد.</li>
+    <li class="fragment">عدّ المقارنات والتبديلات وفهم أن التصنيف يحتاج نحو <code class="i">n²</code> خطوة.</li>
+    <li class="fragment">تحسين التصنيف بالخروج المبكر، وقراءة عمليات تصنيف مجهولة وشرح هدفها.</li>
+    <li class="fragment"><span class="tag">متقدّم</span> البحث الثنائي، التصنيف بالإدراج، ودمج مصفوفتين مرتّبتين.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== BUBBLE IDEA ========== -->
+<section class="slide">
+  <h2>فكرة تصنيف الفقاعات</h2>
+  <div class="callout"><b class="h">الفكرة</b>نمرّ على المصفوفة ونقارن <b>كل حدّين متجاورين</b>. إذا كان الأيسر أكبر من الأيمن <b>نبدّلهما</b>.</div>
+  <p class="fragment">بعد مرور كامل واحد يصل <b>الحدّ الأكبر</b> إلى آخر المصفوفة، كأنه فقاعة طفت إلى السطح.</p>
+  <p class="fragment">ثم نكرّر المرور، لكن من دون الحدّ الأخير الذي استقرّ في مكانه، وهكذا حتى تصبح المصفوفة مرتّبة.</p>
+  <div data-array="6,2,8,4,1,5" data-name="a" data-tags="0:j,1:j+1" data-hl="0,1" class="fragment"></div>
+</section>
+
+<!-- 5 ========== SWAP ========== -->
+<section class="slide">
+  <h2>التبديل بين حدّين: لا بدّ من متغيّر مساعد</h2>
+  <div class="cols">
+    <div>
+      <pre class="code" data-walk="1|2|3|1-3" data-caps="نحفظ قيمة a[j] في temp قبل أن نفقدها|نكتب قيمة الجار في مكان a[j]|نكتب القيمة المحفوظة في مكان الجار|التبديل تمّ">
+int temp = a[j];
+a[j] = a[j + 1];
+a[j + 1] = temp;
+      </pre>
+      <div class="small muted fragment">كأننا نبدّل كأسَي ماء بين شخصين: نحتاج كأسًا ثالثة فارغة.</div>
+    </div>
+    <div>
+      <h3 class="fragment">وماذا لو حاولنا من غير <code class="i">temp</code>؟</h3>
+      <pre class="code sm fragment">
+int a = 5, b = 9;
+a = b;
+b = a;
+Console.WriteLine(a + " " + b);
+      </pre>
+      <div class="out fragment">9 9</div>
+      <div class="callout bad fragment"><b class="h">ضاعت القيمة 5</b>بعد <code class="i">a = b</code> صارت القيمتان 9 ولا أحد يتذكّر الخمسة.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== PASS 1 ========== -->
+<section class="slide">
+  <h2>المرور الأول: خمس مقارنات</h2>
+  <div class="cols">
+    <div><div class="small muted">البداية</div><div data-array="6,2,8,4,1,5" data-name="a"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 2</code> ← <b>نبدّل</b></div><div data-array="2,6,8,4,1,5" data-name="a" data-hl="0,1"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 8</code>؟ لا ← <b>لا تبديل</b></div><div data-array="2,6,8,4,1,5" data-name="a" data-hl="1,2"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 4</code> ← <b>نبدّل</b></div><div data-array="2,6,4,8,1,5" data-name="a" data-hl="2,3"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 1</code> ← <b>نبدّل</b></div><div data-array="2,6,4,1,8,5" data-name="a" data-hl="3,4"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 5</code> ← <b>نبدّل</b>. وصل الأكبر (8) إلى مكانه</div><div data-array="2,6,4,1,5,8" data-name="a" data-hl="4,5"></div></div>
+  </div>
+</section>
+
+<!-- 7 ========== PASS 2 ========== -->
+<section class="slide">
+  <h2>المرور الثاني: من دون الحدّ الأخير</h2>
+  <div class="cols">
+    <div><div class="small muted">البداية (الأخير رماديّ: لا نلمسه)</div><div data-array="2,6,4,1,5,8" data-name="a" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">2 &gt; 6</code>؟ لا. <code class="i">6 &gt; 4</code> ← نبدّل</div><div data-array="2,4,6,1,5,8" data-name="a" data-hl="1,2" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 1</code> ← نبدّل</div><div data-array="2,4,1,6,5,8" data-name="a" data-hl="2,3" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 5</code> ← نبدّل. انتهى المرور (4 مقارنات)</div><div data-array="2,4,1,5,6,8" data-name="a" data-hl="3,4" data-dim="5"></div></div>
+  </div>
+  <div class="callout ok fragment">استقرّ الحدّ الثاني الأكبر (6) في مكانه.</div>
+</section>
+
+<!-- 9 ========== PASS 3 ========== -->
+<section class="slide">
+  <h2>المرور الثالث والمرور الرابع</h2>
+  <div class="cols">
+    <div>
+      <h3>المرور 3 (3 مقارنات)</h3>
+      <div data-array="2,4,1,5,6,8" data-name="a" data-dim="4,5"></div>
+      <div class="small fragment"><code class="i">2 &gt; 4</code> لا · <code class="i">4 &gt; 1</code> نبدّل · <code class="i">4 &gt; 5</code> لا</div>
+      <div data-array="2,1,4,5,6,8" data-name="a" data-hl="1,2" data-dim="4,5" class="fragment"></div>
+    </div>
+    <div>
+      <h3 class="fragment">المرور 4 (مقارنتان)</h3>
+      <div class="small fragment"><code class="i">2 &gt; 1</code> نبدّل · <code class="i">2 &gt; 4</code> لا</div>
+      <div data-array="1,2,4,5,6,8" data-name="a" data-dim="3,4,5" class="fragment"></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لاحظوا</b>المصفوفة صارت مرتّبة بعد المرور 4. لكن الخوارزمية لا «تعرف» ذلك، وتحتاج مرورًا خامسًا (مقارنة واحدة بلا تبديل) لتتأكّد: <b>n − 1 = 5</b> مرور.</div>
+</section>
+
+<!-- 10 ========== CODE ========== -->
+<section class="slide">
+  <h2>من الفكرة إلى الشيفرة</h2>
+  <pre class="code xs lnum" data-walk="1-2|3|5|7|9-11|1-15"
+       data-caps="عملية تستقبل مصفوفة وترتّبها في مكانها (المصفوفة توجيهة، فالتغيير يبقى بعد العودة)|الحلقة الخارجية: كل دورة منها = مرور واحد (n − 1 مرور)|الحلقة الداخلية: تقف عند الحدّ ما قبل الأخير المستقرّ|الشرط: هل الحدّان المتجاوران بترتيب خاطئ؟|التبديل بواسطة temp|المصفوفة مرتّبة تصاعديًّا بعد انتهاء الحلقتين">
+static void BubbleSort(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+        {
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+        }
+    }
+}
+  </pre>
+</section>
+
+<!-- 11 ========== BOUND ========== -->
+<section class="slide">
+  <h2>لماذا حدّ الحلقة الداخلية <span class="en">n − 1 − i</span> ؟</h2>
+  <p>مثالنا <code class="i">n = 6</code>. كل مرور يُثبّت حدًّا جديدًا في النهاية، فنقارن أقلّ فأقلّ:</p>
+  <table class="trace" data-static>
+    <tr><th>المرور <code class="i">i</code></th><th><code class="i">j</code> يأخذ القيم</th><th>آخر مقارنة</th><th>عدد المقارنات</th></tr>
+    <tr><td>0</td><td>0 … 4</td><td><code class="i">a[4] ↔ a[5]</code></td><td>5</td></tr>
+    <tr><td>1</td><td>0 … 3</td><td><code class="i">a[3] ↔ a[4]</code></td><td>4</td></tr>
+    <tr><td>2</td><td>0 … 2</td><td><code class="i">a[2] ↔ a[3]</code></td><td>3</td></tr>
+    <tr><td>3</td><td>0 … 1</td><td><code class="i">a[1] ↔ a[2]</code></td><td>2</td></tr>
+    <tr><td>4</td><td>0</td><td><code class="i">a[0] ↔ a[1]</code></td><td>1</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">السبب</b>نقرأ <code class="i">a[j + 1]</code>، فيجب أن يبقى <code class="i">j + 1</code> داخل المصفوفة. المجموع: 5+4+3+2+1 = 15.</div>
+</section>
+
+<!-- 12 ========== TRACE ========== -->
+<section class="slide">
+  <h2>جدول تتبّع: المصفوفة {4, 3, 1, 2}</h2>
+  <div class="cols wide-r">
+    <table class="trace">
+      <tr><th>i</th><th>j</th><th>a[j]</th><th>a[j+1]</th><th>تبديل؟</th><th>المصفوفة بعد الخطوة</th></tr>
+      <tr><td>0</td><td>0</td><td>4</td><td>3</td><td>نعم</td><td class="chg">3,4,1,2</td></tr>
+      <tr><td>0</td><td>1</td><td>4</td><td>1</td><td>نعم</td><td class="chg">3,1,4,2</td></tr>
+      <tr><td>0</td><td>2</td><td>4</td><td>2</td><td>نعم</td><td class="chg">3,1,2,4</td></tr>
+      <tr><td>1</td><td>0</td><td>3</td><td>1</td><td>نعم</td><td class="chg">1,3,2,4</td></tr>
+      <tr><td>1</td><td>1</td><td>3</td><td>2</td><td>نعم</td><td class="chg">1,2,3,4</td></tr>
+      <tr><td>2</td><td>0</td><td>1</td><td>2</td><td>لا</td><td>1,2,3,4</td></tr>
+    </table>
+    <div>
+      <div class="callout"><b class="h">كيف نقرأ الجدول؟</b>كل صفّ = مقارنة واحدة. عندما تنتهي الحلقة الداخلية يزداد <code class="i">i</code> و <code class="i">j</code> يبدأ من 0 من جديد.</div>
+      <div class="callout ok fragment"><b class="h">6 مقارنات</b>= 3+2+1 ، وهذا عدد الصفوف.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== FULL PROGRAM ========== -->
+<section class="slide">
+  <h2>برنامج كامل: العمليتان داخل <span class="en">class Program</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int[] arr = { 6, 2, 8, 4, 1, 5 };
+        BubbleSort(arr);
+        foreach (int x in arr)
+            Console.Write(x + " ");
+    }
+    // هنا نضع BubbleSort ← (العمود الآخر)
+}
+    </pre>
+    <pre class="code xs">
+static void BubbleSort(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">1 2 4 5 6 8</div>
+    <div class="callout fragment"><b class="h">لماذا تتغيّر <code class="i">arr</code>؟</b>المصفوفة <b>توجيهة</b>: العملية تعدّل الأصل لا نسخة.</div>
+  </div>
+</section>
+
+<!-- 14 ========== COUNTING ========== -->
+<section class="slide">
+  <h2>كم خطوة يحتاج التصنيف؟</h2>
+  <p>عدد المقارنات في الشيفرة السابقة لا يتعلّق بالقيم، بل بـ <code class="i">n</code> فقط: <code class="i">(n−1) + … + 2 + 1</code>.</p>
+  <table class="cmp">
+    <tr><th>عدد الحدود n</th><th>المقارنات (حسب العدّاد في الشيفرة)</th><th>التبديلات لمصفوفة معكوسة الترتيب</th></tr>
+    <tr class="fragment"><td class="ltr">5</td><td class="ltr">10</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">45</td><td class="ltr">45</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">4950</td><td class="ltr">4950</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">499500</td><td class="ltr">499500</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">حدس رتبة النمو (Big-O)</b>عندما يتضاعف <code class="i">n</code> ×10 يزداد العمل نحو ×100. نقول إن التعقيد من رتبة <code class="i">O(n²)</code>. التبديلات: من 0 (مرتّبة) حتى <code class="i">n(n−1)/2</code> (معكوسة)، أي 15 عندما n = 6.</div>
+</section>
+
+<!-- 15 ========== EARLY EXIT ========== -->
+<section class="slide">
+  <h2>تحسين: الخروج المبكر بعلم <span class="en">swapped</span></h2>
+  <pre class="code xs lnum" data-walk="3|6-9|12|1-13" data-caps="في بداية كل مرور نفترض أننا لن نبدّل شيئًا (ماذا لو كانت المصفوفة مرتّبة أصلًا؟)|أي تبديل يعني أن المصفوفة ليست مرتّبة بعد|مرور كامل بلا أي تبديل: المصفوفة مرتّبة، نخرج بـ break|الحلقة تتوقّف مبكرًا عند أول مرور بلا تبديل">
+for (int i = 0; i &lt; n - 1; i++)
+{
+    bool swapped = false;
+    for (int j = 0; j &lt; n - 1 - i; j++)
+    {
+        if (a[j] &gt; a[j + 1])
+        {
+            int temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+            swapped = true;
+        }
+    }
+    if (!swapped) break;
+}
+  </pre>
+</section>
+
+<section class="slide">
+  <h2>كم وفّر الخروج المبكر؟ (عدد المقارنات)</h2>
+  <table class="cmp">
+    <tr><th>المصفوفة</th><th>بدون <code class="i">swapped</code></th><th>مع <code class="i">swapped</code></th></tr>
+    <tr class="fragment"><td class="ltr">1,2,3,4,5,6 (مرتّبة)</td><td class="ltr">15</td><td class="ltr">5</td></tr>
+    <tr class="fragment"><td class="ltr">2,1,3,4,5,6,7,8 (شبه مرتّبة)</td><td class="ltr">28</td><td class="ltr">13</td></tr>
+    <tr class="fragment"><td class="ltr">6,2,8,4,1,5 (عشوائية)</td><td class="ltr">15</td><td class="ltr">15</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">الخلاصة</b>الأعداد من تشغيل فعلي. في الأسوأ يبقى التعقيد <code class="i">O(n²)</code>، لكن في المصفوفات المرتّبة أو شبه المرتّبة نوفّر كثيرًا. في المرتّبة: <code class="i">n − 1</code> مقارنة فقط.</div>
+</section>
+
+<!-- 16 ========== DESCENDING ========== -->
+<section class="slide">
+  <h2>تصنيف تنازلي: تغيير واحد فقط</h2>
+  <div class="cols">
+    <pre class="code sm">
+if (a[j] &lt; a[j + 1])
+{
+    int temp = a[j];
+    a[j] = a[j + 1];
+    a[j + 1] = temp;
+}
+    </pre>
+    <div>
+      <p>بدّلنا <code class="i">&gt;</code> بـ <code class="i">&lt;</code>: نبدّل الحدّين إذا كان الأيسر <b>أصغر</b>، فيطفو الأصغر إلى النهاية.</p>
+      <p class="fragment"><b>توقّعوا</b> نتيجة تصنيف <code class="i">{6, 2, 8, 4, 1, 5}</code> تنازليًّا:</p>
+      <div class="out fragment">8 6 5 4 2 1</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">قاعدة عامة</b>الشرط في <code class="i">if</code> يقول «متى يكون الحدّان بترتيب <b>خاطئ</b>؟». غيّروه تتغيّر طريقة الترتيب.</div>
+</section>
+
+<!-- 17 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في التصنيف</h2>
+  <div class="cols c3">
+    <div class="callout bad"><b class="h">1) حدّ خاطئ</b><code class="i">j &lt; a.Length</code> فيصل <code class="i">j + 1</code> إلى خارج المصفوفة.
+      <div class="out fragment">Index was outside the bounds of the array.</div></div>
+    <div class="callout bad fragment"><b class="h">2) تبديل بلا temp</b><code class="i">a[j] = a[j+1]; a[j+1] = a[j];</code> يجعل الحدّين متساويين وتضيع قيمة.</div>
+    <div class="callout bad fragment"><b class="h">3) مقارنة بعيدة</b>مقارنة <code class="i">a[j]</code> مع <code class="i">a[i]</code> بدل <code class="i">a[j+1]</code> ليست تصنيف فقاعات: نقارن الجيران فقط.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">وأيضًا</b>نسيان أن <code class="i">temp</code> يُعرَّف <b>داخل</b> الـ <code class="i">if</code> فلا يُرى خارجه، وأن عدد المرورات هو <code class="i">n − 1</code> وليس <code class="i">n</code>.</div>
+</section>
+
+<!-- 18 ========== LINEAR SEARCH RECAP ========== -->
+<section class="slide">
+  <h2>مراجعة: البحث الخطّي</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Find(int[] a, int x)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        if (a[i] == x) return i;
+    return -1;
+}
+    </pre>
+    <div>
+      <p>نفحص الحدود <b>واحدًا واحدًا</b> حتى نجد <code class="i">x</code>. تعمل على أي مصفوفة، مرتّبة أو لا.</p>
+      <p class="fragment">أسوأ حالة: <b>n</b> خطوة (الحدّ في آخر المصفوفة أو غير موجود).</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الترتيب يفتح بابًا جديدًا</b>إذا كانت المصفوفة <b>مرتّبة</b> فهناك طريقة أسرع بكثير: البحث الثنائي (في الجزء المتقدّم).</div>
+</section>
+
+<!-- 19 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p>نفّذنا تصنيف الفقاعات (الشيفرة السابقة) على <code class="i">{9, 4, 7, 1, 3, 6}</code>.</p>
+  <ol>
+    <li>اكتبوا المصفوفة بعد المرور 1 وبعد المرور 2.</li>
+    <li>بعد كم مرورًا تصبح المصفوفة مرتّبة؟ وكم مرورًا ستنفّذ النسخة التي فيها <code class="i">swapped</code>؟</li>
+  </ol>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <div data-array="4,7,1,3,6,9" data-name="after 1"></div>
+      <div data-array="4,1,3,6,7,9" data-name="after 2"></div>
+    </div>
+    <div class="small">بعد المرور 3: <code class="i">1,3,4,6,7,9</code> مرتّبة. النسخة المحسّنة تنفّذ <b>4</b> مرورات: المرور الرابع بلا تبديل فتتوقّف.</div>
+  </details>
+  <div class="src">على نمط: أسئلة التتبّع في الفصل الأول، نموذج 899371</div>
+</section>
+
+<!-- 20 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ما هدف العملية؟</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">تُستدعى <code class="i">Foo</code> على <code class="i">{4, 3, 1, 2}</code>. ماذا تطبع؟ وما هدفها؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static void Foo(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = a.Length - 1; j &gt; i; j--)
+            if (a[j] &lt; a[j - 1])
+            {
+                int t = a[j]; a[j] = a[j - 1]; a[j - 1] = t;
+            }
+        foreach (int x in a)
+            Console.Write(x + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <div class="out">1 4 3 2
+1 2 4 3
+1 2 3 4</div>
+      <div class="small">الحلقة الداخلية تعدّ من النهاية إلى البداية: الحدّ الأصغر «يطفو» إلى اليسار في كل مرور. <b>الهدف:</b> تصنيف المصفوفة تصاعديًّا (تصنيف فقاعات من الاتجاه المعاكس).</div>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «ماذا تعمل العملية؟» في نموذج 899371</div>
+</section>
+
+<!-- 21 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l2">متوسط</span></h2>
+  <p>اكتبوا عملية <code class="i">SortCount</code> تستقبل مصفوفة أعداد صحيحة، ترتّبها تصاعديًّا بتصنيف الفقاعات، وتُرجع <b>عدد التبديلات</b> التي أجرتها. مثال: لـ <code class="i">{5, 1, 4, 2, 8}</code> تُرجع 4 وتصبح المصفوفة <code class="i">{1, 2, 4, 5, 8}</code>.</p>
+  <details class="sol"><summary>الحل</summary>
+    <pre class="code xs">
+static int SortCount(int[] a)
+{
+    int count = 0;
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+                count++;
+            }
+    return count;
+}
+    </pre>
+  </details>
+</section>
+
+<!-- 21b ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">كتابة</span> الوسيط <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا <code class="i">Median(a)</code> تُرجع <b>الوسيط</b> (الحدّ الأوسط بعد التصنيف) لمصفوفة عدد حدودها <b>فردي</b>، <b>دون تغيير</b> المصفوفة <code class="i">a</code>. استعملوا <code class="i">BubbleSort</code> ونسخة من المصفوفة.</p>
+  <div class="cols">
+    <div class="small"><code class="i">{7, 1, 9, 3, 5}</code> ← <b>5</b> (بعد التصنيف: 1 3 5 7 9)</div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int Median(int[] a)
+{
+    int[] c = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        c[i] = a[i];
+    BubbleSort(c);
+    return c[c.Length / 2];
+}
+      </pre>
+      <div class="small">نصنّف <b>نسخة</b> فلا تتغيّر <code class="i">a</code> (النسخ بحلقة كما في B15). الحدّ الأوسط مؤشّره <code class="i">Length / 2</code>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، أسئلة المصفوفات (عملية تستعمل عملية أخرى)</div>
+</section>
+
+<!-- 22 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">كم مقارنة يجريها تصنيف الفقاعات (بلا خروج مبكر) على مصفوفة فيها 7 حدود؟</div>
+    <button class="opt">7</button><button class="opt">14</button><button class="opt">21</button><button class="opt">49</button>
+    <div class="why callout ok"><code class="i">6+5+4+3+2+1 = 21</code>. (القانون <code class="i">n(n−1)/2</code> = 7·6/2.)</div>
+  </div>
+</section>
+
+<!-- 22c ========== ADVANCED DIVIDER ========== -->
+<section class="slide section">
+  <div class="num">متقدّم</div>
+  <h2>الجزء المتقدّم: البحث الثنائي، التصنيف بالإدراج، الدمج</h2>
+  <div class="sub"><span class="tag">متقدّم</span> ليس في صلب المنهاج الأساسي: لمن أنهى الفقاعات وأتقنها</div>
+</section>
+
+<!-- 23 ========== ADVANCED: BINARY IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> البحث الثنائي <span class="en">Binary Search</span></h2>
+  <div class="callout warn"><b class="h">شرط أساسي</b>المصفوفة يجب أن تكون <b>مرتّبة</b>.</div>
+  <p class="fragment">مثل لعبة «خمّن العدد»: نفتح الدفتر في <b>المنتصف</b> فنعرف هل ما نبحث عنه في النصف الأيمن أم الأيسر، ونرمي النصف الآخر كلّه!</p>
+  <ul>
+    <li class="fragment"><code class="i">low</code> و <code class="i">high</code>: حدّا المجال الذي ما زلنا نبحث فيه.</li>
+    <li class="fragment"><code class="i">mid = (low + high) / 2</code>: المنتصف (قسمة صحيحة).</li>
+    <li class="fragment">إن كان <code class="i">a[mid] &lt; x</code> نبحث على اليمين: <code class="i">low = mid + 1</code>. وإن كان أكبر: <code class="i">high = mid − 1</code>.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== BINARY DIAGRAM ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> البحث عن 31 في 11 حدًّا (1)</h2>
+  <div class="small">الخطوة 1: <code class="i">a[5] = 23 &lt; 31</code> ← نذهب يمينًا (<code class="i">low = 6</code>)</div>
+  <div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="0:low,10:high,5:mid" data-hl="5"></div>
+  <div class="fragment"><div class="small">الخطوة 2: <code class="i">a[8] = 36 &gt; 31</code> ← نذهب يسارًا (<code class="i">high = 7</code>)</div><div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="6:low,10:high,8:mid" data-hl="8" data-dim="0,1,2,3,4,5"></div></div>
+</section>
+
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> البحث عن 31 في 11 حدًّا (2)</h2>
+  <div class="small">الخطوة 3: <code class="i">a[6] = 27 &lt; 31</code> ← يمينًا (<code class="i">low = 7</code>)</div>
+  <div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="6:low,7:high,6:mid" data-hl="6" data-dim="0,1,2,3,4,5,8,9,10"></div>
+  <div class="fragment"><div class="small">الخطوة 4: <code class="i">a[7] = 31</code> وجدناه!</div><div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="7:l=h=m" data-hl="7" data-dim="0,1,2,3,4,5,6,8,9,10"></div></div>
+  <div class="callout ok fragment">4 خطوات بدل 8 (الخطّي كان سيفحص 8 حدود).</div>
+</section>
+
+<!-- 25 ========== BINARY CODE + TRACE ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> شيفرة البحث الثنائي وجدول التتبّع (x = 20)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int Binary(int[] a, int x)
+{
+    int low = 0, high = a.Length - 1;
+    while (low &lt;= high)
+    {
+        int mid = (low + high) / 2;
+        if (a[mid] == x) return mid;
+        if (a[mid] &lt; x) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>قرار</th></tr>
+      <tr><td>0</td><td>10</td><td>5</td><td>23</td><td class="chg">high = 4</td></tr>
+      <tr><td>0</td><td>4</td><td>2</td><td>12</td><td class="chg">low = 3</td></tr>
+      <tr><td>3</td><td>4</td><td>3</td><td>15</td><td class="chg">low = 4</td></tr>
+      <tr><td>4</td><td>4</td><td>4</td><td>19</td><td class="chg">low = 5</td></tr>
+      <tr><td>5</td><td>4</td><td colspan="2">low &gt; high</td><td class="chg">return -1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> كم خطوة يحتاج البحث الثنائي؟</h2>
+  <p>كل خطوة <b>تُنصّف</b> المجال. فعدد الخطوات الأقصى نحو <code class="i">log₂ n</code>: كم مرة نقسم n على 2 حتى نصل إلى 1؟</p>
+  <table class="cmp">
+    <tr><th>عدد الحدود n</th><th>خطّي (الأسوأ)</th><th>ثنائي (الأسوأ)</th></tr>
+    <tr class="fragment"><td class="ltr">11</td><td class="ltr">11</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">1000</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1,000,000</td><td class="ltr">20</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">لكن</b>البحث الثنائي يشترط ترتيبًا مسبقًا. إن كنا سنبحث مرة واحدة فقط في مصفوفة غير مرتّبة فالخطّي أرخص من التصنيف ثم البحث.</div>
+</section>
+
+<!-- 26 ========== INSERTION IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> التصنيف بالإدراج <span class="en">Insertion Sort</span></h2>
+  <p>كما نرتّب أوراق اللعب في اليد: نأخذ ورقة جديدة ونُدخلها في مكانها بين الأوراق المرتّبة. (الرمادي: لم نصل إليه بعد)</p>
+  <div class="cols">
+    <div><div class="small muted">البداية: الحدّ الأول وحده مرتّب</div><div data-array="5,2,4,6,1,3" data-name="a" data-dim="1,2,3,4,5"></div></div>
+    <div class="fragment"><div class="small">أدرجنا 2 (أزحنا 5)</div><div data-array="2,5,4,6,1,3" data-name="a" data-hl="0" data-dim="2,3,4,5"></div></div>
+    <div class="fragment"><div class="small">أدرجنا 4</div><div data-array="2,4,5,6,1,3" data-name="a" data-hl="1" data-dim="3,4,5"></div></div>
+    <div class="fragment"><div class="small">6 مكانه صحيح. أدرجنا 1 في البداية</div><div data-array="1,2,4,5,6,3" data-name="a" data-hl="0" data-dim="5"></div></div>
+  </div>
+</section>
+
+<!-- 27 ========== INSERTION CODE ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> شيفرة التصنيف بالإدراج</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3|4-5|6-9|10" data-caps="نبدأ من الحدّ الثاني: i = 1|نحفظ الحدّ الجديد key ونبدأ من جاره الأيسر|ما دام الجار أكبر من key نزيحه خطوة إلى اليمين|نضع key في الفراغ الذي تُرك">
+static void InsertionSort(int[] a)
+{
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        int key = a[i];
+        int j = i - 1;
+        while (j &gt;= 0 &amp;&amp; a[j] &gt; key)
+        {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+    </pre></div>
+    <table class="trace">
+      <tr><th>i</th><th>key</th><th>المصفوفة بعد الإدراج</th></tr>
+      <tr><td>1</td><td>2</td><td class="chg">2,5,4,6,1,3</td></tr>
+      <tr><td>2</td><td>4</td><td class="chg">2,4,5,6,1,3</td></tr>
+      <tr><td>3</td><td>6</td><td>2,4,5,6,1,3</td></tr>
+      <tr><td>4</td><td>1</td><td class="chg">1,2,4,5,6,3</td></tr>
+      <tr><td>5</td><td>3</td><td class="chg">1,2,3,4,5,6</td></tr>
+    </table>
+  </div>
+  <div class="small muted fragment">ترتيب شرط <code class="i">while</code> مهم: نفحص <code class="i">j &gt;= 0</code> أولًا حتى لا نقرأ <code class="i">a[-1]</code>. التعقيد في الأسوأ <code class="i">O(n²)</code> أيضًا.</div>
+</section>
+
+<!-- 28 ========== MERGE IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> دمج مصفوفتين مرتّبتين</h2>
+  <p>معنا <code class="i">a</code> و <code class="i">b</code> مرتّبتان. نريد <code class="i">c</code> مرتّبة فيها كل الحدود. <b>مؤشّران</b> <code class="i">i</code> و <code class="i">j</code> يقفان عند أصغر حدّ لم يُؤخَذ بعد:</p>
+  <div class="cols">
+    <div data-array="2,5,9" data-name="a" data-tags="0:i" data-hl="0"></div>
+    <div data-array="1,5,6,10" data-name="b" data-tags="0:j" data-hl="0"></div>
+  </div>
+  <ul>
+    <li class="fragment">نقارن <code class="i">a[i]</code> مع <code class="i">b[j]</code> وننسخ الأصغر إلى <code class="i">c</code> ونحرّك مؤشّره فقط.</li>
+    <li class="fragment">عندما تنتهي إحدى المصفوفتين ننسخ ما تبقّى من الأخرى كما هو.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">للمعلومة فقط</b>هذه هي خطوة «الدمج» في خوارزمية <b>التصنيف بالدمج</b> (Merge Sort) المشهورة. لن نتناولها كاملة.</div>
+</section>
+
+<!-- 29 ========== MERGE CODE ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> شيفرة الدمج وتتبّعها</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int[] Merge(int[] a, int[] b)
+{
+    int[] c = new int[a.Length + b.Length];
+    int i = 0, j = 0, k = 0;
+    while (i &lt; a.Length &amp;&amp; j &lt; b.Length)
+    {
+        if (a[i] &lt;= b[j]) { c[k] = a[i]; i++; }
+        else { c[k] = b[j]; j++; }
+        k++;
+    }
+    while (i &lt; a.Length) { c[k] = a[i]; i++; k++; }
+    while (j &lt; b.Length) { c[k] = b[j]; j++; k++; }
+    return c;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>الأخذ</th><th>i</th><th>j</th><th>c</th></tr>
+      <tr><td>1 من b</td><td>0</td><td class="chg">1</td><td>1</td></tr>
+      <tr><td>2 من a</td><td class="chg">1</td><td>1</td><td>1,2</td></tr>
+      <tr><td>5 من a</td><td class="chg">2</td><td>1</td><td>1,2,5</td></tr>
+      <tr><td>5 من b</td><td>2</td><td class="chg">2</td><td>1,2,5,5</td></tr>
+      <tr><td>6 من b</td><td>2</td><td class="chg">3</td><td>1,2,5,5,6</td></tr>
+      <tr><td>9 من a</td><td class="chg">3</td><td>3</td><td>1,2,5,5,6,9</td></tr>
+    </table>
+  </div>
+  <div class="small fragment">انتهت <code class="i">a</code> (i = 3)، فالحلقة الأخيرة تنسخ الباقي من <code class="i">b</code>: الناتج <code class="i">1,2,5,5,6,9,10</code>. نمرّ على كل حدّ مرة واحدة فقط: <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 29b ========== ADV EXAM ========== -->
+<section class="slide exam">
+  <h2><span class="tag">متقدّم</span> سؤال: تتبّع البحث الثنائي <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في <code class="i">{2, 7, 11, 19, 25, 33, 40, 51}</code>: تتبّعوا <code class="i">Binary(a, 40)</code> وبيّنوا كم مرّة تُنفَّذ الحلقة. ثم: ماذا يحدث مع <code class="i">Binary(a, 5)</code>؟</p>
+  <div class="cols">
+    <div data-array="2,7,11,19,25,33,40,51" data-name="a"></div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>قرار</th></tr>
+        <tr><td>0</td><td>7</td><td>3</td><td>19</td><td>low = 4</td></tr>
+        <tr><td>4</td><td>7</td><td>5</td><td>33</td><td>low = 6</td></tr>
+        <tr><td>6</td><td>7</td><td>6</td><td>40</td><td>return 6</td></tr>
+      </table>
+      <div class="small">3 دورات وتُرجع <b>6</b>. أمّا العدد 5 فيعطي <b>-1</b> بعد 3 دورات (غير موجود).</div>
+    </details>
+  </div>
+  <div class="src">تدريب بأسلوب أسئلة التتبّع (نموذج 899371)</div>
+</section>
+
+<!-- 29c ========== ADV QUIZ ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> اختبار سريع <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">كم دورة تحتاج الحلقة في البحث الثنائي في أسوأ حالة على مصفوفة مرتّبة فيها 1000 حدّ؟</div>
+    <button class="opt">1000</button><button class="opt">10</button><button class="opt">500</button><button class="opt">100</button>
+    <div class="why callout ok">كل دورة تنصّف المجال: <code class="i">2¹⁰ = 1024 ≥ 1000</code> فنحو 10 دورات (مقابل 1000 في البحث الخطّي).</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>تصنيف الفقاعات:</b> نقارن الجيران ونبدّل، فيطفو الأكبر إلى النهاية. حلقتان: <code class="i">i</code> للمرورات (<code class="i">n−1</code>) و <code class="i">j &lt; n−1−i</code> للمقارنات.</li>
+    <li>التبديل يحتاج <code class="i">temp</code>. تنازلي = نعكس شرط المقارنة.</li>
+    <li>العمل نحو <code class="i">n²</code>: <code class="i">n(n−1)/2</code> مقارنة. <code class="i">swapped</code> يوقف المرورات الزائدة.</li>
+    <li>البحث الخطّي يعمل دائمًا (حتى <code class="i">n</code> خطوة). <span class="tag">متقدّم</span> الثنائي: مصفوفة مرتّبة فقط، نحو <code class="i">log₂ n</code> خطوة.</li>
+    <li><span class="tag">متقدّم</span> الإدراج: ندخل كل حدّ في مكانه من الجزء المرتّب. الدمج: مؤشّران على مصفوفتين مرتّبتين.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <ol>
+    <li><span class="lvl l1">سهل</span> تتبّعوا يدويًّا تصنيف الفقاعات على <code class="i">{5, 3, 4, 1, 2}</code> وارسموا المصفوفة بعد كل مرور.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تصنّف مصفوفة أعداد تنازليًّا، واطبعوا المصفوفة بعد كل مرور.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">IsSorted</code> تُرجع <code class="i">true</code> إذا كانت المصفوفة مرتّبة تصاعديًّا، ثم استعملوها لإنهاء التصنيف.</li>
+    <li><span class="lvl l2">متوسط</span> صنّفوا مصفوفة علامات ثم اطبعوا أعلى علامة وأدنى علامة، وكم علامة أكبر من المتوسط.</li>
+    <li><span class="lvl l3">صعب</span> <span class="tag">متقدّم</span> تتبّعوا البحث الثنائي عن 7 وعن 40 في <code class="i">{2, 7, 11, 19, 25, 33, 40, 51}</code>، ثم عدّلوا التصنيف بالإدراج ليصنّف تنازليًّا.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: عدّلوا تصنيف الفقاعات ليمرّ في الاتجاهين بالتناوب (يمينًا ثم يسارًا)، وقارنوا عدد المقارنات.</li>
+  </ol>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 2) descending, print each pass
+static void SortDesc(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &lt; a[j + 1])
+            {
+                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+            }
+        foreach (int x in a) Console.Write(x + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <pre class="code xxs">
+// 3) IsSorted
+static bool IsSorted(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        if (a[i] &gt; a[i + 1]) return false;
+    return true;
+}
+// first line inside the passes loop:
+//   if (IsSorted(a)) break;
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out">3 4 1 2 5
+3 1 2 4 5
+1 2 3 4 5</div>
+    <div class="small"><b>البند 1:</b> المصفوفة بعد المرور 1 ثم 2 ثم 3 (8 تبديلات في المجموع). والبند 2 (تنازلي) على المثال نفسه يطبع <code class="i">5 4 3 2 1</code> في كل مرور من المرورات الأربعة (صارت مرتّبة تنازليًّا من المرور الأول).</div>
+  </div>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 4) after BubbleSort(m):
+int max = m[m.Length - 1];
+int min = m[0];
+double sum = 0;
+foreach (int v in m) sum += v;
+double avg = sum / m.Length;
+int cnt = 0;
+foreach (int v in m)
+    if (v &gt; avg) cnt++;
+    </pre>
+    <pre class="code xs">
+// 5) descending insertion: flip the while test
+while (j &gt;= 0 &amp;&amp; a[j] &lt; key)
+{
+    a[j + 1] = a[j];
+    j--;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b>على <code class="i">{72,95,64,88,95,70}</code>: الأدنى 64، الأعلى 95، المتوسط 80.67، فوق المتوسط: 3. البحث الثنائي: <code class="i">Binary(a,7)</code> ← 1 بعد دورتين، و <code class="i">Binary(a,40)</code> ← 6 بعد 3 دورات. الإدراج التنازلي لـ <code class="i">{2,7,11,19}</code> ← <code class="i">19 11 7 2</code>. التحدّي ★: مرور يمينيّ (الأكبر إلى النهاية) ثم مرور يساريّ (الأصغر إلى البداية) بالتناوب: الشيفرة والتتبّع في الشريحة التالية.</div>
+</section>
+
+<!-- 35b ========== HOMEWORK SOLUTION ★ COCKTAIL ========== -->
+<section class="slide">
+  <h2>حلّ التحدّي ★: التصنيف بالاتجاهين (الكوكتيل) <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="6-10|11-15" data-caps="مرور يمينيّ: يدفع الأكبر إلى النهاية ثم نقلّص hi|مرور يساريّ: يسحب الأصغر إلى البداية ثم نزيد lo. إن لم يحدث تبديل في أحد المرورين نتوقّف">
+static void Cocktail(int[] a)
+{
+    int lo = 0, hi = a.Length - 1;
+    while (lo &lt; hi)
+    {
+        bool swapped = false;
+        for (int j = lo; j &lt; hi; j++)
+            if (a[j] &gt; a[j + 1]) { Swap(a, j, j + 1); swapped = true; }
+        hi--;
+        if (!swapped) break;
+        swapped = false;
+        for (int j = hi; j &gt; lo; j--)
+            if (a[j - 1] &gt; a[j]) { Swap(a, j - 1, j); swapped = true; }
+        lo++;
+        if (!swapped) break;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">تتبّع على <code class="i">{2,3,4,5,6,7,8,1}</code>:</p>
+      <table class="trace xs">
+        <tr><th>المرور</th><th>المصفوفة بعده</th><th>مقارنات</th></tr>
+        <tr><td>يمين</td><td class="ltr">2 3 4 5 6 7 1 8</td><td>7</td></tr>
+        <tr><td>يسار</td><td class="ltr">1 2 3 4 5 6 7 8</td><td>6</td></tr>
+        <tr><td>يمين</td><td class="ltr">1 2 3 4 5 6 7 8</td><td>5</td></tr>
+      </table>
+      <div class="callout ok small fragment"><b class="h">المقارنة</b>الكوكتيل: <b>18</b> مقارنة. الفقاعات بالخروج المبكر: <b>28</b> (العدد <code class="i">1</code> يتحرّك خانة واحدة في كل مرور). <code class="i">Swap</code> من الدرس B14.</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

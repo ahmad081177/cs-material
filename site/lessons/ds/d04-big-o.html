@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مقدّمة في الكفاءة: تعقيدات زمن التشغيل (Big-O)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="4">
+<meta name="lesson:id" content="D04">
+<meta name="lesson:summary" content="كيف نقيس سرعة الخوارزمية دون ساعة؟ عدّ الخطوات، الرتب O(1) و O(log n) و O(n) و O(n²)، أفضل وأسوأ حالة، التعقيد في الحلقات المتداخلة والاستدعاء الذاتي، وأسئلة «ما تعقيد زمن التشغيل؟» في الامتحان.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>مقدّمة في الكفاءة</h1>
+  <div class="sub">تعقيدات زمن التشغيل <span class="en">Big-O</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D04</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>دليل هاتف فيه مليون اسم</h2>
+  <p>تريدون العثور على اسم «سلمى». عندكم طريقتان:</p>
+  <div class="cols">
+    <div class="callout"><b class="h">الطريقة 1: من أوّل صفحة</b>نفحص الأسماء واحدًا بعد الآخر حتى نجد سلمى. في الأسوأ: <b>1,000,000</b> فحص.</div>
+    <div class="callout ok fragment"><b class="h">الطريقة 2: نفتح في الوسط</b>الأسماء مرتّبة، فنُهمل نصف الدليل بعد كل فحص. في الأسوأ: <b>20</b> فحصًا فقط!</div>
+  </div>
+  <p class="fragment">كلتا الطريقتين تعطيان الجواب الصحيح. الفرق في <b>الكفاءة</b>. في هذا الدرس نتعلّم كيف نقيسها ونتكلّم عنها بلغة دقيقة.</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح لماذا نقيس الكفاءة بعدد الخطوات بدل الثواني، وما معنى حجم المُدخَل <code class="i">n</code>.</li>
+    <li class="fragment">عدّ مرّات تنفيذ جسم حلقة تكرار (بسيطة، متداخلة، تقسم على 2) وتحويلها إلى رتبة نمو.</li>
+    <li class="fragment">التمييز بين <code class="i">O(1)</code> و <code class="i">O(log n)</code> و <code class="i">O(n)</code> و <code class="i">O(n²)</code>.</li>
+    <li class="fragment">التمييز بين أفضل حالة وأسوأ حالة (البحث الخطّي والبحث الثنائي).</li>
+    <li class="fragment">الإجابة عن سؤال «ما تعقيد زمن التشغيل للعملية؟ علّلوا» كما يُطرح في الامتحان.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>كيف نقيس الكفاءة؟</h2>
+</section>
+
+<!-- 5 ========== NOT SECONDS ========== -->
+<section class="slide">
+  <h2>لماذا لا نقيس بالثواني؟</h2>
+  <ul>
+    <li class="fragment">الحاسوب القديم أبطأ من الجديد، والبرنامج نفسه يعطي زمنًا مختلفًا على كل جهاز.</li>
+    <li class="fragment">الزمن يتغيّر مع ما يعمله الجهاز في اللحظة نفسها.</li>
+    <li class="fragment">نريد مقياسًا <b>لا يتعلّق بالجهاز</b>، بل بالخوارزمية نفسها.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>نعدّ <b>عدد الخطوات الأساسية</b> (عملية حسابية، مقارنة، إسناد، قراءة خانة) كدالّة في <b>حجم المُدخَل</b> <code class="i">n</code>: عدد حدود المصفوفة، أو عدد حدود الراصة، أو قيمة العدد.</div>
+  <div class="callout fragment"><b class="h">اصطلاح</b>سنسمّي «<b>تعقيد زمن التشغيل</b>» (<span class="en">Time Complexity</span>) كيف <b>يكبر</b> عدد الخطوات حين يكبر <code class="i">n</code>.</div>
+</section>
+
+<!-- 6 ========== COUNT LOOP BODY ========== -->
+<section class="slide">
+  <h2>أبسط مثال: كم مرّة يُنفَّذ جسم الحلقة؟</h2>
+  <div class="cols wide-r">
+    <pre class="code sm lnum">
+static int Count(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        c++;
+    }
+    return c;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt; 4</th><th>c</th></tr>
+      <tr><td>0</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>1</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>4</td><td>false</td><td>4</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment">للمُدخَل <code class="i">n = 4</code> يُنفَّذ الجسم <b>4</b> مرّات. وعمومًا <b><code class="i">n</code> مرّة</b>. عدد الخطوات يتناسب مع <code class="i">n</code>.</div>
+</section>
+
+<!-- 7 ========== GROWTH TABLE F1 ========== -->
+<section class="slide">
+  <h2>نشغّل ونعدّ: العدد ينمو مع <span class="en">n</span></h2>
+  <p class="small">شغّلنا <code class="i">Count(n)</code> بعدّة قيم، وهذه عدد مرّات تنفيذ الجسم:</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr class="fragment"><td>عدد المرّات</td><td class="ltr">4</td><td class="ltr">8</td><td class="ltr">16</td><td class="ltr">100</td><td class="ltr">1000</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">الملاحظة</b>إذا ضاعفنا <code class="i">n</code> تضاعف العدد. هذا النمو <b>الخطّي</b> نكتبه <code class="i">O(n)</code> ونقرأ «رتبة <code class="i">n</code>».</div>
+  <div class="callout warn fragment"><b class="h">لا يهمّنا العدد الدقيق</b>يهمّنا <b>شكل النمو</b>: ماذا يحدث للعدد حين يكبر <code class="i">n</code> كثيرًا.</div>
+</section>
+
+<!-- 8 ========== DROP CONSTANTS ========== -->
+<section class="slide">
+  <h2>نهمل الثوابت والحدود الصغيرة</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Goo(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; 3 * n + 5; i++)
+        c++;
+    return c;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>عدد المرّات</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">17</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">53</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">305</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">3005</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>العدد هو <code class="i">3n + 5</code>. حين يكبر <code class="i">n</code> يصبح <code class="i">5</code> بلا قيمة، و <code class="i">3</code> مجرّد معامل. النمو ما زال خطّيًا: <b><code class="i">O(n)</code></b>.</div>
+</section>
+
+<!-- 9 ========== RULES ========== -->
+<section class="slide">
+  <h2>قواعد التبسيط (<span class="en">Big-O</span>)</h2>
+  <table class="cmp">
+    <tr><th>العدد الدقيق للخطوات</th><th>الرتبة</th><th>ماذا فعلنا؟</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">7</code></td><td class="ltr"><code class="i">O(1)</code></td><td>عدد ثابت لا يتعلّق بـ <code class="i">n</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3n + 5</code></td><td class="ltr"><code class="i">O(n)</code></td><td>حذفنا الثابت <code class="i">5</code> والمعامل <code class="i">3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n² + 10n</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>أبقينا الحدّ <b>الأكبر نموًّا</b> فقط</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n(n-1)/2</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>الحدّ الأكبر <code class="i">n²/2</code> ثم حذف <code class="i">1/2</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">باختصار</b>نكتب رتبة النمو بأبسط صورة: بلا معاملات، وبالحدّ الأقوى فقط.</div>
+</section>
+
+<!-- 10 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الرتب الشائعة</h2>
+</section>
+
+<!-- 11 ========== O(1) ========== -->
+<section class="slide">
+  <h2><span class="en">O(1)</span>: عدد ثابت من الخطوات</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int First(int[] a)
+{
+    return a[0];
+}
+
+static void Swap(int[] a, int i, int j)
+{
+    int t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+}
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment">مهما كبرت المصفوفة (10 أو مليون حدّ) عدد الخطوات <b>نفسه</b>.</li>
+        <li class="fragment">قراءة <code class="i">a[i]</code> وكتابتها: <code class="i">O(1)</code>.</li>
+        <li class="fragment">أعمال الراصة والدور <code class="i">Push, Pop, Top, Insert, Remove, Head, IsEmpty</code>: <code class="i">O(1)</code> (في الدرسين القادمين).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== O(n) MAX ========== -->
+<section class="slide">
+  <h2><span class="en">O(n)</span>: مرور واحد على المُدخَل</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Max(int[] a)
+{
+    int m = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &gt; m)
+            m = a[i];
+    }
+    return m;
+}
+    </pre>
+    <div>
+      <p><code class="i">Max(new int[]{4, 9, 2, 7})</code></p>
+      <div class="out fragment">9</div>
+      <p class="fragment small">الحلقة تدور <code class="i">n - 1</code> مرّة، وفي كل دورة عدد ثابت من الخطوات.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">النتيجة</b>الزمن <code class="i">(n-1)·c</code> ← <b><code class="i">O(n)</code></b>. أيّ حلقة <code class="i">for</code> تمرّ على كل حدود المصفوفة مرّة واحدة وتعمل <code class="i">O(1)</code> في الدورة هي <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 13 ========== STEP SIZE ========== -->
+<section class="slide">
+  <h2>قفزات ثابتة: ما زالت <span class="en">O(n)</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i += 2)
+{
+    c++;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>مرّات التنفيذ</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">2</td></tr>
+      <tr class="fragment"><td class="ltr">8</td><td class="ltr">4</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">50</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">500</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>العدد <code class="i">n/2</code> نصف الحجم، لكنه ما زال <b>يتناسب مع <code class="i">n</code></b> فالرتبة <code class="i">O(n)</code>. الخطوة <code class="i">i += 2</code> أو <code class="i">i += 5</code> لا تغيّر الرتبة. (الفرق يظهر عند <code class="i">i *= 2</code>، بعد قليل.)</div>
+</section>
+
+<!-- 14 ========== SEQUENTIAL ========== -->
+<section class="slide">
+  <h2>حلقتان متتاليتان: نجمع</h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i++)
+    c++;
+for (int j = 0; j &lt; n; j++)
+    c++;
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>مرّات التنفيذ</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">8</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">32</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">2000</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>الحلقات <b>المتتالية</b> تُجمَع: <code class="i">n + n = 2n</code> ← <code class="i">O(n)</code>. وإذا كانت إحداهما <code class="i">n</code> والثانية <code class="i">n²</code> فالمجموع <code class="i">n + n²</code> (نتائج التشغيل: 20 لـ <code class="i">n=4</code>، و 1,001,000 لـ <code class="i">n=1000</code>) ← <code class="i">O(n²)</code> لأن الأقوى يطغى.</div>
+</section>
+
+<!-- 15 ========== NESTED ========== -->
+<section class="slide">
+  <h2><span class="en">O(n²)</span>: حلقة داخل حلقة</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|1-3" data-caps="الحلقة الخارجية: n دورة|الداخلية: n دورة لكل دورة خارجية|الجسم ينفَّذ مرّات كثيرة|المجموع: n · n">
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        c++;
+    </pre>
+    <div>
+      <p class="small"><code class="i">n = 3</code> ← الأزواج <code class="i">(i,j)</code> المُنفَّذة (من تشغيل فعليّ)، وآخر سطر عدد الأزواج:</p>
+      <div class="out fragment">(0,0) (0,1) (0,2)
+(1,0) (1,1) (1,2)
+(2,0) (2,1) (2,2)
+9</div>
+    </div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr><td>الخطوات</td><td class="ltr">16</td><td class="ltr">64</td><td class="ltr">256</td><td class="ltr">10000</td><td class="ltr">1000000</td></tr>
+  </table>
+</section>
+
+<!-- 16 ========== DEPENDENT NESTED ========== -->
+<section class="slide">
+  <h2>حلقة داخلية تعتمد على الخارجية</h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; i; j++)
+        c++;
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>مرّات التنفيذ</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">6</td></tr>
+      <tr class="fragment"><td class="ltr">8</td><td class="ltr">28</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">120</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">4950</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">499500</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">لماذا؟</b>الداخلية تدور <code class="i">0, 1, 2, …, n-1</code> مرّة، والمجموع <code class="i">n(n-1)/2</code> (ولاحظوا أن 4950 = 100·99/2). نحذف <code class="i">1/2</code> فالرتبة <b><code class="i">O(n²)</code></b>، أي أن نصف المربّع ما زال تربيعيًّا.</div>
+</section>
+
+<!-- 17 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>القسمة على 2: اللوغاريتم</h2>
+</section>
+
+<!-- 18 ========== HALVING ========== -->
+<section class="slide">
+  <h2>حلقة تقسم على 2 في كل دورة</h2>
+  <div class="cols wide-r">
+    <pre class="code sm lnum">
+static int Half(int n)
+{
+    int c = 0;
+    while (n &gt; 1)
+    {
+        n = n / 2;
+        c++;
+    }
+    return c;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n (بعد القسمة)</th><th>c</th></tr>
+      <tr><td>16 (قبل)</td><td>0</td></tr>
+      <tr><td>8</td><td class="chg">1</td></tr>
+      <tr><td>4</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td class="chg">3</td></tr>
+      <tr><td>1</td><td class="chg">4</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>في كل دورة يصغر <code class="i">n</code> إلى النصف، فنحتاج عددًا قليلًا جدًّا من الدورات: <code class="i">Half(16) = 4</code> لأن <code class="i">2⁴ = 16</code>.</div>
+</section>
+
+<!-- 19 ========== LOG TABLE ========== -->
+<section class="slide">
+  <h2>عدد الدورات ينمو ببطء شديد</h2>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr class="fragment"><td>القسمة على 2: <code class="i">while (n &gt; 1) n /= 2</code></td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">6</td><td class="ltr">9</td></tr>
+    <tr class="fragment"><td>الضرب في 2: <code class="i">for (i = 1; i &lt; n; i *= 2)</code></td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">7</td><td class="ltr">10</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h"><code class="i">O(log n)</code></b>عدد الدورات تقريبًا <code class="i">log₂ n</code>: كم مرّة نقسم <code class="i">n</code> على 2 حتى نصل إلى 1. تضاعف <code class="i">n</code> يضيف دورة <b>واحدة</b> فقط!</div>
+  <div class="callout warn fragment"><b class="h">الحلقة التي تضرب أو تقسم</b>(<code class="i">i *= 2</code> أو <code class="i">n /= 2</code> أو <code class="i">n /= 10</code>) هي <code class="i">O(log n)</code>، وليست <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 20 ========== BINARY SEARCH TRACE ========== -->
+<section class="slide">
+  <h2>البحث الثنائي: نصف المجال في كل خطوة <span class="tag">متقدّم</span></h2>
+  <div data-array="3,8,15,16,23,42,50,61" data-name="a"></div>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int lo = 0, hi = a.Length - 1;
+while (lo &lt;= hi)
+{
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] &lt; x) lo = mid + 1;
+    else hi = mid - 1;
+}
+return -1;
+    </pre>
+    <table class="trace sm">
+      <tr><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+      <tr><td>0</td><td>7</td><td>3</td><td>16</td></tr>
+      <tr><td>4</td><td>7</td><td>5</td><td>42</td></tr>
+      <tr><td>6</td><td>7</td><td>6</td><td>50</td></tr>
+      <tr><td>7</td><td>7</td><td>7</td><td class="chg">61 ✓</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">البحث عن <code class="i">x = 61</code>: المجال انحصر من 8 حدود إلى 4 ثم 2 ثم 1: أربع فحوص.</p>
+</section>
+
+<!-- 21 ========== LINEAR VS BINARY ========== -->
+<section class="slide">
+  <h2>أسوأ حالة: خطّي مقابل ثنائي</h2>
+  <p class="small">عدد الفحوص في <b>أسوأ</b> حالة (القيمة غير موجودة)، من تشغيل فعليّ على مصفوفات مرتّبة:</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th>بحث خطّي <code class="i">O(n)</code></th><th>بحث ثنائي <code class="i">O(log n)</code></th></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">10</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">100</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">1000</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1,000,000</td><td class="ltr">20</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">عودة إلى دليل الهاتف</b>مليون اسم: 20 فحصًا بدل مليون. لكن البحث الثنائي يشترط أن تكون المصفوفة <b>مرتّبة</b>.</div>
+</section>
+
+<!-- 22 ========== BEST WORST AVG ========== -->
+<section class="slide">
+  <h2>أفضل حالة وأسوأ حالة ومتوسّط</h2>
+  <p class="small">نفس العملية قد تأخذ زمنًا مختلفًا حسب <b>المُدخَل</b> وليس حسب حجمه فقط. البحث الخطّي عن <code class="i">x</code> في <code class="i">{3, 8, 15, 16, 23, 42, 50, 61}</code> (<code class="i">n = 8</code>):</p>
+  <table class="cmp">
+    <tr><th>x</th><th>الحالة</th><th>عدد الفحوص</th></tr>
+    <tr class="fragment"><td class="ltr">3</td><td>أفضل حالة: في الخانة الأولى</td><td class="ltr">1 &nbsp; <code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr">50</td><td>حالة عادية: في المنتصف تقريبًا</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td class="ltr">61</td><td>أسوأ حالة: في الخانة الأخيرة</td><td class="ltr">8 &nbsp; <code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr">7</td><td>أسوأ حالة: غير موجودة</td><td class="ltr">8 &nbsp; <code class="i">O(n)</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">في الامتحان</b>إذا لم يُحدَّد غير ذلك، «تعقيد زمن التشغيل» يعني تعقيد <b>أسوأ حالة</b>. اذكروا ذلك في التعليل.</div>
+</section>
+
+<!-- 23 ========== SECTION 4 ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>التعقيد مع الاستدعاء الذاتي</h2>
+</section>
+
+<!-- 24 ========== FACT ========== -->
+<section class="slide">
+  <h2>عملية تراجعية خطّية: <span class="en">Fact</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Fact(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return n * Fact(n - 1);
+}
+    </pre>
+    <div>
+      <table class="cmp">
+        <tr><th class="ltr">n</th><th>عدد الاستدعاءات</th></tr>
+        <tr class="fragment"><td class="ltr">5</td><td class="ltr">5</td></tr>
+        <tr class="fragment"><td class="ltr">10</td><td class="ltr">10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">الطريقة</b>(عدد الاستدعاءات) × (عمل كل استدعاء). هنا <code class="i">n</code> استدعاء، وكل استدعاء <code class="i">O(1)</code> ← <b><code class="i">O(n)</code></b>. (راجعوا D01–D02.)</div>
+</section>
+
+<!-- 25 ========== FIB ========== -->
+<section class="slide">
+  <h2>استدعاءان في كل مرّة: <span class="en">Fib</span> <span class="tag">للاطّلاع</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Fib(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>عدد الاستدعاءات</th></tr>
+      <tr class="fragment"><td class="ltr">5</td><td class="ltr">15</td></tr>
+      <tr class="fragment"><td class="ltr">10</td><td class="ltr">177</td></tr>
+      <tr class="fragment"><td class="ltr">20</td><td class="ltr">21,891</td></tr>
+      <tr class="fragment"><td class="ltr">30</td><td class="ltr">2,692,537</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">نمو انفجاري</b>زيادة <code class="i">n</code> من 20 إلى 30 ضربت العدد بنحو 123 (من 21,891 إلى 2,692,537). هذا نمو <b>أُسّي</b> (exponential)، أسوأ بكثير من <code class="i">O(n²)</code>. في الامتحان يكفي أن تعرفوا أنه «بطيء جدًّا» وأن السبب تكرار حساب نفس القيم.</div>
+</section>
+
+<!-- 25b ========== RECURSION SUMMARY ========== -->
+<section class="slide">
+  <h2>تعقيد العمليات التراجعية في الدروس السابقة</h2>
+  <p class="small">القاعدة: <b>عدد الاستدعاءات × عمل كل استدعاء</b>. (الأعداد من تشغيل فعليّ.)</p>
+  <table class="cmp">
+    <tr><th>العملية</th><th>عدد الاستدعاءات</th><th>عمل الاستدعاء</th><th>التعقيد</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Sum(n)</code>، <code class="i">Fact(n)</code>، <code class="i">SumArr</code></td><td class="ltr">n + 1</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Power(m, n)</code></td><td class="ltr">n + 1</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">PowerFast(m, n)</code></td><td><code class="i">6</code> عند <code class="i">n = 30</code></td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">CountDigits(n)</code></td><td>عدد أرقام <code class="i">n</code></td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">BinSearch</code></td><td>20 على الأكثر لمليون حدّ</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Tri(n)</code> (حلقة داخلها)</td><td class="ltr">n + 1</td><td>حتى <code class="i">O(n)</code></td><td class="ltr"><code class="i">O(n²)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Fib(n)</code>، <code class="i">What(n)</code></td><td><code class="i">2<sup>n+1</sup> - 1</code> (للعملية What)</td><td class="ltr">O(1)</td><td>أُسّي</td></tr>
+  </table>
+</section>
+
+<!-- X1 ========== RECURSION + HELPER ========== -->
+<section class="slide">
+  <h2>تراجعية تستدعي عملية مساعدة: كم الكلفة؟</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Total(int n)
+{
+    if (n == 0)
+        return 0;
+    return Count(n) + Total(n - 1);
+}
+static int Count(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+        c++;
+    return c;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>استدعاءات <span class="en">Total</span></th><th>خطوات حلقة <span class="en">Count</span></th></tr>
+      <tr class="fragment"><td class="ltr">5</td><td class="ltr">6</td><td class="ltr">15</td></tr>
+      <tr class="fragment"><td class="ltr">10</td><td class="ltr">11</td><td class="ltr">55</td></tr>
+      <tr class="fragment"><td class="ltr">20</td><td class="ltr">21</td><td class="ltr">210</td></tr>
+      <tr class="fragment"><td class="ltr">40</td><td class="ltr">41</td><td class="ltr">820</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">101</td><td class="ltr">5050</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><span class="small"><b>لا نقول «كل استدعاء <code class="i" dir="ltr">O(1)</code>»:</b> الاستدعاء رقم <code class="i" dir="ltr">k</code> يستدعي <code class="i" dir="ltr">Count(k)</code> التي تكلّف <code class="i" dir="ltr">k</code> خطوة. المجموع <code class="i" dir="ltr">n + (n-1) + ... + 1</code> ← <b><code class="i" dir="ltr">O(n²)</code></b>. لو كانت المساعدة <code class="i" dir="ltr">O(1)</code> لبقيت <code class="i" dir="ltr">O(n)</code>. (الجدول من تشغيل فعليّ.)</span></div>
+</section>
+
+<!-- X2 ========== EXAM RECURSION + HELPER ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان: التراجعية مع المساعِدة <span class="tag">تعقيد</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><code class="i" dir="ltr">Loop(n)</code> حلقة تنفّذ <code class="i" dir="ltr">n</code> خطوة، و<code class="i" dir="ltr">Const(n)</code> تنفّذ 3 خطوات دائمًا. ما تعقيد كل عملية بدلالة <code class="i" dir="ltr">n</code>؟ علّلوا.</p>
+      <pre class="code xxs">
+static int F3(int n, int m)   // call: F3(k, k)
+{
+    if (n == 0) return Loop(m);
+    return F3(n - 1, m);
+}
+static int F4(int n)
+{
+    if (n &lt;= 1) return 0;
+    return Loop(n) + F4(n / 2);
+}
+static int F6(int n)
+{
+    if (n &lt;= 1) return 0;
+    return Const(n) + F6(n / 2);
+}
+      </pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small"><b>F3:</b> <code class="i" dir="ltr">k + 1</code> استدعاءً ثم <code class="i" dir="ltr">Loop(k)</code> <b>مرّة واحدة</b> في النهاية: <code class="i" dir="ltr">k + k</code> ← <code class="i" dir="ltr">O(n)</code>. (من التشغيل: <code class="i" dir="ltr">k = 64</code> ← 65 استدعاءً و64 خطوة.)</p>
+      <p class="small"><b>F4:</b> الاستدعاءات تنصّف <code class="i" dir="ltr">n</code> لكن كل منها يُجري <code class="i" dir="ltr">Loop(n)</code>: الخطوات <code class="i" dir="ltr">n + n/2 + n/4 + ...</code> مجموعها أقلّ من <code class="i" dir="ltr">2n</code> إذن <code class="i" dir="ltr">O(n)</code>، وليس <code class="i" dir="ltr">O(n log n)</code>. من التشغيل: <code class="i" dir="ltr">n = 1000</code> ← 1993 خطوة.</p>
+      <p class="small"><b>F6:</b> عدد الاستدعاءات <code class="i" dir="ltr">log n</code> (10 عند <code class="i" dir="ltr">n = 1000</code>) وكل منها <code class="i" dir="ltr">O(1)</code> (27 خطوة) ← <code class="i" dir="ltr">O(log n)</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2024، سؤال 3 (<span class="en">What / Guess</span>): تعقيد عملية تراجعية تستدعي عملية أخرى.</div>
+</section>
+
+<!-- 26 ========== GROWTH COMPARISON ========== -->
+<section class="slide">
+  <h2>ماذا يحدث عندما <span class="en">n</span> يكبر؟</h2>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">O(1)</th><th class="ltr">O(log n)</th><th class="ltr">O(n)</th><th class="ltr">O(n²)</th></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">1</td><td class="ltr">≈ 3</td><td class="ltr">10</td><td class="ltr">100</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">1</td><td class="ltr">≈ 7</td><td class="ltr">100</td><td class="ltr">10,000</td></tr>
+    <tr class="fragment"><td class="ltr">1,000</td><td class="ltr">1</td><td class="ltr">≈ 10</td><td class="ltr">1,000</td><td class="ltr">1,000,000</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1</td><td class="ltr">≈ 20</td><td class="ltr">1,000,000</td><td class="ltr">10¹²</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">الترتيب من الأسرع إلى الأبطأ</b><span class="ltr"><code class="i">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code></span></div>
+  <p class="small fragment">بحاسوب ينفّذ مليار خطوة في الثانية: <code class="i">O(n²)</code> مع مليون حدّ تحتاج نحو 17 دقيقة، و <code class="i">O(n)</code> تحتاج جزءًا من ألف من الثانية.</p>
+</section>
+
+<!-- 27 ========== RECIPE ========== -->
+<section class="slide">
+  <h2>وصفة: كيف أجد التعقيد؟</h2>
+  <ol>
+    <li class="fragment"><b>حدّدوا <code class="i">n</code></b>: ما حجم المُدخَل؟ (طول المصفوفة، قيمة عدد، عدد حدود الراصة).</li>
+    <li class="fragment"><b>عدّوا</b> كم مرّة يُنفَّذ الجزء المتكرّر الأعمق (جسم الحلقة الداخلية).</li>
+    <li class="fragment">متداخلة ← <b>نضرب</b>. متتالية ← <b>نجمع</b>. نقسم/نضرب بثابت في كل دورة ← <code class="i">log n</code>.</li>
+    <li class="fragment"><b>بسّطوا</b>: احذفوا الثوابت والمعاملات وأبقوا الحدّ الأقوى.</li>
+    <li class="fragment"><b>علّلوا بجملة</b>: «الحلقة تدور <code class="i">n</code> مرّة وفي كل دورة <code class="i">O(1)</code> لذلك <code class="i">O(n)</code>».</li>
+  </ol>
+  <div class="callout fragment small"><b class="h">للراصة والدور</b>الحجم <code class="i">n</code> هو عدد الحدود، وكل <code class="i">Push, Pop, Insert, Remove</code> هي <code class="i">O(1)</code>. فحلقة تدوّر الدور (تُخرج الرأس وتُدخله من جديد) تتكرّر عددًا من المرّات، وسنحسب تعقيدها كما في سؤال الامتحان في الدرس <span class="en">D06</span>.</div>
+</section>
+
+<!-- 28 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في التعقيد</h2>
+  <div class="callout bad fragment"><b class="h">1. «حلقتان = O(n²)»</b>فقط إذا كانتا <b>متداخلتين</b>. المتتاليتان <code class="i">O(n)</code>.</div>
+  <div class="callout bad fragment"><b class="h">2. «<code class="i">i += 2</code> تعطي <code class="i">O(n/2)</code>»</b>لا نكتب <code class="i">O(n/2)</code>؛ الرتبة <code class="i">O(n)</code>. و«حلقة ضرب/قسمة = <code class="i">O(n)</code>» خطأ أيضًا: هي <code class="i">O(log n)</code>.</div>
+  <div class="callout bad fragment"><b class="h">3. عدّ أسطر الكود</b>نعدّ <b>مرّات التنفيذ</b> لا الأسطر. ثلاثة أسطر خارج أي حلقة = <code class="i">O(1)</code>. وننسى أحيانًا الأسوأ حالة: التعقيد يُحسب لأسوأ مُدخَل ولو انتهت العملية مبكّرًا.</div>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">هدف العملية + تعقيدها</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Foo(int[] a)
+{
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        for (int j = i + 1; j &lt; a.Length; j++)
+        {
+            if (a[i] == a[j])
+                c++;
+        }
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(أ) ماذا تُرجِع <code class="i">Foo(new int[]{1,2,1,3,1})</code>؟ (ب) ما هدف العملية؟ (ج) ما تعقيد زمن التشغيل؟ علّلوا.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) تُرجِع <b class="en">3</b> (الأزواج: الخانات <code class="i">0,2</code> و <code class="i">0,4</code> و <code class="i">2,4</code>، كلها 1).</p>
+      <p class="small">(ب) تحسب <b>عدد أزواج الحدود المتساوية</b> في المصفوفة.</p>
+      <p class="small">(ج) <code class="i">O(n²)</code>: الحلقة الخارجية <code class="i">n</code> دورة، والداخلية حتى <code class="i">n-1</code> دورة، فالمجموع <code class="i">n(n-1)/2</code>، وفي كل دورة <code class="i">O(1)</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025، سؤال 2 (ما تعقيد زمن التشغيل؟)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">حلقة تقسم</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Goo(int n)
+{
+    int c = 0;
+    while (n &gt; 0)
+    {
+        c++;
+        n = n / 10;
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(أ) قيمة <code class="i">Goo(90517)</code> ثم <code class="i">Goo(1000000)</code>؟ (ب) هدف العملية؟ (ج) التعقيد بدلالة <code class="i">n</code> (قيمة العدد)؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <b class="en">5</b> ثم <b class="en">7</b>.</p>
+      <p class="small">(ب) تحسب <b>عدد أرقام</b> العدد.</p>
+      <p class="small">(ج) في كل دورة نقسم <code class="i">n</code> على 10 فالحلقة تدور بعدد أرقامه، أي نحو <code class="i">log₁₀ n</code> ← <b><code class="i">O(log n)</code></b>. (بدلالة <b>عدد الأرقام</b> <code class="i">d</code> تكون <code class="i">O(d)</code>.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">أفضل وأسوأ حالة</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static bool Sod(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        if (a[i] &gt; a[i + 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <p class="small">(أ) ماذا تُرجِع لكل من <code class="i">{2,4,4,9}</code> و <code class="i">{5,1,2,3}</code> و <code class="i">{1,2,3,0}</code>؟ (ب) هدفها؟ (ج) تعقيد أفضل حالة وأسوأ حالة؟ أعطوا مثالًا لكلٍّ.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">true</code> ثم <code class="i">false</code> ثم <code class="i">false</code>.</p>
+      <p class="small">(ب) هل المصفوفة <b>مرتّبة تصاعديًّا</b> (غير متناقصة)؟</p>
+      <p class="small">(ج) أفضل حالة <code class="i">O(1)</code>: <code class="i">{5,1,2,3}</code> تتوقّف عند أوّل مقارنة. أسوأ حالة <code class="i">O(n)</code>: مصفوفة مرتّبة، أو خلل في آخر خانتين مثل <code class="i">{1,2,3,0}</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">متقدّم</span> <span class="tag">حلقات مختلطة</span> <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Mmm(int n)
+{
+    int s = 0;
+    for (int i = 1; i &lt;= n; i *= 2)
+    {
+        for (int j = 0; j &lt; i; j++)
+            s++;
+    }
+    return s;
+}
+      </pre>
+      <p class="small">(أ) قيمة <code class="i">Mmm(4)</code> و <code class="i">Mmm(8)</code> و <code class="i">Mmm(16)</code>؟ (ب) ما التعقيد؟ علّلوا.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <b class="en">7</b> ثم <b class="en">15</b> ثم <b class="en">31</b>.</p>
+      <p class="small">(ب) الحلقة الداخلية تدور <code class="i">i</code> مرّة حيث <code class="i">i = 1, 2, 4, …, n</code>. المجموع <code class="i">1+2+4+…+n ≈ 2n</code> ← <b><code class="i">O(n)</code></b>.</p>
+      <p class="small warn">ليست <code class="i">O(n log n)</code>: الداخلية ليست <code class="i">n</code> دورة دائمًا.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما تعقيد <code class="i">for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; 7; j++) c++;</code> ؟</div>
+    <button class="opt ltr">O(1)</button>
+    <button class="opt ltr">O(n²)</button>
+    <button class="opt ltr">O(n)</button>
+    <button class="opt ltr">O(7)</button>
+    <div class="why callout ok">الداخلية ثابتة (7 دورات) فالمجموع <code class="i">7n</code> ← <code class="i">O(n)</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">مصفوفة مرتّبة فيها مليون حدّ. أيّ طريقة بحث تفحص أقل في أسوأ حالة؟</div>
+    <button class="opt">الخطّي: مليون فحص</button>
+    <button class="opt">الثنائي: نحو 20 فحصًا</button>
+    <button class="opt">كلتاهما نفس العدد</button>
+    <div class="why callout ok">البحث الثنائي <code class="i">O(log n)</code>، فيصل إلى نحو 20 فحصًا (تشغيل فعليّ: 20).</div>
+  </div>
+</section>
+
+<!-- 35 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>نقيس الكفاءة بعدد <b>الخطوات</b> كدالة في حجم المُدخَل <code class="i">n</code>، وليس بالثواني.</li>
+    <li>نبسّط: نحذف الثوابت ونُبقي الحدّ الأقوى: <code class="i">3n+5 → O(n)</code>.</li>
+    <li>الرتب: <code class="i">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code>. متداخلة تُضرَب، متتالية تُجمَع، القسمة على ثابت = <code class="i">log n</code>.</li>
+    <li>التعقيد بشكل افتراضي لأسوأ حالة؛ ويمكن تحديد أفضل حالة.</li>
+    <li>في الامتحان: عدّوا مرّات تنفيذ الجسم، ثم اكتبوا الرتبة <b>وعلّلوا بجملة</b>.</li>
+    <li>تراجعية تستدعي عملية مساعدة: (عدد الاستدعاءات) × (كلفة المساعدة في <b>كل</b> استدعاء). مساعدة <code class="i">O(n)</code> داخل <code class="i">n</code> استدعاءً تعطي <code class="i">O(n²)</code>.</li>
+  </ul>
+</section>
+
+<!-- 36 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> جدوا تعقيد كلٍّ من: (أ) <code class="i">for (i = 0; i &lt; n; i += 5) c++;</code> (ب) <code class="i">for (i = n; i &gt;= 1; i /= 3) c++;</code> (ج) <code class="i">for i&lt;n { for j&lt;5 { c++; } }</code></li>
+    <li><span class="lvl l2">متوسط</span> عملية <code class="i">CountPairs(a)</code> تعدّ الأزواج <code class="i">(i, j)</code> مع <code class="i">i &lt; j</code> التي مجموعها صفر. اكتبوها وجدوا تعقيدها.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">HasDuplicate(a)</code> (<code class="i">true</code> إن وُجد حدّان متساويان). ما أفضل وأسوأ حالة؟</li>
+    <li><span class="lvl l3">صعب</span> ★ مصفوفة بحجم <code class="i">n</code>: عملية تجد الحدّ الأكبر ثم الثاني الأكبر بمروريْن متتاليين. ما تعقيدها؟ وهل يمكن بمرور واحد؟</li>
+  </ol>
+  <div class="callout"><b class="h">الحلول</b>في الشريحة التالية، حاولوا قبل أن تنظروا.</div>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 38 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><span class="lvl l1">سهل</span> <b>1.</b> (أ) نحو <code class="i">n/5</code> دورة ← <code class="i">O(n)</code>. (ب) نقسم على 3 كل دورة ← <code class="i">O(log n)</code>. (ج) <code class="i">5n</code> ← <code class="i">O(n)</code>.</p>
+      <p class="small"><span class="lvl l2">متوسط</span> <b>2.</b> حلقتان متداخلتان ← <code class="i">O(n²)</code> (الشيفرة على اليسار، الأولى).</p>
+      <p class="small"><span class="lvl l2">متوسط</span> <b>3.</b> أفضل حالة: الحدّان الأوّلان متساويان ← <code class="i">O(1)</code>. أسوأ حالة (لا تكرار): <code class="i">O(n²)</code>.</p>
+      <p class="small"><span class="lvl l3">صعب</span> <b>4.</b> مروران: <code class="i">n + n = 2n</code> ← <code class="i">O(n)</code>. ويمكن بمرور واحد: متغيّران <code class="i">max1, max2</code> يُحدَّثان في كل دورة، والرتبة <code class="i">O(n)</code> أيضًا (بثابت أصغر).</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+static int CountPairs(int[] a)
+{
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] + a[j] == 0)
+                c++;
+    return c;
+}
+static bool HasDuplicate(int[] a)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j])
+                return true;
+    return false;
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

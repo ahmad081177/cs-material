@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حلقة تكرار داخل حلقة تكرار</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="20">
+<meta name="lesson:id" content="B20">
+<meta name="lesson:summary" content="الحلقات المتداخلة: كيف تُنفَّذ، عدّ مرات التنفيذ، جداول التتبّع، رسم الأشكال، الأزواج، التكرارات في المصفوفة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>حلقة تكرار داخل حلقة تكرار</h1>
+  <div class="sub">الحلقات المتداخلة <span class="en">Nested Loops</span> <span class="tag">متقدّم</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B20</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>الساعة: عقرب الدقائق داخل عقرب الساعات</h2>
+  <p>عقرب الساعات يتحرّك خطوة واحدة (من 1 إلى 2).</p>
+  <p class="fragment">وخلال هذه الخطوة يدور عقرب الدقائق <b>دورة كاملة</b>: 60 خطوة!</p>
+  <p class="fragment">في نصف اليوم: <b class="en">12 × 60 = 720</b> وضعًا مختلفًا للعقربين.</p>
+  <div class="callout fragment"><b class="h">هذه فكرة الدرس</b>حلقة تكرار «خارجية» بطيئة، وداخلها حلقة تكرار «داخلية» تُنهي دورتها كاملة <b>في كل خطوة</b> من الخارجية.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">شرح كيف تُنفَّذ حلقتان متداخلتان، وحساب عدد مرات تنفيذ تعليمة داخلهما.</li>
+    <li class="fragment">بناء <b>جدول تتبّع</b> لحلقتين متداخلتين (حتى مع حدّ داخلي يعتمد على الخارجية).</li>
+    <li class="fragment">كتابة حلقات متداخلة تطبع أشكالًا: مستطيل، مثلّثات، هرم، جدول الضرب.</li>
+    <li class="fragment">حلّ مسائل الأزواج وأزواج الأرقام وإيجاد التكرار في مصفوفة بحلقتين.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>الفكرة: الداخلية تكتمل في كل خطوة خارجية</h2>
+  <div class="callout"><b class="h">القاعدة الذهبية</b>في كل مرة تنفّذ فيها الحلقة الخارجية دورة واحدة، تنفّذ الحلقة الداخلية <b>كل</b> دوراتها من الأول إلى الأخير، ثم نعود للخارجية.</div>
+  <ul>
+    <li class="fragment">الخارجية (<code class="i">i</code>): تتحرّك <b>ببطء</b> — مثل عقرب الساعات.</li>
+    <li class="fragment">الداخلية (<code class="i">j</code>): تتحرّك <b>بسرعة</b> — مثل عقرب الدقائق، وتبدأ من جديد في كل دورة خارجية.</li>
+    <li class="fragment">عدد التنفيذات الكلّي = دورات الخارجية × دورات الداخلية (إذا كان حدّ الداخلية ثابتًا).</li>
+  </ul>
+</section>
+
+<!-- 5 ========== SMALLEST EXAMPLE ========== -->
+<section class="slide">
+  <h2>أصغر مثال: ما الذي يُطبع؟</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code lnum" data-walk="1|2|3|2|3|1"
+         data-caps="الخارجية: i = 1|الداخلية تبدأ: j = 1 ثم j = 2|يُطبع: i=1 j=1 ثم i=1 j=2|الداخلية انتهت. نعود فتصبح i = 2 والداخلية تبدأ من جديد|يُطبع: i=2 j=1 و i=2 j=2|وهكذا حتى i = 3">
+for (int i = 1; i &lt;= 3; i++)
+    for (int j = 1; j &lt;= 2; j++)
+        Console.WriteLine("i=" + i + " j=" + j);
+    </pre>
+    </div>
+    <div class="out fragment">i=1 j=1
+i=1 j=2
+i=2 j=1
+i=2 j=2
+i=3 j=1
+i=3 j=2</div>
+  </div>
+</section>
+
+<!-- 6 ========== TRACE ========== -->
+<section class="slide">
+  <h2>جدول التتبّع: سطر لكل تنفيذ للتعليمة الداخلية</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+for (int i = 1; i &lt;= 3; i++)
+    for (int j = 1; j &lt;= 2; j++)
+        Console.WriteLine(i + " " + j);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>j</th><th>الطباعة</th></tr>
+      <tr><td class="chg">1</td><td class="chg">1</td><td>1 1</td></tr>
+      <tr><td>1</td><td class="chg">2</td><td>1 2</td></tr>
+      <tr><td class="chg">2</td><td class="chg">1</td><td>2 1</td></tr>
+      <tr><td>2</td><td class="chg">2</td><td>2 2</td></tr>
+      <tr><td class="chg">3</td><td class="chg">1</td><td>3 1</td></tr>
+      <tr><td>3</td><td class="chg">2</td><td>3 2</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>العمود <code class="i">i</code> يبقى ثابتًا دورتين: لا يتغيّر إلا بعد أن يمرّ <code class="i">j</code> على كل قيمه. و <code class="i">j</code> يعود إلى 1 مع كل <code class="i">i</code> جديد.</div>
+</section>
+
+<!-- 8 ========== DEPENDENT BOUNDS ========== -->
+<section class="slide">
+  <h2>الحدّ الداخلي يعتمد على الخارجية: <code class="i">j &lt;= i</code></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm">
+for (int i = 1; i &lt;= 3; i++)
+{
+    for (int j = 1; j &lt;= i; j++)
+    {
+        Console.Write(i * j + " ");
+    }
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">1
+2 4
+3 6 9</div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>j</th><th>j &lt;= i</th><th>يُطبع</th></tr>
+      <tr><td class="chg">1</td><td class="chg">1</td><td>true</td><td>1</td></tr>
+      <tr><td>1</td><td class="chg">2</td><td>false</td><td>سطر جديد</td></tr>
+      <tr><td class="chg">2</td><td class="chg">1</td><td>true</td><td>2</td></tr>
+      <tr><td>2</td><td class="chg">2</td><td>true</td><td>4</td></tr>
+      <tr><td>2</td><td class="chg">3</td><td>false</td><td>سطر جديد</td></tr>
+      <tr><td class="chg">3</td><td class="chg">1</td><td>true</td><td>3</td></tr>
+      <tr><td>3</td><td class="chg">2</td><td>true</td><td>6</td></tr>
+      <tr><td>3</td><td class="chg">3</td><td>true</td><td>9</td></tr>
+      <tr><td>3</td><td class="chg">4</td><td>false</td><td>سطر جديد</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 9 ========== COUNTING TABLE ========== -->
+<section class="slide">
+  <h2>تمرين العدّ: كم مرة تُنفَّذ <code class="i">cnt++</code>؟ <span class="lvl l2">متوسط</span></h2>
+  <table class="cmp">
+    <tr><th>الحلقتان</th><th>الحساب</th><th>الناتج</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i = 0..3, j = 0..2</code></td><td><span class="en">4 × 3</span></td><td><b>12</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i = 1..5, j = 1..i</code></td><td><span class="en">1 + 2 + 3 + 4 + 5</span></td><td><b>15</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i = 0..4, j = i..4</code></td><td><span class="en">5 + 4 + 3 + 2 + 1</span></td><td><b>15</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i = 1..3, j = 1, 2, 4, 8</code> (<code class="i">j *= 2</code>)</td><td><span class="en">3 × 4</span></td><td><b>12</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i = 0..4, j = 0..i-1</code></td><td><span class="en">0 + 1 + 2 + 3 + 4</span></td><td><b>10</b></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">القاعدة</b>إذا اعتمد الحدّ الداخلي على <code class="i">i</code> فلا نضرب: <b>نجمع</b> عدد دورات الداخلية في كل قيمة لـ <code class="i">i</code>. (تحقّقنا من الخمسة بتشغيل البرنامج.)</div>
+</section>
+
+<!-- 10 ========== MISTAKES 1 ========== -->
+<section class="slide">
+  <h2>خطآن شائعان في تركيب الحلقتين</h2>
+  <div class="cols">
+    <div>
+      <h3>1) الاسم نفسه للحلقتين</h3>
+      <pre class="code sm">
+for (int i = 0; i &lt; 3; i++)
+    for (int i = 0; i &lt; 2; i++)
+        Console.Write("*");
+      </pre>
+      <div class="out fragment small">error CS0136: A local or parameter named 'i' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter</div>
+      <p class="fragment small">لكلٍّ منهما متغيّر باسم مختلف: <code class="i">i</code> ثم <code class="i">j</code>.</p>
+    </div>
+    <div>
+      <h3 class="fragment">2) نسيان إعادة البداية</h3>
+      <pre class="code sm fragment">
+int j = 0, cnt = 0;
+for (int i = 0; i &lt; 3; i++)
+    while (j &lt; 3) { cnt++; j++; }
+      </pre>
+      <div class="out fragment">3</div>
+      <p class="fragment small">المتوقّع 9! لكن <code class="i">j</code> لم يعد إلى 0 فلم تعمل الداخلية إلا في المرة الأولى. نصفّر <code class="i">j</code> <b>داخل</b> الخارجية.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== SHAPES PRINCIPLE ========== -->
+<section class="slide">
+  <h2>رسم الأشكال: ثلاث قواعد</h2>
+  <div class="cols c3">
+    <div class="callout"><b class="h">1) الخارجية = الأسطر</b>دورة لكل سطر من الشكل.</div>
+    <div class="callout warn fragment"><b class="h">2) الداخلية = داخل السطر</b>تطبع الرموز بـ <code class="i">Write</code> (بلا سطر جديد).</div>
+    <div class="callout ok fragment"><b class="h">3) سطر جديد</b>بعد انتهاء الداخلية وداخل الخارجية: <code class="i">Console.WriteLine();</code></div>
+  </div>
+  <p class="fragment">السؤال الذي نطرحه دائمًا: <b>في السطر رقم <code class="i">i</code> كم رمزًا أطبع، ومن أيّ نوع؟</b></p>
+</section>
+
+<!-- 12 ========== RECTANGLE ========== -->
+<section class="slide">
+  <h2>الشكل 1: مستطيل 3 أسطر × 5 أعمدة</h2>
+  <div class="cols wide-l">
+    <div><pre class="code lnum" data-walk="1|3|5|1-6"
+         data-caps="3 أسطر: i = 0, 1, 2|في كل سطر: 5 رموز (j = 0..4)|بعد الأعمدة نكتب سطرًا جديدًا|الخارجية ثلاث مرات، والداخلية خمس مرات في كل مرة">
+for (int i = 0; i &lt; 3; i++)
+{
+    for (int j = 0; j &lt; 5; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+    </pre></div>
+    <div class="out fragment">*****
+*****
+*****</div>
+  </div>
+  <div class="callout fragment"><b class="h">عدد النجوم</b><span class="en">3 × 5 = 15</span>. لو نسينا <code class="i">WriteLine</code> لخرجت الـ 15 نجمة في سطر واحد.</div>
+</section>
+
+<!-- 13 ========== RIGHT TRIANGLE ========== -->
+<section class="slide">
+  <h2>الشكل 2: مثلّث قائم</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (int i = 1; i &lt;= 4; i++)
+{
+    for (int j = 1; j &lt;= i; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">*
+**
+***
+****</div>
+    </div>
+    <div>
+      <table class="trace" data-static>
+        <tr><th>السطر i</th><th>عدد النجوم</th></tr>
+        <tr><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td></tr>
+        <tr><td>3</td><td>3</td></tr>
+        <tr><td>4</td><td>4</td></tr>
+      </table>
+      <div class="callout ok fragment">عدد النجوم في السطر = رقم السطر ← <code class="i">j &lt;= i</code>. المجموع <span class="en">1+2+3+4 = 10</span>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== INVERTED ========== -->
+<section class="slide">
+  <h2>الشكل 3: مثلّث مقلوب (طريقتان)</h2>
+  <div class="cols">
+    <div>
+      <h3>أ) الخارجية تنازلية (i = 4..1)</h3>
+      <pre class="code sm">
+for (int i = 4; i &gt;= 1; i--)
+{
+    for (int j = 1; j &lt;= i; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+      </pre>
+    </div>
+    <div class="fragment">
+      <h3>ب) الداخلية تتقلّص (4 - i)</h3>
+      <pre class="code sm">
+for (int i = 0; i &lt; 4; i++)
+{
+    for (int j = 0; j &lt; 4 - i; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+      </pre>
+    </div>
+  </div>
+  <div class="out fragment">****
+***
+**
+*</div>
+</section>
+
+<!-- 15 ========== PYRAMID ========== -->
+<section class="slide">
+  <h2>الشكل 4: هرم (فراغات ثم نجوم) <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int n = 4;
+for (int i = 1; i &lt;= n; i++)
+{
+    for (int s = 1; s &lt;= n - i; s++)
+        Console.Write(" ");
+    for (int k = 1; k &lt;= 2 * i - 1; k++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">   *
+  ***
+ *****
+*******</div>
+    </div>
+    <div>
+      <p>في كل سطر <b>حلقتان داخليتان</b> متتاليتان (وليستا متداخلتين معًا):</p>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>فراغات <code class="i">n-i</code></th><th>نجوم <code class="i">2i-1</code></th></tr>
+        <tr><td>1</td><td>3</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td><td>3</td></tr>
+        <tr><td>3</td><td>1</td><td>5</td></tr>
+        <tr><td>4</td><td>0</td><td>7</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== NUMBER TRIANGLES ========== -->
+<section class="slide">
+  <h2>الشكل 5: مثلّثات من الأرقام</h2>
+  <div class="cols c3">
+    <div>
+      <pre class="code xs">
+for (int i = 1; i &lt;= 5; i++)
+{
+    for (int j = 1; j &lt;= i; j++)
+        Console.Write(j);
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">1
+12
+123
+1234
+12345</div>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+for (int i = 1; i &lt;= 5; i++)
+{
+    for (int j = 1; j &lt;= i; j++)
+        Console.Write(i);
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">1
+22
+333
+4444
+55555</div>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+for (int i = 5; i &gt;= 1; i--)
+{
+    for (int j = 1; j &lt;= i; j++)
+        Console.Write(j);
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">12345
+1234
+123
+12
+1</div>
+    </div>
+  </div>
+  <p class="small fragment">الفرق بين الأول والثاني سطر واحد: نطبع <code class="i">j</code> (رقم العمود) أو <code class="i">i</code> (رقم السطر).</p>
+</section>
+
+<!-- 17 ========== MULTIPLICATION TABLE ========== -->
+<section class="slide">
+  <h2>الشكل 6: جدول الضرب (برنامج كامل)</h2>
+  <div class="cols">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        for (int i = 1; i &lt;= 5; i++)
+        {
+            for (int j = 1; j &lt;= 5; j++)
+                Console.Write(i * j + "\t");
+            Console.WriteLine();
+        }
+    }
+}
+    </pre>
+    <div class="out fragment">1	2	3	4	5
+2	4	6	8	10
+3	6	9	12	15
+4	8	12	16	20
+5	10	15	20	25</div>
+  </div>
+  <div class="callout fragment"><b class="h">الرمز <code class="i">\t</code></b>يطبع مسافة «تاب» فتصطفّ الأعمدة. للجدول الكامل غيّروا 5 إلى 9.</div>
+</section>
+
+<!-- 18 ========== IF INSIDE ========== -->
+<section class="slide">
+  <h2>أشكال بشرط داخل الحلقتين <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <div>
+      <h3>رقعة شطرنج 3 × 6</h3>
+      <pre class="code xs">
+for (int i = 0; i &lt; 3; i++)
+{
+    for (int j = 0; j &lt; 6; j++)
+        if ((i + j) % 2 == 0) Console.Write("#");
+        else Console.Write(".");
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">#.#.#.
+.#.#.#
+#.#.#.</div>
+    </div>
+    <div class="fragment">
+      <h3>إطار مجوّف 4 × 6</h3>
+      <pre class="code xs">
+for (int i = 0; i &lt; 4; i++)
+{
+    for (int j = 0; j &lt; 6; j++)
+        if (i == 0 || i == 3 || j == 0 || j == 5)
+            Console.Write("*");
+        else Console.Write(" ");
+    Console.WriteLine();
+}
+      </pre>
+      <div class="out fragment">******
+*    *
+*    *
+******</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== PAIRS ========== -->
+<section class="slide">
+  <h2>الأزواج: كل الأزواج، ثم الأزواج <code class="i">i &lt; j</code></h2>
+  <div class="cols">
+    <div>
+      <p>كل الأزواج من 1 إلى 3 (9 أزواج، نطبعها <code class="i">ij</code>):</p>
+      <pre class="code xs">
+for (int i = 1; i &lt;= 3; i++)
+    for (int j = 1; j &lt;= 3; j++)
+        Console.Write(i + "" + j + " ");
+      </pre>
+      <div class="out fragment">11 12 13 21 22 23 31 32 33</div>
+    </div>
+    <div class="fragment">
+      <p>كل زوج <b>مرة واحدة</b>، من دون تكرار الرقم (1 إلى 4):</p>
+      <pre class="code xs">
+for (int i = 1; i &lt;= 4; i++)
+    for (int j = i + 1; j &lt;= 4; j++)
+        Console.Write(i + "" + j + " ");
+      </pre>
+      <div class="out fragment">12 13 14 23 24 34</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">نمط «أزواج مختلفة»</b>الداخلية تبدأ من <code class="i">i + 1</code>. عدد الأزواج لـ n من الأشياء: <code class="i">n * (n - 1) / 2</code>. هنا <span class="en">n = 4</span> ← 6 أزواج.</div>
+</section>
+
+<!-- 20 ========== DIGIT PAIRS ========== -->
+<section class="slide">
+  <h2>أزواج الأرقام: الأعداد من منزلتين</h2>
+  <p>العدد من منزلتين = (رقم العشرات، رقم الآحاد). نمرّ على الأزواج بدل أن نفكّك الأعداد:</p>
+  <pre class="code sm">
+for (int t = 1; t &lt;= 9; t++)          // tens
+    for (int u = 0; u &lt;= 9; u++)      // units
+        if (t + u == 10)
+            Console.Write(t * 10 + u + " ");
+  </pre>
+  <div class="out fragment">19 28 37 46 55 64 73 82 91</div>
+  <ul class="small">
+    <li class="fragment">لعدّ الأعداد التي عشراتها أصغر من آحادها: الشرط <code class="i">t &lt; u</code> ← <b>36</b> عددًا.</li>
+    <li class="fragment">حاصل ضرب رقميها 12: الشرط <code class="i">t * u == 12</code> ← <b class="en">26 34 43 62</b>.</li>
+  </ul>
+</section>
+
+<!-- 21 ========== 2D RECAP ========== -->
+<section class="slide">
+  <h2>تذكير: مسح المصفوفة الثنائية (B19)</h2>
+  <div class="cols">
+    <pre class="code xs">
+int[,] m = { {3,1,4,1}, {5,9,2,6}, {5,3,5,8} };
+int total = 0;
+for (int r = 0; r &lt; m.GetLength(0); r++)
+{
+    int rowSum = 0;
+    for (int c = 0; c &lt; m.GetLength(1); c++)
+        rowSum += m[r, c];
+    Console.WriteLine("row " + r + ": " + rowSum);
+    total += rowSum;
+}
+Console.WriteLine(total);
+    </pre>
+    <div>
+      <div class="out fragment">row 0: 9
+row 1: 22
+row 2: 21
+52</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">مسح المصفوفة الثنائية = حلقتان متداخلتان دائمًا</b>الخارجية على الصفوف (<code class="i">GetLength(0)</code>) والداخلية على الأعمدة (<code class="i">GetLength(1)</code>). ولمثلّث علوي نبدأ <code class="i">c</code> من <code class="i">r</code>.</div>
+</section>
+
+<!-- 22 ========== BREAK ========== -->
+<section class="slide">
+  <h2><code class="i">break</code> يخرج من الحلقة الداخلية فقط</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (int i = 1; i &lt;= 3; i++)
+{
+    for (int j = 1; j &lt;= 5; j++)
+    {
+        if (j == 3) break;
+        Console.WriteLine("i=" + i + " j=" + j);
+    }
+}
+      </pre>
+    </div>
+    <div class="out fragment">i=1 j=1
+i=1 j=2
+i=2 j=1
+i=2 j=2
+i=3 j=1
+i=3 j=2</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b><code class="i">break</code> أنهى <code class="i">j</code> فقط، أمّا <code class="i">i</code> فتابعت حتى 3. للخروج من الحلقتين معًا: متغيّر <code class="i">found</code> يُفحَص في الخارجية، أو <code class="i">return</code> داخل عملية.</div>
+</section>
+
+<!-- 23 ========== BREAK BOTH ========== -->
+<section class="slide">
+  <h2>الخروج من الحلقتين: متغيّر <span class="en">found</span></h2>
+  <p>أول زوج <code class="i">i, j</code> من 1 إلى 9 حاصل ضربهما 42:</p>
+  <div class="cols">
+    <pre class="code sm">
+bool found = false;
+for (int i = 1; i &lt;= 9 &amp;&amp; !found; i++)
+    for (int j = 1; j &lt;= 9; j++)
+        if (i * j == 42)
+        {
+            Console.WriteLine(i + "*" + j);
+            found = true;
+            break;
+        }
+    </pre>
+    <div class="out fragment">6*7</div>
+  </div>
+  <p class="small fragment"><code class="i">break</code> يوقف الداخلية، و <code class="i">!found</code> في شرط الخارجية توقفها أيضًا.</p>
+</section>
+
+<!-- 24 ========== DUPLICATES ========== -->
+<section class="slide">
+  <h2>هل في المصفوفة عنصران متساويان؟</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs">
+static bool HasDup(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j])
+                return true;
+    return false;
+}
+    </pre>
+    <div data-array="4,7,2,7,9" data-name="a" data-hl="1,3"></div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>j</th><th>a[i]</th><th>a[j]</th></tr>
+      <tr><td class="chg">0</td><td class="chg">1</td><td>4</td><td>7</td></tr>
+      <tr><td>0</td><td class="chg">2</td><td>4</td><td>2</td></tr>
+      <tr><td>0</td><td class="chg">3</td><td>4</td><td>7</td></tr>
+      <tr><td>0</td><td class="chg">4</td><td>4</td><td>9</td></tr>
+      <tr><td class="chg">1</td><td class="chg">2</td><td>7</td><td>2</td></tr>
+      <tr><td>1</td><td class="chg">3</td><td class="chg">7</td><td class="chg">7</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment">ستّ مقارنات ثم <code class="i">return true</code>. وبلا تكرار تُنفَّذ كل المقارنات: <code class="i">n * (n - 1) / 2</code> لمصفوفة طولها n (مرتبة <span class="en">n²</span>).</div>
+</section>
+
+<!-- 25a ========== COUNT DISTINCT ========== -->
+<section class="slide">
+  <h2>كم قيمة مختلفة؟ حلقة داخلية تنظر إلى الوراء <span class="tag">متقدّم</span></h2>
+  <p class="small">نعدّ الحدّ <code class="i">a[i]</code> فقط إذا لم يظهر قبل مكانه: الحلقة الداخلية <code class="i">j</code> تمرّ على <code class="i">0 .. i-1</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3|6-9|10-11" data-caps="عدّاد القيم المختلفة|نبحث عن a[i] في الخانات قبله ونحفظ النتيجة في علَم|إن لم نجده فهو ظهور أوّل: نعدّه">
+static int CountDistinct(int[] a)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        bool seen = false;
+        for (int j = 0; j &lt; i; j++)
+            if (a[j] == a[i])
+                seen = true;
+        if (!seen)
+            cnt++;
+    }
+    return cnt;
+}
+    </pre>
+    <div><table class="trace xs">
+      <tr><th>i</th><th>a[i]</th><th>seen</th><th>cnt</th></tr>
+      <tr><td>0</td><td>4</td><td>false</td><td class="chg">1</td></tr>
+      <tr><td>1</td><td>7</td><td>false</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td>2</td><td>false</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>7</td><td>true</td><td>3</td></tr>
+      <tr><td>4</td><td>9</td><td>false</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>4</td><td>true</td><td>4</td></tr>
+    </table>
+    <div class="callout fragment small"><b class="h">الناتج 4 للمصفوفة <code class="i">{4,7,2,7,9,4}</code></b>عند <code class="i">i = 0</code> الحلقة الداخلية بلا دورات (<code class="i">j &lt; 0</code>).</div></div>
+  </div>
+</section>
+
+<!-- 25b ========== MORE PRACTICE ========== -->
+<section class="slide">
+  <h2>تمرينان بحلقتين على كل الأزواج <span class="tag">بحلولهما</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">1) <code class="i">MinDiff(a)</code>: أصغر فرق مطلق بين حدّين في موضعين مختلفين (حجم المصفوفة 2 على الأقل). 2) <code class="i">CountEqualPairs(a)</code>: كم زوجًا من الحدود (من موضعين مختلفين) متساويان؟</p>
+  <div class="cols">
+    <details class="sol"><summary>1: MinDiff</summary>
+      <pre class="code xxs">
+static int MinDiff(int[] a)
+{
+    int best = Math.Abs(a[0] - a[1]);
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+        {
+            int d = Math.Abs(a[i] - a[j]);
+            if (d &lt; best) best = d;
+        }
+    return best;
+}
+      </pre>
+      <p class="small"><code class="i">{12,5,30,8,19}</code> ← 3 (بين 5 و 8). <code class="i">{4,7,4}</code> ← 0.</p>
+    </details>
+    <details class="sol"><summary>2: CountEqualPairs</summary>
+      <pre class="code xxs">
+static int CountEqualPairs(int[] a)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j]) cnt++;
+    return cnt;
+}
+      </pre>
+      <p class="small"><code class="i">{3,3,3,5,5}</code> ← 4: ثلاثة أزواج من الثلاثات وزوج من الخمسات.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 26 ========== BUBBLE RECAP ========== -->
+<section class="slide">
+  <h2>تذكير: الفرز الفقاعي (B17) حلقتان متداخلتان</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+for (int pass = 0; pass &lt; a.Length - 1; pass++)
+    for (int j = 0; j &lt; a.Length - 1 - pass; j++)
+        if (a[j] &gt; a[j + 1])
+        {
+            int t = a[j];
+            a[j] = a[j + 1];
+            a[j + 1] = t;
+        }
+    </pre>
+    <div>
+      <p class="small">المصفوفة <code class="i">5 2 4 1 3</code> بعد كل دورة خارجية:</p>
+      <div class="out">pass 0: 2 4 1 3 5
+pass 1: 2 1 3 4 5
+pass 2: 1 2 3 4 5
+pass 3: 1 2 3 4 5</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">عدد المقارنات</b>الداخلية تقصر مع كل دورة: <span class="en">4 + 3 + 2 + 1 = <b>10</b></span> (عددناها بالتشغيل). الحدّ الداخلي يعتمد على الخارجية، تمامًا كالمثلّث المقلوب.</div>
+</section>
+
+<!-- 27 ========== MISTAKES 2 ========== -->
+<section class="slide">
+  <h2>أخطاء الأشكال والعدّ الشائعة</h2>
+  <div class="cols">
+    <div>
+      <h3>1) <code class="i">WriteLine</code> في المكان الخاطئ</h3>
+      <pre class="code sm">
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt; 3; j++)
+    {
+        Console.Write("*");
+        Console.WriteLine();
+    }
+      </pre>
+      <div class="out fragment small">* (x9 lines)</div>
+    </div>
+    <div class="fragment">
+      <h3>2) أخطاء الحدود</h3>
+      <ul class="small">
+        <li><code class="i">j &lt; i</code> بدل <code class="i">j &lt;= i</code> ← يختفي رمز من كل سطر.</li>
+        <li>نسيان أن <code class="i">j</code> تبدأ من 0 أو من 1: يتغيّر العدد بـ 1.</li>
+        <li>الضرب حين يجب الجمع (حدّ داخلي يعتمد على <code class="i">i</code>).</li>
+        <li>استعمال <code class="i">i</code> بدل <code class="i">j</code> داخل الحلقة الداخلية.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الحلّ دائمًا</b>جرّبوا قيمة صغيرة (<code class="i">i = 1</code>) وتتبّعوها بالقلم قبل أن تكتبوا أو تقرّروا.</div>
+</section>
+
+<!-- 28 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">أ) ما قيمة <code class="i">cnt</code> التي تُطبع؟ ب) ماذا يُطبع في الشيفرة الثانية؟ اعتمدوا جدول تتبّع.</p>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+int cnt = 0;
+for (int i = 1; i &lt;= 4; i++)
+    for (int j = i; j &lt;= 4; j++)
+        if ((i + j) % 2 == 0)
+            cnt++;
+Console.WriteLine(cnt);
+      </pre>
+      <pre class="code xs">
+for (int i = 1; i &lt;= 3; i++)
+{
+    for (int j = i; j &lt;= 3; j++)
+        Console.Write((i + j) + " ");
+    Console.WriteLine();
+}
+      </pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">أ) من بين 10 أزواج <code class="i">(i,j)</code> مجموعها زوجي في ستة: (1,1) و (1,3) و (2,2) و (2,4) و (3,3) و (4,4). الناتج <b>6</b>.</p>
+      <p class="small">ب)</p>
+      <div class="out">2 3 4
+4 5
+6</div>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة القراءة والتتبّع في الفصل الأول من نموذج 899371.</div>
+</section>
+
+<!-- 29 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">هدف العملية</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">أ) ماذا تُرجِع <code class="i">Foo(4)</code>؟ ب) ما هدف العملية؟ ج) كم مرة تُنفَّذ <code class="i">s += j</code> عند استدعاء <code class="i">Foo(n)</code>؟</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Foo(int n)
+{
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        for (int j = 1; j &lt;= i; j++)
+            s += j;
+    return s;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">أ) <code class="i">Foo(1..4)</code> = 1، 4، 10، 20. إذن <b>20</b>.</p>
+      <p class="small">ب) تجمع المجاميع الجزئية <code class="i ltr">1 + (1+2) + (1+2+3) + ...</code> حتى n.</p>
+      <p class="small">ج) <code class="i">n * (n + 1) / 2</code> مرة.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، أسئلة «ماذا تفعل العملية».</div>
+</section>
+
+<!-- 30 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة شكل</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا عملية <code class="i">Shape(int n)</code> تطبع شكلًا من n سطرًا. مثلًا للاستدعاء <code class="i">Shape(4)</code>:</p>
+  <div class="cols">
+    <div class="out">1234
+ 234
+  34
+   4</div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static void Shape(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+    {
+        for (int s = 1; s &lt; i; s++)
+            Console.Write(" ");
+        for (int d = i; d &lt;= n; d++)
+            Console.Write(d);
+        Console.WriteLine();
+    }
+}
+      </pre>
+      <div class="tiny muted">السطر <code class="i">i</code>: (<code class="i">i - 1</code>) فراغ ثم الأرقام من <code class="i">i</code> إلى n.</div>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة طباعة الأشكال في نماذج 899381.</div>
+</section>
+
+<!-- 31 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 4 <span class="tag">مصفوفة</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا عملية <code class="i">CountPairs(int[] a, int x)</code> تُرجِع عدد الأزواج (من موضعين مختلفين) مجموعها x. كل زوج يُعدّ مرة واحدة. للمصفوفة التالية و <span class="en">x = 7</span> تُرجِع 3.</p>
+  <div class="cols">
+    <div data-array="1,5,3,4,2,6" data-name="a" data-hl="0,5"></div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+static int CountPairs(int[] a, int x)
+{
+    int cnt = 0;
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] + a[j] == x)
+                cnt++;
+    return cnt;
+}
+      </pre>
+      <div class="tiny muted">الأزواج: (1,6) (5,2) (3,4). <code class="i">j = i + 1</code> يمنع العدّ المزدوج.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، أسئلة العمليات على المصفوفات.</div>
+</section>
+
+<!-- 32 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">كم نجمة تطبع الشيفرة؟ <code class="i ltr">for (i = 1; i &lt;= 4; i++) for (j = 1; j &lt;= i; j++) Write("*");</code></div>
+    <button class="opt">4</button><button class="opt">16</button><button class="opt">10</button><button class="opt">8</button>
+    <div class="why callout ok">الحدّ الداخلي يعتمد على <code class="i">i</code>، فنجمع: <span class="en">1 + 2 + 3 + 4 = 10</span> (وليس <span class="en">4 × 4</span>).</div>
+  </div>
+</section>
+
+<!-- 33 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الداخلية تُكمل <b>كل</b> دوراتها في كل دورة من الخارجية، وتبدأ من جديد.</li>
+    <li>العدد الكلّي: <b>نضرب</b> إذا كان الحدّ الداخلي ثابتًا، و<b>نجمع</b> إذا اعتمد على <code class="i">i</code>.</li>
+    <li>الأشكال: الخارجية = الأسطر، الداخلية = الرموز بـ <code class="i">Write</code>، وبعدها <code class="i">WriteLine()</code>.</li>
+    <li>أزواج مختلفة: <code class="i">j = i + 1</code> (عددها <code class="i">n(n-1)/2</code>). مسح مصفوفة ثنائية = حلقتان.</li>
+    <li><code class="i">break</code> يخرج من الداخلية فقط. وكل ما سبق نتتبّعه بجدول (i، j، الناتج).</li>
+  </ul>
+</section>
+
+<!-- 34 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p class="small muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اكتبوا برنامجًا يطبع مستطيلًا من النجوم بحجم r × c يُدخله المستخدم.</li>
+    <li><span class="lvl l2">متوسط</span> اطبعوا المثلّث المكوّن من الأرقام: <code class="i ltr">54321 / 5432 / 543 / 54 / 5</code></li>
+    <li><span class="lvl l1">سهل</span> كم مرة تُنفَّذ <code class="i">cnt++</code> في: <code class="i">for i = 1..6, for j = i..6</code> ؟ تحقّقوا بالتشغيل.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجِع عدد الأعداد من منزلتين التي مجموع رقميها 9 (باستعمال حلقتين للرقمين).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجِع <code class="i">true</code> إذا وُجد في مصفوفة صحيحة عنصران (في موضعين مختلفين) مجموعهما x.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اطبعوا الهرم بالأرقام (<code class="i ltr">1 / 121 / 12321</code> مع فراغات على الجانبين) ثم الهرم المقلوب.</li>
+  </ol>
+</section>
+
+<!-- 35 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي</h2>
+  <div class="cols">
+    <div>
+      <details class="sol"><summary>الأسئلة 1 إلى 4 <span class="lvl l2">متوسط</span></summary>
+        <pre class="code xxs">
+for (int i = 0; i &lt; r; i++)
+{
+    for (int j = 0; j &lt; c; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+// 2
+for (int i = 5; i &gt;= 1; i--)
+{
+    for (int j = 5; j &gt;= 6 - i; j--)
+        Console.Write(j);
+    Console.WriteLine();
+}
+// 4: t = 1..9, u = 0..9, t + u == 9
+        </pre>
+        <p class="small">السؤال 3: <b>21</b> مرة (<span class="en">6+5+4+3+2+1</span>).<br>السؤال 4: <b>9</b> أعداد: <span class="en">18 27 36 45 54 63 72 81 90</span></p>
+      </details>
+    </div>
+    <div>
+      <details class="sol"><summary>السؤال 5 والتحدّي <span class="lvl l4">تحدٍّ</span></summary>
+        <pre class="code xxs">
+static bool Has(int[] a, int x)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] + a[j] == x)
+                return true;
+    return false;
+}
+// ★ line i: n-i spaces, 1..i, i-1..1
+// inverted: i = n down to 1
+        </pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

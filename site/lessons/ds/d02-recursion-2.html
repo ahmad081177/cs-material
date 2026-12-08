@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الاستدعاء الذاتي (Recursion) II: الأرقام والقوى والاتجاهان</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="2">
+<meta name="lesson:id" content="D02">
+<meta name="lesson:summary" content="الاستدعاء الذاتي II: عدد الأرقام ومجموعها، المضروب والقوى، الطباعة قبل الاستدعاء وبعده (الذهاب والإياب)، الاستدعاء الذيلي والمُجمِّع، وعمليات void مقابل عمليات تعيد قيمة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الاستدعاء الذاتي (2)</h1>
+  <div class="sub">الأرقام، القوى، والاتجاهان: النزول والعودة <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D02</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>كم رقمًا في العدد <span class="en">4075</span>؟ بلا حلقة تكرار!</h2>
+  <p class="small">في D01: عملية تستدعي نفسها بمسألة أصغر، وفيها شرط توقّف. اليوم نطبّقها على <b>الأعداد</b>:</p>
+  <ul class="small">
+    <li class="fragment">«اقطعوا» الرقم الأخير: <code class="i">4075 / 10 = 407</code> (B03). فيبقى عدد أقصر بواحد، وهذه مسألة أصغر.</li>
+    <li class="fragment">كم رقمًا في <code class="i">4075</code>؟ هو <b>1 + كم رقمًا في</b> <code class="i">407</code>.</li>
+    <li class="fragment">نتوقّف عند عدد من رقم واحد (أقل من 10): فيه رقم واحد.</li>
+  </ul>
+  <div class="callout ok fragment small"><b class="h">الفكرة</b>الطرح <code class="i">n - 1</code> في D01 صار هنا <code class="i">n / 10</code>. وبعد ذلك سنتعلّم متى تُنفَّذ الأسطر: قبل الاستدعاء (في النزول) أم بعده (في العودة).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة عمليات تراجعية على أرقام العدد (عدد الأرقام، مجموعها، وجود رقم …) وعلى <b>المضروب</b> و<b>القوى</b>.</li>
+    <li class="fragment">التمييز بين ما يُنفَّذ <b>قبل</b> الاستدعاء الذاتي (النزول) وما يُنفَّذ <b>بعده</b> (العودة)، وتتبّع المخرجات في الحالتين.</li>
+    <li class="fragment">كتابة صيغة <b>ذيلية</b> (tail) باستعمال بارامتر <b>مُجمِّع</b> (accumulator).</li>
+    <li class="fragment">التمييز بين عملية <code class="i">void</code> تراجعية وعملية تعيد قيمة، وتحليل «ما هدف العملية؟» في الامتحان.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>أرقام العدد بالاستدعاء الذاتي</h2>
+</section>
+
+<!-- 5 ========== PEELING DIGITS ========== -->
+<section class="slide">
+  <h2>قصّ الأرقام: <span class="en">n % 10</span> و <span class="en">n / 10</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>العدد</th><th>الرقم الأخير <code class="i">n % 10</code></th><th>الباقي <code class="i">n / 10</code></th></tr>
+      <tr class="fragment"><td class="ltr">4075</td><td class="ltr">5</td><td class="ltr">407</td></tr>
+      <tr class="fragment"><td class="ltr">407</td><td class="ltr">7</td><td class="ltr">40</td></tr>
+      <tr class="fragment"><td class="ltr">40</td><td class="ltr">0</td><td class="ltr">4</td></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">4</td><td class="ltr">0</td></tr>
+    </table>
+    <div>
+      <ul class="small">
+        <li class="fragment">العدد <code class="i">n</code> يتحوّل إلى مسألة أصغر: <code class="i">n / 10</code>.</li>
+        <li class="fragment">شرط التوقّف: <code class="i">n &lt; 10</code> (رقم واحد) أو <code class="i">n == 0</code> (لا أرقام). اختيار الشرط يغيّر الجواب!</li>
+        <li class="fragment">بعد أن نصل إلى <code class="i">0</code> لا يبقى شيء نقصّه.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== COUNTDIGITS ========== -->
+<section class="slide">
+  <h2><span class="en">CountDigits</span>: كم رقمًا في العدد؟</h2>
+  <div class="cols">
+    <pre class="code sm lnum" data-walk="1-2|3|4|1"
+         data-caps="شرط التوقّف: عدد من رقم واحد (أقل من 10)|فيه رقم واحد|وإلا: رقم واحد (الأخير) + عدد أرقام الباقي n / 10|CountDigits(4075) = 1 + CountDigits(407)">
+static int CountDigits(int n)
+{
+    if (n &lt; 10)
+        return 1;
+    return 1 + CountDigits(n / 10);
+}
+    </pre>
+    <div>
+      <div class="out fragment">CountDigits(4075) = 4
+CountDigits(7) = 1
+CountDigits(0) = 1</div>
+      <p class="small fragment">(جُرّبت.) حتى <code class="i">0</code> فيه رقم واحد: لهذا اخترنا <code class="i">n &lt; 10</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== COUNTDIGITS TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">CountDigits(4075)</span></h2>
+  <div class="cols wide-r">
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">CountDigits(4075)</div>
+        <div class="frame fragment">CountDigits(407)</div>
+        <div class="frame fragment">CountDigits(40)</div>
+        <div class="frame cur fragment">CountDigits(4)</div>
+      </div>
+    </div>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n &lt; 10</th><th>يعيد</th></tr>
+      <tr><td>CountDigits(4075)</td><td>false</td><td>1 + CountDigits(407)</td></tr>
+      <tr><td>CountDigits(407)</td><td>false</td><td>1 + CountDigits(40)</td></tr>
+      <tr><td>CountDigits(40)</td><td>false</td><td>1 + CountDigits(4)</td></tr>
+      <tr><td>CountDigits(4)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>عودة: (40)</td><td>–</td><td class="chg">1 + 1 = 2</td></tr>
+      <tr><td>عودة: (407)</td><td>–</td><td class="chg">1 + 2 = 3</td></tr>
+      <tr><td>عودة: (4075)</td><td>–</td><td class="chg">1 + 3 = 4</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8 ========== BASE CASE CHOICE ========== -->
+<section class="slide">
+  <h2>انتبهوا لاختيار شرط التوقّف</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int CountDigitsBad(int n)
+{
+    if (n == 0)
+        return 0;
+    return 1 + CountDigitsBad(n / 10);
+}
+    </pre>
+    <div>
+      <div class="out fragment">CountDigitsBad(4075) = 4
+CountDigitsBad(0) = 0</div>
+      <p class="small fragment">صحيحة لـ <code class="i">4075</code> لكنها تعيد <b>0</b> للعدد <code class="i">0</code> (والصحيح 1). السبب: عند <code class="i">n == 0</code> لا نعدّ شيئًا.</p>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">درس مهم</b>اسألوا دائمًا: ما <b>أصغر مُدخَل</b> ممكن، وماذا يجب أن يكون جوابه؟ (للأرقام: <code class="i">0</code> وعدد من رقم واحد). ولاحقًا: القائمة الفارغة، والقائمة بحلقة واحدة، والشجرة الفارغة.</div>
+</section>
+
+<!-- 9 ========== SUMDIGITS ========== -->
+<section class="slide">
+  <h2><span class="en">SumDigits</span>: مجموع الأرقام</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumDigits(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + SumDigits(n / 10);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>SumDigits(4075)</td><td>false</td><td>5 + SumDigits(407)</td></tr>
+      <tr><td>SumDigits(407)</td><td>false</td><td>7 + SumDigits(40)</td></tr>
+      <tr><td>SumDigits(40)</td><td>false</td><td>0 + SumDigits(4)</td></tr>
+      <tr><td>SumDigits(4)</td><td>false</td><td>4 + SumDigits(0)</td></tr>
+      <tr><td>SumDigits(0)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">العودة</b><code class="i">4 + 0 = 4</code> ← <code class="i">0 + 4 = 4</code> ← <code class="i">7 + 4 = 11</code> ← <code class="i">5 + 11 = 16</code>. (و <code class="i">SumDigits(982) = 19</code>، و <code class="i">SumDigits(0) = 0</code>.) هنا الأصغر <code class="i">n == 0</code> جوابه 0 صحيح لأن مجموع «لا شيء» هو 0.</div>
+</section>
+
+<!-- 10 ========== COMPARE LOOP ========== -->
+<section class="slide">
+  <h2>نفس المسألة: حلقة تكرار وتراجع</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">B13 (حلقة تكرار)</div>
+      <pre class="code xs">
+static int SumDigits(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">D02 (تراجعي)</div>
+      <pre class="code xs">
+static int SumDigits(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + SumDigits(n / 10);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">المقارنة</b>في الحلقة: <code class="i">s</code> متغيّر واحد يتغيّر. في التراجعي: كل استدعاء له <code class="i">n</code> خاص به، و«المُجمِّع» يُبنى أثناء العودة. نتيجتهما واحدة: <code class="i">16</code> للعدد <code class="i">4075</code>.</div>
+</section>
+
+<!-- 11 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>المضروب والقوى</h2>
+</section>
+
+<!-- 12 ========== FACTORIAL ========== -->
+<section class="slide">
+  <h2>المضروب <span class="en">n!</span></h2>
+  <p class="small"><code class="i">5! = 5 × 4 × 3 × 2 × 1 = 5 × 4!</code>، والمضروب ينتهي عند 1 (و <code class="i">0! = 1</code> بالتعريف).</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Fact(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return n * Fact(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n &lt;= 1</th><th>يعيد</th></tr>
+      <tr><td>Fact(4)</td><td>false</td><td>4 * Fact(3)</td></tr>
+      <tr><td>Fact(3)</td><td>false</td><td>3 * Fact(2)</td></tr>
+      <tr><td>Fact(2)</td><td>false</td><td>2 * Fact(1)</td></tr>
+      <tr><td>Fact(1)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>عودة: (2)</td><td>–</td><td class="chg">2 * 1 = 2</td></tr>
+      <tr><td>عودة: (3)</td><td>–</td><td class="chg">3 * 2 = 6</td></tr>
+      <tr><td>عودة: (4)</td><td>–</td><td class="chg">4 * 6 = 24</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتائج (جُرّبت)</b><code class="i">Fact(5) = 120</code> و <code class="i">Fact(0) = 1</code> و <code class="i">Fact(10) = 3628800</code>. نستعمل <code class="i">n &lt;= 1</code> لتشمل 0.</div>
+</section>
+
+<!-- 13 ========== OVERFLOW ========== -->
+<section class="slide">
+  <h2>المضروب ينمو بسرعة: حدّ <span class="en">int</span></h2>
+  <div class="out">Fact(12) = 479001600
+Fact(13) = 1932053504
+Fact(14) = 1278945280</div>
+  <div class="callout warn fragment small"><b class="h">لاحظوا</b>المضروب الحقيقي لـ 13 هو <code class="i">6227020800</code> وهو أكبر من أكبر قيمة في <code class="i">int</code> (<code class="i">2147483647</code>)، فيظهر رقم خاطئ بلا أي خطأ ظاهر (تجاوز السعة). هذا ليس خطأً في الاستدعاء الذاتي، بل في حدود النمط. في الامتحان نفترض أن <code class="i">n</code> صغير بما يكفي (أو يُستعمل <code class="i">long</code>).</div>
+</section>
+
+<!-- 14 ========== POWER ========== -->
+<section class="slide">
+  <h2><span class="en">Power(m, n)</span>: <span class="en">m</span> أُسّ <span class="en">n</span> بلا <span class="en">Math.Pow</span></h2>
+  <p class="small"><code class="i">2<sup>5</sup> = 2 × 2<sup>4</sup></code> وينتهي عند <code class="i">2<sup>0</sup> = 1</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Power(int m, int n)
+{
+    if (n == 0)
+        return 1;
+    return m * Power(m, n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>Power(2, 3)</td><td>false</td><td>2 * Power(2, 2)</td></tr>
+      <tr><td>Power(2, 2)</td><td>false</td><td>2 * Power(2, 1)</td></tr>
+      <tr><td>Power(2, 1)</td><td>false</td><td>2 * Power(2, 0)</td></tr>
+      <tr><td>Power(2, 0)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>عودة</td><td>–</td><td class="chg">2 ← 4 ← 8</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">نتائج (جُرّبت)</b><code class="i">Power(2,5) = 32</code> و <code class="i">Power(3,4) = 81</code> و <code class="i">Power(5,0) = 1</code>. الذي يتغيّر هو <code class="i">n</code> فقط، و <code class="i">m</code> يُمرَّر كما هو.</div>
+</section>
+
+<!-- 15 ========== POWER FAST ========== -->
+<section class="slide">
+  <h2><span class="tag">متقدّم</span> قوى أسرع: نصف الأُسّ</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int PowerFast(int m, int n)
+{
+    if (n == 0)
+        return 1;
+    int h = PowerFast(m, n / 2);
+    if (n % 2 == 0)
+        return h * h;
+    return h * h * m;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>h</th><th>يعيد</th></tr>
+      <tr><td>PowerFast(3, 5)</td><td>PowerFast(3, 2)</td><td></td></tr>
+      <tr><td>PowerFast(3, 2)</td><td>PowerFast(3, 1)</td><td></td></tr>
+      <tr><td>PowerFast(3, 1)</td><td>PowerFast(3, 0)</td><td></td></tr>
+      <tr><td>PowerFast(3, 0)</td><td>–</td><td class="chg">1</td></tr>
+      <tr><td>عودة (3,1)</td><td>1</td><td class="chg">1·1·3 = 3</td></tr>
+      <tr><td>عودة (3,2)</td><td>3</td><td class="chg">3·3 = 9</td></tr>
+      <tr><td>عودة (3,5)</td><td>9</td><td class="chg">9·9·3 = 243</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">لماذا أسرع؟</b>الأُسّ يُنصَّف في كل استدعاء. لحساب <code class="i">2<sup>30</sup></code>: <code class="i">Power</code> تحتاج <b class="en">31</b> استدعاءً، و <code class="i">PowerFast</code> تحتاج <b class="en">6</b> فقط (عدّلنا الشيفرة لتعدّ: جُرّب). سنفهم ذلك أعمق في D04.</div>
+</section>
+
+<!-- 16 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الاتجاهان: قبل الاستدعاء وبعده</h2>
+</section>
+
+<!-- 17 ========== FWD VS BACK ========== -->
+<section class="slide">
+  <h2>أين نضع <span class="en">Write</span>: قبل الاستدعاء أم بعده؟</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">الطباعة <b>قبل</b> (في النزول)</div>
+      <pre class="code sm">
+static void Fwd(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n + " ");
+    Fwd(n - 1);
+}
+      </pre>
+      <div class="out fragment">3 2 1</div>
+    </div>
+    <div>
+      <div class="muted small">الطباعة <b>بعد</b> (في العودة)</div>
+      <pre class="code sm">
+static void Back(int n)
+{
+    if (n == 0)
+        return;
+    Back(n - 1);
+    Console.Write(n + " ");
+}
+      </pre>
+      <div class="out fragment">1 2 3</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">المخرجات لـ</b><code class="i">Fwd(3)</code> و <code class="i">Back(3)</code> (جُرّبت). نفس الأسطر تقريبًا، لكن تغيير ترتيب سطرين <b>قلب</b> الناتج!</div>
+</section>
+
+<!-- 18 ========== BACK TRACE ========== -->
+<section class="slide">
+  <h2>لماذا <span class="en">Back(3)</span> تطبع <span class="en">1 2 3</span>؟</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Back(int n)
+{
+    if (n == 0)
+        return;
+    Back(n - 1);       // (A)
+    Console.Write(n + " ");   // (B)
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الخطوة</th><th>الحدث</th><th>المخرجات</th></tr>
+      <tr><td>1</td><td><span dir="rtl"><span class="en">Back(3)</span>: ننفّذ (<span class="en">A</span>) فنستدعي <span class="en">Back(2)</span></span></td><td></td></tr>
+      <tr><td>2</td><td><span dir="rtl"><span class="en">Back(2)</span>: ننفّذ (<span class="en">A</span>) فنستدعي <span class="en">Back(1)</span></span></td><td></td></tr>
+      <tr><td>3</td><td><span dir="rtl"><span class="en">Back(1)</span>: ننفّذ (<span class="en">A</span>) فنستدعي <span class="en">Back(0)</span></span></td><td></td></tr>
+      <tr><td>4</td><td>Back(0): n == 0 ← return</td><td></td></tr>
+      <tr><td>5</td><td><span dir="rtl">عودة إلى <span class="en">Back(1)</span>: نصل إلى (<span class="en">B</span>)</span></td><td class="chg">1</td></tr>
+      <tr><td>6</td><td><span dir="rtl">عودة إلى <span class="en">Back(2)</span>: (<span class="en">B</span>)</span></td><td class="chg">1 2</td></tr>
+      <tr><td>7</td><td><span dir="rtl">عودة إلى <span class="en">Back(3)</span>: (<span class="en">B</span>)</span></td><td class="chg">1 2 3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">القاعدة</b>ما قبل الاستدعاء الذاتي يُنفَّذ بترتيب <b>النزول</b> (3، 2، 1). وما بعده يُنفَّذ بترتيب <b>العودة</b> (1، 2، 3): عكس النزول، لأنها راصة.</div>
+</section>
+
+<!-- 19 ========== BOTH ========== -->
+<section class="slide">
+  <h2>الاتجاهان معًا (الذهاب والإياب)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Both(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n + " ");   // down
+    Both(n - 1);
+    Console.Write(n + " ");   // up
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الخطوة</th><th>الحدث</th><th>المخرجات</th></tr>
+      <tr><td>1</td><td><span dir="rtl"><span class="en">Both(3)</span>: يطبع 3 ثم ينزل</span></td><td class="chg">3</td></tr>
+      <tr><td>2</td><td><span dir="rtl"><span class="en">Both(2)</span>: يطبع 2 ثم ينزل</span></td><td class="chg">3 2</td></tr>
+      <tr><td>3</td><td><span dir="rtl"><span class="en">Both(1)</span>: يطبع 1 ثم ينزل</span></td><td class="chg">3 2 1</td></tr>
+      <tr><td>4</td><td>Both(0): return</td><td></td></tr>
+      <tr><td>5</td><td><span dir="rtl">عودة إلى <span class="en">Both(1)</span>: يطبع 1</span></td><td class="chg">3 2 1 1</td></tr>
+      <tr><td>6</td><td><span dir="rtl">عودة إلى <span class="en">Both(2)</span>: يطبع 2</span></td><td class="chg">3 2 1 1 2</td></tr>
+      <tr><td>7</td><td><span dir="rtl">عودة إلى <span class="en">Both(3)</span>: يطبع 3</span></td><td class="chg">3 2 1 1 2 3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">المخرجات (جُرّبت)</b><code class="i">3 2 1 1 2 3</code>. كل استدعاء «يمرّ» بالإطار مرّتين: مرّة في النزول ومرّة في العودة.</div>
+</section>
+
+<!-- 20 ========== PRINTDIGITS ========== -->
+<section class="slide">
+  <h2>طباعة أرقام العدد: بالترتيب وبالعكس</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">الرقم <b>بعد</b> الاستدعاء ← بالترتيب</div>
+      <pre class="code sm">
+static void PrintDigits(int n)
+{
+    if (n &gt;= 10)
+        PrintDigits(n / 10);
+    Console.Write(n % 10 + " ");
+}
+      </pre>
+      <div class="out fragment">4 0 7 5</div>
+    </div>
+    <div>
+      <div class="muted small">الرقم <b>قبل</b> الاستدعاء ← بالعكس</div>
+      <pre class="code sm">
+static void PrintDigitsRev(int n)
+{
+    Console.Write(n % 10 + " ");
+    if (n &gt;= 10)
+        PrintDigitsRev(n / 10);
+}
+      </pre>
+      <div class="out fragment">5 7 0 4</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>لطباعة <code class="i">4075</code> من اليسار (بالترتيب) لا يكفي <code class="i">%</code> و <code class="i">/</code> في حلقة: نحتاج أن «ننزل» حتى الرقم الأول ثم نطبع في العودة. هذا يعطي حلًّا أنيقًا لا تعطيه الحلقة بسهولة (جُرّبت).</div>
+</section>
+
+<!-- 21 ========== BINARY ========== -->
+<section class="slide">
+  <h2>مثال: طباعة العدد بالنظام الثنائي</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintBinary(int n)
+{
+    if (n &gt; 0)
+    {
+        PrintBinary(n / 2);
+        Console.Write(n % 2);
+    }
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n &gt; 0</th><th>يطبع عند العودة</th></tr>
+      <tr><td>PrintBinary(13)</td><td>true</td><td>13 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(6)</td><td>true</td><td>6 % 2 = 0</td></tr>
+      <tr><td>PrintBinary(3)</td><td>true</td><td>3 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(1)</td><td>true</td><td>1 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(0)</td><td>false</td><td>–</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">ترتيب الطباعة</b>العودة تطبع من الأسفل إلى الأعلى: <b class="en">1 1 0 1</b> أي <code class="i">1101</code> (جُرّبت: <code class="i">PrintBinary(13)</code> تطبع <b class="en">1101</b>). وهذا هو الترتيب الصحيح للنظام الثنائي، بينما القسمة المتكرّرة تعطي الأرقام بالعكس.</div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>الاستدعاء الذيلي والمُجمِّع</h2>
+</section>
+
+<!-- 23 ========== TAIL ========== -->
+<section class="slide">
+  <h2>الاستدعاء الذيلي <span class="en">(Tail Recursion)</span></h2>
+  <p class="small">في <code class="i">Sum</code> وفي <code class="i">Fact</code> يبقى عمل بعد الاستدعاء (الجمع أو الضرب). <b>الذيلي</b>: الاستدعاء هو آخر شيء، ولا يبقى عمل بعده، والنتيجة «تُحمَل» في بارامتر إضافي.</p>
+  <div class="cols">
+    <div>
+      <div class="muted small">ليس ذيليًّا</div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0) return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">ذيلي (مع مُجمِّع <code class="i">acc</code>)</div>
+      <pre class="code sm">
+static int SumT(int n, int acc)
+{
+    if (n == 0) return acc;
+    return SumT(n - 1, acc + n);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">نستدعيها</b><code class="i">SumT(4, 0)</code>: نبدأ بمُجمِّع 0. وتعيد 10 (جُرّبت).</div>
+</section>
+
+<!-- 24 ========== TAIL TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">SumT(4, 0)</span>: الجواب يُحمل نازلًا</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumT(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return SumT(n - 1, acc + n);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>الاستدعاء التالي</th></tr>
+      <tr><td>SumT(4, 0)</td><td>false</td><td>SumT(3, 4)</td></tr>
+      <tr><td>SumT(3, 4)</td><td>false</td><td>SumT(2, 7)</td></tr>
+      <tr><td>SumT(2, 7)</td><td>false</td><td>SumT(1, 9)</td></tr>
+      <tr><td>SumT(1, 9)</td><td>false</td><td>SumT(0, 10)</td></tr>
+      <tr><td>SumT(0, 10)</td><td>true</td><td class="chg"><span dir="rtl">يعيد <span class="en">acc</span> = 10</span></td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">لاحظوا</b>لا حساب أثناء العودة: كل استدعاء يُعيد <b>نفس</b> ما أعاده الذي بعده. يشبه حلقة تكرار: <code class="i">acc</code> هو المتغيّر <code class="i">s</code>، و <code class="i">n</code> هو العدّاد. ولا نعتمد على أن C# تحوّلها إلى حلقة: تبقى تستهلك راصة.</div>
+</section>
+
+<!-- 25 ========== REVNUM ========== -->
+<section class="slide">
+  <h2>مثال: عكس العدد بمُجمِّع</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int RevNum(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return RevNum(n / 10, acc * 10 + n % 10);
+}
+// استدعاء: RevNum(1204, 0)
+    </pre>
+    <table class="trace sm">
+      <tr><th>n</th><th>acc</th><th>n % 10</th><th>acc الجديد</th></tr>
+      <tr><td>1204</td><td>0</td><td>4</td><td class="chg">4</td></tr>
+      <tr><td>120</td><td>4</td><td>0</td><td class="chg">40</td></tr>
+      <tr><td>12</td><td>40</td><td>2</td><td class="chg">402</td></tr>
+      <tr><td>1</td><td>402</td><td>1</td><td class="chg">4021</td></tr>
+      <tr><td>0</td><td>4021</td><td>–</td><td class="chg">يعيد 4021</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">ملاحظات</b><code class="i">RevNum(1204, 0) = 4021</code> و <code class="i">RevNum(1230, 0) = 321</code> (الصفر في الآخر يختفي). وهذا هو نفس نمط عكس العدد في B11 لكن بلا حلقة. والمُجمِّع يبدأ بـ <b>0</b> لأن 0 هو الحياد في «×10 +».</div>
+</section>
+
+<!-- 26 ========== PATTERNS TABLE ========== -->
+<section class="slide">
+  <h2>ثلاثة أنماط: متى أستعمل أيًّا منها؟</h2>
+  <table class="cmp">
+    <tr><th>النمط</th><th>أين العمل؟</th><th>مثال</th></tr>
+    <tr class="fragment"><td><b>void</b> يعمل في النزول</td><td>الطباعة قبل الاستدعاء</td><td class="ltr"><code class="i">Fwd, Stars</code></td></tr>
+    <tr class="fragment"><td><b>void</b> يعمل في العودة</td><td>الطباعة بعد الاستدعاء</td><td class="ltr"><code class="i">Back, PrintDigits</code></td></tr>
+    <tr class="fragment"><td>يعيد قيمة (يجمع في العودة)</td><td><code class="i">n + F(n-1)</code></td><td class="ltr"><code class="i">Sum, Fact, Power, CountDigits</code></td></tr>
+    <tr class="fragment"><td>ذيلي (مُجمِّع)</td><td>في وسائط الاستدعاء</td><td class="ltr"><code class="i">SumT, RevNum</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">كيف أقرّر؟</b>«اكتبوا عملية <b>تعيد</b>…» ← النمط الثالث. «<b>تطبع</b> بالترتيب أو بالعكس» ← void، وقرّروا: قبل أم بعد؟ «بمُجمِّع» أو «ذيلية» ← النمط الرابع.</div>
+</section>
+
+<!-- 27 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في هذا الدرس</h2>
+  <ol class="small">
+    <li class="fragment"><b>شرط توقّف خاطئ للأعداد:</b> <code class="i">n == 0</code> بدل <code class="i">n &lt; 10</code> في <code class="i">CountDigits</code> يعطي 0 للعدد 0.</li>
+    <li class="fragment"><b>نسيان تصغير المسألة:</b> <code class="i">CountDigits(n)</code> بدل <code class="i">CountDigits(n / 10)</code> ← استدعاء لا ينتهي.</li>
+    <li class="fragment"><b>خلط <code class="i">%</code> و <code class="i">/</code>:</b> نمرّر <code class="i">n / 10</code> إلى الاستدعاء (الباقي) ونستعمل <code class="i">n % 10</code> (الرقم الأخير).</li>
+    <li class="fragment"><b>وضع الطباعة في المكان الخاطئ:</b> قبل الاستدعاء = النزول؛ بعده = العودة (الناتج معكوس).</li>
+    <li class="fragment"><b>نسيان <code class="i">return</code> قبل الاستدعاء الذاتي</b> في العمليات التي تعيد قيمة: <code class="i">n * Fact(n-1);</code> بلا <code class="i">return</code>.</li>
+    <li class="fragment"><b>المُجمِّع:</b> بدء <code class="i">acc</code> بقيمة خاطئة (0 للجمع، 1 للضرب).</li>
+  </ol>
+</section>
+
+<!-- 28 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا تطبع <code class="i">Back(4)</code> (الطباعة <b>بعد</b> الاستدعاء الذاتي بالترتيب <code class="i">n, n-1 …</code>)؟</div>
+    <button class="opt ltr">4 3 2 1</button><button class="opt ltr">1 2 3 4</button><button class="opt ltr">4 3 2 1 1 2 3 4</button>
+    <div class="why callout ok">الطباعة في العودة، والعودة تبدأ من أصغر <code class="i">n</code>: <b class="en">1 2 3 4</b>.</div>
+  </div>
+</section>
+
+<!-- 29 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ما قيمة <code class="i">SumDigits(905)</code> ؟</div>
+    <button class="opt ltr">905</button><button class="opt ltr">9</button><button class="opt ltr">14</button><button class="opt ltr">5</button>
+    <div class="why callout ok">5 + SumDigits(90) = 5 + (0 + SumDigits(9)) = 5 + 0 + 9 = 14.</div>
+  </div>
+</section>
+
+<!-- 30 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّعوا: قبل وبعد</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Foo(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    Console.Write(n + " ");
+    int r = Foo(n - 1);
+    Console.Write(n + " ");
+    return r + n;
+}
+      </pre>
+      <p class="small">(أ) ماذا يُطبع وماذا تعيد <code class="i">Foo(3)</code>؟ تتبّعوا بجدول. (ب) ما هدف العملية (قيمتها المُرجَعة)؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>الاستدعاء</th><th>يطبع قبل</th><th>r من الأصغر</th><th>يطبع بعد</th><th>يعيد</th></tr>
+        <tr><td>Foo(3)</td><td>3</td><td>Foo(2) = 3</td><td>3</td><td>6</td></tr>
+        <tr><td>Foo(2)</td><td>2</td><td>Foo(1) = 1</td><td>2</td><td>3</td></tr>
+        <tr><td>Foo(1)</td><td>1</td><td>Foo(0) = 0</td><td>1</td><td>1</td></tr>
+        <tr><td>Foo(0)</td><td colspan="4">يعيد 0</td></tr>
+      </table>
+      <p class="small">(أ) يُطبع <code class="i">3 2 1 1 2 3</code> وتعيد <b class="en">6</b>. (ب) مجموع الأعداد من 1 إلى <code class="i">n</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، السنوات <code class="i">2024</code> إلى <code class="i">2026</code>، تتبّع عملية تراجعية ثم «ما هدف العملية؟» (في الامتحان على قائمة أو شجرة)</div>
+</section>
+
+<!-- 31 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">اكتبوا عملية على الأرقام</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) اكتبوا عملية تراجعية <code class="i">CountDigit(int n, int d)</code> تعيد كم مرّة يظهر الرقم <code class="i">d</code> في العدد الموجب <code class="i">n</code>. (ب) اكتبوا عملية تراجعية <code class="i">IsAllEven(int n)</code> تعيد <code class="i">true</code> إذا كانت <b>كل</b> أرقام <code class="i">n</code> زوجية. (ج) اكتبوا عملية <code class="i">SameCount(a, b, d)</code> تعيد <code class="i">true</code> إذا ظهر <code class="i">d</code> العدد نفسه من المرّات في <code class="i">a</code> و <code class="i">b</code> (استعملوا البند أ).</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static int CountDigit(int n, int d)
+{
+    if (n == 0)
+        return 0;
+    if (n % 10 == d)
+        return 1 + CountDigit(n / 10, d);
+    return CountDigit(n / 10, d);
+}
+static bool SameCount(int a, int b, int d)
+{
+    return CountDigit(a, d) == CountDigit(b, d);
+}
+      </pre>
+      <pre class="code xxs">
+static bool IsAllEven(int n)
+{
+    if (n == 0)
+        return true;
+    if (n % 2 != 0)
+        return false;
+    return IsAllEven(n / 10);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: CountDigit(7747, 7) = 3; IsAllEven(2468) = True, IsAllEven(2478) = False</div>
+  </details>
+</section>
+
+<!-- 32 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">ما هدف العملية؟</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Mmm(int n)
+{
+    if (n &lt; 10)
+        return n;
+    return Mmm(n / 10 + n % 10);
+}
+      </pre>
+      <p class="small">(أ) تتبّعوا <code class="i">Mmm(38)</code> و <code class="i">Mmm(4075)</code>. (ب) ماذا تعيد <code class="i">Mmm(99)</code> و <code class="i">Mmm(7)</code>؟ (ج) صِفوا هدف العملية.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">Mmm(38) → Mmm(3 + 8 = 11) → Mmm(1 + 1 = 2) = 2</code>.</p>
+      <p class="small"><code class="i">Mmm(4075) → Mmm(407 + 5 = 412) → Mmm(41 + 2 = 43) → Mmm(4 + 3 = 7) = 7</code>.</p>
+      <p class="small">(ب) <code class="i">Mmm(99) → Mmm(9 + 9 = 18) → Mmm(1 + 8 = 9) = 9</code>، و <code class="i">Mmm(7) = 7</code>.</p>
+      <p class="small">(ج) تجمع «الباقي مع الرقم الأخير» مرارًا حتى يبقى رقم واحد: هي ما يُسمّى <b>الجذر الرقمي</b> (نفس نتيجة جمع أرقام العدد مرارًا). جُرّبت: تساوي <code class="i">1 + (n-1) % 9</code> للأعداد من 1 إلى 99999، و 0 للصفر.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>للأعداد: <code class="i">n % 10</code> الرقم الأخير و <code class="i">n / 10</code> المسألة الأصغر. اختاروا شرط التوقّف بحسب <b>أصغر مُدخَل</b> (<code class="i">n &lt; 10</code> أو <code class="i">n == 0</code>).</li>
+    <li>القوالب: <code class="i">n * Fact(n-1)</code>، <code class="i">m * Power(m, n-1)</code>، <code class="i">1 + CountDigits(n/10)</code>. انتبهوا إلى تجاوز سعة <code class="i">int</code>.</li>
+    <li><b>قبل</b> الاستدعاء الذاتي = النزول (بالترتيب)، و<b>بعده</b> = العودة (بترتيب معكوس). ويمكن الاثنان معًا.</li>
+    <li><b>الذيلي:</b> الاستدعاء آخر شيء، والجواب في بارامتر <b>مُجمِّع</b> (<code class="i">SumT(n, acc)</code>، <code class="i">RevNum(n, acc)</code>).</li>
+    <li>ما هدف العملية؟ تتبّعوا مثالًا صغيرًا ← خمّنوا ← اختبروا حالة حدّية.</li>
+  </ul>
+</section>
+
+<!-- 34 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">CountEven(int n)</code> تعيد كم رقمًا <b>زوجيًّا</b> في <code class="i">n</code> (الصفر زوجي).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">MinDigit(int n)</code> تعيد أصغر رقم في <code class="i">n</code> (استعملوا <code class="i">Math.Min</code>).</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">IsPalin(int n)</code> تعيد <code class="i">true</code> إذا كان <code class="i">n</code> يُقرأ نفسه معكوسًا، باستعمال <code class="i">RevNum</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">Baz(1203)</code> واكتبوا ما يُطبع: <code class="i">Write(n % 10 + " "); Baz(n / 10); Write(n % 10 + " ");</code> وشرط التوقّف <code class="i">n == 0</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">PrintBase(int n, int b)</code> تطبع <code class="i">n</code> في النظام ذي الأساس <code class="i">b</code> (حتى 9). مثلًا <code class="i">PrintBase(13, 3)</code>.</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا <code class="i">PowerT(m, n, acc)</code> بصيغة ذيلية، ثم عملية <code class="i">Power(m, n)</code> تستدعيها.</li>
+  </ol>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 35 ========== HW SOLUTIONS 1 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 2 == 0)
+        return 1 + CountEven(n / 10);
+    return CountEven(n / 10);
+}
+static int MinDigit(int n)
+{
+    if (n &lt; 10)
+        return n;
+    return Math.Min(n % 10, MinDigit(n / 10));
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsPalin(int n)
+{
+    return RevNum(n, 0) == n;
+}
+static void Baz(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n % 10 + " ");
+    Baz(n / 10);
+    Console.Write(n % 10 + " ");
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">نتائج (جُرّبت)</b><code class="i">CountEven(4075) = 2 · MinDigit(4975) = 4 · IsPalin(1221) = True</code>. <code class="i">Baz(1203)</code> تطبع <b class="en">3 0 2 1 1 2 0 3</b>.</div>
+</section>
+
+<!-- 36 ========== HW SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void PrintBase(int n, int b)
+{
+    if (n &gt; 0)
+    {
+        PrintBase(n / b, b);
+        Console.Write(n % b);
+    }
+}
+    </pre>
+    <pre class="code xxs">
+static int PowerT(int m, int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return PowerT(m, n - 1, acc * m);
+}
+static int Power(int m, int n)
+{
+    return PowerT(m, n, 1);
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">نتائج (جُرّبت)</b><code class="i">PrintBase(13, 3)</code> تطبع <b class="en">111</b> (لأن 13 = 9 + 3 + 1)، و <code class="i">PrintBase(13, 2)</code> تطبع <b class="en">1101</b>. و <code class="i">PowerT(2, 10, 1) = 1024</code> و <code class="i">PowerT(3, 4, 1) = 81</code>. المُجمِّع في الضرب يبدأ بـ 1.</div>
+</section>
+
+</body>
+</html>

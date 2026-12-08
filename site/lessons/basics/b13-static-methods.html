@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العمليات الثابتة (static methods)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="13">
+<meta name="lesson:id" content="B13">
+<meta name="lesson:summary" content="العمليات الثابتة: الأنواع الأربعة، الاستدعاء وتدفّق التنفيذ، البارامترات والقيمة المُرجَعة، تمرير بالقيمة، عمليات مساعِدة، وكتابة عملية من نصّ المسألة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>العمليات الثابتة</h1>
+  <div class="sub">اكتبوا مرّة واحدة، واستدعوها كما تشاؤون <span class="en">(static methods)</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B13</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ننسخ ونلصق؟ هذا يزعج المبرمجين</h2>
+  <p class="small">نريد مجموع أرقام <code class="i">4075</code> ثم مجموع أرقام <code class="i">982</code>:</p>
+  <pre class="code xs">
+int n1 = 4075, s1 = 0;
+while (n1 &gt; 0) { s1 += n1 % 10; n1 /= 10; }
+
+int n2 = 982, s2 = 0;          // نسخ ولصق مع تغيير الأسماء!
+while (n2 &gt; 0) { s2 += n2 % 10; n2 /= 10; }
+  </pre>
+  <div class="callout warn fragment small"><b class="h">المشكلة</b>شيفرة طويلة ومكرّرة، وإذا وجدنا خطأً علينا إصلاحه في كل نسخة.</div>
+  <div class="callout ok fragment small"><b class="h">الحلّ</b>نعطي الشيفرة <b>اسمًا</b> ونستدعيها: <code class="i">SumDigits(4075)</code> تعيد 16، و <code class="i">SumDigits(982)</code> تعيد 19. هذه هي <b>العملية</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة العمليات الثابتة الأربعة: بلا بارامترات أو معها، تعيد قيمة أو لا تعيد.</li>
+    <li class="fragment">تتبّع استدعاء عملية: القفز إلى العملية والعودة، وأثر <b>التمرير بالقيمة</b> على متغيّرات المُستدعي.</li>
+    <li class="fragment">استعمال <code class="i">return</code> (حتى للخروج المبكّر)، وعمليات مساعِدة تستدعي بعضها.</li>
+    <li class="fragment">كتابة عملية من وصف لفظي («اكتبوا عملية خارجية…») بالأنماط والأسماء الصحيحة.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== ANALOGY ========== -->
+<section class="slide">
+  <h2>العملية كآلة: مُدخَلات ومُخرَج</h2>
+  <p>آلة العصير: تضعون فاكهة (<b>مُدخَل</b>) فيخرج عصير (<b>مُخرَج</b>). لا يهمّكم كيف تعمل الآلة من الداخل.</p>
+  <div class="flow">
+    <div class="st fragment">المُدخَلات<small>arguments</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">العملية<small>Method (وصفة لها اسم)</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">القيمة المُرجَعة<small>return value</small></div>
+  </div>
+  <div class="callout fragment small"><b class="h">أمثلة نعرفها</b><code class="i">Math.Sqrt(25)</code> تأخذ 25 وتعيد 5. و <code class="i">Console.WriteLine("Hi")</code> تأخذ نصًّا ولا تعيد شيئًا. اليوم نكتب عملياتنا نحن.</div>
+</section>
+
+<!-- 5 ========== ANATOMY ========== -->
+<section class="slide">
+  <h2>برنامجنا الأول بعملية: التركيب</h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum">
+using System;
+class Program
+{
+    static void Hello()
+    {
+        Console.WriteLine("Hello!");
+        Console.WriteLine("Welcome to methods.");
+    }
+    static void Main()
+    {
+        Hello();
+        Hello();
+    }
+}
+    </pre>
+    <div>
+      <ol class="small">
+        <li class="fragment"><code class="i">static</code>: عملية ثابتة تُستدعى بالاسم مباشرة.</li>
+        <li class="fragment"><code class="i">void</code>: لا تعيد قيمة.</li>
+        <li class="fragment"><code class="i">Hello</code>: اسمها (PascalCase). والقوسان <code class="i">()</code> للبارامترات (هنا بلا).</li>
+        <li class="fragment">الجسم بين <code class="i">{ }</code>، ونضعها داخل <code class="i">class Program</code> بجانب <code class="i">Main</code>.</li>
+      </ol>
+      <div class="out fragment">Hello!
+Welcome to methods.
+Hello!
+Welcome to methods.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== FLOW ========== -->
+<section class="slide">
+  <h2>تدفّق التنفيذ: نقفز إلى العملية ونعود</h2>
+  <div class="cols">
+    <pre class="code sm lnum">
+static void Hello()
+{
+    Console.WriteLine("Hello!");
+}
+static void Main()
+{
+    Console.WriteLine("Start");
+    Hello();
+    Console.WriteLine("End");
+}
+    </pre>
+    <table class="trace">
+  <tr><th>الخطوة</th><th>السطر</th><th>ماذا يحدث؟</th></tr>
+  <tr><td>1</td><td>7</td><td><span dir="rtl">يطبع <span class="en">Start</span></span></td></tr>
+  <tr><td>2</td><td>8</td><td class="chg"><span dir="rtl">استدعاء: نقفز إلى <span class="en">Hello</span></span></td></tr>
+  <tr><td>3</td><td class="chg">3</td><td><span dir="rtl">يطبع <span class="en">Hello!</span></span></td></tr>
+  <tr><td>4</td><td>9</td><td class="chg"><span dir="rtl">نعود إلى <span class="en">Main</span>: يطبع <span class="en">End</span></span></td></tr>
+</table>
+  </div>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>التنفيذ يبدأ من <code class="i">Main</code> دائمًا (لا من أول عملية في الملف). والعودة تكون إلى <b>السطر التالي</b> بعد الاستدعاء.</div>
+</section>
+
+<!-- 7 ========== FOUR KINDS ========== -->
+<section class="slide">
+  <h2>الأنواع الأربعة للعمليات الثابتة</h2>
+  <table class="cmp">
+    <tr><th>النوع</th><th>التعريف</th><th>الاستدعاء</th></tr>
+    <tr class="fragment"><td>1) <span class="en">void</span> بلا بارامترات</td><td class="ltr"><code class="i">static void Hello()</code></td><td class="ltr"><code class="i">Hello();</code></td></tr>
+    <tr class="fragment"><td>2) <span class="en">void</span> مع بارامترات</td><td class="ltr"><code class="i">static void PrintStars(int n)</code></td><td class="ltr"><code class="i">PrintStars(5);</code></td></tr>
+    <tr class="fragment"><td>3) تعيد قيمة، بلا بارامترات</td><td class="ltr"><code class="i">static int GetAnswer()</code></td><td class="ltr"><code class="i">int a = GetAnswer();</code></td></tr>
+    <tr class="fragment"><td>4) تعيد قيمة، مع بارامترات</td><td class="ltr"><code class="i">static int Max(int a, int b)</code></td><td class="ltr"><code class="i">int m = Max(3, 9);</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">القاعدة</b>النمط قبل الاسم هو نمط <b>القيمة المُرجَعة</b> (<code class="i">void</code> = لا شيء). وبين القوسين: بارامترات، لكل منها نمط واسم.</div>
+</section>
+
+<!-- 8 ========== VOID WITH PARAMS ========== -->
+<section class="slide">
+  <h2>النوع 2: <span class="en">void</span> مع بارامترات</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintStars(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+// في Main:
+PrintStars(3);
+PrintStars(5);
+    </pre>
+    <div class="out fragment">***
+*****</div>
+  </div>
+  <div class="callout fragment small"><b class="h">مصطلحان</b><b>البارامتر</b> (parameter): <code class="i">int n</code> في التعريف، متغيّر محلّي للعملية. <b>الوسيط</b> (argument): القيمة التي نمرّرها عند الاستدعاء، <code class="i">3</code> أو <code class="i">5</code>.</div>
+</section>
+
+<!-- 9 ========== PARAM ORDER ========== -->
+<section class="slide">
+  <h2>أكثر من بارامتر: الترتيب مهم</h2>
+  <pre class="code sm">
+static void PrintRect(int w, int h)
+{
+    for (int r = 1; r &lt;= h; r++)
+        PrintStars(w);              // عملية تستدعي عملية
+}
+  </pre>
+  <div class="cols">
+    <div><code class="i">PrintRect(4, 2);</code> <span class="small">هنا w=4 و h=2</span><div class="out fragment">****
+****</div></div>
+    <div class="fragment"><code class="i">PrintRect(2, 4);</code> <span class="small">هنا w=2 و h=4</span><div class="out">**
+**
+**
+**</div></div>
+  </div>
+  <p class="small">الوسائط تُسند بحسب <b>الترتيب</b>، وعددها وأنماطها يجب أن تطابق التعريف.</p>
+</section>
+
+<!-- 10 ========== RETURN TYPES ========== -->
+<section class="slide">
+  <h2>النوعان 3 و 4: عمليات تعيد قيمة</h2>
+  <table class="cmp">
+    <tr><th>التعريف</th><th>الاستدعاء</th><th>القيمة</th><th>النمط</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static int GetAnswer() { return 42; }</code></td><td class="ltr"><code class="i">GetAnswer()</code></td><td class="ltr">42</td><td>int</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static double Half(double x) { return x / 2; }</code></td><td class="ltr"><code class="i">Half(7)</code></td><td class="ltr">3.5</td><td>double</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static bool IsEven(int n) { return n % 2 == 0; }</code></td><td class="ltr"><code class="i">IsEven(7)</code></td><td class="ltr">False</td><td>bool</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static char Grade(int s) { … return 'B'; }</code></td><td class="ltr"><code class="i">Grade(81)</code></td><td class="ltr">B</td><td>char</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static string Label(int n) { … return "negative"; }</code></td><td class="ltr"><code class="i">Label(-4)</code></td><td class="ltr">negative</td><td>string</td></tr>
+  </table>
+  <div class="callout fragment small">نمط ما بعد <code class="i">return</code> يجب أن يطابق النمط المكتوب قبل اسم العملية.</div>
+</section>
+
+<!-- 11 ========== MAX ========== -->
+<section class="slide">
+  <h2>استعمال القيمة المُرجَعة</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Max(int a, int b)
+{
+    if (a &gt; b)
+        return a;
+    else
+        return b;
+}
+// في Main:
+Console.WriteLine(Max(3, 9));
+Console.WriteLine(Max(3, 9) + 1);
+int m = Max(Max(4, 8), 6);
+Console.WriteLine(m);
+    </pre>
+    <div>
+      <div class="out fragment">9
+10
+8</div>
+      <p class="small fragment">استدعاء العملية <b>تعبير</b> له قيمة: نطبعه، نجمعه، نخزّنه في متغيّر، أو نمرّره إلى عملية أخرى. في <code class="i">Max(Max(4, 8), 6)</code> الداخلية تُنفَّذ أولًا فتعيد 8.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== EARLY RETURN ========== -->
+<section class="slide">
+  <h2><span class="en">return</span> يُنهي العملية فورًا</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sign(int n)
+{
+    if (n &gt; 0)
+        return 1;
+    if (n &lt; 0)
+        return -1;
+    return 0;
+}
+    </pre>
+    <table class="trace">
+  <tr><th>الاستدعاء</th><th>n &gt; 0</th><th>n &lt; 0</th><th>تعيد</th></tr>
+  <tr><td>Sign(12)</td><td>true</td><td>–</td><td>1</td></tr>
+  <tr><td>Sign(-5)</td><td>false</td><td>true</td><td>-1</td></tr>
+  <tr><td>Sign(0)</td><td>false</td><td>false</td><td>0</td></tr>
+</table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">أمثلة التشغيل</b><code class="i">Sign(-5) + " " + Sign(0) + " " + Sign(12)</code> تطبع <b class="en">-1 0 1</b>. عند أول <code class="i">return</code> يخرج التنفيذ من العملية ولا يتابع الأسطر التالية، فلا حاجة إلى <code class="i">else</code>.</div>
+</section>
+
+<!-- 13 ========== MISSING RETURN ========== -->
+<section class="slide">
+  <h2>خطأ: ليس كل المسارات تعيد قيمة</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Bad(int n)
+{
+    if (n &gt; 0)
+    {
+        return 1;
+    }
+}
+    </pre>
+    <p class="small fragment">ماذا لو كان <code class="i">n</code> سالبًا؟ لا يوجد <code class="i">return</code>! المترجم يطالبنا بقيمة <b>في كل مسار</b>.</p>
+  </div>
+  <div class="out fragment">error CS0161: 'Program.Bad(int)': not all code paths return a value</div>
+  <div class="callout ok fragment small"><b class="h">العلاج</b>أضيفوا <code class="i">else</code> مع <code class="i">return</code> (<code class="i">return 0;</code>)، أو <code class="i">return</code> أخيرًا بعد كل <code class="i">if</code> كما في <code class="i">Sign</code>.</div>
+</section>
+
+<!-- 14 ========== CALL BY VALUE ========== -->
+<section class="slide">
+  <h2>التمرير بالقيمة: العملية تعمل على <b>نسخة</b></h2>
+  <div class="cols">
+    <pre class="code sm">
+static void AddTen(int x)
+{
+    x = x + 10;
+}
+// في Main:
+int n = 5;
+AddTen(n);
+Console.WriteLine(n);
+    </pre>
+    <table class="trace">
+  <tr><th>الحدث</th><th>n (في Main)</th><th>x (في AddTen)</th></tr>
+  <tr><td>int n = 5</td><td>5</td><td>–</td></tr>
+  <tr><td>AddTen(n)</td><td>5</td><td class="chg">5</td></tr>
+  <tr><td>x = x + 10</td><td>5</td><td class="chg">15</td></tr>
+  <tr><td><span dir="rtl">عودة إلى <span class="en">Main</span></span></td><td>5</td><td><span dir="rtl">اختفى</span></td></tr>
+</table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">يُطبع <span class="en">5</span> وليس 15</b>عند الاستدعاء نُسخت قيمة <code class="i">n</code> إلى <code class="i">x</code>. تغيير <code class="i">x</code> لا يمسّ <code class="i">n</code>، وعند العودة يختفي <code class="i">x</code>.</div>
+</section>
+
+<!-- 15 ========== CBV SWAP ========== -->
+<section class="slide">
+  <h2>أشهر فخّ: <span class="en">Swap</span> لا تبدّل!</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Swap(int a, int b)
+{
+    int t = a;
+    a = b;
+    b = t;
+    Console.WriteLine("inside: a=" + a + " b=" + b);
+}
+// في Main:
+int p = 1, q = 2;
+Swap(p, q);
+Console.WriteLine("main p=" + p + " q=" + q);
+    </pre>
+    <div>
+      <div class="out fragment">inside: a=2 b=1
+main p=1 q=2</div>
+      <div class="callout warn fragment small"><b class="h">لماذا؟</b>تبدّلت النسختان <code class="i">a</code> و <code class="i">b</code> فقط. <code class="i">p</code> و <code class="i">q</code> لم تتغيّرا.</div>
+    </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">كيف نغيّر متغيّر المُستدعي؟</b>نعيد القيمة ونُسندها: <code class="i">n = AddTen(n);</code> (فيصير 15). والعملية تعيد قيمة واحدة فقط.</div>
+</section>
+
+<!-- 16 ========== SCOPE ========== -->
+<section class="slide">
+  <h2>النطاق: المتغيّرات المحلّية</h2>
+  <div class="cols">
+    <pre class="code xs">
+static void Show()
+{
+    Console.WriteLine(n);
+}
+static void Main()
+{
+    int n = 5;
+    Show();
+}
+    </pre>
+    <p class="small fragment"><code class="i">n</code> معرَّف داخل <code class="i">Main</code> فقط.</p>
+  </div>
+  <div class="out fragment">error CS0103: The name 'n' does not exist in the current context</div>
+  <div class="callout fragment small">كل متغيّر (والبارامتر) يعيش داخل عمليته فقط، فيمكن لعمليتين استعمال الاسم <code class="i">n</code> دون تضارب. ومرّروا ما تحتاجونه <b>بارامترًا</b>.</div>
+</section>
+
+<!-- 17 ========== VOID VS RETURN ========== -->
+<section class="slide">
+  <h2>الطباعة ليست إرجاعًا!</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintSquare(int x)
+{
+    Console.WriteLine(x * x);
+}
+    </pre>
+    <pre class="code sm fragment">
+static int Square(int x)
+{
+    return x * x;
+}
+    </pre>
+  </div>
+  <div class="small fragment"><code class="i">int y = PrintSquare(5);</code> تعطي خطأ المترجم:</div>
+  <div class="out fragment">error CS0029: Cannot implicitly convert type 'void' to 'int'</div>
+  <div class="callout warn fragment small"><b class="h">متى أطبع ومتى أُرجِع؟</b>«<b>تعيد</b>» ← <code class="i">return</code> (و <code class="i">Square(5)</code> تعطي <b class="en">25</b>، و <code class="i">Square(Square(2))</code> تعطي <b class="en">16</b>). «<b>تطبع</b>» ← <code class="i">WriteLine</code> وغالبًا <code class="i">void</code>.</div>
+</section>
+
+<!-- 18 ========== LOOP INSIDE ========== -->
+<section class="slide">
+  <h2>عملية فيها حلقة تكرار: <span class="en">SumDigits</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumDigits(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+    </pre>
+    <table class="trace">
+  <tr><th>داخل SumDigits(4075)</th><th>n</th><th>s</th></tr>
+  <tr><td>البداية</td><td>4075</td><td>0</td></tr>
+  <tr><td>دورة 1</td><td class="chg">407</td><td class="chg">5</td></tr>
+  <tr><td>دورة 2</td><td class="chg">40</td><td class="chg">12</td></tr>
+  <tr><td>دورة 3</td><td class="chg">4</td><td>12</td></tr>
+  <tr><td>دورة 4</td><td class="chg">0</td><td class="chg">16</td></tr>
+</table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">تعيد 16</b>(و <code class="i">SumDigits(982)</code> تعيد 19). نمط تفكيك الأرقام والمُجمِّع من الدرس B11، لكنه الآن «صندوق» نستدعيه بلا تكرار الشيفرة. والبارامتر <code class="i">n</code> نسخة، فتغييره داخل العملية آمن.</div>
+</section>
+
+<!-- 19 ========== ISPRIME ========== -->
+<section class="slide">
+  <h2><span class="en">IsPrime</span>: عملية بوليانية بعدّة <span class="en">return</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsPrime(int n)
+{
+    if (n &lt; 2)
+        return false;
+    for (int d = 2; d * d &lt;= n; d++)
+    {
+        if (n % d == 0)
+            return false;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+// في Main:
+for (int i = 1; i &lt;= 30; i++)
+    if (IsPrime(i))
+        Console.Write(i + " ");
+      </pre>
+      <div class="out fragment">2 3 5 7 11 13 17 19 23 29 </div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b>بلا راية:</b> <code class="i">return false</code> عند أول مقسوم، وإن انتهت الحلقة نصل إلى <code class="i">return true</code>.</div>
+</section>
+
+<!-- 20 ========== HELPERS ========== -->
+<section class="slide">
+  <h2>عمليات تستدعي عمليات (مساعِدة)</h2>
+  <pre class="code xs">
+static int SumDivisors(int n)
+{
+    int s = 0;
+    for (int d = 1; d &lt; n; d++)
+        if (n % d == 0) s += d;
+    return s;
+}
+static bool IsPerfect(int n) { return SumDivisors(n) == n; }
+static void PrintPerfectUpTo(int m)
+{
+    for (int i = 2; i &lt;= m; i++)
+        if (IsPerfect(i)) Console.Write(i + " ");
+}
+  </pre>
+  <div class="callout ok fragment small"><b>PrintPerfectUpTo ← IsPerfect ← SumDivisors.</b> <code class="i">PrintPerfectUpTo(1000)</code> تطبع <span class="en">6 28 496</span>. كل عملية تقوم بمهمة صغيرة، والامتحان يطلب كثيرًا «استعمال عملية البند السابق».</div>
+</section>
+
+<!-- 21 ========== FROM STATEMENT ========== -->
+<section class="slide">
+  <h2>كيف نكتب عملية من نصّ المسألة؟</h2>
+  <ol class="small">
+    <li class="fragment"><b>الاسم:</b> يُعطى (مثل <code class="i">GetStatus</code>). والعملية الخارجية تُكتب <code class="i">static</code>.</li>
+    <li class="fragment"><b>البارامترات:</b> كل قيمة «تُعطى» للعملية: نمطها واسمها كما في النص.</li>
+    <li class="fragment"><b>النمط المُرجَع:</b> «تعيد…» ← نمطه؛ «تطبع…» ← <code class="i">void</code>.</li>
+    <li class="fragment"><b>الجسم:</b> الشروط والحلقات اللازمة، و<code class="i">return</code> في كل مسار.</li>
+  </ol>
+  <div class="cols">
+    <div class="fragment"><div class="small"><b>مثال:</b> «معدّل ثلاث علامات (عدد عشري)»</div>
+    <pre class="code xs">
+static double Average3(int a, int b, int c)
+{
+    return (a + b + c) / 3.0;
+}
+    </pre></div>
+    <div class="fragment callout warn small"><b class="h">فخّ</b><code class="i">Average3(80, 91, 70)</code> تعيد <b class="en">80.33333333333333</b>. أمّا لو كتبنا <code class="i">/ 3</code> (قسمة صحيحة) فتعيد <b class="en">80</b> فقط.</div>
+  </div>
+</section>
+
+<!-- 21b ========== STRING METHODS ========== -->
+<section class="slide">
+  <h2>عمليات تأخذ نصًّا وتُرجِع نتيجة</h2>
+  <p class="small">البارامتر قد يكون <code class="i">string</code>، وبه نستعمل <code class="i">ToLower</code> و<code class="i">ToUpper</code> و<code class="i">Substring</code> من درس B05.</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool SameWord(string a, string b)
+{
+    return a.ToLower() == b.ToLower();
+}
+static string Capitalize(string s)
+{
+    return s.Substring(0, 1).ToUpper()
+         + s.Substring(1).ToLower();
+}
+    </pre>
+    <div>
+      <table class="cmp small">
+        <tr><th>الاستدعاء</th><th>الناتج</th></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">SameWord("Haifa", "HAIFA")</code></td><td class="ltr">True</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">SameWord("Haifa", "Hafia")</code></td><td class="ltr">False</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">Capitalize("aHMAD")</code></td><td class="ltr">Ahmad</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">Capitalize("x")</code></td><td class="ltr">X</td></tr>
+      </table>
+      <div class="callout warn small fragment"><b class="h">ادعاء الدخول</b><code class="i">Capitalize("")</code> تسبّب خطأ زمن تشغيل (<code class="i">ArgumentOutOfRangeException</code>): نفترض أنّ النص ليس فارغًا.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== LAYOUT ========== -->
+<section class="slide">
+  <h2>أين نضع العمليات وكيف نسمّيها؟</h2>
+  <div class="cols">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static int Max(int a, int b)
+    {
+        if (a &gt; b)
+            return a;
+        return b;
+    }
+    static bool IsEven(int n)
+    {
+        return n % 2 == 0;
+    }
+    static void Main()
+    {
+        Console.WriteLine(Max(3, 9));
+    }
+}
+    </pre>
+    <ul class="small">
+      <li class="fragment">كل العمليات داخل <code class="i">class Program</code> وخارج <code class="i">Main</code>، والترتيب بينها لا يهمّ.</li>
+      <li class="fragment">الأسماء <b>PascalCase</b> تصف الفعل: <code class="i">IsPrime</code>. وفي الامتحان تُكتب غالبًا <code class="i">public static</code> (مقبولة).</li>
+      <li class="fragment">نسيان <code class="i">static</code> يعطي: <code class="i">CS0120: An object reference is required…</code> (لأن <code class="i">Main</code> ثابتة).</li>
+      <li class="fragment"><b>ملاحظة:</b> <code class="i">static</code> لهذه العمليات «المستقلّة» فقط. عمليات الفئات (B21 وB22) <b>ليست</b> <code class="i">static</code>: تعمل على كائن.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">اكتبوا عملية خارجية</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">(أ) اكتبوا عملية <code class="i">Grade</code> تأخذ علامة <code class="i">score</code> (0–100) وتعيد رمز التقدير: <code class="i">'A'</code> للعلامة 90 فأكثر، <code class="i">'B'</code> لـ 75 فأكثر، <code class="i">'C'</code> لـ 60 فأكثر، وإلا <code class="i">'F'</code>. (ب) اكتبوا عملية <code class="i">CountA</code> تأخذ ثلاث علامات وتعيد كم منها تقديرها <code class="i">'A'</code> (استعملوا عملية البند أ).</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static char Grade(int score)
+{
+    if (score &gt;= 90) return 'A';
+    if (score &gt;= 75) return 'B';
+    if (score &gt;= 60) return 'C';
+    return 'F';
+}
+      </pre>
+      <pre class="code xs">
+static int CountA(int s1, int s2, int s3)
+{
+    int c = 0;
+    if (Grade(s1) == 'A') c++;
+    if (Grade(s2) == 'A') c++;
+    if (Grade(s3) == 'A') c++;
+    return c;
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: Grade(95..) = A, 75 = B, 60 = C, 59 = F, 89 = B; CountA(95, 70, 90) = 2</div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 2 (GetStatus و GetAllStatus)</div>
+</section>
+
+<!-- 24 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">عملية + عملية تستعملها</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) عملية <code class="i">CountDigit(n, d)</code> تعيد كم مرّة يظهر الرقم <code class="i">d</code> في العدد الموجب <code class="i">n</code>. (ب) عملية <code class="i">SameCount(a, b, d)</code> تعيد <code class="i">true</code> إذا ظهر <code class="i">d</code> العدد نفسه من المرّات في <code class="i">a</code> وفي <code class="i">b</code> (استعملوا البند أ). <span class="muted">(على نمط: نموذج 899371، صيف 2025، سؤال 3)</span></p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static int CountDigit(int n, int d)
+{
+    int c = 0;
+    while (n &gt; 0)
+    {
+        if (n % 10 == d) c++;
+        n /= 10;
+    }
+    return c;
+}
+      </pre>
+      <pre class="code xs">
+static bool SameCount(int a, int b, int d)
+{
+    return CountDigit(a, d) == CountDigit(b, d);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: CountDigit(7747, 7) = 3, SameCount(1232, 2021, 2) = True, SameCount(1232, 2011, 2) = False</div>
+  </details>
+</section>
+
+<!-- 25 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">تتبّع استدعاء</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Foo(int a, int b)
+{
+    a = a + b;
+    b = a - b;
+    return a * b;
+}
+static void Main()
+{
+    int x = 4, y = 3;
+    int z = Foo(x, y);
+    Console.WriteLine(x + " " + y + " " + z);
+}
+      </pre>
+      <p class="small">تتبّعوا الاستدعاء بجدول (<code class="i">a, b</code> داخل <code class="i">Foo</code>) واكتبوا ما يُطبع.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace" data-static>
+  <tr><th>الحدث</th><th>a</th><th>b</th></tr>
+  <tr><td>Foo(4, 3)</td><td>4</td><td>3</td></tr>
+  <tr><td>a = a + b</td><td>7</td><td>3</td></tr>
+  <tr><td>b = a - b</td><td>7</td><td>4</td></tr>
+  <tr><td>return a * b</td><td>28</td><td></td></tr>
+</table>
+      <p class="small">تعيد 28 فتصير <code class="i">z = 28</code>. أمّا <code class="i">x</code> و <code class="i">y</code> فلم يتغيّرا (تمرير بالقيمة). الناتج: <code class="i">4 3 28</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 26 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 4 <span class="tag">ما هدف العملية؟</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Mmm(int n)
+{
+    int c = 0;
+    for (int i = 1; i &lt;= n; i++)
+    {
+        if (n % i == 0)
+            c++;
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(أ) ماذا تعيد <code class="i">Mmm(28)</code> و <code class="i">Mmm(13)</code>؟ (ب) ما هدف العملية؟ (ج) كيف نستعملها لاختبار كون <code class="i">n</code> عددًا أوليًّا؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">(أ) <code class="i">Mmm(28)</code> تعيد <b class="en">6</b> (المقسومات 1، 2، 4، 7، 14، 28) و <code class="i">Mmm(13)</code> تعيد <b class="en">2</b> (و <code class="i">Mmm(1)</code> تعيد 1).</p>
+      <p class="small">(ب) تعيد <b>عدد مقسومات</b> <code class="i">n</code>.</p>
+      <p class="small">(ج) <code class="i">Mmm(n) == 2</code>: للعدد الأولي مقسومان فقط.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 26b ========== EXAM 5 (string, ToLower) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 5 <span class="tag">نص</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا عملية <code class="i">IsPalindrome(string s)</code> تُرجِع <code class="i">true</code> إذا كان النص يُقرأ بالطريقة نفسها من الطرفين، <b>بدون الاهتمام بحالة الأحرف</b>. مثلًا <code class="i">"Level"</code> و <code class="i">"Radar"</code> نعم، و <code class="i">"Hello"</code> لا.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static bool IsPalindrome(string s)
+{
+    string t = s.ToLower();
+    for (int i = 0; i &lt; t.Length / 2; i++)
+        if (t[i] != t[t.Length - 1 - i])
+            return false;
+    return true;
+}
+      </pre>
+      <div class="small">نقارن أول رمز بآخر رمز، ثم الثاني بما قبل الأخير… حتى منتصف النص فقط (<code class="i">Length / 2</code> دورة). ننتقل إلى <code class="i">false</code> عند أول اختلاف. جُرّبت: <code class="i">Level</code> True، <code class="i">Radar</code> True، <code class="i">Hello</code> False، <code class="i">Aa</code> True، والنص الفارغ True.</div>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899371، عملية خارجية على نص</div>
+</section>
+
+<!-- 27 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في العمليات</h2>
+  <ol class="small">
+    <li class="fragment"><b>نسيان <code class="i">return</code></b> في مسار ما (<code class="i">CS0161</code>)، أو كتابة <code class="i">void</code> ثم محاولة الإرجاع.</li>
+    <li class="fragment"><b>الطباعة بدل الإرجاع</b> (و<code class="i">CS0029</code> عند استعمال عملية <code class="i">void</code> كقيمة).</li>
+    <li class="fragment"><b>توقّع أن العملية تغيّر متغيّر المُستدعي</b> (التمرير بالقيمة).</li>
+    <li class="fragment"><b>عدد أو ترتيب أو نمط الوسائط خاطئ:</b> <code class="i">Square("5")</code> ← <code class="i">CS1503</code>، و <code class="i">Square(1, 2)</code> ← <code class="i">CS1501</code>.</li>
+    <li class="fragment"><b>استعمال متغيّر من عملية أخرى</b> (<code class="i">CS0103</code>)، و<b>نسيان</b> <code class="i">static</code> (<code class="i">CS0120</code>).</li>
+    <li class="fragment"><b>تجاهل القيمة المُرجَعة:</b> <code class="i">Square(5);</code> وحدها لا تفعل شيئًا مفيدًا. يجب طباعتها أو تخزينها.</li>
+  </ol>
+</section>
+
+<!-- 28 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q"><code class="i">static void Inc(int x) { x++; }</code> ثم في <code class="i">Main</code>: <code class="i">int a = 3; Inc(a); Console.WriteLine(a);</code> ماذا يُطبع؟</div>
+    <button class="opt ltr">3</button><button class="opt ltr">4</button><button class="opt ltr">error</button>
+    <div class="why callout ok">يُمرَّر <code class="i">a</code> بالقيمة: <code class="i">x</code> نسخة تصير 4 ثم تختفي، و <code class="i">a</code> يبقى 3.</div>
+  </div>
+</section>
+
+<!-- 29 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">static نمط_الإرجاع Name(نمط بارامتر، …)</code> داخل <code class="i">class Program</code>. التنفيذ يبدأ من <code class="i">Main</code>، وعند الاستدعاء نقفز ثم نعود إلى السطر التالي.</li>
+    <li>الأنواع الأربعة: <code class="i">void</code> أو تعيد قيمة، بلا بارامترات أو معها. <code class="i">return</code> ينهي العملية، ويلزم في كل مسار.</li>
+    <li><b>التمرير بالقيمة:</b> البارامتر نسخة، وتغييره لا يغيّر متغيّر المُستدعي. نعيد القيمة ونُسندها.</li>
+    <li>المتغيّرات محلّية للعملية. نمرّر ما نحتاجه بارامترًا.</li>
+    <li>نقسم المسألة إلى عمليات صغيرة مساعِدة (<code class="i">IsPrime</code>، <code class="i">SumDigits</code>) ونستدعيها.</li>
+  </ul>
+</section>
+
+<!-- 30 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اكتبوا عملية <code class="i">Min3</code> تأخذ ثلاثة أعداد وتعيد أصغرها، وعملية <code class="i">IsOdd</code> تعيد <code class="i">true</code> للعدد الفردي.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">PrintTriangle(int n)</code> تطبع مثلثًا من النجوم (سطر 1 فيه نجمة، …، سطر n فيه n نجمة) باستعمال <code class="i">PrintStars</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">Reverse(int n)</code> تعيد عكس العدد، و <code class="i">IsPalindrome(int n)</code> تستعملها.</li>
+    <li><span class="lvl l3">صعب</span> اكتبوا <code class="i">Gcd(int a, int b)</code> (إقليدس) و <code class="i">Lcm(int a, int b)</code> تستعملها.</li>
+    <li><span class="lvl l1">سهل</span> تتبّعوا: <code class="i">static int F(int x) { x = x * 2; return x + 1; }</code> في <code class="i">int a = 4; int b = F(a); Console.WriteLine(a + " " + b);</code></li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اكتبوا <code class="i">PrintArmstrongUpTo(int m)</code> تستعمل عملية <code class="i">IsArmstrong(int n)</code> وعملية <code class="i">CountDigits(int n)</code>.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 31 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Min3(int a, int b, int c)
+{
+    int m = a;
+    if (b &lt; m) m = b;
+    if (c &lt; m) m = c;
+    return m;
+}
+static bool IsOdd(int n) { return n % 2 != 0; }
+static void PrintTriangle(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+        PrintStars(i);
+}
+    </pre>
+    <pre class="code xs">
+static int Reverse(int n)
+{
+    int r = 0;
+    while (n &gt; 0) { r = r * 10 + n % 10; n /= 10; }
+    return r;
+}
+static bool IsPalindrome(int n)
+{
+    return Reverse(n) == n;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b><code class="i">Min3(7,2,5)=2 · Reverse(1204)=4021 · IsPalindrome(1221)=True</code>. البند 5: يُطبع <b class="en">4 9</b> (<code class="i">a</code> لا يتغيّر).</div>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Gcd(int a, int b)
+{
+    while (b != 0)
+    {
+        int t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+static int Lcm(int a, int b)
+{
+    return a / Gcd(a, b) * b;
+}
+    </pre>
+    <pre class="code xxs">
+static int CountDigits(int n)
+{
+    int c = 0;
+    do { c++; n /= 10; } while (n &gt; 0);
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">نتائج</b><code class="i">Gcd(12,18)=6 · Lcm(4,6)=12</code> (<code class="i">Lcm</code> تستعمل <code class="i">Gcd</code>).</div>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS 3 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (3) ★ <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool IsArmstrong(int n)
+{
+    int k = CountDigits(n), s = 0, t = n;
+    while (t &gt; 0)
+    {
+        int p = 1;
+        for (int i = 0; i &lt; k; i++)
+            p *= t % 10;
+        s += p;
+        t /= 10;
+    }
+    return s == n;
+}
+    </pre>
+    <pre class="code xxs">
+static void PrintArmstrongUpTo(int m)
+{
+    for (int i = 1; i &lt;= m; i++)
+        if (IsArmstrong(i))
+            Console.Write(i + " ");
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><code class="i">PrintArmstrongUpTo(1000)</code> ← <code class="i">1 2 3 4 5 6 7 8 9 153 370 371 407</code>.</div>
+</section>
+
+</body>
+</html>

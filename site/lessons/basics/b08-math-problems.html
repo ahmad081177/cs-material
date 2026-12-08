@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مسائل رياضية بالشروط</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="8">
+<meta name="lesson:id" content="B08">
+<meta name="lesson:summary" content="نحلّ مسائل رياضية بـ if/else والدوال الرياضية: فيثاغورس، أنواع المثلثات، المعادلة التربيعية، السنة الكبيسة، الترتيب، الشرائح والخصومات، وتصميم الاختبارات.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>مسائل رياضية بالشروط</h1>
+  <div class="sub">نطبّق <span class="en">if / else</span> والدوال الرياضية على مسائل حقيقية</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B08</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ثلاثة أعداد: 3 و 4 و 5</h2>
+  <p>هل يمكن أن تكون أطوال أضلاع مثلّث <b>قائم الزاوية</b>؟ نعم: <code class="i">3² + 4² = 5²</code>.</p>
+  <p class="fragment">والأعداد 2 و 3 و 4؟ وهل هي أضلاع <b>مثلّث</b> أصلًا؟ وما نوع المثلّث؟</p>
+  <p class="fragment">نستطيع الإجابة بالقلم... لكن ماذا لو أعطونا <b>مئة</b> ثلاثية؟ نريد برنامجًا يقرّر وحده.</p>
+  <div class="callout fragment"><b class="h">اليوم</b>نجمع ما تعلّمناه: المتغيّرات والعمليات الحسابية و <code class="i">Math</code> و <code class="i">if / else</code>، ونحلّ بها مسائل رياضية كاملة. وسنتعلّم أيضًا كيف <b>نختبر</b> برنامجنا قبل أن نثق به.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">تحويل نصّ مسألة رياضية إلى خوارزمية بالكلمات ثم إلى شيفرة <span class="en">C#</span>.</li>
+    <li class="fragment">كتابة شروط مركّبة (<code class="i">&amp;&amp;</code> و <code class="i">||</code>) وسلاسل <code class="i">else if</code> بالترتيب الصحيح.</li>
+    <li class="fragment">استعمال <code class="i">Math.Sqrt</code> و <code class="i">Math.Max</code> و <code class="i">Math.Min</code> و <code class="i">Math.Round</code> وفهم أخطاء الأعداد العشرية.</li>
+    <li class="fragment">اختيار مجموعة اختبارات تشمل <b>القيم الحدّية</b> وتتبّع البرنامج عليها.</li>
+    <li class="fragment">حلّ أسئلة الامتحان: «ماذا يطبع؟»، «جدوا المُدخل»، «اكتبوا برنامجًا».</li>
+  </ul>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== METHOD ========== -->
+<section class="slide">
+  <h2>طريقة حلّ أي مسألة</h2>
+  <div class="flow">
+    <div class="st fragment">1) افهموا<small>ما المُدخلات؟ ما المطلوب؟</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">2) خوارزمية<small>بالكلمات، بخطوات</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">3) شيفرة<small>متغيّرات + شروط</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">4) اختبار<small>حالات عادية وحدّية</small></div>
+  </div>
+  <div class="callout fragment"><b class="h">كل مثال اليوم</b>سنكتب أولًا نصّ المسألة، ثم الخوارزمية بالكلمات، ثم الشيفرة، ثم نتتبّع على 2–3 مُدخلات، ومنها حالات «غريبة».</div>
+</section>
+
+<!-- 5 ========== PYTHAGORAS: PROBLEM ========== -->
+<section class="slide">
+  <h2>مثال 1: هل المثلّث قائم الزاوية؟</h2>
+  <div class="callout"><b class="h">المسألة</b>يُدخل المستخدم ثلاثة أعداد صحيحة <code class="i">a</code> و <code class="i">b</code> و <code class="i">c</code> (وتر المثلّث هو <code class="i">c</code>). اطبعوا هل هو قائم الزاوية.</div>
+  <p class="fragment"><b>الخوارزمية بالكلمات:</b></p>
+  <ol>
+    <li class="fragment">اقرأ <code class="i">a</code> و <code class="i">b</code> و <code class="i">c</code>.</li>
+    <li class="fragment">إذا كان <code class="i">a² + b²</code> يساوي <code class="i">c²</code> ← اطبع «قائم الزاوية».</li>
+    <li class="fragment">وإلا ← اطبع «ليس قائم الزاوية».</li>
+  </ol>
+</section>
+
+<!-- 6 ========== PYTHAGORAS: CODE ========== -->
+<section class="slide">
+  <h2>برنامج كامل: فيثاغورس</h2>
+  <pre class="code xs lnum" data-walk="1|2-5|6-8|9|10-12"
+       data-caps="مكتبة System|الفئة وعملية Main (قالب ثابت)|نقرأ الأعداد الثلاثة (ReadLine ثم int.Parse)|نحسب a*a + b*b ونقارنه بـ c*c (ولا نستعمل ^ للأسّ)|الفرع الأول إذا تحقّق الشرط، وإلا الفرع الثاني">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int a = int.Parse(Console.ReadLine());
+        int b = int.Parse(Console.ReadLine());
+        int c = int.Parse(Console.ReadLine());
+        if (a * a + b * b == c * c)
+            Console.WriteLine("Right-angled");
+        else
+            Console.WriteLine("Not right-angled");
+    }
+}
+  </pre>
+</section>
+
+<!-- 7 ========== PYTHAGORAS: TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع على أربعة مُدخلات</h2>
+  <table class="trace">
+    <tr><th>المُدخلات a, b, c</th><th>a*a + b*b</th><th>c*c</th><th>الشرط</th><th>يطبع</th></tr>
+    <tr><td>3, 4, 5</td><td>25</td><td>25</td><td>true</td><td class="chg">Right-angled</td></tr>
+    <tr><td>5, 12, 13</td><td>169</td><td>169</td><td>true</td><td class="chg">Right-angled</td></tr>
+    <tr><td>2, 3, 4</td><td>13</td><td>16</td><td>false</td><td class="chg">Not right-angled</td></tr>
+    <tr><td>5, 3, 4</td><td>34</td><td>16</td><td>false</td><td class="chg">Not right-angled ؟!</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا للصف الأخير</b>الأعداد 5 و 3 و 4 هي نفسها مثلّث 3-4-5، لكن البرنامج أجاب «لا»! لأنه افترض أن <code class="i">c</code> هو دائمًا الأكبر. هذا افتراض يجب أن نقرأه من نصّ المسألة، أو نتخلّص منه.</div>
+</section>
+
+<!-- 8 ========== PYTHAGORAS: FIX ========== -->
+<section class="slide">
+  <h2>الإصلاح: ابحثوا أولًا عن الضلع الأكبر</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int m = Math.Max(a, Math.Max(b, c));
+if (a*a + b*b + c*c == 2 * m * m)
+    Console.WriteLine("Right-angled");
+else
+    Console.WriteLine("Not right-angled");
+      </pre>
+      <div class="small muted">الفكرة: مجموع مربعات الأضلاع الثلاثة = ضعف مربّع الأكبر، إذا وفقط إذا كان <code class="i">m²</code> = مجموع مربعي الآخرين.</div>
+    </div>
+    <table class="trace">
+      <tr><th>a, b, c</th><th>m</th><th>a²+b²+c²</th><th>2·m²</th><th>النتيجة</th></tr>
+      <tr><td>5, 3, 4</td><td>5</td><td>50</td><td>50</td><td class="chg">Right-angled</td></tr>
+      <tr><td>13, 5, 12</td><td>13</td><td>338</td><td>338</td><td class="chg">Right-angled</td></tr>
+      <tr><td>2, 3, 4</td><td>4</td><td>29</td><td>32</td><td class="chg">Not right-angled</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 9 ========== HYPOTENUSE ========== -->
+<section class="slide">
+  <h2>مثال 2: طول الوتر من الضلعين القائمين</h2>
+  <p>نقرأ ضلعين <code class="i">double</code> ونحسب الوتر. ثلاث طرق للطباعة:</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+double c = Math.Sqrt(a * a + b * b);
+Console.WriteLine(c);
+Console.WriteLine(Math.Round(c, 2));
+Console.WriteLine($"{c:F2}");
+    </pre>
+    <table class="trace" data-static>
+      <tr><th>a, b</th><th>الطباعة الأولى</th><th>Round(c, 2)</th><th>{c:F2}</th></tr>
+      <tr><td>3, 4</td><td>5</td><td>5</td><td>5.00</td></tr>
+      <tr><td>1, 1</td><td>1.4142135623730951</td><td>1.41</td><td>1.41</td></tr>
+      <tr><td>2, 3</td><td>3.605551275463989</td><td>3.61</td><td>3.61</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b><code class="i">Math.Round(c, 2)</code> يعطي <b>عددًا</b> (والصفر الأخير يختفي: 5 وليس 5.00). أمّا <code class="i">{c:F2}</code> داخل نصّ مُنسَّق <code class="i">$"…"</code> فيطبع <b>دائمًا</b> منزلتين عشريتين (<code class="i">F2</code> = «Fixed» مع رقمين بعد الفاصلة، ذكّرنا به درس الإدخال والإخراج B04).</div>
+</section>
+
+<!-- 10 ========== TRIANGLE INEQUALITY ========== -->
+<section class="slide">
+  <h2>مثال 3: هل الأعداد أضلاع مثلّث؟</h2>
+  <div class="callout"><b class="h">الشرط الرياضي</b>مجموع <b>أي ضلعين</b> أكبر من الضلع الثالث. (ثلاثة شروط معًا!)</div>
+  <pre class="code sm">
+if (a + b &gt; c &amp;&amp; a + c &gt; b &amp;&amp; b + c &gt; a)
+    Console.WriteLine("Triangle");
+else
+    Console.WriteLine("Not a triangle");
+  </pre>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>a+b&gt;c</th><th>a+c&gt;b</th><th>b+c&gt;a</th><th>يطبع</th></tr>
+    <tr><td>2, 2, 3</td><td>true</td><td>true</td><td>true</td><td class="chg">Triangle</td></tr>
+    <tr><td>10, 1, 2</td><td>false</td><td>true</td><td>false</td><td class="chg">Not a triangle</td></tr>
+    <tr><td>1, 2, 3</td><td>false</td><td>true</td><td>true</td><td class="chg">Not a triangle</td></tr>
+  </table>
+</section>
+
+<!-- 11 ========== DESIGN TESTS ========== -->
+<section class="slide">
+  <h2>كيف نصمّم اختبارات؟ القيم الحدّية</h2>
+  <p>الأخطاء تختبئ <b>عند الحدّ</b>: حيث يتغيّر الجواب. لو كتبنا <code class="i">&gt;=</code> بدل <code class="i">&gt;</code> لن نكتشف الخطأ بالحالات «العادية».</p>
+  <table class="cmp">
+    <tr><th>نوع الاختبار</th><th>مثال (a, b, c)</th><th>المتوقّع</th></tr>
+    <tr class="fragment"><td>عادي ناجح</td><td class="ltr">4, 5, 6</td><td>Triangle</td></tr>
+    <tr class="fragment"><td>عادي فاشل</td><td class="ltr">10, 1, 2</td><td>Not a triangle</td></tr>
+    <tr class="fragment"><td><b>حدّي</b> (المجموع = الضلع الثالث)</td><td class="ltr">1, 2, 3</td><td>Not a triangle</td></tr>
+    <tr class="fragment"><td>حدّي (أقلّ مجموع ناجح)</td><td class="ltr">2, 2, 3</td><td>Triangle</td></tr>
+    <tr class="fragment"><td>الضلع الكبير في موضع مختلف</td><td class="ltr">1, 2, 3 &nbsp;/&nbsp; 3, 1, 2 &nbsp;/&nbsp; 2, 3, 1</td><td>كلها Not a triangle</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">قاعدة</b>اختبروا: حالة تنجح، حالة تفشل، <b>القيمة على الحدّ</b>، وتبديل أماكن المُدخلات.</div>
+</section>
+
+<!-- 12 ========== TRIANGLE KIND ========== -->
+<section class="slide">
+  <h2>مثال 4: نوع المثلّث</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (a == b &amp;&amp; b == c)
+    Console.WriteLine("Equilateral");
+else if (a == b || a == c || b == c)
+    Console.WriteLine("Isosceles");
+else
+    Console.WriteLine("Scalene");
+    </pre>
+    <table class="trace">
+      <tr><th>a, b, c</th><th>a==b&amp;&amp;b==c</th><th>زوج متساوٍ؟</th><th>يطبع</th></tr>
+      <tr><td>3, 3, 3</td><td>true</td><td>-</td><td class="chg">Equilateral</td></tr>
+      <tr><td>5, 3, 3</td><td>false</td><td>true (b==c)</td><td class="chg">Isosceles</td></tr>
+      <tr><td>3, 4, 5</td><td>false</td><td>false</td><td class="chg">Scalene</td></tr>
+    </table>
+  </div>
+  <p class="small muted">متساوي الأضلاع / متساوي الساقين / مختلف الأضلاع. (نفترض أن المُدخلات أضلاع مثلّث فعلًا.)</p>
+</section>
+
+<!-- 13 ========== ORDER TRAP ========== -->
+<section class="slide">
+  <h2>فخّ: ترتيب فروع else if</h2>
+  <p>نفس الشروط بترتيب مختلف. ماذا يطبع لـ <code class="i">3, 3, 3</code> ؟</p>
+  <pre class="code sm">
+if (a == b || a == c || b == c)
+    Console.WriteLine("Isosceles");
+else if (a == b &amp;&amp; b == c)
+    Console.WriteLine("Equilateral");
+else
+    Console.WriteLine("Scalene");
+  </pre>
+  <div class="out fragment">Isosceles</div>
+  <div class="callout bad fragment"><b class="h">لماذا؟</b>الشرط الأول صحيح لـ 3, 3, 3 فيُهمَل الباقي. <b>الحالة الأخصّ تأتي أولًا ثم الأعمّ.</b> واختبروا 3, 3, 3 دائمًا.</div>
+</section>
+
+<!-- 14 ========== QUADRATIC: IDEA ========== -->
+<section class="slide">
+  <h2>مثال 5: المعادلة التربيعية <span class="en">ax² + bx + c = 0</span></h2>
+  <div class="callout"><b class="h">المُميِّز <span class="en">(Discriminant)</span></b><code class="i">d = b² − 4ac</code></div>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">d &gt; 0</code></td><td>حلّان مختلفان: <code class="i">x = (−b ± √d) / 2a</code></td></tr>
+    <tr class="fragment"><td><code class="i">d == 0</code></td><td>حلّ واحد: <code class="i">x = −b / 2a</code></td></tr>
+    <tr class="fragment"><td><code class="i">d &lt; 0</code></td><td>لا حلول حقيقية (لا يمكن أخذ جذر عدد سالب)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">وحالة a = 0؟</b>إذا كان <code class="i">a == 0</code> فالمعادلة ليست تربيعية بل <code class="i">bx + c = 0</code> ← <code class="i">x = −c / b</code> (إن كان <code class="i">b != 0</code>). والقسمة على <code class="i">2a</code> ستكون على صفر! نفحص <code class="i">a</code> أولًا.</div>
+</section>
+
+<!-- 15 ========== QUADRATIC: CODE ========== -->
+<section class="slide">
+  <h2>الشيفرة: شروط متداخلة</h2>
+  <pre class="code xs" data-walk="1-3|4-5|6|8-9|10-14|15|16"
+       data-caps="نقرأ المعاملات a و b و c من نمط double|إذا كان a صفرًا فلا معادلة تربيعية. نفحص b|إذا كان b صفرًا أيضًا: لا توجد معادلة|وإلا: حلّ خطّي x = -c / b (ثم ننتقل إلى else الخارجي)|a ليس صفرًا: نحسب المُميِّز d ثم نفحصه: حلّان|d يساوي صفرًا: حلّ واحد|وإلا: لا حلول حقيقية"
+>double a = double.Parse(Console.ReadLine());
+double b = double.Parse(Console.ReadLine());
+double c = double.Parse(Console.ReadLine());
+if (a == 0) {
+    if (b == 0) Console.WriteLine("Not an equation");
+    else Console.WriteLine("x = " + (-c / b));
+} else {
+    double d = b * b - 4 * a * c;
+    if (d &gt; 0) {
+        double x1 = (-b + Math.Sqrt(d)) / (2 * a);
+        double x2 = (-b - Math.Sqrt(d)) / (2 * a);
+        Console.WriteLine("Two solutions: " + x1 + " and " + x2);
+    }
+    else if (d == 0) Console.WriteLine("One solution: " + (-b / (2 * a)));
+    else Console.WriteLine("No real solutions");
+}
+  </pre>
+</section>
+
+<!-- 16 ========== QUADRATIC: OUTPUTS ========== -->
+<section class="slide">
+  <h2>المعادلة التربيعية: 6 حالات</h2>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>a == 0</th><th>d</th><th>الطباعة</th></tr>
+    <tr><td>1, −3, 2</td><td>false</td><td>1</td><td class="chg">Two solutions: 2 and 1</td></tr>
+    <tr><td>1, 2, 1</td><td>false</td><td>0</td><td class="chg">One solution: -1</td></tr>
+    <tr><td>1, 0, 1</td><td>false</td><td>−4</td><td class="chg">No real solutions</td></tr>
+    <tr><td>0, 2, −4</td><td>true</td><td>-</td><td class="chg">x = 2</td></tr>
+    <tr><td>0, 0, 5</td><td>true</td><td>-</td><td class="chg">Not an equation</td></tr>
+    <tr><td>1, −2, −1</td><td>false</td><td>8</td><td class="chg">Two solutions: 2.414213562373095 and -0.41421356237309515</td></tr>
+  </table>
+  <p class="small fragment">الصف الأخير: <code class="i">√8</code> غير نسبي، فللعرض الجميل استعملوا <code class="i">{x1:F2}</code> ← <b>2.41</b> و <b>-0.41</b>.</p>
+</section>
+
+<!-- 17 ========== FLOATING POINT TRAP ========== -->
+<section class="slide">
+  <h2>فخّ الأعداد العشرية: <span class="en">d == 0</span> مع double</h2>
+  <p>المعادلة <code class="i">x² + 0.2x + 0.01 = 0</code> لها حلّ واحد <code class="i">x = −0.1</code> لأن <code class="i">0.2² = 4 × 0.01</code>. فماذا حدث؟</p>
+  <div class="out fragment">d = 6.938893903907228E-18</div>
+  <p class="fragment">المُميِّز «قرابة صفر» لكنه ليس صفرًا، فيدخل البرنامج فرع <code class="i">d &gt; 0</code> ويعلن <b>حلّين</b> (كلاهما تقريبًا −0.10، وتفصل بينهما فروق في المنزلة التاسعة).</p>
+  <div class="callout warn fragment"><b class="h">السبب</b>الحاسوب يخزّن <code class="i">double</code> بتقريب (فمثلًا <code class="i">0.1 + 0.2</code> تطبع <code class="i">0.30000000000000004</code>). لذلك <b>لا نقارن</b> أعدادًا عشرية بـ <code class="i">==</code> بعد حسابات. في الامتحان المعاملات أعداد <b>صحيحة</b> غالبًا فلا تظهر المشكلة؛ وإن اضطررتم فقارنوا الفرق بعدد صغير: <code class="i">Math.Abs(d) &lt; 0.000001</code>.</div>
+</section>
+
+<!-- 18 ========== LEAP YEAR ========== -->
+<section class="slide">
+  <h2>مثال 6: السنة الكبيسة</h2>
+  <div class="callout"><b class="h">القاعدة</b>كبيسة إذا كانت تقبل القسمة على 400، <b>أو</b> تقبل القسمة على 4 ولا تقبل القسمة على 100.</div>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (y % 400 == 0 ||
+    (y % 4 == 0 &amp;&amp; y % 100 != 0))
+    Console.WriteLine("Leap");
+else
+    Console.WriteLine("Not leap");
+    </pre>
+    <table class="trace">
+      <tr><th>y</th><th>%400==0</th><th>%4==0</th><th>%100!=0</th><th>يطبع</th></tr>
+      <tr><td>2024</td><td>false</td><td>true</td><td>true</td><td class="chg">Leap</td></tr>
+      <tr><td>2023</td><td>false</td><td>false</td><td>-</td><td class="chg">Not leap</td></tr>
+      <tr><td>1900</td><td>false</td><td>true</td><td>false</td><td class="chg">Not leap</td></tr>
+      <tr><td>2000</td><td>true</td><td>-</td><td>-</td><td class="chg">Leap</td></tr>
+    </table>
+  </div>
+  <p class="small muted fragment">اختبارات حدّية ممتازة: 1900 و 2000 و 2100 (سنوات القرون) — هذه هي التي تكشف الأخطاء.</p>
+</section>
+
+<!-- 19 ========== DIVISIBILITY ========== -->
+<section class="slide">
+  <h2>مثال 7: قابلية القسمة وترتيب الشروط</h2>
+  <p>اطبعوا: «Both» إذا قبل العدد القسمة على 3 و 5، «Three» أو «Five» إذا قبل واحدًا منهما فقط، وإلا «None».</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (n % 3 == 0 &amp;&amp; n % 5 == 0)
+    Console.WriteLine("Both");
+else if (n % 3 == 0)
+    Console.WriteLine("Three");
+else if (n % 5 == 0)
+    Console.WriteLine("Five");
+else
+    Console.WriteLine("None");
+    </pre>
+    <table class="trace">
+      <tr><th>n</th><th>n%3</th><th>n%5</th><th>يطبع</th></tr>
+      <tr><td>30</td><td>0</td><td>0</td><td class="chg">Both</td></tr>
+      <tr><td>9</td><td>0</td><td>4</td><td class="chg">Three</td></tr>
+      <tr><td>10</td><td>1</td><td>0</td><td class="chg">Five</td></tr>
+      <tr><td>7</td><td>1</td><td>2</td><td class="chg">None</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">لو وضعنا الشرط «Both» أخيرًا؟</b>للعدد 30 سيطبع «Three» لأنه يحقّق <code class="i">n % 3 == 0</code> أولًا. نفس القاعدة: الأخصّ أولًا.</div>
+</section>
+
+<!-- 20 ========== SORT THREE ========== -->
+<section class="slide">
+  <h2>مثال 8: ترتيب ثلاثة أعداد تصاعديًّا</h2>
+  <p><b>طريقة 1:</b> ستّ حالات بالشروط (ما هو الأصغر ثم الأوسط؟).</p>
+  <pre class="code xs">
+if (a &lt;= b &amp;&amp; b &lt;= c) Console.WriteLine(a + " " + b + " " + c);
+else if (a &lt;= c &amp;&amp; c &lt;= b) Console.WriteLine(a + " " + c + " " + b);
+else if (b &lt;= a &amp;&amp; a &lt;= c) Console.WriteLine(b + " " + a + " " + c);
+else if (b &lt;= c &amp;&amp; c &lt;= a) Console.WriteLine(b + " " + c + " " + a);
+else if (c &lt;= a &amp;&amp; a &lt;= b) Console.WriteLine(c + " " + a + " " + b);
+else Console.WriteLine(c + " " + b + " " + a);
+  </pre>
+  <p class="fragment"><b>طريقة 2 (أذكى):</b> الأصغر والأكبر بـ <code class="i">Math</code>، والأوسط هو الباقي.</p>
+  <pre class="code xs fragment">
+int min = Math.Min(a, Math.Min(b, c));
+int max = Math.Max(a, Math.Max(b, c));
+int mid = a + b + c - min - max;
+Console.WriteLine(min + " " + mid + " " + max);
+  </pre>
+</section>
+
+<!-- 21 ========== SORT: TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع الطريقة 2</h2>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>min</th><th>max</th><th>mid = a+b+c−min−max</th><th>يطبع</th></tr>
+    <tr><td>5, 2, 9</td><td>2</td><td>9</td><td>16 − 2 − 9 = 5</td><td class="chg">2 5 9</td></tr>
+    <tr><td>3, 3, 1</td><td>1</td><td>3</td><td>7 − 1 − 3 = 3</td><td class="chg">1 3 3</td></tr>
+    <tr><td>7, 7, 7</td><td>7</td><td>7</td><td>21 − 7 − 7 = 7</td><td class="chg">7 7 7</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">لماذا تعمل مع المكرّرات؟</b>في 3, 3, 1 الأصغر 1 والأكبر 3 (مرّة واحدة تُطرح)، فيبقى 3 للوسط. أمّا الطريقة 1 فاستعملنا فيها <code class="i">&lt;=</code> (وليس <code class="i">&lt;</code>) كي لا تسقط حالات التساوي.</div>
+</section>
+
+<!-- 22 ========== CALCULATOR ========== -->
+<section class="slide">
+  <h2>مثال 9: آلة حاسبة بسلسلة شروط</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+if (op == '+') Console.WriteLine(x + y);
+else if (op == '-') Console.WriteLine(x - y);
+else if (op == '*') Console.WriteLine(x * y);
+else if (op == '/')
+{
+    if (y == 0)
+        Console.WriteLine("Cannot divide by zero");
+    else
+        Console.WriteLine(x / y);
+}
+else Console.WriteLine("Unknown operator");
+    </pre>
+    <table class="trace">
+      <tr><th>x op y</th><th>يطبع</th></tr>
+      <tr><td>7 + 5</td><td class="chg">12</td></tr>
+      <tr><td>7 / 2</td><td class="chg">3.5</td></tr>
+      <tr><td>8 / 0</td><td class="chg">Cannot divide by zero</td></tr>
+      <tr><td>1 / 3</td><td class="chg">0.3333333333333333</td></tr>
+      <tr><td>7 % 2</td><td class="chg">Unknown operator</td></tr>
+    </table>
+  </div>
+  <p class="small muted">أعلنّا <code class="i">x, y</code> من نمط <code class="i">double</code> و <code class="i">op</code> من نمط <code class="i">char</code> (القراءة: <code class="i">char.Parse(Console.ReadLine())</code>، وهي تحوّل نصًّا من رمز واحد مثل <code class="i">"+"</code> إلى <code class="i">char</code>؛ نستعملها هنا فقط، وسنتعلّم النصوص والرموز أكثر لاحقًا). لو كانا <code class="i">int</code> لأعطت <code class="i">7 / 2</code> العدد 3.</p>
+</section>
+
+<!-- 23 ========== GRADE TIERS ========== -->
+<section class="slide">
+  <h2>مثال 10: شرائح العلامات</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+if (g &gt; 100 || g &lt; 0)
+    Console.WriteLine("Invalid");
+else if (g &gt;= 90)
+    Console.WriteLine("Excellent");
+else if (g &gt;= 75)
+    Console.WriteLine("Good");
+else if (g &gt;= 56)
+    Console.WriteLine("Pass");
+else
+    Console.WriteLine("Fail");
+    </pre>
+    <table class="trace">
+      <tr><th>g</th><th>أول شرط صحيح</th><th>يطبع</th></tr>
+      <tr><td>95</td><td>g &gt;= 90</td><td class="chg">Excellent</td></tr>
+      <tr><td>90</td><td>g &gt;= 90</td><td class="chg">Excellent</td></tr>
+      <tr><td>89</td><td>g &gt;= 75</td><td class="chg">Good</td></tr>
+      <tr><td>56</td><td>g &gt;= 56</td><td class="chg">Pass</td></tr>
+      <tr><td>55</td><td>else</td><td class="chg">Fail</td></tr>
+      <tr><td>101</td><td>g &gt; 100</td><td class="chg">Invalid</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">الشرائح المتتالية</b>لا نكتب <code class="i">g &gt;= 75 &amp;&amp; g &lt; 90</code>؛ يكفي <code class="i">g &gt;= 75</code> لأن ما فوق 90 اصطاده الفرع السابق. القيم الحدّية هنا: 90 و 89 و 56 و 55.</div>
+</section>
+
+<!-- 24 ========== DISCOUNT & TAX ========== -->
+<section class="slide">
+  <h2>مثال 11: الخصم والضريبة المتدرّجة</h2>
+  <div class="cols">
+    <div>
+      <h3>خصم حسب السعر</h3>
+      <pre class="code xs">
+double rate;
+if (price &gt;= 500) rate = 0.10;
+else if (price &gt;= 200) rate = 0.05;
+else rate = 0;
+double pay = price * (1 - rate);
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>price</th><th>rate</th><th>pay</th></tr>
+        <tr><td>200</td><td>0.05</td><td>190</td></tr>
+        <tr><td>499.9</td><td>0.05</td><td>474.905</td></tr>
+        <tr><td>500</td><td>0.1</td><td>450</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>ضريبة متدرّجة</h3>
+      <pre class="code xs">
+double tax;
+if (salary &lt;= 6000) tax = 0;
+else if (salary &lt;= 12000)
+    tax = (salary - 6000) * 0.10;
+else
+    tax = 600 + (salary - 12000) * 0.20;
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>salary</th><th>tax</th></tr>
+        <tr><td>9000</td><td>300</td></tr>
+        <tr><td>15000</td><td>1200</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="tiny muted">كل شريحة تُحسب على الجزء الذي داخلها فقط؛ <code class="i">600</code> = ضريبة الشريحة الثانية كاملة (6000 × 0.10).</p>
+</section>
+
+<!-- 25 ========== WORD PROBLEMS ========== -->
+<section class="slide">
+  <h2>مسائل كلامية: سعر التاكسي والزمن</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>سعر الرحلة:</b> 12 شيكلًا تشمل أول كيلومترين، ثم 3.5 للكيلومتر الإضافي، و +25% بين الساعة 22 و 6 صباحًا.</p>
+      <pre class="code xs">
+double fare = 12;
+if (km &gt; 2)
+    fare = fare + (km - 2) * 3.5;
+if (hour &gt;= 22 || hour &lt; 6)
+    fare = fare * 1.25;
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>km, hour</th><th>fare</th></tr>
+        <tr><td>1, 10</td><td>12</td></tr>
+        <tr><td>10, 10</td><td>40</td></tr>
+        <tr><td>10, 23</td><td>50</td></tr>
+      </table>
+    </div>
+    <div>
+      <p class="small"><b>ثوانٍ إلى ساعات:دقائق:ثوانٍ</b> (استعمال <code class="i">/</code> و <code class="i">%</code>).</p>
+      <pre class="code xs">
+int h = t / 3600;
+int m = t % 3600 / 60;
+int s = t % 60;
+Console.WriteLine(h + ":" + m + ":" + s);
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>t</th><th>يطبع</th></tr>
+        <tr><td>3725</td><td>1:2:5</td></tr>
+        <tr><td>3600</td><td>1:0:0</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="tiny muted fragment">في التاكسي: <code class="i">if</code> مستقلّتان (وليس <code class="i">else if</code>) لأن الشرطين قد يتحقّقان معًا.</p>
+</section>
+
+<!-- 26 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في المسائل الرياضية</h2>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">3 ^ 2</code></td><td><code class="i">^</code> ليس الأسّ في <span class="en">C#</span> (تعطي 1). استعملوا <code class="i">a * a</code> أو <code class="i">Math.Pow(a, 2)</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">1 / 2 * 10</code></td><td>قسمة صحيحة: <code class="i">1 / 2</code> = 0 فالناتج 0. اكتبوا <code class="i">1.0 / 2</code> أو غيّروا الترتيب.</td></tr>
+    <tr class="fragment"><td><code class="i">0 &lt; x &lt; 10</code></td><td>لا يجوز. اكتبوا <code class="i">x &gt; 0 &amp;&amp; x &lt; 10</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">Math.Sqrt(-4)</code></td><td>لا يخطئ البرنامج لكنه يطبع <code class="i">NaN</code> (ليس عددًا). افحصوا <code class="i">d &gt;= 0</code> قبل الجذر.</td></tr>
+    <tr class="fragment"><td><code class="i">x == 0.3</code></td><td>مقارنة <code class="i">double</code> بعد حسابات قد تفشل (<code class="i">0.1 + 0.2 == 0.3</code> ← false).</td></tr>
+    <tr class="fragment"><td><code class="i">if (x &gt; 5);</code></td><td>فاصلة منقوطة بعد الشرط تنهي <code class="i">if</code> بجسم فارغ. والتعليمة التالية تُنفَّذ دائمًا.</td></tr>
+  </table>
+</section>
+
+<!-- 27 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">يُدخل المستخدم سرعتين مسموحتين: الدنيا <code class="i">min</code> والقصوى <code class="i">max</code>، ثم سرعة سيّارة <code class="i">v</code>. الغرامة: <b>200</b> إن كانت <code class="i">v</code> أقل من <code class="i">min</code>؛ <b>0</b> إن كانت بين الحدّين (شاملةً الحدّين)؛ <b>100</b> إن زادت عن <code class="i">max</code> بما لا يزيد عن 10؛ <b>300</b> إن زادت بما لا يزيد عن 30؛ و<b>600</b> فيما عدا ذلك. اكتبوا برنامجًا يطبع الغرامة.</p>
+  <div class="cols">
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+int fine;
+if (v &lt; min) fine = 200;
+else if (v &lt;= max) fine = 0;
+else if (v &lt;= max + 10) fine = 100;
+else if (v &lt;= max + 30) fine = 300;
+else fine = 600;
+Console.WriteLine(fine);
+      </pre>
+    </details>
+    <details class="sol"><summary>اختبارات (min=60, max=90)</summary>
+      <table class="trace" data-static>
+        <tr><th>v</th><th>50</th><th>90</th><th>100</th><th>101</th><th>120</th><th>121</th></tr>
+        <tr><td>الغرامة</td><td>200</td><td>0</td><td>100</td><td>300</td><td>300</td><td>600</td></tr>
+      </table>
+      <div class="tiny muted">القيم الحدّية: 90 و 100 و 101 و 120 و 121.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 2 (سرعة السير بين حدّين).</div>
+</section>
+
+<!-- 28 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">تتبّع</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+int r = 0;
+if (x &gt; y)
+{
+    r = x - y;
+    if (r &gt; 5)
+        r = r / 2;
+}
+else if (x == y)
+    r = 100;
+else
+    r = y - x;
+if (r % 2 == 0)
+    r++;
+Console.WriteLine(r);
+      </pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small"><b>أ)</b> ما يطبع لكل زوج <code class="i">(x, y)</code>؟</p>
+      <table class="trace" data-static>
+        <tr><th>x, y</th><th>r بعد if</th><th>r % 2</th><th>يطبع</th></tr>
+        <tr><td>20, 4</td><td>16 ← 8</td><td>0</td><td>9</td></tr>
+        <tr><td>7, 7</td><td>100</td><td>0</td><td>101</td></tr>
+        <tr><td>3, 9</td><td>6</td><td>0</td><td>7</td></tr>
+        <tr><td>10, 8</td><td>2</td><td>0</td><td>3</td></tr>
+      </table>
+      <p class="small"><b>ب)</b> أيّ المُدخلين يطبع 7: <code class="i">(3, 9)</code> أم <code class="i">(10, 4)</code>؟ الأول يعطي <code class="i">r = 6</code> ثم <code class="i">r++</code> ← <b class="en">7</b>. الثاني يعطي <code class="i">r = 6</code> ثم <code class="i">6/2 = 3</code> وهو فردي ← <b class="en">3</b>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط أسئلة «ماذا يطبع؟» في الفصل الأول من نموذج 899371.</div>
+</section>
+
+<!-- 29 ========== EXAM Q3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">كتابة</span> <span class="lvl l3">صعب</span></h2>
+  <p>اكتبوا برنامجًا يقرأ رقم شهر <code class="i">month</code> (1–12) وسنة <code class="i">year</code> ويطبع عدد أيام ذلك الشهر (فبراير: 29 في السنة الكبيسة وإلا 28).</p>
+  <div class="cols wide-l">
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+bool leap = year % 400 == 0 ||
+            (year % 4 == 0 &amp;&amp; year % 100 != 0);
+int days;
+if (month == 2 &amp;&amp; leap) days = 29;
+else if (month == 2) days = 28;
+else if (month == 4 || month == 6 ||
+         month == 9 || month == 11) days = 30;
+else days = 31;
+Console.WriteLine(days);
+      </pre>
+    </details>
+    <details class="sol"><summary>اختبارات</summary>
+      <table class="trace" data-static>
+        <tr><th>month, year</th><th>days</th></tr>
+        <tr><td>2, 2024</td><td>29</td></tr>
+        <tr><td>2, 1900</td><td>28</td></tr>
+        <tr><td>4, 2023</td><td>30</td></tr>
+        <tr><td>12, 2023</td><td>31</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">على نمط: أسئلة «اكتبوا برنامجًا» في الفصل الأول من نموذج 899371.</div>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="4">
+    <div class="q">أيّ هذه السنوات <b>كبيسة</b>؟</div>
+    <button class="opt ltr">1900</button><button class="opt ltr">2023</button><button class="opt ltr">2100</button><button class="opt ltr">2000</button>
+    <div class="why callout ok">1900 و 2100 تقبلان القسمة على 100 ولا تقبلانها على 400 ← ليستا كبيستين. 2023 لا تقبل القسمة على 4. أمّا 2000 فتقبل القسمة على 400 ← كبيسة.</div>
+  </div>
+</section>
+
+<!-- 30b ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2): القيم الحدّية <span class="lvl l3">صعب</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">شرط المثلّث الصحيح <code class="i">a + b &gt; c &amp;&amp; …</code>. أيّ مجموعة اختبارات <b>تكشف</b> الخطأ لو كتبنا <code class="i">&gt;=</code> بدل <code class="i">&gt;</code> ؟</div>
+    <button class="opt ltr">4, 5, 6</button><button class="opt ltr">10, 1, 2</button><button class="opt ltr">1, 2, 3</button>
+    <div class="why callout ok">فقط <code class="i">1, 2, 3</code> فيها <code class="i">a + b == c</code>: مع <code class="i">&gt;=</code> سيعلن «مثلّث» خطأً. الحالتان الأخريان تعطيان الجواب نفسه في الصيغتين.</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>طريقة الحلّ: <b>افهموا ← خوارزمية بالكلمات ← شيفرة ← اختبار</b>.</li>
+    <li>الشروط المتتالية: <b>الأخصّ أولًا</b> (متساوي الأضلاع قبل متساوي الساقين، «Both» قبل «Three»).</li>
+    <li>المُميِّز <code class="i">d = b*b − 4*a*c</code>: حلّان / حلّ / لا حلول، وافحصوا <code class="i">a == 0</code> أولًا و <code class="i">d &gt;= 0</code> قبل <code class="i">Math.Sqrt</code>.</li>
+    <li>لا أسّ بـ <code class="i">^</code>، ولا <code class="i">==</code> على <code class="i">double</code> بعد حسابات، وانتبهوا للقسمة الصحيحة.</li>
+    <li>اختبروا: حالة ناجحة، حالة فاشلة، <b>القيمة الحدّية</b>، وتبديل المُدخلات.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> اقرؤوا عددًا واطبعوا: موجب / سالب / صفر، ثم زوجي أو فردي. اكتبوا جدول اختبارات من 5 حالات.</li>
+    <li><span class="lvl l2">متوسط</span> اقرؤوا ثلاثة أعداد واطبعوا أكبرها <b>بدون</b> <code class="i">Math.Max</code> (بالشروط فقط).</li>
+    <li><span class="lvl l2">متوسط</span> اقرؤوا أضلاع مثلّث (ليس بالضرورة قائمًا) وأعلنوا هل هو قائم، مستعملين طريقة الضلع الأكبر.</li>
+    <li><span class="lvl l3">صعب</span> حلّوا معادلة تربيعية بمعاملات صحيحة، واطبعوا الحلّين بمنزلتين عشريتين.</li>
+    <li><span class="lvl l3">صعب</span> اقرؤوا يومًا وشهرًا وسنة واطبعوا هل التاريخ صحيح (مثلًا 31/4 خطأ، 29/2/2023 خطأ).</li>
+    <li><span class="lvl l2">متوسط</span> سعر الكهرباء: أول 100 كيلوواط بـ 0.5 للوحدة، وما بعدها بـ 0.8. احسبوا الفاتورة وصمّموا اختبارات حدّية.</li>
+    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: اقرؤوا ثلاثة أعداد وقرّروا هل يمكن ترتيبها لتكوّن <b>متتالية حسابية</b> (فرق ثابت) دون استعمال حلقات.</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>حلّ الواجب (1، 2، 3)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) موجب/سالب/صفر وزوجي/فردي <span class="lvl l1">سهل</span></summary>
+      <pre class="code xxs">
+if (n &gt; 0) Console.WriteLine("positive");
+else if (n &lt; 0) Console.WriteLine("negative");
+else Console.WriteLine("zero");
+if (n % 2 == 0) Console.WriteLine("even");
+else Console.WriteLine("odd");
+      </pre>
+      <div class="tiny muted">اختبارات: <code class="i">5</code> <code class="i">-4</code> <code class="i">0</code> (صفر زوجي) <code class="i">-1</code> (الباقي <code class="i">-1</code> ليس 0 فهو فردي).</div>
+    </details>
+    <details class="sol"><summary>2) الأكبر بالشروط فقط <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+int m = a;
+if (b &gt; m) m = b;
+if (c &gt; m) m = c;
+Console.WriteLine(m);
+      </pre>
+      <div class="tiny muted ltr">(3, 9, 5) → 9 · (9, 3, 5) → 9 · (5, 5, 5) → 5 · (-1, -5, -3) → -1</div>
+    </details>
+  </div>
+  <details class="sol"><summary>3) هل المثلّث قائم؟ (الضلع الأكبر) <span class="lvl l2">متوسط</span></summary>
+    <pre class="code xxs">
+int m = Math.Max(a, Math.Max(b, c));
+if (a*a + b*b + c*c == 2 * m * m) Console.WriteLine("Right-angled");
+else Console.WriteLine("Not right-angled");
+    </pre>
+    <div class="tiny muted ltr">(5, 3, 4) → Right · (13, 5, 12) → Right · (2, 3, 4) → Not right</div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>حلّ الواجب (4)</h2>
+  <details class="sol"><summary>4) معادلة بمعاملات صحيحة (منزلتان عشريتان) <span class="lvl l3">صعب</span></summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+double d = b * b - 4.0 * a * c;
+if (d &gt;= 0)
+{
+    double x1 = (-b + Math.Sqrt(d)) / (2 * a);
+    double x2 = (-b - Math.Sqrt(d)) / (2 * a);
+    Console.WriteLine($"{x1:F2} {x2:F2}");
+}
+else Console.WriteLine("No real solutions");
+      </pre>
+      <div class="small ltr">(1, -5, 6) → 3.00 2.00 · (1, -2, -1) → 2.41 -0.41 · (a != 0)</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>حلّ الواجب (5)</h2>
+  <details class="sol"><summary>5) هل التاريخ صحيح؟ <span class="lvl l3">صعب</span></summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+bool leap = year % 400 == 0 ||
+            (year % 4 == 0 &amp;&amp; year % 100 != 0);
+int days;
+if (month == 2 &amp;&amp; leap) days = 29;
+else if (month == 2) days = 28;
+else if (month == 4 || month == 6 ||
+         month == 9 || month == 11) days = 30;
+else days = 31;
+bool valid = month &gt;= 1 &amp;&amp; month &lt;= 12 &amp;&amp;
+             day &gt;= 1 &amp;&amp; day &lt;= days;
+      </pre>
+      <div class="small ltr">31/4/2023 → false · 29/2/2023 → false · 29/2/2024 → true · 31/12/2023 → true · 0/5/2023 → false · 15/13/2023 → false</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 4 -->
+<section class="slide">
+  <h2>حلّ الواجب (6، 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary>6) فاتورة الكهرباء <span class="lvl l2">متوسط</span></summary>
+      <pre class="code xxs">
+double bill;
+if (kw &lt;= 100) bill = kw * 0.5;
+else bill = 100 * 0.5 + (kw - 100) * 0.8;
+      </pre>
+      <div class="small ltr">50 → 25 · 100 → 50 · 101 → 50.8 · 150 → 90 (boundary: 100, 101)</div>
+    </details>
+    <details class="sol"><summary>7) ★ متتالية حسابية <span class="lvl l4">تحدٍّ</span></summary>
+      <pre class="code xxs">
+int mn = Math.Min(a, Math.Min(b, c));
+int mx = Math.Max(a, Math.Max(b, c));
+int mid = a + b + c - mn - mx;
+bool ok = mid - mn == mx - mid;
+      </pre>
+      <div class="small ltr">(1,2,3) → true · (3,1,2) → true · (2,2,2) → true · (1,2,4) → false</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

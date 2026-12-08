@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأشجار البينارية II: المسح الأولي والداخلي والنهائي، والمسح العرضي</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="13">
+<meta name="lesson:id" content="D13">
+<meta name="lesson:summary" content="المسح الأولي والداخلي والنهائي بالاستدعاء الذاتي، المسح العرضي (BFS) بواسطة دور، والمسح للعمق (DFS) بدون استدعاء ذاتي بواسطة راصة، وشجرة التعبير الحسابي (رسم، Eval، CountOperators، ToInfixString).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>الأشجار البينارية II</h1>
+  <div class="sub">كيف نزور كل عقدة في الشجرة؟ المسح الأولي والداخلي والنهائي، والمسح العرضي بالدور</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D13</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>أريد أن «أزور» كل عقدة مرّة واحدة</h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+      <div class="muted small">شجرة فيها 6 عقد</div>
+    </div>
+    <div>
+      <p>في <b>D12</b> بنينا الشجرة بأيدينا. اليوم نريد أن <b>نمرّ</b> على كل عقدة، مثلًا لنطبع قيمها.</p>
+      <p class="fragment">للمصفوفة طريقة واحدة: <code class="i">0, 1, 2, …</code>. أمّا الشجرة فلها <b>أكثر من ترتيب</b> ممكن.</p>
+      <p class="fragment">اكتبوا ترتيبًا تظنّونه «طبيعيًّا» لطباعة القيم الست. هل يتّفق زميلكم معكم؟</p>
+      <div class="callout warn fragment"><b class="h">السؤال الكبير</b>كيف نختار الترتيب، وبأيّ <b>بنية معطيات</b> ننفّذه: استدعاء ذاتي أم راصة أم دور؟</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة وتتبّع <span class="term">المسح الأولي<span class="en">Pre-Order</span></span> و<span class="term">المسح الداخلي<span class="en">In-Order</span></span> و<span class="term">المسح النهائي<span class="en">Post-Order</span></span> بالاستدعاء الذاتي، وكتابة ترتيب الزيارة لأي شجرة.</li>
+    <li class="fragment">كتابة <span class="term">المسح العرضي<span class="en">BFS</span></span> بواسطة <span class="term">دور<span class="en">Queue</span></span>، وتتبّعه مع رسم الدور في كل خطوة.</li>
+    <li class="fragment">كتابة <span class="term">المسح للعمق<span class="en">DFS</span></span> بدون استدعاء ذاتي بواسطة <span class="term">راصة<span class="en">Stack</span></span>.</li>
+    <li class="fragment">رسم <b>شجرة تعبير حسابي</b> من تعبير وكتابة التعبير منها (أولي / داخلي بأقواس / نهائي)، وكتابة <code class="i">Eval</code> و<code class="i">CountOperators</code> و<code class="i">ToInfixString</code>.</li>
+    <li class="fragment">حلّ أسئلة على نمط الامتحان: تتبّع، «ماذا تعمل العملية؟»، وكتابة عملية.</li>
+  </ul>
+</section>
+
+<!-- 4 SECTION -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>المسح للعمق بالاستدعاء الذاتي</h2>
+  <p>ثلاثة أنماط: أولي، داخلي، نهائي. الفرق بينها سطر واحد!</p>
+</section>
+
+<!-- 5 TEMPLATE -->
+<section class="slide">
+  <h2>القالب: ثلاثة أعمال في كل عقدة</h2>
+  <p class="small">عند كل عقدة <code class="i">root</code> نقوم بثلاثة أعمال: <b>زيارة</b> العقدة (طباعتها)، ومسح الشجرة الفرعية <b>اليسرى</b>، ومسح الشجرة الفرعية <b>اليمنى</b>. <b>متى</b> نزور العقدة هو الذي يحدّد النمط.</p>
+  <div class="cols c3">
+    <div>
+      <h3>أولي Pre</h3>
+      <pre class="code xs">
+visit(root);
+Pre(left);
+Pre(right);
+</pre>
+      <p class="small fragment">الجذر <b>قبل</b> الابنين.</p>
+    </div>
+    <div>
+      <h3>داخلي In</h3>
+      <pre class="code xs">
+In(left);
+visit(root);
+In(right);
+</pre>
+      <p class="small fragment">الجذر <b>بين</b> الابنين.</p>
+    </div>
+    <div>
+      <h3>نهائي Post</h3>
+      <pre class="code xs">
+Post(left);
+Post(right);
+visit(root);
+</pre>
+      <p class="small fragment">الجذر <b>بعد</b> الابنين.</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">شرط التوقّف</b>الشجرة الفارغة (<code class="i">root == null</code>): لا نفعل شيئًا ونرجع. بدونه نصل إلى <span class="en">NullReferenceException</span>.</div>
+</section>
+
+<!-- 6 PRE -->
+<section class="slide">
+  <h2>المسح الأولي (Pre-Order): الجذر ثم اليسار ثم اليمين</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="الشجرة الفارغة: لا شيء نزوره|نزور الجذر أولًا (نطبعه)|ثم نمسح الشجرة الفرعية اليسرى كلّها|ثم الشجرة الفرعية اليمنى كلّها">
+static void PreOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    Console.Write(root.GetValue() + " ");
+    PreOrder(root.GetLeft());
+    PreOrder(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="pre" data-tags="5:tree"></div>
+      <div class="out fragment">5 3 8 1 7 4</div>
+    </div>
+  </div>
+  <div class="small muted">الأرقام الصغيرة في الرسم = ترتيب الزيارة (جرّبنا الشيفرة وطبعت هذا الناتج).</div>
+</section>
+
+<!-- 7 PRE TRACE -->
+<section class="slide">
+  <h2>تتبّع المسح الأولي على شجرة صغيرة</h2>
+  <div class="cols wide-l">
+    <div>
+      <table class="trace sm">
+        <tr><th>الاستدعاء</th><th>ماذا يحدث؟</th><th>المطبوع حتى الآن</th></tr>
+        <tr><td class="ltr">Pre(5)</td><td>نطبع 5 ثم ننزل يسارًا</td><td class="chg ltr">5</td></tr>
+        <tr><td class="ltr">Pre(3)</td><td>نطبع 3، ثم يسارًا ويمينًا</td><td class="chg ltr">5 3</td></tr>
+        <tr><td class="ltr">Pre(null) × 2</td><td>ابنا 3 فارغان: نرجع مرّتين</td><td class="ltr">5 3</td></tr>
+        <tr><td class="ltr">Pre(7)</td><td>رجعنا إلى 5، نمسح يمينه: نطبع 7</td><td class="chg ltr">5 3 7</td></tr>
+        <tr><td class="ltr">Pre(null) × 2</td><td>ابنا 7 فارغان: نرجع</td><td class="ltr">5 3 7</td></tr>
+      </table>
+    </div>
+    <div class="center">
+      <div data-tree="5(3,7)" data-order="pre" data-tags="5:tree"></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b>كل عقدة لها <b>استدعاءان فارغان</b> على الأكثر. شجرة فيها <code class="i">n</code> عقدة تعطي <code class="i">n</code> استدعاءً «حقيقيًّا» + <code class="i">n + 1</code> استدعاءً فارغًا.</div>
+</section>
+
+<!-- 8 IN -->
+<section class="slide">
+  <h2>المسح الداخلي (In-Order): اليسار ثم الجذر ثم اليمين</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="الشجرة الفارغة: نرجع|أولًا نمسح الشجرة الفرعية اليسرى|الآن فقط نزور الجذر|ثم نمسح اليمنى">
+static void InOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    InOrder(root.GetLeft());
+    Console.Write(root.GetValue() + " ");
+    InOrder(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="in" data-tags="5:tree"></div>
+      <div class="out fragment">8 3 1 5 7 4</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>الناتج <b>ليس مرتّبًا</b>. هذه الشجرة ليست شجرة بحث (لا نعالج شجرة البحث في هذه المادة)، فلا تتوقّعوا ترتيبًا تصاعديًّا.</div>
+</section>
+
+<!-- 9 POST -->
+<section class="slide">
+  <h2>المسح النهائي (Post-Order): اليسار ثم اليمين ثم الجذر</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="الشجرة الفارغة: نرجع|نمسح اليسرى أولًا|ثم اليمنى|ونزور الجذر في النهاية، بعد أن انتهينا من الابنين">
+static void PostOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    PostOrder(root.GetLeft());
+    PostOrder(root.GetRight());
+    Console.Write(root.GetValue() + " ");
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="post" data-tags="5:tree"></div>
+      <div class="out fragment">8 1 3 4 7 5</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">فائدة</b>في المسح النهائي يأتي الجذر <b>آخر عقدة</b> دائمًا (<b class="en">5</b> هنا). نحتاجه حين يجب أن ننتهي من الأبناء قبل الأب، مثلًا لحساب القيمة (انظروا شجرة التعبير).</div>
+</section>
+
+<!-- 10 COMPARE -->
+<section class="slide">
+  <h2>الأنماط الثلاثة على الشجرة نفسها</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div></div>
+    <table class="cmp">
+      <tr><th>النمط</th><th>متى نطبع الجذر؟</th><th>الناتج</th></tr>
+      <tr class="fragment"><td>أولي</td><td>قبل الابنين</td><td><code class="i">5 3 8 1 7 4</code></td></tr>
+      <tr class="fragment"><td>داخلي</td><td>بين الابنين</td><td><code class="i">8 3 1 5 7 4</code></td></tr>
+      <tr class="fragment"><td>نهائي</td><td>بعد الابنين</td><td><code class="i">8 1 3 4 7 5</code></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">طريقة سريعة بالورقة</b>ارسموا خطًّا يلفّ حول الشجرة. اكتبوا العقدة: في <b>أولي</b> عند أول لقاء بها، في <b>داخلي</b> حين تمرّون تحتها، في <b>نهائي</b> حين تغادرونها صاعدين.</div>
+</section>
+
+<!-- 11 EDGE CASES -->
+<section class="slide">
+  <h2>حالات حدّية: فارغة، عقدة واحدة، سلسلة</h2>
+  <table class="cmp">
+    <tr><th>الشجرة</th><th>أولي</th><th>داخلي</th><th>نهائي</th></tr>
+    <tr class="fragment"><td>فارغة (<code class="i">null</code>)</td><td colspan="3">لا يُطبع شيء ولا يحدث خطأ (شرط التوقّف)</td></tr>
+    <tr class="fragment"><td>عقدة واحدة <code class="i">9</code></td><td class="ltr">9</td><td class="ltr">9</td><td class="ltr">9</td></tr>
+    <tr class="fragment"><td>سلسلة يسارية: 3 ← 2 ← 1</td><td class="ltr">3 2 1</td><td class="ltr">1 2 3</td><td class="ltr">1 2 3</td></tr>
+    <tr class="fragment"><td>سلسلة يمينية: 1 → 2 → 3</td><td class="ltr">1 2 3</td><td class="ltr">1 2 3</td><td class="ltr">3 2 1</td></tr>
+  </table>
+  <div class="small muted">كل الناتجات في الجدول من تشغيل فعلي للشيفرات الثلاث.</div>
+</section>
+
+<!-- 12 EXPR TREE -->
+<section class="slide">
+  <h2>شجرة التعبير الحسابي</h2>
+  <div class="cols">
+    <div>
+      <p>التعبير <code class="i">(3 + 4) * 2</code> يُخزَّن في شجرة: العمليات الحسابية في العقد الداخلية والأعداد في <b>الأوراق</b>.</p>
+      <p class="fragment">الأقواس لا تظهر، لكنّ <b>شكل الشجرة</b> يحمل معناها: <code class="i">+</code> تحت <code class="i">*</code> يعني أنّها تُحسب أولًا.</p>
+    </div>
+    <div class="center">
+      <div data-tree="*(+(3,4),2)"></div>
+    </div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th>النمط</th><th>الناتج</th><th>الاسم الشائع</th></tr>
+    <tr><td>أولي</td><td><code class="i">* + 3 4 2</code></td><td>prefix</td></tr>
+    <tr><td>داخلي</td><td><code class="i">3 + 4 * 2</code></td><td>infix (بدون أقواس: خطر! الصحيح <code class="i">(3 + 4) * 2</code>)</td></tr>
+    <tr><td>نهائي</td><td><code class="i">3 4 + 2 *</code></td><td>postfix</td></tr>
+  </table>
+  </section>
+
+<!-- EX-A FROM EXPRESSION TO TREE -->
+<section class="slide">
+  <h2>من التعبير إلى الشجرة</h2>
+  <ol class="small">
+    <li class="fragment">العملية التي تُنفَّذ <b>أخيرًا</b> (خارج الأقواس، وأضعف أولوية) هي <b>الجذر</b>.</li>
+    <li class="fragment">ما على يسارها شجرتها اليسرى، وما على يمينها شجرتها اليمنى؛ ونكرّر.</li>
+    <li class="fragment">عند تساوي الأولوية نحسب من اليسار، فآخر عملية من اليمين هي الجذر.</li>
+  </ol>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small"><code class="i">2 + 3 * 4</code> = 14</div><div data-tree="+(2,*(3,4))"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">(2 + 3) * 4</code> = 20</div><div data-tree="*(+(2,3),4)"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">8 - 2 - 1</code> = 5</div><div data-tree="-(-(8,2),1)"></div></div>
+  </div>
+</section>
+
+<!-- EX-B FROM TREE TO EXPRESSION -->
+<section class="slide">
+  <h2>من الشجرة إلى التعبير: أولي وداخلي (بأقواس) ونهائي</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="/(*(-(8,2),+(1,4)),3)"></div></div>
+    <table class="cmp small">
+      <tr><th>المسح</th><th>الناتج</th></tr>
+      <tr class="fragment"><td>أولي (prefix)</td><td class="ltr"><code class="i">/ * - 8 2 + 1 4 3</code></td></tr>
+      <tr class="fragment"><td>داخلي (infix) بأقواس</td><td class="ltr"><code class="i">(((8 - 2) * (1 + 4)) / 3)</code></td></tr>
+      <tr class="fragment"><td>نهائي (postfix)</td><td class="ltr"><code class="i">8 2 - 1 4 + * 3 /</code></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">لماذا الأقواس؟</b>الداخلي يبدّل مكان الجذر بين ابنيه ويضيع شكل الشجرة. نضع قوسين حول كل عملية: <code class="i">(يسار عامل يمين)</code>. الأولي والنهائي لا يحتاجان أقواسًا. قيمة التعبير: <b class="en">10</b> (جُرّب).</div>
+</section>
+
+<!-- 13 EVAL -->
+<section class="slide">
+  <h2>حساب قيمة شجرة التعبير: <span class="en">Eval</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1-4|5-6|7-11"
+         data-caps="ورقة (لا ابنين): قيمتها عدد نصّي، نحوّله بـ int.Parse|ليست ورقة: نحسب الابن الأيسر ثم الأيمن أولًا (مسح نهائي)|ثم نطبّق العملية المخزّنة في الجذر على النتيجتين">
+static int Eval(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return int.Parse(root.GetValue());
+    int a = Eval(root.GetLeft());
+    int b = Eval(root.GetRight());
+    string op = root.GetValue();
+    if (op == "+") return a + b;
+    if (op == "-") return a - b;
+    if (op == "*") return a * b;
+    return a / b;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="*(-(8,2),+(1,4))"></div></div>
+      <p class="small fragment">للتعبير <code class="i">(8 - 2) * (1 + 4)</code> تُرجع <code class="i">Eval</code> القيمة <b class="en">30</b> (جرّبنا الشيفرة).</p>
+    </div>
+  </div>
+</section>
+
+<!-- EX-C EVAL TRACE -->
+<section class="slide">
+  <h2>تتبّع Eval: من الأوراق إلى الجذر</h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>العقدة</th><th>a (يسار)</th><th>b (يمين)</th><th>الحساب</th><th>تُرجع</th></tr>
+      <tr><td class="ltr">-</td><td>8</td><td>2</td><td class="ltr">8 - 2</td><td class="chg">6</td></tr>
+      <tr><td class="ltr">+</td><td>1</td><td>4</td><td class="ltr">1 + 4</td><td class="chg">5</td></tr>
+      <tr><td class="ltr">*</td><td>6</td><td>5</td><td class="ltr">6 * 5</td><td class="chg">30</td></tr>
+    </table>
+    <div class="center"><div data-tree="*(-(8,2),+(1,4))" data-order="post"></div></div>
+  </div>
+  <div class="callout fragment small"><b class="h">الترتيب</b>الأوراق تُرجع قيمها فورًا، وكل عملية تنتظر ابنيها: هذا هو المسح النهائي (الأرقام على العقد = ترتيب الزيارة). طُبعت الخطوات من تشغيل فعلي.</div>
+</section>
+
+<!-- EX-D INTEGER DIVISION / DIV BY ZERO -->
+<section class="slide">
+  <h2>Eval: القسمة الصحيحة والقسمة على صفر</h2>
+  <div class="cols c3">
+    <div class="center"><div class="small"><code class="i">7 / 2</code> = 3</div><div data-tree="/(7,2)"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">9 - 6 / 4</code> = 8</div><div data-tree="-(9,/(6,4))"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">5 / (3 - 3)</code></div><div data-tree="/(5,-(3,3))"></div></div>
+  </div>
+  <div class="callout warn small fragment"><b class="h">انتبهوا</b>القسمة بين عددين <code class="i">int</code> قسمة صحيحة: <code class="i">7 / 2</code> = 3، و <code class="i">6 / 4</code> = 1 فتصبح <code class="i">9 - 1</code> = 8 (جُرّب). أما <code class="i">5 / (3 - 3)</code> فيسقط البرنامج بـ <span class="en">DivideByZeroException</span>. في الامتحان قد يُطلب منكم افتراض أنّ القاسم لا يساوي صفرًا.</div>
+</section>
+
+<!-- EX-E EXERCISE CountOperators / ToInfixString -->
+<section class="slide exam">
+  <h2>تمرين: CountOperators و ToInfixString <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">لشجرة تعبير غير فارغة <code class="i">BinNode&lt;string&gt;</code> اكتبوا <b>بهذه الأسماء</b>: <code class="i">static int CountOperators(BinNode&lt;string&gt; root)</code> (عدد العوامل الحسابية)، و<code class="i">static string ToInfixString(BinNode&lt;string&gt; root)</code> (نص داخلي بأقواس حول كل عملية). جرّبوهما على شجرة الشريحة السابقة.</p>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static int CountOperators(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return 0;
+    return 1 + CountOperators(root.GetLeft())
+             + CountOperators(root.GetRight());
+}
+</pre><pre class="code xxs">
+static string ToInfixString(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue();
+    return "(" + ToInfixString(root.GetLeft())
+         + " " + root.GetValue() + " "
+         + ToInfixString(root.GetRight()) + ")";
+}
+</pre></div>
+<div class="out">3   ((8 - 2) * (1 + 4))</div>
+<p class="tiny">عدد العوامل = عدد الأوراق - 1. على الشجرة المفردة <code class="i">7</code>: <code class="i">0</code> و<code class="i">7</code>. كلاهما <code class="i">O(n)</code>.</p>
+</details>
+</section>
+
+<!-- EX-F EXERCISE DRAW -->
+<section class="slide exam">
+  <h2>تمرين: ارسموا الشجرة ثم اكتبوا الأنماط <span class="tag">تدريب</span></h2>
+  <p class="small">لكل تعبير: ارسموا شجرته، واكتبوا المسح الأولي والنهائي، واحسبوا قيمته (قسمة صحيحة):</p>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> <code class="i">6 + 4 / 2</code></li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">(7 - 3) * (2 + 8)</code></li>
+  </ol>
+  <details class="sol"><summary>الحل (الجداول؛ الرسوم في الشريحة التالية)</summary>
+    <table class="cmp small">
+      <tr><th>#</th><th>أولي</th><th>نهائي</th><th>القيمة</th></tr>
+      <tr><td>1</td><td class="ltr"><code class="i">+ 6 / 4 2</code></td><td class="ltr"><code class="i">6 4 2 / +</code></td><td>8</td></tr>
+      <tr><td>2</td><td class="ltr"><code class="i">* - 7 3 + 2 8</code></td><td class="ltr"><code class="i">7 3 - 2 8 + *</code></td><td>40</td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- EX-G EXERCISE DRAW SOLUTION -->
+<section class="slide">
+  <h2>حلّ التمرين: الأشجار</h2>
+  <div class="cols">
+    <div class="center"><div class="small"><code class="i">6 + 4 / 2</code></div><div data-tree="+(6,/(4,2))"></div></div>
+    <div class="center"><div class="small"><code class="i">(7 - 3) * (2 + 8)</code></div><div data-tree="*(-(7,3),+(2,8))"></div></div>
+  </div>
+</section>
+
+<!-- EX-H EXERCISE HasDivByZero -->
+<section class="slide exam">
+  <h2>تمرين: هل يوجد قسمة على صفر؟ <span class="tag">تدريب</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">اكتبوا <code class="i">static bool HasDivByZero(BinNode&lt;string&gt; root)</code> تُرجع <code class="i">true</code> إن كان حساب الشجرة يؤدّي إلى قسمة على صفر. يمكنكم استعمال <code class="i">Eval</code> (معطاة) <b>بعد التأكّد من أنّ القاسم نفسه سليم</b>.</p>
+  <p class="small">أمثلة: <code class="i">8 / (4 - 2)</code> ← <b class="en">false</b>، و <code class="i">2 + 6 / (2 - 2)</code> ← <b class="en">true</b>.</p>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols wide-l"><pre class="code xxs">
+static bool HasDivByZero(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return false;
+    if (HasDivByZero(root.GetLeft())
+        || HasDivByZero(root.GetRight()))
+        return true;
+    return root.GetValue() == "/"
+        &amp;&amp; Eval(root.GetRight()) == 0;
+}
+</pre><p class="tiny">نفحص الابنين أولًا، فإن كانا سليمين فاستدعاء <code class="i">Eval</code> على القاسم آمن. تعقيدها في أسوأ حالة <code class="i">O(n²)</code> (سلسلة قسمات): نستدعي <code class="i">Eval</code> (وهي <code class="i">O(n)</code>) داخل التراجع. جُرّبت: <code class="i">5 / (1 / 0)</code> ← true.</p></div>
+</details>
+</section>
+
+<!-- 14 QUIZ -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">شجرة جذرها <code class="i">1</code> وابنها الأيسر <code class="i">2</code> وابنها الأيمن <code class="i">3</code> (وهما ورقتان). ما المسح الذي يُنتج <code class="i">2 3 1</code> ؟</div>
+    <button class="opt">الأولي</button>
+    <button class="opt">النهائي</button>
+    <button class="opt">الداخلي</button>
+    <div class="why callout ok">النهائي: اليسار (2)، اليمين (3)، ثم الجذر (1). الأولي يعطي <code class="i">1 2 3</code>، والداخلي <code class="i">2 1 3</code>.</div>
+  </div>
+</section>
+
+<!-- 15 MISTAKES -->
+<section class="slide">
+  <h2>أخطاء شائعة في المسح بالاستدعاء الذاتي</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td>نسيان <code class="i">if (root == null) return;</code></td><td><span class="en">NullReferenceException</span> عند الوصول إلى ابن غير موجود</td></tr>
+    <tr class="fragment"><td>وضع الطباعة في المكان الخطأ</td><td>نمط آخر! ضعوا سطر الطباعة: قبل الاستدعاءين (أولي)، بينهما (داخلي)، بعدهما (نهائي)</td></tr>
+    <tr class="fragment"><td>استدعاء <code class="i">root.GetLeft()</code> دون فحص، ثم <code class="i">.GetValue()</code> عليه</td><td>إذا لم يكن هناك ابن فالقيمة <code class="i">null</code> وسقوط البرنامج. افحصوا قبل الاستدعاء أو داخله</td></tr>
+    <tr class="fragment"><td>الاعتقاد أنّ الداخلي يعطي ترتيبًا تصاعديًّا</td><td>يحدث فقط في شجرة بحث. هنا: <code class="i">8 3 1 5 7 4</code></td></tr>
+    <tr class="fragment"><td>تغيير ترتيب الاستدعاءين (اليمين قبل اليسار)</td><td>مسح «معكوس»: أولي معكوس لشجرتنا = <code class="i">5 7 4 3 1 8</code></td></tr>
+  </table>
+</section>
+
+<!-- 16 RECONSTRUCT -->
+<section class="slide">
+  <h2>رسم الشجرة من ترتيبَي زيارة <span class="tag">متقدّم</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">قيم الشجرة غير مكرّرة. المسح الأولي: <code class="i">6 2 5 9 4</code>. المسح الداخلي: <code class="i">5 2 9 6 4</code>. ارسموا الشجرة.</p>
+  <div class="cols">
+    <ol class="small">
+      <li class="fragment">الأولي: أول قيمة هي الجذر ← <b class="en">6</b>.</li>
+      <li class="fragment">في الداخلي: ما <b>قبل</b> 6 هو الشجرة اليسرى <code class="i">5 2 9</code>، وما بعده هو اليمنى <code class="i">4</code> (عقدة واحدة).</li>
+      <li class="fragment">نكرّر على اليسرى: في الأولي تأتي بعد 6 فتبدأ بـ <b class="en">2</b> (جذرها)؛ في الداخلي <code class="i">5</code> قبل 2 و <code class="i">9</code> بعده.</li>
+      <li class="fragment">فالنتيجة: ابنا 2 هما 5 (يسار) و9 (يمين).</li>
+    </ol>
+    <div class="center fragment">
+      <div data-tree="6(2(5,9),4)" data-order="pre"></div>
+      <div class="small muted">تحقّقنا بتشغيل الأنماط: أولي <code class="i">6 2 5 9 4</code>، داخلي <code class="i">5 2 9 6 4</code>، نهائي <code class="i">5 9 2 4 6</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEW:N1 -->
+<!-- N1 CLONE -->
+<section class="slide">
+  <h2>نسخ شجرة: <span class="en">Clone</span></h2>
+  <div class="cols">
+<pre class="code xs">
+static BinNode&lt;int&gt; Clone(BinNode&lt;int&gt; root)
+{
+    if (root == null) return null;
+    BinNode&lt;int&gt; copy =
+        new BinNode&lt;int&gt;(root.GetValue());
+    copy.SetLeft(Clone(root.GetLeft()));
+    copy.SetRight(Clone(root.GetRight()));
+    return copy;
+}
+</pre>
+    <div class="center fragment"><div class="small">الأصل <code class="i">a</code> بعد تغيير النسخة <code class="i">c</code></div><div data-tree="4(2(,3),5(1,))" data-tags="4:a"></div></div>
+  </div>
+  <ul class="small">
+    <li class="fragment">كل عقدة <b>جديدة</b>: <code class="i">a == c</code> ← false حتى لو تساوت القيم. بعد <code class="i">c.SetValue(99)</code> و <code class="i">c.GetLeft().SetValue(77)</code> بقي الأصل <code class="i">4(2(,3),5(1,))</code> والنسخة <code class="i">99(77(,3),5(1,))</code>.</li>
+    <li class="fragment">أمّا <code class="i">alias = a</code> فلا تنسخ: <code class="i">alias.SetValue(0)</code> غيّرت الأصل. وبصيغة واحدة: <code class="i">return new BinNode&lt;int&gt;(Clone(root.GetLeft()), root.GetValue(), Clone(root.GetRight()));</code> (جُرّبت) وتعقيدها <code class="i">O(n)</code>.</li>
+  </ul>
+</section>
+<!-- /NEW:N1 -->
+
+<!-- NEW:N2 -->
+<!-- N2 ADDBRO -->
+<section class="slide">
+  <h2>تعديل الشجرة أثناء المسح: <span class="en">AddBro</span></h2>
+  <p class="small">لكل عقدة <b>لها ابن واحد فقط</b> نضيف ابنًا آخر قيمته 1 (الأخ). الأسلوب: مسح أولي: نعالج العقدة ثم ننزل إلى ابنيها.</p>
+  <div class="cols">
+<pre class="code xs">
+static void AddBro(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    if (!root.HasLeft() &amp;&amp; root.HasRight())
+        root.SetLeft(new BinNode&lt;int&gt;(1));
+    else if (!root.HasRight() &amp;&amp; root.HasLeft())
+        root.SetRight(new BinNode&lt;int&gt;(1));
+    AddBro(root.GetLeft());
+    AddBro(root.GetRight());
+}
+</pre>
+    <div class="center fragment"><div class="small">بعد: كانت <code class="i">4(2(,3),5(1,))</code></div><div data-tree="4(2(1,3),5(1,1))"></div></div>
+  </div>
+  <p class="small fragment">العقدة 2 لها ابن أيمن فقط ← أضفنا ابنًا أيسر؛ و 5 لها ابن أيسر فقط ← أضفنا ابنًا أيمن (جُرّبت). الدالة <code class="i">void</code>: تغيّر الشجرة نفسها فلا نُرجع شيئًا. الأبناء الجدد أوراق فلا يتغيّر شيء عند النزول إليهم.</p>
+  <div class="src">على نمط مادة الأستاذ «الشجرة البينارية / BinNode»: <span class="en">AddBro</span> — النتائج جُرّبت</div>
+</section>
+<!-- /NEW:N2 -->
+
+<!-- NEW:N3 -->
+<!-- N3 PRINTALL -->
+<section class="slide">
+  <h2>كل مسار كامل: <span class="en">PrintAll</span> (بارامتر يتراكم)</h2>
+  <p class="small">كل مسار من الجذر إلى ورقة (الخانات أرقام) يمثّل عددًا: نطبع كل هذه الأعداد. الفكرة: نحمل نص المسار <code class="i">path</code> معنا إلى الأسفل.</p>
+  <div class="cols wide-r">
+<pre class="code xxs">
+static void PrintAll(BinNode&lt;int&gt; root, string path)
+{
+    if (root == null) return;
+    path = path + root.GetValue();
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        Console.WriteLine(path);
+    else
+    {
+        PrintAll(root.GetLeft(), path);
+        PrintAll(root.GetRight(), path);
+    }
+}
+</pre>
+    <table class="trace xs">
+      <tr><th>العقدة</th><th>path بعد الإضافة</th><th>الفعل</th></tr>
+      <tr><td>1</td><td>"1"</td><td>ننزل</td></tr>
+      <tr><td>2</td><td>"12"</td><td>ننزل</td></tr>
+      <tr><td>3</td><td>"123"</td><td class="chg">ورقة: يطبع 123</td></tr>
+      <tr><td>2</td><td>"122"</td><td class="chg">ورقة: يطبع 122</td></tr>
+      <tr><td>9</td><td>"19"</td><td>ننزل (اليسار null)</td></tr>
+      <tr><td>5</td><td>"195"</td><td class="chg">ورقة: يطبع 195</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">على الشجرة <code class="i">1(2(3,2),9(,5))</code> يُطبع <code class="i">123</code> ثم <code class="i">122</code> ثم <code class="i">195</code> (جُرّبت). النص يُنسخ لكل استدعاء فلا نحتاج «التراجع». وعلى عقدة وحيدة 7 يُطبع <code class="i">7</code>، وعلى <code class="i">null</code> لا شيء.</p>
+</section>
+<!-- /NEW:N3 -->
+
+<!-- 17 SECTION 2 -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>المسح العرضي (BFS) بواسطة دور</h2>
+  <p>مستوى بعد مستوى، من الأعلى إلى الأسفل، ومن اليسار إلى اليمين.</p>
+</section>
+
+<!-- 18 BFS IDEA -->
+<section class="slide">
+  <h2>فكرة المسح العرضي: «موجات» من الجذر</h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+    </div>
+    <div>
+      <table class="cmp">
+        <tr><th>المستوى (الجذر = 0)</th><th>العقد</th></tr>
+        <tr class="fragment"><td>0</td><td class="ltr">5</td></tr>
+        <tr class="fragment"><td>1</td><td class="ltr">3 7</td></tr>
+        <tr class="fragment"><td>2</td><td class="ltr">8 1 4</td></tr>
+      </table>
+      <p class="fragment">ناتج المسح العرضي: <code class="i">5 3 7 8 1 4</code> (المستويات بالترتيب، كل مستوى من اليسار).</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">كيف ننفّذه؟</b>الاستدعاء الذاتي ينزل <b>عميقًا</b> فلا يصلح. نحتاج أن نزور «الأقدم أولًا»، وهذا ما يفعله الدور: <b>أول من دخل أول من يخرج</b> (<span class="en">FIFO</span>).</div>
+</section>
+
+<!-- 19 BFS ALGO -->
+<section class="slide">
+  <h2>خوارزمية المسح العرضي</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum" data-walk="3-4|5-6|8|9-10|11-12"
+         data-caps="ننشئ دورًا من عقد (BinNode) ونُدخل فيه الجذر|نكرّر ما دام الدور ليس فارغًا: نُخرج أقدم عقدة|نزورها (نطبع قيمتها)|إن كان لها ابن أيسر نُدخله في آخر الدور|وكذلك الابن الأيمن (نفحص HasLeft/HasRight حتى لا ندخل null)">
+static void Bfs(BinNode&lt;int&gt; root)
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasLeft())
+            q.Insert(n.GetLeft());
+        if (n.HasRight())
+            q.Insert(n.GetRight());
+    }
+}
+</pre>
+    <div>
+      <ol class="small">
+        <li class="fragment">الدور يحمل <b>عقدًا</b> لا أعدادًا: <code class="i">Queue&lt;BinNode&lt;int&gt;&gt;</code>.</li>
+        <li class="fragment">نُخرج من الرأس <span class="en">Head</span>، ونُدخل في الذيل <span class="en">Tail</span>.</li>
+        <li class="fragment">الأبناء يدخلون <b>بعد</b> كل عقد المستوى الحالي، فيُزارون بعدهم.</li>
+      </ol>
+      <div class="callout warn fragment"><b class="h">الجذر <code class="i">null</code>؟</b>لو كانت الشجرة فارغة لسقطت الشيفرة في السطر <code class="i">n.GetValue()</code>. أضيفوا <code class="i">if (root == null) return;</code> إن لزم.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 BFS TRACE TABLE -->
+<section class="slide">
+  <h2>تتبّع المسح العرضي: الدور بعد كل خطوة</h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>الخطوة</th><th>n</th><th>المطبوع</th><th>الدور بعد الخطوة (Head ← Tail)</th></tr>
+      <tr><td>بداية</td><td>—</td><td>—</td><td class="ltr">[5]</td></tr>
+      <tr><td>1</td><td>5</td><td class="ltr">5</td><td class="chg ltr">[3, 7]</td></tr>
+      <tr><td>2</td><td>3</td><td class="ltr">5 3</td><td class="chg ltr">[7, 8, 1]</td></tr>
+      <tr><td>3</td><td>7</td><td class="ltr">5 3 7</td><td class="chg ltr">[8, 1, 4]</td></tr>
+      <tr><td>4</td><td>8</td><td class="ltr">5 3 7 8</td><td class="chg ltr">[1, 4]</td></tr>
+      <tr><td>5</td><td>1</td><td class="ltr">5 3 7 8 1</td><td class="chg ltr">[4]</td></tr>
+      <tr><td>6</td><td>4</td><td class="ltr">5 3 7 8 1 4</td><td class="chg ltr">[ ]</td></tr>
+    </table>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+      <div class="muted small">القيم الظاهرة في الدور هي قيم العقد (جرّبنا بطباعة الدور في كل دورة).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 BFS SNAPSHOTS -->
+<section class="slide">
+  <h2>لقطات من المسح العرضي</h2>
+  <div class="cols">
+    <div class="center">
+      <b class="small">بعد الخطوة 2 (أُخرج 5 ثم 3)</b>
+      <div data-tree="5(3(8,1),7(,4))" data-hl="5,3"></div>
+      <div data-queue="7,8,1" data-name="q"></div>
+    </div>
+    <div class="center">
+      <b class="small">بعد الخطوة 5</b>
+      <div data-tree="5(3(8,1),7(,4))" data-hl="5,3,7,8,1"></div>
+      <div data-queue="4" data-name="q"></div>
+    </div>
+  </div>
+  <div class="callout fragment">المظلّل = عقد زرناها. الدور = عقد اكتشفناها ولم نزرها بعد.</div>
+</section>
+
+<!-- 22 BFS NOTES -->
+<section class="slide">
+  <h2>المسح العرضي: ملاحظات وخطأ شائع</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>التعقيد:</b> كل عقدة تدخل الدور مرّة وتخرج مرّة، فالزمن <code class="i">O(n)</code>.</li>
+        <li class="fragment">حجم الدور يتبع <b>عرض الشجرة</b> (قد يضمّ عقد مستويين متتاليين). شجرة سلسلة: دور فيه عقدة واحدة فقط. ولا توجد عملية <code class="i">Size</code> للدور.</li>
+        <li class="fragment">ترتيب الأبناء: يسار ثم يمين. لو عكسناه زُرنا كل مستوى من اليمين.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout bad fragment"><b class="h">⚠ إدخال الأبناء دون فحص</b></div>
+      <pre class="code xs fragment">
+q.Insert(n.GetLeft());   // may be null!
+q.Insert(n.GetRight());
+</pre>
+      <div class="out fragment">5 3 7 8 1
+System.NullReferenceException</div>
+      <p class="small fragment">يُدخل <code class="i">null</code> في الدور، وعند إخراجه نستدعي <code class="i">GetValue()</code> على <code class="i">null</code>. (جرّبنا: طُبعت 5 قيم ثم سقط البرنامج.)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 SECTION 3 -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>المسح للعمق (DFS) بواسطة راصة</h2>
+  <p>بدون استدعاء ذاتي: نكتب راصة الاستدعاءات بأيدينا.</p>
+</section>
+
+<!-- 24 DFS ITER -->
+<section class="slide">
+  <h2>المسح الأولي بدون استدعاء ذاتي</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum" data-walk="3-4|5-6|8|9-10|11-12"
+         data-caps="راصة من عقد، ونضع فيها الجذر|نكرّر ما دامت الراصة ليست فارغة: نُخرج عقدة من القمة|نزورها (نطبعها)|نضع الابن الأيمن أولًا ...|... ثم الأيسر، فيكون الأيسر على القمة ويخرج أولًا">
+static void DfsIter(BinNode&lt;int&gt; root)
+{
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    st.Push(root);
+    while (!st.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = st.Pop();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasRight())
+            st.Push(n.GetRight());
+        if (n.HasLeft())
+            st.Push(n.GetLeft());
+    }
+}
+</pre>
+    <div>
+      <p class="small">الراصة تُخرج <b>الأحدث أولًا</b> (<span class="en">LIFO</span>). نريد زيارة اليسار أولًا، لذلك نضعه <b>آخرًا</b> فيكون على القمة.</p>
+      <div class="out fragment">5 3 8 1 7 4</div>
+      <div class="callout ok fragment"><b class="h">النتيجة</b>هو بالضبط ناتج المسح الأولي بالاستدعاء الذاتي. الراصة هنا تؤدّي دور «راصة الاستدعاءات».</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 DFS TRACE -->
+<section class="slide">
+  <h2>تتبّع المسح للعمق بالراصة</h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>الخطوة</th><th>n</th><th>المطبوع</th><th>الراصة (القاع ← القمّة)</th></tr>
+      <tr><td>بداية</td><td>—</td><td>—</td><td class="ltr">[5]</td></tr>
+      <tr><td>1</td><td>5</td><td class="ltr">5</td><td class="chg ltr">[7, 3]</td></tr>
+      <tr><td>2</td><td>3</td><td class="ltr">5 3</td><td class="chg ltr">[7, 1, 8]</td></tr>
+      <tr><td>3</td><td>8</td><td class="ltr">5 3 8</td><td class="chg ltr">[7, 1]</td></tr>
+      <tr><td>4</td><td>1</td><td class="ltr">5 3 8 1</td><td class="chg ltr">[7]</td></tr>
+      <tr><td>5</td><td>7</td><td class="ltr">5 3 8 1 7</td><td class="chg ltr">[4]</td></tr>
+      <tr><td>6</td><td>4</td><td class="ltr">5 3 8 1 7 4</td><td class="chg ltr">[ ]</td></tr>
+    </table>
+    <div class="center">
+      <div data-stack="7,1" data-name="st"></div>
+      <div class="small muted">الراصة بعد الخطوة 3: القمّة هي 1، أمّا 7 فينتظر في القاع.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 DFS SNAPSHOTS -->
+<section class="slide">
+  <h2>لقطات من الراصة</h2>
+  <div class="cols">
+    <div class="center"><b class="small">بعد الخطوة 2 (أُخرج 5 ثم 3)</b><div data-tree="5(3(8,1),7(,4))" data-hl="5,3"></div><div data-stack="7,1,8" data-name="st"></div></div>
+    <div class="center"><b class="small">بعد الخطوة 5</b><div data-tree="5(3(8,1),7(,4))" data-hl="5,3,8,1,7"></div><div data-stack="4" data-name="st"></div></div>
+  </div>
+</section>
+
+<!-- 27 COMPARE -->
+<section class="slide">
+  <h2>الدور أم الراصة؟ شيفرة واحدة تقريبًا</h2>
+  <div class="cols">
+    <div>
+      <h3>مسح عرضي (BFS)</h3>
+      <pre class="code xs">
+Queue&lt;BinNode&lt;int&gt;&gt; q = ...;
+q.Insert(root);
+while (!q.IsEmpty())
+{
+    n = q.Remove();
+    visit(n);
+    if (n.HasLeft())  q.Insert(left);
+    if (n.HasRight()) q.Insert(right);
+}
+</pre>
+      <p class="small">الناتج: <code class="i">5 3 7 8 1 4</code></p>
+    </div>
+    <div>
+      <h3>مسح للعمق (DFS)</h3>
+      <pre class="code xs">
+Stack&lt;BinNode&lt;int&gt;&gt; st = ...;
+st.Push(root);
+while (!st.IsEmpty())
+{
+    n = st.Pop();
+    visit(n);
+    if (n.HasRight()) st.Push(right);
+    if (n.HasLeft())  st.Push(left);
+}
+</pre>
+      <p class="small">الناتج: <code class="i">5 3 8 1 7 4</code></p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">الفرق الوحيد</b>بنية المعطيات: <b>دور = عرضي</b>، <b>راصة = عمق</b>. (وضع اليسار قبل اليمين في الراصة يعطي <code class="i">5 7 4 3 1 8</code>.)</div>
+</section>
+
+<!-- 28 SUMMARY TABLE -->
+<section class="slide">
+  <h2>خلاصة الطرق</h2>
+  <table class="cmp">
+    <tr><th>المسح</th><th>الناتج على شجرتنا</th><th>كيف ننفّذه</th></tr>
+    <tr class="fragment"><td>أولي (Pre)</td><td class="ltr">5 3 8 1 7 4</td><td>استدعاء ذاتي (طباعة قبل الابنين) أو راصة</td></tr>
+    <tr class="fragment"><td>داخلي (In)</td><td class="ltr">8 3 1 5 7 4</td><td>استدعاء ذاتي (طباعة بين الابنين)</td></tr>
+    <tr class="fragment"><td>نهائي (Post)</td><td class="ltr">8 1 3 4 7 5</td><td>استدعاء ذاتي (طباعة بعد الابنين)</td></tr>
+    <tr class="fragment"><td>عرضي (BFS)</td><td class="ltr">5 3 7 8 1 4</td><td>دور</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">التعقيد</b>كل الطرق تزور كل عقدة مرّة واحدة: <code class="i">O(n)</code>. الراصة أو الدور يحتاجان ذاكرة إضافية تتناسب مع عرض الشجرة (دور) أو ارتفاعها (راصة).</div>
+</section>
+
+<!-- 29 EXAM 1 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان (1) <span class="tag">تتبّع بالدور</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xxs">
+static int Mmm(BinNode&lt;int&gt; root)
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        if (n.GetValue() % 2 == 0)
+            c++;
+        else
+            Console.Write(n.GetValue() + " ");
+        if (n.HasLeft()) q.Insert(n.GetLeft());
+        if (n.HasRight()) q.Insert(n.GetRight());
+    }
+    return c;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="4(7(3,10),5(,6(9,)))" data-tags="4:root"></div></div>
+      <p class="tiny"><b>(أ)</b> تتبّعوا <code class="i">Mmm(root)</code> بجدول (<code class="i">n</code>، الدور، <code class="i">c</code>، المطبوع). ما المطبوع وما المُرجَع؟<br>
+      <b>(ب)</b> ماذا تعمل العملية؟ وما تعقيد زمن تشغيلها؟<br>
+      <b>(ج)</b> نستبدل الدور براصة (<code class="i">Push</code> و<code class="i">Pop</code>). ماذا يُطبع؟</p>
+    </div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2025، سؤال 2 (تتبّع حلقة تكرار على دور + هدف العملية + التعقيد) مع شجرة.</div>
+</section>
+
+<!-- 30 EXAM 1 SOL -->
+<section class="slide">
+  <h2>حلّ السؤال (1)</h2>
+  <div class="cols wide-r">
+    <table class="trace sm">
+      <tr><th>n</th><th>c</th><th>المطبوع</th><th>الدور بعد الخطوة</th></tr>
+      <tr><td>بداية</td><td>0</td><td>—</td><td class="ltr">[4]</td></tr>
+      <tr><td>4</td><td class="chg">1</td><td>—</td><td class="ltr">[7, 5]</td></tr>
+      <tr><td>7</td><td>1</td><td class="chg ltr">7</td><td class="ltr">[5, 3, 10]</td></tr>
+      <tr><td>5</td><td>1</td><td class="chg ltr">7 5</td><td class="ltr">[3, 10, 6]</td></tr>
+      <tr><td>3</td><td>1</td><td class="chg ltr">7 5 3</td><td class="ltr">[10, 6]</td></tr>
+      <tr><td>10</td><td class="chg">2</td><td class="ltr">7 5 3</td><td class="ltr">[6]</td></tr>
+      <tr><td>6</td><td class="chg">3</td><td class="ltr">7 5 3</td><td class="ltr">[9]</td></tr>
+      <tr><td>9</td><td>3</td><td class="chg ltr">7 5 3 9</td><td class="ltr">[ ]</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(أ)</b> يُطبع <code class="i">7 5 3 9</code> وتُرجع <b class="en">3</b>.</li>
+      <li class="fragment"><b>(ب)</b> تطبع القيم <b>الفردية</b> بترتيب المسح العرضي، وتُرجع <b>عدد العقد الزوجية</b>. زمنها <code class="i">O(n)</code>: كل عقدة تدخل الدور وتخرج مرّة.</li>
+      <li class="fragment"><b>(ج)</b> مع الراصة تُزار العقد بترتيب «الجذر ثم اليمين ثم اليسار» (الأحدث أولًا)، فيُطبع <code class="i">5 9 7 3</code> ويبقى المُرجَع <b class="en">3</b>.</li>
+    </ul>
+  </div>
+  <div class="small muted">الجدول والناتجات من تشغيل فعلي.</div>
+</section>
+
+<!-- 31 EXAM 2 -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان (2) <span class="tag">كتابة عمليات</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">نعطيكم شجرة بينارية <code class="i">root</code> فيها أعداد صحيحة. يمكنكم استعمال عمليات <code class="i">BinNode</code> و<code class="i">Queue</code> و<code class="i">Stack</code> دون كتابتها؛ أي عملية مساعدة أخرى يجب كتابتها.</p>
+  <div class="cols wide-l">
+    <p class="small"><b>(أ)</b> اكتبوا <code class="i">static Queue&lt;int&gt; InQueue(BinNode&lt;int&gt; root)</code> التي تُرجع دورًا فيه قيم الشجرة بترتيب <b>المسح الداخلي</b> (رأس الدور = أول قيمة).<br>
+    <b>(ب)</b> اكتبوا <code class="i">static void PreIter(BinNode&lt;int&gt; root)</code> التي تطبع قيم الشجرة بترتيب <b>المسح الأولي</b> <u>بدون استدعاء ذاتي</u> (استعملوا راصة).<br>
+    <b>(ج)</b> ما الناتج لهذه الشجرة، في (أ) إن أفرغنا الدور المُرجَع بالطباعة، وفي (ب)؟</p>
+    <div class="center"><div data-tree="4(7(3,10),5(,6(9,)))" data-tags="4:root"></div></div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 3 (أسئلة الأشجار) وتعليمات «استعمال عمليات الأصناف دون تنفيذها».</div>
+</section>
+
+<!-- 32 EXAM 2 SOL -->
+<section class="slide">
+  <h2>حلّ السؤال (2)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+static void Fill(BinNode&lt;int&gt; r, Queue&lt;int&gt; q)
+{
+    if (r == null) return;
+    Fill(r.GetLeft(), q);
+    q.Insert(r.GetValue());
+    Fill(r.GetRight(), q);
+}
+static Queue&lt;int&gt; InQueue(BinNode&lt;int&gt; root)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    Fill(root, q);
+    return q;
+}
+</pre>
+      <p class="small fragment">عملية مساعدة <code class="i">Fill</code> (يجب كتابتها): تمسح داخليًّا وتُدخل في الدور الممرَّر بدل الطباعة.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+static void PreIter(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    st.Push(root);
+    while (!st.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = st.Pop();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasRight()) st.Push(n.GetRight());
+        if (n.HasLeft()) st.Push(n.GetLeft());
+    }
+}
+</pre>
+      <p class="small fragment"><b>(ج)</b> (أ): <code class="i">3 7 10 4 5 9 6</code>. (ب): <code class="i">4 7 3 10 5 6 9</code> (جرّبناهما).</p>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">نقاط تُفقَد عادةً</b>الدور يُنشأ مرّة واحدة <b>خارج</b> الاستدعاء الذاتي ويُمرَّر كبارامتر، وإلا تكوّن دور جديد في كل استدعاء.</div>
+</section>
+
+<!-- NEW:N4 -->
+<!-- N4 EXAM PATHS -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">مسارات</span> (أمثلة الأستاذ) <span class="lvl l3">صعب</span></h2>
+  <p class="small"><b>أ.</b> شجرة أرقام (1 إلى 9): <code class="i">static int SumPaths(BinNode&lt;int&gt; root)</code> تُرجع <b>مجموع الأعداد</b> التي تمثّلها المسارات (<code class="i">1(2(3,2),9(,5))</code> ← <code class="i">123+122+195 = 440</code>). <b>ب.</b> شجرة رموز: <code class="i">static bool HasWord(BinNode&lt;char&gt; root, string word)</code>: هل يوجد مسار نازل من الجذر يتهجّى الكلمة؟</p>
+  <details class="sol"><summary>الحل</summary>
+<div class="cols"><pre class="code xxs">
+static int SumPaths(BinNode&lt;int&gt; root, int acc)
+{
+    if (root == null) return 0;
+    acc = acc * 10 + root.GetValue();
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return acc;
+    return SumPaths(root.GetLeft(), acc)
+         + SumPaths(root.GetRight(), acc);
+}
+</pre><pre class="code xxs">
+static bool HasWord(BinNode&lt;char&gt; root, string word)
+{
+    if (root == null || root.GetValue() != word[0])
+        return false;
+    if (word.Length == 1)
+        return true;
+    string rest = word.Substring(1);
+    return HasWord(root.GetLeft(), rest)
+        || HasWord(root.GetRight(), rest);
+}
+</pre></div>
+<p class="small">(أ) نستدعي بـ <code class="i">acc = 0</code>؛ <code class="i">acc*10 + digit</code> (جُرّبت: 440). (ب) على <code class="i">g(o(d,a),o(,x))</code>: <code class="i">"god"</code> true، و <code class="i">"od"</code> false (المسار يبدأ بالجذر). التعقيد <code class="i">O(n)</code>.</p>
+</details>
+</section>
+<!-- /NEW:N4 -->
+
+<!-- NEW:N5 -->
+<!-- N5 TREE TO CHAIN -->
+<section class="slide exam">
+  <h2>شجرة وسلسلة معًا: عدّ ظهور الرموز <span class="tag">متقدّم</span> <span class="lvl l4">تحدٍّ</span></h2>
+  <p class="small">الفئة <code class="i">Pair</code> فيها <code class="i">GetCh()</code> و <code class="i">GetNum()</code> و <code class="i">SetNum(n)</code>. اكتبوا <code class="i">static Node&lt;Pair&gt; BuildList(BinNode&lt;char&gt; root)</code> التي تُرجع سلسلة يظهر فيها كل رمز من الشجرة <b>مرة واحدة</b> مع عدد ظهوره (الترتيب غير مهم). </p>
+  <div class="cols">
+<pre class="code xxs">
+static Node&lt;Pair&gt; BuildList(BinNode&lt;char&gt; root)
+{
+    return Update(root, null);
+}
+static Node&lt;Pair&gt; Update(BinNode&lt;char&gt; root, Node&lt;Pair&gt; lst)
+{
+    if (root == null) return lst;
+    Node&lt;Pair&gt; pos = GetPos(lst, root.GetValue());
+    if (pos == null)
+        lst = new Node&lt;Pair&gt;(new Pair(root.GetValue(), 1), lst);
+    else
+        pos.GetValue().SetNum(pos.GetValue().GetNum() + 1);
+    lst = Update(root.GetLeft(), lst);
+    return Update(root.GetRight(), lst);
+}
+</pre>
+    <div><pre class="code xxs">
+static Node&lt;Pair&gt; GetPos(Node&lt;Pair&gt; lst, char ch)
+{
+    Node&lt;Pair&gt; pos = lst;
+    while (pos != null &amp;&amp; pos.GetValue().GetCh() != ch)
+        pos = pos.GetNext();
+    return pos;
+}
+</pre>
+  <table class="trace xs">
+    <tr><th>العقدة (من <code class="i">a(b(a,c),a(,b))</code>)</th><th>السلسلة</th></tr>
+    <tr><td>a</td><td class="ltr">a:1</td></tr>
+    <tr><td>b</td><td class="ltr">b:1 a:1</td></tr>
+    <tr><td>a</td><td class="ltr">b:1 a:2</td></tr>
+    <tr><td>c</td><td class="ltr">c:1 b:1 a:2</td></tr>
+    <tr><td>a</td><td class="ltr">c:1 b:1 a:3</td></tr>
+    <tr><td>b</td><td class="ltr">c:1 b:2 a:3</td></tr>
+  </table></div>
+  </div>
+  <div class="src">من مادة الأستاذ (مثال شجرة رموز ← سلسلة <span class="en">Pair</span>) — جُرّبت؛ التعقيد <span class="en">O(n·k)</span></div>
+</section>
+<!-- /NEW:N5 -->
+
+<!-- NEW:N6 -->
+<!-- N6 PREDICT -->
+<section class="slide">
+  <h2>تدريب: ماذا يطبع المسح؟ <span class="tag">تدريب</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-tags="8:t"></div>
+      <div class="out fragment">F: 1 6 14
+G: 8 10 14 3 6 1</div></div>
+    <div><pre class="code xxs">
+static void F(BinNode&lt;int&gt; t)
+{
+    if (t == null) return;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        Console.Write(t.GetValue() + " ");
+    F(t.GetLeft());
+    F(t.GetRight());
+}
+</pre><pre class="code xxs">
+static void G(BinNode&lt;int&gt; t)
+{
+    if (t == null) return;
+    Console.Write(t.GetValue() + " ");
+    G(t.GetRight());
+    G(t.GetLeft());
+}
+</pre></div>
+  </div>
+  <p class="small fragment"><code class="i">F</code>: مسح أولي يطبع الأوراق فقط من اليسار إلى اليمين. <code class="i">G</code>: «الجذر ثم اليمين ثم اليسار». تحدٍّ: مرّروا المستوى كبارامتر ليُطبع <code class="i">8:0 3:1 1:2 6:2 10:1 14:2</code> (جُرّبت).</p>
+</section>
+<!-- /NEW:N6 -->
+
+<!-- 33 QUIZ 2 -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">في المسح العرضي بالدور: بعد زيارة عقدة، متى تُزار أبناؤها؟</div>
+    <button class="opt">فورًا، قبل أي عقدة أخرى</button>
+    <button class="opt">بعد زيارة كل العقد التي دخلت الدور قبلها</button>
+    <button class="opt">في النهاية بعد كل الشجرة</button>
+    <div class="why callout ok">الأبناء يدخلون ذيل الدور، وتُزار قبلهم كل العقد المنتظرة في الدور (عقد المستوى نفسه). لذلك يكون الترتيب مستوى بعد مستوى.</div>
+  </div>
+</section>
+
+<!-- 34 QUIZ 3 -->
+<section class="slide">
+  <h2>اختبار سريع (3) <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">الشجرة <code class="i">5(3(8,1),7(,4))</code>. ما آخر قيمة تُطبع في المسح <b>الداخلي</b> ؟</div>
+    <button class="opt">5</button>
+    <button class="opt">1</button>
+    <button class="opt">4</button>
+    <div class="why callout ok">الداخلي: <code class="i">8 3 1 5 7 4</code>. آخر قيمة هي أقصى عقدة في اليمين (ابن 7 الأيمن) = 4.</div>
+  </div>
+</section>
+
+<!-- 35 RECAP -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>ثلاثة أنماط بالاستدعاء الذاتي:</b> الجذر قبل الابنين (أولي)، بينهما (داخلي)، بعدهما (نهائي). الأساس <code class="i">root == null</code>.</li>
+    <li><b>الداخلي ليس ترتيبًا تصاعديًّا</b> إلا في شجرة بحث. <b>النهائي</b> يجعل الجذر آخرًا، ويصلح لحساب القيم من الأسفل.</li>
+    <li><b>شجرة التعبير:</b> نهائي = <span class="en">postfix</span>، أولي = <span class="en">prefix</span>، داخلي = <span class="en">infix</span> (بأقواس حول كل عملية). <code class="i">Eval</code> مسح نهائي؛ القسمة صحيحة والقسمة على صفر استثناء.</li>
+    <li><b>المسح العرضي</b> = دور (أبناء في الذيل). <b>المسح للعمق بدون استدعاء ذاتي</b> = راصة (اليمين أولًا). كلاهما <code class="i">O(n)</code>.</li>
+    <li>لا تُدخلوا <code class="i">null</code> في الدور أو الراصة: افحصوا <code class="i">HasLeft()</code> و<code class="i">HasRight()</code>.</li>
+  </ul>
+</section>
+
+<!-- 36 HOMEWORK -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> للشجرة <code class="i">8(2(1,6),9(,4(3,)))</code> اكتبوا بالورقة المسح الأولي والداخلي والنهائي والعرضي.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">static int SumPost(BinNode&lt;int&gt; root)</code> التي تُرجع مجموع القيم (نمط نهائي: <code class="i">قيمة اليسار + قيمة اليمين + الجذر</code>).</li>
+    <li><span class="lvl l3">صعب</span> عدّلوا <code class="i">Bfs</code> ليطبع كل مستوى في سطر مستقل (تلميح: لا توجد <code class="i">Size</code> للدور، فاحتفظوا بعدّادين: عقد المستوى الحالي المتبقية، وعقد المستوى التالي).</li>
+    <li><span class="lvl l3">صعب</span> مستوى الامتحان: شجرتها أولي <code class="i">1 2 3 4</code> وداخلي <code class="i">2 1 4 3</code>. ارسموها واكتبوا نهائيّها.</li>
+    <li><span class="lvl l4">تحدٍّ</span> ما شكل الشجرة التي يكون فيها الأولي والنهائي <b>معكوسَين</b> أحدهما للآخر؟ ★</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 37 HW ANSWERS -->
+<section class="slide">
+  <h2>حلول مقترحة للواجب</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><span class="lvl l1">سهل</span> <b>(1)</b> الشجرة <code class="i">8(2(1,6),9(,4(3,)))</code>:</p>
+      <table class="cmp">
+        <tr class="fragment"><td>أولي</td><td class="ltr">8 2 1 6 9 4 3</td></tr>
+        <tr class="fragment"><td>داخلي</td><td class="ltr">1 2 6 8 9 3 4</td></tr>
+        <tr class="fragment"><td>نهائي</td><td class="ltr">1 6 2 3 4 9 8</td></tr>
+        <tr class="fragment"><td>عرضي</td><td class="ltr">8 2 9 1 6 4 3</td></tr>
+      </table>
+    </div>
+    <div>
+      <pre class="code xs">
+static int SumPost(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int a = SumPost(root.GetLeft());
+    int b = SumPost(root.GetRight());
+    return a + b + root.GetValue();
+}
+</pre>
+      <p class="small fragment"><span class="lvl l3">صعب</span> <b>(4)</b> الجذر هو أول قيمة في الأولي: <code class="i">1</code>. في الداخلي ما قبله (<code class="i">2</code>) هو اليسار وما بعده (<code class="i">4 3</code>) هو اليمين. جذر اليمين <code class="i">3</code> (يأتي أولًا في الأولي)، وقبله <code class="i">4</code> فهو ابنه الأيسر. الشجرة <code class="i">1(2,3(4,))</code> ونهائيّها <code class="i">2 4 3 1</code> (جرّبناها).</p>
+    </div>
+  </div>
+  <div class="small"><span class="lvl l4">تحدٍّ</span> <b>(5)</b> الشجرة التي في كل عقدة منها <b>ابن واحد على الأكثر</b> (سلسلة، ولو تعرّجت بين اليسار واليمين): الأولي ينزل من الأعلى إلى الأسفل والنهائي يصعد، فهما معكوسان. مثال جرّبناه: <code class="i">1(,2(3(,4),))</code> أولي <code class="i">1 2 3 4</code> ونهائي <code class="i">4 3 2 1</code>.</div>
+</section>
+
+<!-- 38 HW ANSWER 3 -->
+<section class="slide">
+  <h2>حلّ الواجب (3): كل مستوى في سطر</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3-5|8-9|10-11|12-17">
+static void BfsLevels(BinNode&lt;int&gt; root)   // root != null
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    int cur = 1, next = 0;   // left in this level, in next level
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasLeft())  { q.Insert(n.GetLeft());  next++; }
+        if (n.HasRight()) { q.Insert(n.GetRight()); next++; }
+        cur--;
+        if (cur == 0)
+        {
+            Console.WriteLine();
+            cur = next;  next = 0;
+        }
+    }
+}
+</pre>
+    <div>
+      <div class="out">5
+3 7
+8 1 4</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">cur</code> يعدّ ما بقي من المستوى الحالي. حين يصل إلى 0 ننزل سطرًا، ويصير المستوى التالي هو الحالي.</li>
+        <li class="fragment">الناتج من تشغيل فعلي. للشجرة <code class="i">8(2(1,6),9(,4(3,)))</code>: أربعة أسطر.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

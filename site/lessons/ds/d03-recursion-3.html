@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الاستدعاء الذاتي (Recursion) III: المصفوفات، البحث الثنائي، والاستدعاء المتبادل</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="3">
+<meta name="lesson:id" content="D03">
+<meta name="lesson:summary" content="الاستدعاء الذاتي III: عمليات تراجعية على المصفوفات (مجموع، أكبر عنصر، بحث، تناظر، بحث ثنائي)، الاستدعاء المتبادل Foo وGoo، وعمليات فيها شروط وحلقات تكرار. (فيبوناتشي وأكرمان في الدرس D03B.)">
+<meta name="lesson:minutes" content="50">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>الاستدعاء الذاتي (3)</h1>
+  <div class="sub">المصفوفات، البحث الثنائي، والاستدعاء المتبادل <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D03</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>مجموع مصفوفة بلا حلقة تكرار؟</h2>
+  <p class="small">في B14 جمعنا عناصر مصفوفة بحلقة <code class="i">for</code>. تعلّمنا في D01 و D02 أن نختزل المسألة. كيف نختزل مصفوفة؟</p>
+  <div class="center"><div data-array="4,9,2,7" data-name="a" data-tags="0:i"></div></div>
+  <div class="callout ok fragment small"><b class="h">الفكرة</b>مجموع المصفوفة = <b>العنصر الأول</b> + مجموع <b>بقية</b> العناصر. والبقية تبدأ من المؤشر التالي <code class="i">i + 1</code>. فالمصفوفة نفسها لا تتغيّر، والذي يتحرّك هو المؤشر <code class="i">i</code>.</div>
+  <div class="callout fragment small"><b class="h">وسنرى اليوم</b>تراجعًا على المصفوفات، والبحث الثنائي، وعمليتين تستدعي كل منهما الأخرى (<code class="i">Foo</code> و <code class="i">Goo</code>). وفي الدرس التالي (D03B) نروي قصة فيبوناتشي وأكرمان.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة وتتبّع عمليات تراجعية على مصفوفة بمؤشر <code class="i">i</code>: المجموع، أكبر عنصر، البحث، العدّ، الفحص (مرتّبة؟)، والبحث الثنائي <span class="tag">متقدّم</span>.</li>
+    <li class="fragment">تتبّع استدعاء <b>متبادل</b>: <code class="i">Foo</code> تستدعي <code class="i">Goo</code> و <code class="i">Goo</code> تستدعي <code class="i">Foo</code>.</li>
+    <li class="fragment">قراءة عمليات تراجعية فيها شروط وحلقات تكرار ومصفوفات وعمليات مساعِدة، وتحديد «ما هدفها؟».</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>التراجع على المصفوفات</h2>
+</section>
+
+<!-- 5 ========== SUMARR ========== -->
+<section class="slide">
+  <h2>مجموع عناصر المصفوفة: <span class="en">SumArr</span></h2>
+  <div class="cols">
+    <pre class="code sm lnum" data-walk="1-4|5|6|1"
+         data-caps="نمرّر المصفوفة a والمؤشر i (من أين نبدأ)|شرط التوقّف: تجاوزنا آخر عنصر (لا عناصر متبقية)، المجموع 0|العنصر الحالي + مجموع البقية|SumArr(a, 0) هو مجموع المصفوفة كلها">
+static int SumArr(int[] a, int i)
+{
+    if (i == a.Length)
+        return 0;
+    return a[i] + SumArr(a, i + 1);
+}
+static int Sum(int[] a)
+{
+    return SumArr(a, 0);
+}
+    </pre>
+    <div>
+      <p class="small fragment">عملية <code class="i">Sum(a)</code> «غلاف» (wrapper): تخفي المؤشر وتبدأ من 0. وهي عملية مساعِدة وجب تنفيذها في الامتحان.</p>
+      <div class="out fragment">Sum({4, 9, 2, 7}) = 22
+SumArr(a, 2) = 9
+Sum(empty) = 0</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== SUMARR TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع <span class="en">SumArr(a, 0)</span> على <span class="en">{4, 9, 2, 7}</span></h2>
+  <div class="cols wide-r">
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">SumArr(a, 0)</div>
+        <div class="frame fragment">SumArr(a, 1)</div>
+        <div class="frame fragment">SumArr(a, 2)</div>
+        <div class="frame fragment">SumArr(a, 3)</div>
+        <div class="frame cur fragment">SumArr(a, 4)</div>
+      </div>
+    </div>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>i == 4</th><th>يعيد</th></tr>
+      <tr><td>SumArr(a, 0)</td><td>false</td><td>4 + SumArr(a, 1)</td></tr>
+      <tr><td>SumArr(a, 1)</td><td>false</td><td>9 + SumArr(a, 2)</td></tr>
+      <tr><td>SumArr(a, 2)</td><td>false</td><td>2 + SumArr(a, 3)</td></tr>
+      <tr><td>SumArr(a, 3)</td><td>false</td><td>7 + SumArr(a, 4)</td></tr>
+      <tr><td>SumArr(a, 4)</td><td>true</td><td class="chg">0</td></tr>
+      <tr><td><span dir="rtl">عودة: <span class="en">(a, 3)</span></span></td><td>–</td><td class="chg">7 + 0 = 7</td></tr>
+      <tr><td><span dir="rtl">عودة: <span class="en">(a, 2)</span></span></td><td>–</td><td class="chg">2 + 7 = 9</td></tr>
+      <tr><td><span dir="rtl">عودة: <span class="en">(a, 1)</span></span></td><td>–</td><td class="chg">9 + 9 = 18</td></tr>
+      <tr><td><span dir="rtl">عودة: <span class="en">(a, 0)</span></span></td><td>–</td><td class="chg">4 + 18 = 22</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 ========== MAXITEM ========== -->
+<section class="slide">
+  <h2>أكبر عنصر: <span class="en">MaxItem</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int MaxItem(int[] a, int i)
+{
+    if (i == a.Length - 1)
+        return a[i];
+    return Math.Max(a[i], MaxItem(a, i + 1));
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>آخر عنصر؟</th><th>يعيد</th></tr>
+      <tr><td>MaxItem(a, 0)</td><td>false</td><td>Max(4, MaxItem(a, 1))</td></tr>
+      <tr><td>MaxItem(a, 1)</td><td>false</td><td>Max(9, MaxItem(a, 2))</td></tr>
+      <tr><td>MaxItem(a, 2)</td><td>false</td><td>Max(2, MaxItem(a, 3))</td></tr>
+      <tr><td>MaxItem(a, 3)</td><td>true</td><td class="chg">7</td></tr>
+      <tr><td><span dir="rtl">عودة</span></td><td>–</td><td class="chg">Max(2,7)=7 ← Max(9,7)=9 ← Max(4,9)=9</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">شرط توقّف مختلف</b>لا يصلح «0» (قد يكون الأكبر سالبًا)، فنتوقّف عند <b>آخر عنصر</b>. <code class="i">MaxItem(a, 0) = 9</code> (جُرّبت).</div>
+</section>
+
+<!-- 8 ========== EMPTY ARRAY ========== -->
+<section class="slide">
+  <h2>خطر: المصفوفة الفارغة</h2>
+  <div class="cols">
+    <pre class="code sm">
+int[] e = new int[0];
+Console.WriteLine(MaxItem(e, 0));
+    </pre>
+    <div class="out fragment">IndexOutOfRangeException: Index was outside the bounds of the array.</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">لماذا؟</b>شرط التوقّف <code class="i">0 == e.Length - 1</code> خاطئ (-1)، فنتابع ونقرأ <code class="i">a[0]</code> في مصفوفة بلا عناصر. لا يوجد «أكبر عنصر» لمصفوفة فارغة أصلًا، والامتحان يقول عادة «مصفوفة غير فارغة».</div>
+  <div class="callout fragment small"><b class="h">قارنوا</b><code class="i">SumArr</code> (شرط <code class="i">i == a.Length</code>) تتحمّل الفارغة وتعيد 0. أمّا شروط «آخر عنصر» فتفترض عنصرًا واحدًا على الأقل.</div>
+</section>
+
+<!-- 9 ========== SEARCH ========== -->
+<section class="slide">
+  <h2>البحث الخطّي التراجعي: <span class="en">Contains</span> و <span class="en">IndexOf</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool Contains(int[] a, int x, int i)
+{
+    if (i == a.Length)
+        return false;
+    if (a[i] == x)
+        return true;
+    return Contains(a, x, i + 1);
+}
+    </pre>
+    <pre class="code xxs">
+static int IndexOf(int[] a, int x, int i)
+{
+    if (i == a.Length)
+        return -1;
+    if (a[i] == x)
+        return i;
+    return IndexOf(a, x, i + 1);
+}
+    </pre>
+  </div>
+  <table class="trace xs">
+    <tr><th>IndexOf(a, 2, i)</th><th>a[i]</th><th>الفعل</th></tr>
+    <tr><td>i = 0</td><td>4</td><td>≠ 2 ← i = 1</td></tr>
+    <tr><td>i = 1</td><td>9</td><td>≠ 2 ← i = 2</td></tr>
+    <tr><td>i = 2</td><td>2</td><td class="chg">== 2 ← يعيد 2</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">جُرّبت</b><code class="i">Contains(a, 2, 0) = True</code> و <code class="i">Contains(a, 5, 0) = False</code> و <code class="i">IndexOf(a, 2, 0) = 2</code> و <code class="i">IndexOf(a, 5, 0) = -1</code> (لا يمكن أن يكون مؤشرًا).</div>
+</section>
+
+<!-- 10 ========== COUNT AND SORTED ========== -->
+<section class="slide">
+  <h2>العدّ وفحص الترتيب</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountX(int[] a, int x, int i)
+{
+    if (i == a.Length)
+        return 0;
+    if (a[i] == x)
+        return 1 + CountX(a, x, i + 1);
+    return CountX(a, x, i + 1);
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsSorted(int[] a, int i)
+{
+    if (i &gt;= a.Length - 1)
+        return true;
+    if (a[i] &gt; a[i + 1])
+        return false;
+    return IsSorted(a, i + 1);
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">نتائج (جُرّبت)</b><code class="i">CountX({3,1,3,3,8}, 3, 0) = 3</code>. و <code class="i">IsSorted</code>: <code class="i">{1,3,3,8}</code> ← True، <code class="i">{1,5,3,8}</code> ← False (عند <code class="i">i = 1</code>)، و<code class="i">{7}</code> والفارغة ← True.</div>
+  <div class="callout fragment small"><b class="h">لاحظوا</b>نقارن <code class="i">a[i]</code> مع <code class="i">a[i + 1]</code>، فنتوقّف عند <code class="i">i &gt;= a.Length - 1</code>.</div>
+</section>
+
+<!-- 11 ========== PALINDROME ========== -->
+<section class="slide">
+  <h2>مؤشّران: هل النص «متناظر»؟</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsPal(string s, int l, int r)
+{
+    if (l &gt;= r)
+        return true;
+    if (s[l] != s[r])
+        return false;
+    return IsPal(s, l + 1, r - 1);
+}
+// IsPal(s, 0, s.Length - 1)
+    </pre>
+    <table class="trace sm">
+      <tr><th>IsPal("abca", l, r)</th><th>s[l], s[r]</th><th>الفعل</th></tr>
+      <tr><td>l = 0, r = 3</td><td>a, a</td><td>متساويان ← (1, 2)</td></tr>
+      <tr><td>l = 1, r = 2</td><td>b, c</td><td class="chg"><span dir="rtl">مختلفان ← <span class="en">false</span></span></td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">نتائج (جُرّبت)</b><code class="i">IsPal("level", 0, 4) = True</code> و <code class="i">IsPal("noon", 0, 3) = True</code> و <code class="i">IsPal("abca", 0, 3) = False</code>. نتحرّك من الطرفين نحو الوسط، والمسألة تصغر بعنصرين. شرط التوقّف: تلاقى المؤشران أو تجاوز أحدهما الآخر (<code class="i">l &gt;= r</code>).</div>
+</section>
+
+<!-- 12 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>البحث الثنائي <span class="tag">متقدّم</span></h2>
+</section>
+
+<!-- 13 ========== BINARY SEARCH IDEA ========== -->
+<section class="slide">
+  <h2>البحث الثنائي: نصف المسألة كل مرّة</h2>
+  <p class="small">في مصفوفة <b>مرتّبة</b>: نقارن مع العنصر الأوسط <code class="i">a[mid]</code>: إن كان أصغر نبحث يمينًا، وإن كان أكبر نبحث يسارًا.</p>
+  <pre class="code xxs">
+static int BinSearch(int[] a, int x, int lo, int hi)
+{
+    if (lo &gt; hi)
+        return -1;                      // empty range: not found
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x)
+        return mid;
+    if (a[mid] &lt; x)
+        return BinSearch(a, x, mid + 1, hi);
+    return BinSearch(a, x, lo, mid - 1);
+}
+  </pre>
+  <div class="callout fragment small"><b class="h">استدعاء</b><code class="i">BinSearch(a, x, 0, a.Length - 1)</code>. شرط التوقّف الأول: النطاق فارغ (<code class="i">lo &gt; hi</code>) فالعنصر غير موجود. والمسألة تصغر إلى النصف في كل استدعاء ذاتي.</div>
+</section>
+
+<!-- 14 ========== BINARY SEARCH TRACE ========== -->
+<section class="slide">
+  <h2>تتبّع البحث الثنائي</h2>
+  <div class="center"><div data-array="2,5,8,12,16,23,38,56,72" data-name="a" data-tags="0:lo,8:hi,4:mid"></div></div>
+  <div class="cols">
+    <table class="trace sm">
+      <tr><th>x = 23</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+      <tr><td>مقارنة 1</td><td>0</td><td>8</td><td>4</td><td>16 &lt; 23 ← lo = 5</td></tr>
+      <tr><td>مقارنة 2</td><td>5</td><td>8</td><td>6</td><td>38 &gt; 23 ← hi = 5</td></tr>
+      <tr><td>مقارنة 3</td><td>5</td><td>5</td><td>5</td><td class="chg">23 == 23 ← 5</td></tr>
+    </table>
+    <table class="trace sm">
+      <tr><th>x = 7</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+      <tr><td>مقارنة 1</td><td>0</td><td>8</td><td>4</td><td>16 &gt; 7 ← hi = 3</td></tr>
+      <tr><td>مقارنة 2</td><td>0</td><td>3</td><td>1</td><td>5 &lt; 7 ← lo = 2</td></tr>
+      <tr><td>مقارنة 3</td><td>2</td><td>3</td><td>2</td><td>8 &gt; 7 ← hi = 1</td></tr>
+      <tr><td>استدعاء 4</td><td>2</td><td>1</td><td>–</td><td class="chg">lo &gt; hi ← -1</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة (جُرّبت)</b>مصفوفة من 9 عناصر: 3 مقارنات فقط للعدد 23 (الخطّي يحتاج 6)، والعدد 7 غير موجود بعد 3 مقارنات (ثم <code class="i">lo &gt; hi</code>). في D04 سنربط هذا بالتعقيد.</div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>الاستدعاء المتبادل</h2>
+</section>
+
+<!-- 23 ========== MUTUAL EVEN/ODD ========== -->
+<section class="slide">
+  <h2><span class="en">Foo</span> تستدعي <span class="en">Goo</span> و <span class="en">Goo</span> تستدعي <span class="en">Foo</span></h2>
+  
+  <div class="cols">
+    <pre class="code xs">
+static bool IsEven(int n)
+{
+    if (n == 0)
+        return true;
+    return IsOdd(n - 1);
+}
+static bool IsOdd(int n)
+{
+    if (n == 0)
+        return false;
+    return IsEven(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>IsEven(3)</td><td>false</td><td>IsOdd(2)</td></tr>
+      <tr><td>IsOdd(2)</td><td>false</td><td>IsEven(1)</td></tr>
+      <tr><td>IsEven(1)</td><td>false</td><td>IsOdd(0)</td></tr>
+      <tr><td>IsOdd(0)</td><td>true</td><td class="chg">false</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة</b>العدد زوجي إذا كان السابق له فرديًّا. <code class="i">IsEven(3) = False</code> (جُرّبت: <code class="i">IsEven(4) = True</code>).</div>
+</section>
+
+<!-- 24 ========== MUTUAL FOO GOO ========== -->
+<section class="slide">
+  <h2>تتبّع متبادل بقيم: <span class="en">Foo(4)</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Foo(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    return n + Goo(n - 1);
+}
+static int Goo(int n)
+{
+    if (n &lt;= 0)
+        return 1;
+    return 2 * Foo(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>يعيد</th></tr>
+      <tr><td>Foo(4)</td><td>4 + Goo(3)</td></tr>
+      <tr><td>Goo(3)</td><td>2 * Foo(2)</td></tr>
+      <tr><td>Foo(2)</td><td>2 + Goo(1)</td></tr>
+      <tr><td>Goo(1)</td><td>2 * Foo(0)</td></tr>
+      <tr><td>Foo(0)</td><td class="chg">0</td></tr>
+      <tr><td><span dir="rtl">عودة</span></td><td class="chg">Goo(1)=0 ← Foo(2)=2 ← Goo(3)=4 ← Foo(4)=8</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">النتيجة (جُرّبت)</b><code class="i">Foo(4) = 8</code>. اكتبوا في كل صف اسم العملية الصحيحة: الخلط بين <code class="i">Foo</code> و <code class="i">Goo</code> خطأ شائع.</div>
+</section>
+
+<!-- 26 ========== HOO ========== -->
+<section class="slide">
+  <h2>تراجعية تستدعي عملية تراجعية أخرى</h2>
+  <p class="small"><code class="i">Hoo(n)</code> تجمع «مجموع أرقام» كل عدد من 1 إلى <code class="i">n</code>، وتستعمل <code class="i">SumDigits</code> من D02 (وهي بنفسها تراجعية):</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Hoo(int n)
+{
+    if (n == 0)
+        return 0;
+    return SumDigits(n) + Hoo(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>SumDigits(n)</th><th>يعيد</th></tr>
+      <tr><td>Hoo(12)</td><td>3</td><td>3 + Hoo(11)</td></tr>
+      <tr><td>Hoo(11)</td><td>2</td><td>2 + Hoo(10)</td></tr>
+      <tr><td>Hoo(10)</td><td>1</td><td>1 + Hoo(9)</td></tr>
+      <tr><td>Hoo(9) … Hoo(1)</td><td>9 … 1</td><td>45</td></tr>
+      <tr><td><span dir="rtl">الناتج</span></td><td>–</td><td class="chg">3 + 2 + 1 + 45 = 51</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">نتائج (جُرّبت)</b><code class="i">Hoo(12) = 51</code> و <code class="i">Hoo(10) = 46</code> و <code class="i">Hoo(3) = 6</code>. عند تتبّع <code class="i">Hoo</code> نعامل <code class="i">SumDigits(n)</code> كـ «صندوق أسود» (نثق بقيمته)، ولا نتتبّعه داخليًّا إلا إذا طُلب.</div>
+</section>
+
+<!-- 27 ========== LOOP INSIDE ========== -->
+<section class="slide">
+  <h2>حلقة تكرار <b>داخل</b> عملية تراجعية</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Tri(int n)
+{
+    if (n == 0)
+        return;
+    for (int i = 0; i &lt; n; i++)
+        Console.Write("*");
+    Console.WriteLine();
+    Tri(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>الاستدعاء</th><th>الحلقة تطبع</th></tr>
+      <tr><td>Tri(3)</td><td>***</td></tr>
+      <tr><td>Tri(2)</td><td>**</td></tr>
+      <tr><td>Tri(1)</td><td>*</td></tr>
+      <tr><td>Tri(0)</td><td>–</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">انتبهوا</b>الحلقة تعمل <b>كاملةً</b> في كل استدعاء، ثم يحدث الاستدعاء الذاتي. مخرجات <code class="i">Tri(3)</code> (جُرّبت): <b class="en">*** / ** / *</b> في ثلاثة أسطر. لو وُضع الاستدعاء <b>قبل</b> الحلقة لانعكس الترتيب (D02).</div>
+</section>
+
+<!-- 28 ========== SOD ARRAY WITH CONDITION ========== -->
+<section class="slide">
+  <h2>مصفوفة وشروط: <span class="en">Sod</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sod(int[] a, int i)
+{
+    if (i &gt;= a.Length)
+        return 0;
+    if (a[i] % 2 == 0)
+        return a[i] + Sod(a, i + 1);
+    return Sod(a, i + 2);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>على {4, 9, 2, 7, 6}</th><th>a[i]</th><th>الفعل</th></tr>
+      <tr><td>Sod(a, 0)</td><td>4 زوجي</td><td>4 + Sod(a, 1)</td></tr>
+      <tr><td>Sod(a, 1)</td><td>9 فردي</td><td><span dir="rtl"><span class="en">Sod(a, 3)</span> (نقفز 2)</span></td></tr>
+      <tr><td>Sod(a, 3)</td><td>7 فردي</td><td>Sod(a, 5)</td></tr>
+      <tr><td>Sod(a, 5)</td><td>–</td><td class="chg">5 ≥ 5 ← 0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">النتيجة (جُرّبت)</b><code class="i">Sod({4,9,2,7,6}, 0) = 4 + 0 = 4</code>: العنصر 2 و 6 «قُفزَا». وعلى <code class="i">{2,4,6}</code> تعيد 12، وعلى <code class="i">{1,2,3,4}</code> تعيد 0. المؤشر لا يزيد دائمًا بـ 1!</div>
+</section>
+
+<!-- 29 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <ol class="small">
+    <li class="fragment"><b>شرط توقّف في المصفوفة:</b> <code class="i">i == a.Length - 1</code> للأكبر (ينبغي عنصر)، و <code class="i">i == a.Length</code> للمجموع. والخلط يعطي <code class="i">IndexOutOfRangeException</code> أو يُهمِل العنصر الأخير.</li>
+    <li class="fragment"><b>نسيان تحريك المؤشر:</b> <code class="i">SumArr(a, i)</code> بدل <code class="i">SumArr(a, i + 1)</code> ← لا ينتهي.</li>
+    <li class="fragment"><b>البحث الثنائي على مصفوفة غير مرتّبة</b> يعطي جوابًا خاطئًا.</li>
+    <li class="fragment"><b>التبادل:</b> نقص شرط التوقّف في إحدى العمليتين ← تناوب إلى الأبد (فيض الراصة).</li>
+    <li class="fragment"><b>التتبّع:</b> الخلط بين <code class="i">Foo</code> و <code class="i">Goo</code>، أو نسيان كتابة الوسائط الجديدة في كل صفّ من جدول التتبّع.</li>
+  </ol>
+</section>
+
+<!-- 30 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (1) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا تعيد <code class="i">MaxItem(new int[]{ 5 }, 0)</code> (مصفوفة بعنصر واحد)؟</div>
+    <button class="opt ltr">IndexOutOfRangeException</button><button class="opt ltr">5</button><button class="opt ltr">0</button>
+    <div class="why callout ok">المؤشر <code class="i">0</code> هو آخر عنصر (<code class="i">0 == a.Length - 1</code>) فنعيد <code class="i">a[0] = 5</code> دون أي استدعاء ذاتي.</div>
+  </div>
+</section>
+
+<!-- 31 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع (2) <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا تعيد <code class="i">IsSorted(new int[]{1, 5, 3, 8}, 0)</code> ؟ وعند أي <code class="i">i</code> تتوقّف؟</div>
+    <button class="opt">True عند i = 3</button><button class="opt">False عند i = 0</button><button class="opt">False عند i = 1</button>
+    <div class="why callout ok"><code class="i">i = 0</code>: 1 ≤ 5 فنتابع. <code class="i">i = 1</code>: <code class="i">5 &gt; 3</code> ← <b>false</b> فورًا.</div>
+  </div>
+</section>
+
+<!-- 32 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">تتبّعوا على مصفوفة</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Mmm(int[] a, int i)
+{
+    if (i == a.Length)
+        return 0;
+    if (a[i] &gt; a[0])
+        return 1 + Mmm(a, i + 1);
+    return Mmm(a, i + 1);
+}
+      </pre>
+      <p class="small">(أ) تتبّعوا <code class="i">Mmm(a, 0)</code> حيث <code class="i">a = {5, 8, 2, 9, 5, 7}</code>. (ب) ما هدف العملية؟ (ج) ماذا تعيد على <code class="i">{3}</code>؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>i</th><th>a[i]</th><th>a[i] &gt; a[0] = 5</th><th>يعيد</th></tr>
+        <tr><td>0</td><td>5</td><td>لا</td><td>Mmm(a, 1)</td></tr>
+        <tr><td>1</td><td>8</td><td>نعم</td><td>1 + Mmm(a, 2)</td></tr>
+        <tr><td>2</td><td>2</td><td>لا</td><td>Mmm(a, 3)</td></tr>
+        <tr><td>3</td><td>9</td><td>نعم</td><td>1 + Mmm(a, 4)</td></tr>
+        <tr><td>4</td><td>5</td><td>لا</td><td>Mmm(a, 5)</td></tr>
+        <tr><td>5</td><td>7</td><td>نعم</td><td>1 + Mmm(a, 6)</td></tr>
+        <tr><td>6</td><td>–</td><td>–</td><td>0</td></tr>
+      </table>
+      <p class="small">(أ) 3 (العناصر 8 و 9 و 7). (ب) تعدّ العناصر الأكبر من <b>العنصر الأول</b>. (ج) <code class="i">0</code> (جُرّبت).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، 2024–2026، أسئلة تتبّع عملية تراجعية</div>
+</section>
+
+<!-- 33 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">اكتبوا عملية على مصفوفة</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">(أ) اكتبوا عملية تراجعية <code class="i">MinItem(int[] a, int i)</code> تعيد أصغر عنصر من المؤشر <code class="i">i</code> حتى النهاية (مصفوفة غير فارغة، <code class="i">i</code> صحيح). (ب) اكتبوا عملية <code class="i">IsMinFirst(int[] a)</code> تعيد <code class="i">true</code> إذا كان العنصر الأول هو الأصغر (استعملوا البند أ).</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+static int MinItem(int[] a, int i)
+{
+    if (i == a.Length - 1)
+        return a[i];
+    return Math.Min(a[i], MinItem(a, i + 1));
+}
+      </pre>
+      <pre class="code xs">
+static bool IsMinFirst(int[] a)
+{
+    return MinItem(a, 0) == a[0];
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: MinItem({6,3,8,3}, 0) = 3; IsMinFirst({2,5,3}) = True, IsMinFirst({4,1,9}) = False</div>
+  </details>
+</section>
+
+<!-- 34 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">استدعاء متبادل</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Aaa(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    return Bbb(n - 1) + 1;
+}
+static int Bbb(int n)
+{
+    if (n &lt;= 1)
+        return 2;
+    return Aaa(n - 2) * 2;
+}
+      </pre>
+      <p class="small">تتبّعوا <code class="i">Aaa(6)</code> واكتبوا قيمتها. ثم قيمة <code class="i">Aaa(5)</code>.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>الاستدعاء</th><th>يعيد</th></tr>
+        <tr><td>Aaa(6)</td><td>Bbb(5) + 1</td></tr>
+        <tr><td>Bbb(5)</td><td>Aaa(3) * 2</td></tr>
+        <tr><td>Aaa(3)</td><td>Bbb(2) + 1</td></tr>
+        <tr><td>Bbb(2)</td><td>Aaa(0) * 2</td></tr>
+        <tr><td>Aaa(0)</td><td>0</td></tr>
+      </table>
+      <p class="small">العودة: <code class="i">Bbb(2) = 0</code> ← <code class="i">Aaa(3) = 1</code> ← <code class="i">Bbb(5) = 2</code> ← <code class="i">Aaa(6) = 3</code>. وبالمثل <code class="i">Aaa(5) = 7</code> (جُرّبت: 3 و 7).</p>
+    </details>
+  </div>
+</section>
+
+<!-- 36 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>المصفوفات:</b> نمرّر مؤشرًا <code class="i">i</code> يتقدّم (أو يتراجع)، وشرط التوقّف: <code class="i">i == a.Length</code> (مجموع، عدّ، بحث) أو آخر عنصر (أكبر/أصغر). وعملية «غلاف» تبدأ من 0.</li>
+    <li><b>مؤشّران</b> (<code class="i">l</code> و <code class="i">r</code>) للتناظر، و<b>البحث الثنائي</b> يُنصّف المجال (يحتاج مصفوفة مرتّبة).</li>
+    <li><b>الاستدعاء المزدوج</b> (فيبوناتشي) و<b>أكرمان</b>: في الدرس التالي <b>D03B</b>، مع القصة والشجرة والأعداد الهائلة.</li>
+    <li><b>المتبادل:</b> <code class="i">Foo ↔ Goo</code>، لكل منهما شرط توقّف. نكتب اسم العملية الصحيحة في كل صفّ.</li>
+    <li>الامتحان: شروط ومصفوفات وعمليات مساعِدة وحلقات تكرار. تتبّعوا بجدول، ثم خمّنوا الهدف، ثم اختبروا حالة حدّية.</li>
+  </ul>
+</section>
+
+<!-- 37 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">CountEven(int[] a, int i)</code> تعيد كم عنصرًا زوجيًّا من <code class="i">i</code> حتى النهاية.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">PrintRev(int[] a, int i)</code> (<code class="i">void</code>) تطبع العناصر بترتيب معكوس بلا حلقة تكرار. أين تضعون <code class="i">Console.Write</code>؟</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">LastIndexOf(int[] a, int x, int i)</code> تبدأ من <code class="i">i = a.Length - 1</code> وتتراجع، وتعيد آخر مؤشر للعدد <code class="i">x</code> أو <code class="i">-1</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">P(4)</code>: العملية <code class="i">P(n)</code> تعيد 1 إذا <code class="i">n &lt;= 0</code> وإلا <code class="i">Q(n-1) + 2</code>، والعملية <code class="i">Q(n)</code> تعيد 0 إذا <code class="i">n &lt;= 0</code> وإلا <code class="i">P(n-1) * 2</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا <code class="i">Foo(3)</code> من مثال <code class="i">Foo</code> و <code class="i">Goo</code> في الشريحة السابقة، واكتبوا جدول التتبّع كاملًا (ثم <code class="i">Goo(3)</code>).</li>
+    <li><span class="lvl l3">صعب</span> تحدٍّ ★: اكتبوا <code class="i">IsPalArr(int[] a, int l, int r)</code> تعيد <code class="i">true</code> إذا كانت المصفوفة تُقرأ نفسها معكوسةً.</li>
+  </ol>
+  <p class="tiny">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 38 ========== HW SOLUTIONS 1 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (1)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(int[] a, int i)
+{
+    if (i == a.Length)
+        return 0;
+    if (a[i] % 2 == 0)
+        return 1 + CountEven(a, i + 1);
+    return CountEven(a, i + 1);
+}
+static void PrintRev(int[] a, int i)
+{
+    if (i == a.Length)
+        return;
+    PrintRev(a, i + 1);
+    Console.Write(a[i] + " ");
+}
+    </pre>
+    <pre class="code xxs">
+static int LastIndexOf(int[] a, int x, int i)
+{
+    if (i &lt; 0)
+        return -1;
+    if (a[i] == x)
+        return i;
+    return LastIndexOf(a, x, i - 1);
+}
+static bool IsPalArr(int[] a, int l, int r)
+{
+    if (l &gt;= r)
+        return true;
+    if (a[l] != a[r])
+        return false;
+    return IsPalArr(a, l + 1, r - 1);
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">نتائج (جُرّبت)</b><code class="i">CountEven = 2</code> · <code class="i">PrintRev</code> تطبع <b class="en">7 2 9 4</b> · <code class="i">LastIndexOf = 3</code> · <code class="i">IsPalArr = True</code>.</div>
+</section>
+
+<!-- 39 ========== HW SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>حلّ الواجب البيتي (2)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>الاستدعاء (البند 4)</th><th>يعيد</th></tr>
+      <tr><td>P(4)</td><td>Q(3) + 2</td></tr>
+      <tr><td>Q(3)</td><td>P(2) * 2</td></tr>
+      <tr><td>P(2)</td><td>Q(1) + 2</td></tr>
+      <tr><td>Q(1)</td><td>P(0) * 2 = 1 * 2 = 2</td></tr>
+      <tr><td><span dir="rtl">العودة</span></td><td>P(2) = 4 ← Q(3) = 8 ← P(4) = 10</td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>الاستدعاء (البند 5)</th><th>يعيد</th></tr>
+      <tr><td>Foo(3)</td><td>3 + Goo(2)</td></tr>
+      <tr><td>Goo(2)</td><td>2 * Foo(1)</td></tr>
+      <tr><td>Foo(1)</td><td>1 + Goo(0)</td></tr>
+      <tr><td>Goo(0)</td><td>1</td></tr>
+      <tr><td><span dir="rtl">العودة</span></td><td>Foo(1) = 2 ← Goo(2) = 4 ← Foo(3) = 7</td></tr>
+    </table>
+  </div>
+  <div class="callout ok tiny"><b class="h">تحقّق (جُرّبت)</b><code class="i">P(4) = 10</code> و <code class="i">Foo(3) = 7</code> و <code class="i">Goo(3) = 4</code>.</div>
+</section>
+
+</body>
+</html>
