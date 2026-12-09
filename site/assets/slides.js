@@ -232,12 +232,12 @@
     var L = window.LESSONS || [], file = location.pathname.split('/').slice(-2).join('/'), i = -1;
     L.forEach(function (l, k) { if (l.file.split('/').slice(-2).join('/') === file) i = k; });
     var base = location.pathname.indexOf('/lessons/') >= 0 ? '../../' : './';
-    var mk = function (l, txt) { return l ? '<a href="' + base + l.file + '">' + txt + '</a>' : ''; };
+    var mk = function (l, txt, cls) { return l ? '<a class="lesson-link ' + cls + '" href="' + base + l.file + '">' + txt + '</a>' : ''; };
     var same = L.filter(function (l) { return i >= 0 && l.track === L[i].track; }), j = i >= 0 ? same.indexOf(L[i]) : -1;
     return {
-      prev: j > 0 ? mk(same[j - 1], '→ ' + esc(same[j - 1].title)) : '',
-      next: j >= 0 && j < same.length - 1 ? mk(same[j + 1], esc(same[j + 1].title) + ' ←') : '',
-      home: '<a href="' + base + 'index.html">☰ الدروس</a>'
+      prev: j > 0 ? mk(same[j - 1], '→ ' + esc(same[j - 1].title), 'previous') : '',
+      next: j >= 0 && j < same.length - 1 ? mk(same[j + 1], esc(same[j + 1].title) + ' ←', 'next') : '',
+      home: '<a class="home-link" href="' + base + 'index.html" aria-label="القائمة الرئيسية">☰ الرئيسية</a>'
     };
   }
 
@@ -257,7 +257,7 @@
     });
 
     var nav = lessonNav();
-    var hud = el('div', 'hud', nav.prev + '<span class="ttl">' + esc(document.title) + '</span><div class="bar"><i></i></div><span class="cnt"></span>' + nav.home + nav.next +
+    var hud = el('div', 'hud', nav.home + nav.prev + '<span class="ttl">' + esc(document.title) + '</span><div class="bar"><i></i></div><span class="cnt"></span>' + nav.next +
       '<button data-a="ov" title="O">▦</button><button data-a="fs" title="F">⛶</button><button data-a="th" title="D">◐</button>');
     document.body.appendChild(hud);
     document.body.appendChild(el('div', 'grid'));
@@ -297,6 +297,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.body.classList.contains('index')) return;
     var k = e.key;
+    if ((k === 'Enter' || k === ' ') && e.target.closest('a,button,input,select,textarea,summary,[contenteditable="true"]')) return;
     // RTL deck: "forward" = ArrowLeft
     if (k === 'ArrowLeft' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
     else if (k === 'ArrowRight' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }

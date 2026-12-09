@@ -6,10 +6,12 @@ Copy `assets/lesson-template.html` (it demonstrates everything) to `site/lessons
 (`<track>` = `basics` | `ds`; `<id>` like `b07`, `d05`; file names start lowercase, ASCII, no spaces; `_*.html` is ignored by the index).
 
 Paths inside a lesson (depth 2): `../../assets/slides.css`, `../../assets/manifest.js`, `../../assets/slides.js`. Keep **relative** paths — GitHub Pages serves project sites under `/<repo>/`.
+The shared stylesheet keeps lesson decks fixed to the viewport, while the index and `?print` pages scroll normally.
 
 ## Controls (RTL deck: "forward" is LEFT)
 `←` / Space / PageDown / Enter / click left half = next step or slide · `→` / Backspace / PageUp / click right half = back ·
 `O` overview grid (red = overflow) · `F` fullscreen · `D` dark theme · `Home/End` · touch swipe · `#N` in URL = slide N.
+The bottom bar's «الرئيسية» link returns to the lesson index, including from the overview.
 URL flags: `?print` all slides stacked → browser Print → PDF/handout · `?check` runs the overflow check
 (`console` line `OVERFLOW slides: …`, `window.__overflow` array).
 
