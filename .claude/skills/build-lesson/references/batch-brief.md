@@ -14,7 +14,7 @@ You are one of several agents, each building a **different set of lessons** at t
 - **Never edit** shared files: `site/assets/*`, `references/*`, `SKILL.md`, `tools/*`, other agents' lessons, `manifest.js`, `.gitignore`. Do **not** run `build_index.py`, **do not** commit/push, **do not** start servers, **do not** use the Playwright MCP browser (shared!).
   If you need an engine feature that doesn't exist, **work around it with existing components** and list the request in your report.
 - Verification tools (safe in parallel): `pwsh -NoProfile -File tools/verify/run.ps1 <file.cs>` and `node tools/check_lessons.mjs --shots 2,8,14,20 <lesson.html>`.
-- Lesson metadata `<meta name="lesson:order">` = the number of the ID (B07 → 7, D05 → 5); `lesson:id` = `B07`; track `basics` or `ds`.
+- Lesson metadata `<meta name="lesson:order">` = the number of the ID (B07 → 7, D05 → 5); `lesson:id` = `B07`; track `basics` or `ds`; `lesson:unit` = the unit id from `curriculum.md` → Units (e.g. `basics-3`).
 
 ## Content bar (the teacher asked for: step-by-step, very detailed, lots of examples, all in Arabic)
 - **22–32 slides per lesson**, ~45–60 min. Follow `pedagogy.md` §1–2: recap/hook → goals → concept blocks (idea → smallest example → trace → variation → more examples → mistake) → common mistakes → exam-style → quiz → recap → homework (easy → exam level, + ★ challenge).

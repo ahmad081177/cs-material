@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطبيق: الراصة والدور بسلسلة حلقات</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="12">
+<meta name="lesson:id" content="D12">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="تطبيق على سلسلة الحلقات: تنفيذ الراصة (top) والدور (head و tail) بالحلقات، تتبّعهما، أخطاء الدور الفارغ، ومقارنة كل التنفيذات بمصفوفة وبحلقات في الكفاءة.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>تطبيق: الراصة والدور بسلسلة حلقات</h1>
+  <div class="sub">بعد أن تعلّمنا الحلقة <span class="en">Node</span>: تنفيذ جديد للراصة والدور بلا سعة محدودة</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D12</span></div>
+</section>
+
+<section class="slide">
+  <h2>عدنا إلى الراصة والدور... لماذا؟</h2>
+  <div class="flow">
+    <div class="st">الراصة والدور بمصفوفة<small>D08</small></div><div class="ar">←</div>
+    <div class="st">سلسلة الحلقات <span class="en">Node</span><small>D09–D11</small></div><div class="ar">←</div>
+    <div class="st cur">نجمع الاثنين<small>D12: اليوم</small></div>
+  </div>
+  <p class="fragment">في D08 كتبنا الراصة والدور <b>بمصفوفة</b> ورأينا حدودها. ومنذ ذلك الحين تعلّمنا أداة جديدة: <b>سلسلة الحلقات</b>. اليوم نطبّق ما تعلّمناه: <b>نفس الواجهة</b>، والتنفيذ بالحلقات.</p>
+  <div class="callout fragment"><b class="h">وفي الامتحان</b>كثيرًا ما تُعطى فئة صفتها سلسلة حلقات (<code class="i">head</code>، أحيانًا <code class="i">tail</code>)، ويُطلب كتابة عملية فيها ، مثل العملية <code class="i">Remove(n, pr)</code> في امتحان صيف 2025. هذا الدرس تدريب مباشر على ذلك.</div>
+</section>
+
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">تنفيذ <span class="term">راصة<span class="en">Stack</span></span> بسلسلة حلقات: القمة = رأس السلسلة <code class="i">top</code>.</li>
+    <li class="fragment">تنفيذ <span class="term">دور<span class="en">Queue</span></span> بسلسلة حلقات بتوجيهتين <code class="i">head</code> و <code class="i">tail</code>، مع حالة الدور الفارغ.</li>
+    <li class="fragment">تتبّع السلسلة بعد كل عملية ورسمها كما في الامتحان.</li>
+    <li class="fragment">مقارنة <b>كل</b> التنفيذات (مصفوفة مقابل حلقات) في الكفاءة، وكتابة عمليات إضافية على فئة معطاة.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>تذكير من D08: الواجهة والتنفيذ وحدود المصفوفة</h2>
+  <div class="flow">
+    <div class="st">برنامجنا<small>يستدعي Push / Pop</small></div><div class="ar">←</div>
+    <div class="st cur">الواجهة<small>Interface: أسماء العمليات وما تفعله</small></div><div class="ar">←</div>
+    <div class="st">التنفيذ<small>Implementation: مصفوفة؟ حلقات؟</small></div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><b>الواجهة</b> ثابتة: <code class="i">IsEmpty / Push / Pop / Top</code> للراصة، و <code class="i">IsEmpty / Insert / Remove / Head</code> للدور. <b>التنفيذ</b> يتغيّر دون أن يلاحظ البرنامج.</li>
+    <li class="fragment">راصة بمصفوفة: <code class="i">data</code> و <code class="i">count</code>، كل العمليات <b class="en">O(1)</b>، لكن <b>السعة ثابتة</b>: عند الامتلاء استثناء، أو ننشئ مصفوفة أكبر وننسخ كل الحدود بتعقيد <b class="en">O(n)</b> في تلك المرّة.</li>
+    <li class="fragment">دور بمصفوفة: الإزاحة الساذجة <b class="en">O(n)</b> لكل <code class="i">Remove</code>؛ الدور الدائري <b class="en">O(1)</b> لكنه ما زال محدود السعة.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">السؤال</b>هل يمكن بنية تكبر حدًّا حدًّا، بلا سعة وبلا نسخ ولا إزاحة؟ نعم: سلسلة الحلقات.</div>
+</section>
+
+<section class="slide">
+  <h2>تذكير: الحلقة <span class="en">Node&lt;T&gt;</span></h2>
+  <div class="cols">
+    <div>
+      <table class="cmp small">
+        <tr><th>العملية</th><th>ماذا تفعل</th></tr>
+        <tr><td class="ltr">new Node&lt;int&gt;(v)</td><td>حلقة قيمتها <code class="i">v</code> والتالية <code class="i">null</code></td></tr>
+        <tr><td class="ltr">new Node&lt;int&gt;(v, nxt)</td><td>حلقة قيمتها <code class="i">v</code> والتالية <code class="i">nxt</code></td></tr>
+        <tr><td class="ltr">GetValue()</td><td>قيمة الحلقة</td></tr>
+        <tr><td class="ltr">GetNext() / SetNext(n)</td><td>قراءة / تغيير التوجيهة إلى التالية</td></tr>
+        <tr><td class="ltr">HasNext()</td><td>هل توجد حلقة تالية؟</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="small muted ltr">Node&lt;int&gt; lst = new Node&lt;int&gt;(4);</div>
+      <div data-list="4" data-name="lst"></div>
+      <div class="small muted ltr fragment">lst = new Node&lt;int&gt;(7, lst);</div>
+      <div data-list="7>4" data-name="lst" data-hl="0" class="fragment"></div>
+      <p class="small fragment">الإضافة <b>في بداية</b> السلسلة سطر واحد وبلا مسح: <b class="en">O(1)</b>. هذه هي الفكرة التي سنبني عليها الراصة.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>الراصة بواسطة سلسلة حلقات</h2>
+</section>
+
+<section class="slide">
+  <h2>الفكرة: القمة = رأس السلسلة</h2>
+  <p class="small">لا حاجة إلى سعة محدّدة: كل حدّ جديد حلقة جديدة. الصفة الوحيدة <code class="i">top</code> (توجيهة إلى الحلقة العليا). <code class="i">Push(9)</code> تضيف حلقة <b>في البداية</b>:</p>
+  <div class="small muted">قبل</div>
+  <div data-list="1>7>4" data-name="top"></div>
+  <div class="small muted fragment ltr">top = new Node&lt;int&gt;(9, top);</div>
+  <div data-list="9>1>7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">لماذا البداية؟</b>الإضافة في البداية بلا مسح: <b class="en">O(1)</b>. الإضافة في النهاية تحتاج مسح السلسلة كلها: <b class="en">O(n)</b>.</div>
+</section>
+
+<section class="slide">
+  <h2>الفئة <span class="en">ListStack</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4|5|6|7-12" data-caps="صفة واحدة: توجيهة إلى الحلقة العليا (null = فارغة)|الراصة فارغة إذا لم توجد حلقة|حلقة جديدة تشير إلى القديمة وتصبح هي القمة|القمة: قيمة الحلقة الأولى|نحفظ القيمة ثم ننتقل إلى الحلقة التالية ونُرجع ما حفظناه">
+class ListStack
+{
+    private Node&lt;int&gt; top;
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+    public int Top() { return top.GetValue(); }
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout warn"><b class="h">لا نغيّر الترتيب في <code class="i">Pop</code></b>لو كتبنا <code class="i">top = top.GetNext()</code> أولًا لضاعت القيمة التي نريد إرجاعها.</div>
+      <p class="small fragment">ما الذي يحدث لـ <code class="i">top == null</code> في <code class="i">Top()</code>؟ <code class="i">NullReferenceException</code> (الراصة فارغة). والراصة الجاهزة أيضًا لا تسمح بـ <code class="i">Top</code> على راصة فارغة، فنفترض دائمًا أننا فحصنا <code class="i">IsEmpty()</code> قبلها.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تتبّع: <span class="en">ListStack</span></h2>
+  <div class="small muted ltr">Push(4)  Push(7)  Push(1)</div>
+  <div data-list="1>7>4" data-name="top" data-hl="0"></div>
+  <div class="small muted fragment ltr">Pop()  ⇒  returns 1</div>
+  <div data-list="7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="small muted fragment ltr">Push(9)</div>
+  <div data-list="9>7>4" data-name="top" data-hl="0" class="fragment"></div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>الدور بواسطة سلسلة حلقات</h2>
+</section>
+
+<section class="slide">
+  <h2>الدور يحتاج توجيهتين: <span class="en">head</span> و <span class="en">tail</span></h2>
+  <div data-list="5>8>2" data-name="head" data-tags="0:head,2:tail"></div>
+  <ul>
+    <li class="fragment"><code class="i">Remove</code> من البداية: <code class="i">head = head.GetNext()</code> — سهل.</li>
+    <li class="fragment"><code class="i">Insert</code> في <b>النهاية</b>: لو احتفظنا بـ <code class="i">head</code> فقط لاضطررنا لمسح السلسلة كل مرة: <b class="en">O(n)</b>.</li>
+    <li class="fragment">لذلك نحتفظ أيضًا بـ <code class="i">tail</code> = توجيهة إلى <b>الحلقة الأخيرة</b>: <code class="i">tail.SetNext(n); tail = n;</code> فتصير الإضافة <b class="en">O(1)</b>.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>الفئة <span class="en">ListQueue</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3|4|5-9|10|11-17">
+class ListQueue
+{
+    private Node&lt;int&gt; head, tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null) { head = n; tail = n; }
+        else { tail.SetNext(n); tail = n; }
+    }
+    public int Head() { return head.GetValue(); }
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">ثلاث حالات</b>فارغ ← فيه حلقة واحدة ← فيه عدة حلقات. تأكّدوا أن كل عملية تعمل في الثلاث.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>تتبّع: <span class="en">ListQueue</span></h2>
+  <table class="trace sm">
+    <tr><th>العملية</th><th>السلسلة من head</th><th>tail</th><th>تُرجِع</th></tr>
+    <tr><td class="ltr">(new)</td><td class="ltr">null</td><td class="ltr">null</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(5)</td><td class="ltr chg">5</td><td class="chg">5</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(8)</td><td class="ltr">5 → 8</td><td class="chg">8</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(2)</td><td class="ltr">5 → 8 → 2</td><td class="chg">2</td><td>–</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">8 → 2</td><td>2</td><td class="ltr">5</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">2</td><td>2</td><td class="ltr">8</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">null</td><td class="chg ltr">null</td><td class="ltr">2</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">انتبهوا للسطر الأخير</b>بعد إخراج الحلقة الأخيرة صار <code class="i">head == null</code> ويجب أن تصير <code class="i">tail == null</code> أيضًا.</div>
+</section>
+
+<section class="slide">
+  <h2>خطأ شائع: نسيان <span class="en">tail = null</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// Insert tests "tail == null"
+// Remove forgot tail = null
+b.Insert(1);
+b.Remove();
+b.Insert(2);
+Console.WriteLine(b.IsEmpty());
+    </pre>
+    <div>
+      <div class="out fragment">True</div>
+      <p class="small fragment">أدخلنا 2 ومع ذلك يقول إن الدور فارغ! لأن <code class="i">tail</code> بقيت تشير إلى الحلقة القديمة المحذوفة، فربطنا 2 بها وبقيت <code class="i">head</code> تساوي <code class="i">null</code>.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>كلما صار الدور فارغًا: <code class="i">head</code> و <code class="i">tail</code> كلتاهما <code class="i">null</code>. (جُرّب الخطأ فعلًا: النتيجة <code class="i">True</code>.)</div>
+</section>
+
+<section class="slide">
+  <h2>مقارنة كل التنفيذات في الكفاءة</h2>
+  <table class="cmp small">
+    <tr><th>التنفيذ</th><th class="ltr">Push / Insert</th><th class="ltr">Pop / Remove</th><th>ملاحظة</th></tr>
+    <tr class="fragment"><td>راصة بمصفوفة (D08)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>سعة محدودة، أو نسخ <code class="i">O(n)</code> عند التكبير</td></tr>
+    <tr class="fragment"><td>راصة بحلقات</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>بلا سعة، وكل حدّ يأخذ توجيهة إضافية</td></tr>
+    <tr class="fragment"><td>دور بمصفوفة ساذج (D08)</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td><td>إزاحة كل الحدود</td></tr>
+    <tr class="fragment"><td>دور دائري بمصفوفة (D08)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>سعة ثابتة</td></tr>
+    <tr class="fragment"><td>دور من راصتين (D08)</td><td class="ltr">O(1)</td><td>أسوأ حالة <code class="i">O(n)</code></td><td>يعتمد على <span class="en">Stack</span> الجاهزة</td></tr>
+    <tr class="fragment"><td>دور بحلقات (<span class="en">head</span> فقط)</td><td class="ltr">O(n)</td><td class="ltr">O(1)</td><td>مسح السلسلة للوصول إلى آخرها</td></tr>
+    <tr class="fragment"><td>دور بحلقات (<span class="en">head, tail</span>)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>بلا سعة؛ انتبهوا لحالة الفراغ</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">قاعدة الامتحان</b>عمليات <code class="i">Stack</code> و <code class="i">Queue</code> الجاهزة كلها <b class="en">O(1)</b>؛ احسبوا التعقيد بعدد مرات استدعائها.</div>
+</section>
+
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> سلسلة الحلقات <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في <code class="i">ListQueue</code> (الشريحة 12) أضيفوا: <b>أ.</b> <code class="i">public int Size()</code> تُرجِع عدد الحدود. <b>ب.</b> <code class="i">public void Clear()</code> تُفرغ الدور. <b>ج.</b> ما تعقيد كلٍّ منهما؟ وكيف نجعل <code class="i">Size</code> بتعقيد <b class="en">O(1)</b>؟</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xs">
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear()
+{
+    head = null;
+    tail = null;
+}
+      </pre>
+      <div class="small"><code class="i">Size</code>: <b class="en">O(n)</b> (مسح كل الحلقات). <code class="i">Clear</code>: <b class="en">O(1)</b> — نقطع الرابط فقط ويتكفّل النظام بالباقي. لجعل <code class="i">Size</code> بتعقيد <b class="en">O(1)</b> نضيف صفة <code class="i">count</code> تزيد في <code class="i">Insert</code> وتنقص في <code class="i">Remove</code> وتصفَّر في <code class="i">Clear</code>.</div>
+    </div>
+  </details>
+</section>
+
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان <span class="tag">كتابة</span> إدخال في رأس الدور <span class="lvl l2">متوسط</span></h2>
+  <p class="small">زبون له أولوية يدخل <b>أوّل</b> الدور. أضيفوا إلى <code class="i">ListQueue</code> عملية <code class="i">public void InsertFirst(int v)</code>. انتبهوا لحالة الدور الفارغ. ما تعقيدها؟</p>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+ListQueue q = new ListQueue();
+q.Insert(5); q.Insert(8);
+q.InsertFirst(1);
+q.Insert(2);
+// Remove all and print:
+      </pre>
+      <div class="out">1 5 8 2 </div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+public void InsertFirst(int v)
+{
+    head = new Node&lt;int&gt;(v, head);
+    if (tail == null)
+        tail = head;
+}
+      </pre>
+      <div class="small">حلقة جديدة تشير إلى الرأس القديم وتصير الرأس: <b class="en">O(1)</b>. في دور فارغ تكون الحلقة الجديدة الأولى والأخيرة معًا، فنحدّث <code class="i">tail</code>. لو نسينا ذلك فإن <code class="i">Insert</code> التالية تستدعي <code class="i">tail.SetNext</code> على <code class="i">null</code>: <code class="i">NullReferenceException</code> (جُرّب).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">لماذا نحتاج <code class="i">tail</code> في الدور المبنيّ بسلسلة حلقات؟</div>
+    <button class="opt">لتسريع <code class="i">Remove</code></button>
+    <button class="opt">لجعل <code class="i">Insert</code> بتعقيد <code class="i">O(1)</code> دون مسح السلسلة</button>
+    <button class="opt">لأن <code class="i">head</code> وحدها لا تكفي لتخزين القيم</button>
+    <div class="why callout ok"><code class="i">Remove</code> تعمل على <code class="i">head</code> أصلًا. الإضافة في النهاية هي التي تحتاج الوصول إلى الحلقة الأخيرة فورًا.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>اختبار سريع: أيّ تنفيذ أبطأ؟ <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">في أيّ تنفيذ تكون <code class="i">Insert</code> بتعقيد <code class="i">O(n)</code>؟</div>
+    <button class="opt">دور دائري بمصفوفة</button>
+    <button class="opt">دور بسلسلة حلقات نحتفظ فيه بـ <code class="i">head</code> فقط</button>
+    <button class="opt">دور بسلسلة حلقات نحتفظ فيه بـ <code class="i">head</code> و <code class="i">tail</code></button>
+    <div class="why callout ok">بلا <code class="i">tail</code> نمسح السلسلة كلها كي نصل إلى الحلقة الأخيرة. الدور الدائري يحسب المؤشّر مباشرة، ومع <code class="i">tail</code> نضيف فورًا.</div>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>نفس الواجهة، تنفيذ جديد: لا سعة محدودة؛ كل حدّ حلقة جديدة.</li>
+    <li>راصة بحلقات: <code class="i">top</code> = رأس السلسلة. <code class="i">Push</code> و <code class="i">Pop</code> في البداية <b class="en">O(1)</b>. في <code class="i">Pop</code> نحفظ القيمة قبل التقدّم.</li>
+    <li>دور بحلقات: <code class="i">head</code> للإخراج و <code class="i">tail</code> للإدخال، كلاهما <b class="en">O(1)</b>. عند الفراغ <code class="i">head</code> و <code class="i">tail</code> كلتاهما <code class="i">null</code>.</li>
+    <li>افحصوا كل عملية في ثلاث حالات: فارغ، حلقة واحدة، عدة حلقات.</li>
+    <li>مصفوفة أم حلقات؟ كلاهما <b class="en">O(1)</b> في التنفيذ الجيد؛ الفرق: سعة المصفوفة مقابل توجيهة إضافية لكل حدّ.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol>
+    <li><span class="lvl l1">سهل</span> أضيفوا <code class="i">Size()</code> و <code class="i">Clear()</code> إلى <code class="i">ListStack</code>. ما تعقيد كلٍّ منهما؟</li>
+    <li><span class="lvl l1">سهل</span> أضيفوا <code class="i">Sum()</code> إلى <code class="i">ListQueue</code>: مجموع الحدود دون تغيير الدور.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا عملية <code class="i">Bottom()</code> في <code class="i">ListStack</code> تُرجِع الحدّ الأسفل دون حذف شيء. ما تعقيدها؟ قارنوا مع <code class="i">ArrayStack</code> من D08.</li>
+    <li><span class="lvl l2">متوسط</span> في <code class="i">ListQueue</code> ماذا يحدث لو نسينا السطر <code class="i">tail = n;</code> في فرع <code class="i">else</code> من <code class="i">Insert</code>؟ ارسموا السلسلة بعد ثلاث إضافات.</li>
+    <li><span class="lvl l2">متوسط</span> لو جعلنا قمة <code class="i">ListStack</code> في <b>نهاية</b> السلسلة (لا في بدايتها)، ما تعقيد <code class="i">Push</code> و <code class="i">Pop</code>؟ علّلوا.</li>
+  </ol>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البندان 1 و 3)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// ListStack
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = top; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear() { top = null; }
+    </pre>
+    <pre class="code xs">
+// ListStack
+public int Bottom()
+{
+    Node&lt;int&gt; p = top;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p.GetValue();
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">ملاحظات</b><code class="i">Size</code> و <code class="i">Bottom</code> تمسحان السلسلة: <b class="en">O(n)</b>. <code class="i">Clear</code>: <b class="en">O(1)</b>، نقطع الرابط فقط. في <code class="i">ArrayStack</code> (D08) كانت <code class="i">Size</code> هي <code class="i">count</code> و <code class="i">Bottom</code> هي <code class="i">data[0]</code>: كلتاهما <b class="en">O(1)</b>.</div>
+</section>
+
+<section class="slide">
+  <h2>حلّ الواجب البيتي (البنود 2 و 4 و 5)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// ListQueue
+public int Sum()
+{
+    int s = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        s += p.GetValue();
+    return s;
+}
+    </pre>
+    <ul class="small">
+      <li><b>2.</b> نمسح من <code class="i">head</code> دون تغيير أي توجيهة: <b class="en">O(n)</b>. على الدور <code class="i">1, 5, 8, 2</code> تُرجِع <code class="i">16</code> (جُرّب).</li>
+      <li class="fragment"><b>4.</b> بلا <code class="i">tail = n;</code> في <code class="i">else</code> تبقى <code class="i">tail</code> على الحلقة الأولى، فتُربط كل جديدة بها وتضيع الوسطى. بعد 1 و 2 و 3 تبقى السلسلة <code class="i">1 → 3</code> (جُرّب).</li>
+    </ul>
+  </div>
+  <p class="small fragment"><b>5.</b> <code class="i">Push</code> تحتاج الوصول إلى الحلقة الأخيرة: مسح <b class="en">O(n)</b>. و <code class="i">Pop</code> يجب أن تصل إلى الحلقة <b>قبل</b> الأخيرة لتقطع الرابط، ولا تُعرف إلا بالمسح من البداية: <b class="en">O(n)</b>.</p>
+  <div class="callout ok fragment small"><b class="h">الدرس</b>نختار موقع القمة حيث العمل رخيص: في <b>بداية</b> السلسلة نضيف ونحذف بلا مسح.</div>
+</section>
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>تمارين إضافية</h2>
+  <p class="muted">إضافة عمليات إلى الراصة والدور المبنيّين بسلسلة حلقات، مع حلول مُجرَّبة.</p>
+</section>
+
+<section class="slide">
+  <h2>الفئة الأساسية: الراصة بسلسلة حلقات</h2>
+  <p class="small">التمارين الإضافية تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class="i">ListStack</code> في التمرين).</p>
+  <div class="cols"><pre class="code xxs">
+class ListStack
+{
+    private Node&lt;int&gt; top;               // head of the chain
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+</pre><pre class="code xxs">
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+    public int Top() { return top.GetValue(); }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+
+<section class="slide">
+  <h2>الفئة الأساسية: الدور بسلسلة حلقات</h2>
+  <p class="small">التمارين الإضافية تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class="i">ListQueue</code> في التمرين).</p>
+  <div class="cols"><pre class="code xxs">
+class ListQueue
+{
+    private Node&lt;int&gt; head;
+    private Node&lt;int&gt; tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; nd = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = nd;
+        else
+            tail.SetNext(nd);
+        tail = nd;
+    }
+</pre><pre class="code xxs">
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 1: البحث في راصة سلسلة الحلقات <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-r"><div><p class="small">أضيفوا إلى <code class="i">ListStack</code> عملية <code class="i">public bool Contains(int x)</code> تُرجع هل القيمة <code class="i">x</code> موجودة، دون تغيير الراصة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(4); s.Push(9); s.Push(2);
+Console.WriteLine(s.Contains(9));
+Console.WriteLine(s.Contains(5));
+Console.WriteLine(s.Top());
+</pre><div class="out">True
+False
+2</div></div><div><details class="sol"><summary>الحل</summary><pre class="code xs">
+public bool Contains(int x)
+{
+    Node&lt;int&gt; p = top;
+    while (p != null)
+    {
+        if (p.GetValue() == x)
+            return true;
+        p = p.GetNext();
+    }
+    return false;
+}
+</pre><p class="small">في هذه الفئة نصل إلى الحدود <b>مباشرة</b> عبر السلسلة، فلا حاجة لراصة مساعدة كما في استعمال <code class="i">Stack</code> الجاهزة. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>تمرين 2: عكس راصة السلسلة بإعادة الربط <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListStack</code> عملية <code class="i">public void Reverse()</code> تعكس ترتيب الحدود <b>بتغيير توجيهات next فقط</b>: دون إنشاء حلقات جديدة ودون راصة مساعدة.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(1); s.Push(2); s.Push(3);
+s.Reverse();
+string r = "";
+while (!s.IsEmpty())
+    r += s.Pop() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">1 2 3 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ثلاث توجيهات: السابقة والحالية والتالية. قبل أن تغيّروا <code class="i">next</code> للحالي احفظوا التالي، وإلا ضاعت بقية السلسلة.</p></details>
+  
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 2: عكس راصة السلسلة بإعادة الربط <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+public void Reverse()
+{
+    Node&lt;int&gt; prev = null;
+    Node&lt;int&gt; cur = top;
+    while (cur != null)
+    {
+        Node&lt;int&gt; nxt = cur.GetNext();   // save the rest
+        cur.SetNext(prev);               // flip the link
+        prev = cur;
+        cur = nxt;
+    }
+    top = prev;
+}
+</pre><p class="small">في كل دورة نقلب رابطًا واحدًا. النهاية: <code class="i">prev</code> هو آخر حلقة وقد أصبح الرأس الجديد. <code class="i">O(n)</code> ودون ذاكرة إضافية.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 3: حذف ذيل الدور المبنيّ بسلسلة <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListQueue</code> عملية <code class="i">public int RemoveLast()</code> تحذف <b>آخر</b> حدّ في الدور (الذيل) وتُرجع قيمته (الدور غير فارغ). لا تنسوا أن تحدّثوا <code class="i">tail</code>.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue q = new ListQueue();
+q.Insert(1); q.Insert(2); q.Insert(3);
+Console.WriteLine(q.RemoveLast());
+q.Insert(8);
+Console.WriteLine(q.Remove() + " " + q.Remove() + " " + q.Remove());
+Console.WriteLine(q.IsEmpty());
+</pre></div><div><div class="out">3
+1 2 8
+True</div></div></div><details class="sol"><summary>تلميح</summary><p class="small">الحلقة الأخيرة لا تعرف السابقة لها. ابحثوا عن الحلقة التي تسبقها. وما الحالات الخاصة؟</p></details>
+  
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 3: حذف ذيل الدور المبنيّ بسلسلة <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><pre class="code xxs">
+public int RemoveLast()
+{
+    int v = tail.GetValue();
+    if (head == tail)               // single node
+    {
+        head = null;
+        tail = null;
+        return v;
+    }
+    Node&lt;int&gt; p = head;
+    while (p.GetNext() != tail)
+        p = p.GetNext();            // p is just before the tail
+    p.SetNext(null);
+    tail = p;
+    return v;
+}
+</pre><p class="small">لا يوجد رابط إلى الخلف في سلسلة بسيطة، لذلك المسح من <code class="i">head</code> ضروري: <code class="i">O(n)</code> (بينما <code class="i">Insert</code> و <code class="i">Remove</code> هما <code class="i">O(1)</code>). عند حلقة وحيدة نُفرغ <code class="i">head</code> و <code class="i">tail</code> معًا.</p></details>
+</section>
+
+<section class="slide">
+  <h2>تمرين 4: إلصاق دورين بزمن ثابت <span class="lvl l3">صعب</span></h2>
+  <p class="small">أضيفوا إلى <code class="i">ListQueue</code> عملية <code class="i">public void Append(ListQueue other)</code> تُلحق حدود <code class="i">other</code> بذيل الدور الحالي <b>في زمن O(1)</b> (دون المرور على الحدود). بعدها يُعتبر <code class="i">other</code> فارغًا.</p><div class="muted tiny">مثال (من تشغيل فعلي)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue a = new ListQueue();
+a.Insert(1); a.Insert(2);
+ListQueue b = new ListQueue();
+b.Insert(7); b.Insert(8);
+a.Append(b);
+string r = b.IsEmpty() + ": ";
+while (!a.IsEmpty())
+    r += a.Remove() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">True: 1 2 7 8 </div></div></div><details class="sol"><summary>تلميح</summary><p class="small">ماذا لو كان أحد الدورين فارغًا؟</p></details>
+  
+</section>
+
+<section class="slide">
+  <h2>حلّ تمرين 4: إلصاق دورين بزمن ثابت <span class="lvl l3">صعب</span></h2>
+  <details class="sol"><summary>الحل</summary><div class="cols wide-l"><div><pre class="code xxs">
+public void Append(ListQueue other)
+{
+    if (other.head == null)
+        return;                     // nothing to add
+    if (head == null)
+        head = other.head;
+    else
+        tail.SetNext(other.head);   // chain them
+    tail = other.tail;
+    other.head = null;
+    other.tail = null;
+}
+</pre></div><div><p class="small">بفضل <code class="i">tail</code> نربط ذيل الأول برأس الثاني مباشرة. بعد الربط نفرّغ <code class="i">other</code> كي لا يشارك الدوران الحلقات نفسها. الحالات: <code class="i">other</code> فارغ (لا شيء) أو الدور الحالي فارغ (يرث الرأس). <code class="i">O(1)</code>.</p></div></div></details>
+</section>
+
+</body>
+</html>

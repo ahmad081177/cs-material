@@ -99,10 +99,13 @@ Click marks right/wrong and reveals `.why`. Add `ltr` to a `button.opt` for code
 <meta name="lesson:track" content="basics">   <!-- basics | ds -->
 <meta name="lesson:order" content="7">
 <meta name="lesson:id" content="B07">
+<meta name="lesson:unit" content="basics-3">   <!-- unit id from UNITS in tools/build_index.py (track → unit → lesson) -->
 <meta name="lesson:summary" content="جملة واحدة">
 <meta name="lesson:minutes" content="45">
 ```
-Then run `python tools/build_index.py` (rewrites `site/assets/manifest.js`; the index page and prev/next links are generated from it).
+Then run `python tools/build_index.py` (rewrites `site/assets/manifest.js` with `window.UNITS` + `window.LESSONS`; the index page
+groups lessons by unit (collapsible `<details class="unit">`, anchor `#unit-<id>`), and prev/next links follow `order`; the HUD's
+☰ link returns to the lesson's unit). It warns if `lesson:unit` is missing/unknown or a unit's lessons are not contiguous.
 
 ## Adding a new reusable component
 Edit `slides.css` / `slides.js` **once** (never per-lesson CSS/JS), document it here, and run the template + `?check` again.

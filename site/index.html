@@ -20,14 +20,29 @@
     { id: 'basics', title: 'المسار الأول: أساسيات علوم الحاسوب', sub: 'نموذج 899371' },
     { id: 'ds', title: 'المسار الثاني: مبانِ معطيات', sub: 'نموذج 899271' }
   ];
-  var L = window.LESSONS || [], app = document.getElementById('app');
+  var L = window.LESSONS || [], U = window.UNITS || [], app = document.getElementById('app');
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  var card = function (l) {
+    var bank = /X$/.test(l.id);
+    return '<a class="lcard' + (bank ? ' bank' : '') + '" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' دقيقة' : '') + '</span></span></a>';
+  };
   app.innerHTML = TRACKS.map(function (t) {
     var items = L.filter(function (l) { return l.track === t.id; });
+    var units = U.filter(function (u) { return u.track === t.id; });
+    var loose = items.filter(function (l) { return !units.some(function (u) { return u.id === l.unit; }); });
+    var body = units.map(function (u) {
+      var ls = items.filter(function (l) { return l.unit === u.id; });
+      if (!ls.length) return '';
+      var ids = ls.filter(function (l) { return !/X$/.test(l.id); }).map(function (l) { return l.id; });
+      var range = ids.length > 1 ? ids[0] + '–' + ids[ids.length - 1] : (ids[0] || '');
+      var n = ids.length, cnt = n === 1 ? 'درس واحد' : n === 2 ? 'درسان' : n + ' دروس';
+      if (ls.length > n) cnt += ' + بنك تمارين';
+      return '<details class="unit" id="unit-' + u.id + '" open><summary><span class="uno">الوحدة ' + u.no + '</span><b>' + esc(u.title) + '</b>' +
+        '<small class="muted"><span class="en">' + esc(range) + '</span> · ' + cnt + '</small></summary>' +
+        '<div class="ulist">' + ls.map(card).join('') + '</div></details>';
+    }).join('') + loose.map(card).join('');
     return '<section class="track"><h2>' + t.title + ' <small class="muted">(' + t.sub + ')</small></h2>' +
-      (items.length ? items.map(function (l) {
-        return '<a class="lcard" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' دقيقة' : '') + '</span></span></a>';
-      }).join('') : '<p class="muted">قريبًا…</p>') + '</section>';
+      (items.length ? body : '<p class="muted">قريبًا…</p>') + '</section>';
   }).join('');
 })();
 </script>

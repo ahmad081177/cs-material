@@ -95,7 +95,7 @@ tools/
 ## Teacher's decisions (authoritative — also reflected in `curriculum.md`)
 - In scope: linear search, bubble sort, `foreach` (basic + DS), `Substring`, Big-O. Advanced-but-in-material: binary search, insertion sort, merge sort, switch, 2D arrays.
 - Also in scope (added 2026-12-08): `string.ToLower()`, `ToUpper()`. Out: `Split`, `Math.Floor/Ceiling`. Teacher's own extra material/exercises live in `docs/mine/` — respect and mine them for exercises. `docs/` Ministry files are git-ignored; `docs/material.MD` and `docs/mine/` are tracked.
-- Out of scope: `List<T>`, C# `Array` class helpers, BST (D15), inheritance. Java toggle: optional/deferred — C# only for now.
+- Out of scope: `List<T>`, C# `Array` class helpers, BST, inheritance. Java toggle: optional/deferred — C# only for now.
 - Mark advanced slides with `<span class="tag">متقدّم</span>`.
 
 ## Still open (ask when relevant, then record above)

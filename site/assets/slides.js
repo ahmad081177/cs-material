@@ -237,7 +237,7 @@
     return {
       prev: j > 0 ? mk(same[j - 1], '→ ' + esc(same[j - 1].title)) : '',
       next: j >= 0 && j < same.length - 1 ? mk(same[j + 1], esc(same[j + 1].title) + ' ←') : '',
-      home: '<a href="' + base + 'index.html">☰ الدروس</a>'
+      home: '<a href="' + base + 'index.html' + (i >= 0 && L[i].unit ? '#unit-' + L[i].unit : '') + '">☰ الدروس</a>'
     };
   }
 

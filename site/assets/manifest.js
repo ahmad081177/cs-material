@@ -1,7 +1,100 @@
+window.UNITS = [
+ {
+  "id": "basics-1",
+  "track": "basics",
+  "no": 1,
+  "title": "البداية: البرنامج والمتغيّرات والعمليات"
+ },
+ {
+  "id": "basics-2",
+  "track": "basics",
+  "no": 2,
+  "title": "النصوص والدوال الرياضية"
+ },
+ {
+  "id": "basics-3",
+  "track": "basics",
+  "no": 3,
+  "title": "الشروط (if)"
+ },
+ {
+  "id": "basics-4",
+  "track": "basics",
+  "no": 4,
+  "title": "حلقات التكرار وجدول التتبّع"
+ },
+ {
+  "id": "basics-5",
+  "track": "basics",
+  "no": 5,
+  "title": "العمليات الثابتة (static methods)"
+ },
+ {
+  "id": "basics-6",
+  "track": "basics",
+  "no": 6,
+  "title": "المصفوفات: الخوارزميات، الحلقات المتداخلة، التصنيف والبحث"
+ },
+ {
+  "id": "basics-7",
+  "track": "basics",
+  "no": 7,
+  "title": "مواضيع متقدّمة: switch والمصفوفات الثنائية"
+ },
+ {
+  "id": "basics-8",
+  "track": "basics",
+  "no": 8,
+  "title": "الفئات والكائنات"
+ },
+ {
+  "id": "basics-9",
+  "track": "basics",
+  "no": 9,
+  "title": "تطبيق ومراجعة للامتحان"
+ },
+ {
+  "id": "ds-1",
+  "track": "ds",
+  "no": 1,
+  "title": "الاستدعاء الذاتي (Recursion)"
+ },
+ {
+  "id": "ds-2",
+  "track": "ds",
+  "no": 2,
+  "title": "الكفاءة: تعقيد زمن التشغيل (Big-O)"
+ },
+ {
+  "id": "ds-3",
+  "track": "ds",
+  "no": 3,
+  "title": "الراصة Stack والدور Queue"
+ },
+ {
+  "id": "ds-4",
+  "track": "ds",
+  "no": 4,
+  "title": "سلسلة الحلقات Node والقوائم المترابطة"
+ },
+ {
+  "id": "ds-5",
+  "track": "ds",
+  "no": 5,
+  "title": "الأشجار البينارية BinNode"
+ },
+ {
+  "id": "ds-6",
+  "track": "ds",
+  "no": 6,
+  "title": "التحضير للامتحان"
+ }
+];
 window.LESSONS = [
  {
   "file": "lessons/basics/b01-intro.html",
   "track": "basics",
+  "unit": "basics-1",
   "order": 1,
   "id": "B01",
   "title": "مقدّمة: الخوارزميات وأول برنامج",
@@ -11,6 +104,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b02-variables.html",
   "track": "basics",
+  "unit": "basics-1",
   "order": 2,
   "id": "B02",
   "title": "المتغيّرات وأنماط المعطيات",
@@ -20,6 +114,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b03-operators.html",
   "track": "basics",
+  "unit": "basics-1",
   "order": 3,
   "id": "B03",
   "title": "العمليات الحسابية والعوامل",
@@ -29,6 +124,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b04-input-output.html",
   "track": "basics",
+  "unit": "basics-1",
   "order": 4,
   "id": "B04",
   "title": "الإدخال والإخراج",
@@ -38,6 +134,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b05-strings.html",
   "track": "basics",
+  "unit": "basics-2",
   "order": 5,
   "id": "B05",
   "title": "السلاسل النصية (string)",
@@ -47,6 +144,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b06-math-random.html",
   "track": "basics",
+  "unit": "basics-2",
   "order": 6,
   "id": "B06",
   "title": "الدوال الرياضية و Random",
@@ -56,6 +154,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b07-conditions.html",
   "track": "basics",
+  "unit": "basics-3",
   "order": 7,
   "id": "B07",
   "title": "الشروط: bool و if",
@@ -65,6 +164,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b08-math-problems.html",
   "track": "basics",
+  "unit": "basics-3",
   "order": 8,
   "id": "B08",
   "title": "مسائل رياضية بالشروط",
@@ -74,6 +174,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b08x-bank-basics.html",
   "track": "basics",
+  "unit": "basics-3",
   "order": 8,
   "id": "B08X",
   "title": "بنك تمارين: المتغيّرات والعمليات والنصوص والشروط (B01–B08)",
@@ -83,6 +184,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b09-for-loop.html",
   "track": "basics",
+  "unit": "basics-4",
   "order": 9,
   "id": "B09",
   "title": "حلقة التكرار for",
@@ -92,6 +194,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b10-while-break.html",
   "track": "basics",
+  "unit": "basics-4",
   "order": 10,
   "id": "B10",
   "title": "حلقة while و break",
@@ -101,6 +204,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b11-loop-algorithms.html",
   "track": "basics",
+  "unit": "basics-4",
   "order": 11,
   "id": "B11",
   "title": "خوارزميات كلاسيكية بالحلقات",
@@ -110,6 +214,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b12-trace-tables.html",
   "track": "basics",
+  "unit": "basics-4",
   "order": 12,
   "id": "B12",
   "title": "جدول التتبّع: المهارة الأهم في الامتحان",
@@ -119,6 +224,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b12x-bank-loops.html",
   "track": "basics",
+  "unit": "basics-4",
   "order": 12,
   "id": "B12X",
   "title": "بنك تمارين: الحلقات وخوارزميات الأرقام",
@@ -128,6 +234,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b13-static-methods.html",
   "track": "basics",
+  "unit": "basics-5",
   "order": 13,
   "id": "B13",
   "title": "العمليات الثابتة (static methods)",
@@ -137,6 +244,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b14-arrays-1d.html",
   "track": "basics",
+  "unit": "basics-6",
   "order": 14,
   "id": "B14",
   "title": "المصفوفات أحادية البعد",
@@ -146,6 +254,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b15-array-algorithms.html",
   "track": "basics",
+  "unit": "basics-6",
   "order": 15,
   "id": "B15",
   "title": "خوارزميات على المصفوفات",
@@ -155,6 +264,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b16-index-arrays.html",
   "track": "basics",
+  "unit": "basics-6",
   "order": 16,
   "id": "B16",
   "title": "مصفوفة العدّ (مصفوفة المؤشّرات)",
@@ -162,53 +272,59 @@ window.LESSONS = [
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b17-sorting-searching.html",
+  "file": "lessons/basics/b17-nested-loops.html",
   "track": "basics",
+  "unit": "basics-6",
   "order": 17,
   "id": "B17",
-  "title": "التصنيف والبحث: تصنيف الفقاعات",
-  "summary": "تصنيف الفقاعات (Bubble sort) خطوة بخطوة مع التتبّع والتعقيد، ومراجعة البحث الخطّي، ثم البحث الثنائي والتصنيف بالإدراج ودمج مصفوفتين مرتّبتين (متقدّم).",
-  "minutes": 60
- },
- {
-  "file": "lessons/basics/b17x-bank-methods-arrays.html",
-  "track": "basics",
-  "order": 17,
-  "id": "B17X",
-  "title": "بنك تمارين: العمليات والمصفوفات والتصنيف والبحث",
-  "summary": "بنك من 58 تمرينًا مدرّجًا بالصعوبة (سهل، متوسط، صعب، تحدٍّ) على العمليات الثابتة والمصفوفات وخوارزميات المصفوفات ومصفوفات العدّ والتصنيف والبحث، مع حلول مجرَّبة.",
-  "minutes": 90
- },
- {
-  "file": "lessons/basics/b18-switch.html",
-  "track": "basics",
-  "order": 18,
-  "id": "B18",
-  "title": "تعليمة switch",
-  "summary": "تعليمة switch (متقدّم): case وbreak وdefault، تجميع الحالات، الفرق عن if/else if، التحويل بين الاثنتين، وقائمة خيارات صغيرة.",
-  "minutes": 45
- },
- {
-  "file": "lessons/basics/b19-arrays-2d.html",
-  "track": "basics",
-  "order": 19,
-  "id": "B19",
-  "title": "المصفوفات ثنائية البعد",
-  "summary": "مصفوفات ثنائية البعد: التصريح والتهيئة، GetLength، المسح بحلقتين متداخلتين، المجاميع والقطر والتحويل (transpose)، foreach، وتمريرها إلى العمليات.",
-  "minutes": 60
- },
- {
-  "file": "lessons/basics/b20-nested-loops.html",
-  "track": "basics",
-  "order": 20,
-  "id": "B20",
   "title": "حلقة تكرار داخل حلقة تكرار",
   "summary": "الحلقات المتداخلة: كيف تُنفَّذ، عدّ مرات التنفيذ، جداول التتبّع، رسم الأشكال، الأزواج، التكرارات في المصفوفة.",
   "minutes": 60
  },
  {
+  "file": "lessons/basics/b18-sorting-searching.html",
+  "track": "basics",
+  "unit": "basics-6",
+  "order": 18,
+  "id": "B18",
+  "title": "التصنيف والبحث: تصنيف الفقاعات",
+  "summary": "تصنيف الفقاعات (Bubble sort) خطوة بخطوة مع التتبّع والتعقيد، ومراجعة البحث الخطّي، ثم البحث الثنائي والتصنيف بالإدراج ودمج مصفوفتين مرتّبتين (متقدّم).",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/basics/b18x-bank-methods-arrays.html",
+  "track": "basics",
+  "unit": "basics-6",
+  "order": 18,
+  "id": "B18X",
+  "title": "بنك تمارين: العمليات والمصفوفات والتصنيف والبحث",
+  "summary": "بنك من 58 تمرينًا مدرّجًا بالصعوبة (سهل، متوسط، صعب، تحدٍّ) على العمليات الثابتة والمصفوفات وخوارزميات المصفوفات ومصفوفات العدّ والتصنيف والبحث، مع حلول مجرَّبة.",
+  "minutes": 90
+ },
+ {
+  "file": "lessons/basics/b19-switch.html",
+  "track": "basics",
+  "unit": "basics-7",
+  "order": 19,
+  "id": "B19",
+  "title": "تعليمة switch",
+  "summary": "تعليمة switch (متقدّم): case وbreak وdefault، تجميع الحالات، الفرق عن if/else if، التحويل بين الاثنتين، وقائمة خيارات صغيرة.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/basics/b20-arrays-2d.html",
+  "track": "basics",
+  "unit": "basics-7",
+  "order": 20,
+  "id": "B20",
+  "title": "المصفوفات ثنائية البعد",
+  "summary": "مصفوفات ثنائية البعد: التصريح والتهيئة، GetLength، المسح بحلقتين متداخلتين، المجاميع والقطر والتحويل (transpose)، foreach، وتمريرها إلى العمليات.",
+  "minutes": 60
+ },
+ {
   "file": "lessons/basics/b20x-bank-switch-2d-nested.html",
   "track": "basics",
+  "unit": "basics-7",
   "order": 20,
   "id": "B20X",
   "title": "بنك تمارين: switch والمصفوفات الثنائية والحلقات المتداخلة",
@@ -218,6 +334,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b21-classes-1.html",
   "track": "basics",
+  "unit": "basics-8",
   "order": 21,
   "id": "B21",
   "title": "الفئات I: كائنات وصفات",
@@ -227,6 +344,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b22-classes-2-constructors.html",
   "track": "basics",
+  "unit": "basics-8",
   "order": 22,
   "id": "B22",
   "title": "الفئات II: العمليات البنائية",
@@ -236,6 +354,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b23-complex-classes.html",
   "track": "basics",
+  "unit": "basics-8",
   "order": 23,
   "id": "B23",
   "title": "فئات مركّبة: مصفوفة كائنات وفئات فيها مصفوفة أو كائن",
@@ -245,6 +364,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b24-monte-carlo-pi.html",
   "track": "basics",
+  "unit": "basics-9",
   "order": 24,
   "id": "B24",
   "title": "طريقة مونتي كارلو: حساب π والمساحات بالرمي العشوائي",
@@ -254,6 +374,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b25-exam-workshop.html",
   "track": "basics",
+  "unit": "basics-9",
   "order": 25,
   "id": "B25",
   "title": "ورشة امتحان: نموذج 899371",
@@ -263,6 +384,7 @@ window.LESSONS = [
  {
   "file": "lessons/basics/b25x-bank-classes-simulation.html",
   "track": "basics",
+  "unit": "basics-9",
   "order": 25,
   "id": "B25X",
   "title": "بنك تمارين: الفئات والعمليات البنائية والمحاكاة وأسئلة بنمط الامتحان",
@@ -272,6 +394,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d01-recursion-1.html",
   "track": "ds",
+  "unit": "ds-1",
   "order": 1,
   "id": "D01",
   "title": "الاستدعاء الذاتي (Recursion) I: الفكرة والتتبّع",
@@ -281,6 +404,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d02-recursion-2.html",
   "track": "ds",
+  "unit": "ds-1",
   "order": 2,
   "id": "D02",
   "title": "الاستدعاء الذاتي (Recursion) II: الأرقام والقوى والاتجاهان",
@@ -290,6 +414,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d03-recursion-3.html",
   "track": "ds",
+  "unit": "ds-1",
   "order": 3,
   "id": "D03",
   "title": "الاستدعاء الذاتي (Recursion) III: المصفوفات، البحث الثنائي، والاستدعاء المتبادل",
@@ -299,6 +424,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d03b-fibonacci-ackermann.html",
   "track": "ds",
+  "unit": "ds-1",
   "order": 3,
   "id": "D03B",
   "title": "فيبوناتشي وأكرمان: من قصة الأرانب إلى الأعداد الهائلة",
@@ -308,6 +434,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d04-big-o.html",
   "track": "ds",
+  "unit": "ds-2",
   "order": 4,
   "id": "D04",
   "title": "مقدّمة في الكفاءة: تعقيدات زمن التشغيل (Big-O)",
@@ -317,6 +444,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d04x-bank-recursion-bigo.html",
   "track": "ds",
+  "unit": "ds-2",
   "order": 4,
   "id": "D04X",
   "title": "بنك تمارين: التراجع والتعقيد (Big-O)",
@@ -326,6 +454,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d05-stack.html",
   "track": "ds",
+  "unit": "ds-3",
   "order": 5,
   "id": "D05",
   "title": "الراصة Stack",
@@ -335,6 +464,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d06-queue.html",
   "track": "ds",
+  "unit": "ds-3",
   "order": 6,
   "id": "D06",
   "title": "الدور Queue",
@@ -344,6 +474,7 @@ window.LESSONS = [
  {
   "file": "lessons/ds/d07-stack-queue.html",
   "track": "ds",
+  "unit": "ds-3",
   "order": 7,
   "id": "D07",
   "title": "الراصة والدور معًا",
@@ -351,98 +482,119 @@ window.LESSONS = [
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d07x-bank-stack-queue.html",
+  "file": "lessons/ds/d08-stack-queue-arrays.html",
   "track": "ds",
-  "order": 7,
-  "id": "D07X",
-  "title": "بنك تمارين: الراصة والدور",
-  "summary": "61 تمرينًا مصنّفًا حسب الصعوبة على الراصة والدور وتنفيذاتهما، مع حلول مُجرَّبة، لتوزيعها واجبًا بيتيًّا.",
-  "minutes": 90
- },
- {
-  "file": "lessons/ds/d08-node.html",
-  "track": "ds",
+  "unit": "ds-3",
   "order": 8,
   "id": "D08",
-  "title": "الحلقة Node والتوجيهات",
-  "summary": "التوجيهة (reference) والحلقة Node: كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.",
+  "title": "تنفيذ الراصة والدور بمصفوفة",
+  "summary": "ما بداخل الراصة والدور: التنفيذ بمصفوفة وعدّاد، تكبير المصفوفة، الدور الدائري، الدور من راصتين، والمقارنة بين التنفيذات في الكفاءة.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d09-linked-list-1.html",
+  "file": "lessons/ds/d08x-bank-stack-queue.html",
   "track": "ds",
+  "unit": "ds-3",
+  "order": 8,
+  "id": "D08X",
+  "title": "بنك تمارين: الراصة والدور",
+  "summary": "57 تمرينًا مصنّفًا حسب الصعوبة على الراصة والدور وتنفيذاتهما بمصفوفة، مع حلول مُجرَّبة، لتوزيعها واجبًا بيتيًّا.",
+  "minutes": 90
+ },
+ {
+  "file": "lessons/ds/d09-node.html",
+  "track": "ds",
+  "unit": "ds-4",
   "order": 9,
   "id": "D09",
+  "title": "الحلقة Node والتوجيهات",
+  "summary": "من البداية: ما هو مبنى المعطيات وما هي سلسلة الحلقات، نبني الفئة IntNode بأيدينا ثم ننتقل إلى Node<T>. التوجيهة (reference): كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/ds/d10-linked-list-1.html",
+  "track": "ds",
+  "unit": "ds-4",
+  "order": 10,
+  "id": "D10",
   "title": "القائمة المترابطة I",
   "summary": "القائمة المترابطة (سلسلة حلقات): المرور، الطول، المجموع، البحث، الحلقة الأخيرة، النسخ التراجعية، الإضافة في البداية والنهاية وبعد حلقة، والحذف.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d10-linked-list-2.html",
+  "file": "lessons/ds/d11-linked-list-2.html",
   "track": "ds",
-  "order": 10,
-  "id": "D10",
+  "unit": "ds-4",
+  "order": 11,
+  "id": "D11",
   "title": "القائمة المترابطة II: حذف وإدراج (بأسلوب الامتحان)",
   "summary": "حذف حلقة حسب قيمة أو شرط، العملية Remove(n, pr) بأسلوب الامتحان وإعادة استعمال البند أ، الإدراج المرتّب، بناء قائمة جديدة، ودمج قائمتين مرتّبتين.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d10x-bank-lists.html",
+  "file": "lessons/ds/d12-stack-queue-nodes.html",
   "track": "ds",
-  "order": 10,
-  "id": "D10X",
+  "unit": "ds-4",
+  "order": 12,
+  "id": "D12",
+  "title": "تطبيق: الراصة والدور بسلسلة حلقات",
+  "summary": "تطبيق على سلسلة الحلقات: تنفيذ الراصة (top) والدور (head و tail) بالحلقات، تتبّعهما، أخطاء الدور الفارغ، ومقارنة كل التنفيذات بمصفوفة وبحلقات في الكفاءة.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/ds/d12x-bank-lists.html",
+  "track": "ds",
+  "unit": "ds-4",
+  "order": 12,
+  "id": "D12X",
   "title": "بنك تمارين: القوائم المترابطة",
   "summary": "62 تمرينًا مصنّفة بالمستوى (سهل ← تحدٍّ) على الحلقة Node والقوائم المترابطة: مرور، إدخال، حذف، دمج، تقاطع، إعادة ترتيب الروابط، وأسئلة بأسلوب الامتحان.",
   "minutes": 90
  },
  {
-  "file": "lessons/ds/d11-implementations.html",
+  "file": "lessons/ds/d13-binary-trees-1.html",
   "track": "ds",
-  "order": 11,
-  "id": "D11",
-  "title": "تنفيذ الراصة والدور",
-  "summary": "ما بداخل الراصة والدور: التنفيذ بمصفوفة وبسلسلة حلقات، الدور الدائري، الدور من راصتين، والمقارنة بين التنفيذات في الكفاءة.",
-  "minutes": 60
- },
- {
-  "file": "lessons/ds/d12-binary-trees-1.html",
-  "track": "ds",
-  "order": 12,
-  "id": "D12",
+  "unit": "ds-5",
+  "order": 13,
+  "id": "D13",
   "title": "الأشجار البينارية I: المصطلحات والبناء",
   "summary": "الشجرة البينارية: الجذر والورقة والمستوى والمسار والشجرة الفرعية، الفئة BinNode، بناء الشجرة باليد، التنقّل فيها، وأول عمليات تراجعية عليها.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d13-binary-trees-2.html",
+  "file": "lessons/ds/d14-binary-trees-2.html",
   "track": "ds",
-  "order": 13,
-  "id": "D13",
+  "unit": "ds-5",
+  "order": 14,
+  "id": "D14",
   "title": "الأشجار البينارية II: المسح الأولي والداخلي والنهائي، والمسح العرضي",
   "summary": "المسح الأولي والداخلي والنهائي بالاستدعاء الذاتي، المسح العرضي (BFS) بواسطة دور، والمسح للعمق (DFS) بدون استدعاء ذاتي بواسطة راصة، وشجرة التعبير الحسابي (رسم، Eval، CountOperators، ToInfixString).",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d14-tree-algorithms.html",
+  "file": "lessons/ds/d15-tree-algorithms.html",
   "track": "ds",
-  "order": 14,
-  "id": "D14",
+  "unit": "ds-5",
+  "order": 15,
+  "id": "D15",
   "title": "خوارزميات على الأشجار: التفكير التراجعي على BinNode",
   "summary": "NumOfNodes وNumOfLeaves وExists والمجموع والارتفاع والأكبر والمسار وRemoveNode، بقالب الاستدعاء الذاتي على BinNode، مع تتبّع عمليات Foo الغامضة وتصميم الأشجار.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d14x-bank-trees.html",
+  "file": "lessons/ds/d15x-bank-trees.html",
   "track": "ds",
-  "order": 14,
-  "id": "D14X",
-  "title": "بنك تمارين: الأشجار البينارية (D12–D14)",
+  "unit": "ds-5",
+  "order": 15,
+  "id": "D15X",
+  "title": "بنك تمارين: الأشجار البينارية (D13–D15)",
   "summary": "54 تمرينًا أصليًّا على BinNode مصنّفة سهل / متوسط / صعب / تحدٍّ: عدّ وقياس وبحث، مسارات، حذف وتعديل ومقارنة، مسح عرضي وعمقي، أشجار التعبير، وتتبّع عمليات غامضة وتصميم أشجار، مع حلول جُرّبت.",
   "minutes": 90
  },
  {
   "file": "lessons/ds/d16-exam-workshop.html",
   "track": "ds",
+  "unit": "ds-6",
   "order": 16,
   "id": "D16",
   "title": "ورشة امتحان: نموذج 899271",

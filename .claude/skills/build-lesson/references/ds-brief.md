@@ -1,7 +1,7 @@
 # DS-track supplement (paper 899271, Chapter 1 — data structures) — read after `batch-brief.md`
 
 ## Scope (decided)
-Track `ds`, lessons **D01–D14 and D16** (D15 BST is out of scope). Only what `docs/material.MD` lists: recursion, `Stack<T>`, `Queue<T>`, `Node<T>` (linked lists), `BinNode<T>` (binary trees), DFS/BFS (on **trees**), Big-O (intuitive). Chapter 2 of the real paper is a student-chosen specialization (graphs / inheritance-OOP / computational models) — **not built, do not teach**, but D16 may mention its existence in one slide so students know the paper structure.
+Track `ds`, lessons **D01–D16** in units (see `curriculum.md` → Units; BST is out of scope). Only what `docs/material.MD` lists: recursion, `Stack<T>`, `Queue<T>`, `Node<T>` (linked lists), `BinNode<T>` (binary trees), DFS/BFS (on **trees**), Big-O (intuitive). Chapter 2 of the real paper is a student-chosen specialization (graphs / inheritance-OOP / computational models) — **not built, do not teach**, but D16 may mention its existence in one slide so students know the paper structure.
 Prerequisite: the whole `basics` track (methods, arrays, classes, constructors, `foreach`, object references) — build on it; **refer back by lesson ID** («كما رأينا في B13»).
 
 ## What the real Chapter 1 asks (observed in 2024–2026 papers — render pages to confirm yourself)

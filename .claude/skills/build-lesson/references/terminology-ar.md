@@ -100,6 +100,8 @@ Use these consistently, collect any the teacher changes here, and keep this tabl
 | null | null (لا شيء) | keep `null` in code |
 | exception | استثناء (خطأ في زمن التشغيل) | |
 | complexity big-O | رتبة النمو O(n) | intuitive only |
+| data structure (singular) | مبنى المعطيات | singular of the glossary's «مباني معطيات»; used in D09 — *pending teacher confirmation* |
+| dynamic (structure) | ديناميكي | from the teacher's Node material; used in D09 — *pending teacher confirmation* |
 
 ## C. Language/style rules for Arabic text
 - Modern Standard Arabic, simple short sentences, classroom tone (second person plural «لاحظوا»، «تتبّعوا»، «اكتبوا»).

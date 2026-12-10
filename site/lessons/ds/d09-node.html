@@ -6,9 +6,10 @@
 <title>الحلقة Node والتوجيهات</title>
 <!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
 <meta name="lesson:track" content="ds">
-<meta name="lesson:order" content="8">
-<meta name="lesson:id" content="D08">
-<meta name="lesson:summary" content="التوجيهة (reference) والحلقة Node: كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.">
+<meta name="lesson:order" content="9">
+<meta name="lesson:id" content="D09">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="من البداية: ما هو مبنى المعطيات وما هي سلسلة الحلقات، نبني الفئة IntNode بأيدينا ثم ننتقل إلى Node&lt;T&gt;. التوجيهة (reference): كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.">
 <meta name="lesson:minutes" content="60">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -22,10 +23,25 @@
 <section class="slide title">
   <h1>الحلقة <span class="en">Node</span> والتوجيهات</h1>
   <div class="sub">سلسلة حلقات يربط كلٌّ منها بالتالية <span class="en">Node&lt;T&gt;</span></div>
-  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D08</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271</span><span class="pill">الدرس D09</span></div>
 </section>
 
-<!-- 2 HOOK -->
+<!-- 2 DATA STRUCTURE -->
+<section class="slide">
+  <h2>ما هو <span class="term">مبنى المعطيات<span class="en">data structure</span></span>؟</h2>
+  <p>مبنى المعطيات هو طريقة لتنظيم <b>مجموعة</b> من المعطيات في البرنامج، تتيح لنا حفظ أكثر من حدّ وإجراء العمليات عليها: إضافة، حذف، بحث، مرور…</p>
+  <div class="ltr"><div data-array="8,3,5,1,6" data-name="arr"></div></div>
+  <ul>
+    <li class="fragment">المصفوفة التي نعرفها هي مبنى معطيات. وكذلك <code class="i">Stack&lt;T&gt;</code> و <code class="i">Queue&lt;T&gt;</code> من الدروس السابقة.</li>
+    <li class="fragment">كيف نختار؟ حسب <b>المهمة</b>: لكل مبنى مزايا وعيوب.</li>
+  </ul>
+  <div class="cols fragment">
+    <div class="callout ok"><b class="h">مزايا المصفوفة</b>الوصول المباشر إلى أي حدّ بواسطة المؤشر: <code class="i">arr[3]</code>.</div>
+    <div class="callout bad"><b class="h">عيوب المصفوفة</b>عدد الحدود ثابت ويُحدَّد مسبقًا، والإضافة أو الحذف في الوسط معقّدان.</div>
+  </div>
+</section>
+
+<!-- 3 HOOK -->
 <section class="slide">
   <h2>مشكلة المصفوفة</h2>
   <div class="ltr"><div data-array="3,5,7,0,0" data-name="a" data-tags="2:last"></div></div>
@@ -34,25 +50,212 @@
     <li class="fragment">لإدخال حدّ في الوسط نزيح كل ما بعده خانة خانة.</li>
     <li class="fragment">تحتاج إلى مساحة متصلة في الذاكرة.</li>
   </ul>
-  <div class="callout ok fragment"><b class="h">الفكرة</b>لنجعل كل حدّ في «علبة» مستقلة (<b>حلقة</b>)، وفي كل علبة حدّ واحد + <b>توجيهة</b> إلى العلبة التالية. نضيف علبة جديدة بتغيير توجيهة واحدة فقط. هذه هي <b>السلسلة</b>.</div>
+  <div class="callout ok fragment"><b class="h">الفكرة</b>لنجعل كل حدّ في «علبة» مستقلة (<b>حلقة</b>)، وفي كل علبة حدّ واحد + <b>توجيهة</b> إلى العلبة التالية. نضيف علبة جديدة بتغيير توجيهات قليلة فقط. هذه هي <b>سلسلة الحلقات</b>.</div>
 </section>
 
-<!-- 3 GOALS -->
+<!-- 4 CHAIN IDEA -->
+<section class="slide">
+  <h2>ما هي <span class="term">سلسلة الحلقات<span class="en">chain of nodes</span></span>؟</h2>
+  <p>مبنى معطيات <b>ديناميكي</b>: نضيف إليه حدودًا كلما احتجنا، ولا نحدّد عددها مسبقًا.</p>
+  <div class="center"><div data-list="13>15>17" data-name="lst"></div></div>
+  <ul>
+    <li class="fragment">كل <span class="term">حلقة<span class="en">Node</span></span> فيها شيئان: <b>قيمة</b> + <span class="term">توجيهة<span class="en">reference</span></span> إلى الحلقة التالية (السهم).</li>
+    <li class="fragment">توجيهة الحلقة <b>الأخيرة</b> هي <code class="i">null</code>: «لا حلقة بعدي».</li>
+    <li class="fragment">السلسلة تُعرَف بتوجيهة إلى <b>أولى</b> حلقاتها (هنا <code class="i">lst</code>). من الأولى نصل إلى كل الحلقات بالسير على الأسهم.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">لاحظوا</b>كل حلقة «تعرف» قيمتها وتعرف التالية فقط. لا مؤشّرات ولا خانات متتالية كما في المصفوفة.</div>
+</section>
+
+<!-- 5 INSERT IDEA -->
+<section class="slide">
+  <h2>إدخال حلقة في الوسط = تغيير سهمين</h2>
+  <p>قبل: نريد إدخال القيمة <code class="i">7</code> بين <code class="i">15</code> و <code class="i">17</code>.</p>
+  <div class="center"><div data-list="13>15>17" data-name="lst"></div></div>
+  <ol>
+    <li class="fragment">ننشئ حلقة جديدة قيمتها 7، وسهمها يشير إلى الحلقة 17.</li>
+    <li class="fragment">نغيّر سهم الحلقة 15 ليشير إلى الحلقة الجديدة.</li>
+  </ol>
+  <div class="cols fragment">
+    <div class="center"><div data-list="13>15>7>17" data-name="lst" data-hl="2"></div></div>
+    <div class="callout ok"><b class="h">بعد: بلا إزاحة</b>الحلقات 13 و 15 و 17 بقيت في مكانها؛ تغيّر سهمان فقط. (والحذف من الوسط؟ سنراه لاحقًا.)</div>
+  </div>
+</section>
+
+<!-- 6 GOALS -->
 <section class="slide">
   <h2>أهداف الدرس</h2>
   <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
   <ul>
-    <li class="fragment">شرح الفرق بين متغيّر يحمل <b>قيمة</b> ومتغيّر يحمل <span class="term">توجيهة<span class="en">reference</span></span>، ورسم ذلك.</li>
-    <li class="fragment">استعمال الحلقة <span class="term">حلقة<span class="en">Node</span></span> وعملياتها: <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
-    <li class="fragment">بناء <span class="term">سلسلة حلقات<span class="en">chain of nodes</span></span> بيدنا بطريقتين، ورسمها بعد كل تعليمة.</li>
-    <li class="fragment">فهم <code class="i">null</code>، والاسمين لحلقة واحدة، وخطر <b>ضياع التوجيهة</b>.</li>
+    <li class="fragment">شرح فكرة سلسلة الحلقات ورسمها، ومقارنتها بالمصفوفة.</li>
+    <li class="fragment">بناء الفئة <code class="i">IntNode</code> بنفسه: صفتان خاصتان، عمليتان بنائيتان، وعمليات <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+    <li class="fragment">شرح الفرق بين متغيّر يحمل <b>قيمة</b> ومتغيّر يحمل <b>توجيهة</b>، وفهم <code class="i">null</code> والاسمين لحلقة واحدة.</li>
+    <li class="fragment">استعمال الفئة الجاهزة <code class="i">Node&lt;T&gt;</code> لبناء سلسلة بيده بعدّة طرق، ورسمها بعد كل تعليمة.</li>
+    <li class="fragment">قراءة السلسلة وتعديلها، وتجنّب <b>ضياع التوجيهة</b>.</li>
   </ul>
 </section>
 
-<!-- 4 SECTION -->
-<section class="slide section"><div class="num">1</div><h2>التوجيهة: ماذا يحمل المتغيّر؟</h2></section>
+<!-- 7 SECTION -->
+<section class="slide section"><div class="num">1</div><h2>بناء الفئة <span class="en">IntNode</span> بأيدينا</h2></section>
 
-<!-- 5 VALUE VS REF -->
+<!-- 8 FIELDS -->
+<section class="slide">
+  <h2>الخطوة 1: الصفتان الخاصتان</h2>
+  <div class="cols">
+    <pre class="code" data-walk="3|4" data-caps="value: القيمة المخزّنة في الحلقة (عدد صحيح، ولذلك IntNode)|next: توجيهة إلى الحلقة التالية، ونمطها IntNode، أي الفئة نفسها!">
+class IntNode
+{
+    private int value;
+    private IntNode next;
+}
+    </pre>
+    <div class="center">
+      <div class="viz ltr"><div class="box"><small>value</small>13</div><div class="box"><small>next</small>●</div><span class="big">→</span></div>
+      <div class="small muted">حلقة واحدة = صندوقان: قيمة + سهم إلى التالية</div>
+      <div class="small fragment">الصفتان <code class="i">private</code> (تغليف، كما في B21): نصل إليهما عبر العمليات فقط.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">فئة صفتها من نمطها نفسه؟</b>نعم! <code class="i">next</code> لا يحتوي حلقة كاملة داخلها، بل <b>توجيهة</b> (سهم) إلى حلقة أخرى، أو <code class="i">null</code>. لذلك لا يتكرّر شيء بلا نهاية.</div>
+  <div class="src">من مادة الأستاذ: «بناء الفئة IntNode»</div>
+</section>
+
+<!-- 9 CONSTRUCTORS -->
+<section class="slide">
+  <h2>الخطوة 2: العمليتان البنائيتان</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="1-5|6-10" data-caps="تتلقّى قيمة وتوجيهة: الحلقة الجديدة تشير إلى next المُمرَّرة|تتلقّى قيمة فقط: الحلقة الجديدة بلا تالية (next = null)">
+public IntNode(int value, IntNode next)
+{
+    this.value = value;
+    this.next = next;
+}
+public IntNode(int value)
+{
+    this.value = value;
+    this.next = null;
+}
+    </pre>
+    <div class="center">
+      <div class="fragment ltr"><code class="i">new IntNode(15)</code><div data-list="15" data-name="n"></div></div>
+      <div class="fragment ltr"><code class="i">new IntNode(13, n)</code><div data-list="13>15" data-name="m"></div></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">اختصار اختياري</b>العملية الثانية تستطيع أن تستدعي الأولى بواسطة <code class="i">this(...)</code> (كما في B22)، والنتيجة نفسها: <code class="i">public IntNode(int value) : this(value, null) { }</code></div>
+</section>
+
+<!-- 10 GET SET -->
+<section class="slide">
+  <h2>الخطوة 3: عمليات القراءة والكتابة <span class="en">Get/Set</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+public int GetValue()
+{
+    return value;
+}
+public IntNode GetNext()
+{
+    return next;
+}
+    </pre>
+    <pre class="code sm">
+public void SetValue(int value)
+{
+    this.value = value;
+}
+public void SetNext(IntNode next)
+{
+    this.next = next;
+}
+    </pre>
+  </div>
+  <ul>
+    <li class="fragment">عملية Get وعملية Set لكل صفة، كما في كل فئة بنيناها.</li>
+    <li class="fragment"><code class="i">GetNext()</code> تُرجع <b>توجيهة</b> إلى الحلقة التالية نفسها (ليست نسخة)، أو <code class="i">null</code>.</li>
+    <li class="fragment"><code class="i">SetNext(next)</code> تغيّر السهم: هي العملية التي <b>تربط</b> الحلقات.</li>
+  </ul>
+</section>
+
+<!-- 11 HASNEXT TOSTRING -->
+<section class="slide">
+  <h2>الخطوة 4: <span class="en">HasNext</span> و <span class="en">ToString</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-4|5-8" data-caps="true إن كان للحلقة تالية، و false إن كانت next هي null|القيمة ثم السهم ثم نص التالية (وهكذا حتى النهاية)">
+public bool HasNext()
+{
+    return next != null;
+}
+public override string ToString()
+{
+    return value + " --&gt; " + next;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">HasNext()</code> هي سؤال: «هل بعدي حلقة؟». نستعملها كثيرًا قبل <code class="i">GetNext()</code>.</li>
+        <li class="fragment"><code class="i">ToString()</code> تُرجع وصف الحلقة كنص؛ و <code class="i">Console.WriteLine(node)</code> يستدعيها تلقائيًا.</li>
+        <li class="fragment">لأن <code class="i">next</code> هي أيضًا <code class="i">IntNode</code>، فإن <code class="i">+ next</code> يستدعي <code class="i">ToString()</code> للتالية، وهكذا. و <code class="i">null</code> يصبح نصًا فارغًا.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">انتهينا!</b>الفئة كاملة: صفتان خاصتان، عمليتان بنائيتان، 5 عمليات و <code class="i">ToString</code>.</div>
+  <div class="src">من مادة الأستاذ: «الواجهة الكاملة للفئة IntNode»</div>
+</section>
+
+<!-- 12 FIRST USE -->
+<section class="slide">
+  <h2>أوّل استعمال: حلقة واحدة</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4" data-caps="تُنشأ حلقة: value = 13، next = null، و head يحمل توجيهة إليها|القيمة المخزّنة|هل لها تالية؟ لا|ToString: القيمة ثم السهم ثم لا شيء">
+IntNode head = new IntNode(13);
+Console.WriteLine(head.GetValue());
+Console.WriteLine(head.HasNext());
+Console.WriteLine(head);
+      </pre>
+      <div class="out fragment">13
+False
+13 --&gt; </div>
+    </div>
+    <div class="center fragment">
+      <div data-list="13" data-name="head"></div>
+      <div class="small">في الذاكرة: المتغيّر <code class="i">head</code> يحمل سهمًا إلى الحلقة، وسهم الحلقة <code class="i">null</code>.</div>
+    </div>
+  </div>
+  <div class="src">من مادة الأستاذ: «أمثلة لاستعمال هذه الفئة» — النتائج جُرّبت</div>
+</section>
+
+<!-- 13 LINK 13-15 -->
+<section class="slide">
+  <h2>ربط حلقة ثانية 13 ← 15 بثلاث طرق</h2>
+  <div class="center"><div data-list="13>15" data-name="head" data-tags="1:pos"></div></div>
+  <div class="cols">
+    <div>
+      <div class="small">1) حلقتان، ثم <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+IntNode head = new IntNode(13);
+IntNode pos = new IntNode(15);
+head.SetNext(pos);
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="small">2) إنشاء داخل <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+IntNode head = new IntNode(13);
+head.SetNext(new IntNode(15));
+      </pre>
+    </div>
+  </div>
+  <div class="fragment">
+    <div class="small">3) بالعملية البنائية ذات البارامترين:</div>
+    <pre class="code xs">IntNode head = new IntNode(13, new IntNode(15));</pre>
+  </div>
+  <p class="small fragment">بعد كل طريقة <code class="i">Console.WriteLine(head);</code> يطبع (جُرّبت الثلاث): <code class="i">13 --&gt; 15 --&gt; </code> — والمتغيّر <code class="i">pos</code> موجود في الطريقة 1 فقط.</p>
+  <div class="src">من مادة الأستاذ: «مثال 2»</div>
+</section>
+
+<!-- 14 SECTION -->
+<section class="slide section"><div class="num">2</div><h2>التوجيهة: ماذا يحمل المتغيّر؟</h2></section>
+
+<!-- 15 VALUE VS REF -->
 <section class="slide">
   <h2>متغيّر يحمل قيمة</h2>
   <div class="cols">
@@ -73,24 +276,24 @@ Console.WriteLine(a + " " + b);
   <div class="callout fragment"><b class="h">الأنماط البسيطة</b><code class="i">int, double, char, bool</code>: المتغيّر يحمل القيمة نفسها، والإسناد <b>ينسخها</b>.</div>
 </section>
 
-<!-- 6 REF -->
+<!-- 16 REF -->
 <section class="slide">
   <h2>متغيّر يحمل توجيهة</h2>
   <pre class="code" data-walk="1" data-caps="new ينشئ حلقة جديدة في الذاكرة، والمتغيّر p يحمل توجيهة إليها (عنوانها)">
-Node&lt;int&gt; p = new Node&lt;int&gt;(5);
+IntNode p = new IntNode(5);
   </pre>
   <div class="center fragment"><div data-list="5" data-name="p"></div><div class="small">السهم من <code class="i">p</code> هو التوجيهة. والحلقة فيها: القيمة 5 + توجيهة للتالية (هنا <code class="i">null</code>).</div></div>
-  <div class="callout fragment"><b class="h">كما في B14 و B21</b>المصفوفات والكائنات (و Node منها) تُخزَّن في مكان، والمتغيّر يحمل <b>التوجيهة</b> إليه. لا نقول «مؤشّر»: هذه كلمة المصفوفات (index).</div>
+  <div class="callout fragment"><b class="h">كما في B14 و B21</b>المصفوفات والكائنات (والحلقة منها) تُخزَّن في مكان، والمتغيّر يحمل <b>التوجيهة</b> إليه. لا نقول «مؤشّر»: هذه كلمة المصفوفات (index).</div>
 </section>
 
-<!-- 7 ALIAS -->
+<!-- 17 ALIAS -->
 <section class="slide">
   <h2>اسمان لحلقة واحدة</h2>
   <div class="cols wide-l">
     <div>
       <pre class="code xs" data-walk="1|2|3|4" data-caps="حلقة قيمتها 5، و p يشير إليها|q ينسخ التوجيهة: لا حلقة جديدة|نغيّر القيمة عبر q|p يرى التغيير: 9 9 True">
-Node&lt;int&gt; p = new Node&lt;int&gt;(5);
-Node&lt;int&gt; q = p;
+IntNode p = new IntNode(5);
+IntNode q = p;
 q.SetValue(9);
 Console.WriteLine(p.GetValue() + " " + q.GetValue() + " " + (p == q));
       </pre>
@@ -101,15 +304,15 @@ Console.WriteLine(p.GetValue() + " " + q.GetValue() + " " + (p == q));
       <div class="ltr"><div data-list="9" data-name="p,q" data-hl="0"></div></div>
     </div>
   </div>
-  <div class="callout warn fragment"><b class="h">انتبهوا</b><code class="i">p == q</code> يسأل: هل هما التوجيهة نفسها (الحلقة نفسها)؟ وليس: هل القيمتان متساويتان. حلقة جديدة <code class="i">new Node&lt;int&gt;(9)</code> قيمتها 9 تعطي <code class="i">p == r</code> ← <code class="i">False</code> (جُرّبت).</div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b><code class="i">p == q</code> يسأل: هل هما التوجيهة نفسها (الحلقة نفسها)؟ وليس: هل القيمتان متساويتان. حلقة جديدة <code class="i">IntNode r = new IntNode(9)</code> قيمتها 9 تعطي <code class="i">p == r</code> ← <code class="i">False</code> (جُرّبت).</div>
 </section>
 
-<!-- 8 NULL -->
+<!-- 18 NULL -->
 <section class="slide">
   <h2><code class="i">null</code>: توجيهة لا تشير إلى شيء</h2>
   <div class="cols">
     <pre class="code sm" data-walk="1|2" data-caps="p لا يشير إلى أي حلقة|لا توجد حلقة لنسألها: خطأ في زمن التشغيل">
-Node&lt;int&gt; p = null;
+IntNode p = null;
 Console.WriteLine(p.GetValue());
     </pre>
     <div class="center">
@@ -124,12 +327,42 @@ Console.WriteLine(p.GetValue());
   </ul>
 </section>
 
-<!-- 9 SECTION -->
-<section class="slide section"><div class="num">2</div><h2>الحلقة Node وبناء السلسلة</h2></section>
+<!-- 19 SECTION -->
+<section class="slide section"><div class="num">3</div><h2>من <span class="en">IntNode</span> إلى <span class="en">Node&lt;T&gt;</span></h2></section>
 
-<!-- 10 ANATOMY -->
+<!-- 20 GENERIC -->
 <section class="slide">
-  <h2>الحلقة: قيمة + توجيهة</h2>
+  <h2>الفئة نفسها بنمط عام <code class="i">T</code></h2>
+  <div class="cols">
+    <pre class="code xs">
+class IntNode
+{
+    private int value;
+    private IntNode next;
+    public int GetValue() ...
+}
+    </pre>
+    <pre class="code xs fragment">
+class Node&lt;T&gt;
+{
+    private T value;
+    private Node&lt;T&gt; next;
+    public T GetValue() ...
+}
+    </pre>
+  </div>
+  <ul>
+    <li class="fragment">كما في <code class="i">Stack&lt;T&gt;</code>: الحرف <code class="i">T</code> هو نمط القيمة، ونختاره عند الإنشاء: <code class="i">Node&lt;int&gt;</code> أو <code class="i">Node&lt;string&gt;</code>.</li>
+    <li class="fragment"><code class="i">Node&lt;int&gt;</code> هي تمامًا <code class="i">IntNode</code> التي بنيناها: العمليات نفسها بالأسماء نفسها.</li>
+    <li class="fragment"><code class="i">Node&lt;T&gt;</code> <b>جاهزة</b> في Unit4 (<code class="i">using Unit4.CollectionsLib;</code>)، فلا نكتبها؛ وهي التي في الامتحان.</li>
+  </ul>
+  <div class="callout fragment ltr"><code class="i">IntNode head = new IntNode(13);</code> &nbsp;⇔&nbsp; <code class="i">Node&lt;int&gt; head = new Node&lt;int&gt;(13);</code></div>
+  <div class="src">من مادة الأستاذ: الفقرة <code class="i">IntNode vs Node&lt;T&gt;</code></div>
+</section>
+
+<!-- 21 ANATOMY -->
+<section class="slide">
+  <h2>عمليات <span class="en">Node&lt;T&gt;</span>: قيمة + توجيهة</h2>
   <div class="center"><div data-list="3>5>7" data-name="lst"></div></div>
   <table class="cmp">
     <tr><th>العملية</th><th>ماذا تفعل</th></tr>
@@ -200,43 +433,6 @@ lst.GetNext().SetNext(new Node&lt;int&gt;(7));
   <p class="small fragment">الثلاث تعطي السلسلة نفسها (جُرّبت وطُبعت بالمرور عليها: <code class="i">3&gt;5&gt;7</code>). في الطريقة 2 نتقدّم بـ <code class="i">GetNext()</code> إلى الحلقة الأخيرة الحالية ثم نعدّل توجيهتها بـ <code class="i">SetNext</code>.</p>
 </section>
 
-<!-- NEW:A -->
-<!-- A INTNODE -->
-<section class="slide">
-  <h2>كيف بُنيت الفئة؟ <span class="en">IntNode</span> بأيدينا</h2>
-  <div class="cols">
-<pre class="code xxs">
-class IntNode
-{
-    private int value;
-    private IntNode next;
-    public IntNode(int value, IntNode next)
-    {
-        this.value = value;
-        this.next = next;
-    }
-    public IntNode(int value) : this(value, null) { }
-}
-</pre><pre class="code xxs">
-public int GetValue() { return value; }
-public IntNode GetNext() { return next; }
-public void SetValue(int value) { this.value = value; }
-public void SetNext(IntNode next) { this.next = next; }
-public bool HasNext() { return next != null; }
-public override string ToString()
-{
-    return value + " --&gt; " + next;
-}
-</pre>
-  </div>
-  <ul class="small">
-    <li class="fragment">الحلقة كائن له <b>صفتان خاصتان</b>: <code class="i">value</code> و <code class="i">next</code> (من النمط <code class="i">IntNode</code> نفسه!). هذا ما يجعلها «تشير» إلى حلقة أخرى.</li>
-    <li class="fragment">العمليتان البنائيتان: الأولى تأخذ القيمة والتوجيهة؛ والثانية تعطي <code class="i">null</code> (السطر <code class="i">: this(value, null)</code> يستدعي الأولى، وهو اختصار اختياري).</li>
-    <li class="fragment"><code class="i">Node&lt;int&gt;</code> في Unit4 هي <code class="i">IntNode</code> بنمط عام <code class="i">T</code>. جُرّبت: <code class="i">new IntNode(13, new IntNode(15))</code> تطبع <code class="i">13 --&gt; 15 --&gt; </code>.</li>
-  </ul>
-  <div class="src">من مادة الأستاذ: «بناء الفئة IntNode» — الصفات الخاصة والعمليات الست</div>
-</section>
-<!-- /NEW:A -->
 
 <!-- NEW:B -->
 <!-- B EX1 -->
@@ -295,7 +491,7 @@ Console.WriteLine(x.GetValue());
 </section>
 
 <!-- 16 SECTION -->
-<section class="slide section"><div class="num">3</div><h2>التنقّل والتعديل</h2></section>
+<section class="slide section"><div class="num">4</div><h2>التنقّل والتعديل</h2></section>
 
 <!-- 17 WALK -->
 <section class="slide">
@@ -335,7 +531,7 @@ p = p.GetNext();
     <div class="center"><div class="small">قبل</div><div data-list="3>5>7" data-name="lst"></div></div>
     <div class="center fragment"><div class="small">بعد: الحلقة الأولى تشير إلى الثالثة</div><div data-list="3>7" data-name="lst"></div></div>
   </div>
-  <div class="callout ok fragment"><b class="h">حذف!</b>لم يعد أحد يشير إلى حلقة 5 فصارت خارج السلسلة (نتجاهلها؛ المنظّف الآلي للذاكرة يتكفّل بها). هذا هو أساس <b>حذف</b> حلقة، وسنتقنه في D09. (جُرّبت: <code class="i">3&gt;7</code>.)</div>
+  <div class="callout ok fragment"><b class="h">حذف!</b>لم يعد أحد يشير إلى حلقة 5 فصارت خارج السلسلة (نتجاهلها؛ المنظّف الآلي للذاكرة يتكفّل بها). هذا هو أساس <b>حذف</b> حلقة، وسنتقنه في D10. (جُرّبت: <code class="i">3&gt;7</code>.)</div>
 </section>
 
 <!-- 20 LOST -->
@@ -706,7 +902,7 @@ lst.SetNext(second.GetNext());
 second.SetNext(lst);
 lst = second;
     </pre>
-    <div class="callout ok small"><b class="h">إجابات</b>5) يطبع <b class="en">True</b>: <code class="i">b</code> و <code class="i">a</code> اسمان للحلقة نفسها فإضافة تالية عبر <code class="i">b</code> تُرى عبر <code class="i">a</code>. 4) <code class="i">SetNext</code> للحلقة الجديدة أولًا ثم للقديمة (انظروا الشريحة 23). 1 و 4: في الشريحة التالية.</div>
+    <div class="callout ok small"><b class="h">إجابات</b>5) يطبع <b class="en">True</b>: <code class="i">b</code> و <code class="i">a</code> اسمان للحلقة نفسها فإضافة تالية عبر <code class="i">b</code> تُرى عبر <code class="i">a</code>. 4) <code class="i">SetNext</code> للحلقة الجديدة أولًا ثم للقديمة (انظروا الشريحة 33). 1 و 4: في الشريحة التالية.</div>
   </div>
 </section>
 
@@ -764,7 +960,7 @@ int t = lst.GetValue();
 lst.SetValue(lst.GetNext().GetValue());
 lst.GetNext().SetValue(t);     // 2&gt;1&gt;3
 </pre></div>
-<p class="small">(1) <code class="i">lst = new Node&lt;int&gt;(v, lst)</code> هي «إضافة في البداية»، وسنحوّلها إلى عملية في D09 (<code class="i">AddFirst</code>). (3) نعم لأن <code class="i">HasNext()</code> هي بالضبط <code class="i">next != null</code>، ويشترط أن تكون <code class="i">n</code> نفسها ليست <code class="i">null</code>.</p>
+<p class="small">(1) <code class="i">lst = new Node&lt;int&gt;(v, lst)</code> هي «إضافة في البداية»، وسنحوّلها إلى عملية في D10 (<code class="i">AddFirst</code>). (3) نعم لأن <code class="i">HasNext()</code> هي بالضبط <code class="i">next != null</code>، ويشترط أن تكون <code class="i">n</code> نفسها ليست <code class="i">null</code>.</p>
 </details>
 </section>
 <!-- /NEW:K -->
