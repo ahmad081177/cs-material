@@ -19,8 +19,8 @@
   --ok-soft:#10301f; --warn-soft:#3a2c0a; --bad-soft:#3a1414;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
-body{direction:rtl}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{direction:rtl;overflow:hidden}
 
 /* ---------- deck / stage ---------- */
 .deck{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -164,14 +164,25 @@ details.sol>summary{cursor:pointer;font-weight:800;color:var(--ok)}
 
 /* ---------- chrome ---------- */
 .hud{position:fixed;bottom:0;inset-inline:0;display:flex;align-items:center;gap:14px;padding:6px 18px;
-  font-size:15px;color:var(--muted);direction:rtl;background:linear-gradient(transparent,var(--bg) 60%);z-index:5}
-.hud .bar{flex:1;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
+  font-size:15px;color:var(--muted);direction:rtl;background:var(--bg);z-index:10}
+.hud .bar{flex:1;min-width:0;height:6px;background:var(--line);border-radius:9px;overflow:hidden}
 .hud .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
 .hud a,.hud button{color:var(--brand);text-decoration:none;font:inherit;background:none;border:0;cursor:pointer}
-.hud .cnt{direction:ltr;unicode-bidi:isolate}
-.hud .ttl{max-width:35vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .home-link{flex:none;white-space:nowrap;font-weight:800;background:var(--brand-soft);border-radius:8px;padding:4px 8px}
+.hud .home-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hud .lesson-link{min-width:0;max-width:20vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .cnt{flex:none;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.hud .ttl{min-width:0;max-width:25vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){
+  .hud{gap:5px;padding:6px}
+  .hud .ttl,.hud .bar{display:none}
+  .hud .lesson-link{flex:none;width:24px;text-align:center;font-size:0}
+  .hud .lesson-link::before{font-size:20px}
+  .hud .lesson-link.previous::before{content:"→"}
+  .hud .lesson-link.next::before{content:"←"}
+}
 .overview .stage{display:none}
-.grid{position:fixed;inset:0;overflow:auto;padding:30px;display:none;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;background:var(--bg);z-index:9}
+.grid{position:fixed;inset:0;overflow:auto;padding:30px 30px 64px;display:none;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;background:var(--bg);z-index:9}
 .overview .grid{display:grid}
 .grid .th{background:var(--paper);border:3px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:17px;min-height:90px}
 .grid .th b{display:block;color:var(--brand);font-size:15px}
@@ -182,6 +193,9 @@ details.sol>summary{cursor:pointer;font-weight:800;color:var(--ok)}
 body.index{overflow:auto;height:auto;padding:0 0 80px}
 .hero{background:linear-gradient(135deg,#1f3fa8,#2f7bff);color:#fff;padding:56px 24px;text-align:center}
 .hero h1{margin:0 0 8px;font-size:46px}.hero p{margin:0;opacity:.9;font-size:20px}
+.track-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+.track-nav a{color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:8px 18px;text-decoration:none}
+.track-nav a:hover,.track-nav a:focus-visible{background:rgba(255,255,255,.2)}
 .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 .track{margin-top:34px}.track h2{color:var(--brand);border-bottom:4px solid var(--brand-soft);padding-bottom:6px}
 .lcard{display:flex;gap:16px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:14px;
