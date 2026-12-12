@@ -60,7 +60,7 @@ transcribed from the *rendered page image* of `docs/cs-terms-langs.pdf` (`python
 ### Traps (the glossary overloads words — handle deliberately)
 1. **«حلقة»** = *Node* (data structures) **and** the glossary writes loop as **«حلقة تكرار»**. ⇒ In `basics` always write
    «حلقة تكرار» (or `for`/`while` loop by name). In `ds` «حلقة» alone = Node; for loops say «حلقة تكرار» every time.
-2. **«عملية»** = both *function* and *method*. Use «عملية» for both; say «عملية ثابتة (static)» when it matters.
+2. **«عملية»** = both *function* and *method*. Use «عملية» for both; say «عملية خارجية (static)» when it matters.
 3. **«مؤشر»** = *Index* (array index), not pointer. A pointer/reference is **«توجيهة»**. Never write «مؤشر» for a reference.
 4. **«قائمة مترابطة»** (linked list) vs «سلسلة حلقات» (the chain itself): both are in the glossary — introduce linked list as
    «قائمة مترابطة (سلسلة حلقات)» then use «القائمة».
@@ -94,7 +94,7 @@ Use these consistently, collect any the teacher changes here, and keep this tabl
 | private / public | خاص / عام | keep the C# keyword in code |
 | getter / setter | عملية قراءة (Get) / عملية كتابة (Set) | |
 | copy constructor | عملية بنائية ناسخة | |
-| static | ثابتة (static) | |
+| static | خارجية (static) | |
 | exam paper (שאלון) | نموذج | e.g. «نموذج 899371» |
 | sorting / searching | تصنيف / بحث | |
 | null | null (لا شيء) | keep `null` in code |

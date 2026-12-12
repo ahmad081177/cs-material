@@ -27,7 +27,7 @@ otherwise). Bank decks (`…X`) close their unit and share the `order` of the un
 | basics-2 | B05–B06 النصوص والدوال الرياضية | ds-2 | D04, D04X الكفاءة (Big-O) |
 | basics-3 | B07, B08, B08X الشروط | ds-3 | D05–D08, D08X الراصة والدور (incl. array implementation) |
 | basics-4 | B09–B12, B12X الحلقات وجدول التتبّع | ds-4 | D09–D12, D12X سلسلة الحلقات Node (incl. chain implementation of Stack/Queue) |
-| basics-5 | B13 العمليات الثابتة | ds-5 | D13–D15, D15X الأشجار البينارية |
+| basics-5 | B13 العمليات الخارجية | ds-5 | D13–D15, D15X الأشجار البينارية |
 | basics-6 | B14–B18, B18X المصفوفات، الحلقات المتداخلة، التصنيف والبحث | ds-6 | D16 التحضير للامتحان |
 | basics-7 | B19, B20, B20X switch والمصفوفات الثنائية | | |
 | basics-8 | B21–B23 الفئات والكائنات | | |
@@ -55,9 +55,9 @@ examples + exam-style slides. Items marked `?` are in the *syllabus* but NOT in 
 | B10 | حلقة while و break ★ | sentinel/input loops, `break`, infinite-loop danger, loop-until-valid | |
 | B11 | خوارزميات كلاسيكية بالحلقات ★ | counter, accumulator, min/max, **digit extraction**, Fibonacci (loop), Armstrong, prime, perfect, GCD, reverse number | |
 | B12 | جدول التتبّع ★★ | building a trace table for loops/arrays/digits. **Cross-cutting: every lesson from B09 on uses trace tables.** Dedicated lesson = technique + 6–8 exam-style traces | appears in nearly every exam Q1 |
-| B13 | الدوال الثابتة (static methods) ★ | 4 kinds: `void` no-params / `void` params / return no-params / return params; call-by-value; helper methods | |
+| B13 | الدوال الخارجية (static methods) ★ | 4 kinds: `void` no-params / `void` params / return no-params / return params; call-by-value; helper methods | |
 | B14 | مصفوفات أحادية البعد ★ | `int[] double[] string[] char[] bool[]`, create/init, `Length`, traversal with `for` **and `foreach`**, input/print | `foreach` in scope (basic & DS) |
-| B15 | خوارزميات على المصفوفات ★ | sum/avg, max/min (+index), **linear search (in scope)**, count-if, reverse, copy, shift, compare, "is sorted?" | manual loops only — no `Array.*` helpers |
+| B15 | خوارزميات على المصفوفات ★ | sum/avg, max/min (+index), **linear search (in scope)**, count-if, reverse, copy, shift, compare, "is sorted?" | manual loops only — no `Array.*` helpers. Optional B18X extension: split an array into two contiguous halves, based on "יסודות" lesson 24 |
 | B16 | مصفوفة العدّ (index array) ★ | array whose *indices are the values* of another array: grades histogram, frequency, mode | material.MD calls it "indices arrays" |
 | B17 | حلقة داخل حلقة ★ | nested loops: patterns, multiplication table, pairs, counting executions, trace of nested loops, `break` in the inner loop, pairs in a 1D array | **moved before sorting & 2D (2026-12-09)**: bubble sort (B18) and 2D arrays (B20) both need it. 2D-array/bubble slides in it are marked «نظرة مسبقة» |
 | B18 | الفرز والبحث | **Bubble sort (core)**. *Advanced section:* **binary search, insertion sort, merge** (mark these slides with `tag` «متقدّم») | decided by teacher |

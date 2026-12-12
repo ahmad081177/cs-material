@@ -612,7 +612,7 @@ copy → (11,1)  (15,4)</div>
 
 <!-- 25 STATIC -->
 <section class="slide">
-  <h2>النوع 4: عمليات ثابتة تستقبل مصفوفة كائنات</h2>
+  <h2>النوع 4: عمليات خارجية تستقبل مصفوفة كائنات</h2>
   <div class="cols wide-l">
     <pre class="code xs">
 static Student[] Passed(Student[] arr)
@@ -634,7 +634,7 @@ static Student[] Passed(Student[] arr)
 </pre>
     <div>
       <ul class="small">
-        <li class="fragment">العملية الثابتة خارج الفئة: الصفات <code class="i">private</code> فلا تصلها إلا عبر <code class="i">Get</code> (وإلّا <b class="en">CS0122</b>).</li>
+        <li class="fragment">العملية الخارجية خارج الفئة: الصفات <code class="i">private</code> فلا تصلها إلا عبر <code class="i">Get</code> (وإلّا <b class="en">CS0122</b>).</li>
         <li class="fragment">نعدّ أولًا ثم ننشئ المصفوفة بحجمها الصحيح ونملؤها بعدّاد <code class="i">k</code>.</li>
         <li class="fragment">النتيجة: 4 طلاب، وهي <b>نفس الكائنات</b>: <code class="i">p[0].SetGrade(50)</code> غيّرت Ahmad في <code class="i">arr</code>.</li>
         <li class="fragment"><code class="i">Student[] arr</code> توجيهة تُمرَّر بالقيمة: تغيير الكائنات داخل العملية يظهر في الخارج، أمّا <code class="i">arr = new Student[5]</code> داخلها فلا يغيّر شيئًا (جرّبناها: الطول بقي 2).</li>
@@ -652,7 +652,7 @@ static Student[] Passed(Student[] arr)
     <tr class="fragment"><td>المرور حتى <code class="i">Length</code> في مصفوفة نصف ممتلئة</td><td>الوصول إلى <code class="i">null</code></td><td>حتى <code class="i">count</code></td></tr>
     <tr class="fragment"><td>تبديل العلامات بدل الكائنات</td><td>الأسماء لا تتحرّك</td><td>متغيّر مساعد <code class="i">Student t</code></td></tr>
     <tr class="fragment"><td>ظنّ أنّ <code class="i">a = b</code> تنسخ الكائن</td><td>كائن واحد بتوجيهتين</td><td><code class="i">new</code> + نسخ الصفات</td></tr>
-    <tr class="fragment"><td>الوصول إلى <code class="i">arr[i].grade</code> من عملية ثابتة</td><td>خطأ ترجمة <span class="en">CS0122</span></td><td><code class="i">GetGrade()</code></td></tr>
+    <tr class="fragment"><td>الوصول إلى <code class="i">arr[i].grade</code> من عملية خارجية</td><td>خطأ ترجمة <span class="en">CS0122</span></td><td><code class="i">GetGrade()</code></td></tr>
     <tr class="fragment"><td>معدّل بقسمة صحيحة</td><td>يضيع الكسر</td><td><code class="i">(double)sum / n</code></td></tr>
   </table>
 </section>
@@ -662,7 +662,7 @@ static Student[] Passed(Student[] arr)
   <h2>سؤال بأسلوب الامتحان 1 <span class="tag">مصفوفة كائنات: 10 + 6 + 14</span> <span class="lvl l2">متوسط</span></h2>
   <p class="small">الفئة <code class="i">Phone</code>: <code class="i">model</code> نص، <code class="i">price</code> عشري، <code class="i">stock</code> صحيح (الكمية). افترضوا وجود <code class="i">Get/Set</code>.<br>
   <b>(أ)</b> عملية بنائية تستقبل الطراز والسعر وتجعل الكمية 0. <b>(ب)</b> عملية <code class="i">IsAvailable</code> تُرجع <code class="i">true</code> إذا الكمية أكبر من 0.<br>
-  <b>(ج)</b> عملية ثابتة <code class="i">CheapestAvailable(Phone[] arr)</code> (بلا <code class="i">null</code>) تُرجع <b>أرخص جهاز متوفّر</b> أو <code class="i">null</code>. استعملوا (ب). <span class="muted tiny">— على نمط: نموذج 899371 صيف 2026، سؤال 4.</span></p>
+  <b>(ج)</b> عملية خارجية <code class="i">CheapestAvailable(Phone[] arr)</code> (بلا <code class="i">null</code>) تُرجع <b>أرخص جهاز متوفّر</b> أو <code class="i">null</code>. استعملوا (ب). <span class="muted tiny">— على نمط: نموذج 899371 صيف 2026، سؤال 4.</span></p>
   <details class="sol"><summary>الحل</summary>
     <div class="cols wide-r">
       <pre class="code xs">
@@ -758,7 +758,7 @@ public Car Longest()
   <h2>سؤال بأسلوب الامتحان 3 <span class="tag">فئة فيها كائن: 10 + 6 + 14</span> <span class="lvl l3">صعب</span></h2>
   <p class="small">الفئة <code class="i">Time</code>: <code class="i">hour</code> و<code class="i">minute</code>. الفئة <code class="i">Flight</code>: <code class="i">code</code> نص، <code class="i">departure</code> و<code class="i">arrival</code> من نمط <code class="i">Time</code> (نفس اليوم).<br>
   <b>(أ)</b> في <code class="i">Time</code>: <code class="i">int ToMinutes()</code> (منذ منتصف الليل) و<code class="i">bool IsBefore(Time other)</code>. <b>(ب)</b> في <code class="i">Flight</code>: <code class="i">int Duration()</code> بالدقائق.<br>
-  <b>(ج)</b> عملية ثابتة <code class="i">Earliest(Flight[] arr)</code> تُرجع الرحلة الأبكر إقلاعًا. استعملوا ما سبق. <span class="muted tiny">— على نمط: نموذج 899371 صيف 2026، سؤال 5.</span></p>
+  <b>(ج)</b> عملية خارجية <code class="i">Earliest(Flight[] arr)</code> تُرجع أبكر رحلة إقلاعًا باستعمال (أ). <span class="muted tiny">— على نمط: 899371، صيف 2026، س5.</span></p>
   <details class="sol"><summary>الحل</summary>
     <div class="cols">
       <pre class="code xs">
@@ -824,7 +824,7 @@ Console.WriteLine(arr[0].GetGrade() + arr[1].GetGrade());</pre></div>
     <li><span class="lvl l2">متوسط</span> صنّفوا الكتب حسب السعر بالفقاعات واطبعوا بعد كل جولة.</li>
     <li><span class="lvl l2">متوسط</span> فئة <code class="i">Team</code> فيها <code class="i">Player[] players</code> وعدّاد: <code class="i">Add</code>، <code class="i">IsFull</code>، مجموع الأهداف، أفضل لاعب.</li>
     <li><span class="lvl l3">صعب</span> أضيفوا إلى <code class="i">Circle</code> عملية بنائية ناسخة <b>عميقة</b> وجرّبوا تحريك النسخة.</li>
-    <li><span class="lvl l3">صعب</span> مستوى الامتحان: ابنوا سؤالًا من ثلاثة أجزاء كما في «رحلة»: فئة <code class="i">Hotel</code> فيها <code class="i">Room[]</code> ثم عملية ثابتة تستعمل الجزء السابق.</li>
+    <li><span class="lvl l3">صعب</span> مستوى الامتحان: ابنوا سؤالًا من ثلاثة أجزاء كما في «رحلة»: فئة <code class="i">Hotel</code> فيها <code class="i">Room[]</code> ثم عملية خارجية تستعمل الجزء السابق.</li>
     <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: في <code class="i">Classroom</code> اكتبوا <code class="i">Remove(string name)</code> التي تحذف طالبًا وتزيح الباقين وتنقص العدّاد.</li>
   </ol>
   <p class="tiny muted">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>

@@ -18,7 +18,7 @@ UNITS = [
     ("basics-2", "basics", "النصوص والدوال الرياضية"),
     ("basics-3", "basics", "الشروط (if)"),
     ("basics-4", "basics", "حلقات التكرار وجدول التتبّع"),
-    ("basics-5", "basics", "العمليات الثابتة (static methods)"),
+    ("basics-5", "basics", "العمليات الخارجية (static methods)"),
     ("basics-6", "basics", "المصفوفات: الخوارزميات، الحلقات المتداخلة، التصنيف والبحث"),
     ("basics-7", "basics", "مواضيع متقدّمة: switch والمصفوفات الثنائية"),
     ("basics-8", "basics", "الفئات والكائنات"),
