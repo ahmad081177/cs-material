@@ -66,7 +66,7 @@
     h += '<div class="arr' + (v.length > 20 ? ' xwide' : v.length > 12 ? ' wide' : '') + '">' + v.map(function (x, i) {
       return '<div class="cell' + (hl.indexOf(String(i)) >= 0 ? ' hl' : '') + (dim.indexOf(String(i)) >= 0 ? ' dim' : '') + '"><div class="tg">' + (tags[i] || '') + '</div><div class="v">' + esc(x) + '</div><div class="i">' + i + '</div></div>';
     }).join('') + '</div>';
-    d.classList.add('viz'); d.innerHTML = h;
+    d.classList.add('viz'); d.classList.toggle('sm', d.dataset.size === 'sm'); d.innerHTML = h;
   }
   function macroGrid(d) { // data-grid="1,2,3;4,5,6" data-hl="0:1,1:2" (row:col) data-name="m"
     var rows = d.dataset.grid.split(';').map(csv), hl = csv(d.dataset.hl), nc = Math.max.apply(null, rows.map(function (r) { return r.length; }));
@@ -74,7 +74,7 @@
     h += '<table class="grid2d"><tr><th></th>' + rows[0].map(function (_, c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + rows.map(function (r, i) {
       return '<tr><th>' + i + '</th>' + r.map(function (x, c) { return '<td' + (hl.indexOf(i + ':' + c) >= 0 ? ' class="hl"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</table>';
-    d.classList.add('viz'); d.innerHTML = h; d.style.alignItems = 'center';
+    d.classList.add('viz'); d.classList.toggle('sm', d.dataset.size === 'sm'); d.innerHTML = h; d.style.alignItems = 'center';
   }
   function macroStack(d) { // bottom -> top
     var v = csv(d.dataset.stack), hl = csv(d.dataset.hl);

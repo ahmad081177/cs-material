@@ -129,6 +129,7 @@ Edit `slides.css` / `slides.js` **once** (never per-lesson CSS/JS), document it 
 - **`data-walk` code inside `.cols`** is auto-wrapped so its caption does not become a third grid cell.
 - **Sizes:** `pre.code` + `sm` (21px) / `xs` (18px) / `xxs` (16px). Trace tables: `table.trace.sm` (18px) / `.xs` (15px) — use these instead of inline `style=`.
 - **Wide arrays:** `data-array` with >12 cells auto-shrinks (`.wide`), >20 cells more (`.xwide`).
+- **Compact arrays/grids:** add `data-size="sm"` to `data-array` or `data-grid` when a traced slide is tight on height (smaller cells, same content).
 - **2D grid macro:** `<div data-grid="1,2,3;4,5,6" data-hl="0:1,1:2" data-name="m"></div>` — rows separated by `;`, cells by `,`; `data-hl` = `row:col` pairs; row/column indices shown.
 - Avoid inline `style=` in lessons; if you need a style twice, add a class to `slides.css` and document it here.
 - **Pointer labels on linked lists / trees** (for traversal & manipulation states): `<div data-list="3>5>7" data-name="lst" data-tags="1:p,0:prev,3:p"></div>` — `data-tags="index:varName,…"`, shown as `↑ p` under that node; index == number of nodes puts the tag under `null`. Several tags on one node are joined (`p,q`).
