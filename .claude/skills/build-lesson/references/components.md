@@ -78,6 +78,23 @@ state**: duplicate the slide and change the `data-*` values. That is also how ex
 ```
 RTL: first `.st` is on the right, arrows point left (reading direction). `.cur` highlights the current step. Add `fragment` to a `.st`/`.ar` pair to reveal progressively.
 
+## Call-flow diagram (recursion: calls down, returns up)
+```html
+<div class="cflow">
+  <div class="cn fragment">Sum(2)<small>n = 2</small></div>
+  <div class="cg"><span class="fw fragment">يستدعي</span></div>
+  <div class="cn fragment">Sum(1)<small>n = 1</small></div>
+  <div class="cg"><span class="fw fragment">يستدعي</span></div>
+  <div class="cn cur fragment">Sum(0)<small>return 0</small></div>
+</div>
+<div class="cflow">
+  <div class="cn gh"></div><div class="cg"><span class="bw fragment">يعود 0</span></div>
+  <div class="cn gh"></div><div class="cg"><span class="bw fragment">يعود 1</span></div>
+  <div class="cn gh"></div>
+</div>
+```
+Blue `.fw` gaps are the calls (arrow points down the stack). Orange `.bw` gaps are the returns (arrow points back up). The return row is a copy of the blocks, with each block replaced by an empty `.cn.gh` spacer, so each `.bw` label sits under its gap. `.cur` marks the base case. Keep it to about 5 blocks per row. Put the diagram on its own slide if it overflows a trace slide. See `d01-recursion-1.html` (Countdown) for a working example.
+
 ## Steps (progressive reveal)
 `class="fragment"` on any element (`li`, `p`, `div`, `span`, `tr`, `.callout`, `.out`) → hidden until Next, space is reserved
 (so layout doesn't jump). Order = document order. Walk steps and fragments interleave in document order.

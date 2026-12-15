@@ -378,16 +378,27 @@ for (int i = 0; i &lt; n; i++)
 <section class="slide">
   <h2>التبديل بين الصفوف والأعمدة <span class="en">Transpose</span></h2>
   <div class="cols">
-    <div><div class="small">قبل <code class="i">q</code></div><div data-grid="2,7,1;4,5,9;8,3,6" data-name="q"></div></div>
-    <div class="fragment"><div class="small">بعد <code class="i">t</code> (الصفّ صار عمودًا)</div><div data-grid="2,4,8;7,5,3;1,9,6" data-name="t"></div></div>
+    <div>
+      <div class="small">قبل <code class="i">q</code></div>
+      <div data-grid="2,7,1;4,5,9;8,3,6" data-name="q" data-size="sm"></div>
+      <div class="small fragment">بعد <code class="i">t</code> (الصفّ صار عمودًا)</div>
+      <div class="fragment" data-grid="2,4,8;7,5,3;1,9,6" data-name="t" data-size="sm"></div>
+    </div>
+    <pre class="code xs">
+static int[,] Transpose(int[,] a)
+{
+    int m = a.GetLength(0);
+    int n = a.GetLength(1);
+    int[,] t = new int[n, m];
+    for (int i = 0; i &lt; m; i++)
+        for (int j = 0; j &lt; n; j++)
+            t[j, i] = a[i, j];
+    return t;
+}
+    </pre>
   </div>
-  <pre class="code xs fragment">
-int[,] t = new int[3, 3];
-for (int i = 0; i &lt; 3; i++)
-    for (int j = 0; j &lt; 3; j++)
-        t[j, i] = q[i, j];
-  </pre>
-  <div class="small muted fragment">القطر لا يتحرّك. لاحظوا <code class="i">t[j, i] = q[i, j]</code>: مؤشّرا الصفّ والعمود يتبادلان. نكتب في مصفوفة <b>جديدة</b> لأن التبديل في المكان نفسه يحتاج حذرًا.</div>
+  <div class="small muted fragment">الكود يعمل على مصفوفة <b>مستطيلة</b>: <code class="i">a</code> بحجم <code class="i">m × n</code> ينتج <code class="i">t</code> بحجم <code class="i">n × m</code> (مثال: <code class="i">int[2,3]</code> ينتج <code class="i">int[3,2]</code>). كل خانة تُنسخ إلى موقعها المقلوب في مصفوفة <b>جديدة</b>. مثال الاستدعاء: <code class="i">Transpose(q)</code>.</div>
+
 </section>
 <!-- 17 ========== BOARD ========== -->
 <section class="slide">
@@ -412,7 +423,7 @@ char[,] b =
 </section>
 <!-- 18 ========== METHODS ========== -->
 <section class="slide">
-  <h2>تمرير المصفوفة الثنائية إلى عملية وإرجاعها</h2>
+  <h2>تمرير المصفوفة الثنائية إلى عملية</h2>
   <div class="cols">
     <pre class="code xs">
 static int Sum(int[,] m)
@@ -433,7 +444,21 @@ static void Fill(int[,] m, int v)
 }
     </pre>
   </div>
-  <div class="callout fragment"><b class="h">النمط</b>الوسيط <code class="i">int[,] m</code> بلا أحجام، والعملية تسأل <code class="i">GetLength</code>. المصفوفة <b>توجيهة</b>: <code class="i">Fill(z, 7)</code> تغيّر مصفوفة المستدعي نفسها. من أجل <code class="i">z = new int[3, 4]</code>: <code class="i">z[2, 3]</code> ← 7 و <code class="i">Sum(z)</code> ← 84.</div>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+int[,] z = new int[3, 4];
+Fill(z, 7);
+Console.WriteLine(z[2, 3]);  // 7
+Console.WriteLine(Sum(z));   // 84
+      </pre>
+    </div>
+    <ul class="small fragment">
+      <li>الوسيط <code class="i">int[,] m</code> بلا أحجام؛ الحجم يُعرف بـ <code class="i">GetLength</code>.</li>
+      <li><code class="i">Fill</code> تغيّر المصفوفة الأصلية لأن الوسيط لا يُنسخ.</li>
+      <li>3 × 4 = 12 خانة، كلها 7، فالمجموع 84.</li>
+    </ul>
+  </div>
 </section>
 <!-- 18a ========== FLATTEN ========== -->
 <section class="slide">
@@ -626,7 +651,8 @@ static bool IsSymmetric(int[,] m)
   <p>لوحة «إكس–أو» مصفوفة <code class="i">char[,]</code> حجمها 3×3. اكتبوا عملية <code class="i">RowWins</code> تستقبل اللوحة ورمزًا <code class="i">p</code> وتُرجع <code class="i">true</code> إذا وُجد صفّ <b>كلّه</b> <code class="i">p</code>.</p>
   <details class="sol"><summary>الحل</summary>
     <div class="cols wide-l">
-      <pre class="code xs">
+      <div>
+        <pre class="code xs">
 static bool RowWins(char[,] b, char p)
 {
     for (int r = 0; r &lt; b.GetLength(0); r++)
@@ -638,8 +664,16 @@ static bool RowWins(char[,] b, char p)
     }
     return false;
 }
-      </pre>
-      <div class="small">على لوحة الشريحة 17: <code class="i">RowWins(b, 'X')</code> ← true، و <code class="i">RowWins(b, 'O')</code> ← false. نعيد <code class="i">all = true</code> مع كل صفّ جديد (نمط «هل كلّهم؟»).</div>
+        </pre>
+      </div>
+      <div>
+        <div data-grid="X,O,X;O,X,O;X,X,X" data-hl="2:0,2:1,2:2" data-name="b" data-size="sm"></div>
+        <ul class="small">
+          <li><code class="i">RowWins(b, 'X')</code> ← <b>true</b> (الصف 2 كلّه X)، و <code class="i">RowWins(b, 'O')</code> ← <b>false</b>.</li>
+          <li>لكلّ صف نفترض <code class="i">all = true</code>، وكل خانة ليست <code class="i">p</code> تجعله <code class="i">false</code>.</li>
+          <li>إذا بقي <code class="i">all</code> صحيحًا بعد الصف نُرجع <code class="i">true</code> فورًا.</li>
+        </ul>
+      </div>
     </div>
   </details>
 </section>
@@ -691,34 +725,77 @@ static int Foo(int[,] a)
 <!-- 27 ========== HOMEWORK ========== -->
 <section class="slide">
   <h2>الواجب البيتي</h2>
-  <ol>
-    <li><span class="lvl l1">سهل</span> صرّحوا عن مصفوفة 4×4 واملؤوها بجدول الضرب (<code class="i">m[r, c] = (r+1) * (c+1)</code>) ثم اطبعوها.</li>
-    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجع مجموع الحافّة الخارجية (الصفّ الأول والأخير والعمود الأول والأخير) لمصفوفة 5×5.</li>
-    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تُرجع رقم العمود الأكبر مجموعًا.</li>
-    <li><span class="lvl l2">متوسط</span> اكتبوا عملية تفحص هل مصفوفة مربّعة <b>أحادية</b> (قطرها كلّه 1 وغيره 0).</li>
-    <li><span class="lvl l3">صعب</span> على لوحة <code class="i">char[,]</code> اكتبوا <code class="i">ColWins</code> و <code class="i">DiagWins</code>، ثم عملية <code class="i">Winner</code> تُرجع <code class="i">'X'</code> أو <code class="i">'O'</code> أو <code class="i">'-'</code>.</li>
-    <li><span class="lvl l4">تحدٍّ</span> تحدٍّ ★: عملية <code class="i">Rotate</code> تُرجع المصفوفة المربّعة بعد تدويرها 90 درجة (تلميح: transpose ثم عكس كل صفّ).</li>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> <code class="i">Fill()</code> تُرجع مصفوفة 4×4 بجدول الضرب، و <code class="i">Print(int[,] m)</code> تطبعها.<br>مثال: <code class="i">Fill()[1, 2]</code> ← <b>6</b></li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">Border(int[,] m)</code> تُرجع مجموع الخانات الخارجية (الحافّة) لمصفوفة <b>m×n</b> بأيّ حجم.<br>مثال: مصفوفة 3×4 كلّها 1 ← <b>10</b></li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">MaxCol(int[,] m)</code> تُرجع رقم العمود الأكبر مجموعًا.<br>مثال: <code class="i">{{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code> ← <b>3</b></li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">IsIdentity(int[,] m)</code> تُرجع true إذا كانت المصفوفة المربّعة أحادية (قطرها 1 وغيره 0).<br>مثال: <code class="i">{{1,0},{0,1}}</code> ← true، و <code class="i">{{1,0},{0,2}}</code> ← false</li>
+    <li><span class="lvl l3">صعب</span> على لوحة <code class="i">char[,]</code> 3×3: <code class="i">ColWins(char[,] b, char p)</code> و <code class="i">DiagWins(char[,] b, char p)</code>، ثم <code class="i">Winner(char[,] b)</code> تُرجع <code class="i">'X'</code> أو <code class="i">'O'</code> أو <code class="i">'-'</code>.<br>مثال: اللوحة <code class="i">O,X,X / X,O,X / X,X,O</code> ← <code class="i">DiagWins(b,'O')</code> = true، و <code class="i">Winner</code> ← <b>'O'</b></li>
+    <li><span class="lvl l4">تحدٍّ</span> ★ <code class="i">Rotate(int[,] m)</code> تُرجع المصفوفة المربّعة بعد تدويرها 90 درجة مع عقارب الساعة.<br>مثال: <code class="i">{{1,2},{3,4}}</code> ← <b><code class="i">{{3,1},{4,2}}</code></b></li>
   </ol>
 </section>
 
-<!-- 28 ========== HOMEWORK SOLUTIONS ========== -->
+<!-- 28 ========== HOMEWORK SOLUTIONS: Q1 ========== -->
 <section class="slide">
-  <h2>حلّ الواجب البيتي (1) <span class="lvl l2">متوسط</span></h2>
+  <h2>حلّ السؤال 1: <span class="en">Fill</span> و <span class="en">Print</span> <span class="lvl l1">سهل</span></h2>
   <div class="cols">
     <pre class="code xs">
-// 2) border sum (5x5)
+static int[,] Fill()
+{
+    int[,] m = new int[4, 4];
+    for (int r = 0; r &lt; 4; r++)
+        for (int c = 0; c &lt; 4; c++)
+            m[r, c] = (r + 1) * (c + 1);
+    return m;
+}
+
+static void Print(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+    {
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            Console.Write(m[r, c] + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <div>
+      <div class="small">الفكرة: حلقتان متداخلتان تملآن كل خانة بالمعادلة <code class="i">(r+1)*(c+1)</code> لأن العدّ يبدأ من 0. <code class="i">Print</code> تمرّ على الجدول صفًّا صفًّا.</div>
+      <div class="callout ok small"><b class="h">مثال</b><code class="i">Fill()[1, 2]</code> = 2×3 = <b>6</b>، و <code class="i">Fill()[3, 3]</code> = 4×4 = <b>16</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS: Q2 ========== -->
+<section class="slide">
+  <h2>حلّ السؤال 2: <span class="en">Border</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
 static int Border(int[,] m)
 {
     int s = 0;
-    for (int r = 0; r &lt; 5; r++)
-        for (int c = 0; c &lt; 5; c++)
-            if (r == 0 || r == 4 || c == 0 || c == 4)
+    int rows = m.GetLength(0);
+    int cols = m.GetLength(1);
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            if (r == 0 || r == rows - 1
+                || c == 0 || c == cols - 1)
                 s += m[r, c];
     return s;
 }
     </pre>
+    <div>
+      <div class="small">الفكرة: الخانة على الحافّة إذا كان صفّها أوّل صفّ أو آخر صفّ، أو عمودها أوّل عمود أو آخر عمود. نستعمل <code class="i">GetLength</code> لمعرفة عدد الصفوف والأعمدة، فالحلّ يعمل لأيّ حجم.</div>
+      <div class="callout ok small"><b class="h">مثال</b>مصفوفة 3×4 كلّها 1: فيها 12 خانة، والداخلية منها خانة واحدة × خانتان = 2، فالحافّة 10 خانات، فتُرجع <b>10</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 30 ========== HOMEWORK SOLUTIONS: Q3 ========== -->
+<section class="slide">
+  <h2>حلّ السؤال 3: <span class="en">MaxCol</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
     <pre class="code xs">
-// 3) column with the largest sum
 static int MaxCol(int[,] m)
 {
     int best = 0, bestSum = -1;
@@ -732,16 +809,18 @@ static int MaxCol(int[,] m)
     return best;
 }
     </pre>
+    <div>
+      <div class="small">الفكرة: لكل عمود نحسب مجموعه في حلقة داخلية، ونحفظ رقم العمود الذي وصلنا إلى أكبر مجموع حتى الآن.</div>
+      <div class="callout ok small"><b class="h">مثال</b>المجاميع: 15، 18، 21، 24 ← الأكبر في العمود رقم <b>3</b>.</div>
+    </div>
   </div>
-  <div class="callout ok small"><b class="h">نتائج (جُرّبت)</b>البند 1: جدول الضرب في الشريحة 10 (<code class="i">1 2 3 4 / 2 4 6 8 / 3 6 9 12 / 4 8 12 16</code>). <code class="i">MaxCol</code> على <code class="i">{{1..4},{5..8},{9..12}}</code> ← 3 (مجموعه 24).</div>
 </section>
 
-<!-- 29 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<!-- 31 ========== HOMEWORK SOLUTIONS: Q4 ========== -->
 <section class="slide">
-  <h2>حلّ الواجب البيتي (2) <span class="lvl l4">تحدٍّ</span></h2>
+  <h2>حلّ السؤال 4: <span class="en">IsIdentity</span> <span class="lvl l2">متوسط</span></h2>
   <div class="cols">
     <pre class="code xs">
-// 4) identity matrix
 static bool IsIdentity(int[,] m)
 {
     for (int r = 0; r &lt; m.GetLength(0); r++)
@@ -753,8 +832,71 @@ static bool IsIdentity(int[,] m)
     return true;
 }
     </pre>
+    <div>
+      <div class="small">الفكرة: الخانة على القطر (<code class="i">r == c</code>) يجب أن تكون 1، وغيرها يجب أن تكون 0. أول خانة مخالفة ← نُرجع false فورًا.</div>
+      <div class="callout ok small"><b class="h">مثال</b><code class="i">{{1,0},{0,1}}</code> ← <b>true</b>، و <code class="i">{{1,0},{0,2}}</code> ← <b>false</b> (الخانة [1,1] = 2).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS: Q5a ========== -->
+<section class="slide">
+  <h2>حلّ السؤال 5 (1/2): <span class="en">ColWins</span> و <span class="en">DiagWins</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
     <pre class="code xs">
-// 6) rotate 90 degrees clockwise
+static bool ColWins(char[,] b, char p)
+{
+    for (int c = 0; c &lt; 3; c++)
+        if (b[0, c] == p &amp;&amp; b[1, c] == p &amp;&amp; b[2, c] == p)
+            return true;
+    return false;
+}
+
+static bool DiagWins(char[,] b, char p)
+{
+    bool main = b[0, 0] == p
+             && b[1, 1] == p
+             && b[2, 2] == p;
+    bool anti = b[0, 2] == p
+             && b[1, 1] == p
+             && b[2, 0] == p;
+    return main || anti;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">ColWins</code>: لكل عمود نتحقّق هل خاناته الثلاث تساوي <code class="i">p</code>، وإذا كان كذلك نُرجع true.</div>
+      <div class="small"><code class="i">DiagWins</code>: نتحقّق من القطر الرئيسي <code class="i">[0,0] [1,1] [2,2]</code> ومن المعاكس <code class="i">[0,2] [1,1] [2,0]</code>.</div>
+      <div class="callout ok small"><b class="h">مثال</b>اللوحة <code class="i">X,O,O / X,O,X / X,X,O</code>: <code class="i">ColWins(b,'X')</code> = <b>true</b> (العمود الأول)، و <code class="i">DiagWins(b,'X')</code> = false.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 32b ========== HOMEWORK SOLUTIONS: Q5b ========== -->
+<section class="slide">
+  <h2>حلّ السؤال 5 (2/2): <span class="en">Winner</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static char Winner(char[,] b)
+{
+    if (ColWins(b, 'X') || DiagWins(b, 'X'))
+        return 'X';
+    if (ColWins(b, 'O') || DiagWins(b, 'O'))
+        return 'O';
+    return '-';
+}
+    </pre>
+    <div>
+      <div class="small">الفكرة: نفحص أولًا فوز X، ثم فوز O، وإلا نُرجع <code class="i">'-'</code> (لا فائز بعد).</div>
+      <div class="callout ok small"><b class="h">مثال</b>اللوحة <code class="i">O,X,X / X,O,X / X,X,O</code>: القطر الرئيسي كلّه O ← <code class="i">DiagWins(b,'O')</code> = <b>true</b>، و <code class="i">Winner</code> ← <b>'O'</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 33b ========== HOMEWORK SOLUTIONS: Q6 ========== -->
+<section class="slide">
+  <h2>حلّ السؤال 6: <span class="en">Rotate</span> <span class="lvl l4">تحدٍّ</span></h2>
+  <div class="cols">
+    <pre class="code xs">
 static int[,] Rotate(int[,] m)
 {
     int n = m.GetLength(0);
@@ -765,9 +907,13 @@ static int[,] Rotate(int[,] m)
     return t;
 }
     </pre>
+    <div>
+      <div class="small">الفكرة: الخانة <code class="i">m[r, c]</code> تذهب إلى <code class="i">t[c, n-1-r]</code>. وهذا يساوي transpose (تبديل الصفوف والأعمدة) ثم عكس كل صفّ.</div>
+      <div class="callout ok small"><b class="h">مثال</b><code class="i">{{1,2},{3,4}}</code> ← transpose <code class="i">{{1,3},{2,4}}</code> ← عكس الصفوف <b><code class="i">{{3,1},{4,2}}</code></b>.</div>
+    </div>
   </div>
-  <div class="callout ok small"><b class="h">تفسير التدوير</b>الخانة <code class="i">m[r, c]</code> تذهب إلى <code class="i">t[c, n-1-r]</code>: هذا مكافئ transpose ثم عكس كل صفّ. (البند 5: <code class="i">ColWins</code> و <code class="i">DiagWins</code> بنفس نمط <code class="i">RowWins</code> في السؤال 3.)</div>
 </section>
+
 
 </body>
 </html>
