@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D21 تتبّع تعدّد الأشكال</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+  NOTE: traced by hand against reviews/oop-track-brief.md section 4.5 (each line derived twice). Compile before printing.
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: تتبّع تعدّد الأشكال (تحميل زائد أم إعادة تعريف؟)</h1>
+    <div class="sub">الدرس D21 · نموذج 899271 · الفصل الثاني · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. لكل سطر اكتبوا الخطوتين: <b>خ1</b> (وقت الترجمة: نوع التوجيه وأنواع البارامترات ← أيّ عمليّة؟) و<b>خ2</b> (وقت التشغيل: إن كانت <code>virtual</code> فنوع الكائن يحدّد النسخة).</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">تحميل زائد أم إعادة تعريف؟ <span class="lvl l1">سهل</span> <span class="type">تمييز</span></div>
+  <div class="two">
+<pre>public class K
+{
+    public virtual int F(int x)
+    {
+        return x + 1;
+    }
+    public int G(K k)
+    {
+        return 1;
+    }
+}
+public class L : K
+{
+    public override int F(int x)
+    {
+        return x * 2;
+    }
+    public int F(string s)
+    {
+        return s.Length;
+    }
+    public int G(L l)
+    {
+        return 2;
+    }
+}</pre>
+    <div>
+      (أ) لكل واحدة من العمليّات الثلاث في <code>L</code>: هل هي <b>إعادة تعريف</b> لعمليّة من <code>K</code>، أم <b>تحميل زائد</b> (عمليّة جديدة)؟<br>
+      (ب) لديكم <code>K r = new L();</code> و <code>L m = new L();</code>. ماذا يطبع كل سطر؟ (إن لم يكن الكود سليمًا اكتبوا «خطأ برمجيّ» واشرحوا.)
+<pre>Console.WriteLine(r.F(5));       // 1
+Console.WriteLine(r.F("abc"));   // 2
+Console.WriteLine(m.F("abc"));   // 3
+Console.WriteLine(m.F(5));       // 4</pre>
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>F(int)</code> في <code>L</code>: <b>إعادة تعريف</b> (التوقيع نفسه + <code>override</code>). <code>F(string)</code>: <b>تحميل زائد</b> (بارامتر مختلف). <code>G(L)</code>: <b>تحميل زائد</b> (نوع البارامتر <code>L</code> وليس <code>K</code>، فهي عمليّة جديدة وليست إعادة تعريف لـ <code>G(K)</code>).<br>
+    (ب) 1: خ1: نوع التوجيه <code>K</code>، بارامتر <code>int</code> ← <code>K.F(int)</code>. خ2: <code>virtual</code> والكائن <code>L</code> ← <code>5 * 2</code> = <b>10</b>.<br>
+    2: خ1: في <code>K</code> لا توجد عمليّة <code>F</code> تتلقّى <code>string</code> ← <b>خطأ برمجيّ</b> (نوع التوجيه <code>K</code> لا «يرى» <code>F(string)</code>).<br>
+    3: خ1: نوع التوجيه <code>L</code>، و<code>F(string)</code> معلَنة في <code>L</code> وتقبل البارامتر ← <code>L.F(string)</code>. خ2: ليست <code>virtual</code> ← <b>3</b>.<br>
+    4: خ1: نوع التوجيه <code>L</code>: العمليّة المعلَنة في <code>L</code> هي <code>F(string)</code> ولا تقبل <code>int</code> (و<code>override F(int)</code> تُحسب لـ <code>K</code>) ← نصعد إلى <code>K</code>: <code>K.F(int)</code>. خ2: <code>virtual</code> والكائن <code>L</code> ← <b>10</b>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">متابعة: ستّة أسطر <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>public class S
+{
+    public virtual string Say()
+    {
+        return "S";
+    }
+    public string Hi(S other)
+    {
+        return "Hi S";
+    }
+}
+public class T : S
+{
+    public override string Say()
+    {
+        return "T";
+    }
+    public string Hi(T other)
+    {
+        return "Hi T";
+    }
+}</pre>
+<pre>S s  = new S();
+S st = new T();
+T t  = new T();
+Console.WriteLine(s.Say());         // 1
+Console.WriteLine(st.Say());        // 2
+Console.WriteLine(st.Hi(t));        // 3
+Console.WriteLine(t.Hi(t));         // 4
+Console.WriteLine(t.Hi(st));        // 5
+Console.WriteLine(((T)st).Hi(t));   // 6</pre>
+  </div>
+  <table class="tr"><tr><th>السطر</th><th>خ1: العمليّة المختارة</th><th>virtual؟</th><th>خ2: النسخة المنفَّذة</th><th>المطبوع</th></tr>
+    <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>6</td><td></td><td></td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>خ1: العمليّة المختارة</th><th>virtual؟</th><th>خ2: النسخة المنفَّذة</th><th>المطبوع</th></tr>
+      <tr><td>1</td><td>S · () ← S.Say()</td><td>نعم</td><td>الكائن S ← نسخة S</td><td>S</td></tr>
+      <tr><td>2</td><td>S · () ← S.Say()</td><td>نعم</td><td>الكائن T ← override في T</td><td>T</td></tr>
+      <tr><td>3</td><td>S · T ← S.Hi(S)</td><td>لا</td><td>كما اختيرت</td><td>Hi S</td></tr>
+      <tr><td>4</td><td>T · T ← T.Hi(T)</td><td>لا</td><td>كما اختيرت</td><td>Hi T</td></tr>
+      <tr><td>5</td><td>T · S ← T.Hi(T) لا تقبل S ← S.Hi(S)</td><td>لا</td><td>كما اختيرت</td><td>Hi S</td></tr>
+      <tr><td>6</td><td>T · T ← T.Hi(T)</td><td>لا</td><td>كما اختيرت</td><td>Hi T</td></tr></table>
+    <span class="note">السطر 3: نوع التوجيه <code>S</code> لا يعرف <code>Hi(T)</code>، فكون الكائن من نوع <code>T</code> لا يغيّر شيئًا (و<code>Hi</code> ليست <code>virtual</code> أصلًا). السطر 5: نوع البارامتر <b>المكتوب</b> هو <code>S</code>، و<code>S</code> لا يتحوّل ضمنيًّا إلى <code>T</code>، فلا تصلح <code>Hi(T)</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">الكود سليم أم غير سليم؟ اشرحوا <span class="lvl l1">سهل</span> <span class="type">سليم / غير سليم</span></div>
+  بالفئتين <code>S</code> و <code>T</code> والتوجيهات <code>s</code>، <code>st</code>، <code>t</code> من السؤال 2. لكل قطعة كود: إذا كان الكود سليمًا اكتبوا ماذا يُطبع؛ وإذا لم يكن سليمًا اكتبوا هل هو <b>خطأ برمجيّ</b> أم <b>خطأ أثناء التشغيل</b>، واشرحوا لماذا.
+<pre>(a) T t2 = new S();
+(b) Console.WriteLine(st.Hi(st));
+(c) Console.WriteLine(t.Hi(new S()));
+(d) T t3 = (T)s;
+(e) Console.WriteLine(st.Say(1));
+(f) S s6 = t;  Console.WriteLine(s6.Say());</pre>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (a) غير سليم: <b>خطأ برمجيّ</b>. لا تحويل ضمنيّ من الفئة الأساس <code>S</code> إلى الفئة الوارثة <code>T</code> (كائن <code>S</code> ليس <code>T</code>).<br>
+    (b) سليم: خ1: <code>S · S ← S.Hi(S)</code>، ليست <code>virtual</code> ← <code>Hi S</code>.<br>
+    (c) سليم: خ1: نوع التوجيه <code>T</code>، بارامتر <code>S</code>: <code>T.Hi(T)</code> لا تقبل <code>S</code> ← نصعد: <code>S.Hi(S)</code> ← <code>Hi S</code>.<br>
+    (d) غير سليم: <b>خطأ أثناء التشغيل</b> (<code>InvalidCastException</code>). الكود يُترجَم لأنّ <code>T</code> ترث من <code>S</code>، لكنّ الكائن الذي يشير إليه <code>s</code> من نوع <code>S</code> وليس <code>T</code>.<br>
+    (e) غير سليم: <b>خطأ برمجيّ</b>. لا توجد في <code>S</code> عمليّة <code>Say</code> تتلقّى <code>int</code>.<br>
+    (f) سليم: تحويل إلى أعلى مسموح. خ1: <code>S.Say()</code>، خ2: <code>virtual</code> والكائن <code>T</code> ← <code>T</code>.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">سؤال بأسلوب الامتحان: جدول الكائنات وخمسة أسطر <span class="lvl l2">متوسط</span> <span class="type">تتبّع · متعدّد البنود</span></div>
+  لديكم الفئات <code>A</code>، <code>B</code>، <code>C</code> (نستعملها أيضًا في السؤالين 8 و 10):
+  <div class="two">
+<pre>public class A
+{
+    public int num;
+    public A(int n)
+    {
+        this.num = n;
+    }
+    public int Mix(int k)
+    {
+        return this.num + k;
+    }
+    public virtual int Mix(A other)
+    {
+        return this.num - other.num;
+    }
+}</pre>
+<pre>public class B : A
+{
+    public B(int n) : base(n + 2)
+    {
+    }
+    public override int Mix(A other)
+    {
+        return this.num * other.num;
+    }
+}
+public class C : B
+{
+    public C(int n) : base(n)
+    {
+        this.num = Mix(n);
+    }
+    public int Mix(C other)
+    {
+        return 100 + other.num;
+    }
+}</pre>
+  </div>
+  <div class="two">
+    <div>
+      <b>(أ)</b> قطعة الكود التالية تعمل بلا أخطاء. أكملوا جدول الكائنات: نوع الكائن ونوع التوجيه وقيم الصفات.
+<pre>A a  = new A(4);
+A ab = new B(1);
+B b  = new B(3);
+A ac = new C(2);
+C c  = new C(1);</pre>
+      <table class="tr"><tr><th>التوجيه</th><th>نوع الكائن</th><th>نوع التوجيه</th><th>num</th></tr>
+        <tr><td>a</td><td></td><td></td><td></td></tr>
+        <tr><td>ab</td><td></td><td></td><td></td></tr>
+        <tr><td>b</td><td></td><td></td><td></td></tr>
+        <tr><td>ac</td><td></td><td></td><td></td></tr>
+        <tr><td>c</td><td></td><td></td><td></td></tr></table>
+    </div>
+    <div>
+      <b>(ب)</b> ماذا يطبع كل سطر؟ اكتبوا الخطوتين.
+<pre>Console.WriteLine(a.Mix(b));     // 1
+Console.WriteLine(ab.Mix(a));    // 2
+Console.WriteLine(b.Mix(10));    // 3
+Console.WriteLine(ac.Mix(c));    // 4
+Console.WriteLine(c.Mix(c));     // 5</pre>
+      <table class="tr"><tr><th>السطر</th><th>خ1</th><th>خ2</th><th>المطبوع</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <b>جدول العمليّات:</b> <code>A.Mix(int)</code> عاديّة ← <code>num + k</code> · <code>A.Mix(A)</code> <code>virtual</code> ← <code>num - o.num</code> · <code>B.Mix(A)</code> <code>override</code> (تُحسب لـ <code>A</code>) ← <code>num * o.num</code> · <code>C.Mix(C)</code> جديدة في <code>C</code> (ليست <code>virtual</code>) ← <code>100 + o.num</code>.<br>
+    <b>(أ)</b>
+    <table class="tr"><tr><th>التوجيه</th><th>نوع الكائن</th><th>نوع التوجيه</th><th>num</th></tr>
+      <tr><td>a</td><td>A</td><td>A</td><td>4</td></tr>
+      <tr><td>ab</td><td>B</td><td>A</td><td>3</td></tr>
+      <tr><td>b</td><td>B</td><td>B</td><td>5</td></tr>
+      <tr><td>ac</td><td>C</td><td>A</td><td>6</td></tr>
+      <tr><td>c</td><td>C</td><td>C</td><td>4</td></tr></table>
+    <span class="note">في العمليّة البنائيّة <code>C(n)</code>: أوّلًا <code>B(n)</code> ← <code>A(n + 2)</code>، ثم <code>Mix(n)</code>: نوع <code>this</code> هو <code>C</code> والبارامتر <code>int</code>؛ <code>C.Mix(C)</code> لا تقبل <code>int</code>، و<code>B</code> لم تُعلن عمليّة جديدة ← <code>A.Mix(int)</code> ← <code>(n + 2) + n</code>. لذلك <code>C(2)</code> ← <code>4 + 2 = 6</code>، و<code>C(1)</code> ← <code>3 + 1 = 4</code>.</span><br>
+    <b>(ب)</b><br>
+    1: خ1: <code>A · B</code>: <code>Mix(int)</code> لا تقبل، <code>Mix(A)</code> تقبل (<code>B</code> يتحوّل إلى <code>A</code>) ← <code>A.Mix(A)</code>. خ2: <code>virtual</code>، الكائن <code>A</code> ← <code>4 - 5</code> = <b>-1</b>.<br>
+    2: خ1: <code>A · A ← A.Mix(A)</code>. خ2: الكائن <code>B</code> ← <code>override</code> في <code>B</code>: <code>3 * 4</code> = <b>12</b>.<br>
+    3: خ1: <code>B · int</code>: في <code>B</code> لا عمليّة معلَنة (فقط <code>override</code>) ← نصعد إلى <code>A</code>: <code>A.Mix(int)</code>. خ2: ليست <code>virtual</code> ← <code>5 + 10</code> = <b>15</b>.<br>
+    4: خ1: <code>A · C</code>: نوع التوجيه <code>A</code> لا يرى <code>C.Mix(C)</code> ← <code>A.Mix(A)</code>. خ2: الكائن <code>C</code>، لا <code>override</code> في <code>C</code> ← نصعد إلى <code>B</code>: <code>6 * 4</code> = <b>24</b>.<br>
+    5: خ1: <code>C · C</code>: <code>C.Mix(C)</code> معلَنة في <code>C</code> وتقبل ← نختارها. خ2: ليست <code>virtual</code> ← <code>100 + 4</code> = <b>104</b>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">قاعدة C#: العمليّة المعلَنة في فئة التوجيه تفوز <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>public class E
+{
+    public int num;
+    public E(int num)
+    {
+        this.num = num;
+    }
+    public virtual int Run(F f)
+    {
+        return this.num + f.num;
+    }
+}
+public class F : E
+{
+    public F(int num) : base(num * 10)
+    {
+    }
+    public int Run(E e)
+    {
+        return e.num - this.num;
+    }
+    public override int Run(F f)
+    {
+        return this.num * 2;
+    }
+}</pre>
+    <div>
+<pre>E e  = new E(5);
+E ef = new F(1);
+F f  = new F(2);
+Console.WriteLine(e.Run(f));         // 1
+Console.WriteLine(ef.Run(f));        // 2
+Console.WriteLine(f.Run(f));         // 3
+Console.WriteLine(f.Run(ef));        // 4
+Console.WriteLine(((E)f).Run(f));    // 5
+Console.WriteLine(ef.Run(e));        // 6</pre>
+      <table class="tr"><tr><th>السطر</th><th>خ1</th><th>خ2</th><th>المطبوع</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td><td></td></tr>
+        <tr><td>6</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  (ب) في السطر 3 الكائن من نوع <code>F</code> والبارامتر من نوع <code>F</code>، وفي <code>F</code> نسخة <code>Run(F)</code> مطابقة تمامًا. لماذا لا تُنفَّذ؟ وماذا كان يطبع السطر 3 لو حذفنا العمليّة <code>Run(E)</code> من <code>F</code>؟
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    قيم <code>num</code>: <code>e</code> = 5 (كائن <code>E</code>)، <code>ef</code> = 10 (كائن <code>F</code>، توجيه <code>E</code>)، <code>f</code> = 20 (كائن <code>F</code>).<br>
+    1: خ1: <code>E · F ← E.Run(F)</code>. خ2: <code>virtual</code>، الكائن <code>E</code> ← <code>5 + 20</code> = <b>25</b>.<br>
+    2: خ1: <code>E · F ← E.Run(F)</code>. خ2: الكائن <code>F</code> ← <code>override</code>: <code>10 * 2</code> = <b>20</b>.<br>
+    3: خ1: <code>F · F</code>: في <code>F</code> عمليّة <b>معلَنة</b> (ليست <code>override</code>) تقبل البارامتر: <code>Run(E)</code> (لأنّ <code>F</code> يتحوّل إلى <code>E</code>) ← نختار <code>F.Run(E)</code> ولا ننظر إلى <code>Run(F)</code> التي تُحسب لـ <code>E</code>. خ2: ليست <code>virtual</code> ← <code>20 - 20</code> = <b>0</b>.<br>
+    4: خ1: <code>F · E ← F.Run(E)</code>. خ2: ليست <code>virtual</code> ← <code>10 - 20</code> = <b>-10</b>.<br>
+    5: خ1: بعد التحويل نوع التوجيه <code>E</code> ← <code>E.Run(F)</code>. خ2: <code>virtual</code>، الكائن <code>F</code> ← <code>20 * 2</code> = <b>40</b>.<br>
+    6: خ1: <code>E · E</code>: في <code>E</code> فقط <code>Run(F)</code>، و<code>E</code> لا يتحوّل ضمنيًّا إلى <code>F</code> ← <b>خطأ برمجيّ</b>.<br>
+    (ب) لأنّ خ1 تبدأ من فئة التوجيه <code>F</code>: فيها <code>Run(E)</code> معلَنة وتقبل، و<code>override Run(F)</code> ليست عمليّة جديدة في <code>F</code> بل نسخة من عمليّة <code>E</code>، فلا تدخل المنافسة. والعمليّة المختارة ليست <code>virtual</code>، فلا خ2. لو حذفنا <code>Run(E)</code>: لا عمليّة معلَنة في <code>F</code> ← <code>E.Run(F)</code> ← <code>virtual</code> والكائن <code>F</code> ← <b>40</b>.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">مصفوفة أشكال و ToString <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>public class Shape
+{
+    protected static int made = 0;
+    protected int id;
+    public Shape()
+    {
+        made++;
+        this.id = made;
+    }
+    public virtual string Name()
+    {
+        return "Shape";
+    }
+    public override string ToString()
+    {
+        return Name() + id;
+    }
+}
+public class Ring : Shape
+{
+    public override string Name()
+    {
+        return "Ring";
+    }
+}
+public class Dot : Shape
+{
+    public Dot() : base()
+    {
+        this.id = this.id * 10;
+    }
+    public string Name(int k)
+    {
+        return "Dot" + k;
+    }
+}</pre>
+    <div>
+<pre>Shape[] arr = new Shape[4];
+arr[0] = new Ring();
+arr[1] = new Dot();
+arr[2] = new Shape();
+arr[3] = new Dot();
+for (int i = 0; i &lt; arr.Length; i++)
+    Console.WriteLine(arr[i]);
+Dot d = (Dot)arr[1];
+Console.WriteLine(d.Name(7));
+Console.WriteLine(d.Name());</pre>
+      <table class="tr"><tr><th>i</th><th>نوع الكائن</th><th>made بعد البناء</th><th>id</th><th>المطبوع</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td><td></td></tr></table>
+      وماذا يطبع السطران الأخيران؟
+      <div class="lines"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>i</th><th>نوع الكائن</th><th>made بعد البناء</th><th>id</th><th>المطبوع</th></tr>
+      <tr><td>0</td><td>Ring</td><td>1</td><td>1</td><td>Ring1</td></tr>
+      <tr><td>1</td><td>Dot</td><td>2</td><td>20</td><td>Shape20</td></tr>
+      <tr><td>2</td><td>Shape</td><td>3</td><td>3</td><td>Shape3</td></tr>
+      <tr><td>3</td><td>Dot</td><td>4</td><td>40</td><td>Shape40</td></tr></table>
+    <span class="note"><code>Console.WriteLine(arr[i])</code> يستدعي <code>ToString()</code> (موجودة في <code>Shape</code> فقط). داخلها <code>Name()</code>: خ1: نوع <code>this</code> هو <code>Shape</code> ← <code>Shape.Name()</code>. خ2: <code>virtual</code>: لكائن <code>Ring</code> ← <code>"Ring"</code>؛ لكائن <code>Dot</code> لا <code>override</code> ← <code>"Shape"</code>. <code>Name(int)</code> في <code>Dot</code> تحميل زائد، لا إعادة تعريف. العدّاد <code>made</code> <code>static</code>: نسخة واحدة يزيدها كل كائن (<code>Ring</code> لها عمليّة بنائيّة ضمنيّة تستدعي <code>Shape()</code>).</span><br>
+    <code>d.Name(7)</code>: خ1: <code>Dot · int</code> ← <code>Dot.Name(int)</code> معلَنة في <code>Dot</code> ← <b>Dot7</b>.<br>
+    <code>d.Name()</code>: خ1: <code>Dot.Name(int)</code> لا تقبل استدعاءً بلا بارامترات ← نصعد: <code>Shape.Name()</code>. خ2: <code>virtual</code>، الكائن <code>Dot</code> بلا <code>override</code> ← <b>Shape</b>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">اكتبوا الاستدعاء المطلوب <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  بالفئتين <code>E</code> و <code>F</code> والتوجيهات <code>e</code>، <code>ef</code>، <code>f</code> من السؤال 5. اكتبوا لكل بند سطرًا واحدًا <code>Console.WriteLine(...)</code> يستعمل هذه التوجيهات فقط (مسموح التحويل الصريح، ممنوع <code>new</code>)، واكتبوا ماذا يطبع:<br>
+  (أ) تُنفَّذ نسخة <code>override Run(F)</code> التي في <code>F</code>، والهدف هو <code>f</code>.<br>
+  (ب) تُنفَّذ العمليّة <code>Run(E)</code> التي في <code>F</code>، والهدف هو الكائن الذي يشير إليه <code>ef</code>.<br>
+  (ج) تُنفَّذ نسخة <code>Run(F)</code> الأصليّة التي في <code>E</code> وبارامترها الكائن الذي يشير إليه <code>ef</code>.<br>
+  (د) سطر يُترجَم بنجاح، لكنّه يسبّب خطأً أثناء التشغيل.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>Console.WriteLine(((E)f).Run(f));</code> ← خ1: <code>E.Run(F)</code>، خ2: الكائن <code>F</code> ← <b>40</b>. (بدون التحويل <code>f.Run(f)</code> تُختار <code>F.Run(E)</code>!)<br>
+    (ب) <code>Console.WriteLine(((F)ef).Run(e));</code> ← خ1: <code>F · E ← F.Run(E)</code> ← <code>5 - 10</code> = <b>-5</b>. (يصحّ أيضًا <code>((F)ef).Run(ef)</code> ← <code>0</code>.)<br>
+    (ج) الهدف يجب أن يكون كائن <code>E</code>، أي <code>e</code>، والبارامتر من نوع <code>F</code>: <code>Console.WriteLine(e.Run((F)ef));</code> ← <code>5 + 10</code> = <b>15</b>.<br>
+    (د) مثلًا <code>Console.WriteLine(f.Run((F)e));</code>: يُترجَم (<code>F</code> ترث من <code>E</code>)، لكنّ الكائن الذي يشير إليه <code>e</code> ليس <code>F</code> ← <code>InvalidCastException</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">تتمّة السؤال 4: التحويل الصريح داخل الاستدعاء <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  بالفئات والكائنات من السؤال 4 (<code>a</code>=4، <code>ab</code>=3، <code>b</code>=5، <code>ac</code>=6، <code>c</code>=4). ماذا يطبع كل سطر؟ إن لم يكن الكود سليمًا اكتبوا نوع الخطأ.
+  <div class="two">
+<pre>Console.WriteLine(c.Mix(b));          // 6
+Console.WriteLine(c.Mix((C)ac));      // 7
+Console.WriteLine(ac.Mix((C)ac));     // 8
+Console.WriteLine(((B)ac).Mix(c));    // 9
+Console.WriteLine(ab.Mix((C)ab));     // 10</pre>
+    <table class="tr"><tr><th>السطر</th><th>خ1</th><th>خ2</th><th>المطبوع</th></tr>
+      <tr><td>6</td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td></td><td></td><td></td></tr>
+      <tr><td>10</td><td></td><td></td><td></td></tr></table>
+  </div>
+  (ب) في السطرين 7 و 8 البارامتر هو الكائن نفسه بعد التحويل نفسه. اشرحوا لماذا الناتج مختلف.
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    6: خ1: <code>C · B</code>: <code>C.Mix(C)</code> لا تقبل <code>B</code> (لا تحويل ضمنيّ من <code>B</code> إلى <code>C</code>)، و<code>B</code> بلا عمليّة معلَنة ← <code>A.Mix(A)</code>. خ2: <code>virtual</code>، الكائن <code>C</code> ← نسخة <code>B</code>: <code>4 * 5</code> = <b>20</b>.<br>
+    7: خ1: <code>C · C</code> (بعد التحويل) ← <code>C.Mix(C)</code>. خ2: ليست <code>virtual</code> ← <code>100 + 6</code> = <b>106</b>. (التحويل ينجح: <code>ac</code> يشير إلى كائن <code>C</code>.)<br>
+    8: خ1: <code>A · C</code>: نوع التوجيه <code>A</code> ← المرشّحتان <code>Mix(int)</code> و<code>Mix(A)</code> فقط ← <code>A.Mix(A)</code>. خ2: الكائن <code>C</code> ← نسخة <code>B</code>: <code>6 * 6</code> = <b>36</b>.<br>
+    9: خ1: <code>B · C</code>: لا عمليّة معلَنة في <code>B</code> ← <code>A.Mix(A)</code>. خ2: الكائن <code>C</code> ← نسخة <code>B</code>: <code>6 * 4</code> = <b>24</b>.<br>
+    10: يُترجَم (<code>C</code> ترث من <code>A</code>)، لكنّ <code>ab</code> يشير إلى كائن <code>B</code> وليس <code>C</code> ← <b>خطأ أثناء التشغيل</b> <code>InvalidCastException</code>، ولا يُطبع شيء.<br>
+    (ب) التحويل يؤثّر في خ1 فقط. في السطر 7 نوع التوجيه للهدف <code>C</code>، فـ <code>C.Mix(C)</code> مرشّحة وتفوز. في السطر 8 نوع التوجيه للهدف <code>A</code>، و<code>A</code> لا تعرف <code>Mix(C)</code>، فتُختار <code>Mix(A)</code> ثم تُرسَل إلى نسخة <code>B</code>.
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">عمليّة افتراضيّة داخل العمليّة البنائيّة <span class="lvl l3">صعب</span> <span class="type">تتبّع · متعدّد البنود</span></div>
+  <div class="two">
+<pre>public class G
+{
+    public int num;
+    public G(int n)
+    {
+        this.num = n;
+        this.num = this.num + Bonus();
+    }
+    public virtual int Bonus()
+    {
+        return 1;
+    }
+}
+public class H : G
+{
+    public H(int n) : base(n * 2)
+    {
+        this.num = this.num + Bonus(n);
+    }
+    public override int Bonus()
+    {
+        return 10;
+    }
+    public int Bonus(int k)
+    {
+        return k * 100;
+    }
+}</pre>
+    <div>
+<pre>G g  = new G(3);
+G gh = new H(1);
+H h  = new H(0);
+Console.WriteLine(g.Bonus());          // 1
+Console.WriteLine(gh.Bonus());         // 2
+Console.WriteLine(((H)gh).Bonus(3));   // 3
+Console.WriteLine(h.Bonus());          // 4
+Console.WriteLine(gh.Bonus(3));        // 5</pre>
+      (أ) أكملوا جدول الكائنات:
+      <table class="tr"><tr><th>التوجيه</th><th>نوع الكائن</th><th>نوع التوجيه</th><th>num</th></tr>
+        <tr><td>g</td><td></td><td></td><td></td></tr>
+        <tr><td>gh</td><td></td><td></td><td></td></tr>
+        <tr><td>h</td><td></td><td></td><td></td></tr></table>
+      (ب) ماذا يطبع كل واحد من الأسطر 1–5؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>g</code>: كائن <code>G</code>، توجيه <code>G</code>، <code>num = 3 + 1 = 4</code>.<br>
+    <code>gh</code>: كائن <code>H</code>، توجيه <code>G</code>. <code>G(2)</code>: <code>num = 2</code>، ثم <code>Bonus()</code>: خ1: نوع <code>this</code> داخل <code>G</code> هو <code>G</code> ← <code>G.Bonus()</code>؛ خ2: <code>virtual</code> والكائن <code>H</code> ← <code>10</code> ← <code>num = 12</code>. ثم جسم <code>H</code>: <code>Bonus(n)</code>: خ1: <code>H · int</code> ← <code>H.Bonus(int)</code> معلَنة في <code>H</code> ← <code>100</code> ← <code>num = 112</code>.<br>
+    <code>h</code>: كائن <code>H</code>، توجيه <code>H</code>. <code>G(0)</code>: <code>0 + 10 = 10</code>، ثم <code>+ Bonus(0) = 0</code> ← <code>num = 10</code>.<br>
+    (ب) 1: <code>G.Bonus()</code>، الكائن <code>G</code> ← <b>1</b>. 2: <code>G.Bonus()</code>، <code>virtual</code>، الكائن <code>H</code> ← <b>10</b>. 3: خ1: <code>H · int ← H.Bonus(int)</code>، ليست <code>virtual</code> ← <b>300</b>.
+    4: خ1: نوع التوجيه <code>H</code>: العمليّة المعلَنة <code>Bonus(int)</code> لا تقبل استدعاءً بلا بارامترات (و<code>override Bonus()</code> تُحسب لـ <code>G</code>) ← <code>G.Bonus()</code>؛ خ2: الكائن <code>H</code> ← <b>10</b>. 5: نوع التوجيه <code>G</code> لا يعرف <code>Bonus(int)</code> ← <b>خطأ برمجيّ</b>.<br>
+    <span class="note">الدرس: الاستدعاء داخل العمليّة البنائيّة للأساس يمرّ بالخطوتين أيضًا؛ لأنّ <code>Bonus()</code> افتراضيّة، تُنفَّذ نسخة <code>H</code> حتى قبل أن يبدأ جسم <code>H</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">لغز: أيّ استدعاء يطبع هذا العدد؟ <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة + تعليل</span></div>
+  بالفئات والكائنات من السؤال 4 (<code>a</code>=4 كائن <code>A</code>، <code>ab</code>=3 كائن <code>B</code>، <code>b</code>=5 كائن <code>B</code>، <code>ac</code>=6 كائن <code>C</code>، <code>c</code>=4 كائن <code>C</code>). نكتب أسطرًا بالشكل <code>Console.WriteLine(X.Mix(Y));</code> حيث <code>X</code> و <code>Y</code> من التوجيهات الخمسة (مسموح التحويل الصريح؛ <b>ممنوع</b> بارامتر عدديّ و<code>new</code>).<br>
+  (أ) اكتبوا سطرًا يطبع <code>-2</code>. (ب) اكتبوا سطرًا يطبع <code>9</code>.<br>
+  (ج) إذا استعملنا <code>ac</code> و <code>c</code> فقط (كل واحد مرّة، بأيّ ترتيب وأيّ تحويل ناجح)، ما <b>كل</b> القيم الممكن طباعتها؟ اكتبوا سطرًا لكل قيمة.<br>
+  (د) هل يمكن طباعة <code>105</code>؟ إن نعم اكتبوا السطر، وإن لا فعلّلوا.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <span class="note">نصنّف النتائج حسب العمليّة المنفَّذة: نسخة <code>A</code> من <code>Mix(A)</code> (فقط لكائن <code>A</code>، أي الهدف <code>a</code>) ← <code>4 - Y</code>؛ نسخة <code>B</code> (هدف كائنه <code>B</code> أو <code>C</code>) ← <code>X * Y</code>؛ <code>C.Mix(C)</code> (نوع توجيه الهدف <code>C</code> والبارامتر من نوع <code>C</code>) ← <code>100 + Y</code>، و<code>Y</code> كائن <code>C</code> أي 6 أو 4.</span><br>
+    (أ) <code>a.Mix(ac)</code>: خ1 <code>A.Mix(A)</code>، خ2 الكائن <code>A</code> ← <code>4 - 6</code> = <b>-2</b>.<br>
+    (ب) <code>ab.Mix(ab)</code>: خ1 <code>A.Mix(A)</code>، خ2 نسخة <code>B</code> ← <code>3 * 3</code> = <b>9</b>.<br>
+    (ج) ثلاث قيم: <b>24</b> مثلًا <code>ac.Mix(c)</code> أو <code>c.Mix(ac)</code> (كلاهما يصل إلى <code>A.Mix(A)</code> ← نسخة <code>B</code>: <code>6 * 4</code> أو <code>4 * 6</code>)؛ <b>104</b> <code>((C)ac).Mix(c)</code> (<code>C.Mix(C)</code> ← <code>100 + 4</code>)؛ <b>106</b> <code>c.Mix((C)ac)</code> (<code>100 + 6</code>). لا قيمة أخرى: كل استدعاء إمّا يختار <code>C.Mix(C)</code> (إذا كان نوع توجيه الهدف ونوع البارامتر كلاهما <code>C</code>) وإمّا <code>A.Mix(A)</code> التي تُرسَل دائمًا إلى نسخة <code>B</code> (الكائنان من نوع <code>C</code>).<br>
+    (د) <b>لا</b>. 105 = <code>100 + 5</code> يحتاج <code>C.Mix(C)</code> مع بارامتر <code>num</code> فيه 5، والكائن الوحيد الذي فيه 5 هو <code>b</code> من نوع <code>B</code>: <code>(C)b</code> يُترجَم لكنّه يسبّب <code>InvalidCastException</code>. ونسخة <code>B</code> تعطي حاصل ضرب أعداد من {3, 4, 5, 6} (لا يصل إلى 105)، ونسخة <code>A</code> تعطي <code>4 - Y</code>.
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 6 أسئلة متابعة بجدول فارغ، وسؤال «الكود سليم أم غير سليم؟»، وسؤالا كتابة، وسؤالان متعدّدا البنود بأسلوب الامتحان (السؤال 12). كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

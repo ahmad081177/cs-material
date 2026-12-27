@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B06 الدوال الرياضية و Random</title>
+<!--
+  Homework sheet format. Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الدوال الرياضية و <code>Random</code></h1>
+    <div class="sub">الدرس B06 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">ماذا يُطبَع؟ <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Console.WriteLine(Math.Max(-4, -9));
+Console.WriteLine(Math.Abs(6 - 15));
+Console.WriteLine(Math.Pow(3, 3));
+Console.WriteLine(Math.Sqrt(81) + 1);
+Console.WriteLine(Math.Min(2.5, 4));
+Console.WriteLine((int)Math.Sqrt(30));</pre>
+    <div>اكتبوا ما يطبعه كل سطر.<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>-4
+9
+27
+10
+2.5
+5</pre>
+    <span class="note">الأكبر بين -4 و -9 هو -4. <code>Pow</code> و <code>Sqrt</code> تُرجعان <code>double</code> لكن 27.0 و 10.0 تُطبعان بلا كسر. <code>Math.Sqrt(30)</code> قرابة 5.48، والتحويل <code>(int)</code> يحذف الكسر: 5.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">تقريب أم قصّ؟ <span class="lvl l1">سهل</span> <span class="type">تعابير</span></div>
+  <table class="tr"><tr><th>التعبير</th><th>القيمة</th><th>التعبير</th><th>القيمة</th></tr>
+    <tr><td><code>Math.Round(6.5)</code></td><td></td><td><code>(int)7.9</code></td><td></td></tr>
+    <tr><td><code>Math.Round(7.5)</code></td><td></td><td><code>(int)(-7.9)</code></td><td></td></tr>
+    <tr><td><code>Math.Round(-1.7)</code></td><td></td><td><code>Math.Round(3.14159 * 100) / 100</code></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>التعبير</th><th>القيمة</th><th>التعبير</th><th>القيمة</th></tr>
+      <tr><td><code>Math.Round(6.5)</code></td><td>6</td><td><code>(int)7.9</code></td><td>7</td></tr>
+      <tr><td><code>Math.Round(7.5)</code></td><td>8</td><td><code>(int)(-7.9)</code></td><td>-7</td></tr>
+      <tr><td><code>Math.Round(-1.7)</code></td><td>-2</td><td><code>Math.Round(3.14159 * 100) / 100</code></td><td>3.14</td></tr></table>
+    <span class="note">الكسر <b>بالضبط</b> .5 يُقرَّب إلى العدد <b>الزوجي</b>: 6.5 ← 6 و 7.5 ← 8. أما <code>(int)</code> فيقصّ نحو الصفر: 7.9 ← 7 و -7.9 ← -7. الأخير: 314.159 ← 314 ← 3.14.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">اكتبوا التعبير العشوائي <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  المتغيّر <code>rnd</code> من النمط <code>Random</code>. اكتبوا تعبيرًا يعطي:
+  (أ) رقم شهر من 1 إلى 12. (ب) مضاعفًا للعدد 10 من 0 إلى 100. (ج) عددًا صحيحًا من -3 إلى 3. (د) حرفًا عشوائيًّا من حروف العلّة <code>a e i o u</code> (تلميح: النص <code>"aeiou"</code>).
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>rnd.Next(1, 13)</code>. (ب) <code>rnd.Next(11) * 10</code> (0..10 ثم الضرب). (ج) <code>rnd.Next(-3, 4)</code>. (د) <code>"aeiou"[rnd.Next(5)]</code> (مؤشر عشوائي من 0 إلى 4).
+    <span class="note">تذكّروا: الحدّ الأعلى في <code>Next</code> مستبعَد دائمًا.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">جدول تتبّع <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>double a = 3, b = 8;
+double c = Math.Pow(b - a, 2);
+int d = (int)Math.Sqrt(c);
+double e = Math.Round(c / 10);
+int f = (int)Math.Max(c, d * 6);
+Console.WriteLine(c + " " + d);
+Console.WriteLine(e + f);
+Console.WriteLine(Math.Abs(a - b) + Math.Min(d, f));</pre>
+    <div>
+      <table class="tr"><tr><th>c</th><th>d</th><th>e</th><th>f</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      المطبوع:<div class="lines" style="--h:81px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>c</th><th>d</th><th>e</th><th>f</th></tr>
+      <tr><td>25</td><td>5</td><td>2</td><td>30</td></tr></table>
+<pre>25 5
+32
+10</pre>
+    <span class="note"><code>5² = 25</code>، <code>√25 = 5</code>. <code>25 / 10 = 2.5</code> و <code>Math.Round(2.5) = 2</code> (إلى الزوجي!). <code>Max(25, 30) = 30</code>. السطر الثاني <code>2 + 30</code>. الثالث <code>|3 - 8| + Min(5, 30) = 5 + 5</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تعمل الشيفرة؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف الشيفرة</span></div>
+  <div class="two">
+<pre>double g = double.Parse(Console.ReadLine());
+double r = Math.Round(g * 2) / 2;
+Console.WriteLine(r);</pre>
+    <div>(أ) ما المطبوع للمُدخَل <code>3.3</code>؟ وللمُدخَل <code>8.9</code>؟<br>(ب) ما هدف الشيفرة بجملة واحدة؟<br>(ج) ما المطبوع للمُدخَل <code>5.25</code>؟ لماذا قد يفاجئنا؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 3.3: <code>6.6</code> ← 7 ← <code>3.5</code>. 8.9: <code>17.8</code> ← 18 ← <code>9</code>.
+    (ب) تقرّب العدد إلى <b>أقرب نصف</b> (أقرب مضاعف لـ 0.5).
+    (ج) <code>10.5</code> ← <code>Math.Round(10.5) = 10</code> (التقريب إلى الزوجي) ← <code>5</code>، مع أن المسافة إلى 5 وإلى 5.5 متساوية.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">التوفير في البنك <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا برنامجًا يقرأ المبلغ المودَع (<code>double</code>)، ونسبة الفائدة السنوية بالمئة (<code>int</code>)، وعدد السنوات (<code>int</code>). الصيغة: المبلغ في النهاية = المبلغ × (1 + النسبة/100)<sup>السنوات</sup>.
+  اطبعوا المبلغ في النهاية، ثم الربح (الفرق)، كلاهما مقرَّبًا إلى منزلتين عشريتين.
+  مثال: <code>1000</code> و <code>5</code> و <code>2</code> ← <code>1102.5</code> ثم <code>102.5</code>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>double p = double.Parse(Console.ReadLine());
+int rate = int.Parse(Console.ReadLine());
+int years = int.Parse(Console.ReadLine());
+double total = p * Math.Pow(1 + rate / 100.0, years);
+Console.WriteLine(Math.Round(total * 100) / 100);
+Console.WriteLine(Math.Round((total - p) * 100) / 100);</pre>
+    <span class="note">فخّ: <code>rate / 100</code> قسمة صحيحة تعطي 0، فلا تنمو النقود أبدًا. لذلك <code>100.0</code>. الحساب: <code>1.05² = 1.1025</code>. (مقبول أيضًا <code>Math.Round(total, 2)</code>.)</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدوا الخطأ وأصلحوه <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  لكل سطر: ما الخطأ ونوعه، وما التصحيح؟ (<code>rnd</code> من النمط <code>Random</code>، و <code>x</code> و <code>a</code> و <code>b</code> من النمط <code>double</code>.)<br>
+  (أ) عدد عشوائي من 1 إلى 100: <code>int n = rnd.Next(100);</code><br>
+  (ب) <code>int m = Math.Max(3.5, 2);</code><br>
+  (ج) تقريب <code>x</code> إلى منزلتين: <code>double y = Math.Round(x * 100 / 100);</code><br>
+  (د) الوتر في مثلّث قائم ضلعاه <code>a</code> و <code>b</code>: <code>double c = Math.Sqrt(a * a) + Math.Sqrt(b * b);</code><br>
+  (هـ) عدد عشري عشوائي من 1 إلى أقل من 10: <code>double r = rnd.NextDouble(1, 10);</code>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) منطقي: يعطي 0..99. ← <code>rnd.Next(1, 101)</code>.
+    (ب) صياغة (خطأ برمجيّ): الناتج <code>double</code> (3.5) لا يدخل في <code>int</code>. ← <code>double m = Math.Max(3.5, 2);</code>.
+    (ج) منطقي: القسمة على 100 داخل القوسين، فيقرّب <code>x</code> إلى عدد صحيح. ← <code>Math.Round(x * 100) / 100</code>.
+    (د) منطقي: <code>√(a²) + √(b²) = a + b</code> (لـ 6 و 8 يعطي 14 بدل 10). ← <code>Math.Sqrt(a * a + b * b)</code>.
+    (هـ) صياغة: <code>NextDouble</code> بلا بارامترات. ← <code>rnd.NextDouble() * 9 + 1</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">ثلاث علامات عشوائية <span class="lvl l3">صعب</span> <span class="type">كتابة</span></div>
+  اكتبوا برنامجًا يولّد ثلاث علامات عشوائية صحيحة من 55 إلى 100 (مشمولان) ويطبع: العلامات الثلاث، أعلى علامة، أدنى علامة، المعدّل مقرَّبًا إلى منزلة عشرية واحدة، والمعدّل <b>بعد حذف أدنى علامة</b>. (بدون شروط.)
+  <br><span class="note">مثال لناتج ممكن: <code>72 95 60</code> ← أعلى 95، أدنى 60، المعدّل 75.7، المعدّل دون الأدنى 83.5</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>Random rnd = new Random();
+int g1 = rnd.Next(55, 101);
+int g2 = rnd.Next(55, 101);
+int g3 = rnd.Next(55, 101);
+int best = Math.Max(Math.Max(g1, g2), g3);
+int worst = Math.Min(Math.Min(g1, g2), g3);
+int sum = g1 + g2 + g3;
+double avg = Math.Round(sum / 3.0 * 10) / 10;
+double avg2 = (sum - worst) / 2.0;
+Console.WriteLine(g1 + " " + g2 + " " + g3);
+Console.WriteLine("Best: " + best + ", Worst: " + worst);
+Console.WriteLine("Average: " + avg);
+Console.WriteLine("Without worst: " + avg2);</pre>
+    <span class="note">للمثال: <code>sum = 227</code>، <code>227 / 3.0 = 75.666…</code> ← 75.7؛ و <code>(227 - 60) / 2.0 = 83.5</code>. حذف الأدنى = طرحه من المجموع ثم القسمة على 2.0 (لا على 2).</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">القيم الممكنة <span class="lvl l3">صعب</span> <span class="type">تتبّع عكسي</span></div>
+  <div class="two">
+<pre>Random rnd = new Random();
+int a = rnd.Next(2, 6);
+int b = rnd.Next(3) * 2;
+int c = Math.Abs(a - b);
+Console.WriteLine(a + " " + b + " " + c);</pre>
+    <div>(أ) ما القيم الممكنة لـ <code>a</code>؟ ولـ <code>b</code>؟<br>(ب) ما أصغر قيمة وأكبر قيمة ممكنة لـ <code>c</code>؟ ومتى؟<br>(ج) أيّ السطرين ممكن: <code>3 4 1</code> أم <code>5 2 4</code>؟<br>(د) كم سطرًا مختلفًا يمكن أن يُطبع؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>a</code>: 2، 3، 4، 5. <code>b</code>: 0، 2، 4.
+    (ب) الأصغر 0 (عندما <code>a = b</code>: 2 و 2 أو 4 و 4)، والأكبر 5 (عندما <code>a = 5, b = 0</code>).
+    (ج) <code>3 4 1</code> ممكن (<code>|3 - 4| = 1</code>). <code>5 2 4</code> غير ممكن لأن <code>|5 - 2| = 3</code>.
+    (د) <code>c</code> يتحدّد من <code>a</code> و <code>b</code>، فعدد الأسطر <code>4 × 3 = 12</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">نرد غير عادل <span class="lvl l4">تحدٍّ</span> <span class="type">احتمالات</span></div>
+  (أ) ما القيم الممكنة لـ <code>Math.Min(rnd.Next(1, 9), 6)</code>؟ وما احتمال كل قيمة؟<br>
+  (ب) اكتبوا تعبيرًا بسطر واحد (بلا شروط) يعطي نردًا من 1 إلى 6، يكون فيه احتمال ظهور 1 أكبر بثلاث مرّات من احتمال كل واحد من 2..6.
+  <span class="note">تلميح: فكّروا في <code>Math.Max</code>.</span>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>rnd.Next(1, 9)</code> يعطي 1..8 بالتساوي (احتمال <code>1/8</code> لكل قيمة). القيم 6 و 7 و 8 تصبح 6. إذن القيم 1..6: لكلّ من 1..5 احتمال <code>1/8</code>، وللقيمة 6 احتمال <code>3/8</code>.
+    (ب) <code>Math.Max(rnd.Next(-1, 7), 1)</code>: <code>Next(-1, 7)</code> يعطي ثماني قيم -1..6، والقيم -1 و 0 و 1 تصبح 1. فاحتمال 1 هو <code>3/8</code> ولكلّ من 2..6 احتمال <code>1/8</code>.
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع وجدول تعابير، وسؤال «ما هدف الشيفرة»، وسؤال أخطاء، وسؤال قيم ممكنة. كل الأسئلة جديدة وليست من شرائح الدرس، ولا تحتاج إلى شروط.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

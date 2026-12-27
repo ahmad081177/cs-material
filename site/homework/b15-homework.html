@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B15 المصفوفات أحادية البعد</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: المصفوفات أحادية البعد</h1>
+    <div class="sub">الدرس B15 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. العملية <code>Print(int[] arr)</code> تطبع حدود المصفوفة في سطر واحد.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">حالة المصفوفة بعد كل سطر <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int[] a = new int[5];
+a[0] = 3;
+a[2] = a[0] * 2;
+a[4] = a[2] - a[1];
+a[1] = a[4] + a[a[0]];
+a[a.Length - 2] = a.Length;</pre>
+    <table class="tr"><tr><th>السطر</th><th>a[0]</th><th>a[1]</th><th>a[2]</th><th>a[3]</th><th>a[4]</th></tr>
+      <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>a[0]</th><th>a[1]</th><th>a[2]</th><th>a[3]</th><th>a[4]</th></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>2</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>3</td><td>3</td><td>0</td><td>6</td><td>0</td><td>0</td></tr>
+      <tr><td>4</td><td>3</td><td>0</td><td>6</td><td>0</td><td>6</td></tr>
+      <tr><td>5</td><td>3</td><td>6</td><td>6</td><td>0</td><td>6</td></tr>
+      <tr><td>6</td><td>3</td><td>6</td><td>6</td><td>5</td><td>6</td></tr></table>
+    <span class="note">السطر 5: <code>a[a[0]]</code> هو <code>a[3]</code> وقيمته 0. السطر 6: <code>a[5 - 2]</code> أي <code>a[3] = 5</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">ما القيمة؟ <span class="lvl l1">سهل</span> <span class="type">مصفوفات من أنماط مختلفة</span></div>
+  <pre>double[] p = {2.5, 4, 1.25, 8};
+string[] w = {"cat", "lion", "ox"};
+bool[] f = new bool[3];</pre>
+  <div class="two">
+    <div>(أ) <code>p.Length</code><br>(ب) <code>p[p.Length - 1]</code><br>(ج) <code>w[1].Length</code><br>(د) <code>w[2][1]</code></div>
+    <div>(هـ) <code>w[0] + w[2]</code><br>(و) <code>f[1]</code><br>(ز) <code>p[4]</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>4</code> · (ب) <code>8</code> · (ج) <code>4</code> · (د) <code>'x'</code> (الرمز في المؤشّر 1 من <code>"ox"</code>) · (هـ) <code>"catox"</code> · (و) <code>False</code> (القيمة الابتدائية) · (ز) لا توجد خانة 4: <code>IndexOutOfRangeException</code> في زمن التشغيل.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">العملية Range <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static int[] Range(int from, int to)</code> (حيث <code>from &lt;= to</code>) تُرجِع مصفوفة جديدة فيها كل الأعداد الصحيحة من <code>from</code> إلى <code>to</code> بالترتيب.
+  <br><span class="note">أمثلة: <code>Range(3, 7) ← {3, 4, 5, 6, 7}</code> · <code>Range(-2, 1) ← {-2, -1, 0, 1}</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int[] Range(int from, int to)
+{
+    int[] res = new int[to - from + 1];
+    for (int i = 0; i &lt; res.Length; i++)
+        res[i] = from + i;
+    return res;
+}</pre>
+    <span class="note">الحجم <code>to - from + 1</code> (الطرفان مشمولان). الخانة <code>i</code> فيها <code>from + i</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">عملية تغيّر المصفوفة <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static void Step(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+        arr[i] = arr[i + 1] - arr[i];
+}
+// in Main:
+int[] v = {2, 5, 9, 4, 7};
+Step(v);
+Print(v);</pre>
+    <div>
+      (أ) اكتبوا المصفوفة بعد كل دورة:
+      <table class="tr"><tr><th>i</th><th>v بعد الدورة</th></tr>
+        <tr><td>0</td><td style="min-width:140px"></td></tr><tr><td>1</td><td></td></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td></td></tr></table>
+      (ب) ماذا يُطبع؟ ولماذا ظهر التغيير في <code>Main</code>؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>i</th><th>v بعد الدورة</th></tr>
+      <tr><td>0</td><td>3 5 9 4 7</td></tr><tr><td>1</td><td>3 4 9 4 7</td></tr><tr><td>2</td><td>3 4 -5 4 7</td></tr><tr><td>3</td><td>3 4 -5 3 7</td></tr></table>
+    (ب) يُطبع <code>3 4 -5 3 7</code>. العملية تستقبل <b>توجيهًا</b> إلى المصفوفة نفسها، فكل تغيير على <code>arr[i]</code> هو تغيير على <code>v</code>.
+    <span class="note">الخانة الأخيرة لا تتغيّر لأن الحلقة تتوقّف عند <code>Length - 1</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تعمل العملية؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف العملية</span></div>
+  <div class="two">
+<pre>static int[] Foo(int[] a)
+{
+    int[] r = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        r[i] = a[(i + 1) % a.Length];
+    return r;
+}</pre>
+    <div>(أ) ماذا تُرجِع <code>Foo({4, 1, 7, 3})</code>؟<br>(ب) وماذا تُرجِع <code>Foo({9})</code>؟<br>(ج) ما هدف العملية؟<br>(د) هل تتغيّر المصفوفة <code>a</code>؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>r[0] = a[1]</code>، <code>r[1] = a[2]</code>، <code>r[2] = a[3]</code>، <code>r[3] = a[4 % 4] = a[0]</code> ← <code>{1, 7, 3, 4}</code>. (ب) <code>{9}</code> لأن <code>1 % 1 = 0</code>.
+    (ج) تُرجِع مصفوفة <b>جديدة</b> فيها الحدود مُزاحة خانة واحدة إلى اليسار بشكل دائري (الأوّل ينتقل إلى الآخر). (د) لا، نكتب في <code>r</code> فقط.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">مصفوفة نصوص ومصفوفة رموز <span class="lvl l2">متوسط</span> <span class="type">كتابة (بندان)</span></div>
+  (أ) اكتبوا <code>static int[] Lengths(string[] words)</code> تُرجِع مصفوفة جديدة فيها طول كل كلمة في المؤشّر نفسه.<br>
+  (ب) اكتبوا <code>static char[] FirstLetters(string[] words)</code> تُرجِع مصفوفة رموز فيها الحرف الأوّل من كل كلمة (الكلمات ليست فارغة).<br>
+  (ج) ماذا تُرجِع كل عملية للمصفوفة <code>{"Haifa", "Akko", "Nazareth"}</code>؟ واكتبوا حلقة <code>foreach</code> تطبع رموز (ب) متلاصقة.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int[] Lengths(string[] words)
+{
+    int[] res = new int[words.Length];
+    for (int i = 0; i &lt; words.Length; i++)
+        res[i] = words[i].Length;
+    return res;
+}
+static char[] FirstLetters(string[] words)
+{
+    char[] res = new char[words.Length];
+    for (int i = 0; i &lt; words.Length; i++)
+        res[i] = words[i][0];
+    return res;
+}
+// (c)
+string[] names = {"Haifa", "Akko", "Nazareth"};
+char[] letters = FirstLetters(names);
+foreach (char c in letters)
+    Console.Write(c);</pre>
+    <span class="note">(ج) <code>Lengths ← {5, 4, 8}</code> · <code>FirstLetters ← {'H', 'A', 'N'}</code>، وتُطبع <code>HAN</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدوا الخطأ وأصلحوه <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  <div class="two">
+<pre>// (a) fill with 1 4 9 16
+int[] arr = new int[4];
+for (int i = 1; i &lt;= arr.Length; i++)
+    arr[i] = i * i;
+
+// (b) set all cells to 0
+static void Reset(int[] arr)
+{
+    foreach (int v in arr)
+        v = 0;
+}</pre>
+<pre>// (c) return a NEW array with every
+//     element doubled; arr must not change
+static int[] Doubled(int[] arr)
+{
+    int[] res = arr;
+    for (int i = 0; i &lt; arr.Length; i++)
+        res[i] = arr[i] * 2;
+    return res;
+}</pre>
+  </div>
+  لكل بند: ما نوع الخطأ (ترجمة، زمن تشغيل، منطقي)؟ وكيف نصلحه؟
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) زمن تشغيل: عند <code>i = 4</code> لا توجد خانة 4. الصحيح: <code>for (int i = 0; i &lt; arr.Length; i++) arr[i] = (i + 1) * (i + 1);</code><br>
+    (ب) خطأ برمجيّ: متغيّر <code>foreach</code> للقراءة فقط. الصحيح: <code>for (int i = 0; i &lt; arr.Length; i++) arr[i] = 0;</code><br>
+    (ج) منطقي: <code>res = arr</code> لا ينشئ مصفوفة جديدة، فتتغيّر <code>arr</code> الأصلية. الصحيح: <code>int[] res = new int[arr.Length];</code>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">توجيهات وتمرير <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static void Update(int[] arr, int x)
+{
+    arr[0] = arr[0] + x;
+    x = x * 2;
+    arr = new int[2];
+    arr[1] = x;
+}
+// in Main:
+int[] a = {5, 8};
+int k = 3;
+Update(a, k);
+Console.WriteLine(a[0] + " " + a[1] + " " + k);
+int[] b = a;
+Update(b, a[1]);
+Console.WriteLine(a[0] + " " + a[1] + " " + b[0]);</pre>
+    <div>ماذا يُطبع في السطرين؟ ارسموا الذاكرة: إلى أين يشير <code>arr</code> قبل السطر <code>arr = new int[2]</code> وبعده؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    الاستدعاء الأوّل: <code>arr</code> يشير إلى <code>a</code>، فيصير <code>a[0] = 8</code>. ثم <code>x = 6</code> (نسخة)، ثم <code>arr</code> يشير إلى مصفوفة جديدة ولا يمسّ <code>a</code>. يُطبع <code>8 8 3</code>.<br>
+    <code>b</code> اسم ثانٍ لـ <code>a</code>. الاستدعاء الثاني بـ <code>x = 8</code>: <code>a[0] = 8 + 8 = 16</code>. يُطبع <code>16 8 16</code>.
+    <span class="note">تغيير <b>خانة</b> عبر البارامتر يظهر في الخارج؛ أمّا إسناد مصفوفة جديدة إلى البارامتر فلا.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">تكرار المصفوفة <span class="lvl l3">صعب</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static int[] Repeat(int[] arr, int k)</code> (حيث <code>k &gt;= 1</code> والمصفوفة ليست فارغة) تُرجِع مصفوفة جديدة فيها حدود <code>arr</code> مكرّرة <code>k</code> مرّات متتالية. استعملوا <b>حلقة واحدة</b> فقط.
+  <br><span class="note">أمثلة: <code>Repeat({1, 2, 3}, 2) ← {1, 2, 3, 1, 2, 3}</code> · <code>Repeat({7, 4}, 3) ← {7, 4, 7, 4, 7, 4}</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int[] Repeat(int[] arr, int k)
+{
+    int[] res = new int[arr.Length * k];
+    for (int i = 0; i &lt; res.Length; i++)
+        res[i] = arr[i % arr.Length];
+    return res;
+}</pre>
+    <span class="note">المؤشّر <code>i % arr.Length</code> يعود إلى 0 كلما انتهت نسخة: للمثال الأوّل 0، 1، 2، 0، 1، 2.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">عدد ← مصفوفة أرقام ← عدد <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة (3 عمليات)</span></div>
+  (أ) اكتبوا <code>static int[] ToDigits(int n)</code> (<code>n &gt; 0</code>) تُرجِع مصفوفة أرقام العدد بالترتيب من اليسار: <code>ToDigits(4075) ← {4, 0, 7, 5}</code>. تلميح: احسبوا عدد الأرقام أوّلًا.<br>
+  (ب) اكتبوا <code>static int FromDigits(int[] d)</code> التي تعمل العكس: <code>FromDigits({4, 0, 7, 5}) ← 4075</code>.<br>
+  (ج) اكتبوا <code>static int SwapEnds(int n)</code> تُرجِع العدد بعد تبديل رقمه الأوّل برقمه الأخير، باستعمال (أ) و(ب). ماذا تُرجِع <code>SwapEnds(4075)</code> و <code>SwapEnds(4070)</code>؟
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int[] ToDigits(int n)
+{
+    int len = 0;
+    int t = n;
+    while (t &gt; 0)
+    {
+        len++;
+        t = t / 10;
+    }
+    int[] d = new int[len];
+    for (int i = len - 1; i &gt;= 0; i--)
+    {
+        d[i] = n % 10;
+        n = n / 10;
+    }
+    return d;
+}
+static int FromDigits(int[] d)
+{
+    int n = 0;
+    for (int i = 0; i &lt; d.Length; i++)
+        n = n * 10 + d[i];
+    return n;
+}
+static int SwapEnds(int n)
+{
+    int[] d = ToDigits(n);
+    int t = d[0];
+    d[0] = d[d.Length - 1];
+    d[d.Length - 1] = t;
+    return FromDigits(d);
+}</pre>
+    <span class="note">نملأ من الخانة الأخيرة لأن <code>% 10</code> يعطي الآحاد أوّلًا. <code>SwapEnds(4075) ← 5074</code> · <code>SwapEnds(4070) ← 74</code> (المصفوفة <code>{0, 0, 7, 4}</code>، والأصفار في البداية لا تظهر في العدد).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع (1، 4، 8)، وسؤال «ما هدف العملية»، وسؤال أخطاء، ومصفوفات <code>string[]</code> و <code>char[]</code> (2، 6). كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

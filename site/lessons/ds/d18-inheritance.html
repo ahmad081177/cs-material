@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التوريث: فئة أساس وفئة وارثة</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="18">
+<meta name="lesson:id" content="D18">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="التوريث في C#: فئة أساس وفئة وارثة، علاقة «هو» مقابل الاحتواء، الصفات المحميّة protected، العمليات البنائية مع base(...) وترتيب تنفيذها، والمخطّط الهرميّ.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>التوريث: فئة أساس وفئة وارثة</h1>
+  <div class="sub">نكتب الصفات المشتركة مرة واحدة: <span class="en">class Car : Vehicle</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D18</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>فئتان... ونصف الشيفرة مكرّر</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Car
+{
+    private string plate;
+    private int wheels;
+    private int seats;
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+    <pre class="code xs">
+class Truck
+{
+    private string plate;
+    private int wheels;
+    private double load;
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+  </div>
+  <p class="fragment">ما المكرّر؟ الصفتان <code class="i">plate</code> و <code class="i">wheels</code> وعمليتا القراءة. ولو أضفنا حافلة ودرّاجة نارية لكرّرناها أربع مرات، وكل تعديل يجب أن يتمّ في أربعة أماكن.</p>
+  <div class="callout fragment"><b class="h">الفكرة</b>نكتب ما هو مشترك <b>مرة واحدة</b> في فئة عامة <code class="i">Vehicle</code> (مركبة)، وكل فئة خاصة «ترثه» وتضيف ما يميّزها فقط. هذا هو <span class="term">التوريث<span class="en">Inheritance</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة فئة وارثة <code class="i">class Car : Vehicle</code> تضيف صفات وعمليات خاصة بها.</li>
+    <li class="fragment">التمييز بين علاقة «هو» (توريث) وعلاقة «يحتوي» (احتواء)، ورسم <b>المخطّط الهرميّ</b> كما في الامتحان.</li>
+    <li class="fragment">اختيار <code class="i">private</code> أو <code class="i">protected</code> لصفات الفئة الأساس، وتعليل الاختيار.</li>
+    <li class="fragment">كتابة عمليات بنائية مع <code class="i">: base(...)</code> وتتبّع ترتيب تنفيذها، حتى في توريث من عدّة مستويات.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">لماذا هذا مهم؟</b>في الفصل الثاني من نموذج 899271: السؤال 10 يبدأ برسم المخطّط الهرميّ وكتابة عناوين الفئات وصفاتها، والسؤال 11 يطلب كتابة عمليات بنائية تُنتج مخرجات معطاة.</div>
+  <p class="small fragment"><b>المصطلحات:</b> الفئة الأساس، الفئة الوارثة، إعادة تعريف (override)، تحميل زائد… مصطلحات تعليمية؛ في الامتحان تظهر هذه الأفكار في الكود فقط. أمّا كلمات الامتحان فهي: توريث، احتواء، مخطّط هرميّ، عناوين الفئات وصفاتها، نوع الكائن ونوع التوجيه، الكود سليم/غير سليم.</p>
+</section>
+
+<!-- 4 ========== SYNTAX ========== -->
+<section class="slide">
+  <h2>الفئة الأساس والفئة الوارثة</h2>
+  <p class="small"><code class="i">Vehicle</code> هي <span class="term">الفئة الأساس<span class="en">Base class</span></span>، و <code class="i">Car</code> هي <span class="term">الفئة الوارثة<span class="en">Derived class</span></span>.</p>
+  <div class="cols">
+    <pre class="code xs">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+    }
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+    <pre class="code xs" data-walk="1|3|4|8"
+         data-caps="Car : Vehicle تعني: Car ترث من Vehicle (تُقرأ «Car هي Vehicle»)|تضيف صفة خاصة بها فقط: seats. أمّا plate و wheels فموروثتان|تستدعي العملية البنائية للأساس (نشرحها بعد قليل)|تضيف عملية خاصة بها: GetSeats">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public int GetSeats() { return seats; }
+}
+    </pre>
+  </div>
+  <p class="small fragment">لم نكتب في <code class="i">Car</code> الصفتين <code class="i">plate</code> و <code class="i">wheels</code> ولا <code class="i">GetPlate()</code>: كلها موجودة فيها بالتوريث.</p>
+</section>
+
+<!-- 5 ========== WHAT IS INHERITED ========== -->
+<section class="slide">
+  <h2>ماذا ترث الفئة الوارثة؟</h2>
+  <p class="small">نضيف <code class="i">Truck : Vehicle</code> بصفة <code class="i">load</code> (حمولة) وعمليتها البنائية <code class="i">Truck(string plate, double load) : base(plate, 6)</code> (للشاحنة دائمًا 6 عجلات).</p>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs">
+Car c = new Car("11-222-33", 5);
+Truck t = new Truck("44-555-66", 20);
+Console.WriteLine(c.GetPlate() + " " + c.GetSeats());
+Console.WriteLine(t.GetPlate() + " " + t.GetWheels());
+      </pre>
+      <div class="out fragment">11-222-33 5
+44-555-66 6</div>
+    </div>
+    <div class="viz fragment">
+      <div class="frame cur"><b>Car</b><br>plate = "11-222-33"<br>wheels = 4<br>seats = 5</div>
+      <div class="frame cur"><b>Truck</b><br>plate = "44-555-66"<br>wheels = 6<br>load = 20</div>
+    </div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><b>تُورَث:</b> كل الصفات وكل العمليات. نستدعي <code class="i">c.GetPlate()</code> على كائن <code class="i">Car</code> كأنها كُتبت فيه.</li>
+    <li class="fragment"><b>لا تُورَث:</b> العمليات البنائية. لكل فئة عملياتها البنائية الخاصة.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== IS-A vs HAS-A ========== -->
+<section class="slide">
+  <h2>علاقة «هو» أم علاقة «يحتوي»؟</h2>
+  <div class="cols wide-l">
+    <table class="cmp">
+      <tr><th>الجملة</th><th>العلاقة</th><th>في <span class="en">C#</span></th></tr>
+      <tr class="fragment"><td>السيارة <b>هي</b> مركبة</td><td>توريث</td><td class="ltr"><code class="i">class Car : Vehicle</code></td></tr>
+      <tr class="fragment"><td>الشاحنة <b>هي</b> مركبة</td><td>توريث</td><td class="ltr"><code class="i">class Truck : Vehicle</code></td></tr>
+      <tr class="fragment"><td>الكراج <b>يحتوي</b> مركبات</td><td>احتواء</td><td class="ltr"><code class="i">Vehicle[] arr</code> صفة في <code class="i">Garage</code></td></tr>
+      <tr class="fragment"><td>المركبة <b>لها</b> لوحة</td><td>صفة</td><td class="ltr"><code class="i">string plate</code></td></tr>
+    </table>
+    <pre class="code xs fragment">
+class Garage
+{
+    private Vehicle[] arr;
+    private int count;
+}
+    </pre>
+  </div>
+  <div class="callout fragment"><b class="h">الاختبار</b>إذا صحّت الجملة «كل X <b>هو</b> Y» فهي <span class="term">علاقة «هو»<span class="en">is-a</span></span>: توريث <code class="i">X : Y</code>. وإذا قلنا «X <b>يحتوي</b> Y» فهذا <span class="term">الاحتواء<span class="en">containment, has-a</span></span>: صفة من النمط Y داخل X. الكراج ليس مركبة!</div>
+</section>
+
+<!-- 7 ========== HIERARCHY DIAGRAM ========== -->
+<section class="slide">
+  <h2>المخطّط الهرميّ</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><span class="term">المخطّط الهرميّ<span class="en">hierarchy diagram</span></span> يرسم الفئات والعلاقات بينها، كما يُطلب في السؤال 10.</p>
+      <ul class="small">
+        <li class="fragment"><b>توريث:</b> سهم يخرج <b>من الفئة الوارثة</b> ويشير <b>إلى الفئة الأساس</b> (من <code class="i">Car</code> إلى <code class="i">Vehicle</code>).</li>
+        <li class="fragment"><b>احتواء:</b> خطّ مختلف، عليه معيّن عند <b>الفئة التي تحتوي</b> (<code class="i">Garage</code>).</li>
+        <li class="fragment">الأساس في الأعلى، والوارثات تحته. فئتان ترثان الأساس نفسه = سهمان إليه.</li>
+      </ul>
+    </div>
+    <div class="center">
+      <svg width="560" height="270" viewBox="0 0 560 270" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+        <defs>
+          <marker id="d18m1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+        </defs>
+        <rect x="300" y="20" width="150" height="50" rx="8"/>
+        <rect x="200" y="200" width="130" height="50" rx="8"/>
+        <rect x="410" y="200" width="130" height="50" rx="8"/>
+        <rect x="20" y="20" width="150" height="50" rx="8"/>
+        <line x1="265" y1="200" x2="350" y2="74" marker-end="url(#d18m1)"/>
+        <line x1="475" y1="200" x2="400" y2="74" marker-end="url(#d18m1)"/>
+        <polygon points="170,45 186,36 202,45 186,54" fill="currentColor"/>
+        <line x1="202" y1="45" x2="300" y2="45"/>
+        <g fill="currentColor" stroke="none" text-anchor="middle" font-size="24">
+          <text x="375" y="53">Vehicle</text>
+          <text x="265" y="233">Car</text>
+          <text x="475" y="233">Truck</text>
+          <text x="95" y="53">Garage</text>
+          <text x="251" y="30" font-size="18">يحتوي</text>
+          <text x="95" y="98" font-size="17">Vehicle[] arr</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">أيّ زوج من الفئات يمثّله <b>التوريث</b>؟</div>
+    <button class="opt">مكتبة <span class="en">Library</span> وكتاب <span class="en">Book</span></button>
+    <button class="opt">طالب <span class="en">Student</span> وشخص <span class="en">Person</span></button>
+    <button class="opt">سيارة <span class="en">Car</span> ومحرّك <span class="en">Engine</span></button>
+    <div class="why callout ok">«كل طالب <b>هو</b> شخص» ← <code class="i">class Student : Person</code>. أمّا المكتبة فتحتوي كتبًا، والسيارة تحتوي محرّكًا: احتواء.</div>
+  </div>
+</section>
+
+<!-- 9 ========== PRIVATE vs PROTECTED ========== -->
+<section class="slide">
+  <h2>لماذا <code class="i">protected</code> وليس <code class="i">private</code>؟</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// in Car
+public string Info()
+{
+    return plate + " seats=" + seats;
+}
+    </pre>
+    <div>
+      <p class="small">إذا كانت <code class="i">plate</code> في <code class="i">Vehicle</code> صفة <code class="i">private</code>:</p>
+      <div class="out fragment small">خطأ برمجيّ: الصفة Vehicle.plate غير متاحة (private)</div>
+      <p class="small fragment">مع <code class="i">protected</code> تُترجَم، و <code class="i">c.Info()</code> تُرجِع:</p>
+      <div class="out fragment">11-222-33 seats=5</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">الفكرة</b>الصفة <code class="i">private</code> <b>موجودة</b> في كائن <code class="i">Car</code> لكن لا يمكن ذكر اسمها في <code class="i">Car</code>. الصفة <span class="term">المحميّة<span class="en">protected</span></span> تفتح الباب للفئات الوارثة فقط، وتبقى مغلقة أمام بقية البرنامج.</div>
+</section>
+
+<!-- 10 ========== ACCESS TABLE ========== -->
+<section class="slide">
+  <h2>من يستطيع الوصول؟ ثلاثة <span class="term">محدِّدات وصول<span class="en">access modifiers</span></span></h2>
+  <table class="cmp">
+    <tr><th></th><th>داخل <code class="i">Vehicle</code></th><th>داخل <code class="i">Car</code> (وارثة)</th><th>من <code class="i">Main</code> (فئة أخرى)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">private</code></td><td>✓</td><td>✗</td><td>✗</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">protected</code></td><td>✓</td><td>✓</td><td>✗</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">public</code></td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </table>
+  <ul class="small">
+    <li class="fragment">من <code class="i">Main</code>: <code class="i">c.plate</code> ← خطأ برمجيّ، حتى لو كانت <code class="i">protected</code>. نستعمل <code class="i">c.GetPlate()</code>.</li>
+    <li class="fragment">القاعدة في هذا المسار: صفات الأساس التي ستحتاجها الوارثات ← <code class="i">protected</code>؛ صفات الوارثة الأخيرة ← <code class="i">private</code>.</li>
+    <li class="fragment">إذا بقيت صفة الأساس <code class="i">private</code>، تصل إليها الوارثة عبر عملية عامة: <code class="i">GetPlate()</code>.</li>
+  </ul>
+</section>
+
+<!-- 11 ========== BASE(...) WALK ========== -->
+<section class="slide">
+  <h2>العملية البنائية في الوارثة: <code class="i">: base(...)</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum" data-walk="12|7|1-5|8-10"
+         data-caps="new Car(...) تستدعي العملية البنائية لـ Car|قبل تنفيذ جسم Car: الجزء base(plate, 4) يستدعي العملية البنائية لـ Vehicle|عملية Vehicle تملأ plate و wheels|ثم نعود وننفّذ جسم Car: seats = 5">
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+}
+// ...
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+}
+// in Main:
+Car c = new Car("11-222-33", 5);
+    </pre>
+    <div>
+      <div class="callout"><b class="h">القاعدة</b>العملية البنائية للأساس تعمل <b>دائمًا أولًا</b>: الجزء الموروث يُبنى قبل الجزء الجديد.</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">: base(...)</code> تُكتب بعد رأس العملية، كما كتبنا <code class="i">: this(...)</code> في B22.</li>
+        <li class="fragment">القيم الممرّرة: بارامترات (<code class="i">plate</code>) أو ثوابت (<code class="i">4</code>).</li>
+        <li class="fragment">هي التي تختار <b>أيّ</b> عملية بنائية للأساس ستعمل.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== ORDER WITH PRINTS ========== -->
+<section class="slide">
+  <h2>نرى الترتيب بأعيننا: نضيف سطر طباعة</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+    Console.WriteLine("Vehicle: " + plate);
+}
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+    Console.WriteLine("Car: " + seats);
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Car c = new Car("11-222-33", 5);
+      </pre>
+      <p class="small fragment">توقّعوا قبل أن نكشف: أيّ سطر يُطبع أولًا؟</p>
+      <div class="out fragment">Vehicle: 11-222-33
+Car: 5</div>
+      <p class="small fragment">تنويع: <code class="i">new Truck("44-555-66", 20)</code> (لا طباعة في جسم <code class="i">Truck</code>):</p>
+      <div class="out fragment">Vehicle: 44-555-66</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== TRACE TABLE ========== -->
+<section class="slide">
+  <h2>جدول تتبّع: <code class="i">new Car("11-222-33", 5)</code></h2>
+  <table class="trace sm">
+    <tr><th>#</th><th>ماذا يحدث؟</th><th>plate</th><th>wheels</th><th>seats</th><th>يُطبع</th></tr>
+    <tr><td>1</td><td>يُحجَز الكائن بقيم ابتدائية</td><td class="chg">null</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+    <tr><td>2</td><td>تُستدعى <code class="i">Car(...)</code> ← تقفز فورًا إلى <code class="i">base("11-222-33", 4)</code></td><td>null</td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>3</td><td class="ltr"><code class="i">this.plate = plate</code></td><td class="chg">"11-222-33"</td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>4</td><td class="ltr"><code class="i">this.wheels = wheels</code></td><td>"11-222-33"</td><td class="chg">4</td><td>0</td><td></td></tr>
+    <tr><td>5</td><td>طباعة في <code class="i">Vehicle</code></td><td>"11-222-33"</td><td>4</td><td>0</td><td class="ltr"><code class="i">Vehicle: 11-222-33</code></td></tr>
+    <tr><td>6</td><td>العودة إلى جسم <code class="i">Car</code>: <code class="i">this.seats = seats</code></td><td>"11-222-33"</td><td>4</td><td class="chg">5</td><td></td></tr>
+    <tr><td>7</td><td>طباعة في <code class="i">Car</code></td><td>"11-222-33"</td><td>4</td><td>5</td><td class="ltr"><code class="i">Car: 5</code></td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">النمط</b>«نصعد» إلى الأساس أولًا، ثم «ننزل» لننهي جسم الوارثة.</div>
+</section>
+
+<!-- 14 ========== OMITTED BASE ========== -->
+<section class="slide">
+  <h2>نسينا <code class="i">: base(...)</code>؟ تُستدعى العملية البنائية بلا بارامترات</h2>
+  <div class="cols">
+    <pre class="code xs">
+// in Vehicle
+public Vehicle()
+{
+    plate = "none";
+    wheels = 4;
+    Console.WriteLine("Vehicle()");
+}
+    </pre>
+    <pre class="code xs">
+// in Car: no base(...)
+public Car(int seats)
+{
+    this.seats = seats;
+    Console.WriteLine("Car: " + seats);
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <pre class="code xs">
+Car c = new Car(7);
+Console.WriteLine(c.GetPlate());
+    </pre>
+    <div class="out fragment">Vehicle()
+Car: 7
+none</div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>إذا لم نكتب <code class="i">: base(...)</code> يضيف المترجم <code class="i">: base()</code> بنفسه، أي يستدعي العملية البنائية للأساس <b>التي بلا بارامترات</b>. الأساس يعمل أولًا في كل الأحوال.</div>
+</section>
+
+<!-- 15 ========== COMPILE ERROR ========== -->
+<section class="slide">
+  <h2>... وإذا لم تكن للأساس عملية بنائية بلا بارامترات؟</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// Vehicle has ONLY Vehicle(string plate, int wheels)
+public Car(int seats)
+{
+    this.seats = seats;
+}
+    </pre>
+    <div class="out fragment small">خطأ برمجيّ: لا توجد عملية بنائية Vehicle() بلا بارامترات، والعملية Vehicle(string, int) تحتاج قيمًا</div>
+  </div>
+  <p class="small fragment">الكود غير سليم: المترجم يحاول <code class="i">: base()</code> ولا يجد <code class="i">Vehicle()</code>. (يحدث الخطأ نفسه إذا لم نكتب في <code class="i">Car</code> أيّ عملية بنائية، لأن الخفيّة تستدعي <code class="i">base()</code> أيضًا.)</p>
+  <div class="callout ok fragment"><b class="h">إصلاحان</b>1) نكتب صراحةً <code class="i">public Car(int seats) : base("none", 4)</code>. 2) أو نضيف إلى <code class="i">Vehicle</code> عملية بنائية بلا بارامترات.</div>
+</section>
+
+<!-- 16 ========== DERIVED ADDS METHODS ========== -->
+<section class="slide">
+  <h2>الوارثة تضيف عمليات خاصة بها</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Truck : Vehicle
+{
+    private double load;
+    public Truck(string plate, double load) : base(plate, 6)
+    {
+        this.load = load;
+    }
+    public double GetLoad() { return load; }
+    public bool IsHeavy() { return wheels &gt; 4 &amp;&amp; load &gt; 10; }
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Truck t = new Truck("44-555-66", 20);
+Console.WriteLine(t.GetPlate());
+Console.WriteLine(t.GetLoad());
+Console.WriteLine(t.IsHeavy());
+      </pre>
+      <div class="out fragment">44-555-66
+20
+True</div>
+    </div>
+  </div>
+  <p class="small fragment"><code class="i">IsHeavy</code> تستعمل <code class="i">wheels</code> الموروثة مباشرة (لأنها <code class="i">protected</code>). (العمليات البنائية هنا بلا أسطر طباعة.)</p>
+  <div class="callout warn fragment"><b class="h">الاتجاه المعاكس لا يعمل</b>الأساس لا يعرف ما أضافته الوارثات: <code class="i">Vehicle v = new Vehicle("77-888-99", 2);</code> ثم <code class="i">v.GetLoad()</code> ← خطأ برمجيّ: لا توجد في <code class="i">Vehicle</code> عملية <code class="i">GetLoad</code>.</div>
+</section>
+
+<!-- 17 ========== MULTI-LEVEL ========== -->
+<section class="slide">
+  <h2><span class="term">توريث متعدّد المستويات<span class="en">multi-level</span></span>: <code class="i">A ← B ← C</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class A
+{
+    public A() { Console.WriteLine("A"); }
+}
+class B : A
+{
+    public B() { Console.WriteLine("B"); }
+}
+class C : B
+{
+    public C() { Console.WriteLine("C"); }
+}
+    </pre>
+    <div class="cols">
+      <div class="center">
+        <svg width="170" height="270" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+          <defs>
+            <marker id="d18m2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+          </defs>
+          <rect x="35" y="10" width="100" height="46" rx="8"/>
+          <rect x="35" y="112" width="100" height="46" rx="8"/>
+          <rect x="35" y="214" width="100" height="46" rx="8"/>
+          <line x1="85" y1="112" x2="85" y2="60" marker-end="url(#d18m2)"/>
+          <line x1="85" y1="214" x2="85" y2="162" marker-end="url(#d18m2)"/>
+          <g fill="currentColor" stroke="none" text-anchor="middle" font-size="24">
+            <text x="85" y="41">A</text>
+            <text x="85" y="143">B</text>
+            <text x="85" y="245">C</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <p class="small"><code class="i">new C();</code></p>
+        <div class="out fragment">A
+B
+C</div>
+        <p class="small fragment"><code class="i">new B();</code></p>
+        <div class="out fragment">A
+B</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">القاعدة</b>كل فئة تستدعي عملية <b>أبيها المباشر</b> فقط: <code class="i">C</code> تستدعي <code class="i">B</code>، و <code class="i">B</code> تستدعي <code class="i">A</code>. فتُطبع من الأعلى إلى الأسفل: الجدّ، ثم الأب، ثم الابن. وكائن <code class="i">C</code> يحمل صفات الثلاثة.</div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>الصحيح / النتيجة</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">class Car extends Vehicle</code></td><td>هذا <span class="en">Java</span>. في <span class="en">C#</span>: <code class="i">class Car : Vehicle</code></td></tr>
+    <tr class="fragment"><td>تكرار <code class="i">plate</code> و <code class="i">wheels</code> في <code class="i">Car</code></td><td>هما موروثتان أصلًا؛ التكرار يصنع صفة ثانية بالاسم نفسه. لا تكرّروا</td></tr>
+    <tr class="fragment"><td>نسيان <code class="i">: base(...)</code> والأساس بلا عملية بنائية بلا بارامترات</td><td>خطأ برمجيّ: لا توجد <code class="i">Vehicle()</code></td></tr>
+    <tr class="fragment"><td>كتابة <code class="i">base(plate, 4);</code> <b>داخل</b> الجسم</td><td>خطأ برمجيّ. مكانها بعد الرأس: <code class="i">... ) : base(plate, 4)</code></td></tr>
+    <tr class="fragment"><td>صفة الأساس <code class="i">private</code> واستعمالها في الوارثة</td><td>خطأ برمجيّ: نجعلها <code class="i">protected</code> أو نستعمل <code class="i">Get</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">class Garage : Vehicle</code></td><td>الكراج ليس مركبة! احتواء: <code class="i">Vehicle[] arr</code></td></tr>
+    <tr class="fragment"><td>«جسم الوارثة يعمل أولًا»</td><td>العكس: الأساس أولًا دائمًا</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">للفئة <code class="i">Vehicle</code> عملية بنائية واحدة فقط: <code class="i">Vehicle(string plate, int wheels)</code>. أيّ عملية بنائية في <code class="i">Car</code> <b>تُترجَم</b>؟</div>
+    <button class="opt ltr">public Car(int s) { seats = s; }</button>
+    <button class="opt ltr">public Car(int s) : base("none", 4) { seats = s; }</button>
+    <button class="opt ltr">public Car(int s) { base("none", 4); seats = s; }</button>
+    <div class="why callout ok">الأولى: المترجم يضيف <code class="i">: base()</code> ولا توجد <code class="i">Vehicle()</code> ← خطأ برمجيّ. الثالثة: <code class="i">base(...)</code> لا تُكتب داخل الجسم. الثانية صحيحة.</div>
+  </div>
+</section>
+
+<!-- 20 ========== EXAM 1 (Q11a style) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <ul class="small">
+    <li><code class="i">Vehicle</code>: صفتان <code class="i">protected</code>: <code class="i">plate</code>، <code class="i">wheels</code>. عمليتان بنائيتان: <code class="i">Vehicle()</code> و <code class="i">Vehicle(string plate, int wheels)</code>. والعملية <code class="i">Describe()</code> تُرجِع <code class="i">plate + "," + wheels</code>.</li>
+    <li><code class="i">Car : Vehicle</code>: صفة <code class="i">private int seats</code>. عمليتان بنائيتان: <code class="i">Car(string plate, int seats)</code> و <code class="i">Car(int seats)</code>. والعملية <code class="i">CarInfo()</code> تُرجِع <code class="i">Describe() + "," + seats</code>.</li>
+  </ul>
+  <p class="small">اكتبوا العمليات البنائية الأربع بحيث تُطبَع المخرجات المعطاة. لا تضيفوا عمليات أخرى.</p>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Vehicle v = new Vehicle();
+Console.WriteLine(v.Describe());
+Car c1 = new Car("33-444-55", 5);
+Console.WriteLine(c1.CarInfo());
+Car c2 = new Car(2);
+Console.WriteLine(c2.CarInfo());
+      </pre>
+      <div class="out">none,4
+33-444-55,4,5
+none,4,2</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+// in Vehicle
+public Vehicle() : this("none", 4) { }
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+}
+// in Car
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+}
+public Car(int seats) : base() { this.seats = seats; }
+      </pre>
+      <p class="tiny">السطر الثاني في المخرجات يكشف أن <code class="i">wheels</code> هي 4 دائمًا للسيارة. يمكن حذف <code class="i">: base()</code> (يُضاف تلقائيًا).</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 أ.</div>
+</section>
+
+<!-- 21 ========== EXAM 2 (trace order) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">ترتيب التنفيذ</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class First
+{
+    protected int x;
+    public First(int x) { this.x = x; Console.WriteLine("First " + x); }
+}
+class Second : First
+{
+    public Second(int x) : base(x * 2) { Console.WriteLine("Second " + x); }
+}
+class Third : Second
+{
+    public Third() : base(5) { Console.WriteLine("Third " + x); }
+}
+    </pre>
+    <div>
+      <p class="small">أ) ماذا يُطبع عند <code class="i">new Third();</code>؟<br>ب) وعند <code class="i">new Second(1);</code>؟<br>ج) ماذا يحدث إذا حذفنا <code class="i">: base(5)</code> من <code class="i">Third</code>؟</p>
+      <details class="sol"><summary>الحل</summary>
+        <p class="small">أ) <code class="i">Third</code> ← <code class="i">Second(5)</code> ← <code class="i">First(10)</code>. في <code class="i">Second</code> الاسم <code class="i">x</code> هو البارامتر (5)، وفي <code class="i">Third</code> هو الصفة الموروثة (10).</p>
+        <div class="out">First 10
+Second 5
+Third 10</div>
+        <p class="small">ب) <code class="i">First 2</code> ثم <code class="i">Second 1</code>. ج) خطأ برمجيّ: لا توجد <code class="i">Second()</code> بلا بارامترات.</p>
+      </details>
+    </div>
+  </div>
+  <div class="src">صياغة جديدة على نمط أسئلة العمليات البنائية في نموذج 899271 (سؤال 11).</div>
+</section>
+
+<!-- 22 ========== EXAM 3 (Q10a style) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">المخطّط الهرميّ</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في نظام مدرسة: <code class="i">Person</code> (شخص) له اسم <code class="i">name</code> ورقم هوية <code class="i">id</code> (نصّان). <code class="i">Student</code> (طالب) شخص له أيضًا علامة <code class="i">grade</code> (عدد صحيح). <code class="i">Teacher</code> (معلّم) شخص له أيضًا موضوع <code class="i">subject</code> (نص). <code class="i">School</code> (مدرسة) فيها مصفوفة أشخاص <code class="i">arr</code> وعددهم <code class="i">count</code>.</p>
+  <p class="small">1) ارسموا مخطّطًا هرميًّا (توريث بسهم، واحتواء بمعيّن). 2) اكتبوا رؤوس الفئات وصفاتها.</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols c3">
+      <div class="center">
+        <svg width="380" height="190" viewBox="0 0 380 190" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+          <defs>
+            <marker id="d18m3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+          </defs>
+          <rect x="200" y="10" width="120" height="44" rx="8"/>
+          <rect x="130" y="136" width="120" height="44" rx="8"/>
+          <rect x="262" y="136" width="112" height="44" rx="8"/>
+          <rect x="10" y="10" width="110" height="44" rx="8"/>
+          <line x1="190" y1="136" x2="245" y2="58" marker-end="url(#d18m3)"/>
+          <line x1="318" y1="136" x2="285" y2="58" marker-end="url(#d18m3)"/>
+          <polygon points="120,32 134,24 148,32 134,40" fill="currentColor"/>
+          <line x1="148" y1="32" x2="200" y2="32"/>
+          <g fill="currentColor" stroke="none" text-anchor="middle" font-size="20">
+            <text x="260" y="39">Person</text>
+            <text x="190" y="165">Student</text>
+            <text x="318" y="165">Teacher</text>
+            <text x="65" y="39">School</text>
+          </g>
+        </svg>
+      </div>
+      <pre class="code xxs">
+class Person
+{
+    protected string name;
+    protected string id;
+}
+class Student : Person
+{
+    private int grade;
+}
+      </pre>
+      <pre class="code xxs">
+class Teacher : Person
+{
+    private string subject;
+}
+class School
+{
+    private Person[] arr;
+    private int count;
+}
+      </pre>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 10 أ (قصة جديدة).</div>
+</section>
+
+<!-- 23 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">class Car : Vehicle</code>: الوارثة تأخذ كل صفات الأساس وعملياته (لا العمليات البنائية) وتضيف ما يميّزها.</li>
+    <li>«هو» ← توريث (سهم من الوارثة إلى الأساس). «يحتوي» ← احتواء: صفة مثل <code class="i">Vehicle[] arr</code> (معيّن عند الفئة التي تحتوي).</li>
+    <li><code class="i">protected</code>: متاحة للأساس وللوارثات، ومغلقة أمام <code class="i">Main</code>. <code class="i">private</code>: موجودة لكن غير متاحة بالاسم في الوارثة.</li>
+    <li><code class="i">: base(...)</code> تختار عملية الأساس، والأساس يعمل <b>أولًا</b>. بدونها ← <code class="i">base()</code> (وخطأ برمجيّ إن لم توجد).</li>
+    <li>في <code class="i">A ← B ← C</code>: <code class="i">new C()</code> يبني A ثم B ثم C.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> اكتبوا <code class="i">Bus : Vehicle</code> بصفة <code class="i">passengers</code> (عدد صحيح)، وعملية بنائية <code class="i">Bus(string plate, int passengers)</code> (للحافلة دائمًا 6 عجلات)، و <code class="i">GetPassengers()</code>.</li>
+    <li><span class="lvl l1">سهل</span> توريث أم احتواء؟ <code class="i">Teacher</code>/<code class="i">Person</code>، <code class="i">Library</code>/<code class="i">Book</code>، <code class="i">Square</code>/<code class="i">Shape</code>، <code class="i">Car</code>/<code class="i">Engine</code>.</li>
+    <li><span class="lvl l2">متوسط</span> مع أسطر الطباعة في الشريحة 12، أضفنا إلى نهاية جسم <code class="i">Truck</code> السطر <code class="i">Console.WriteLine("Truck: " + load);</code>. ماذا يطبع <code class="i">new Truck("12-121-12", 30)</code>؟</li>
+    <li><span class="lvl l2">متوسط</span> لماذا لا تُترجَم <code class="i">public Car(int seats) { this.seats = seats; }</code> إذا كانت لـ <code class="i">Vehicle</code> العملية <code class="i">Vehicle(string, int)</code> فقط؟ اقترحوا إصلاحين.</li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">Taxi : Car</code> بصفة <code class="i">private int num</code> وعملية <code class="i">Taxi(string plate, int seats, int num) : base(plate, seats)</code> تضع <code class="i">num</code> ثم تطبع <code class="i">"Taxi: " + num</code>. مع طباعة الشريحة 12: ماذا يطبع <code class="i">new Taxi("10-200-30", 3, 77)</code>؟</li>
+    <li><span class="lvl l3">صعب</span> مكتبة: <code class="i">Item</code> (عنوان <code class="i">title</code>، سنة <code class="i">year</code>)، <code class="i">Book</code> مادة لها عدد صفحات <code class="i">pages</code>، <code class="i">Dvd</code> مادة لها مدة بالدقائق <code class="i">minutes</code>، و <code class="i">Library</code> فيها مصفوفة مواد وعددها. ارسموا الهرمية، واكتبوا الرؤوس والصفات والعملية البنائية لـ <code class="i">Book</code>.</li>
+  </ol>
+</section>
+
+<!-- 25 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلول الواجب البيتي</h2>
+  <div class="cols">
+    <details class="sol"><summary>حلول 1–3</summary>
+      <pre class="code xxs">
+class Bus : Vehicle
+{
+    private int passengers;
+    public Bus(string plate, int passengers) : base(plate, 6)
+    {
+        this.passengers = passengers;
+    }
+    public int GetPassengers() { return passengers; }
+}
+      </pre>
+      <p class="small">(2) توريث، احتواء، توريث، احتواء.</p>
+      <p class="small">(3) الأساس أولًا ثم جسم <code class="i">Truck</code>:</p>
+      <div class="out small">Vehicle: 12-121-12
+Truck: 30</div>
+    </details>
+    <details class="sol"><summary>حلول 4–6</summary>
+      <p class="small">(4) المترجم يضيف <code class="i">: base()</code> ولا توجد <code class="i">Vehicle()</code> ← خطأ برمجيّ. الإصلاح: <code class="i">: base("none", 4)</code>، أو إضافة <code class="i">Vehicle()</code>.</p>
+      <p class="small">(5) <code class="i">Vehicle</code> ثم <code class="i">Car</code> ثم <code class="i">Taxi</code>:</p>
+      <div class="out small">Vehicle: 10-200-30
+Car: 3
+Taxi: 77</div>
+      <pre class="code xxs">
+// (6) Book : Item, Dvd : Item; Library contains Item[] (diamond at Library)
+class Item       // protected string title; protected int year;
+class Book : Item    // private int pages;
+class Dvd : Item     // private int minutes;
+class Library    // private Item[] items; private int count;
+public Book(string title, int year, int pages) : base(title, year)
+{
+    this.pages = pages;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

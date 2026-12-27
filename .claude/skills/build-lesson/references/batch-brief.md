@@ -10,7 +10,7 @@ You are one of several agents, each building a **different set of lessons** at t
 4. `docs/material.MD` (teacher scope) — and the syllabus chapter text in `.scratch/txt/CS_1-2-4_ver_2-63.pdf.txt` (Hebrew order may be scrambled; render pages with `tools/pdf_page.py` if unsure).
 
 ## Hard rules (parallel safety)
-- **Write only your own lesson files:** `site/lessons/<track>/<id>-<slug>.html` (e.g. `b02-variables.html`, `d05-stack.html`; lowercase ASCII) and scratch files under `.scratch/<ID>/`.
+- **Write only your own lesson files:** `site/lessons/<track>/<id>-<slug>.html` (e.g. `b02-variables.html`, `d06-stack.html`; lowercase ASCII) and scratch files under `.scratch/<ID>/`.
 - **Never edit** shared files: `site/assets/*`, `references/*`, `SKILL.md`, `tools/*`, other agents' lessons, `manifest.js`, `.gitignore`. Do **not** run `build_index.py`, **do not** commit/push, **do not** start servers, **do not** use the Playwright MCP browser (shared!).
   If you need an engine feature that doesn't exist, **work around it with existing components** and list the request in your report.
 - Verification tools (safe in parallel): `pwsh -NoProfile -File tools/verify/run.ps1 <file.cs>` and `node tools/check_lessons.mjs --shots 2,8,14,20 <lesson.html>`.

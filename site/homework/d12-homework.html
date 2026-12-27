@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D12 القائمة المترابطة II</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: القائمة المترابطة II (حذف وإدراج وبناء)</h1>
+    <div class="sub">الدرس D12 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. مسموح استعمال عمليات <code>Node</code> و <code>Queue</code> و <code>Stack</code> دون كتابتها؛ أي عملية مساعدة أخرى تكتبونها.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">حلقة خرجت من السلسلة <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  القائمة قبل التنفيذ: <code>lst → 4 → 9 → 2 → 7 → null</code>. اكتبوا القائمة (من <code>lst</code>) بعد كل سطر، ثم ما يطبعه السطر 5.
+  <div class="two">
+<pre>Node&lt;int&gt; p = lst.GetNext();                 // 1
+p.SetNext(new Node&lt;int&gt;(6, p.GetNext()));    // 2
+lst.SetNext(lst.GetNext().GetNext());        // 3
+p.GetNext().SetValue(0);                     // 4
+Console.WriteLine(p.GetValue());             // 5</pre>
+    <table class="tr"><tr><th>السطر</th><th>القائمة من lst</th></tr><tr><td>1</td><td></td></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td></td></tr><tr><td>4</td><td></td></tr><tr><td>5 (المطبوع)</td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>القائمة من lst</th></tr>
+      <tr><td>1</td><td>4 → 9 → 2 → 7 (p على 9)</td></tr>
+      <tr><td>2</td><td>4 → 9 → 6 → 2 → 7</td></tr>
+      <tr><td>3</td><td>4 → 6 → 2 → 7 (حُذفت 9)</td></tr>
+      <tr><td>4</td><td>4 → 0 → 2 → 7</td></tr>
+      <tr><td>5 (المطبوع)</td><td>9</td></tr></table>
+    <span class="note">بعد السطر 3 لم تعد 9 في السلسلة، لكن <code>p</code> ما زالت تشير إليها، وتوجيه 9 ما زال يشير إلى الحلقة 6. لذلك السطر 4 غيّر قيمة حلقة <b>داخل</b> القائمة.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">صفر بعد كل سالب <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static void AddZeroAfterNeg(Node&lt;int&gt; lst)</code> التي تُدرج بعد كل حلقة قيمتها سالبة حلقة جديدة قيمتها 0. لماذا لا تحتاج العملية أن تُرجع شيئًا؟
+  <br><span class="note">مثال: <code>3 → -2 → 5 → -1</code> تصبح <code>3 → -2 → 0 → 5 → -1 → 0</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static void AddZeroAfterNeg(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() &lt; 0)
+        {
+            p.SetNext(new Node&lt;int&gt;(0, p.GetNext()));
+            p = p.GetNext();     // skip the new node
+        }
+        p = p.GetNext();
+    }
+}</pre>
+    <span class="note">نُدرج <b>بعد</b> الحلقة فقط، فالرأس لا يتغيّر أبدًا ولا حاجة إلى <code>return</code>. القفز فوق الحلقة الجديدة ليس ضروريًّا هنا (0 ليس سالبًا) لكنه يوفّر دورة. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">جدوا الخطأ في RemoveAll <span class="lvl l1">سهل</span> <span class="type">أخطاء + تعقيد</span></div>
+  <div class="two">
+<pre>static Node&lt;int&gt; RemoveAll(Node&lt;int&gt; lst, int x)
+{
+    if (lst != null &amp;&amp; lst.GetValue() == x)
+        lst = lst.GetNext();
+    Node&lt;int&gt; prev = lst;
+    while (prev != null &amp;&amp; prev.HasNext())
+    {
+        if (prev.GetNext().GetValue() == x)
+            prev.SetNext(prev.GetNext().GetNext());
+        else
+            prev = prev.GetNext();
+    }
+    return lst;
+}</pre>
+    <div>(أ) ماذا تُرجع على <code>5 → 2 → 2</code> مع <code>x = 2</code>؟<br>(ب) وعلى <code>2 → 2 → 5</code> مع <code>x = 2</code>؟<br>(ج) ما الخطأ؟ أصلحوه بتغيير كلمة واحدة.<br>(د) ما تعقيدات زمن التشغيل للعملية المصحّحة؟ علّلوا.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>5</code> — صحيح. (ب) <code>2 → 5</code> — خطأ: حُذفت 2 الأولى فقط، ثم صارت <code>prev</code> على 2 الثانية، والحلقة الثانية تفحص فقط ما <b>بعد</b> <code>prev</code>.
+    (ج) <code>if</code> يجب أن تكون <code>while</code>: قد تكون عدّة حلقات متتالية في البداية قيمتها <code>x</code>.
+    (د) <code>O(n)</code>: في كل دورة إمّا نحذف حلقة وإمّا نتقدّم حلقة، فعدد الدورات لا يزيد عن n.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">قائمة وراصة: ماذا تعمل Foo؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + هدف</span></div>
+  <div class="two">
+<pre>static void Foo(Node&lt;int&gt; lst)
+{
+    Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() % 2 == 0)
+            st.Push(p.GetValue());
+        p = p.GetNext();
+    }
+    p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() % 2 == 0)
+            p.SetValue(st.Pop());
+        p = p.GetNext();
+    }
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Foo</code> على <code>lst → 4 → 7 → 2 → 9 → 8 → 6 → null</code>: ما محتوى الراصة بعد حلقة التكرار الأولى؟ ثم أكملوا الجدول للحلقة الثانية.
+      <table class="tr"><tr><th>p</th><th>زوجي؟</th><th>Pop()</th><th>القيمة الجديدة</th></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>9</td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية؟ (ج) ما تعقيد زمن تشغيلها؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) الراصة (من القاع إلى القمّة): <code>4, 2, 8, 6</code>.
+    <table class="tr"><tr><th>p</th><th>زوجي؟</th><th>Pop()</th><th>القيمة الجديدة</th></tr>
+      <tr><td>4</td><td>نعم</td><td>6</td><td>6</td></tr><tr><td>7</td><td>لا</td><td>–</td><td>7</td></tr>
+      <tr><td>2</td><td>نعم</td><td>8</td><td>8</td></tr><tr><td>9</td><td>لا</td><td>–</td><td>9</td></tr>
+      <tr><td>8</td><td>نعم</td><td>2</td><td>2</td></tr><tr><td>6</td><td>نعم</td><td>4</td><td>4</td></tr></table>
+    القائمة: <code>6 → 7 → 8 → 9 → 2 → 4</code>.
+    (ب) تعكس ترتيب القيم <b>الزوجية</b> داخل القائمة، والقيم الفردية تبقى في أماكنها (الحلقات نفسها لا تتحرّك، تتغيّر القيم فقط).
+    (ج) <code>O(n)</code>: مروران على القائمة، وعمليات الراصة <code>O(1)</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">من دور إلى قائمة <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static Node&lt;int&gt; FromQueue(Queue&lt;int&gt; q)</code> التي تبني وتُرجع قائمة <b>جديدة</b> فيها قيم الدور بالترتيب (رأس الدور أولًا)، لكن القيم <b>المتتالية المتساوية</b> تظهر مرّة واحدة. يجب أن يعود الدور <code>q</code> في النهاية كما كان. ما تعقيدها؟
+  <br><span class="note">مثال: الدور (من الرأس) <code>3, 3, 5, 3, 8, 8</code> ← <code>3 → 5 → 3 → 8</code>، والدور لم يتغيّر.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Node&lt;int&gt; FromQueue(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    Node&lt;int&gt; head = null, last = null;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        tmp.Insert(v);
+        if (last == null || last.GetValue() != v)
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+            if (head == null)
+                head = n;
+            else
+                last.SetNext(n);
+            last = n;
+        }
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return head;
+}</pre>
+    <span class="note">نمط «الإضافة في النهاية» (<code>head</code> و <code>last</code>)، ونقارن بقيمة <b>آخر حلقة أضفناها</b>. لا توجد <code>Size</code> للدور، فنفرغه إلى دور مساعد ثم نعيده. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">حذف آخر ظهور <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static Node&lt;int&gt; RemoveLastOcc(Node&lt;int&gt; lst, int x)</code> التي تحذف <b>آخر</b> حلقة قيمتها <code>x</code> (إن وُجدت) وتُرجع رأس القائمة، بمرور واحد فقط على القائمة. ما تعقيدها؟
+  <br><span class="note">أمثلة: <code>5 → 2 → 7 → 2 → 9</code>، <code>x = 2</code> ← <code>5 → 2 → 7 → 9</code> · <code>2 → 4</code>، <code>x = 2</code> ← <code>4</code> · قائمة فارغة ← <code>null</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Node&lt;int&gt; RemoveLastOcc(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; before = null;        // node before the last x seen
+    Node&lt;int&gt; p = dummy;
+    while (p.HasNext())
+    {
+        if (p.GetNext().GetValue() == x)
+            before = p;
+        p = p.GetNext();
+    }
+    if (before != null)
+        before.SetNext(before.GetNext().GetNext());
+    return dummy.GetNext();
+}</pre>
+    <span class="note">نحفظ الحلقة التي <b>قبل</b> كل ظهور، فيبقى معنا آخر واحد. الحلقة الوهمية تجعل حذف الرأس حالة عادية (<code>before = dummy</code>). التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">ماذا تعمل Goo؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + هدف</span></div>
+  <div class="two">
+<pre>static int Goo(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        Node&lt;int&gt; q = p.GetNext();
+        if (q.GetValue() &lt; p.GetValue())
+        {
+            p.SetNext(q.GetNext());
+            c++;
+        }
+        else
+            p = q;
+    }
+    return c;
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Goo</code> على <code>lst → 4 → 2 → 6 → 6 → 5 → 1 → 9 → null</code>.
+      <table class="tr"><tr><th>p</th><th>q</th><th>q &lt; p ?</th><th>c</th><th>القائمة</th></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية؟ وما الذي تُرجعه؟ (ج) ما تعقيدها؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>p</th><th>q</th><th>q &lt; p ?</th><th>c</th><th>القائمة</th></tr>
+      <tr><td>4</td><td>2</td><td>نعم: حذف</td><td>1</td><td>4 6 6 5 1 9</td></tr>
+      <tr><td>4</td><td>6</td><td>لا: تقدّم</td><td>1</td><td>4 6 6 5 1 9</td></tr>
+      <tr><td>6</td><td>6</td><td>لا: تقدّم</td><td>1</td><td>4 6 6 5 1 9</td></tr>
+      <tr><td>6</td><td>5</td><td>نعم: حذف</td><td>2</td><td>4 6 6 1 9</td></tr>
+      <tr><td>6</td><td>1</td><td>نعم: حذف</td><td>3</td><td>4 6 6 9</td></tr>
+      <tr><td>6</td><td>9</td><td>لا: تقدّم</td><td>3</td><td>4 6 6 9</td></tr></table>
+    تُرجع <b>3</b> والقائمة <code>4 → 6 → 6 → 9</code>.
+    (ب) تحذف كل حلقة قيمتها أصغر من قيمة حلقة قبلها (أي أصغر من أكبر قيمة سبقتها)، فتبقى قائمة <b>غير تنازلية</b>، وتُرجع عدد الحلقات المحذوفة.
+    (ج) <code>O(n)</code>: كل دورة تحذف حلقة أو تتقدّم حلقة.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">المتجر <span class="en">Store</span> <span class="lvl l3">صعب</span> <span class="type">فئة + سلسلة + دور</span></div>
+  الفئة <code>Item</code> (سلعة) فيها <code>GetName()</code> و <code>GetQty()</code> (الكمية) و <code>SetQty(int q)</code>. الفئة <code>Store</code> فيها الصفة <code>private Node&lt;Item&gt; lst;</code> (قد تكون فارغة؛ الأسماء غير مكرّرة).
+  <br>(أ) اكتبوا <code>public int Sell(string name, int k)</code>: إذا وُجدت السلعة تبيع منها <code>k</code> وحدات (أو كل ما بقي إن كان أقل)، وإذا صارت الكمية 0 تحذف الحلقة. تُرجع عدد الوحدات المبيعة (0 إن لم توجد السلعة).
+  <br>(ب) اكتبوا <code>public int Process(Queue&lt;string&gt; orders)</code>: كل اسم في الدور طلب لوحدة واحدة. تنفّذ الطلبات بالترتيب (الدور يُفرغ) وتُرجع عدد الطلبات التي <b>فشلت</b>. استعملوا (أ).
+  <br>(ج) ما تعقيد (أ) و (ب)؟ (n عدد السلع، m عدد الطلبات.)
+  <br><span class="note">مثال: <code>pen:5 → book:2 → bag:1</code>. <code>Process</code> على الدور <code>bag, bag, pen, cap</code> تُرجع 2، والمتجر <code>pen:4 → book:2</code>.</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>public int Sell(string name, int k)
+{
+    Node&lt;Item&gt; prev = null;
+    Node&lt;Item&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue().GetName() != name)
+    {
+        prev = p;
+        p = p.GetNext();
+    }
+    if (p == null)
+        return 0;
+    Item it = p.GetValue();
+    int sold = k;
+    if (it.GetQty() &lt; k)
+        sold = it.GetQty();
+    it.SetQty(it.GetQty() - sold);
+    if (it.GetQty() == 0)
+    {
+        if (prev == null)
+            lst = lst.GetNext();
+        else
+            prev.SetNext(p.GetNext());
+    }
+    return sold;
+}
+
+public int Process(Queue&lt;string&gt; orders)
+{
+    int failed = 0;
+    while (!orders.IsEmpty())
+    {
+        if (Sell(orders.Remove(), 1) == 0)
+            failed++;
+    }
+    return failed;
+}</pre>
+    <span class="note">المثال: <code>bag</code> تُباع وتُحذف حلقتها، <code>bag</code> الثانية تفشل، <code>pen</code> تصبح 4، <code>cap</code> تفشل ← 2. نحتفظ بـ <code>prev</code> لأن الحذف يحتاج الحلقة السابقة، وحذف الرأس يغيّر الصفة <code>lst</code>.
+    (ج) <code>Sell</code>: <code>O(n)</code> (بحث في السلسلة). <code>Process</code>: m استدعاءات لـ <code>Sell</code> ← <code>O(m·n)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">القيم الوحيدة <span class="lvl l3">صعب</span> <span class="type">بناء قائمة + تعقيد</span></div>
+  (أ) اكتبوا <code>static Node&lt;int&gt; Uniques(Node&lt;int&gt; lst)</code> التي تُرجع قائمة <b>جديدة</b> فيها القيم التي تظهر في <code>lst</code> <b>مرّة واحدة بالضبط</b>، بترتيب ظهورها. القائمة الأصلية لا تتغيّر.
+  (ب) ما تعقيدات زمن التشغيل؟ علّلوا.
+  (ج) لو كانت <code>lst</code> مرتّبة تصاعديًّا، اشرحوا (بلا كود) كيف نحلّ بتعقيد <code>O(n)</code>.
+  <br><span class="note">مثال: <code>3 → 1 → 3 → 2 → 1 → 4</code> ← <code>2 → 4</code>.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Count(Node&lt;int&gt; lst, int x)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() == x)
+            c++;
+    return c;
+}
+
+static Node&lt;int&gt; Uniques(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; head = null, last = null;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        if (Count(lst, p.GetValue()) == 1)
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(p.GetValue());
+            if (head == null)
+                head = n;
+            else
+                last.SetNext(n);
+            last = n;
+        }
+    }
+    return head;
+}</pre>
+    <span class="note">(ب) <code>O(n²)</code>: لكل حلقة من n نستدعي <code>Count</code> التي تمرّ على n حلقة. (عملية <code>Count</code> ليست من الواجهة، فيجب كتابتها.)
+    (ج) في قائمة مرتّبة القيم المتساوية متجاورة: القيمة وحيدة إذا كانت تختلف عن الحلقة التي قبلها وعن التي بعدها. مرور واحد مع تذكّر القيمة السابقة ← <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">حذف آخر n ظهورات <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static Node&lt;int&gt; RemoveLastN(Node&lt;int&gt; lst, int x, int n)</code> التي تحذف <b>آخر n</b> حلقات قيمتها <code>x</code> (أو كلها إن كان عددها أقل من n) وتُرجع رأس القائمة، بتعقيد <code>O(n)</code> بالنسبة لطول القائمة ودون إنشاء قائمة جديدة.
+  <br><span class="note">مثال: <code>2 → 5 → 2 → 2 → 7 → 2</code>، <code>x = 2</code>، <code>n = 2</code> ← <code>2 → 5 → 2 → 7</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Node&lt;int&gt; RemoveLastN(Node&lt;int&gt; lst, int x, int n)
+{
+    int total = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() == x)
+            total++;
+    int skip = total - n;            // occurrences that stay
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; pos = dummy;
+    while (pos.HasNext())
+    {
+        if (pos.GetNext().GetValue() == x)
+        {
+            if (skip &gt; 0)
+            {
+                skip--;
+                pos = pos.GetNext();
+            }
+            else
+                pos.SetNext(pos.GetNext().GetNext());
+        }
+        else
+            pos = pos.GetNext();
+    }
+    return dummy.GetNext();
+}</pre>
+    <span class="note">الفكرة: مرور أوّل يعدّ الظهورات، فآخر n منها هي كل ما يأتي بعد أول <code>total - n</code> ظهورات. في المثال <code>total = 4</code> و <code>skip = 2</code>: نتخطّى 2 الأولى والثانية ونحذف الثالثة والرابعة. إذا كان <code>n &gt;= total</code> فـ <code>skip &lt;= 0</code> ونحذف الكل. مروران ← <code>O(n)</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع، وسؤالا «ما هدف العملية»، وسؤال أخطاء، وأسئلة تعقيد (3، 4، 6، 7، 8، 9، 10). تجمع الأسئلة 4 و 5 و 8 بين القائمة والراصة أو الدور. كل الأسئلة جديدة وليست من شرائح الدرس ولا من بنك التمارين.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

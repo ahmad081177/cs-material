@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نوع التوجيه ونوع الكائن: التحويل بين الأنواع و is</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="20">
+<meta name="lesson:id" content="D20">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="توجيه من نوع الفئة الأساس قد يشير إلى كائن من فئة وارثة: ماذا يُسمح باستدعائه، التحويل الضمني والصريح، الخطأ البرمجيّ مقابل InvalidCastException، العامل is، واستنتاج المخطّط الهرميّ من أسطر تُترجَم وتعمل.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>نوع التوجيه ونوع الكائن</h1>
+  <div class="sub">التحويل بين الأنواع و <span class="en">is</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D20</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>لغز: ماذا يطبع هذا البرنامج؟</h2>
+  <pre class="code lnum">
+Vehicle v = new Car("C1", 5);
+Console.WriteLine(v);
+Console.WriteLine(v.GetSeats());
+  </pre>
+  <p class="fragment">السطر 2: في D19 رأينا أن <code class="i">Console.WriteLine(v)</code> يستدعي <code class="i">ToString()</code> الخاصة بالكائن الحقيقي، أي <code class="i">Car</code>.</p>
+  <p class="fragment">السطر 3: المترجم يرفضه! <code class="i">v</code> من نوع <code class="i">Vehicle</code>، وليس في <code class="i">Vehicle</code> عملية <code class="i">GetSeats()</code>.</p>
+  <div class="callout warn fragment"><b class="h">النتيجة</b>البرنامج <b>لا يُترجَم أصلًا</b>، فلا يُطبع شيء. إذا حذفنا السطر 3 يُطبع <code class="i">C1 (4 wheels), 5 seats</code>. كيف يكون <code class="i">v</code> «سيارة» و«ليس سيارة» معًا؟ هذا موضوع الدرس.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التمييز بين <span class="term">نوع التوجيه<span class="en">reference type</span></span> و<span class="term">نوع الكائن<span class="en">object type</span></span>، ورسم صورة الذاكرة.</li>
+    <li class="fragment">الحكم على كل سطر: هل يُترجَم؟ هل يعمل؟ ماذا يطبع أو أيّ استثناء يحدث؟</li>
+    <li class="fragment">استعمال <code class="i">is</code> مع التحويل الصريح لمعالجة مصفوفة <code class="i">Vehicle[]</code> حسب نوع كل كائن.</li>
+    <li class="fragment">استنتاج <span class="term">المخطّط الهرميّ<span class="en">hierarchy diagram</span></span> الممكن من أسطر تُترجَم وتعمل (سؤال 11 ب).</li>
+  </ul>
+  <div class="callout fragment"><b class="h">لماذا هذا مهم؟</b>سؤال 11 ب (نحو 8 نقاط) مبنيّ على هذا الدرس، وسؤالا 10 و 12 يستعملانه أيضًا.</div>
+</section>
+
+<!-- 4 ========== CLASSES RECAP ========== -->
+<section class="slide">
+  <h2>تذكير: الفئات من D18 و D19</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    private static int count = 0;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+        count++;
+    }
+    public string GetPlate() { return plate; }
+    public override string ToString() { return plate + " (" + wheels + " wheels)"; }
+}
+    </pre>
+    <pre class="code xs">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public int GetSeats() { return seats; }
+    public override string ToString()
+    {
+        return base.ToString() + ", " + seats + " seats";
+    }
+}
+    </pre>
+  </div>
+  <div class="callout small"><b class="h">وأيضًا</b><code class="i">Truck : Vehicle</code> مثل <code class="i">Car</code>: صفة <code class="i">double load</code>، <code class="i">base(plate, 6)</code>، <code class="i">GetLoad()</code>، و <code class="i">ToString()</code> تُرجِع <code class="i">base.ToString() + ", load " + load</code>، مثلًا <code class="i">T1 (6 wheels), load 10</code>. والفئة <code class="i">Garage</code> <b>تحتوي</b> <code class="i">Vehicle[] arr</code> و <code class="i">int count</code> (<span class="term">الاحتواء<span class="en">has-a</span></span>، لا توريث).</div>
+</section>
+
+<!-- 5 ========== REFERENCE TYPE VS OBJECT TYPE ========== -->
+<section class="slide">
+  <h2>توجيه من نوع الأساس يشير إلى كائن وارث</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Car c = new Car("C1", 5);
+Vehicle v1 = c;
+Vehicle v2 = new Truck("T1", 10);
+      </pre>
+      <table class="cmp fragment">
+        <tr><th>التوجيه</th><th>نوع التوجيه</th><th>نوع الكائن</th></tr>
+        <tr><td class="ltr"><code class="i">c</code></td><td class="ltr">Car</td><td class="ltr">Car</td></tr>
+        <tr><td class="ltr"><code class="i">v1</code></td><td class="ltr">Vehicle</td><td class="ltr"><b>Car</b></td></tr>
+        <tr><td class="ltr"><code class="i">v2</code></td><td class="ltr">Vehicle</td><td class="ltr"><b>Truck</b></td></tr>
+      </table>
+      <p class="small fragment">كل سيارة هي مركبة (<span class="en">is-a</span>)، لذلك الإسناد مسموح بلا كتابة شيء: هذا <span class="term">تحويل إلى أعلى<span class="en">upcasting</span></span>. السطر 2 لا يصنع كائنًا جديدًا: صُنع كائنان فقط، فقيمة <code class="i">count</code> هي 2.</p>
+    </div>
+    <div class="center fragment">
+      <svg viewBox="0 0 470 290" width="470" height="290" role="img" aria-label="memory picture">
+        <defs><marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="10" y="20" width="140" height="46" rx="8"/>
+          <rect x="10" y="86" width="140" height="46" rx="8"/>
+          <rect x="10" y="200" width="140" height="46" rx="8"/>
+          <rect x="270" y="10" width="190" height="130" rx="10" stroke-width="3.5"/>
+          <rect x="270" y="170" width="190" height="110" rx="10" stroke-width="3.5"/>
+          <line x1="150" y1="43" x2="268" y2="55" marker-end="url(#mm)"/>
+          <line x1="150" y1="109" x2="268" y2="100" marker-end="url(#mm)"/>
+          <line x1="150" y1="223" x2="268" y2="225" marker-end="url(#mm)"/>
+        </g>
+        <g fill="currentColor" font-size="19" text-anchor="middle" font-family="monospace">
+          <text x="80" y="50">Car c</text>
+          <text x="80" y="116">Vehicle v1</text>
+          <text x="80" y="230">Vehicle v2</text>
+          <text x="365" y="38" font-weight="bold">Car</text>
+          <text x="365" y="68">plate = C1</text>
+          <text x="365" y="96">wheels = 4</text>
+          <text x="365" y="124">seats = 5</text>
+          <text x="365" y="196" font-weight="bold">Truck</text>
+          <text x="365" y="222">plate = T1</text>
+          <text x="365" y="246">wheels = 6</text>
+          <text x="365" y="270">load = 10</text>
+        </g>
+      </svg>
+      <div class="small muted">يسار: التوجيهات ونوعها · يمين: الكائنات ونوعها الحقيقي</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== WHAT CAN WE CALL ========== -->
+<section class="slide">
+  <h2>ماذا يمكن أن نستدعي عبر توجيه <span class="en">Vehicle</span>؟</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4"
+           data-caps="توجيه Vehicle إلى كائن Car|GetPlate موجودة في Vehicle: مسموح|ToString موجودة في Vehicle، والكائن Car فتعمل إعادة التعريف في Car|GetSeats غير موجودة في Vehicle: خطأ برمجيّ">
+Vehicle v = new Car("C1", 5);
+Console.WriteLine(v.GetPlate());
+Console.WriteLine(v);
+Console.WriteLine(v.GetSeats());   // error
+      </pre>
+      <div class="out fragment">C1
+C1 (4 wheels), 5 seats</div>
+      <div class="out fragment small">خطأ برمجيّ: لا توجد في Vehicle عملية GetSeats</div>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">المترجم (ترجمة)</b>ينظر إلى <b>نوع التوجيه</b> فقط: هل في <code class="i">Vehicle</code> عملية بهذا الاسم؟</div>
+      <div class="callout ok fragment"><b class="h">التشغيل</b>إذا كانت العملية <span class="term">افتراضية<span class="en">virtual</span></span> تعمل <span class="term">إعادة التعريف<span class="en">override</span></span> في <b>نوع الكائن</b> (كما في D19).</div>
+      <p class="small fragment">المخرجات أعلاه بعد حذف السطر 4 (وإلّا لا يُترجَم البرنامج كله).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== DOWNCAST ========== -->
+<section class="slide">
+  <h2>من <span class="en">Vehicle</span> إلى <span class="en">Car</span>: تحويل صريح</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm lnum">
+Vehicle v = new Car("C1", 5);
+Car c1 = v;          // error
+Car c2 = (Car)v;     // OK
+Console.WriteLine(c2.GetSeats());
+Console.WriteLine(((Car)v).GetSeats());
+      </pre>
+      <div class="out fragment small">خطأ برمجيّ: لا يمكن تحويل Vehicle إلى Car ضمنيًّا (ينقص تحويل صريح)</div>
+      <div class="out fragment">5
+5</div>
+    </div>
+    <div>
+      <p class="small fragment">السطر 2: ليست كل مركبة سيارة، فالمترجم لا يقبل الإسناد وحده.</p>
+      <p class="small fragment">السطر 3: نكتب <span class="term">تحويلًا صريحًا<span class="en">casting</span></span> <code class="i">(Car)v</code>: «أنا أعد أن الكائن سيارة». هذا <span class="term">تحويل إلى أسفل<span class="en">downcasting</span></span>.</p>
+      <p class="small fragment">السطر 5: الأقواس الخارجية ضرورية: أولًا نحوّل، ثم نستدعي.</p>
+      <p class="small muted fragment">المخرجات بعد حذف السطر 2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== INVALID CAST ========== -->
+<section class="slide">
+  <h2>الوعد كاذب: <span class="en">InvalidCastException</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm lnum">
+Vehicle v = new Truck("T1", 10);
+Car c = (Car)v;          // compiles
+Console.WriteLine(c.GetSeats());
+      </pre>
+      <div class="out fragment small">استثناء وقت التشغيل: InvalidCastException (الكائن Truck وليس Car)</div>
+    </div>
+    <div>
+      <p class="small fragment"><b>وقت الترجمة:</b> <code class="i">Car</code> ترث من <code class="i">Vehicle</code>، فقد يكون في <code class="i">v</code> سيارة: يُترجَم.</p>
+      <p class="small fragment"><b>وقت التشغيل:</b> يُفحَص نوع الكائن: شاحنة وليست سيارة ← <span class="term">استثناء<span class="en">exception</span></span> ويتوقّف البرنامج. السطر 3 لا يُنفَّذ.</p>
+      <div class="callout warn fragment"><b class="h">وأيضًا</b><code class="i">Vehicle v = new Vehicle("V1", 2);</code> ثم <code class="i">(Car)v</code> ← الاستثناء نفسه: مركبة عادية ليست سيارة.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== UNRELATED + DECISION ========== -->
+<section class="slide">
+  <h2>فئتان بلا علاقة توريث: خطأ برمجيّ</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+Car c = new Car("C1", 5);
+Truck t = (Truck)c;    // error
+      </pre>
+      <div class="out fragment small">خطأ برمجيّ: لا يمكن تحويل Car إلى Truck</div>
+      <p class="small fragment"><code class="i">Car</code> و <code class="i">Truck</code> «شقيقتان»: توجيه <code class="i">Car</code> لا يمكن أبدًا أن يشير إلى شاحنة، فالمترجم يرفض. وكذلك <code class="i">(Garage)c</code>.</p>
+    </div>
+    <table class="cmp small">
+      <tr><th>العلاقة بين النوعين</th><th>ترجمة</th><th>تشغيل</th></tr>
+      <tr class="fragment"><td>إلى أعلى (<code class="i">Vehicle v = c;</code>)</td><td>✓ بلا تحويل</td><td>✓ دائمًا</td></tr>
+      <tr class="fragment"><td>إلى أسفل بلا تحويل (<code class="i">Car c = v;</code>)</td><td>✗ خطأ برمجيّ</td><td>—</td></tr>
+      <tr class="fragment"><td>إلى أسفل مع تحويل (<code class="i">(Car)v</code>)</td><td>✓</td><td>✓ إذا كان الكائن <code class="i">Car</code> (أو يرث منها)، وإلّا <span class="en">InvalidCastException</span></td></tr>
+      <tr class="fragment"><td>بلا علاقة توريث (<code class="i">(Truck)c</code>)</td><td>✗ خطأ برمجيّ</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 10 ========== BIG TABLE ========== -->
+<section class="slide">
+  <h2>يُترجَم؟ يعمل؟ ماذا يحدث؟</h2>
+  <pre class="code xs">
+Vehicle v1 = new Car("C1", 5);   Vehicle v2 = new Truck("T1", 10);   Car c1 = new Car("C2", 4);
+  </pre>
+  <p class="small">كل سطر يُفحَص وحده (كأن الأسطر الأخرى في الجدول غير موجودة). في الامتحان: «هل الكود سليم أم غير سليم؟ إذا لم يكن سليمًا، اشرحوا لماذا».</p>
+  <table class="trace sm">
+    <tr><th>#</th><th>السطر</th><th>يُترجَم؟</th><th>يعمل؟</th><th>المخرجات / السبب</th></tr>
+    <tr><td>1</td><td class="ltr"><code class="i">Vehicle v3 = c1;</code></td><td>✓</td><td>✓</td><td>إلى أعلى</td></tr>
+    <tr><td>2</td><td class="ltr"><code class="i">Car c2 = v1;</code></td><td>✗</td><td>—</td><td>خطأ برمجيّ: ينقص تحويل صريح</td></tr>
+    <tr><td>3</td><td class="ltr"><code class="i">Car c3 = (Car)v1;</code></td><td>✓</td><td>✓</td><td>الكائن <code class="i">Car</code></td></tr>
+    <tr><td>4</td><td class="ltr"><code class="i">Car c4 = (Car)v2;</code></td><td>✓</td><td>✗</td><td><span class="en">InvalidCastException</span> (الكائن <code class="i">Truck</code>)</td></tr>
+    <tr><td>5</td><td class="ltr"><code class="i">Truck t1 = (Truck)c1;</code></td><td>✗</td><td>—</td><td>خطأ برمجيّ: بلا علاقة توريث</td></tr>
+    <tr><td>6</td><td class="ltr"><code class="i">Console.WriteLine(v2);</code></td><td>✓</td><td>✓</td><td class="ltr"><code class="i">T1 (6 wheels), load 10</code></td></tr>
+    <tr><td>7</td><td class="ltr"><code class="i">Console.WriteLine(v1.GetSeats());</code></td><td>✗</td><td>—</td><td>خطأ برمجيّ: ليست في <code class="i">Vehicle</code></td></tr>
+    <tr><td>8</td><td class="ltr"><code class="i">Console.WriteLine(((Car)v1).GetSeats());</code></td><td>✓</td><td>✓</td><td class="ltr"><code class="i">5</code></td></tr>
+  </table>
+</section>
+
+<!-- 11 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <pre class="code sm">
+Vehicle v = new Vehicle("V1", 2);
+Car c = (Car)v;
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا يحدث في السطر الثاني؟</div>
+    <button class="opt">خطأ برمجيّ</button>
+    <button class="opt">يعمل بنجاح، و <code class="i">c</code> تشير إلى الكائن</button>
+    <button class="opt"><span class="en">InvalidCastException</span> عند التشغيل</button>
+    <div class="why callout ok">يُترجَم لأن <code class="i">Car</code> ترث من <code class="i">Vehicle</code>. لكن نوع الكائن <code class="i">Vehicle</code> وليس <code class="i">Car</code>، فيُرمى الاستثناء عند التشغيل.</div>
+  </div>
+</section>
+
+<!-- 12 ========== IS ========== -->
+<section class="slide">
+  <h2>العامل <span class="en">is</span>: ما هو الكائن فعلًا؟</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="4|5|6|7"
+           data-caps="الكائن Car: صحيح|Car ترث من Vehicle: صحيح أيضًا|الكائن Truck وليس Car: خطأ|null ليس كائنًا: خطأ دائمًا">
+Vehicle v1 = new Car("C1", 5);
+Vehicle v2 = new Truck("T1", 10);
+Vehicle v3 = null;
+Console.WriteLine(v1 is Car);
+Console.WriteLine(v1 is Vehicle);
+Console.WriteLine(v2 is Car);
+Console.WriteLine(v3 is Vehicle);
+      </pre>
+      <div class="out fragment">True
+True
+False
+False</div>
+    </div>
+    <div>
+      <div class="callout"><b class="h">القاعدة</b><code class="i">x is T</code> صحيح إذا كان <b>نوع الكائن</b> هو <code class="i">T</code> أو يرث من <code class="i">T</code>. ولـ <code class="i">null</code> دائمًا <code class="i">False</code>.</div>
+      <p class="small fragment">الفحص وقت <b>التشغيل</b> وعلى الكائن، لا على نوع التوجيه: <code class="i">v1</code> و <code class="i">v2</code> كلاهما <code class="i">Vehicle</code> لكن الجواب مختلف.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== IS + CAST PATTERN ========== -->
+<section class="slide">
+  <h2>نمط «افحص ثم حوِّل»: <span class="en">is</span> + تحويل صريح</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="3|5|6|9"
+           data-caps="نفحص أولًا: هل الكائن سيارة؟|الآن التحويل آمن: لن يُرمى استثناء|عبر c نصل إلى GetSeats|ليس سيارة: نستعمل ما في Vehicle فقط">
+static void Show(Vehicle v)
+{
+    if (v is Car)
+    {
+        Car c = (Car)v;
+        Console.WriteLine(c.GetPlate() + ": " + c.GetSeats() + " seats");
+    }
+    else
+        Console.WriteLine(v.GetPlate() + ": not a car");
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Show(new Car("C1", 5));
+Show(new Truck("T1", 10));
+      </pre>
+      <div class="out fragment">C1: 5 seats
+T1: not a car</div>
+      <div class="callout ok fragment"><b class="h">احفظوا النمط</b>كلما احتجنا عملية موجودة في الفئة الوارثة فقط: <code class="i">is</code> ثم <code class="i">(Car)</code>. هكذا يُكتب الحل في سؤال 10.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== GARAGE ARRAY ========== -->
+<section class="slide">
+  <h2>مصفوفة <span class="en">Vehicle[]</span> فيها كائنات مختلفة</h2>
+  <div class="center"><div data-array="Car C1,Truck T1,Car C2,Vehicle V1,null,null" data-name="arr" data-size="sm"></div>
+  <div class="small muted">في المرآب <code class="i">count = 4</code>: سيارة (5 مقاعد)، شاحنة، سيارة (4 مقاعد)، مركبة عادية.</div></div>
+  <div class="cols wide-r">
+    <pre class="code xs">
+// in class Garage
+public int TotalSeats()
+{
+    int sum = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Car)
+            sum += ((Car)arr[i]).GetSeats();
+    }
+    return sum;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>i</th><th>نوع الكائن</th><th>is Car</th><th>sum</th></tr>
+      <tr><td>0</td><td class="ltr">Car</td><td>True</td><td class="chg">5</td></tr>
+      <tr><td>1</td><td class="ltr">Truck</td><td>False</td><td>5</td></tr>
+      <tr><td>2</td><td class="ltr">Car</td><td>True</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td class="ltr">Vehicle</td><td>False</td><td>9</td></tr>
+      <tr><td>4</td><td colspan="2">i &lt; count ← false</td><td>تُرجِع 9</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 15 ========== EXAM 1 (Q10b style) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">is + تحويل</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">في الفئة <code class="i">Garage</code> الصفتان <code class="i">Vehicle[] arr</code> و <code class="i">int count</code>.</p>
+      <p class="small">أ) اكتبوا العملية <code class="i">double MaxLoad()</code> التي تُرجِع أكبر حمولة بين الشاحنات في المرآب، أو 0 إن لم تكن فيه شاحنة (الحمولة موجبة دائمًا).</p>
+      <p class="small">ب) ماذا تُرجِع العملية للمرآب في الشريحة السابقة؟</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+public double MaxLoad()
+{
+    double max = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Truck)
+        {
+            double l = ((Truck)arr[i]).GetLoad();
+            if (l &gt; max)
+                max = l;
+        }
+    }
+    return max;
+}
+      </pre>
+      <p class="small">ب) فيه شاحنة واحدة <code class="i">T1</code> حمولتها 10 ← تُرجِع <b class="en">10</b>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 10 (عملية في فئة حاوية تمسح مصفوفة توجيهات من نوع الأساس).</div>
+</section>
+
+<!-- 16 ========== DEDUCTION METHOD ========== -->
+<section class="slide">
+  <h2>استنتاج الهرمية من أسطر قانونية: الطريقة</h2>
+  <ol>
+    <li class="fragment"><code class="i">X x = new Y();</code> يُترجَم ← <code class="i">Y</code> ترث من <code class="i">X</code> (مباشرة أو غير مباشرة). نكتب: <code class="i">Y ⊂ X</code>.</li>
+    <li class="fragment"><code class="i">X x = (X)r;</code> <b>يعمل</b> بنجاح ← <b>الكائن</b> الذي في <code class="i">r</code> من نوع <code class="i">X</code> أو يرث منها. نبحث أين صُنع ذلك الكائن (<code class="i">new ...</code>)، لا عن نوع <code class="i">r</code>.</li>
+    <li class="fragment">في <span class="en">C#</span> لكل فئة <b>فئة أساس مباشرة واحدة</b> فقط: يخرج من كل مربّع سهم واحد على الأكثر (السهم من الوارثة إلى الأساس).</li>
+    <li class="fragment">لكل مخطّط: نمرّ على كل علاقة <code class="i">Y ⊂ X</code> ونصعد بالأسهم من <code class="i">Y</code>. هل نصل إلى <code class="i">X</code>؟ علاقة واحدة تفشل ← <b>غير ممكن</b>، ونذكر السطر الذي يفشل.</li>
+  </ol>
+  <div class="callout fragment"><b class="h">مثال</b><code class="i">C c1 = new B();</code> ← <code class="i">B ⊂ C</code>، أي <code class="i">B</code> تحت <code class="i">C</code> في المخطّط (ليس العكس!).</div>
+</section>
+
+<!-- 17 ========== WORKED EXAMPLE STEP 1 ========== -->
+<section class="slide">
+  <h2>مثال محلول: أيّ المخطّطات ممكن؟</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+A a1 = new B();
+B b1 = new C();
+A a2 = new D();
+      </pre>
+      <p class="small fragment">العلاقات: <code class="i">B ⊂ A</code>، <code class="i">C ⊂ B</code>، <code class="i">D ⊂ A</code>.</p>
+      <ol class="small">
+        <li class="fragment">ممكن: كل العلاقات تتحقّق.</li>
+        <li class="fragment">غير ممكن: من <code class="i">C</code> نصل إلى <code class="i">A</code> فقط، لا إلى <code class="i">B</code> (السطر 2).</li>
+        <li class="fragment">غير ممكن: <code class="i">B</code> فوق <code class="i">A</code>، والمطلوب العكس (السطر 1).</li>
+        <li class="fragment">ممكن: <code class="i">D</code> تصل إلى <code class="i">A</code> عبر <code class="i">C</code> و <code class="i">B</code>.</li>
+      </ol>
+    </div>
+    <div class="cols">
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 1">
+        <defs><marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w1)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w1)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w1)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="40" y="144">C</text><text x="80" y="234">(1)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 2">
+        <defs><marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w2)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w2)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w2)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">C</text><text x="40" y="144">D</text><text x="80" y="234">(2)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 3">
+        <defs><marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w3)"/><line x1="40" y1="120" x2="80" y2="98" marker-end="url(#w3)"/><line x1="120" y1="120" x2="80" y2="98" marker-end="url(#w3)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">B</text><text x="80" y="88">A</text><text x="40" y="144">C</text><text x="120" y="144">D</text><text x="80" y="234">(3)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 4">
+        <defs><marker id="w4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w4)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#w4)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#w4)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text><text x="80" y="234">(4)</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== WORKED EXAMPLE STEP 2 ========== -->
+<section class="slide">
+  <h2>مثال محلول (تكملة): أضفنا تحويلًا يعمل</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+A a1 = new B();
+B b1 = new C();
+A a2 = new D();
+B b2 = (B)a2;   // runs OK
+      </pre>
+      <p class="small fragment">يُترجَم: <code class="i">B</code> ترث من <code class="i">A</code> (نوع <code class="i">a2</code>).</p>
+      <p class="small fragment">يعمل: إذن <b>الكائن</b> في <code class="i">a2</code> هو <code class="i">B</code> أو يرث منها. وقد صُنع بـ <code class="i">new D()</code> ← علاقة جديدة: <code class="i">D ⊂ B</code>.</p>
+      <p class="small fragment">مخطّط (1): من <code class="i">D</code> نصل إلى <code class="i">A</code> فقط ← <b>أصبح غير ممكن</b>.</p>
+      <p class="small fragment">مخطّط (4): <code class="i">D</code> ← <code class="i">C</code> ← <code class="i">B</code> ✓ ← <b>بقي ممكنًا</b>. إذن الجواب يتغيّر.</p>
+      <div class="callout warn fragment small">لو رمى السطر 4 استثناءً لاستنتجنا العكس: <code class="i">D</code> <b>لا</b> ترث من <code class="i">B</code>.</div>
+    </div>
+    <div class="cols">
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 1">
+        <defs><marker id="w5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w5)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w5)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w5)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="40" y="144">C</text><text x="80" y="234">(1) ✗</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 4">
+        <defs><marker id="w6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w6)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#w6)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#w6)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text><text x="80" y="234">(4) ✓</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== EXAM 2 (Q11b practice 1) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">استنتاج الهرمية</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">الأسطر التالية في <code class="i">Main</code> تُترجَم وتعمل. أ) لكل مخطّط: هل هو ممكن؟ علّلوا.</p>
+      <pre class="code xs">
+C c1 = new A();
+B b1 = new D();
+C c2 = new B();
+      </pre>
+    </div>
+    <div>
+      <p class="small">ب) أُضيف في النهاية سطر يعمل أيضًا:</p>
+      <pre class="code xs">
+B b2 = (B)c1;
+      </pre>
+      <p class="small">هل يتغيّر جوابكم في (أ)؟ علّلوا.</p>
+    </div>
+  </div>
+  <div class="viz">
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 1">
+      <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p1)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p1)"/><line x1="120" y1="120" x2="120" y2="98" marker-end="url(#p1)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="40" y="88">A</text><text x="120" y="88">B</text><text x="120" y="144">D</text><text x="80" y="234">(1)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 2">
+      <defs><marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#p2)"/><line x1="40" y1="120" x2="80" y2="98" marker-end="url(#p2)"/><line x1="120" y1="120" x2="80" y2="98" marker-end="url(#p2)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="80" y="88">B</text><text x="40" y="144">A</text><text x="120" y="144">D</text><text x="80" y="234">(2)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 3">
+      <defs><marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p3)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p3)"/><line x1="120" y1="120" x2="120" y2="98" marker-end="url(#p3)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="120" y="144">A</text><text x="80" y="234">(3)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 4">
+      <defs><marker id="p4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p4)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p4)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#p4)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">B</text><text x="40" y="88">C</text><text x="120" y="88">D</text><text x="40" y="144">A</text><text x="80" y="234">(4)</text>
+      </g>
+    </svg>
+  </div>
+  <details class="sol"><summary>الحل</summary>
+    <p class="small">العلاقات: <code class="i">A ⊂ C</code>، <code class="i">D ⊂ B</code>، <code class="i">B ⊂ C</code>. (1) ممكن. (2) ممكن (<code class="i">A</code> تصل إلى <code class="i">C</code> عبر <code class="i">B</code>). (3) غير ممكن: <code class="i">D</code> لا تصل إلى <code class="i">B</code> (السطر 2). (4) غير ممكن: <code class="i">B</code> فوق <code class="i">C</code> والمطلوب <code class="i">B ⊂ C</code> (السطر 3).</p>
+    <p class="small">ب) نعم. الكائن في <code class="i">c1</code> صُنع بـ <code class="i">new A()</code>، والتحويل نجح ← <code class="i">A ⊂ B</code>. في (1) تصل <code class="i">A</code> إلى <code class="i">C</code> فقط ← أصبح غير ممكن. يبقى (2) وحده ممكنًا.</p>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 ب.</div>
+</section>
+
+<!-- 20 ========== EXAM 3 (Q11b practice 2: draw) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">ارسموا المخطّط</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">في البرنامج أربع فئات فقط <code class="i">A, B, C, D</code>. الأسطر التالية تُترجَم وتعمل:</p>
+      <pre class="code xs">
+A a1 = new C();
+A a2 = new D();
+C c1 = new D();
+B b1 = (B)a1;
+      </pre>
+      <p class="small">ارسموا <b>كل</b> مخطّطات الهرمية الممكنة، وعلّلوا لماذا لا يوجد غيرها.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <p class="small">العلاقات: <code class="i">C ⊂ A</code>، <code class="i">D ⊂ A</code>، <code class="i">D ⊂ C</code>، ومن السطر 4 (الكائن في <code class="i">a1</code> هو <code class="i">C</code>): <code class="i">C ⊂ B</code>. للفئة <code class="i">C</code> أساس مباشر واحد، فـ <code class="i">A</code> و <code class="i">B</code> على خط واحد فوقها، و <code class="i">D</code> تحت <code class="i">C</code>. مخطّطان فقط:</p>
+      <div class="viz">
+        <svg viewBox="0 0 160 240" width="90" height="135" role="img" aria-label="solution 1">
+          <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+            <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#s1)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#s1)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#s1)"/>
+          </g>
+          <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+            <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text>
+          </g>
+        </svg>
+        <svg viewBox="0 0 160 240" width="90" height="135" role="img" aria-label="solution 2">
+          <defs><marker id="s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+            <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#s2)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#s2)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#s2)"/>
+          </g>
+          <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+            <text x="80" y="32">B</text><text x="80" y="88">A</text><text x="80" y="144">C</text><text x="80" y="200">D</text>
+          </g>
+        </svg>
+      </div>
+      <p class="tiny">في المخطّط الثاني <code class="i">(B)a1</code> تحويل إلى أعلى: يُترجَم ويعمل دائمًا.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 ب.</div>
+</section>
+
+<!-- 21 ========== EQUALS (advanced) ========== -->
+<section class="slide">
+  <h2>إعادة تعريف <span class="en">Equals(object)</span> <span class="tag">متقدّم</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+// in class Vehicle
+public override bool Equals(object other)
+{
+    if (!(other is Vehicle))
+        return false;
+    Vehicle v = (Vehicle)other;
+    return plate == v.plate;
+}
+      </pre>
+      <p class="small fragment">البارامتر من نوع <code class="i">object</code>: قد يصل أيّ كائن، لذلك نفحص بـ <code class="i">is</code> قبل التحويل. صيغة مختصرة (ظهرت في امتحان 2025):</p>
+      <pre class="code xxs fragment">
+return other is Vehicle &amp;&amp; plate == ((Vehicle)other).plate;
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Vehicle a = new Car("C1", 5);
+Car c = new Car("C1", 4);
+Console.WriteLine(a.Equals(c));
+Console.WriteLine(a == c);
+Console.WriteLine(a.Equals("C1"));
+      </pre>
+      <div class="out fragment">True
+False
+False</div>
+      <p class="small fragment"><code class="i">Equals</code> تقارن اللوحة، و <code class="i">==</code> تقارن التوجيهين (كائنان مختلفان). النصّ <code class="i">"C1"</code> ليس <code class="i">Vehicle</code>. و <code class="i">&amp;&amp;</code> لا تُنفّذ التحويل إذا كان الفحص <code class="i">false</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp small">
+    <tr><th>الخطأ</th><th>الصحيح</th></tr>
+    <tr class="fragment"><td>«<code class="i">v</code> من نوع <code class="i">Vehicle</code>، إذن الكائن <code class="i">Vehicle</code>»</td><td>الكائن يبقى <code class="i">Car</code>: إعادة التعريف في <code class="i">Car</code> هي التي تعمل.</td></tr>
+    <tr class="fragment"><td><code class="i">v.GetSeats()</code> عبر توجيه <code class="i">Vehicle</code></td><td>خطأ برمجيّ: نكتب <code class="i">((Car)v).GetSeats()</code> بعد فحص <code class="i">is</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">Car c = v;</code></td><td>خطأ برمجيّ: يلزم <code class="i">(Car)v</code>.</td></tr>
+    <tr class="fragment"><td>«التحويل الصريح يُترجَم، إذن يعمل»</td><td>قد يُرمى <span class="en">InvalidCastException</span> عند التشغيل إذا لم يكن الكائن من النوع.</td></tr>
+    <tr class="fragment"><td>تحويل بين فئتين شقيقتين <code class="i">(Truck)c</code></td><td>خطأ برمجيّ، وليس استثناءً.</td></tr>
+    <tr class="fragment"><td>في الاستنتاج: النظر إلى نوع التوجيه في <code class="i">(B)a2</code></td><td>ننظر إلى <b>الكائن</b> في <code class="i">a2</code> (أين صُنع؟). ونقرأ <code class="i">C c = new B();</code> كـ <code class="i">B ⊂ C</code>.</td></tr>
+  </table>
+</section>
+
+<!-- 23 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l2">متوسط</span></h2>
+  <pre class="code sm">
+Vehicle v = new Car("C1", 5);
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">أيّ سطر يسبّب <b>خطأ برمجيّ</b>؟</div>
+    <button class="opt ltr">Console.WriteLine(v.GetPlate());</button>
+    <button class="opt ltr">Car c = (Car)v;</button>
+    <button class="opt ltr">int s = v.GetSeats();</button>
+    <button class="opt ltr">bool b = v is Truck;</button>
+    <div class="why callout ok"><code class="i">GetSeats</code> ليست في <code class="i">Vehicle</code> (نوع التوجيه). الباقي يُترجَم: التحويل إلى <code class="i">Car</code> مسموح، و <code class="i">v is Truck</code> يُترجَم ويُعطي <code class="i">False</code>.</div>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">Vehicle v = new Car(...)</code>: نوع التوجيه <code class="i">Vehicle</code>، نوع الكائن <code class="i">Car</code>.</li>
+    <li><b>المترجم</b> ينظر إلى نوع التوجيه (ماذا يُسمح باستدعائه). <b>التشغيل</b> ينظر إلى نوع الكائن (أيّ <code class="i">override</code> يعمل، هل ينجح التحويل).</li>
+    <li>إلى أعلى: ضمنيًا. إلى أسفل: <code class="i">(Car)v</code>، وقد يرمي <span class="en">InvalidCastException</span>. بلا علاقة توريث: خطأ برمجيّ.</li>
+    <li>نمط «افحص ثم حوِّل»: <code class="i">if (v is Car) { Car c = (Car)v; ... }</code></li>
+    <li>الاستنتاج: <code class="i">X x = new Y()</code> ← <code class="i">Y ⊂ X</code>؛ تحويل ناجح يخبرنا عن الكائن؛ سهم واحد يخرج من كل فئة.</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> معطى <code class="i">Vehicle v = new Truck("T2", 8); Car c = new Car("C5", 2);</code>. لكل سطر: يُترجَم؟ يعمل؟ ماذا يطبع؟ (أ) <code class="i">Truck t = v;</code> (ب) <code class="i">Truck t = (Truck)v;</code> (ج) <code class="i">Car c2 = (Car)v;</code> (د) <code class="i">Vehicle w = c;</code> (هـ) <code class="i">Console.WriteLine(v);</code></li>
+    <li><span class="lvl l1">سهل</span> اكتبوا في <code class="i">Garage</code> العملية <code class="i">int CountCars()</code>.</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا في <code class="i">Garage</code> العملية <code class="i">Car BiggestCar()</code> التي تُرجِع السيارة ذات أكبر عدد مقاعد، أو <code class="i">null</code> إن لم تكن سيارة.</li>
+    <li><span class="lvl l2">متوسط</span> في المخطّط <code class="i">B</code> و <code class="i">C</code> ترثان من <code class="i">A</code>. معطى <code class="i">A a2 = new C();</code>. هل <code class="i">B b = (B)a2;</code> يُترجَم؟ هل يعمل؟</li>
+    <li><span class="lvl l4">تحدٍّ</span> ★ الأسطر <code class="i">B b1 = new A(); C c1 = new B(); D d1 = new A();</code> تُترجَم (أربع فئات فقط). كم مخطّطًا ممكنًا يوجد؟ ارسموها.</li>
+    <li><span class="lvl l3">صعب</span> أعيدوا تعريف <code class="i">Equals(object other)</code> في <code class="i">Car</code>: سيارتان متساويتان إذا تساوت اللوحة وعدد المقاعد.</li>
+  </ol>
+</section>
+
+<!-- 26 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>حلول الواجب البيتي</h2>
+  <details class="sol"><summary>الحلول</summary>
+    <p class="small"><b>(1)</b> (أ) خطأ برمجيّ: ينقص تحويل صريح. (ب) ✓ ✓. (ج) يُترجَم، ثم <span class="en">InvalidCastException</span>. (د) ✓ ✓. (هـ) يطبع <code class="i">T2 (6 wheels), load 8</code>.
+    <b>(2)</b> مثل <code class="i">TotalSeats</code> مع <code class="i">n++</code> بدل الجمع (للمرآب في الدرس: 2).
+    <b>(4)</b> يُترجَم (<code class="i">B</code> ترث من <code class="i">A</code>)، لكن الكائن <code class="i">C</code> ← <span class="en">InvalidCastException</span>.
+    <b>(5)</b> <code class="i">A ⊂ B</code>، <code class="i">B ⊂ C</code>، <code class="i">A ⊂ D</code>: فوق <code class="i">A</code> خطّ واحد فيه <code class="i">B, C, D</code> و <code class="i">B</code> تحت <code class="i">C</code> ← ثلاثة: <code class="i">A→B→C→D</code>، <code class="i">A→B→D→C</code>، <code class="i">A→D→B→C</code>.</p>
+    <div class="cols">
+      <pre class="code xxs">
+// (3) in Garage
+public Car BiggestCar()
+{
+    Car best = null;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Car)
+        {
+            Car c = (Car)arr[i];
+            if (best == null || c.GetSeats() &gt; best.GetSeats())
+                best = c;
+        }
+    }
+    return best;
+}
+      </pre>
+      <pre class="code xxs">
+// (6) in Car
+public override bool Equals(object other)
+{
+    if (!(other is Car))
+        return false;
+    Car c = (Car)other;
+    return plate == c.plate &amp;&amp; seats == c.seats;
+}
+      </pre>
+    </div>
+  </details>
+</section>
+
+</body>
+</html>

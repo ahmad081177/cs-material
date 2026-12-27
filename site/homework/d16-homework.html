@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D16 خوارزميات على الأشجار</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: خوارزميات تراجعية على الأشجار</h1>
+    <div class="sub">الدرس D16 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. الكتابة النصّية: <code>الجذر(اليسرى,اليمنى)</code>. اتفاقيتنا: مستوى الجذر 0؛ الارتفاع = عدد العقد في أطول مسار من الجذر إلى ورقة (الفارغة 0). أي عملية غير عمليات <code>BinNode</code> و <code>Node</code> و <code>Queue</code> و <code>Stack</code> تكتبونها.</p>
+
+<p class="note">الشجرة <code>T</code> المستعملة في عدّة أسئلة:</p>
+<pre>         4
+       /   \
+      9     7
+     /     / \
+    2     5   8
+           \
+            3
+
+T = 4(9(2,),7(5(,3),8))</pre>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">حاصل ضرب القيم <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static int Product(BinNode&lt;int&gt; t)</code> التي تُرجع حاصل ضرب كل القيم في الشجرة. ماذا تُرجع الشجرة الفارغة، ولماذا ليس 0؟ ما ناتجها على <code>T</code>؟
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Product(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 1;
+    return t.GetValue() * Product(t.GetLeft()) * Product(t.GetRight());
+}</pre>
+    <span class="note">الفارغة تُرجع <b>1</b> (المحايد في الضرب): لو أرجعت 0 لصار كل حاصل ضرب 0، لأن كل ورقة لها ابنان فارغان. على <code>T</code>: <code>4·9·2·7·5·3·8 = 60480</code>. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">هل توجد ورقة قيمتها x؟ <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static bool HasLeafValue(BinNode&lt;int&gt; t, int x)</code> التي تُرجع <code>true</code> إذا وُجدت <b>ورقة</b> قيمتها <code>x</code>.
+  <br><span class="note">على <code>T</code>: <code>x = 3</code> ← True · <code>x = 7</code> ← False (7 موجودة لكنها ليست ورقة).</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static bool HasLeafValue(BinNode&lt;int&gt; t, int x)
+{
+    if (t == null)
+        return false;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue() == x;
+    return HasLeafValue(t.GetLeft(), x)
+        || HasLeafValue(t.GetRight(), x);
+}</pre>
+    <span class="note">مثل <code>Exists</code> لكن نقارن القيمة عند الورقة فقط. <code>||</code> يتوقّف عند أول <code>true</code>. أسوأ حالة <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">تتبّع قصير <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static int Foo(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    int a = Foo(t.GetLeft());
+    int b = Foo(t.GetRight());
+    if (a &gt; b)
+        return a + 1;
+    return b + t.GetValue();
+}</pre>
+    <div>
+<pre>     3
+    / \
+   1   4
+      /
+     2
+
+3(1,4(2,))</pre>
+      تتبّعوا <code>Foo</code> على الشجرة من الأوراق إلى الجذر.
+      <table class="tr"><tr><th>العقدة</th><th>a</th><th>b</th><th>تُرجِع</th></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العقدة</th><th>a</th><th>b</th><th>تُرجِع</th></tr>
+      <tr><td>1</td><td>0</td><td>0</td><td>0 &gt; 0 خطأ ← 0 + 1 = 1</td></tr>
+      <tr><td>2</td><td>0</td><td>0</td><td>0 + 2 = 2</td></tr>
+      <tr><td>4</td><td>2</td><td>0</td><td>2 &gt; 0 ← 2 + 1 = 3</td></tr>
+      <tr><td>3</td><td>1</td><td>3</td><td>1 &gt; 3 خطأ ← 3 + 3 = 6</td></tr></table>
+    <span class="note"><code>Foo</code> تُرجع <b>6</b>. انتبهوا: في الفرع <code>a &gt; b</code> نضيف 1 وليس قيمة العقدة.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ماذا تعدّ Goo؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + هدف + تصميم</span></div>
+  <div class="two">
+<pre>static int Goo(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return 0;
+    if (!t.HasLeft())
+        return 1 + Goo(t.GetRight());
+    if (!t.HasRight())
+        return 1 + Goo(t.GetLeft());
+    return Math.Max(Goo(t.GetLeft()),
+                    Goo(t.GetRight()));
+}</pre>
+    <div>
+<pre>          1
+        /   \
+       2     5
+      /     / \
+     3     6   7
+      \
+       4
+
+G = 1(2(3(,4),),5(6,7))</pre>
+    </div>
+  </div>
+  (أ) تتبّعوا <code>Goo(G)</code> واكتبوا بجانب كل عقدة حالتها وما تُرجعه. ثم احسبوا <code>Goo(T)</code>.
+  (ب) ما هدف العملية؟
+  (ج) ارسموا شجرة من 5 عقد تُرجع لها <code>Goo</code> أكبر قيمة ممكنة، وأخرى تُرجع أصغر قيمة ممكنة. ما القيمتان؟
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العقدة</th><th>الحالة</th><th>الحساب</th><th>تُرجِع</th></tr>
+      <tr><td>4</td><td>ورقة</td><td>–</td><td>0</td></tr><tr><td>3</td><td>ابن أيمن فقط</td><td>1 + 0</td><td>1</td></tr>
+      <tr><td>2</td><td>ابن أيسر فقط</td><td>1 + 1</td><td>2</td></tr><tr><td>6، 7</td><td>ورقتان</td><td>–</td><td>0</td></tr>
+      <tr><td>5</td><td>ابنان</td><td>max(0, 0)</td><td>0</td></tr><tr><td>1</td><td>ابنان</td><td>max(2, 0)</td><td>2</td></tr></table>
+    <code>Goo(G) = 2</code>. على <code>T</code>: <code>Goo(9) = 1</code>، <code>Goo(5) = 1</code>، <code>Goo(7) = max(1, 0) = 1</code>، فـ <code>Goo(T) = 1</code>.
+    (ب) تُرجع <b>أكبر عدد من العقد ذات الابن الواحد</b> على مسار واحد من الجذر إلى ورقة.
+    (ج) الأكبر <b>4</b>: سلسلة من 5 عقد (كل العقد ما عدا الورقة لها ابن واحد). الأصغر <b>0</b>: شجرة بلا عقدة ذات ابن واحد، مثل <code>1(2,3(4,5))</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">مجموع المستويات العميقة <span class="lvl l2">متوسط</span> <span class="type">كتابة (مستويات)</span></div>
+  اكتبوا <code>static int SumFromLevel(BinNode&lt;int&gt; t, int k)</code> التي تُرجع مجموع قيم كل العقد التي مستواها <b>k أو أكثر</b> (الجذر في المستوى 0). ما تعقيدها؟
+  <br><span class="note">على <code>T</code>: <code>k = 2</code> ← <code>2 + 5 + 8 + 3 = 18</code> · <code>k = 0</code> ← 38 · <code>k = 5</code> ← 0.</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int SumFromLevel(BinNode&lt;int&gt; t, int k)
+{
+    if (t == null)
+        return 0;
+    int s = SumFromLevel(t.GetLeft(), k - 1)
+          + SumFromLevel(t.GetRight(), k - 1);
+    if (k &lt;= 0)
+        s += t.GetValue();
+    return s;
+}</pre>
+    <span class="note">كل نزول مستوى يُنقص k بواحد، فالعقدة في المستوى L تستقبل <code>k − L</code>، وتُجمع إذا كان <code>k − L ≤ 0</code> أي <code>L ≥ k</code>. لا نتوقّف عند <code>k == 0</code> لأننا نريد كل ما تحته أيضًا. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">Tall: عملية داخل عملية <span class="lvl l2">متوسط</span> <span class="type">تتبّع + هدف + تعقيد</span></div>
+  <div class="two">
+<pre>static int Tall(BinNode&lt;int&gt; t, int h)
+{
+    if (t == null)
+        return 0;
+    int c = Tall(t.GetLeft(), h)
+          + Tall(t.GetRight(), h);
+    if (Height(t) &gt;= h)
+        c++;
+    return c;
+}</pre>
+    <div>
+      <code>Height</code> هي عملية الارتفاع من الدرس (معطاة).
+      <br>(أ) تتبّعوا <code>Tall(T, 2)</code>:
+      <table class="tr"><tr><th>العقدة</th><th>Height</th><th>Tall تُرجِع</th></tr><tr><td>2</td><td></td><td></td></tr><tr><td>9</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>5</td><td></td><td></td></tr><tr><td>8</td><td></td><td></td></tr><tr><td>7</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  (ب) ما هدف العملية؟ (ج) ما تعقيدها في أسوأ حالة؟ علّلوا. أيّ شكل شجرة هو الأسوأ؟
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العقدة</th><th>Height</th><th>Tall تُرجِع</th></tr>
+      <tr><td>2</td><td>1</td><td>0</td></tr><tr><td>9</td><td>2</td><td>0 + 0 + 1 = 1</td></tr><tr><td>3</td><td>1</td><td>0</td></tr>
+      <tr><td>5</td><td>2</td><td>0 + 0 + 1 = 1</td></tr><tr><td>8</td><td>1</td><td>0</td></tr><tr><td>7</td><td>3</td><td>1 + 0 + 1 = 2</td></tr>
+      <tr><td>4</td><td>4</td><td>1 + 2 + 1 = 4</td></tr></table>
+    (أ) <code>Tall(T, 2) = 4</code>. (ب) تُرجع عدد العقد التي ارتفاع شجرتها الفرعية <code>h</code> أو أكثر (أي ينزل منها مسار فيه h عقد على الأقل).
+    (ج) عند كل عقدة نستدعي <code>Height</code> التي تزور كل شجرتها الفرعية، فالمجموع هو مجموع أحجام كل الأشجار الفرعية: <code>O(n·h)</code>. الأسوأ شجرة سلسلة: <code>n + (n−1) + … + 1</code> ← <code>O(n²)</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">شجرة مدن <span class="lvl l2">متوسط</span> <span class="type">شجرة كائنات</span></div>
+  الفئة <code>City</code> فيها <code>GetName()</code> و <code>GetPop()</code> (عدد السكّان بالآلاف). الشجرة <code>BinNode&lt;City&gt;</code> غير فارغة.
+  <div class="two">
+<pre>              Akko:50
+             /       \
+      Haifa:280    Nazareth:78
+        /            /       \
+   Tamra:35     Afula:55   Tiberias:48</pre>
+    <div>(أ) اكتبوا <code>static int TotalPop(BinNode&lt;City&gt; t)</code>: مجموع السكّان.<br>(ب) اكتبوا <code>static string Biggest(BinNode&lt;City&gt; t)</code>: اسم المدينة الأكبر سكّانًا (افترضوا أنها وحيدة). تلميح: عملية مساعدة تُرجع <code>City</code>.<br>(ج) ما ناتج كلٍّ منهما على الشجرة (الأعداد افتراضية)؟ وما التعقيد؟</div>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int TotalPop(BinNode&lt;City&gt; t)
+{
+    if (t == null)
+        return 0;
+    return t.GetValue().GetPop() + TotalPop(t.GetLeft())
+                                 + TotalPop(t.GetRight());
+}
+
+static City MaxCity(BinNode&lt;City&gt; t)
+{
+    City best = t.GetValue();
+    if (t.HasLeft())
+    {
+        City c = MaxCity(t.GetLeft());
+        if (c.GetPop() &gt; best.GetPop())
+            best = c;
+    }
+    if (t.HasRight())
+    {
+        City c = MaxCity(t.GetRight());
+        if (c.GetPop() &gt; best.GetPop())
+            best = c;
+    }
+    return best;
+}
+
+static string Biggest(BinNode&lt;City&gt; t)
+{
+    return MaxCity(t).GetName();
+}</pre>
+    <span class="note">(ج) <code>TotalPop = 50 + 280 + 35 + 78 + 55 + 48 = 546</code>؛ <code>Biggest = "Haifa"</code> (ليست الجذر). نُرجع <b>الكائن</b> لا العدد فقط، لأننا نحتاج اسمه. كلتاهما <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">كل الأوراق في مستوى واحد؟ <span class="lvl l3">صعب</span> <span class="type">كتابة + عملية مساعدة</span></div>
+  (أ) اكتبوا <code>static bool AllLeavesAt(BinNode&lt;int&gt; t, int k)</code> التي تُرجع <code>true</code> إذا كانت كل أوراق الشجرة في المستوى <code>k</code> بالضبط (الشجرة الفارغة: <code>true</code>).
+  <br>(ب) اكتبوا <code>static bool SameLeafLevel(BinNode&lt;int&gt; t)</code> (شجرة غير فارغة): هل كل الأوراق في المستوى نفسه؟ استعملوا (أ) وعملية الارتفاع (اكتبوها).
+  <br>(ج) ماذا تُرجع على <code>T</code>؟ وعلى <code>1(2(4,),3(5,))</code>؟ هل الشجرة الثانية ممتلئة كل المستويات؟ (د) ما تعقيد (ب)؟
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Height(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    return 1 + Math.Max(Height(t.GetLeft()), Height(t.GetRight()));
+}
+
+static bool AllLeavesAt(BinNode&lt;int&gt; t, int k)
+{
+    if (t == null)
+        return true;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return k == 0;
+    return AllLeavesAt(t.GetLeft(), k - 1)
+        &amp;&amp; AllLeavesAt(t.GetRight(), k - 1);
+}
+
+static bool SameLeafLevel(BinNode&lt;int&gt; t)
+{
+    return AllLeavesAt(t, Height(t) - 1);
+}</pre>
+    <span class="note">الورقة الأعمق في المستوى <code>Height − 1</code> (الارتفاع يعدّ العقد والمستوى يبدأ من 0)، فكل الأوراق يجب أن تكون هناك.
+    (ج) <code>T</code>: الورقة 2 في المستوى 2 والورقة 3 في المستوى 3 ← <b>False</b>. <code>1(2(4,),3(5,))</code>: الورقتان 4 و 5 في المستوى 2 ← <b>True</b>، مع أن المستوى 2 ليس ممتلئًا (العقدتان 2 و 3 لكلٍّ منهما ابن واحد).
+    (د) <code>Height</code> مرّة واحدة <code>O(n)</code> + <code>AllLeavesAt</code> <code>O(n)</code> ← <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">شجرة كتب ← قائمة عناوين <span class="lvl l3">صعب</span> <span class="type">شجرة كائنات + بناء قائمة</span></div>
+  الفئة <code>Book</code> فيها <code>GetTitle()</code> و <code>GetYear()</code>. الشجرة <code>BinNode&lt;Book&gt;</code>:
+<pre>                Dune:1965
+               /         \
+      Matilda:1988     Holes:1998
+        /               /       \
+   Emma:1815     Ulysses:1922  Coraline:2002</pre>
+  (أ) اكتبوا <code>static int CountBefore(BinNode&lt;Book&gt; t, int y)</code>: عدد الكتب التي سنتها <b>أصغر من</b> <code>y</code>.
+  <br>(ب) اكتبوا <code>static Node&lt;string&gt; OldTitles(BinNode&lt;Book&gt; t, int y)</code>: سلسلة حلقات <b>جديدة</b> فيها عناوين الكتب التي سنتها أصغر من <code>y</code>، <b>بترتيب المسح الأولي</b> للشجرة.
+  <span class="note">تلميح: إذا أضفنا في بداية السلسلة، فامسحوا بترتيب معكوس للأولي: اليمنى، ثم اليسرى، ثم الجذر.</span>
+  <br>(ج) ما ناتج (أ) و (ب) على الشجرة مع <code>y = 1970</code>؟ وما تعقيد كلٍّ منهما؟
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int CountBefore(BinNode&lt;Book&gt; t, int y)
+{
+    if (t == null)
+        return 0;
+    int c = CountBefore(t.GetLeft(), y) + CountBefore(t.GetRight(), y);
+    if (t.GetValue().GetYear() &lt; y)
+        c++;
+    return c;
+}
+
+static Node&lt;string&gt; Collect(BinNode&lt;Book&gt; t, int y, Node&lt;string&gt; lst)
+{
+    if (t == null)
+        return lst;
+    lst = Collect(t.GetRight(), y, lst);
+    lst = Collect(t.GetLeft(), y, lst);
+    if (t.GetValue().GetYear() &lt; y)
+        lst = new Node&lt;string&gt;(t.GetValue().GetTitle(), lst);
+    return lst;
+}
+
+static Node&lt;string&gt; OldTitles(BinNode&lt;Book&gt; t, int y)
+{
+    return Collect(t, y, null);
+}</pre>
+    <span class="note">(ج) <code>CountBefore(t, 1970) = 3</code> (Dune، Emma، Ulysses). <code>OldTitles(t, 1970)</code> ← <code>"Dune" → "Emma" → "Ulysses" → null</code> (الأولي: Dune، Matilda، Emma، Holes، Ulysses، Coraline). آخر ما يُضاف في البداية هو الجذر، فيصير الرأس. حلّ مقبول آخر: مسح أولي يُدخل العناوين في <code>Queue&lt;string&gt;</code> ثم بناء السلسلة منه. كلتاهما <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">متكافئتان بالقلب <span class="lvl l4">تحدٍّ</span> <span class="type">شجرتان معًا</span></div>
+  نقول إن الشجرتين <code>a</code> و <code>b</code> «متكافئتان بالقلب» إذا أمكن الحصول على <code>b</code> من <code>a</code> بتبديل الابن الأيسر والأيمن في عدد من العقد (صفر أو أكثر).
+  <br>(أ) اكتبوا <code>static bool FlipEq(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)</code>.
+  <br>(ب) ماذا تُرجع على <code>A = 1(2(4,5),3)</code> و <code>B = 1(3,2(5,4))</code>؟ وعلى <code>A</code> و <code>C = 1(3(4,5),2)</code>؟
+  <br>(ج) كم شجرة مختلفة (مع <code>A</code> نفسها) متكافئة بالقلب مع <code>A</code>؟ ارسموها.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static bool FlipEq(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null)
+        return true;
+    if (a == null || b == null)
+        return false;
+    if (a.GetValue() != b.GetValue())
+        return false;
+    return (FlipEq(a.GetLeft(), b.GetLeft()) &amp;&amp; FlipEq(a.GetRight(), b.GetRight()))
+        || (FlipEq(a.GetLeft(), b.GetRight()) &amp;&amp; FlipEq(a.GetRight(), b.GetLeft()));
+}</pre>
+    <span class="note">دمج <code>Same</code> و <code>IsMirror</code> من الدرس: في كل عقدة إمّا «بلا قلب» وإمّا «مع قلب».
+    (ب) <code>A, B</code> ← <b>True</b> (قلبنا في 1 وفي 2). <code>A, C</code> ← <b>False</b>: في <code>C</code> العقدة 3 هي صاحبة الابنين 4 و 5، أمّا في <code>A</code> فهي 2.
+    (ج) <b>4</b>: يمكن القلب أو عدمه في العقدة 1 وفي العقدة 2 (الأوراق لا يتغيّر شيء بقلبها): <code>1(2(4,5),3)</code>، <code>1(2(5,4),3)</code>، <code>1(3,2(4,5))</code>، <code>1(3,2(5,4))</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع (3، 4، 6)، وسؤالا «ما هدف العملية» (4، 6)، و«ارسموا شجرة بحيث» (4 ج)، وأسئلة تعقيد (1، 2، 5، 6، 7، 8، 9)، وشجرتا كائنات (7، 9) إحداهما تبني قائمة من شجرة. كل الأسئلة جديدة وليست من شرائح الدرس ولا من بنك التمارين.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

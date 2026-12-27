@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D14 الأشجار البينارية I</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الأشجار البينارية I (المصطلحات والبناء)</h1>
+    <div class="sub">الدرس D14 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. كتابة الشجرة نصيًّا: <code>الجذر(اليسرى,اليمنى)</code>، والفراغ يعني «لا ابن»، مثلًا <code>4(,2)</code> = عقدة 4 لها ابن أيمن 2 فقط. اتفاقيتنا: مستوى الجذر 0، والارتفاع = عدد <b>العقد</b> في أطول مسار من الجذر إلى ورقة (الفارغة 0).</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">اقرؤوا الشجرة <span class="lvl l1">سهل</span> <span class="type">مصطلحات</span></div>
+  <div class="two">
+<pre>        7
+      /   \
+     4     9
+      \   / \
+       2 5   1
+            /
+           3
+
+7(4(,2),9(5,1(3,)))</pre>
+    <div>(أ) ما الجذر؟ وما الأوراق؟<br>(ب) ما مستوى العقدة 3؟ وما ارتفاع الشجرة؟<br>(ج) من أب العقدة 5؟ ومن أخوها؟<br>(د) ما أبناء العقدة 4؟<br>(هـ) كم عقدة في الشجرة الفرعية التي جذرها 9؟<br>(و) اكتبوا المسار من الجذر إلى 3.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) الجذر <code>7</code>؛ الأوراق <code>2, 5, 3</code>. (ب) مستوى 3 هو <b>3</b>؛ الارتفاع <b>4</b> (المسار <code>7 → 9 → 1 → 3</code> فيه 4 عقد).
+    (ج) أب 5 هو 9، وأخوها 1. (د) للعقدة 4 ابن أيمن فقط هو 2 (لا ابن أيسر). (هـ) أربع عقد: <code>9, 5, 1, 3</code>. (و) <code>7 → 9 → 1 → 3</code>.
+    <span class="note">انتبهوا: العقدة 1 ليست ورقة لأن لها ابنًا (3).</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">من الكود إلى الرسم <span class="lvl l1">سهل</span> <span class="type">رسم</span></div>
+  <div class="two">
+<pre>BinNode&lt;int&gt; a = new BinNode&lt;int&gt;(3);
+BinNode&lt;int&gt; b = new BinNode&lt;int&gt;(a, 8, null);
+BinNode&lt;int&gt; c = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(6), 2, b);
+c.GetLeft().SetRight(new BinNode&lt;int&gt;(4));
+a.SetValue(30);</pre>
+    <div>(أ) ارسموا الشجرة التي جذرها <code>c</code>.<br>(ب) ما ارتفاعها؟ وما أوراقها؟<br>(ج) ما قيمة <code>c.GetRight().GetLeft().GetValue()</code>؟</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>       2
+     /   \
+    6     8
+     \   /
+      4 30
+
+2(6(,4),8(30,))</pre>
+    (ب) الارتفاع 3؛ الأوراق <code>4</code> و <code>30</code>. (ج) <code>30</code>.
+    <span class="note">السطر الأخير غيّر قيمة العقدة التي يشير إليها <code>a</code>، وهي نفسها الابن الأيسر لـ 8 (توجيهان إلى عقدة واحدة).</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">من الرسم إلى الكود <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  <div class="two">
+<pre>        10
+       /  \
+     20    30
+    /  \
+   40  50
+
+10(20(40,50),30)</pre>
+    <div>(أ) اكتبوا تعبيرًا واحدًا بالعملية البنائية يبني الشجرة ويضعها في <code>t</code>.<br>(ب) اكتبوا كودًا آخر يبني الشجرة نفسها بدءًا من <code>new BinNode&lt;int&gt;(10)</code> وباستعمال <code>SetLeft</code> و <code>SetRight</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>// (a)
+BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(new BinNode&lt;int&gt;(40), 20, new BinNode&lt;int&gt;(50)),
+    10,
+    new BinNode&lt;int&gt;(30));
+
+// (b)
+BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(10);
+t.SetLeft(new BinNode&lt;int&gt;(20));
+t.SetRight(new BinNode&lt;int&gt;(30));
+t.GetLeft().SetLeft(new BinNode&lt;int&gt;(40));
+t.GetLeft().SetRight(new BinNode&lt;int&gt;(50));</pre>
+    <span class="note">ترتيب الوسائط في العملية البنائية: (ابن أيسر، قيمة، ابن أيمن). في (أ) نبني من الأوراق صعودًا، وفي (ب) من الجذر نزولًا.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">إلى أين نصل؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>          5
+        /   \
+       8     3
+      /     / \
+     1     9   6
+                \
+                 2
+
+t = 5(8(1,),3(9,6(,2)))</pre>
+    <div>اكتبوا لكل تعبير: قيمة، أو <code>True/False</code>، أو <code>NullReferenceException</code>.
+      <table class="tr"><tr><th>#</th><th>التعبير</th><th>النتيجة</th></tr>
+        <tr><td>أ</td><td>t.GetRight().GetLeft().GetValue()</td><td></td></tr>
+        <tr><td>ب</td><td>t.GetLeft().GetRight() == null</td><td></td></tr>
+        <tr><td>ج</td><td>t.GetRight().GetRight().GetRight().GetValue()</td><td></td></tr>
+        <tr><td>د</td><td>t.GetLeft().GetLeft().HasLeft()</td><td></td></tr>
+        <tr><td>هـ</td><td>t.GetLeft().GetRight().GetValue()</td><td></td></tr>
+        <tr><td>و</td><td>t.GetRight().HasLeft() &amp;&amp; t.GetRight().GetLeft().HasRight()</td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>#</th><th>النتيجة</th><th>لماذا</th></tr>
+      <tr><td>أ</td><td>9</td><td>5 ← 3 ← ابنه الأيسر 9</td></tr>
+      <tr><td>ب</td><td>True</td><td>لـ 8 ابن أيسر فقط</td></tr>
+      <tr><td>ج</td><td>2</td><td>5 ← 3 ← 6 ← 2</td></tr>
+      <tr><td>د</td><td>False</td><td>العقدة 1 ورقة</td></tr>
+      <tr><td>هـ</td><td>NullReferenceException</td><td>t.GetLeft().GetRight() هي null</td></tr>
+      <tr><td>و</td><td>False</td><td>True &amp;&amp; (لـ 9 ابن أيمن؟ لا)</td></tr></table>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تحسب Foo؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + هدف</span></div>
+  <div class="two">
+<pre>static int Foo(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    if (t.HasLeft() &amp;&amp; t.HasRight())
+        return Foo(t.GetLeft()) + Foo(t.GetRight());
+    return t.GetValue() + Foo(t.GetLeft())
+                        + Foo(t.GetRight());
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Foo(t)</code> للشجرة <code>t</code> من السؤال 4.
+      <table class="tr"><tr><th>العقدة</th><th>الحالة</th><th>الحساب</th><th>تُرجِع</th></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية؟ (ج) ما تعقيدها؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العقدة</th><th>الحالة</th><th>الحساب</th><th>تُرجِع</th></tr>
+      <tr><td>1</td><td>ورقة</td><td>1 + 0 + 0</td><td>1</td></tr>
+      <tr><td>8</td><td>ابن واحد</td><td>8 + 1 + 0</td><td>9</td></tr>
+      <tr><td>9</td><td>ورقة</td><td>9 + 0 + 0</td><td>9</td></tr>
+      <tr><td>2</td><td>ورقة</td><td>2 + 0 + 0</td><td>2</td></tr>
+      <tr><td>6</td><td>ابن واحد</td><td>6 + 0 + 2</td><td>8</td></tr>
+      <tr><td>3</td><td>ابنان</td><td>9 + 8</td><td>17</td></tr>
+      <tr><td>5</td><td>ابنان</td><td>9 + 17</td><td>26</td></tr></table>
+    (ب) تُرجع مجموع قيم العقد التي <b>ليس لها ابنان</b> (الأوراق والعقد ذات الابن الواحد): <code>8 + 1 + 9 + 6 + 2 = 26</code>. قيمة العقدة ذات الابنين لا تُجمع، لكننا ننزل إلى ابنيها.
+    (ج) <code>O(n)</code>: كل عقدة تُزار مرّة.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">ارسموا شجرة بحيث… <span class="lvl l2">متوسط</span> <span class="type">تصميم</span></div>
+  لكل بند ارسموا شجرة بينارية فيها <b>6 عقد</b> (قيم من اختياركم)، أو علّلوا لماذا لا يمكن:
+  <br>(أ) ارتفاعها 6. كم ورقة فيها؟
+  <br>(ب) ارتفاعها 3 وفيها 3 أوراق بالضبط.
+  <br>(ج) ارتفاعها 2.
+  <br>(د) فيها ورقة واحدة فقط. ما ارتفاعها حتمًا؟ علّلوا.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) شجرة سلسلة، مثل <code>1(2(3(4(5(6,),),),),)</code>: لكل عقدة ابن واحد، وفيها ورقة <b>واحدة</b>.
+    (ب) مثلًا <code>1(2(4,5),3(6,))</code>: المستويات 0، 1، 2؛ الأوراق <code>4, 5, 6</code>.
+    (ج) لا يمكن: شجرة ارتفاعها 2 فيها مستويان فقط (0 و 1)، وتتّسع لـ 1 + 2 = 3 عقد على الأكثر.
+    (د) الارتفاع 6 حتمًا: لو كان لعقدة ما ابنان، لكان في كلٍّ من شجرتيها الفرعيتين ورقة، أي ورقتان على الأقل. إذن لكل عقدة ليست ورقة ابن واحد بالضبط، والشجرة سلسلة.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">اتّبعوا الاتجاهات <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static int Follow(BinNode&lt;int&gt; t, string path)</code>: الشجرة غير فارغة وقيمها موجبة، و <code>path</code> نص من الرموز <code>'L'</code> (ابن أيسر) و <code>'R'</code> (ابن أيمن). نبدأ من الجذر ونتبع الرموز بالترتيب، ونُرجع قيمة العقدة التي نصل إليها، أو <code>-1</code> إذا طُلب ابن غير موجود. ما تعقيدها؟
+  <br><span class="note">على شجرة السؤال 4: <code>"RRR"</code> ← 2 · <code>"RL"</code> ← 9 · <code>"LR"</code> ← -1 · <code>""</code> ← 5.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Follow(BinNode&lt;int&gt; t, string path)
+{
+    for (int i = 0; i &lt; path.Length; i++)
+    {
+        if (path[i] == 'L')
+        {
+            if (!t.HasLeft())
+                return -1;
+            t = t.GetLeft();
+        }
+        else
+        {
+            if (!t.HasRight())
+                return -1;
+            t = t.GetRight();
+        }
+    }
+    return t.GetValue();
+}</pre>
+    <span class="note">نسأل <code>HasLeft/HasRight</code> <b>قبل</b> النزول، وإلا وصلنا إلى <code>null</code>. كل رمز ينزل مستوى واحدًا: التعقيد <code>O(k)</code> حيث k طول النص، ولا يزيد عن ارتفاع الشجرة.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">أكبر ورقة <span class="lvl l3">صعب</span> <span class="type">كتابة تراجعية</span></div>
+  اكتبوا <code>static int MaxLeaf(BinNode&lt;int&gt; t)</code> التي تُرجع أكبر قيمة بين <b>الأوراق</b> فقط (الشجرة غير فارغة، والقيم قد تكون سالبة). استعملوا أسلوب <code>HasLeft / HasRight</code>. لماذا لا يصلح أن نبدأ بـ <code>0</code>؟
+  <br><span class="note">شجرة السؤال 4 ← 9 (الأوراق 1، 9، 2) · شجرة السؤال 1 ← 5.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int MaxLeaf(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue();
+    if (!t.HasLeft())
+        return MaxLeaf(t.GetRight());
+    if (!t.HasRight())
+        return MaxLeaf(t.GetLeft());
+    return Math.Max(MaxLeaf(t.GetLeft()), MaxLeaf(t.GetRight()));
+}</pre>
+    <span class="note">الورقة تُرجع قيمتها؛ العقدة ذات الابن الواحد تمرّر جواب ابنها (قيمتها هي لا تدخل)؛ ذات الابنين تأخذ الأكبر. لو بدأنا بـ 0 لأخطأنا عندما تكون كل الأوراق سالبة. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">بناء شجرة بحلقة تكرار <span class="lvl l3">صعب</span> <span class="type">كتابة + رسم</span></div>
+  (أ) اكتبوا <code>static BinNode&lt;int&gt; LeftChain(int n)</code> (<code>n ≥ 1</code>) التي تبني شجرة سلسلة: الجذر 1، ابنه الأيسر 2، ابن 2 الأيسر 3، … حتى n. (تلميح: ابنوا من الأسفل: من n إلى 1.)
+  <br>(ب) اكتبوا <code>static BinNode&lt;int&gt; Zigzag(int n)</code>: سلسلة متعرّجة: 2 ابن أيسر لـ 1، و 3 ابن أيمن لـ 2، و 4 ابن أيسر لـ 3، وهكذا بالتناوب.
+  <br>(ج) ارسموا <code>Zigzag(4)</code>. ما ارتفاعها؟ وكم ورقة فيها؟
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static BinNode&lt;int&gt; LeftChain(int n)
+{
+    BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(n);
+    for (int i = n - 1; i &gt;= 1; i--)
+        t = new BinNode&lt;int&gt;(t, i, null);
+    return t;
+}
+
+static BinNode&lt;int&gt; Zigzag(int n)
+{
+    BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(n);
+    for (int i = n - 1; i &gt;= 1; i--)
+    {
+        if (i % 2 == 1)
+            t = new BinNode&lt;int&gt;(t, i, null);   // child of an odd node is on the left
+        else
+            t = new BinNode&lt;int&gt;(null, i, t);   // child of an even node is on the right
+    }
+    return t;
+}</pre>
+<pre>  1
+ /
+2
+ \
+  3
+ /
+4
+
+Zigzag(4) = 1(2(,3(4,)),)</pre>
+    <span class="note">(ج) الارتفاع 4 وفيها ورقة واحدة (4). في كل دورة نصنع عقدة جديدة تكون الشجرة السابقة ابنها، فالعقدة الأخيرة المصنوعة (1) هي الجذر. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">شجرة مرقّمة <span class="lvl l4">تحدٍّ</span> <span class="type">تراجع + تفكير</span></div>
+  <div class="two">
+<pre>static BinNode&lt;int&gt; Build(int v, int h)
+{
+    if (h == 0)
+        return null;
+    return new BinNode&lt;int&gt;(Build(2 * v, h - 1), v,
+                            Build(2 * v + 1, h - 1));
+}</pre>
+    <div>(أ) ارسموا الشجرة <code>Build(1, 3)</code>.<br>(ب) كم عقدة وكم ورقة في <code>Build(1, h)</code>؟ (بدلالة h)<br>(ج) في <code>Build(1, 4)</code>: ما مستوى العقدة 13؟ ما قيمة أبيها؟ واكتبوا المسار إليها من الجذر بالرموز <code>L/R</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>       1
+     /   \
+    2     3
+   / \   / \
+  4   5 6   7
+
+1(2(4,5),3(6,7))</pre>
+    (ب) كل المستويات ممتلئة: <code>1 + 2 + 4 + … + 2^(h-1) = 2^h − 1</code> عقدة، والأوراق كلها في المستوى الأخير: <code>2^(h-1)</code>.
+    (ج) أبناء العقدة v هما <code>2v</code> (أيسر) و <code>2v+1</code> (أيمن)، فأب العقدة k هو <code>k / 2</code> (قسمة صحيحة): <code>13 ← 6 ← 3 ← 1</code>. أب 13 هو <b>6</b>، ومستواها <b>3</b>. المسار: <code>1 →R 3 →L 6 →R 13</code> أي <code>"RLR"</code> (13 فردي فهو ابن أيمن، 6 زوجي فهو ابن أيسر، 3 فردي فهو ابن أيمن).
+    <span class="note">(يمكن أيضًا استعمال <code>Follow</code> من السؤال 7: <code>Follow(Build(1, 4), "RLR")</code> = 13.)</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها سؤالا تتبّع (4، 5)، وسؤال «ما هدف العملية» (5)، وأسئلة تعقيد (5، 7، 8، 9)، وسؤال «ارسموا شجرة بحيث» (6). كل الأسئلة جديدة وليست من شرائح الدرس ولا من بنك التمارين.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

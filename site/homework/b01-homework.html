@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B01 الخوارزميات وأول برنامج</title>
+<!--
+  Homework sheet format. Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الخوارزميات وأول برنامج</h1>
+    <div class="sub">الدرس B01 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">ماذا يُطبَع؟ <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Console.WriteLine("Total:");
+Console.WriteLine(12 - 5);
+// Console.WriteLine(100);
+Console.WriteLine("12 - 5");
+Console.WriteLine();
+Console.WriteLine(2 + 3 * 4);</pre>
+    <div>اكتبوا الناتج سطرًا بسطر (وإن ظهر سطر فارغ فاكتبوا «سطر فارغ»).<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>Total:
+7
+12 - 5
+
+14</pre>
+    <span class="note">السطر الثالث تعليق فلا يُنفَّذ. <code>"12 - 5"</code> نص يُطبع كما هو. <code>WriteLine()</code> بلا شيء تطبع سطرًا فارغًا. وفي <code>2 + 3 * 4</code> الضرب أولًا: <code>2 + 12 = 14</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">لبنات الخوارزمية <span class="lvl l1">سهل</span> <span class="type">مفاهيم</span></div>
+  خوارزمية «عبور الشارع»:
+  <ol style="margin:4px 0">
+    <li>قف على الرصيف.</li>
+    <li>انظر يمينًا ثم يسارًا.</li>
+    <li>إذا كانت هناك سيّارة قريبة: انتظر قليلًا وارجع إلى الخطوة 2.</li>
+    <li>اعبر الشارع.</li>
+  </ol>
+  (أ) أيّ خطوة فيها <b>شرط</b>؟ (ب) أيّ خطوات قد <b>تتكرّر</b>؟ (ج) لماذا لا يجوز تبديل ترتيب الخطوتين 2 و 4؟
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) الخطوة 3 («إذا كانت هناك سيّارة…»). (ب) الخطوتان 2 و 3: تتكرّران ما دامت هناك سيّارة قريبة (تكرار). (ج) لأن الترتيب جزء من الخوارزمية: لو عبرنا قبل أن ننظر لفقدت الخطوات معناها (وكان ذلك خطرًا). الخطوتان 1 و 4 مثال على <b>التسلسل</b>.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">برنامج كامل <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا برنامجًا كاملًا (مع <code>using</code> والفئة وعملية <code>Main</code>) يطبع بالضبط:
+  <pre>3 * 7 = 21
+
+Done</pre>
+  <span class="note">شرط: العدد 21 يجب أن <b>يحسبه</b> الحاسوب، لا أن تكتبوه بأنفسكم داخل علامتي اقتباس.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.Write("3 * 7 = ");
+        Console.WriteLine(3 * 7);
+        Console.WriteLine();
+        Console.WriteLine("Done");
+    }
+}</pre>
+    <span class="note"><code>Write</code> لا تنزل سطرًا، فيُطبع الناتج 21 بجانب النص. ثم <code>WriteLine()</code> تطبع السطر الفارغ.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">جدول تتبّع لخوارزمية <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+    <ol style="margin:0">
+      <li>اجعل <code>n</code> = 20 و <code>count</code> = 0.</li>
+      <li>اطرح 6 من <code>n</code>.</li>
+      <li>زد <code>count</code> بمقدار 1.</li>
+      <li>إذا كان <code>n</code> أكبر من 0 فارجع إلى الخطوة 2.</li>
+      <li>اطبع <code>n</code> ثم <code>count</code>.</li>
+    </ol>
+    <div>
+      أكملوا الجدول (صفّ لكل دورة)، ثم اكتبوا ما يُطبع:
+      <table class="tr"><tr><th>الدورة</th><th>n</th><th>count</th><th>نرجع؟</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <div class="lines" style="--h:28px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>الدورة</th><th>n</th><th>count</th><th>نرجع؟</th></tr>
+      <tr><td>1</td><td>14</td><td>1</td><td>نعم</td></tr>
+      <tr><td>2</td><td>8</td><td>2</td><td>نعم</td></tr>
+      <tr><td>3</td><td>2</td><td>3</td><td>نعم</td></tr>
+      <tr><td>4</td><td>-4</td><td>4</td><td>لا: توقّف</td></tr></table>
+    يُطبع <code>-4</code> ثم <code>4</code>. <span class="note">انتبهوا: الفحص يأتي <b>بعد</b> الطرح، لذلك تصل <code>n</code> إلى قيمة سالبة قبل التوقّف.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تعمل الخوارزمية؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف الشيفرة</span></div>
+  <div class="two">
+    <ol style="margin:0">
+      <li>اقرأ عددًا صحيحًا موجبًا <code>n</code>، واجعل <code>s</code> = 0.</li>
+      <li>أضف <code>n</code> إلى <code>s</code>.</li>
+      <li>أنقص <code>n</code> بمقدار 1.</li>
+      <li>إذا كان <code>n</code> أكبر من 0 فارجع إلى الخطوة 2.</li>
+      <li>اطبع <code>s</code>.</li>
+    </ol>
+    <div>(أ) ما المطبوع إذا قرأنا <code>n = 4</code>؟ (تتبّعوا قيم <code>n</code> و <code>s</code>.)<br>(ب) وإذا قرأنا <code>n = 1</code>؟<br>(ج) ما هدف الخوارزمية بجملة واحدة؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>s</code>: 4 ← 7 ← 9 ← 10، و <code>n</code>: 3 ← 2 ← 1 ← 0 (توقّف). يُطبع <code>10</code>. (ب) <code>s = 1</code> ثم <code>n = 0</code> فيُطبع <code>1</code>.
+    (ج) تحسب <b>مجموع الأعداد من 1 إلى n</b> (4 + 3 + 2 + 1 = 10).
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">جدوا الأخطاء وأصلحوها <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  في البرنامج التالي <b>أربعة</b> أخطاء صياغة (خطأ برمجيّ). اكتبوا لكل خطأ أين هو وكيف نصحّحه.
+<pre>using System;
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Price list);
+        Console.Writeline(4 * 5);
+        Console.WriteLine(10 + 2)
+    }</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    1) <code>"Price list</code>: علامة الاقتباس الثانية ناقصة ← <code>"Price list"</code>.
+    2) <code>Writeline</code> بحرف <code>l</code> صغير ← <code>WriteLine</code> (C# حسّاسة لحالة الأحرف).
+    3) تنقص <code>;</code> في نهاية <code>Console.WriteLine(10 + 2)</code>.
+    4) تنقص <code>}</code> الأخيرة التي تغلق الفئة <code>Program</code>.
+    <br><span class="note">كلها أخطاء صياغة: المترجم يرفض البرنامج ولا يشغّله حتى نصحّحها كلها.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">ما نوع الخطأ؟ <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  لكل حالة: هل هو خطأ <b>صياغة</b> أم خطأ <b>زمن تشغيل</b> أم خطأ <b>منطقي</b>؟ وما التصحيح؟<br>
+  (أ) المطلوب طباعة محيط مربّع طول ضلعه 6، فكتبنا: <code>Console.WriteLine(6 * 6);</code><br>
+  (ب) <code>Console.WriteLine(7 * 3;</code><br>
+  (ج) المطلوب طباعة <code>Good morning</code>، فكتبنا: <code>Console.WriteLine("Good mornin");</code><br>
+  (د) ماذا يظهر على الشاشة عند تشغيل المقطع التالي؟ وما نوع الخطأ؟
+<pre>int zero = 0;
+Console.WriteLine("Start");
+Console.WriteLine(8 / zero);
+Console.WriteLine("End");</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) منطقي: يطبع 36 (المساحة) بدل المحيط 24. التصحيح <code>Console.WriteLine(4 * 6);</code>.
+    (ب) صياغة: ينقص القوس <code>)</code> ← <code>Console.WriteLine(7 * 3);</code>.
+    (ج) منطقي: البرنامج يعمل لكن النص المطبوع خاطئ ← <code>"Good morning"</code>.
+    (د) زمن تشغيل: يُطبع <code>Start</code> أولًا، ثم يتوقّف البرنامج عند القسمة على صفر (<code>DivideByZeroException</code>)، و <code>End</code> <b>لا يُطبع أبدًا</b>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">خوارزمية بالكلمات: العدد الأكبر <span class="lvl l3">صعب</span> <span class="type">كتابة + تتبّع</span></div>
+  اكتبوا بالكلمات (خطوات مرقّمة) خوارزمية تقرأ أعدادًا واحدًا بعد الآخر حتى يُقرأ عدد <b>سالب</b>، ثم تطبع <b>أكبر</b> عدد قُرئ (دون السالب). افترضوا أن العدد الأول ليس سالبًا.
+  ثم تتبّعوا خوارزميتكم للمدخلات: <code>5</code> ثم <code>9</code> ثم <code>3</code> ثم <code>-1</code>.
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <ol style="margin:4px 0">
+      <li>اقرأ عددًا وضعه في <code>max</code>.</li>
+      <li>اقرأ عددًا <code>x</code>.</li>
+      <li>إذا كان <code>x</code> سالبًا فانتقل إلى الخطوة 6.</li>
+      <li>إذا كان <code>x</code> أكبر من <code>max</code> فاجعل <code>max</code> = <code>x</code>.</li>
+      <li>ارجع إلى الخطوة 2.</li>
+      <li>اطبع <code>max</code>.</li>
+    </ol>
+    التتبّع: <code>max = 5</code> ← <code>x = 9</code> أكبر فـ <code>max = 9</code> ← <code>x = 3</code> لا تغيير ← <code>x = -1</code> توقّف. يُطبع <code>9</code>.
+    <span class="note">فيها اللبنات الثلاث: تسلسل، شرط (الخطوتان 3 و 4)، وتكرار (الخطوات 2–5).</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">Write أم WriteLine؟ <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Console.Write("1 + 1 = ");
+Console.WriteLine(1 + 1);
+Console.Write("x");
+Console.Write("y");
+Console.WriteLine();
+Console.WriteLine();
+Console.Write(10 - 2 * 3);
+Console.WriteLine("z");
+// Console.WriteLine("w");
+Console.Write("end");</pre>
+    <div>(أ) اكتبوا بالضبط ما يظهر على الشاشة.<br>(ب) كم سطرًا في الناتج؟ وهل بينها سطر فارغ؟<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>1 + 1 = 2
+xy
+
+4z
+end</pre>
+    (ب) خمسة أسطر، والسطر الثالث فارغ. <span class="note">أوّل <code>WriteLine()</code> ينهي السطر <code>xy</code>، والثاني يطبع سطرًا فارغًا كاملًا. <code>10 - 2 * 3 = 4</code> تُطبع بـ <code>Write</code> فيلتصق بها <code>z</code>. سطر <code>w</code> تعليق.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">القسمة بالطرح فقط <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة</span></div>
+  روبوت يعرف فقط أن يطرح، وأن يزيد عدّادًا بمقدار 1، وأن يقارن عددين. اكتبوا بالكلمات خوارزمية تقرأ عددين موجبين <code>a</code> و <code>b</code> وتطبع <b>خارج</b> قسمة <code>a</code> على <code>b</code> و<b>الباقي</b>.
+  تتبّعوها لـ <code>a = 17, b = 5</code>، ثم لـ <code>a = 4, b = 9</code>.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <ol style="margin:4px 0">
+      <li>اقرأ <code>a</code> و <code>b</code>، واجعل <code>q</code> = 0.</li>
+      <li>إذا كان <code>a</code> أصغر من <code>b</code> فانتقل إلى الخطوة 5.</li>
+      <li>اطرح <code>b</code> من <code>a</code>، وزد <code>q</code> بمقدار 1.</li>
+      <li>ارجع إلى الخطوة 2.</li>
+      <li>اطبع <code>q</code> (الخارج) ثم <code>a</code> (الباقي).</li>
+    </ol>
+    17 و 5: <code>a</code> = 17 ← 12 ← 7 ← 2، و <code>q</code> = 0 ← 1 ← 2 ← 3. يُطبع <code>3</code> ثم <code>2</code> (لأن 17 = 3 × 5 + 2).
+    4 و 9: الشرط صحيح من البداية، فيُطبع <code>0</code> ثم <code>4</code>.
+    <span class="note">انتبهوا: الفحص يأتي <b>قبل</b> الطرح، وإلا لطرحنا مرّة زائدة وحصلنا على باقٍ سالب.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع، وسؤال «ما هدف الشيفرة»، وسؤالا أخطاء. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D07 الدور</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الدور <code>Queue&lt;T&gt;</code></h1>
+    <div class="sub">الدرس D07 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. نرسم الدور هكذا: «الرأس ← 4, 7, 2 ← نهاية الدور». لا توجد عملية حجم في <code>Queue&lt;T&gt;</code>: أيّ عملية مساعدة تكتبونها بأنفسكم.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">تتبّعوا الدور سطرًا سطرًا <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Queue&lt;int&gt; q = new Queue&lt;int&gt;();   // 1
+q.Insert(6);                          // 2
+q.Insert(1);                          // 3
+q.Insert(q.Head() + 3);               // 4
+int a = q.Remove();                   // 5
+q.Insert(a - q.Remove());             // 6
+q.Insert(q.Head());                   // 7
+Console.WriteLine(q.Head() + a);      // 8</pre>
+    <table class="tr"><tr><th>السطر</th><th>الدور (الرأس ← نهاية الدور)</th><th>a</th></tr>
+      <tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr><tr><td>7</td><td></td><td></td></tr>
+      <tr><td>المطبوع</td><td colspan="2"></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>الدور (الرأس ← نهاية الدور)</th><th>a</th></tr>
+      <tr><td>2</td><td>6</td><td>–</td></tr><tr><td>3</td><td>6, 1</td><td>–</td></tr><tr><td>4</td><td>6, 1, 9</td><td>–</td></tr>
+      <tr><td>5</td><td>1, 9</td><td>6</td></tr><tr><td>6</td><td>9, 5</td><td>6</td></tr><tr><td>7</td><td>9, 5, 9</td><td>6</td></tr>
+      <tr><td>المطبوع</td><td colspan="2">15</td></tr></table>
+    <span class="note">السطر 4: <code>Head()</code> تقرأ 6 دون حذف، فنضيف 9. السطر 6: <code>Remove()</code> تُخرج 1، و<code>6 - 1 = 5</code> يدخل نهاية الدور. السطر 8: <code>9 + 6 = 15</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh"><code>Head</code> أم <code>Remove</code>؟ <span class="lvl l1">سهل</span> <span class="type">فهم</span></div>
+  في كل بند يبدأ الدور من جديد. اكتبوا ما يُطبع (أو «استثناء») ومحتوى الدور بعد التنفيذ.
+  <div class="two">
+    <div>(أ) الدور «الرأس ← 3, 8 ← نهاية الدور»:<br><code>Console.WriteLine(q.Remove() + q.Remove());</code><br>(ب) الدور «الرأس ← 3, 8 ← نهاية الدور»:<br><code>Console.WriteLine(q.Head() + q.Head());</code></div>
+    <div>(ج) الدور «الرأس ← 3 ← نهاية الدور»:<br><code>q.Remove(); Console.WriteLine(q.Head());</code><br>(د) الدور «الرأس ← 3, 8 ← نهاية الدور»:<br><code>q.Insert(q.Remove()); Console.WriteLine(q.Head());</code></div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>11</code> والدور فارغ (خرج الحدّان). (ب) <code>6</code> والدور كما هو «3, 8» (<code>Head</code> لا تحذف). (ج) <b>استثناء</b> في زمن التشغيل: بعد <code>Remove</code> صار الدور فارغًا، و<code>Head</code> على دور فارغ تُلقي استثناء. (د) <code>8</code> والدور «8, 3» (تدوير واحد).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">هل كل الحدود موجبة؟ <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static bool AllPositive(Queue&lt;int&gt; q)</code> التي تُرجع <code>true</code> إذا كانت كل حدود الدور أكبر من 0 (الدور الفارغ: <code>true</code>). يجب أن يبقى الدور <b>كما كان</b> بعد الاستدعاء.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static bool AllPositive(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool ok = true;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &lt;= 0)
+            ok = false;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return ok;
+}</pre>
+    <span class="note">لا نكتب <code>return false</code> داخل الحلقة الأولى، وإلا بقي الدور ناقصًا (جزء منه في <code>tmp</code>). اختبار: «4, 2, 9» ← <code>true</code>؛ «4, 0, 9» ← <code>false</code>؛ والدور في الحالتين يعود كما كان.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">دور طلبات <code>Queue&lt;Order&gt;</code> <span class="lvl l2">متوسط</span> <span class="type">كتابة · كائنات</span></div>
+  <div class="two">
+<pre>class Order
+{
+    private string name;
+    private int amount;
+    public Order(string name, int amount)
+    {
+        this.name = name;
+        this.amount = amount;
+    }
+    public string GetName()
+    {
+        return name;
+    }
+    public int GetAmount()
+    {
+        return amount;
+    }
+}</pre>
+    <div>
+      في مطعم تُحفظ الطلبات في دور <code>Queue&lt;Order&gt;</code> بترتيب وصولها (المبلغ بالشيكل).<br>
+      (أ) اكتبوا <code>static int TotalAmount(Queue&lt;Order&gt; q)</code> تُرجع مجموع مبالغ كل الطلبات، والدور يبقى كما هو.<br>
+      (ب) اكتبوا <code>static Queue&lt;Order&gt; BigOrders(Queue&lt;Order&gt; q, int min)</code> تُرجع دورًا جديدًا فيه الطلبات التي مبلغها <code>min</code> أو أكثر، بنفس ترتيبها، والدور الأصلي يبقى كما هو.<br>
+      <span class="note">مثال: «الرأس ← (Sara,120), (Omar,40), (Lina,300), (Adam,75) ← نهاية الدور».</span>
+    </div>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <div class="two">
+<pre>static int TotalAmount(Queue&lt;Order&gt; q)
+{
+    Queue&lt;Order&gt; tmp = new Queue&lt;Order&gt;();
+    int sum = 0;
+    while (!q.IsEmpty())
+    {
+        Order o = q.Remove();
+        sum += o.GetAmount();
+        tmp.Insert(o);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return sum;
+}</pre>
+<pre>static Queue&lt;Order&gt; BigOrders(Queue&lt;Order&gt; q, int min)
+{
+    Queue&lt;Order&gt; res = new Queue&lt;Order&gt;();
+    Queue&lt;Order&gt; tmp = new Queue&lt;Order&gt;();
+    while (!q.IsEmpty())
+    {
+        Order o = q.Remove();
+        if (o.GetAmount() &gt;= min)
+            res.Insert(o);
+        tmp.Insert(o);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}</pre>
+    </div>
+    <span class="note">على المثال: (أ) ← <code>535</code>. (ب) مع <code>min = 100</code> ← «Sara, Lina». الصفات خاصّة، فنقرأ المبلغ بـ <code>o.GetAmount()</code> فقط (لا <code>o.amount</code>). الدوران يحملان توجيهات إلى <b>الكائنات نفسها</b>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">العملية الغامضة <code>What</code> <span class="lvl l2">متوسط</span> <span class="type">تتبّع + ما هدف العملية</span></div>
+  <div class="two">
+<pre>// q: all items are positive
+static int What(Queue&lt;int&gt; q)
+{
+    q.Insert(-1);
+    int s = 0;
+    while (q.Head() != -1)
+    {
+        int x = q.Remove();
+        if (x % 2 == 0)
+            q.Insert(x);
+        else
+            s += x;
+    }
+    q.Remove();
+    return s;
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>What(q)</code> على «الرأس ← 5, 8, 3, 6, 7 ← نهاية الدور».
+      <table class="tr"><tr><th>x</th><th>s</th><th>الدور بعد الدورة</th></tr>
+        <tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></table>
+      (ب) ما القيمة المُرجَعة؟ وما محتوى الدور بعد الاستدعاء؟<br>(ج) ما هدف العملية؟ ولماذا نُدخل <code>-1</code> في البداية؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>x</th><th>s</th><th>الدور بعد الدورة</th></tr>
+      <tr><td>–</td><td>0</td><td>5, 8, 3, 6, 7, -1</td></tr>
+      <tr><td>5</td><td>5</td><td>8, 3, 6, 7, -1</td></tr>
+      <tr><td>8</td><td>5</td><td>3, 6, 7, -1, 8</td></tr>
+      <tr><td>3</td><td>8</td><td>6, 7, -1, 8</td></tr>
+      <tr><td>6</td><td>8</td><td>7, -1, 8, 6</td></tr>
+      <tr><td>7</td><td>15</td><td>-1, 8, 6</td></tr></table>
+    (ب) تُرجع <code>15</code>، والدور بعد حذف العلامة: «8, 6». (ج) <b>تحذف من الدور الحدود الفردية</b> (وتُبقي الزوجية بترتيبها) <b>وتُرجع مجموع الفردية</b>. العدد <code>-1</code> علامة لا تساوي أيّ حدّ (الحدود موجبة)، فوصوله إلى الرأس يعني أننا مررنا على كل الحدود مرّة واحدة بالضبط.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">دور الفروق <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static Queue&lt;int&gt; Diffs(Queue&lt;int&gt; q)</code> التي تُرجع دورًا جديدًا فيه الفرق بين كل حدّ والحدّ الذي <b>قبله</b> (التالي ناقص السابق). الدور الأصلي يبقى كما هو. لدور فيه حدّ واحد أو فارغ تُرجع دورًا فارغًا.
+  <br><span class="note">مثال: «الرأس ← 4, 9, 7, 7, 10 ← نهاية الدور» ← «5, -2, 0, 3».</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Queue&lt;int&gt; Diffs(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    if (q.IsEmpty())
+        return res;
+    int prev = q.Remove();
+    tmp.Insert(prev);
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        res.Insert(x - prev);
+        tmp.Insert(x);
+        prev = x;
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}</pre>
+    <span class="note">نحفظ «السابق» في <code>prev</code> لأن الدور لا يسمح بالرجوع. فحص الفراغ قبل أوّل <code>Remove</code> يمنع الاستثناء. تتبّع المثال: 9-4=5، 7-9=-2، 7-7=0، 10-7=3.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">كم مرّة نحسب الحجم؟ <span class="lvl l2">متوسط</span> <span class="type">تعقيد</span></div>
+  <div class="two">
+<pre>static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}</pre>
+<pre>static int Mmm(Queue&lt;int&gt; q)
+{
+    int c = 0;
+    for (int i = 0; i &lt; Size(q); i++)
+    {
+        int x = q.Remove();
+        if (x &gt; 0)
+            c++;
+        q.Insert(x);
+    }
+    return c;
+}</pre>
+  </div>
+  (أ) ماذا تُرجع <code>Mmm</code> على «الرأس ← 3, -1, 4 ← نهاية الدور»؟ وهل يتغيّر الدور؟<br>
+  (ب) ما تعقيدات زمن التشغيل لـ <code>Mmm</code>؟ علّلوا.<br>
+  (ج) غيّروا سطرًا واحدًا (أو أضيفوا سطرًا) لتصير <code>Mmm</code> بتعقيد <code>O(n)</code>.
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) تُرجع <code>2</code> (عدد الحدود الموجبة). الدور يعود كما كان: <code>Size</code> تُعيده، والتدوير يمرّ 3 مرّات بالضبط لأن الحجم لا يتغيّر.<br>
+    (ب) شرط الحلقة <code>i &lt; Size(q)</code> يُحسب <b>في كل دورة</b> (n+1 مرّة)، وكل استدعاء لـ <code>Size</code> يكلّف <code>O(n)</code>. إذن <code>(n+1)·n</code> ← <code>O(n²)</code>.<br>
+    (ج) نحسب الحجم مرّة واحدة قبل الحلقة: <code>int n = Size(q);</code> ثم <code>for (int i = 0; i &lt; n; i++)</code>. التعقيد <code>O(n) + O(n) = O(n)</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">هل الدور تدوير لدور آخر؟ <span class="lvl l3">صعب</span> <span class="type">كتابة + تعقيد</span></div>
+  الدور <code>b</code> هو «تدوير» للدور <code>a</code> إذا أمكن الحصول عليه من <code>a</code> بنقل حدود من الرأس إلى نهاية الدور (مثلًا «1, 2, 3, 4» و«3, 4, 1, 2»). اكتبوا <code>static bool IsRotation(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code>. الدوران غير فارغين، ويجب أن يبقيا كما كانا. اكتبوا كل عملية مساعدة تحتاجونها، ثم اذكروا التعقيد.
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <div class="two">
+<pre>static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+
+// compares a and b (both of size n),
+// rotates each one a full round
+static bool SameOrder(Queue&lt;int&gt; a,
+                      Queue&lt;int&gt; b, int n)
+{
+    bool same = true;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = a.Remove();
+        int y = b.Remove();
+        if (x != y)
+            same = false;
+        a.Insert(x);
+        b.Insert(y);
+    }
+    return same;
+}</pre>
+<pre>static bool IsRotation(Queue&lt;int&gt; a,
+                       Queue&lt;int&gt; b)
+{
+    int n = Size(a);
+    if (Size(b) != n)
+        return false;
+    bool found = false;
+    for (int r = 0; r &lt; n; r++)
+    {
+        if (SameOrder(a, b, n))
+            found = true;
+        a.Insert(a.Remove());
+    }
+    return found;
+}</pre>
+    </div>
+    <span class="note">نجرّب كل التدويرات الممكنة لـ <code>a</code> (n تدويرات) ونقارن كل مرّة بـ <code>b</code>. بعد n تدويرات يعود <code>a</code> كما كان، و<code>SameOrder</code> تُعيد الدورين لأنها تدوّر كلًّا منهما دورة كاملة (لذلك لا نخرج منها مبكرًا). تتبّع: «1,2,3,4» مقابل «3,4,1,2»: يتساويان بعد تدويرين. التعقيد: n مرّة × <code>SameOrder</code> بتكلفة <code>O(n)</code> ← <code>O(n²)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">العملية <code>Sod</code> ودوران مساعدان <span class="lvl l3">صعب</span> <span class="type">تتبّع + ما هدف العملية</span></div>
+  <div class="two">
+<pre>static void Sod(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; odd = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; even = new Queue&lt;int&gt;();
+    int i = 0;
+    while (!q.IsEmpty())
+    {
+        if (i % 2 == 0)
+            even.Insert(q.Remove());
+        else
+            odd.Insert(q.Remove());
+        i++;
+    }
+    while (!odd.IsEmpty())
+        q.Insert(odd.Remove());
+    while (!even.IsEmpty())
+        q.Insert(even.Remove());
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Sod(q)</code> على «الرأس ← 10, 20, 30, 40, 50 ← نهاية الدور»: اكتبوا <code>even</code> و<code>odd</code> بعد الحلقة الأولى، والدور <code>q</code> في النهاية.
+      <table class="tr"><tr><th>even</th><th>odd</th><th>q في النهاية</th></tr><tr><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية؟<br>
+      (ج) نستدعي <code>Sod(q)</code> مرّة ثانية على الدور الناتج. ما محتوى الدور؟<br>
+      (د) ما تعقيد العملية؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>even</code> = «10, 30, 50» (المواقع 0، 2، 4)، <code>odd</code> = «20, 40»، و<code>q</code> = «20, 40, 10, 30, 50».<br>
+    (ب) تنقل إلى مقدّمة الدور الحدود التي في المواقع <b>الفردية</b> (1، 3، …) بترتيبها، وبعدها الحدود التي في المواقع <b>الزوجية</b> (0، 2، …) بترتيبها.<br>
+    (ج) على «20, 40, 10, 30, 50»: المواقع الزوجية «20, 10, 50» والفردية «40, 30» ← «40, 30, 20, 10, 50».<br>
+    (د) <code>O(n)</code>: كل حدّ يُنقل مرّتين (إلى دور مساعد ثم إلى <code>q</code>)، وكل نقلة <code>O(1)</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">دور متناظر بلا راصة <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة + تعقيد</span></div>
+  اكتبوا <code>static bool IsPalindrome(Queue&lt;int&gt; q)</code> التي تُرجع <code>true</code> إذا كان الدور يُقرأ من الرأس إلى نهاية الدور كما يُقرأ من نهاية الدور إلى الرأس (مثل «1, 2, 3, 2, 1» أو «4, 4»). مسموح استعمال <b>أدوار فقط</b> (بلا راصة وبلا مصفوفة)، والدور يجب أن يبقى كما كان. ما التعقيد؟
+  <span class="note">تلميح: اكتبوا عملية <code>At(q, k, n)</code> تُرجع الحدّ في الموقع <code>k</code> بتدوير كامل.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <div class="two">
+<pre>// Size(q): as in question 8
+static int At(Queue&lt;int&gt; q, int k, int n)
+{
+    int v = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (i == k)
+            v = x;
+        q.Insert(x);
+    }
+    return v;
+}</pre>
+<pre>static bool IsPalindrome(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    for (int i = 0; i &lt; n / 2; i++)
+    {
+        if (At(q, i, n) != At(q, n - 1 - i, n))
+            return false;
+    }
+    return true;
+}</pre>
+    </div>
+    <span class="note">نقارن الموقع <code>i</code> بالموقع <code>n-1-i</code>. كل <code>At</code> تدوّر دورة كاملة فيعود الدور كما كان، ولذلك <code>return false</code> هنا آمن. اختبار: «1,2,3,2,1» ← <code>true</code>، «1,2,2,1» ← <code>true</code>، «1,2,3» ← <code>false</code> (1 ≠ 3)، الفارغ ← <code>true</code>. التعقيد: <code>n/2</code> دورة، في كل منها استدعاءان لـ <code>At</code> بتكلفة <code>O(n)</code> ← <code>O(n²)</code>. (مع راصة نستطيع <code>O(n)</code>: في الدرس القادم.)</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع، وسؤالا «ما هدف العملية»، وسؤال دور كائنات <code>Queue&lt;Order&gt;</code>، و4 أسئلة تُبقي الدور الأصلي كما هو، وأسئلة تعقيد. كل الأسئلة جديدة وليست من شرائح الدرس ولا من البنك.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

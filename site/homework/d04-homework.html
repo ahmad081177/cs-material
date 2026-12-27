@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D04 تعقيدات زمن التشغيل</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: تعقيدات زمن التشغيل <code>Big-O</code></h1>
+    <div class="sub">الدرس D04 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">ما تعقيدات زمن التشغيل للعملية؟ <span class="lvl l1">سهل</span> <span class="type">تعقيد</span></div>
+  لكل مقطع، اكتبوا التعقيد بدلالة <code>n</code> وعلّلوا بجملة واحدة.
+  <div class="two">
+<pre>// (a)
+for (int i = 0; i &lt; 100; i++)
+    c++;
+
+// (b)
+for (int i = n; i &gt; 0; i -= 4)
+    c++;</pre>
+<pre>// (c)
+for (int i = n; i &gt; 1; i = i / 2)
+    c++;
+
+// (d)
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        c++;
+for (int k = 0; k &lt; n; k++)
+    c++;</pre>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (a) <code>O(1)</code>: 100 دورة دائمًا، لا تتعلّق بـ <code>n</code>. (b) <code>O(n)</code>: نحو <code>n/4</code> دورة والثابت يُهمَل. (c) <code>O(log n)</code>: <code>i</code> ينقسم على 2 في كل دورة. (d) <code>O(n²)</code>: <code>n² + n</code>، ونُبقي الحدّ الأقوى.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">كم دورة بالضبط؟ <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int c = 0;
+for (int i = 1; i &lt;= n; i *= 3)
+    c++;</pre>
+    <div>
+      أكملوا الجدول، ثم اكتبوا التعقيد وعلّلوا.
+      <table class="tr"><tr><th>n</th><th>قيم i داخل الحلقة</th><th>c في النهاية</th></tr>
+        <tr><td>1</td><td></td><td></td></tr>
+        <tr><td>8</td><td></td><td></td></tr>
+        <tr><td>9</td><td></td><td></td></tr>
+        <tr><td>30</td><td></td><td></td></tr>
+        <tr><td>81</td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>n</th><th>قيم i داخل الحلقة</th><th>c في النهاية</th></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>8</td><td>1, 3</td><td>2</td></tr>
+      <tr><td>9</td><td>1, 3, 9</td><td>3</td></tr>
+      <tr><td>30</td><td>1, 3, 9, 27</td><td>4</td></tr>
+      <tr><td>81</td><td>1, 3, 9, 27, 81</td><td>5</td></tr></table>
+    <code>O(log n)</code>: <code>i</code> يُضرب في 3 في كل دورة، فعدد الدورات نحو <code>log₃ n</code>. <span class="note">ضرب <code>n</code> في 3 يضيف دورة واحدة فقط.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">صحّحوا أخطاء الطالب <span class="lvl l1">سهل</span> <span class="type">أخطاء</span></div>
+  كتب طالب الادعاءات التالية. لكل ادعاء: هل هو صحيح؟ إن كان خطأً فاكتبوا الصحيح.<br>
+  (أ) تعقيد <code>4n + 3n² + 10</code> خطوة هو <code>O(4n)</code>.<br>
+  (ب) <code>for (i = 0; i &lt; n; i++) c++;</code> وبعدها <code>for (j = 0; j &lt; n; j++) c++;</code> هو <code>O(n²)</code> لأن فيه حلقتين.<br>
+  (ج) <code>for (i = 0; i &lt; n; i += 2) c++;</code> هو <code>O(n/2)</code>.<br>
+  (د) <code>for (i = 1; i &lt; n; i *= 2) c++;</code> هو <code>O(n)</code> لأن الحلقة تصل إلى <code>n</code>.
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) خطأ: الحدّ الأقوى <code>3n²</code>، والثوابت تُهمَل ← <code>O(n²)</code>. (ب) خطأ: الحلقتان <b>متتاليتان</b> فنجمع <code>n + n = 2n</code> ← <code>O(n)</code>. (ج) الفكرة صحيحة لكن لا نكتب ثوابت: <code>O(n)</code>. (د) خطأ: <code>i</code> يتضاعف فعدد الدورات نحو <code>log₂ n</code> ← <code>O(log n)</code>.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">هدف العملية وتعقيدها، ثم حلّ أسرع <span class="lvl l2">متوسط</span> <span class="type">ما هدف العملية + تعقيد</span></div>
+  <div class="two">
+<pre>static int Foo(int[] a)
+{
+    int best = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        int c = 0;
+        for (int j = 0; j &lt; a.Length; j++)
+        {
+            if (a[j] &lt; a[i])
+                c++;
+        }
+        if (c &gt; best)
+            best = c;
+    }
+    return best;
+}</pre>
+    <div>(أ) ماذا تعيد <code>Foo(new int[] {4, 9, 2, 9, 5})</code>؟<br>(ب) ما هدف العملية؟<br>(ج) ما تعقيدات زمن التشغيل للعملية؟ علّلوا.<br>(د) اكتبوا عملية <code>Foo2</code> لها نفس الهدف (لمصفوفة غير فارغة) بتعقيد <code>O(n)</code>.</div>
+  </div>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) لـ <code>a[i] = 9</code> يوجد 3 عناصر أصغر (4، 2، 5)، ولا يوجد أكثر ← <b>3</b>.
+    (ب) تعيد <b>عدد العناصر الأصغر تمامًا من أكبر عنصر</b> في المصفوفة.
+    (ج) <code>O(n²)</code>: الحلقة الخارجية <code>n</code> دورة، والداخلية <code>n</code> دورة كاملة دائمًا، وفي كل دورة <code>O(1)</code>.
+<pre>static int Foo2(int[] a)
+{
+    int max = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &gt; max)
+            max = a[i];
+    }
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] &lt; max)
+            c++;
+    }
+    return c;
+}</pre>
+    <span class="note">(د) حلقتان <b>متتاليتان</b>: <code>n + n</code> ← <code>O(n)</code>. اختبار: <code>{4, 9, 2, 9, 5}</code> ← 3.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">مؤشّران من الطرفين <span class="lvl l2">متوسط</span> <span class="type">تتبّع + تعقيد</span></div>
+  <div class="two">
+<pre>static int Goo(int[] a)
+{
+    int lo = 0, hi = a.Length - 1, c = 0;
+    while (lo &lt; hi)
+    {
+        if (a[lo] + a[hi] == 10)
+            c++;
+        lo++;
+        hi--;
+    }
+    return c;
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Goo(new int[] {3, 8, 6, 5, 2, 7})</code>:
+      <table class="tr"><tr><th>lo</th><th>hi</th><th>a[lo] + a[hi]</th><th>c</th></tr>
+        <tr><td>0</td><td>5</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية؟ (ج) كم دورة لمصفوفة بطول <code>n</code>؟ ما التعقيد؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>lo</th><th>hi</th><th>a[lo] + a[hi]</th><th>c</th></tr>
+      <tr><td>0</td><td>5</td><td>3 + 7 = 10</td><td>1</td></tr>
+      <tr><td>1</td><td>4</td><td>8 + 2 = 10</td><td>2</td></tr>
+      <tr><td>2</td><td>3</td><td>6 + 5 = 11</td><td>2</td></tr></table>
+    (أ) بعدها <code>lo = 3, hi = 2</code> فتتوقّف وتعيد <b>2</b>.
+    (ب) تعدّ أزواج العناصر <b>المتناظرة</b> (الأول مع الأخير، الثاني مع ما قبل الأخير …) التي مجموعها 10.
+    (ج) نحو <code>n/2</code> دورة ← <code>O(n)</code>.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">أفضل حالة وأسوأ حالة <span class="lvl l2">متوسط</span> <span class="type">تعقيد</span></div>
+  <div class="two">
+<pre>static int Mmm(int[] a)
+{
+    int i = 0;
+    while (i &lt; a.Length &amp;&amp; a[i] % 2 == 0)
+        i++;
+    return i;
+}</pre>
+    <div>(أ) ماذا تعيد لـ <code>{4, 8, 3, 6}</code> ولـ <code>{1, 2}</code> ولـ <code>{2, 4}</code>؟<br>(ب) ما هدف العملية؟<br>(ج) ما تعقيد أفضل حالة وأسوأ حالة؟ أعطوا مثالًا لكلٍّ.<br>(د) لماذا لا يحدث خطأ عندما <code>i == a.Length</code>؟</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 2 · 0 · 2. (ب) تعيد <b>عدد العناصر الزوجية المتتالية في بداية</b> المصفوفة (حتى أول عنصر فردي).
+    (ج) أفضل حالة <code>O(1)</code>: العنصر الأول فردي، مثل <code>{1, 2}</code>. أسوأ حالة <code>O(n)</code>: كل العناصر زوجية، مثل <code>{2, 4, 6, 8}</code>.
+    (د) <code>&amp;&amp;</code> لا يفحص الطرف الثاني إذا كان الأول خطأً، فلا نصل إلى <code>a[a.Length]</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">تعقيد عمليات تراجعية <span class="lvl l2">متوسط</span> <span class="type">تعقيد</span></div>
+  ما تعقيد كل عملية بدلالة <code>n</code> (لـ <code>C</code>: <code>n</code> طول المصفوفة والاستدعاء <code>C(a, 0)</code>)؟ علّلوا. وماذا تعيد <code>C(new int[] {1, 2, 3}, 0)</code>؟
+<pre>static int A(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    return 2 + A(n - 3);
+}
+static int B(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return B(n / 3) + 1;
+}
+static int C(int[] a, int i)
+{
+    if (i == a.Length)
+        return 0;
+    int s = 0;
+    for (int j = i; j &lt; a.Length; j++)
+        s += a[j];
+    return s + C(a, i + 1);
+}</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <b>A:</b> نحو <code>n/3</code> استدعاءً، كلٌّ منها <code>O(1)</code> ← <code>O(n)</code>.
+    <b>B:</b> <code>n</code> ينقسم على 3 في كل استدعاء، فعدد الاستدعاءات نحو <code>log₃ n</code> ← <code>O(log n)</code>.
+    <b>C:</b> <code>n + 1</code> استدعاءً، لكن الاستدعاء عند <code>i</code> يُجري حلقة من <code>n - i</code> دورة: <code>n + (n-1) + … + 1 = n(n+1)/2</code> ← <code>O(n²)</code>.
+    <code>C({1,2,3}, 0) = 6 + 5 + 3 + 0 = 14</code>.
+    <span class="note">القاعدة: عدد الاستدعاءات × عمل كل استدعاء، وليس كل استدعاء <code>O(1)</code> دائمًا.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">النافذة المنزلقة <span class="lvl l3">صعب</span> <span class="type">كتابة + تعقيد</span></div>
+  اكتبوا عملية <code>static int MaxWindow(int[] a, int k)</code> تعيد أكبر مجموع لـ <code>k</code> عناصر <b>متجاورة</b> (<code>1 &lt;= k &lt;= a.Length</code>).
+  (أ) ما تعقيد الحلّ «المباشر» الذي يحسب مجموع كل نافذة من جديد بحلقة داخلية؟
+  (ب) اكتبوا حلًّا بتعقيد <code>O(n)</code>. تلميح: عند تحريك النافذة خطوة نضيف عنصرًا ونطرح عنصرًا.
+  <br><span class="note">مثال: <code>{2, 7, 1, 8, 2, 8}</code> و <code>k = 3</code> ← 18 (النافذة <code>8, 2, 8</code>).</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>n - k + 1</code> نافذة، ولكل واحدة <code>k</code> خطوة ← <code>O(n·k)</code>، وفي أسوأ حالة (مثلًا <code>k = n/2</code>) <code>O(n²)</code>.
+<pre>static int MaxWindow(int[] a, int k)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; k; i++)
+        sum += a[i];
+    int best = sum;
+    for (int i = k; i &lt; a.Length; i++)
+    {
+        sum = sum + a[i] - a[i - k];
+        if (sum &gt; best)
+            best = sum;
+    }
+    return best;
+}</pre>
+    <span class="note">(ب) حلقتان متتاليتان: <code>k + (n - k) = n</code> ← <code>O(n)</code>. تتبّع المثال: <code>sum = 10 → 16 → 11 → 18</code>، <code>best = 18</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">حلقة تستدعي عملية مساعدة <span class="lvl l3">صعب</span> <span class="type">ما هدف العملية + تعقيد</span></div>
+  <div class="two">
+<pre>static bool Exists(int[] b, int x)
+{
+    for (int i = 0; i &lt; b.Length; i++)
+    {
+        if (b[i] == x)
+            return true;
+    }
+    return false;
+}
+static int Sod(int[] a, int[] b)
+{
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (Exists(b, a[i]))
+            c++;
+    }
+    return c;
+}</pre>
+    <div>(أ) ماذا تعيد <code>Sod({3, 5, 7, 5}, {5, 1, 3})</code>؟<br>(ب) ما هدف <code>Sod</code>؟<br>(ج) ما تعقيدها في أسوأ حالة، إذا كان طول <code>a</code> هو <code>n</code> وطول <code>b</code> هو <code>m</code>؟ وإذا <code>m = n</code>؟ متى تحدث أسوأ حالة؟<br>(د) إذا كانت <code>b</code> مرتّبة واستبدلنا <code>Exists</code> بالبحث الثنائي، ما التعقيد؟</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 3 موجود، 5 موجود، 7 غير موجود، 5 موجود ← <b>3</b>.
+    (ب) تعدّ عناصر <code>a</code> (مع التكرار) الموجودة أيضًا في <code>b</code>.
+    (ج) <code>n</code> استدعاءً لـ <code>Exists</code>، وكلٌّ منها حتى <code>m</code> دورة ← <code>O(n·m)</code>، ومع <code>m = n</code> ← <code>O(n²)</code>. أسوأ حالة: لا يوجد أي عنصر من <code>a</code> في <code>b</code> (كل بحث يمرّ على <code>b</code> كلها).
+    (د) كل بحث <code>O(log m)</code> ← المجموع <code>O(n·log m)</code>: أفضل بكثير من <code>O(n·m)</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">حلقتان متداخلتان … لكن ليست <code>O(n²)</code>! <span class="lvl l4">تحدٍّ</span> <span class="type">ما هدف العملية + تعقيد</span></div>
+  <div class="two">
+<pre>static int What(int[] a)
+{
+    int i = 0, c = 0;
+    while (i &lt; a.Length)
+    {
+        int j = i;
+        while (j &lt; a.Length &amp;&amp; a[j] == a[i])
+            j++;
+        c++;
+        i = j;
+    }
+    return c;
+}</pre>
+    <div>(أ) ماذا تعيد <code>What(new int[] {4, 4, 1, 1, 1, 4, 7, 7})</code>؟ اكتبوا قيم <code>i</code> في بداية كل دورة خارجية.<br>(ب) ما هدف العملية؟<br>(ج) ما تعقيدات زمن التشغيل للعملية؟ علّلوا بدقّة: كم مرّة بالمجموع يُنفَّذ <code>j++</code>؟</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>i = 0</code> (كتلة 4، 4) ← <code>i = 2</code> (كتلة 1، 1، 1) ← <code>i = 5</code> (4) ← <code>i = 6</code> (7، 7) ← <code>i = 8</code> نهاية. تعيد <b>4</b>.
+    (ب) تعدّ <b>الكتل</b>: مجموعات العناصر المتساوية المتجاورة.
+    (ج) <code>O(n)</code>: <code>j</code> يبدأ دائمًا من حيث توقّف (<code>i = j</code>) ولا يرجع إلى الوراء، فـ <code>j++</code> يُنفَّذ <b><code>n</code> مرّة بالمجموع</b> في كل الدورات معًا، والدورات الخارجية لا تزيد على <code>n</code>.
+    <span class="note">«حلقة داخل حلقة» لا تعني تلقائيًّا <code>O(n²)</code>: نعدّ كم مرّة يُنفَّذ الجسم الداخلي فعلًا.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها سؤالا تتبّع (جدول)، و4 أسئلة «ما هدف العملية»، وسؤال أخطاء، و«ما تعقيدات زمن التشغيل للعملية؟ علّلوا» في كل الأسئلة تقريبًا. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

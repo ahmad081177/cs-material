@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D01 الاستدعاء الذاتي (1)</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الاستدعاء الذاتي (1): الفكرة والتتبّع</h1>
+    <div class="sub">الدرس D01 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">جدول تتبّع <code>Foo(4)</code> <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static int Foo(int n)
+{
+    if (n == 0)
+        return 1;
+    return Foo(n - 1) + n;
+}</pre>
+    <div>
+      أكملوا الجدول بصيغة <code>f(n) → f(n-1)</code>، ثم اكتبوا ما تعيده <code>Foo(4)</code>.
+      <table class="tr"><tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+        <tr><td>Foo(4)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>الاستدعاء</th><th>n == 0</th><th>يعيد</th></tr>
+      <tr><td>Foo(4)</td><td>false</td><td>Foo(3) + 4 = 7 + 4 = 11</td></tr>
+      <tr><td>Foo(3)</td><td>false</td><td>Foo(2) + 3 = 4 + 3 = 7</td></tr>
+      <tr><td>Foo(2)</td><td>false</td><td>Foo(1) + 2 = 2 + 2 = 4</td></tr>
+      <tr><td>Foo(1)</td><td>false</td><td>Foo(0) + 1 = 1 + 1 = 2</td></tr>
+      <tr><td>Foo(0)</td><td>true</td><td>1</td></tr></table>
+    <code>Foo(4) = 11</code>. <span class="note">القيم تُحسب أثناء العودة من الأسفل إلى الأعلى. شرط التوقّف يعيد 1 (وليس 0)، لذلك الناتج أكبر بـ 1 من مجموع 1 … 4.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">ماذا يُطبَع؟ <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static void Sod(int n)
+{
+    if (n &gt; 20)
+        return;
+    Console.Write(n + " ");
+    Sod(n * 2);
+}</pre>
+    <div>(أ) ماذا تطبع <code>Sod(3)</code>؟<br>(ب) وماذا تطبع <code>Sod(5)</code>؟<br>(ج) وماذا تطبع <code>Sod(21)</code>؟<br>(د) ماذا يحدث عند <code>Sod(0)</code>؟ علّلوا.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>3 6 12</code> (ثم <code>Sod(24)</code> تخرج لأن <code>24 &gt; 20</code>). (ب) <code>5 10 20</code> (القيمة 20 تُطبع لأن <code>20 &gt; 20</code> خطأ). (ج) لا شيء: شرط التوقّف يتحقّق فورًا.
+    (د) <code>0 * 2 = 0</code>، فالاستدعاء لا يقترب من شرط التوقّف: تُطبع <code>0</code> مرّات كثيرة ثم ينتهي البرنامج بخطأ <code>StackOverflowException</code> (فيض الراصة).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">متتالية حسابية <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  في متتالية: الحدّ الأول هو 5، وكل حدّ أكبر من سابقه بـ 3: <code>5, 8, 11, 14, …</code>. اكتبوا عملية تراجعية <code>static int Seq(int n)</code> تعيد الحدّ رقم <code>n</code> (<code>n &gt;= 1</code>)، بلا حلقة تكرار. ثم احسبوا <code>Seq(10)</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Seq(int n)
+{
+    if (n == 1)
+        return 5;
+    return Seq(n - 1) + 3;
+}</pre>
+    <span class="note">اختبار: <code>Seq(1) = 5</code> · <code>Seq(4) = 14</code> · <code>Seq(10) = 5 + 9·3 = 32</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ما هدف العملية؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف العملية</span></div>
+  <div class="two">
+<pre>static int What(int a, int b)
+{
+    if (b == 0)
+        return a;
+    return What(a + 1, b - 1);
+}</pre>
+    <div>(أ) تتبّعوا <code>What(5, 3)</code> واكتبوا ما تعيده. كم استدعاءً حدث؟<br>(ب) ما هدف العملية (لـ <code>b &gt;= 0</code>)؟<br>(ج) ماذا يحدث عند <code>What(5, -1)</code>؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>What(5,3) → What(6,2) → What(7,1) → What(8,0) = 8</code>. أربعة استدعاءات (<code>b + 1</code>).
+    (ب) تعيد <b>مجموع العددين</b> <code>a + b</code>: في كل استدعاء ننقل 1 من <code>b</code> إلى <code>a</code>.
+    (ج) <code>b</code> يصير <code>-2, -3, …</code> ولا يصل إلى 0 أبدًا، فلا تنتهي العملية (فيض الراصة).
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">تتبّعوا: شرطان في الخطوة التراجعية <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>static int Goo(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 3 == 0)
+        return Goo(n - 1) + 10;
+    return Goo(n - 1) - 1;
+}</pre>
+    <div>
+      (أ) تتبّعوا <code>Goo(5)</code> بجدول.
+      <table class="tr"><tr><th>الاستدعاء</th><th>n % 3 == 0</th><th>يعيد</th></tr>
+        <tr><td>Goo(5)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      (ب) استعملوا النتيجة لحساب <code>Goo(6)</code> دون تتبّع جديد.
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>الاستدعاء</th><th>n % 3 == 0</th><th>يعيد</th></tr>
+      <tr><td>Goo(5)</td><td>false</td><td>Goo(4) - 1 = 7 - 1 = 6</td></tr>
+      <tr><td>Goo(4)</td><td>false</td><td>Goo(3) - 1 = 8 - 1 = 7</td></tr>
+      <tr><td>Goo(3)</td><td>true</td><td>Goo(2) + 10 = -2 + 10 = 8</td></tr>
+      <tr><td>Goo(2)</td><td>false</td><td>Goo(1) - 1 = -1 - 1 = -2</td></tr>
+      <tr><td>Goo(1)</td><td>false</td><td>Goo(0) - 1 = 0 - 1 = -1</td></tr>
+      <tr><td>Goo(0)</td><td>–</td><td>0 (شرط التوقّف)</td></tr></table>
+    (أ) <code>Goo(5) = 6</code>. (ب) <code>6 % 3 == 0</code> لذلك <code>Goo(6) = Goo(5) + 10 = 16</code>.
+    <span class="note">كل مضاعف للعدد 3 يضيف 10، وكل عدد آخر يطرح 1.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">جدوا الأخطاء وأصلحوها <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  <div class="two">
+<pre>// should return how many numbers
+// from 1 to n divide by 5
+static int Count5(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 5 == 0)
+        return 1 + Count5(n);
+    Count5(n - 1);
+}</pre>
+    <div>في العملية ثلاث مشاكل: خطأ برمجيّ واحد، وخطأ يمنع الانتهاء، وشرط توقّف غير كافٍ لمُدخَل سالب. جدوها واكتبوا العملية مصحّحة. ثم احسبوا <code>Count5(23)</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (1) السطر الأخير بلا <code>return</code>: خطأ برمجيّ «not all code paths return a value». (2) <code>Count5(n)</code> لا تُصغّر المسألة: عند مضاعف للعدد 5 لا تنتهي العملية (فيض الراصة). (3) <code>n == 0</code> لا يكفي لـ <code>n</code> سالب، والأفضل <code>n &lt;= 0</code>.
+<pre>static int Count5(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 5 == 0)
+        return 1 + Count5(n - 1);
+    return Count5(n - 1);
+}</pre>
+    <span class="note"><code>Count5(23) = 4</code> (الأعداد 5، 10، 15، 20) · <code>Count5(4) = 0</code> · <code>Count5(-3) = 0</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">مجموع بإشارات متناوبة <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية تراجعية <code>static int Alt(int n)</code> (<code>n &gt;= 0</code>) تعيد <code>1 - 2 + 3 - 4 + … ± n</code>: الأعداد الفردية تُجمع والزوجية تُطرح.
+  <br><span class="note">أمثلة: <code>Alt(0) = 0</code> · <code>Alt(3) = 2</code> · <code>Alt(4) = -2</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int Alt(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 2 == 1)
+        return Alt(n - 1) + n;
+    return Alt(n - 1) - n;
+}</pre>
+    <span class="note">اختبار: <code>Alt(1) = 1</code> · <code>Alt(2) = -1</code> · <code>Alt(3) = 2</code> · <code>Alt(4) = -2</code> · <code>Alt(5) = 3</code>. نثق بأن <code>Alt(n-1)</code> صحيحة ونضيف آخر حدّ فقط بإشارته.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">عملية تعيد نصًّا <span class="lvl l3">صعب</span> <span class="type">تتبّع + هدف</span></div>
+  <div class="two">
+<pre>static string Mmm(int n)
+{
+    if (n == 0)
+        return "";
+    if (n % 2 == 0)
+        return "E" + Mmm(n - 1);
+    return Mmm(n - 1) + "O";
+}</pre>
+    <div>(أ) تتبّعوا <code>Mmm(4)</code> بجدول (الاستدعاء، زوجي؟، يعيد).<br>(ب) ماذا تعيد <code>Mmm(5)</code>؟ وما طول النص <code>Mmm(n)</code>؟<br>(ج) صِفوا النص الذي تعيده العملية.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>الاستدعاء</th><th>زوجي؟</th><th>يعيد</th></tr>
+      <tr><td>Mmm(4)</td><td>نعم</td><td>"E" + Mmm(3) = "EEOO"</td></tr>
+      <tr><td>Mmm(3)</td><td>لا</td><td>Mmm(2) + "O" = "EOO"</td></tr>
+      <tr><td>Mmm(2)</td><td>نعم</td><td>"E" + Mmm(1) = "EO"</td></tr>
+      <tr><td>Mmm(1)</td><td>لا</td><td>Mmm(0) + "O" = "O"</td></tr>
+      <tr><td>Mmm(0)</td><td>–</td><td>""</td></tr></table>
+    (أ) <code>"EEOO"</code>. (ب) <code>"EEOOO"</code>، والطول <code>n</code> (حرف لكل عدد).
+    (ج) لكل عدد زوجي من 1 إلى <code>n</code> حرف <code>E</code> في <b>بداية</b> النص، ولكل عدد فردي حرف <code>O</code> في <b>نهايته</b>.
+    <span class="note">مكان الاستدعاء في التعبير (قبل الحرف أو بعده) يحدّد أين يُلصق الحرف.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">هل العدد قوّة للعدد 3؟ <span class="lvl l3">صعب</span> <span class="type">كتابة + اختبار</span></div>
+  اكتبوا عملية تراجعية <code>static bool IsPow3(int n)</code> تعيد <code>true</code> إذا كان <code>n</code> من الأعداد <code>1, 3, 9, 27, 81, …</code>، وإلا <code>false</code> (لكل <code>n</code> صحيح، حتى الصفر والسالب). ثم اكتبوا ما تعيده للأعداد 81، 18، 1، 0.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static bool IsPow3(int n)
+{
+    if (n == 1)
+        return true;
+    if (n &lt;= 0 || n % 3 != 0)
+        return false;
+    return IsPow3(n / 3);
+}</pre>
+    <span class="note">81 ← 27 ← 9 ← 3 ← 1: <code>True</code> · 18 ← 6 ← 2 (لا يقبل القسمة على 3): <code>False</code> · 1: <code>True</code> (<code>3<sup>0</sup></code>) · 0: <code>False</code>. بدون <code>n &lt;= 0</code> تستدعي <code>IsPow3(0)</code> نفسها إلى الأبد لأن <code>0 % 3 == 0</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">قفزات حتى الواحد <span class="lvl l4">تحدٍّ</span> <span class="type">تتبّع + تحليل</span></div>
+  <div class="two">
+<pre>static int Hop(int n)
+{
+    if (n == 1)
+        return 0;
+    if (n % 2 == 0)
+        return 1 + Hop(n / 2);
+    return 1 + Hop(n + 1);
+}</pre>
+    <div>(أ) تتبّعوا <code>Hop(5)</code> واكتبوا قيمتها.<br>(ب) ما قيمة <code>Hop(16)</code>؟<br>(ج) ما أصغر <code>n</code> موجب تكون له <code>Hop(n) = 4</code>؟<br>(د) لأيّ مُدخَلات لا تنتهي العملية؟ علّلوا.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>5 → 6 → 3 → 4 → 2 → 1</code>: خمس قفزات، فـ <code>Hop(5) = 5</code> (ستة استدعاءات).
+    (ب) <code>16 → 8 → 4 → 2 → 1</code>: <code>Hop(16) = 4</code>.
+    (ج) نحسب: <code>Hop(1)=0, Hop(2)=1, Hop(3)=3, Hop(4)=2, Hop(5)=5, Hop(6)=4</code> ← الجواب <b>6</b> (<code>6 → 3 → 4 → 2 → 1</code>).
+    (د) كل <code>n &lt;= 0</code>: <code>Hop(0)</code> تستدعي <code>Hop(0)</code> (لأن <code>0</code> زوجي و <code>0 / 2 = 0</code>)، والسالب يزيد حتى يصل إلى 0 ثم يعلق هناك. النتيجة فيض الراصة.
+    <span class="note">إصلاح ممكن: سطر أول <code>if (n &lt; 1) return -1;</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 5 أسئلة تتبّع، وسؤالا «ما هدف العملية»، وسؤال أخطاء. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

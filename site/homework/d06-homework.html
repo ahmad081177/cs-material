@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D06 الراصة</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الراصة <code>Stack&lt;T&gt;</code></h1>
+    <div class="sub">الدرس D06 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.<br>العمليات المسموحة فقط: <code>new Stack&lt;T&gt;()</code>، <code>IsEmpty()</code>، <code>Push(x)</code>، <code>Pop()</code>، <code>Top()</code>. لا توجد عملية تعطي عدد الحدود. حالة الراصة تُكتب «من القاع: … ← القمّة».</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">جدول حالة الراصة <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>1  Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+2  s.Push(6);
+3  s.Push(2);
+4  s.Push(s.Top() * 3);
+5  int x = s.Pop();
+6  s.Push(x - s.Pop());
+7  s.Push(s.Top() + x);
+8  Console.WriteLine(s.Pop() + " " + s.Top());</pre>
+    <table class="tr"><tr><th>السطر</th><th>الراصة (من القاع ← القمّة)</th><th>x</th><th>المطبوع</th></tr>
+      <tr><td>2</td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>الراصة (من القاع ← القمّة)</th><th>x</th><th>المطبوع</th></tr>
+      <tr><td>2</td><td>6</td><td>–</td><td></td></tr>
+      <tr><td>3</td><td>6, 2</td><td>–</td><td></td></tr>
+      <tr><td>4</td><td>6, 2, 6</td><td>–</td><td></td></tr>
+      <tr><td>5</td><td>6, 2</td><td>6</td><td></td></tr>
+      <tr><td>6</td><td>6, 4</td><td>6</td><td></td></tr>
+      <tr><td>7</td><td>6, 4, 10</td><td>6</td><td></td></tr>
+      <tr><td>8</td><td>6, 4</td><td>6</td><td>10 4</td></tr></table>
+    <span class="note">السطر 6: <code>s.Pop()</code> يُخرج 2 أولًا، فيُدفع <code>6 - 2 = 4</code>. السطر 8: <code>Pop</code> يُخرج 10 ثم <code>Top</code> يقرأ 4 دون حذفه.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">أين يحدث استثناء؟ <span class="lvl l1">سهل</span> <span class="type">تتبّع + أخطاء</span></div>
+  في كل مقطع <code>s</code> راصة جديدة فارغة من النمط <code>Stack&lt;int&gt;</code>. ماذا يُطبع؟ أو هل يحدث استثناء (خطأ في زمن التشغيل)؟ وفي أيّ تعليمة؟
+<pre>// (a)
+s.Push(1); s.Pop();
+Console.WriteLine(s.IsEmpty());
+
+// (b)
+s.Push(5); s.Push(7); s.Pop(); s.Pop();
+Console.WriteLine(s.Top());
+
+// (c)
+s.Push(3);
+while (!s.IsEmpty())
+    Console.Write(s.Pop() * 2 + " ");
+
+// (d)
+s.Push(4); s.Push(9);
+while (s.Top() != 0)
+    s.Pop();</pre>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (a) <code>True</code>. (b) استثناء في <code>s.Top()</code>: بعد إخراج حدّين الراصة فارغة. (c) <code>6</code> ثم تنتهي الحلقة لأن الراصة فرغت.
+    (d) تُخرج 9 ثم 4، وبعدها <code>s.Top()</code> في شرط الحلقة على راصة فارغة ← استثناء. <span class="note">العلاج: <code>while (!s.IsEmpty() &amp;&amp; s.Top() != 0)</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">دفع أرقام العدد <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static void PushDigits(Stack&lt;int&gt; s, int n)</code> (<code>n &gt; 0</code>) تدفع أرقام <code>n</code> إلى الراصة <code>s</code> بحيث يكون <b>الرقم الأيسر في القمّة</b>. ثم اكتبوا ما تطبعه سلسلة <code>Pop</code> حتى تفرغ الراصة بعد <code>PushDigits(s, 472)</code> على راصة فارغة.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static void PushDigits(Stack&lt;int&gt; s, int n)
+{
+    while (n &gt; 0)
+    {
+        s.Push(n % 10);
+        n = n / 10;
+    }
+}</pre>
+    <span class="note">نصل إلى الأرقام من اليمين (2، 7، 4)، والأخير المدفوع (4) يكون في القمّة. الراصة: من القاع 2, 7, 4 ← القمّة. سلسلة <code>Pop</code> تطبع <code>4 7 2</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ما هدف العملية؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + ما هدف العملية</span></div>
+  <div class="two">
+<pre>static int Foo(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int c = 0;
+    int m = 0;
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x &gt; m)
+        {
+            c++;
+            m = x;
+        }
+        t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return c;
+}</pre>
+    <div>
+      حدود الراصة أعداد موجبة. الراصة <code>g</code> من القاع: <code>5, 9, 2, 7, 3, 4</code> ← القمّة.<br>
+      (أ) تتبّعوا <code>Foo(g)</code>:
+      <table class="tr"><tr><th>x</th><th>x &gt; m</th><th>m</th><th>c</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      (ب) ما القيمة المُرجَعة؟ وما محتوى <code>g</code> بعد العملية؟<br>(ج) ما هدف العملية؟ (د) ما تعقيدات زمن التشغيل للعملية؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>x</th><th>x &gt; m</th><th>m</th><th>c</th></tr>
+      <tr><td>4</td><td>نعم</td><td>4</td><td>1</td></tr>
+      <tr><td>3</td><td>لا</td><td>4</td><td>1</td></tr>
+      <tr><td>7</td><td>نعم</td><td>7</td><td>2</td></tr>
+      <tr><td>2</td><td>لا</td><td>7</td><td>2</td></tr>
+      <tr><td>9</td><td>نعم</td><td>9</td><td>3</td></tr>
+      <tr><td>5</td><td>لا</td><td>9</td><td>3</td></tr></table>
+    (ب) تعيد <b>3</b>، و <code>g</code> تعود كما كانت (من القاع <code>5, 9, 2, 7, 3, 4</code> ← القمّة): النقل مرّتين يُعيد الترتيب.
+    (ج) تعدّ الحدود التي هي <b>أكبر من كل الحدود التي فوقها</b> (أي «رقم قياسي جديد» عند القراءة من القمّة نحو القاع).
+    (د) <code>O(n)</code>: حلقتان متتاليتان، وكل حدّ يُخرج ويُدفع مرّتين.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">فصل الزوجي عن الفردي <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static void Split(Stack&lt;int&gt; s, Stack&lt;int&gt; even, Stack&lt;int&gt; odd)</code> تنقل كل الحدود الزوجية من <code>s</code> إلى <code>even</code> وكل الفردية إلى <code>odd</code> (الراصتان فارغتان في البداية)، بحيث يبقى <b>الترتيب النسبي</b> كما كان في <code>s</code>. في النهاية تكون <code>s</code> فارغة.
+  <br><span class="note">مثال: <code>s</code> من القاع <code>4, 7, 2, 9, 6</code> ← القمّة. بعدها <code>even</code>: <code>4, 2, 6</code> ← القمّة، و <code>odd</code>: <code>7, 9</code> ← القمّة.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static void Split(Stack&lt;int&gt; s, Stack&lt;int&gt; even, Stack&lt;int&gt; odd)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    while (!t.IsEmpty())
+    {
+        int x = t.Pop();
+        if (x % 2 == 0)
+            even.Push(x);
+        else
+            odd.Push(x);
+    }
+}</pre>
+    <span class="note">لو وزّعنا مباشرة من <code>s</code> لانعكس الترتيب (القمّة القديمة تصير في القاع). لذلك ننقل أولًا إلى <code>t</code> (عكس)، ثم التوزيع يعكس مرّة ثانية فيعود الترتيب. <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">جدوا الأخطاء: أكبر حدّ مع الحفاظ على الراصة <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  <div class="two">
+<pre>// should return the max and keep s unchanged
+static int MaxKeep(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int max = 0;
+    while (!s.IsEmpty())
+    {
+        if (s.Top() &gt; max)
+            max = s.Pop();
+        t.Push(s.Pop());
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return max;
+}</pre>
+    <div>(أ) الراصة من القاع <code>2, 8, 5</code> ← القمّة. ماذا تعيد العملية؟ وما محتوى الراصة بعدها؟<br>(ب) ماذا يحدث لراصة فيها حدّ واحد <code>8</code>؟<br>(ج) اذكروا خطأين على الأقل، واكتبوا العملية مصحّحة (الراصة غير فارغة).</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>5 &gt; 0</code> ← <code>max = 5</code> (حُذف 5)، ثم <code>t.Push(s.Pop())</code> يُخرج 8. بعدها 2 ليس أكبر من 5 فيُنقل. تعيد <b>5</b> (خطأ!) والراصة تصير من القاع <code>2, 8</code> ← القمّة (ضاع 5).
+    (ب) <code>max = s.Pop()</code> يُفرغ الراصة، ثم <code>s.Pop()</code> الثاني على راصة فارغة ← استثناء.
+    (ج) (1) <code>Pop</code> مرّتين في دورة واحدة: يضيع حدّ وقد يحدث استثناء. (2) البدء بـ <code>max = 0</code> يعطي جوابًا خاطئًا إذا كانت كل الحدود سالبة.
+<pre>static int MaxKeep(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int max = s.Top();
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x &gt; max)
+            max = x;
+        t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return max;
+}</pre>
+    <span class="note">القاعدة: <code>Pop</code> واحد في كل دورة، نحفظه في متغيّر ثم نستعمله.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">من عشري إلى ثنائي بالراصة <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static string ToBinary(int n)</code> (<code>n &gt;= 0</code>) تعيد تمثيل <code>n</code> في النظام الثنائي كنصّ، باستعمال راصة (بلا استدعاء ذاتي). فكرة: باقي القسمة على 2 يعطي الأرقام من اليمين إلى اليسار.
+  <br><span class="note">أمثلة: <code>13 ← "1101"</code> · <code>6 ← "110"</code> · <code>0 ← "0"</code></span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static string ToBinary(int n)
+{
+    if (n == 0)
+        return "0";
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    while (n &gt; 0)
+    {
+        s.Push(n % 2);
+        n = n / 2;
+    }
+    string res = "";
+    while (!s.IsEmpty())
+        res = res + s.Pop();
+    return res;
+}</pre>
+    <span class="note">13: تُدفع <code>1, 0, 1, 1</code> (من القاع) فتُخرج <code>1, 1, 0, 1</code> ← <code>"1101"</code>. الراصة تعكس ترتيب الأرقام كما نحتاج. التعقيد <code>O(log n)</code>.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">دمج راصتين مرتّبتين <span class="lvl l3">صعب</span> <span class="type">كتابة + تعقيد</span></div>
+  في كلٍّ من الراصتين <code>a</code> و <code>b</code> الحدود مرتّبة بحيث <b>الأصغر في القمّة</b>. اكتبوا عملية <code>static Stack&lt;int&gt; MergeSorted(Stack&lt;int&gt; a, Stack&lt;int&gt; b)</code> تعيد راصة جديدة فيها كل الحدود مرتّبة والأصغر في القمّة (مسموح أن تفرغ <code>a</code> و <code>b</code>). ما تعقيدها؟
+  <br><span class="note">مثال: <code>a</code> من القمّة: <code>1, 4, 9</code>، و <code>b</code> من القمّة: <code>2, 3, 10</code> ← الناتج من القمّة: <code>1, 2, 3, 4, 9, 10</code>.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Stack&lt;int&gt; MergeSorted(Stack&lt;int&gt; a, Stack&lt;int&gt; b)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        if (a.Top() &lt;= b.Top())
+            t.Push(a.Pop());
+        else
+            t.Push(b.Pop());
+    }
+    while (!a.IsEmpty())
+        t.Push(a.Pop());
+    while (!b.IsEmpty())
+        t.Push(b.Pop());
+    Stack&lt;int&gt; res = new Stack&lt;int&gt;();
+    while (!t.IsEmpty())
+        res.Push(t.Pop());
+    return res;
+}</pre>
+    <span class="note">في <code>t</code> تُدفع الحدود من الأصغر إلى الأكبر، فيصير الأكبر في القمّة؛ النقل الأخير إلى <code>res</code> يعكس فيصير الأصغر في القمّة. في المثال <code>t</code> من القاع: <code>1, 2, 3, 4, 9, 10</code>. التعقيد <code>O(n + m)</code>: كل حدّ يُنقل مرّتين.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">عملية تراجعية على الراصة <span class="lvl l3">صعب</span> <span class="type">تتبّع + ما هدف العملية</span></div>
+  <div class="two">
+<pre>static int Sod(Stack&lt;int&gt; s)
+{
+    if (s.IsEmpty())
+        return 0;
+    int x = s.Pop();
+    int m = Sod(s);
+    if (x &gt; m)
+    {
+        s.Push(x);
+        return x;
+    }
+    return m;
+}</pre>
+    <div>
+      حدود الراصة أعداد موجبة. الراصة <code>h</code> من القاع: <code>3, 1, 4, 4, 2, 6</code> ← القمّة.<br>
+      (أ) أكملوا جدول <b>العودة</b> (من الاستدعاء الأعمق إلى الأول):
+      <table class="tr"><tr><th>x</th><th>m</th><th>x &gt; m</th><th>h بعد هذه الخطوة (من القاع)</th><th>يعيد</th></tr>
+        <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ب) ما هدف العملية: ماذا تعيد، وماذا يبقى في الراصة؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <span class="note">النزول يُخرج 6، 2، 4، 4، 1، 3 حتى تفرغ الراصة (<code>Sod</code> تعيد 0)، ثم العودة:</span>
+    <table class="tr"><tr><th>x</th><th>m</th><th>x &gt; m</th><th>h بعد هذه الخطوة (من القاع)</th><th>يعيد</th></tr>
+      <tr><td>3</td><td>0</td><td>نعم</td><td>3</td><td>3</td></tr>
+      <tr><td>1</td><td>3</td><td>لا</td><td>3</td><td>3</td></tr>
+      <tr><td>4</td><td>3</td><td>نعم</td><td>3, 4</td><td>4</td></tr>
+      <tr><td>4</td><td>4</td><td>لا</td><td>3, 4</td><td>4</td></tr>
+      <tr><td>2</td><td>4</td><td>لا</td><td>3, 4</td><td>4</td></tr>
+      <tr><td>6</td><td>4</td><td>نعم</td><td>3, 4, 6</td><td>6</td></tr></table>
+    (ب) تعيد <b>أكبر حدّ</b> (6)، وتُبقي في الراصة فقط الحدود <b>الأكبر تمامًا من كل الحدود تحتها</b>، فتصير الراصة متزايدة تمامًا من القاع إلى القمّة: <code>3, 4, 6</code> ← القمّة. <span class="note">التعقيد <code>O(n)</code>: استدعاء واحد لكل حدّ.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">إبقاء الحدود التي لا تتكرّر <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة + تعقيد</span></div>
+  اكتبوا عملية <code>static void KeepUnique(Stack&lt;int&gt; s)</code> تحذف من <code>s</code> كل حدّ يظهر <b>أكثر من مرّة</b> (كل نسخه)، وتُبقي الحدود التي تظهر مرّة واحدة <b>بنفس ترتيبها</b>. اكتبوا كل عملية مساعدة تحتاجونها (مثل نسخ راصة أو عدّ ظهور قيمة) بحيث لا تغيّر الراصة التي تستقبلها. ما تعقيد <code>KeepUnique</code>؟
+  <br><span class="note">مثال: من القاع <code>4, 7, 4, 2, 9, 2, 5</code> ← القمّة يصير <code>7, 9, 5</code> ← القمّة.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static Stack&lt;int&gt; Copy(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; c = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    while (!t.IsEmpty())
+    {
+        int x = t.Pop();
+        s.Push(x);
+        c.Push(x);
+    }
+    return c;
+}
+
+static int Count(Stack&lt;int&gt; s, int v)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int c = 0;
+    while (!s.IsEmpty())
+    {
+        int x = s.Pop();
+        if (x == v)
+            c++;
+        t.Push(x);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return c;
+}
+
+static void KeepUnique(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; c = Copy(s);
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    while (!t.IsEmpty())
+    {
+        int x = t.Pop();
+        if (Count(c, x) == 1)
+            s.Push(x);
+    }
+}</pre>
+    <span class="note">نحتاج نسخة <code>c</code> لأن <code>s</code> تتغيّر أثناء العمل. النقل إلى <code>t</code> ثم الإعادة إلى <code>s</code> يحفظ الترتيب. التعقيد: <code>n</code> حدود، ولكل حدّ <code>Count</code> بـ <code>O(n)</code> ← <code>O(n²)</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 4 أسئلة تتبّع (جداول حالة الراصة)، وسؤالا «ما هدف العملية»، وسؤالا أخطاء. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

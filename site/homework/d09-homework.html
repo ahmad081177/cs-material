@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D09 تنفيذ الراصة والدور بمصفوفة</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: تنفيذ الراصة والدور بمصفوفة</h1>
+    <div class="sub">الدرس D09 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. في أسئلة التتبّع اكتبوا المصفوفة <code>data</code> <b>كلها</b> (القيم «المحذوفة» تبقى فيها).</p>
+
+<p class="note">الفئتان من الدرس (للتذكير):</p>
+<div class="two">
+<pre>class ArrayStack
+{
+    private int[] data;
+    private int count;
+    public ArrayStack(int capacity)
+    {
+        data = new int[capacity];
+        count = 0;
+    }
+    public bool IsEmpty()
+    {
+        return count == 0;
+    }
+    public void Push(int v)
+    {
+        data[count] = v;
+        count++;
+    }
+    public int Top()
+    {
+        return data[count - 1];
+    }
+    public int Pop()
+    {
+        count--;
+        return data[count];
+    }
+}</pre>
+<pre>class ArrayQueue   // circular
+{
+    private int[] data;
+    private int head, size;
+    public ArrayQueue(int capacity)
+    {
+        data = new int[capacity];
+    }
+    public bool IsEmpty()
+    {
+        return size == 0;
+    }
+    public void Insert(int v)
+    {
+        data[(head + size) % data.Length] = v;
+        size++;
+    }
+    public int Head()
+    {
+        return data[head];
+    }
+    public int Remove()
+    {
+        int v = data[head];
+        head = (head + 1) % data.Length;
+        size--;
+        return v;
+    }
+}</pre>
+</div>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">تتبّعوا <code>ArrayStack</code> <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>ArrayStack s = new ArrayStack(4);
+s.Push(6);                      // 2
+s.Push(2);                      // 3
+s.Push(s.Top() * 4);            // 4
+int a = s.Pop();                // 5
+s.Push(a - 3);                  // 6
+s.Push(1);                      // 7
+int b = s.Pop() + s.Pop();      // 8</pre>
+    <table class="tr"><tr><th>السطر</th><th>data</th><th>count</th></tr>
+      <tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr><tr><td>7</td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td></tr><tr><td>a, b</td><td colspan="2"></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>data</th><th>count</th></tr>
+      <tr><td>2</td><td>[6,0,0,0]</td><td>1</td></tr><tr><td>3</td><td>[6,2,0,0]</td><td>2</td></tr><tr><td>4</td><td>[6,2,8,0]</td><td>3</td></tr>
+      <tr><td>5</td><td>[6,2,8,0]</td><td>2</td></tr><tr><td>6</td><td>[6,2,5,0]</td><td>3</td></tr><tr><td>7</td><td>[6,2,5,1]</td><td>4</td></tr>
+      <tr><td>8</td><td>[6,2,5,1]</td><td>2</td></tr><tr><td>a, b</td><td colspan="2">a = 8, b = 1 + 5 = 6</td></tr></table>
+    <span class="note">في السطر 5 بقي 8 في المصفوفة لكنه خرج من الراصة، ثم كتب السطر 6 فوقه. في النهاية الراصة «من القاع: 6, 2» والقيمتان 5 و 1 خارجها.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">ما الذي في الراصة حقًّا؟ <span class="lvl l1">سهل</span> <span class="type">ما هدف العملية</span></div>
+  <div class="two">
+<pre>// inside ArrayStack (stack not empty)
+public int What()
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (data[i] &gt; data[count - 1])
+            c++;
+    }
+    return c;
+}</pre>
+    <div>
+      في راصة سعتها 5: <code>data = [7,1,4,9,0]</code> و <code>count = 3</code>.<br>
+      (أ) كم حدًّا في الراصة؟ ما القمّة؟ هل 9 في الراصة؟<br>
+      (ب) ماذا تُرجع <code>What()</code>؟<br>
+      (ج) ما هدف العملية؟ وما تعقيدها؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 3 حدود: «من القاع: 7, 1, 4»، القمّة <code>4</code> (<code>data[count-1]</code>). العدد 9 <b>ليس</b> في الراصة: الخانة 3 خارج <code>count</code>.
+    (ب) نقارن 7، 1، 4 بالقمّة 4: فقط 7 أكبر ← <code>1</code>.
+    (ج) تُرجع عدد حدود الراصة الأكبر من القمّة، دون تغيير الراصة. <code>O(n)</code> (حلقة على <code>count</code> خانة).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">مجموع الراصة من الداخل <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  أضيفوا إلى <code>ArrayStack</code> العملية <code>public int Sum()</code> التي تُرجع مجموع حدود الراصة دون تغييرها. ماذا تُرجع على الراصة من السؤال 2؟ ولماذا الحلّ الذي يمرّ حتى <code>data.Length</code> خاطئ؟
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>public int Sum()
+{
+    int s = 0;
+    for (int i = 0; i &lt; count; i++)
+        s += data[i];
+    return s;
+}</pre>
+    <span class="note">على <code>[7,1,4,9,0]</code> مع <code>count = 3</code> ← <code>12</code>. المرور حتى <code>data.Length</code> يُرجع 21 لأنه يجمع 9 الذي خرج من الراصة. داخل الفئة لا نحتاج <code>Pop</code>: نقرأ المصفوفة مباشرة. التعقيد <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">دور دائري سعته 4 <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  نبدأ بـ <code>ArrayQueue q = new ArrayQueue(4);</code> ثم نُنفّذ العمليات بالترتيب. أكملوا الجدول، ثم اكتبوا محتوى الدور (الرأس ← نهاية الدور) في النهاية، وأيّ خانة في <code>data</code> ليست في الدور.
+  <table class="tr"><tr><th>العملية</th><th>data</th><th>head</th><th>size</th></tr>
+    <tr><td>Insert(3)</td><td></td><td></td><td></td></tr><tr><td>Insert(8)</td><td></td><td></td><td></td></tr><tr><td>Insert(5)</td><td></td><td></td><td></td></tr>
+    <tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Insert(9)</td><td></td><td></td><td></td></tr>
+    <tr><td>Insert(4)</td><td></td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Insert(7)</td><td></td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العملية</th><th>data</th><th>head</th><th>size</th></tr>
+      <tr><td>Insert(3)</td><td>[3,0,0,0]</td><td>0</td><td>1</td></tr><tr><td>Insert(8)</td><td>[3,8,0,0]</td><td>0</td><td>2</td></tr><tr><td>Insert(5)</td><td>[3,8,5,0]</td><td>0</td><td>3</td></tr>
+      <tr><td>Remove() → 3</td><td>[3,8,5,0]</td><td>1</td><td>2</td></tr><tr><td>Remove() → 8</td><td>[3,8,5,0]</td><td>2</td><td>1</td></tr><tr><td>Insert(9)</td><td>[3,8,5,9]</td><td>2</td><td>2</td></tr>
+      <tr><td>Insert(4)</td><td>[4,8,5,9]</td><td>2</td><td>3</td></tr><tr><td>Remove() → 5</td><td>[4,8,5,9]</td><td>3</td><td>2</td></tr><tr><td>Insert(7)</td><td>[4,7,5,9]</td><td>3</td><td>3</td></tr></table>
+    <span class="note"><code>Insert(4)</code>: <code>(2 + 2) % 4 = 0</code>. <code>Insert(7)</code>: <code>(3 + 2) % 4 = 1</code>. الدور في النهاية «الرأس ← 9, 4, 7 ← نهاية الدور» (الخانات 3، 0، 1). الخانة 2 (القيمة 5) ليست في الدور.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">عمليتان جديدتان في الدور الدائري <span class="lvl l2">متوسط</span> <span class="type">كتابة + تعقيد</span></div>
+  أضيفوا إلى <code>ArrayQueue</code>:<br>
+  (أ) <code>public int ElementAt(int k)</code> تُرجع الحدّ في الموقع <code>k</code> من الرأس (<code>k = 0</code> هو الرأس، و <code>0 ≤ k &lt; size</code>) بلا حلقة تكرار.<br>
+  (ب) <code>public void Print()</code> تطبع حدود الدور من الرأس إلى نهاية الدور دون تغييره.<br>
+  (ج) ما تعقيد كل منهما؟ وماذا تُعطيان على الدور في نهاية السؤال 4 (<code>ElementAt(2)</code> و <code>Print()</code>)؟
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>public int ElementAt(int k)
+{
+    return data[(head + k) % data.Length];
+}
+public void Print()
+{
+    for (int i = 0; i &lt; size; i++)
+        Console.Write(data[(head + i) % data.Length] + " ");
+    Console.WriteLine();
+}</pre>
+    <span class="note">(ج) <code>ElementAt</code>: <code>O(1)</code> (حساب مؤشّر فقط). <code>Print</code>: <code>O(n)</code>. على <code>data = [4,7,5,9]</code>، <code>head = 3</code>، <code>size = 3</code>: <code>ElementAt(2)</code> = <code>data[(3+2)%4]</code> = <code>data[1]</code> = 7، و<code>Print()</code> تطبع <code>9 4 7</code>. لا نمرّ من 0 إلى <code>size</code> مباشرة: الحدّ الأوّل في <code>head</code> وليس في 0.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">الدور الساذج: كم إزاحة؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع + تعقيد</span></div>
+  <div class="two">
+<pre>class SimpleQueue
+{
+    private int[] data;
+    private int size;
+    public SimpleQueue(int capacity)
+    {
+        data = new int[capacity];
+    }
+    public void Insert(int v)
+    {
+        data[size] = v;
+        size++;
+    }
+    public int Remove()
+    {
+        int v = data[0];
+        for (int i = 1; i &lt; size; i++)
+            data[i - 1] = data[i];
+        size--;
+        return v;
+    }
+}</pre>
+    <div>
+      سعة 4. (أ) أكملوا:
+      <table class="tr"><tr><th>العملية</th><th>data</th><th>size</th></tr>
+        <tr><td>Insert(7)</td><td></td><td></td></tr><tr><td>Insert(2)</td><td></td><td></td></tr><tr><td>Insert(9)</td><td></td><td></td></tr>
+        <tr><td>Remove()</td><td></td><td></td></tr><tr><td>Insert(4)</td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td></tr></table>
+      (ب) كم تعليمة <code>data[i - 1] = data[i]</code> نُفّذت في كل الجدول؟<br>
+      (ج) أدخلنا 5 حدود ثم أخرجناها كلها. كم إزاحة؟ وما تعقيد <code>Remove</code>؟ وما تعقيد إخراج n حدود؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>العملية</th><th>data</th><th>size</th></tr>
+      <tr><td>Insert(7)</td><td>[7,0,0,0]</td><td>1</td></tr><tr><td>Insert(2)</td><td>[7,2,0,0]</td><td>2</td></tr><tr><td>Insert(9)</td><td>[7,2,9,0]</td><td>3</td></tr>
+      <tr><td>Remove() → 7</td><td>[2,9,9,0]</td><td>2</td></tr><tr><td>Insert(4)</td><td>[2,9,4,0]</td><td>3</td></tr><tr><td>Remove() → 2</td><td>[9,4,4,0]</td><td>2</td></tr></table>
+    (ب) كل <code>Remove</code> مع <code>size = 3</code> تُزيح مرّتين ← المجموع <b>4</b>. الدور في النهاية «9, 4».<br>
+    (ج) <code>4 + 3 + 2 + 1 + 0 = 10</code> إزاحات. <code>Remove</code> الواحدة <code>O(n)</code>، وإخراج n حدود: <code>(n-1) + … + 1 + 0 = n(n-1)/2</code> ← <code>O(n²)</code>. في الدور الدائري كل <code>Remove</code> <code>O(1)</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدوا الخطأين <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  <div class="two">
+<pre>// buggy version inside ArrayStack
+public void Push(int v)
+{
+    count++;
+    data[count] = v;
+}
+public int Pop()
+{
+    int v = data[count - 1];
+    return v;
+}
+// Top() as in the lesson</pre>
+    <div>
+      (أ) ماذا يطبع المقطع التالي مع هذه النسخة (سعة 3)؟ وماذا كان يجب أن يطبع؟
+<pre>ArrayStack s = new ArrayStack(3);
+s.Push(5);
+s.Push(6);
+Console.WriteLine(s.Top());
+Console.WriteLine(s.Pop());
+Console.WriteLine(s.Pop());</pre>
+      (ب) أصلحوا العمليتين. (ج) ماذا يحدث مع النسخة الخاطئة عند <code>Push</code> ثالث؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) بعد <code>Push(5)</code>: <code>count = 1</code> و <code>data[1] = 5</code> (الخانة 0 لا تُستعمل). بعد <code>Push(6)</code>: <code>count = 2</code> و <code>data[2] = 6</code>. <code>Top()</code> تقرأ <code>data[1]</code> = 5، و<code>Pop</code> لا تُنقص <code>count</code> فتُرجع 5 مرّتين. المطبوع: <code>5 5 5</code> (كل عدد في سطر)، والمتوقّع <code>6 6 5</code>.<br>
+    (ب) <code>Push</code>: <code>data[count] = v; count++;</code> (اكتب ثم زد). <code>Pop</code>: <code>count--; return data[count];</code> (انقص ثم اقرأ).<br>
+    (ج) <code>count = 3</code> ثم <code>data[3]</code> ← <code>IndexOutOfRangeException</code> رغم أن في الراصة حدّين فقط.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">دور من طرفين <span class="lvl l3">صعب</span> <span class="type">كتابة</span></div>
+  أضيفوا إلى <code>ArrayQueue</code> (الدائري) عمليتين بتعقيد <code>O(1)</code>:<br>
+  (أ) <code>public void InsertFirst(int v)</code> تُدخل <code>v</code> <b>قبل الرأس</b> فيصير هو الرأس الجديد (افترضوا أن الدور ليس ممتلئًا).<br>
+  (ب) <code>public int RemoveLast()</code> تحذف حدّ <b>نهاية الدور</b> وتُرجعه (الدور ليس فارغًا).<br>
+  (ج) جرّبوهما على الدور في نهاية السؤال 4 (<code>[4,7,5,9]</code>، <code>head = 3</code>، <code>size = 3</code>): <code>InsertFirst(1)</code> ثم <code>RemoveLast()</code>. اكتبوا <code>data</code> و <code>head</code> و <code>size</code> بعد كل عملية.
+  <span class="note">انتبهوا: في C# النتيجة <code>-1 % 4</code> هي <code>-1</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>public void InsertFirst(int v)
+{
+    head = (head - 1 + data.Length) % data.Length;
+    data[head] = v;
+    size++;
+}
+public int RemoveLast()
+{
+    int v = data[(head + size - 1) % data.Length];
+    size--;
+    return v;
+}</pre>
+    <span class="note">نضيف <code>data.Length</code> كي لا يصير المؤشّر سالبًا عندما <code>head = 0</code>. (ج) <code>InsertFirst(1)</code>: <code>head = (3 - 1 + 4) % 4 = 2</code>، <code>data = [4,7,1,9]</code>، <code>size = 4</code>، والدور «1, 9, 4, 7». <code>RemoveLast()</code>: المؤشّر <code>(2 + 4 - 1) % 4 = 1</code> ← تُرجع 7، <code>size = 3</code>، <code>head = 2</code>، و<code>data</code> لا تتغيّر؛ الدور «1, 9, 4».</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">الفئتان معًا <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>ArrayQueue q = new ArrayQueue(3);
+ArrayStack s = new ArrayStack(3);
+q.Insert(4);
+q.Insert(6);
+q.Insert(8);
+s.Push(q.Remove());         // A
+q.Insert(s.Top() + 1);      // B
+s.Push(q.Remove());         // C
+s.Push(q.Remove());         // D
+q.Insert(s.Pop());          // E
+Console.WriteLine(q.Head() + s.Top());</pre>
+    <table class="tr"><tr><th></th><th>q.data</th><th>head</th><th>size</th><th>s.data</th><th>count</th></tr>
+      <tr><td>A</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>B</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>C</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>D</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>E</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  </div>
+  اكتبوا أيضًا محتوى الدور والراصة في النهاية، والمطبوع.
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th></th><th>q.data</th><th>head</th><th>size</th><th>s.data</th><th>count</th></tr>
+      <tr><td>A</td><td>[4,6,8]</td><td>1</td><td>2</td><td>[4,0,0]</td><td>1</td></tr>
+      <tr><td>B</td><td>[5,6,8]</td><td>1</td><td>3</td><td>[4,0,0]</td><td>1</td></tr>
+      <tr><td>C</td><td>[5,6,8]</td><td>2</td><td>2</td><td>[4,6,0]</td><td>2</td></tr>
+      <tr><td>D</td><td>[5,6,8]</td><td>0</td><td>1</td><td>[4,6,8]</td><td>3</td></tr>
+      <tr><td>E</td><td>[5,8,8]</td><td>0</td><td>2</td><td>[4,6,8]</td><td>2</td></tr></table>
+    <span class="note">B: <code>(1 + 2) % 3 = 0</code> فيُكتب 5 في الخانة 0. D: <code>head = (2 + 1) % 3 = 0</code>. E: <code>Pop</code> تُرجع 8 وتُنقص <code>count</code>، ثم يُكتب 8 في الخانة <code>(0 + 1) % 3 = 1</code>. في النهاية: الدور «5, 8»، والراصة «من القاع: 4, 6 (القمّة 6)». المطبوع <code>5 + 6 = 11</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">دور دائري يكبر عند الامتلاء <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة</span></div>
+  غيّروا <code>Insert</code> في <code>ArrayQueue</code> بحيث إذا كان الدور ممتلئًا تُنشأ مصفوفة بضعف الحجم، وتُنسخ إليها الحدود، ثم يُدخل <code>v</code>.<br>
+  (أ) اكتبوا العملية. (ب) لماذا النسخ البسيط <code>bigger[i] = data[i]</code> (مع إبقاء <code>head</code>) خاطئ؟ وضّحوا على <code>data = [7,2,9]</code>، <code>head = 1</code>، <code>size = 3</code> ثم <code>Insert(4)</code>. (ج) ما تعقيد <code>Insert</code> في أسوأ حالة؟
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>public void Insert(int v)
+{
+    if (size == data.Length)
+    {
+        int[] bigger = new int[data.Length * 2];
+        for (int i = 0; i &lt; size; i++)
+            bigger[i] = data[(head + i) % data.Length];
+        data = bigger;
+        head = 0;
+    }
+    data[(head + size) % data.Length] = v;
+    size++;
+}</pre>
+    <span class="note">ننسخ <b>بترتيب الدور</b> (من الرأس) إلى الخانات 0، 1، 2… ونجعل <code>head = 0</code>. على المثال (الدور «2, 9, 7»): <code>bigger = [2,9,7,0,0,0]</code> ثم 4 في الخانة 3 ← <code>[2,9,7,4,0,0]</code>، والدور «2, 9, 7, 4». (ب) النسخ البسيط يعطي <code>[7,2,9,0,0,0]</code> مع <code>head = 1</code>، فيُكتب 4 في الخانة <code>(1 + 3) % 6 = 4</code> ويصير الدور «2, 9, 0, 4»: ضاع 7 ودخلت قيمة 0 غريبة. (ج) <code>O(n)</code> عند النسخ، وإلا <code>O(1)</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 4 أسئلة تتبّع، وسؤال «ما هدف العملية»، وسؤال أخطاء، وأسئلة تعقيد. كل الأسئلة جديدة وليست من شرائح الدرس ولا من البنك.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

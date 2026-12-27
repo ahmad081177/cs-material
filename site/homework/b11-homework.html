@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B11 خوارزميات كلاسيكية بالحلقات</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: خوارزميات كلاسيكية بالحلقات</h1>
+    <div class="sub">الدرس B11 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. · في الامتحان يُسمّى التتبّع أيضًا: متابعة.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">الأصغر وعدد مرّات تغيّره <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int x = int.Parse(Console.ReadLine());
+int min = x, c = 0;
+for (int k = 2; k &lt;= 6; k++)
+{
+    x = int.Parse(Console.ReadLine());
+    if (x &lt; min)
+    {
+        min = x;
+        c++;
+    }
+}
+Console.WriteLine(min + " " + c);</pre>
+    <div>
+      المُدخلات: <code>8 5 9 5 2 7</code>
+      <table class="tr"><tr><th>k</th><th>x</th><th>x &lt; min</th><th>min</th><th>c</th></tr>
+        <tr><td>-</td><td>8</td><td>-</td><td>8</td><td>0</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      المطبوع: ..................
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>k</th><th>x</th><th>x &lt; min</th><th>min</th><th>c</th></tr>
+      <tr><td>-</td><td>8</td><td>-</td><td>8</td><td>0</td></tr>
+      <tr><td>2</td><td>5</td><td>True</td><td>5</td><td>1</td></tr>
+      <tr><td>3</td><td>9</td><td>False</td><td>5</td><td>1</td></tr>
+      <tr><td>4</td><td>5</td><td>False</td><td>5</td><td>1</td></tr>
+      <tr><td>5</td><td>2</td><td>True</td><td>2</td><td>2</td></tr>
+      <tr><td>6</td><td>7</td><td>False</td><td>2</td><td>2</td></tr></table>
+    يُطبع <code>2 2</code>. <span class="note">عند <code>k = 4</code>: <code>5 &lt; 5</code> خاطئ، فالقيمة المساوية لا تُحتسَب تغييرًا.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">القيمة الابتدائية الصحيحة <span class="lvl l1">سهل</span> <span class="type">أنماط</span></div>
+  أكملوا القيمة الابتدائية واكتبوا اسم النمط (عدّاد / مُجمِّع / أكبر / راية):
+  <table class="tr"><tr><th>المطلوب</th><th>القيمة الابتدائية</th><th>النمط</th></tr>
+    <tr><td>(أ) <code>s</code> = مجموع أرقام العدد</td><td></td><td></td></tr>
+    <tr><td>(ب) <code>p</code> = جداء الأعداد الفردية حتى <code>n</code></td><td></td><td></td></tr>
+    <tr><td>(ج) <code>best</code> = أعلى درجة حرارة (قد تكون كلها سالبة)</td><td></td><td></td></tr>
+    <tr><td>(د) <code>allPos</code> = هل كل الأعداد المُدخلة موجبة؟</td><td></td><td></td></tr>
+    <tr><td>(هـ) <code>hasZero</code> = هل يوجد الرقم 0 في العدد؟</td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>0</code> مُجمِّع · (ب) <code>1</code> مُجمِّع (جداء) · (ج) أول قيمة مُدخلة (أو <code>int.MinValue</code>)، نمط الأكبر، ولا نبدأ من 0 · (د) <code>true</code> راية «هل كل…؟» · (هـ) <code>false</code> راية «هل يوجد…؟».
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">أسبوع المشي <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا شيفرة تقرأ عدد خطوات المشي في 7 أيام (أعداد صحيحة)، وتطبع مجموع الخطوات وكم يومًا وصل فيه العدد إلى 10000 أو أكثر. وإذا كانت هذه الأيام 5 أو أكثر تطبع أيضًا <code>great week</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>int total = 0, good = 0;
+for (int day = 1; day &lt;= 7; day++)
+{
+    int steps = int.Parse(Console.ReadLine());
+    total += steps;
+    if (steps &gt;= 10000)
+        good++;
+}
+Console.WriteLine(total + " " + good);
+if (good &gt;= 5)
+    Console.WriteLine("great week");</pre>
+    <span class="note">اختبار: <code>12000 8000 10000 15000 9000 11000 10500</code> ← <code>75500 5</code> ثم <code>great week</code> (10000 قيمة حدّية وتُحتسَب).</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">متتالية شبيهة بفيبوناتشي <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int a = 1, b = 2, s = 0;
+for (int i = 1; i &lt;= 5; i++)
+{
+    s += a;
+    int t = a + 2 * b;
+    a = b;
+    b = t;
+}
+Console.WriteLine(a + " " + b + " " + s);</pre>
+    <div>
+      (أ) تتبّعوا بجدول واكتبوا ما يُطبع.
+      <table class="tr"><tr><th>i</th><th>s</th><th>t</th><th>a</th><th>b</th></tr>
+        <tr><td>-</td><td>0</td><td>-</td><td>1</td><td>2</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ب) لو كتبنا <code>a = b; b = a + 2 * b;</code> بدل الأسطر الثلاثة، ما قيمة <code>b</code> بعد الدورة الأولى؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>i</th><th>s</th><th>t</th><th>a</th><th>b</th></tr>
+      <tr><td>-</td><td>0</td><td>-</td><td>1</td><td>2</td></tr>
+      <tr><td>1</td><td>1</td><td>5</td><td>2</td><td>5</td></tr>
+      <tr><td>2</td><td>3</td><td>12</td><td>5</td><td>12</td></tr>
+      <tr><td>3</td><td>8</td><td>29</td><td>12</td><td>29</td></tr>
+      <tr><td>4</td><td>20</td><td>70</td><td>29</td><td>70</td></tr>
+      <tr><td>5</td><td>49</td><td>169</td><td>70</td><td>169</td></tr></table>
+    (أ) <code>70 169 49</code>. (ب) <code>a = 2</code> ثم <code>b = 2 + 2 * 2 = 6</code> (بدل 5): ضاعت قيمة <code>a</code> القديمة، لذلك نحتاج <code>t</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تعمل الشيفرة؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف الشيفرة</span></div>
+  <div class="two">
+<pre>bool f = false;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d == n / 10 % 10)
+        f = true;
+    n /= 10;
+}
+Console.WriteLine(f);</pre>
+    <div>(أ) ما المطبوع إذا <code>n = 4775</code>؟ وإذا <code>n = 1010</code>؟<br>(ب) ما هدف الشيفرة؟<br>(ج) ما أصغر عدد من ثلاثة أرقام يُطبع له <code>True</code>؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 4775: في الدورة الثانية <code>d = 7</code> و <code>477 / 10 % 10 = 7</code> ← <code>True</code>. 1010: لا يوجد رقمان متجاوران متساويان ← <code>False</code>.<br>
+    (ب) تفحص هل يوجد في العدد <b>رقمان متجاوران متساويان</b> (راية «هل يوجد…؟»).<br>
+    (ج) <code>100</code>: الرقمان الأخيران <code>0</code> و <code>0</code> متجاوران ومتساويان.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">مثالي، زائد أم ناقص؟ <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  اكتبوا شيفرة تقرأ عددًا موجبًا <code>n</code> وتحسب مجموع قواسمه <b>الأصغر منه</b>، ثم تطبع المجموع و: <code>perfect</code> إذا ساوى <code>n</code>، <code>abundant</code> إذا كان أكبر من <code>n</code>، و <code>deficient</code> إذا كان أصغر.
+  <br><span class="note">أمثلة: <code>6 ← 6 perfect</code> · <code>12 ← 16 abundant</code> · <code>8 ← 7 deficient</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>int n = int.Parse(Console.ReadLine());
+int sum = 0;
+for (int d = 1; d &lt; n; d++)
+{
+    if (n % d == 0)
+        sum += d;
+}
+if (sum == n)
+    Console.WriteLine(sum + " perfect");
+else if (sum &gt; n)
+    Console.WriteLine(sum + " abundant");
+else
+    Console.WriteLine(sum + " deficient");</pre>
+    <span class="note">12: <code>1 + 2 + 3 + 4 + 6 = 16</code>. حالة حدّية: <code>n = 1</code> ← الحلقة لا تدور ← <code>0 deficient</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدوا الخطأ وأصلحوه <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  <div class="two">
+<pre>// (أ) هل n أولي؟
+bool prime = true;
+for (int d = 2; d &lt; n; d++)
+{
+    if (n % d == 0)
+        prime = false;
+    else
+        prime = true;
+}</pre>
+<pre>// (ب) عدد أرقام n
+int cnt = 0;
+while (n &gt;= 0)
+{
+    cnt++;
+    n /= 10;
+}</pre>
+  </div>
+<pre>// (ج) القاسم المشترك الأكبر
+while (b != 0)
+{
+    a = b;
+    b = a % b;
+}
+Console.WriteLine(a);</pre>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>else prime = true</code> يمحو ما اكتُشف: النتيجة تتعلّق بآخر <code>d</code> فقط. لـ 9: <code>9 % 8 = 1</code> ← يعلن أن 9 أولي. الإصلاح: نحذف <code>else</code> (وأفضل: <code>break</code> بعد <code>prime = false</code>). وانتبهوا أيضًا إلى <code>n = 1</code>: الحلقة لا تدور ← نبدأ بـ <code>bool prime = n &gt; 1;</code>.<br>
+    (ب) <code>0 / 10 = 0</code> ويبقى <code>n &gt;= 0</code> صحيحًا ← حلقة لانهائية. الإصلاح: <code>n &gt; 0</code>.<br>
+    (ج) ترتيب خاطئ: بعد <code>a = b</code> يصير <code>a % b = b % b = 0</code> دائمًا. لـ 48 و 18 يُطبع 18 بدل 6. الإصلاح: <code>int r = a % b; a = b; b = r;</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">أقرب عدد فيبوناتشي <span class="lvl l3">صعب</span> <span class="type">كتابة + اختبار</span></div>
+  متتالية فيبوناتشي: <code>1, 1, 2, 3, 5, 8, 13, 21, …</code>. اكتبوا شيفرة تقرأ عددًا موجبًا <code>n</code> وتطبع أصغر حدّ في المتتالية أكبر من <code>n</code> أو يساويه، ثم المسافة بين <code>n</code> وأقرب حدّ إليه (من تحته أو من فوقه). ثم اكتبوا ما يُطبع لـ <code>n = 10</code> و <code>n = 21</code> و <code>n = 4</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>int n = int.Parse(Console.ReadLine());
+int a = 1, b = 1;
+while (b &lt; n)
+{
+    int t = a + b;
+    a = b;
+    b = t;
+}
+// a &lt; n &lt;= b
+Console.WriteLine(b + " " + Math.Min(n - a, b - n));</pre>
+    <span class="note"><code>n = 10</code>: الحلقة تتوقّف عند <code>a = 8, b = 13</code> ← <code>13 2</code> · <code>n = 21</code> ← <code>21 0</code> · <code>n = 4</code>: <code>a = 3, b = 5</code> ← <code>5 1</code>. حدّية: <code>n = 1</code> ← <code>1 0</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">إقليدس مع عدّاد <span class="lvl l3">صعب</span> <span class="type">تتبّع + عكسي</span></div>
+  <div class="two">
+<pre>int k = 0;
+while (b != 0)
+{
+    int r = a % b;
+    a = b;
+    b = r;
+    k++;
+}
+Console.WriteLine(a + " " + k);</pre>
+    <div>(أ) تتبّعوا بجدول (<code>r, a, b, k</code>) من أجل <code>a = 91, b = 35</code>.<br>(ب) ماذا يُطبع من أجل <code>a = 35, b = 91</code>؟ ماذا حدث في الدورة الأولى؟<br>(ج) اكتبوا زوجًا <code>a, b</code> يُطبع له <code>5 2</code>.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>r</th><th>a</th><th>b</th><th>k</th></tr>
+      <tr><td>-</td><td>91</td><td>35</td><td>0</td></tr>
+      <tr><td>21</td><td>35</td><td>21</td><td>1</td></tr>
+      <tr><td>14</td><td>21</td><td>14</td><td>2</td></tr>
+      <tr><td>7</td><td>14</td><td>7</td><td>3</td></tr>
+      <tr><td>0</td><td>7</td><td>0</td><td>4</td></tr></table>
+    (أ) <code>7 4</code>. (ب) <code>35 % 91 = 35</code> فالدورة الأولى <b>تبدّل</b> العددين (<code>a = 91, b = 35</code>)، ثم كما في (أ) ← <code>7 5</code>.<br>
+    (ج) مثلًا <code>15, 10</code>: <code>r = 5</code> ← <code>(10, 5)</code> ← <code>r = 0</code> ← <code>(5, 0)</code> ← <code>5 2</code>. وأيضًا <code>5, 10</code> أو <code>20, 15</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">كم صفرًا في آخر n! ؟ <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة + تفسير</span></div>
+  <code>n! = 1 · 2 · 3 · … · n</code>. مثلًا <code>10! = 3628800</code> وفي آخره صفران. (أ) لماذا لا نستطيع حساب <code>25!</code> بمتغيّر <code>int</code> ثم عدّ أصفاره؟ (ب) كل صفر في الآخر يأتي من عامل <code>10 = 2 · 5</code>، والعوامل 2 أكثر بكثير من العوامل 5. اكتبوا حلقة <b>واحدة</b> تعدّ العوامل 5 في <code>n!</code> وتطبع عدد الأصفار. ثم اكتبوا ما يُطبع لـ <code>n = 25</code> و <code>n = 100</code>.
+  <span class="note">تلميح: كم عددًا حتى <code>n</code> يقبل القسمة على 5؟ وعلى 25؟</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>n!</code> يتجاوز مدى <code>int</code> بسرعة (منذ <code>13!</code>)، فالناتج خاطئ.
+<pre>int z = 0;
+int p = 5;
+while (p &lt;= n)
+{
+    z += n / p;     // multiples of 5, then of 25, ...
+    p *= 5;
+}
+Console.WriteLine(z);</pre>
+    <span class="note">مضاعفات 5 تعطي عاملًا 5 واحدًا، ومضاعفات 25 عاملًا إضافيًّا، وهكذا. <code>n = 10 ← 2</code> · <code>n = 25 ← 5 + 1 = 6</code> · <code>n = 100 ← 20 + 4 = 24</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع (اثنان بجدول فارغ)، وسؤال «ما هدف الشيفرة»، وسؤال أخطاء، وسؤالا «جدوا مُدخَلًا». كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

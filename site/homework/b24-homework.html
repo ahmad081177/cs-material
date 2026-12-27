@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B24 المصفوفات ثنائية البعد</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: المصفوفات ثنائية البعد <code>int[,]</code></h1>
+    <div class="sub">الدرس B24 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">صفوف وأعمدة ومؤشّرات <span class="lvl l1">سهل</span> <span class="type">قيم</span></div>
+  <code>int[,] g = { { 4, 0, 7 }, { 2, 9, 5 } };</code> &nbsp;اكتبوا قيمة كل تعبير:
+  <div class="two">
+    <div>(أ) <code>g.GetLength(0)</code><br>(ب) <code>g.GetLength(1)</code><br>(ج) <code>g.Length</code><br>(د) <code>g[1, 0]</code></div>
+    <div>(ه) <code>g[0, 2]</code><br>(و) <code>g[1, 2] + g[0, 1]</code><br>(ز) <code>g[2, 1]</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) 2 (صفوف) · (ب) 3 (أعمدة) · (ج) 6 (كل الخانات) · (د) 2 · (ه) 7 · (و) 5 + 0 = 5 · (ز) لا يوجد صفّ 2 (الصفوف 0 و 1 فقط) ← <code>IndexOutOfRangeException</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">املؤوا الجدول <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int[,] m = new int[3, 3];
+for (int r = 0; r &lt; 3; r++)
+    for (int c = 0; c &lt; 3; c++)
+        m[r, c] = (r + c) % 3;
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+    s += m[r, 1];
+Console.WriteLine(s);</pre>
+    <div>اكتبوا قيمة كل خانة بعد الحلقتين، ثم ما يُطبع:
+      <table class="tr"><tr><th></th><th>c=0</th><th>c=1</th><th>c=2</th></tr>
+        <tr><th>r=0</th><td></td><td></td><td></td></tr>
+        <tr><th>r=1</th><td></td><td></td><td></td></tr>
+        <tr><th>r=2</th><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th></th><th>c=0</th><th>c=1</th><th>c=2</th></tr>
+      <tr><th>r=0</th><td>0</td><td>1</td><td>2</td></tr>
+      <tr><th>r=1</th><td>1</td><td>2</td><td>0</td></tr>
+      <tr><th>r=2</th><td>2</td><td>0</td><td>1</td></tr></table>
+    يُطبع <code>3</code>: مجموع العمود 1 هو 1 + 2 + 0. <span class="note">لاحظوا: كل صفّ وكل عمود فيه 0 و 1 و 2 مرة واحدة.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">هل القيمة موجودة؟ <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  اكتبوا عملية <code>static bool Contains(int[,] m, int x)</code> تُرجع <code>true</code> إذا ظهرت القيمة <code>x</code> في خانة واحدة على الأقل من المصفوفة (بأيّ حجم).
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static bool Contains(int[,] m, int x)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            if (m[r, c] == x)
+                return true;
+    return false;
+}</pre>
+    <span class="note"><code>return false</code> بعد الحلقتين فقط. لو كتبنا <code>else return false;</code> داخل الحلقة لفحصنا الخانة الأولى وحدها.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ماذا تعمل العملية؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف العملية</span></div>
+  <div class="two">
+<pre>static int Mmm(int[,] a)
+{
+    int k = 0;
+    for (int c = 0; c &lt; a.GetLength(1); c++)
+    {
+        bool ok = true;
+        for (int r = 1; r &lt; a.GetLength(0); r++)
+            if (a[r, c] &lt;= a[r - 1, c])
+                ok = false;
+        if (ok)
+            k++;
+    }
+    return k;
+}</pre>
+    <div>
+<pre>{ { 1, 5, 2, 7 },
+  { 3, 5, 4, 6 },
+  { 8, 9, 6, 9 } }</pre>
+      (أ) ماذا تُرجع <code>Mmm</code> للمصفوفة؟ بيّنوا لكل عمود.<br>(ب) ما هدف العملية؟<br>(ج) لماذا تبدأ الحلقة الداخلية من <code>r = 1</code>؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) العمود 0: 1 &lt; 3 &lt; 8 ✓ · العمود 1: 5 ثم 5 ✗ · العمود 2: 2 &lt; 4 &lt; 6 ✓ · العمود 3: 7 ثم 6 ✗. تُرجع <b>2</b>.
+    (ب) تعدّ الأعمدة التي قيمها <b>تصاعدية تمامًا</b> من الأعلى إلى الأسفل.
+    (ج) لأننا نقارن كل خانة بالخانة <b>فوقها</b> <code>a[r - 1, c]</code>، والصفّ 0 لا شيء فوقه.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">جدوا الأخطاء وأصلحوها <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  المطلوب: عملية تُرجع أكبر قيمة في الصفّ <code>r</code> (القيم قد تكون سالبة، والمصفوفة ليست بالضرورة مربّعة). في الشيفرة <b>أربعة</b> أخطاء.
+<pre>static int MaxInRow(int[,] m, int r)
+{
+    int max = 0;
+    for (int c = 0; c &lt;= m.GetLength(0); c++)
+        if (m[c, r] &gt; max)
+            max = m[c, r];
+    return max;
+}</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (1) <code>max = 0</code>: إذا كانت كل قيم الصفّ سالبة تُرجع 0 خطأً. نبدأ من <code>m[r, 0]</code>.
+    (2) <code>GetLength(0)</code> عدد الصفوف، والمطلوب عدد الأعمدة <code>GetLength(1)</code>.
+    (3) <code>&lt;=</code> يصل إلى مؤشّر غير موجود. الصحيح <code>&lt;</code>.
+    (4) <code>m[c, r]</code>: الصفّ دائمًا أوّلًا ← <code>m[r, c]</code>.
+<pre>static int MaxInRow(int[,] m, int r)
+{
+    int max = m[r, 0];
+    for (int c = 1; c &lt; m.GetLength(1); c++)
+        if (m[r, c] &gt; max)
+            max = m[r, c];
+    return max;
+}</pre>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">اليوم الأكثر استقرارًا <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  في المصفوفة <code>int[,] t</code> درجات الحرارة: كل صفّ يوم، وكل عمود قياس في ساعة معيّنة.<br>
+  (أ) اكتبوا <code>static int DayRange(int[,] t, int d)</code> تُرجع الفرق بين أعلى وأدنى قياس في اليوم <code>d</code>.<br>
+  (ب) اكتبوا <code>static int StableDay(int[,] t)</code> تُرجع رقم اليوم صاحب أصغر فرق (عند التساوي: الأبكر). استعملوا (أ).
+  <br><span class="note">مثال: <code>{ {12, 20, 15}, {14, 18, 16}, {10, 22, 13} }</code>: الفروق 8، 4، 12 ← <code>StableDay</code> = 1</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int DayRange(int[,] t, int d)
+{
+    int max = t[d, 0];
+    int min = t[d, 0];
+    for (int c = 1; c &lt; t.GetLength(1); c++)
+    {
+        if (t[d, c] &gt; max) max = t[d, c];
+        if (t[d, c] &lt; min) min = t[d, c];
+    }
+    return max - min;
+}
+static int StableDay(int[,] t)
+{
+    int best = 0;
+    for (int d = 1; d &lt; t.GetLength(0); d++)
+        if (DayRange(t, d) &lt; DayRange(t, best))
+            best = d;
+    return best;
+}</pre>
+    <span class="note">في (أ) حلقة واحدة والصفّ ثابت. في (ب) حلقة على الصفوف تستدعي (أ). المقارنة <code>&lt;</code> (لا <code>&lt;=</code>) تُبقي الأبكر عند التساوي.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدول تتبّع <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int[,] a = { { 2, 4, 1 },
+             { 3, 0, 5 } };
+int x = 0, y = 0;
+for (int r = 0; r &lt; 2; r++)
+    for (int c = 0; c &lt; 3; c++)
+    {
+        if ((r + c) % 2 == 0)
+            x += a[r, c];
+        else
+            y += a[r, c];
+    }
+Console.WriteLine(x + " " + y);</pre>
+    <table class="tr"><tr><th>r</th><th>c</th><th>a[r,c]</th><th>x</th><th>y</th></tr>
+      <tr><td>0</td><td>0</td><td></td><td></td><td></td></tr><tr><td>0</td><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>0</td><td>2</td><td></td><td></td><td></td></tr><tr><td>1</td><td>0</td><td></td><td></td><td></td></tr>
+      <tr><td>1</td><td>1</td><td></td><td></td><td></td></tr><tr><td>1</td><td>2</td><td></td><td></td><td></td></tr></table>
+  </div>
+  ما المطبوع؟ وماذا يحسب <code>x</code> لو رسمنا المصفوفة كلوحة شطرنج؟
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>r</th><th>c</th><th>a[r,c]</th><th>x</th><th>y</th></tr>
+      <tr><td>0</td><td>0</td><td>2</td><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td><td>4</td><td>2</td><td>4</td></tr>
+      <tr><td>0</td><td>2</td><td>1</td><td>3</td><td>4</td></tr><tr><td>1</td><td>0</td><td>3</td><td>3</td><td>7</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>3</td><td>7</td></tr><tr><td>1</td><td>2</td><td>5</td><td>3</td><td>12</td></tr></table>
+    يُطبع <code>3 12</code>. <span class="note"><code>x</code> مجموع الخانات التي <code>r + c</code> فيها زوجي، أي خانات «اللون» الذي تقع عليه الخانة [0, 0]، و <code>y</code> مجموع خانات اللون الآخر.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">مرآة أفقية <span class="lvl l3">صعب</span> <span class="type">كتابة</span></div>
+  اكتبوا <code>static void MirrorRows(int[,] m)</code> تعكس كل صفّ <b>في المصفوفة نفسها</b> (بلا مصفوفة جديدة): الخانة الأولى تتبادل مع الأخيرة، والثانية مع ما قبل الأخيرة، وهكذا.
+  <br><span class="note">مثال: <code>{ {1, 2, 3}, {4, 5, 6} }</code> ← <code>{ {3, 2, 1}, {6, 5, 4} }</code></span><br>
+  ثم: ماذا يحدث لو مرّت الحلقة الداخلية على <b>كل</b> الأعمدة بدل نصفها؟
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static void MirrorRows(int[,] m)
+{
+    int cols = m.GetLength(1);
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; cols / 2; c++)
+        {
+            int t = m[r, c];
+            m[r, c] = m[r, cols - 1 - c];
+            m[r, cols - 1 - c] = t;
+        }
+}</pre>
+    لو مرّت على كل الأعمدة لتبادل كل زوج <b>مرّتين</b> (مرة من كل طرف) وعادت المصفوفة كما كانت.
+    <span class="note">مع 3 أعمدة: <code>cols / 2 = 1</code> فنبادل العمودين 0 و 2 فقط، والعمود الأوسط يبقى. العملية تغيّر الأصل لأن المصفوفة تُمرَّر كتوجيه.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">حجز مقعدين متجاورين <span class="lvl l3">صعب</span> <span class="type">كتابة + تتبّع</span></div>
+  قاعة مسرح مصفوفة <code>char[,] h</code>: <code>'.'</code> مقعد فارغ و <code>'X'</code> مقعد محجوز.<br>
+  (أ) اكتبوا <code>static int FindPair(char[,] h, int r)</code> تُرجع أوّل عمود <code>c</code> في الصفّ <code>r</code> بحيث المقعدان <code>c</code> و <code>c + 1</code> فارغان، أو -1.<br>
+  (ب) اكتبوا <code>static bool BookPair(char[,] h)</code> تحجز أوّل زوج فارغ (من الصفّ الأول إلى الأخير) وتُرجع هل نجح الحجز. استعملوا (أ).<br>
+  (ج) للقاعة التالية: ماذا تُرجع ثلاثة استدعاءات متتالية لـ <code>BookPair</code>؟ وأيّ مقاعد تُحجز؟
+<pre>{ { 'X', '.', 'X', '.' },
+  { '.', 'X', '.', '.' },
+  { '.', '.', 'X', 'X' } }</pre>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int FindPair(char[,] h, int r)
+{
+    for (int c = 0; c &lt; h.GetLength(1) - 1; c++)
+        if (h[r, c] == '.' &amp;&amp; h[r, c + 1] == '.')
+            return c;
+    return -1;
+}
+static bool BookPair(char[,] h)
+{
+    for (int r = 0; r &lt; h.GetLength(0); r++)
+    {
+        int c = FindPair(h, r);
+        if (c != -1)
+        {
+            h[r, c] = 'X';
+            h[r, c + 1] = 'X';
+            return true;
+        }
+    }
+    return false;
+}</pre>
+    (ج) الأول: الصفّ 0 لا زوج فيه، الصفّ 1 ← العمودان 2 و 3، <code>True</code>. الثاني: الصفّان 0 و 1 بلا زوج، الصفّ 2 ← العمودان 0 و 1، <code>True</code>. الثالث: لا زوج في أيّ صفّ ← <code>False</code>.
+    <span class="note">في (أ) يتوقّف <code>c</code> عند <code>GetLength(1) - 2</code> لأننا نقرأ <code>c + 1</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">أثقل مربّع داخلي <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة</span></div>
+  (أ) اكتبوا <code>static int BlockSum(int[,] m, int top, int left, int k)</code> تُرجع مجموع المربّع الداخلي بحجم <code>k×k</code> الذي زاويته العليا اليسرى <code>[top, left]</code>.<br>
+  (ب) اكتبوا <code>static int BestBlock(int[,] m, int k)</code> تُرجع أكبر مجموع لمربّع <code>k×k</code> داخل <code>m</code> (افترضوا أن <code>k</code> لا يتجاوز عدد الصفوف ولا عدد الأعمدة).<br>
+  (ج) في مصفوفة <code>n×n</code>: كم مربّعًا بحجم <code>k×k</code> تفحص <code>BestBlock</code>؟
+  <br><span class="note">مثال: <code>{ {1, 2, 0}, {3, 4, 1}, {0, 1, 5} }</code>: مع <code>k = 2</code> ← 11، ومع <code>k = 3</code> ← 17</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>static int BlockSum(int[,] m, int top, int left, int k)
+{
+    int s = 0;
+    for (int r = top; r &lt; top + k; r++)
+        for (int c = left; c &lt; left + k; c++)
+            s += m[r, c];
+    return s;
+}
+static int BestBlock(int[,] m, int k)
+{
+    int best = BlockSum(m, 0, 0, k);
+    for (int r = 0; r + k &lt;= m.GetLength(0); r++)
+        for (int c = 0; c + k &lt;= m.GetLength(1); c++)
+        {
+            int s = BlockSum(m, r, c, k);
+            if (s &gt; best)
+                best = s;
+        }
+    return best;
+}</pre>
+    في المثال مع <code>k = 2</code>: المربّعات الأربعة مجاميعها 10، 7، 8، 11 ← <b>11</b>. ومع <code>k = 3</code> مربّع واحد هو كل المصفوفة ← <b>17</b>.
+    (ج) <code>(n − k + 1)²</code> مربّعًا: <code>n − k + 1</code> مكانًا للزاوية في كل اتجاه.
+    <span class="note">نبدأ <code>best</code> من مربّع حقيقي لا من 0، كي تعمل العملية مع قيم سالبة. الشرط <code>r + k &lt;= GetLength(0)</code> يضمن أن المربّع داخل المصفوفة.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها سؤالا تتبّع بجدول، وسؤال «ما هدف العملية»، وسؤال أخطاء. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

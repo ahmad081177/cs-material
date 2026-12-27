@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خوارزميات على النصوص ومصفوفات النصوص</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="26">
+<meta name="lesson:id" content="B26">
+<meta name="lesson:unit" content="basics-9">
+<meta name="lesson:summary" content="المرور على نصّ رمزًا رمزًا، فحص نوع الرمز (حرف صغير/كبير/رقم) و c - '0'، العدّ بشرط، بناء نصّ جديد (عكس، تصفية، تبديل الحالة)، مقارنة نصّين خليّة بخليّة و«بول وإصابة» بمصفوفة عدّ، المتناظر بمؤشّرين، قواعد الأنماط، ومعالجة مصفوفة نصوص وعمليّة تُعيد string[] جديدة، مع أسئلة بأسلوب الامتحان.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>خوارزميات على النصوص ومصفوفات النصوص</h1>
+  <div class="sub">رمزًا رمزًا: فحص، عدّ، بناء، مقارنة، و <span class="en">string[]</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899371</span><span class="pill">الدرس B26</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>لعبة «بول وإصابة» بالكلمات</h2>
+  <p>الكلمة السرّيّة <code class="i">"melon"</code>، واللاعب خمّن <code class="i">"lemon"</code>:</p>
+  <div class="cols">
+    <div class="center"><div data-array="m,e,l,o,n" data-name="secret" data-hl="1,3,4"></div></div>
+    <div class="center"><div data-array="l,e,m,o,n" data-name="guess" data-hl="1,3,4"></div></div>
+  </div>
+  <ul>
+    <li class="fragment"><b>بول</b>: رمز صحيح في المكان الصحيح ← <b class="en">3</b> (<code class="i">e o n</code>).</li>
+    <li class="fragment"><b>إصابة</b>: رمز موجود في السرّ لكن في مكان آخر ← <b class="en">2</b> (<code class="i">l m</code>).</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">اليوم</b>نكتب عمليّات تحسب هذا وأكثر. هذا بالضبط ما طُلب في نموذج 899371 صيف 2026 (سؤال 3).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">المرور على نصّ وفحص نوع كل رمز (حرف صغير، كبير، رقم) وحساب قيمة الرقم بـ <code class="i">c - '0'</code>.</li>
+    <li class="fragment">العدّ بشرط، وبناء نصّ جديد في حلقة (عكس، تصفية، تبديل الحالة).</li>
+    <li class="fragment">مقارنة نصّين خليّة بخليّة، وعدّ الرموز المشتركة بـ <span class="term">مصفوفة عدّ<span class="en">counting array</span></span>.</li>
+    <li class="fragment">فحص قواعد: متناظر بمؤشّرين، نمط متناوب، أحرف تصاعديّة.</li>
+    <li class="fragment">كتابة عمليّة تتلقّى <code class="i">string[]</code> وتُعيد <code class="i">string[]</code> جديدة بالحجم الدقيق.</li>
+  </ul>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== LOOP + CHAR RANGES ========== -->
+<section class="slide">
+  <h2>المرور على النصّ وفحص نوع الرمز</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2-4|5-6|7-8|9-10|11-12" data-caps="نصّ من 4 رموز|نمرّ على المؤشّرات 0 حتى Length - 1 ونأخذ الرمز c|حرف صغير: بين 'a' و 'z'|حرف كبير: بين 'A' و 'Z'|رقم: بين '0' و '9'|كل ما تبقّى: رمز آخر">
+string s = "Ab3!";
+for (int i = 0; i &lt; s.Length; i++)
+{
+    char c = s[i];
+    if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+        Console.WriteLine(c + " lower");
+    else if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')
+        Console.WriteLine(c + " upper");
+    else if (c &gt;= '0' &amp;&amp; c &lt;= '9')
+        Console.WriteLine(c + " digit");
+    else
+        Console.WriteLine(c + " other");
+}
+    </pre>
+    <div class="out fragment">A upper
+b lower
+3 digit
+! other</div>
+  </div>
+  <div class="callout fragment"><b class="h">لماذا تعمل المقارنة؟</b>لكل رمز رقم داخليّ، والأحرف <code class="i">a…z</code> متتالية، وكذلك <code class="i">A…Z</code> و <code class="i">0…9</code>. لا نحتاج أيّ عمليّة جاهزة: مقارنتان و <code class="i">&amp;&amp;</code>.</div>
+</section>
+
+<!-- 5 ========== DIGIT VALUE ========== -->
+<section class="slide">
+  <h2>قيمة الرقم: <span class="en">c - '0'</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int SumDigits(string s)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if (c &gt;= '0' &amp;&amp; c &lt;= '9')
+            sum += c - '0';
+    }
+    return sum;
+}
+    </pre>
+    <div>
+      <p class="small">متابعة <code class="i">SumDigits("a1b2c9")</code>:</p>
+      <table class="trace sm">
+        <tr><th>i</th><th>c</th><th>رقم؟</th><th>c - '0'</th><th>sum</th></tr>
+        <tr><td>0</td><td>a</td><td>false</td><td>—</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>true</td><td>1</td><td class="chg">1</td></tr>
+        <tr><td>2</td><td>b</td><td>false</td><td>—</td><td>1</td></tr>
+        <tr><td>3</td><td>2</td><td>true</td><td>2</td><td class="chg">3</td></tr>
+        <tr><td>4</td><td>c</td><td>false</td><td>—</td><td>3</td></tr>
+        <tr><td>5</td><td>9</td><td>true</td><td>9</td><td class="chg">12</td></tr>
+      </table>
+      <div class="out fragment">12</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لماذا نطرح '0'؟</b>الرقم الداخليّ لـ <code class="i">'7'</code> هو <code class="i">55</code> ولـ <code class="i">'0'</code> هو <code class="i">48</code>، فـ <code class="i">'7' - '0' = 7</code>. بدون الطرح نجمع 55 بدل 7!</div>
+</section>
+
+<!-- 6 ========== COUNT BY CONDITION ========== -->
+<section class="slide">
+  <h2>العدّ بشرط: ثلاثة عدّادات في مرور واحد <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void CountKinds(string s)
+{
+    int up = 0, low = 0, dig = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') up++;
+        else if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') low++;
+        else if (c &gt;= '0' &amp;&amp; c &lt;= '9') dig++;
+    }
+    Console.WriteLine(up + " " + low + " " + dig);
+}
+    </pre>
+    <div>
+      <p class="small"><code class="i">CountKinds("Ab12c!")</code></p>
+      <table class="trace sm">
+        <tr><th>i</th><th>c</th><th>up</th><th>low</th><th>dig</th></tr>
+        <tr><td>0</td><td>A</td><td class="chg">1</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>b</td><td>1</td><td class="chg">1</td><td>0</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>1</td><td class="chg">1</td></tr>
+        <tr><td>3</td><td>2</td><td>1</td><td>1</td><td class="chg">2</td></tr>
+        <tr><td>4</td><td>c</td><td>1</td><td class="chg">2</td><td>2</td></tr>
+        <tr><td>5</td><td>!</td><td>1</td><td>2</td><td>2</td></tr>
+      </table>
+      <div class="out fragment">1 2 2</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">النمط</b>هذا <b>نمط العدّاد</b> من درس الحلقات، والشرط فقط جديد. <code class="i">else if</code> تضمن أن كل رمز يُعدّ مرّة واحدة على الأكثر، و <code class="i">!</code> لا يُعدّ أبدًا.</div>
+</section>
+
+<!-- 7 ========== BUILD: REVERSE ========== -->
+<section class="slide">
+  <h2>بناء نصّ جديد: العكس</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="3|4|5|6" data-caps="نبدأ بنصّ فارغ (مثل sum = 0)|نمرّ من آخر مؤشّر إلى 0|نُلصق الرمز في نهاية res|نُعيد النصّ الجديد">
+static string Reverse(string s)
+{
+    string res = "";
+    for (int i = s.Length - 1; i &gt;= 0; i--)
+        res = res + s[i];
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">متابعة <code class="i">Reverse("abc")</code>:</p>
+      <table class="trace sm">
+        <tr><th>i</th><th>s[i]</th><th>res</th></tr>
+        <tr><td>2</td><td>c</td><td class="chg">"c"</td></tr>
+        <tr><td>1</td><td>b</td><td class="chg">"cb"</td></tr>
+        <tr><td>0</td><td>a</td><td class="chg">"cba"</td></tr>
+      </table>
+      <div class="out fragment">cba</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">طريقة ثانية</b>نمرّ من الأمام ونُلصق في <b>البداية</b>: <code class="i">res = s[i] + res;</code> وتعطي <code class="i">"cba"</code> أيضًا. وما ناتج <code class="i">Reverse("")</code>؟ نصّ فارغ: الحلقة لا تعمل أبدًا.</div>
+  <div class="callout ok fragment"><b class="h">النصّ لا يتغيّر</b>لا نستطيع كتابة <code class="i">s[i] = 'x'</code>. لذلك نبني نصًّا <b>جديدًا</b> دائمًا.</div>
+</section>
+
+<!-- 8 ========== BUILD: FILTER + char+char ========== -->
+<section class="slide">
+  <h2>بناء نصّ: التصفية (نُبقي الأحرف فقط)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static string OnlyLetters(string s)
+{
+    string res = "";
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if ((c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= 'A' &amp;&amp; c &lt;= 'Z'))
+            res = res + c;
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">OnlyLetters("R2-D2 c3po")</code></p>
+      <div class="out fragment">RDcpo</div>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">⚠ فخّ: رمز + رمز = عدد!</b><code class="i">Console.WriteLine('a' + 'b');</code> تطبع <code class="i">195</code> (97 + 98)، أمّا <code class="i">Console.WriteLine("" + 'a' + 'b');</code> فتطبع <code class="i">ab</code>. يكفي أن يكون أحد الطرفين <code class="i">string</code> ليصبح <code class="i">+</code> إلصاقًا.</div>
+</section>
+
+<!-- 9 ========== TOGGLE CASE ========== -->
+<section class="slide">
+  <h2>تبديل الحالة بـ <span class="en">Substring</span> و <span class="en">ToUpper</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="6|7-8|9-10|11-12" data-caps="نأخذ الرمز كنصّ من رمز واحد|حرف صغير: نضيفه كبيرًا|حرف كبير: نضيفه صغيرًا|غير ذلك: كما هو">
+static string Toggle(string s)
+{
+    string res = "";
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        string one = s.Substring(i, 1);
+        if (s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z')
+            res = res + one.ToUpper();
+        else if (s[i] &gt;= 'A' &amp;&amp; s[i] &lt;= 'Z')
+            res = res + one.ToLower();
+        else
+            res = res + one;
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">Toggle("Hi 5!")</code></p>
+      <div class="out fragment">hI 5!</div>
+      <p class="small fragment"><code class="i">Toggle("Hello World")</code></p>
+      <div class="out fragment">hELLO wORLD</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">لماذا Substring؟</b><code class="i">ToUpper()</code> و <code class="i">ToLower()</code> عمليّتان على <b>النصّ</b> <code class="i">string</code>. لذلك نحوّل الرمز إلى نصّ من رمز واحد: <code class="i">s.Substring(i, 1)</code>.</div>
+</section>
+
+<!-- 10 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع: بناء نصّ <span class="lvl l2">متوسط</span></h2>
+  <pre class="code sm">
+string s = "abcdef";
+string r = "";
+for (int i = 0; i &lt; s.Length; i += 2)
+    r = s[i] + r;
+Console.WriteLine(r);
+  </pre>
+  <div class="quiz" data-correct="2">
+    <div class="q">ماذا يُطبع؟</div>
+    <button class="opt ltr">ace</button><button class="opt ltr">eca</button><button class="opt ltr">bdf</button><button class="opt">خطأ برمجيّ: char + string</button>
+    <div class="why callout ok">المؤشّرات 0، 2، 4 ← <code class="i">a c e</code>. كل رمز يُلصق في <b>بداية</b> <code class="i">r</code>: <code class="i">"a"</code> ← <code class="i">"ca"</code> ← <code class="i">"eca"</code>. و <code class="i">char + string</code> مسموح، والنتيجة <code class="i">string</code>.</div>
+  </div>
+</section>
+
+<!-- 11 ========== COMPARE POSITION BY POSITION ========== -->
+<section class="slide">
+  <h2>مقارنة نصّين خليّة بخليّة: «البول»</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int CountSame(string a, string b)
+{
+    int count = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] == b[i])
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <p class="small"><code class="i">CountSame("melon", "lemon")</code></p>
+      <table class="trace sm">
+        <tr><th>i</th><th>a[i]</th><th>b[i]</th><th>متساويان؟</th><th>count</th></tr>
+        <tr><td>0</td><td>m</td><td>l</td><td>false</td><td>0</td></tr>
+        <tr><td>1</td><td>e</td><td>e</td><td>true</td><td class="chg">1</td></tr>
+        <tr><td>2</td><td>l</td><td>m</td><td>false</td><td>1</td></tr>
+        <tr><td>3</td><td>o</td><td>o</td><td>true</td><td class="chg">2</td></tr>
+        <tr><td>4</td><td>n</td><td>n</td><td>true</td><td class="chg">3</td></tr>
+      </table>
+      <div class="out fragment">3</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">حالة حدّيّة</b>العمليّة تفترض أن الطولين متساويان. <code class="i">CountSame("abc", "ab")</code> تنتهي بـ <code class="i">IndexOutOfRangeException</code>. إن لم يضمن السؤال ذلك: نمرّ حتى طول الأقصر.</div>
+</section>
+
+<!-- 12 ========== COMMON CHARS WITH COUNTING ARRAY ========== -->
+<section class="slide">
+  <h2>رموز مشتركة: مصفوفة عدّ بحجم 26 <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5-6|7-8|9-11" data-caps="مصفوفة عدّ لكل نصّ: خليّة لكل حرف a…z|نعدّ حروف a: الحرف c في الخليّة c - 'a'|نعدّ حروف b بالطريقة نفسها|لكل حرف نأخذ الأصغر من العدّين ونجمع">
+static int Common(string a, string b)
+{
+    int[] ca = new int[26];
+    int[] cb = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+        ca[a[i] - 'a']++;
+    for (int i = 0; i &lt; b.Length; i++)
+        cb[b[i] - 'a']++;
+    int sum = 0;
+    for (int k = 0; k &lt; 26; k++)
+        sum += Math.Min(ca[k], cb[k]);
+    return sum;
+}
+    </pre>
+    <div>
+      <p class="small">حروف صغيرة فقط. مثال <code class="i">"apple"</code> و <code class="i">"plead"</code>:</p>
+      <table class="cmp small">
+        <tr><th>الحرف</th><th>ca</th><th>cb</th><th>Min</th></tr>
+        <tr class="fragment"><td>a</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr class="fragment"><td>p</td><td>2</td><td>1</td><td>1</td></tr>
+        <tr class="fragment"><td>l, e</td><td>1</td><td>1</td><td>1 + 1</td></tr>
+        <tr class="fragment"><td>d</td><td>0</td><td>1</td><td>0</td></tr>
+      </table>
+      <div class="out fragment">4</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">ربط بدرس مصفوفة العدّ</b>المؤشّر هو الحرف نفسه: <code class="i">'a' - 'a' = 0</code>، <code class="i">'z' - 'a' = 25</code>. و <code class="i">Common("melon", "lemon")</code> تُعيد <code class="i">5</code>.</div>
+</section>
+
+<!-- 13 ========== BULLS AND HITS ========== -->
+<section class="slide">
+  <h2>نجمع العمليّتين: بول وإصابة</h2>
+  <pre class="code sm" data-walk="1|2|3|4" data-caps="السرّ والتخمين|البول: نفس الرمز في نفس المكان|الإصابة: مشترك لكن ليس في نفس المكان = المشترك − البول|نطبع">
+string secret = "melon", guess = "lemon";
+int bulls = CountSame(secret, guess);
+int hits = Common(secret, guess) - bulls;
+Console.WriteLine(bulls + " bulls, " + hits + " hits");
+  </pre>
+  <div class="out fragment">3 bulls, 2 hits</div>
+  <p class="fragment">توقّعوا قبل الكشف: <code class="i">"apple"</code> مقابل <code class="i">"plead"</code>، ثم <code class="i">"hello"</code> مقابل <code class="i">"world"</code>.</p>
+  <div class="out fragment">0 bulls, 4 hits
+1 bulls, 1 hits</div>
+  <div class="callout ok fragment"><b class="h">لماذا الطرح؟</b>كل بول هو أيضًا رمز مشترك، فـ <code class="i">Common</code> تعدّه. نطرحه لكي لا نعدّه مرّتين. في <code class="i">hello/world</code>: المشترك <code class="i">l o</code> (2)، والبول <code class="i">l</code> في المؤشّر 3.</div>
+</section>
+
+<!-- 14 ========== PALINDROME ========== -->
+<section class="slide">
+  <h2>متناظر؟ مؤشّران يتقدّمان نحو الوسط</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static bool IsPalindrome(string s)
+{
+    int i = 0, j = s.Length - 1;
+    while (i &lt; j)
+    {
+        if (s[i] != s[j])
+            return false;
+        i++;
+        j--;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <div data-array="l,e,v,e,l" data-name="s" data-tags="0:i,4:j" data-size="sm"></div>
+      <table class="trace sm">
+        <tr><th>s</th><th>i</th><th>j</th><th>s[i]</th><th>s[j]</th><th>النتيجة</th></tr>
+        <tr><td>level</td><td>0</td><td>4</td><td>l</td><td>l</td><td>نتابع</td></tr>
+        <tr><td>level</td><td>1</td><td>3</td><td>e</td><td>e</td><td>نتابع</td></tr>
+        <tr><td>level</td><td>2</td><td>2</td><td colspan="2">i &lt; j خطأ</td><td class="chg">True</td></tr>
+        <tr><td>abca</td><td>0</td><td>3</td><td>a</td><td>a</td><td>نتابع</td></tr>
+        <tr><td>abca</td><td>1</td><td>2</td><td>b</td><td>c</td><td class="chg">False</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">الحالة مهمّة</b><code class="i">IsPalindrome("Anna")</code> تُعيد <code class="i">False</code> لأن <code class="i">'A' != 'a'</code>. الحلّ: <code class="i">IsPalindrome("Anna".ToLower())</code> تُعيد <code class="i">True</code>.</div>
+</section>
+
+<!-- 15 ========== PATTERN RULES ========== -->
+<section class="slide">
+  <h2>قواعد الأنماط: متناوب وتصاعديّ <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">زوجيّ = حرف صغير، فرديّ = رقم:</p>
+      <pre class="code xs">
+static bool IsAlternating(string s)
+{
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        bool letter = c &gt;= 'a' &amp;&amp; c &lt;= 'z';
+        bool digit = c &gt;= '0' &amp;&amp; c &lt;= '9';
+        if (i % 2 == 0 &amp;&amp; !letter) return false;
+        if (i % 2 == 1 &amp;&amp; !digit) return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment"><code class="i">"a1b2c"</code> ← <code class="i">True</code> · <code class="i">"a1bb2"</code> ← <code class="i">False</code> (المؤشّر 3) · <code class="i">"1a"</code> ← <code class="i">False</code></div>
+    </div>
+    <div>
+      <p class="small">كل حرف أكبر تمامًا من الذي قبله:</p>
+      <pre class="code xs">
+static bool IsIncreasing(string s)
+{
+    for (int i = 1; i &lt; s.Length; i++)
+    {
+        if (s[i] &lt;= s[i - 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment"><code class="i">"adhz"</code> ← <code class="i">True</code> · <code class="i">"abba"</code> ← <code class="i">False</code> · <code class="i">""</code> ← <code class="i">True</code></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">نمط «الكلّ»</b>عند أوّل خرق للقاعدة: <code class="i">return false</code>. بعد الحلقة فقط: <code class="i">return true</code>. (مثل <code class="i">IsSorted</code> في المصفوفات.)</div>
+</section>
+
+<!-- 16 ========== string[]: COUNT + LONGEST ========== -->
+<section class="slide">
+  <h2>مصفوفة نصوص: العدّ بشرط والأطول</h2>
+  <div data-array="sun,Moon,sky,Star,galaxy" data-name="words" data-size="sm"></div>
+  <div class="cols">
+    <pre class="code xs">
+static int CountCapital(string[] words)
+{
+    int count = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        char c = words[i][0];
+        if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <pre class="code xs">
+static string Longest(string[] words)
+{
+    string best = words[0];
+    for (int i = 1; i &lt; words.Length; i++)
+    {
+        if (words[i].Length &gt; best.Length)
+            best = words[i];
+    }
+    return best;
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">2</div>
+    <div class="out fragment">galaxy</div>
+  </div>
+  <div class="callout fragment"><b class="h">لاحظوا</b><code class="i">words[i]</code> نصّ، و <code class="i">words[i][0]</code> أوّل رمز فيه. <code class="i">&gt;</code> (وليس <code class="i">&gt;=</code>) تُبقي الأطول <b>الأوّل</b> عند التعادل: <code class="i">Star</code> لا تحلّ محلّ <code class="i">Moon</code>.</div>
+</section>
+
+<!-- 17 ========== RETURN NEW string[] ========== -->
+<section class="slide">
+  <h2>عمليّة تُعيد <span class="en">string[]</span>: نعدّ أوّلًا ثم نملأ <span class="lvl l3">صعب</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-8|9|10-18|19" data-caps="مرور 1: كم كلمة تحقّق الشرط؟|مصفوفة جديدة بالحجم الدقيق|مرور 2: نملأ، و k مؤشّر الخليّة التالية في res|نُعيد المصفوفة الجديدة">
+static string[] WithChar(string[] words, char c)
+{
+    int count = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        if (words[i].IndexOf(c) != -1)
+            count++;
+    }
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        if (words[i].IndexOf(c) != -1)
+        {
+            res[k] = words[i];
+            k++;
+        }
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">words</code> من الشريحة السابقة:</p>
+      <pre class="code xs">
+string[] r = WithChar(words, 'a');
+Console.WriteLine(r.Length);
+foreach (string w in r)
+    Console.WriteLine(w);
+      </pre>
+      <div class="out fragment">2
+Star
+galaxy</div>
+      <div class="small fragment"><code class="i">WithChar(words, 'z').Length</code> ← <code class="i">0</code>: مصفوفة فارغة، وهذا سليم.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp small">
+    <tr><th>الخطأ</th><th>ماذا يحدث؟ / التصحيح</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] = 'X';</code></td><td>خطأ برمجيّ: النصّ للقراءة فقط. نبني نصًّا جديدًا.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (s[i] == "a")</code></td><td>خطأ برمجيّ: رمز مقابل نصّ. الصحيح <code class="i">'a'</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">c &gt;= 'a' || c &lt;= 'z'</code></td><td>صحيح دائمًا! المجال يحتاج <code class="i">&amp;&amp;</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (… i &lt;= s.Length …)</code></td><td>مع <code class="i">s = "hi"</code> و <code class="i">Console.Write(s[i])</code>: يطبع <code class="i">hi</code> ثم <code class="i">IndexOutOfRangeException</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">sum += c;</code></td><td>يجمع الرقم الداخليّ (55 لـ <code class="i">'7'</code>). الصحيح <code class="i">sum += c - '0';</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new string[words.Length]</code></td><td>الخلايا غير المملوءة <code class="i">null</code>؛ <code class="i">res[1].Length</code> عليها ← <code class="i">NullReferenceException</code>. نعدّ أوّلًا.</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== EXAM 1: TRACE + PURPOSE ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 1 <span class="tag">متابعة + هدف</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">(أ) اعرضوا متابعة لتنفيذ <code class="i">Sod("aaabcc")</code>. (ب) ماذا تفعل العمليّة؟ (ج) ماذا تُعيد <code class="i">Sod("abc")</code>؟ ومتى يكون الناتج أقصر من <code class="i">s</code>؟</p>
+  <div class="cols">
+    <pre class="code xs">
+static string Sod(string s)
+{
+    string res = "";
+    int i = 0;
+    while (i &lt; s.Length)
+    {
+        char c = s[i];
+        int count = 0;
+        while (i &lt; s.Length &amp;&amp; s[i] == c)
+        {
+            count++;
+            i++;
+        }
+        res = res + c + count;
+    }
+    return res;
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace xs" data-static>
+        <tr><th>c</th><th>count</th><th>i بعد الحلقة الداخليّة</th><th>res</th></tr>
+        <tr><td>a</td><td>3</td><td>3</td><td>"a3"</td></tr>
+        <tr><td>b</td><td>1</td><td>4</td><td>"a3b1"</td></tr>
+        <tr><td>c</td><td>2</td><td>6</td><td>"a3b1c2"</td></tr>
+      </table>
+      <div class="small">(أ) تُعيد <code class="i">"a3b1c2"</code>. (ب) تضغط النصّ: كل مجموعة رموز متتالية متساوية تُكتب كرمز + عدد تكراره. (ج) <code class="i">"a1b1c1"</code> أطول من الأصل! الناتج أقصر فقط عندما توجد تكرارات طويلة، مثلًا عشرة <code class="i">a</code> ← <code class="i">"a10"</code>.</div>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371 (ب)، 2026، سؤال 6 (قواعد على النصوص)</div>
+</section>
+
+<!-- 20 ========== EXAM 2: BULLS AND HITS ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 2 <span class="tag">كتابة</span> بول وإصابة بالأرقام <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div class="small">
+      <p>السرّ والتخمين نصّان من 4 رموز، كل رمز رقم <code class="i">'0'…'9'</code>. اكتبوا عمليّة <code class="i">Score(secret, guess)</code> تُعيد <code class="i">bulls * 10 + hits</code>.</p>
+      <p><code class="i">("1234", "1243")</code> ← <code class="i">22</code><br>
+         <code class="i">("5678", "1234")</code> ← <code class="i">0</code><br>
+         <code class="i">("1122", "2211")</code> ← <code class="i">4</code></p>
+      <p class="muted">تلميح: مصفوفة عدّ بحجم 10، والمؤشّر <code class="i">c - '0'</code>.</p>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xxs">
+static int Score(string secret, string guess)
+{
+    int bulls = 0;
+    int[] cs = new int[10];
+    int[] cg = new int[10];
+    for (int i = 0; i &lt; secret.Length; i++)
+    {
+        if (secret[i] == guess[i])
+            bulls++;
+        cs[secret[i] - '0']++;
+        cg[guess[i] - '0']++;
+    }
+    int common = 0;
+    for (int d = 0; d &lt; 10; d++)
+        common += Math.Min(cs[d], cg[d]);
+    return bulls * 10 + (common - bulls);
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899371، صيف 2026، سؤال 3 (مقارنة نصّين خليّة بخليّة)</div>
+</section>
+
+<!-- 21 ========== EXAM 3: RETURN string[] ========== -->
+<section class="slide exam">
+  <h2>سؤال امتحان 3 <span class="tag">كتابة</span> مصفوفة نصوص جديدة <span class="lvl l3">صعب</span></h2>
+  <p class="small">رمز صالح: طوله 4، أوّل رمزين حرفان كبيران، وآخر رمزين رقمان. طبّقوا <code class="i">IsValid(s)</code>، ثم <code class="i">ValidCodes(codes)</code> التي تُعيد مصفوفة جديدة بالرموز الصالحة فقط، بالحجم الدقيق. مثال: <code class="i">{"AB12", "ab12", "XY9", "QR77", "Z1Z1"}</code> ← <code class="i">{"AB12", "QR77"}</code></p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static bool IsValid(string s)
+{
+    if (s.Length != 4)
+        return false;
+    for (int i = 0; i &lt; 2; i++)
+        if (s[i] &lt; 'A' || s[i] &gt; 'Z')
+            return false;
+    for (int i = 2; i &lt; 4; i++)
+        if (s[i] &lt; '0' || s[i] &gt; '9')
+            return false;
+    return true;
+}
+      </pre>
+      <pre class="code xxs">
+static string[] ValidCodes(string[] codes)
+{
+    int count = 0;
+    for (int i = 0; i &lt; codes.Length; i++)
+        if (IsValid(codes[i]))
+            count++;
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; codes.Length; i++)
+        if (IsValid(codes[i]))
+        {
+            res[k] = codes[i];
+            k++;
+        }
+    return res;
+}
+      </pre>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899371 (ب)، 2026، سؤال 4 (عمليّة تُعيد string[]) وامتحانات الصف العاشر (فحص مجال الرموز)</div>
+</section>
+
+<!-- 22 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع: رمز وعدد <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">ماذا تطبع <code class="i">Console.WriteLine("abc"[1] + 1);</code> ؟</div>
+    <button class="opt ltr">b1</button><button class="opt ltr">c</button><button class="opt ltr">99</button><button class="opt">خطأ برمجيّ</button>
+    <div class="why callout ok"><code class="i">"abc"[1]</code> هو الرمز <code class="i">'b'</code> (رقمه 98). رمز + عدد صحيح = عدد صحيح، فيُطبع <code class="i">99</code>. لا يوجد <code class="i">string</code> في التعبير، فلا إلصاق.</div>
+  </div>
+</section>
+
+<!-- 23 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>المرور: <code class="i">for (int i = 0; i &lt; s.Length; i++)</code> و <code class="i">char c = s[i];</code></li>
+    <li>نوع الرمز بمجال: <code class="i">c &gt;= 'a' &amp;&amp; c &lt;= 'z'</code>؛ قيمة الرقم <code class="i">c - '0'</code>؛ مؤشّر الحرف <code class="i">c - 'a'</code>.</li>
+    <li>نصّ جديد: نبدأ بـ <code class="i">""</code> ونُلصق. للحالة: <code class="i">s.Substring(i, 1).ToUpper()</code>. احذروا <code class="i">'a' + 'b'</code>.</li>
+    <li>نصّان: خليّة بخليّة للبول، مصفوفة عدّ و <code class="i">Math.Min</code> للمشترك؛ متناظر بمؤشّرين <code class="i">i</code> و <code class="i">j</code>.</li>
+    <li>عمليّة تُعيد <code class="i">string[]</code>: نعدّ ← <code class="i">new string[count]</code> ← نملأ بمؤشّر <code class="i">k</code> ← نُعيد.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <p>ورقة العمل: <a href="../../homework/b26-homework.html">b26-homework.html</a> (10 أسئلة، الحلول خلف زرّ «إظهار الحل»):</p>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> متابعة: عدّ حروف كبيرة وصغيرة.</li>
+    <li><span class="lvl l1">سهل</span> <code class="i">CountVowels</code>.</li>
+    <li><span class="lvl l1">سهل</span> قيم تعابير: <code class="i">s[1] - '0'</code>، رمز + رمز…</li>
+    <li><span class="lvl l2">متوسط</span> متابعة <code class="i">Mix</code>: مقارنة نصّين خليّة بخليّة.</li>
+    <li><span class="lvl l2">متوسط</span> ماذا تفعل العمليّة <code class="i">Foo</code>؟</li>
+    <li><span class="lvl l2">متوسط</span> <code class="i">TitleCase</code>: حرف كبير في بداية كل كلمة.</li>
+    <li><span class="lvl l2">متوسط</span> عدّ كلمات تبدأ وتنتهي بنفس الحرف.</li>
+    <li><span class="lvl l3">صعب</span> <code class="i">StrongOnly</code>: تُعيد <code class="i">string[]</code> بكلمات السرّ القويّة.</li>
+    <li><span class="lvl l3">صعب</span> <code class="i">MostCommon</code>: الحرف الأكثر تكرارًا (مصفوفة عدّ).</li>
+    <li><span class="lvl l4">تحدٍّ</span> <code class="i">IsRotation</code>: هل نصّ هو تدوير لنصّ آخر؟</li>
+  </ol>
+</section>
+
+</body>
+</html>

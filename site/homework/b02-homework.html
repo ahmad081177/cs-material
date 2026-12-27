@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — B02 المتغيّرات وأنماط المعطيات</title>
+<!--
+  Homework sheet format. Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: المتغيّرات وأنماط المعطيات</h1>
+    <div class="sub">الدرس B02 · نموذج 899371 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">جدول تتبّع <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int p = 3;
+int q = p * 2;
+p = q + 1;
+q = q - p;
+p = p * q;
+Console.WriteLine(p);
+Console.WriteLine(q);</pre>
+    <div>
+      أكملوا الجدول (السطور 1–5) ثم اكتبوا ما يُطبع:
+      <table class="tr"><tr><th>بعد السطر</th><th>p</th><th>q</th></tr>
+        <tr><td>1</td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>بعد السطر</th><th>p</th><th>q</th></tr>
+      <tr><td>1</td><td>3</td><td>?</td></tr>
+      <tr><td>2</td><td>3</td><td>6</td></tr>
+      <tr><td>3</td><td>7</td><td>6</td></tr>
+      <tr><td>4</td><td>7</td><td>-1</td></tr>
+      <tr><td>5</td><td>-7</td><td>-1</td></tr></table>
+    يُطبع <code>-7</code> ثم <code>-1</code>. <span class="note">في السطر 4 نستعمل قيمة <code>p</code> <b>الجديدة</b> (7): <code>6 - 7 = -1</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">مقبول أم خطأ؟ <span class="lvl l1">سهل</span> <span class="type">أخطاء</span></div>
+  لكل سطر: هل يُترجَم؟ إن لم يُترجَم فاشرحوا السبب.
+  <div class="two">
+    <div>(أ) <code>double h = 7;</code><br>(ب) <code>char c = 'AB';</code><br>(ج) <code>string s = "";</code></div>
+    <div>(د) <code>int 2nd = 5;</code><br>(هـ) <code>bool ok = "true";</code><br>(و) <code>int total = 4.0;</code></div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) مقبول: <code>int</code> يتحوّل ضمنيًّا إلى <code>double</code> (ويُطبع <code>7</code>). (ب) خطأ: <code>char</code> يحمل رمزًا <b>واحدًا</b> فقط. (ج) مقبول: نص فارغ طوله 0.
+    (د) خطأ: اسم المتغيّر لا يبدأ برقم. (هـ) خطأ: <code>"true"</code> نص، والقيمة البوليانية تُكتب <code>true</code> بلا علامات اقتباس. (و) خطأ: <code>4.0</code> من النمط <code>double</code> ولا يدخل ضمنيًّا في <code>int</code> (نحتاج <code>(int)4.0</code> أو <code>4</code>).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">الحافلة المدرسية <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  عرّفوا متغيّرًا مناسبًا مع قيمة بداية لكل ممّا يلي، ثم اطبعوا كل متغيّر في سطر: عدد المقاعد في الحافلة (50)، ثمن التذكرة (7.5 شيكل)، حرف خطّ الحافلة (<code>B</code>)، اسم السائق، وهل الحافلة ممتلئة (لا). ماذا يُطبع في السطر الأخير؟
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>int seats = 50;
+double ticket = 7.5;
+char line = 'B';
+string driver = "Khaled";
+bool isFull = false;
+Console.WriteLine(seats);
+Console.WriteLine(ticket);
+Console.WriteLine(line);
+Console.WriteLine(driver);
+Console.WriteLine(isFull);</pre>
+    <span class="note">السطر الأخير يطبع <code>False</code> (بحرف كبير في الطباعة، مع أنّنا نكتب <code>false</code> في الشيفرة).</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ماذا يُطبَع؟ <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int a = 11, b = 4;
+double x = a / b;
+double y = (double)a / b;
+int z = (int)(y * 2);
+double v = b / 8;
+Console.WriteLine(x);
+Console.WriteLine(y);
+Console.WriteLine(z);
+Console.WriteLine(v);</pre>
+    <div>اكتبوا ما يطبعه كل سطر، وعلّلوا باختصار.<div class="lines" style="--h:108px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>2
+2.75
+5
+0</pre>
+    <span class="note"><code>11 / 4</code> قسمة صحيحة = 2 (ثم تُخزَّن 2.0 وتُطبع 2). <code>11.0 / 4 = 2.75</code>. <code>2.75 * 2 = 5.5</code> والتحويل <code>(int)</code> يحذف الكسر: 5. <code>4 / 8</code> قسمة صحيحة = 0.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">ماذا تعمل الشيفرة؟ <span class="lvl l2">متوسط</span> <span class="type">ما هدف الشيفرة</span></div>
+  <div class="two">
+<pre>double x = 3.78;
+int t = (int)(x * 10);
+double r = t / 10.0;
+Console.WriteLine(t);
+Console.WriteLine(r);</pre>
+    <div>(أ) ما المطبوع؟<br>(ب) ما المطبوع إذا غيّرنا السطر الأول إلى <code>double x = 6.25;</code>؟<br>(ج) ما هدف الشيفرة بجملة واحدة؟ هل هي تقريب؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>x * 10</code> قرابة 37.8، والتحويل يحذف الكسر: <code>t = 37</code>، ثم <code>37 / 10.0 = 3.7</code>. يُطبع <code>37</code> ثم <code>3.7</code>.
+    (ب) <code>62.5</code> ← <code>t = 62</code> ← يُطبع <code>62</code> ثم <code>6.2</code>.
+    (ج) <b>تقصّ</b> العدد إلى منزلة عشرية واحدة (تحذف كل ما بعدها). ليست تقريبًا: 6.25 أصبحت 6.2 وليس 6.3، و 3.78 أصبحت 3.7 وليس 3.8.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">في الدكّان <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  ثمن القطعة 12.5 شيكل، واشترت سلمى 3 قطع. اكتبوا مقطعًا يعرّف المتغيّرات المناسبة، ثم:
+  (1) يحسب المبلغ الكلي في متغيّر <code>double</code> ويطبعه. (2) يحسب المبلغ بالشواقل الكاملة فقط (بدون كسر) في متغيّر <code>int</code> ويطبعه.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>double price = 12.5;
+int qty = 3;
+double total = price * qty;
+int whole = (int)total;
+Console.WriteLine(total);
+Console.WriteLine(whole);</pre>
+    يُطبع <code>37.5</code> ثم <code>37</code>. <span class="note"><code>int whole = total;</code> لا يُترجَم: من <code>double</code> إلى <code>int</code> نحتاج تحويلًا صريحًا <code>(int)</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">جدوا الخطأ وأصلحوه <span class="lvl l2">متوسط</span> <span class="type">أخطاء</span></div>
+  في كل سطر خطأ واحد. ما نوعه (صياغة، أي خطأ برمجيّ، أم منطقي)؟ وكيف نصلحه؟
+<pre>int count;
+Console.WriteLine(count);
+double half = 7 / 2;          // we want 3.5
+string name = 'Lina';
+int big = 3000000000;</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    السطران 1–2: صياغة — استعمال متغيّر لم يُعطَ قيمة. نكتب <code>int count = 0;</code>.
+    السطر 3: منطقي — <code>7 / 2</code> قسمة صحيحة تعطي 3. الصحيح <code>7 / 2.0</code> (أو <code>(double)7 / 2</code>).
+    السطر 4: صياغة — النص بين علامتي اقتباس <b>مزدوجتين</b>: <code>"Lina"</code>.
+    السطر 5: صياغة — العدد أكبر من مدى <code>int</code> (نحو 2.1 مليار)، فالمترجم يرفضه. نستعمل <code>double big = 3000000000;</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">تتبّع أنماط مختلطة <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>int k = 9;
+double d = k / 2;
+int m = (int)(d * 1.5);
+k = m / 4;
+double e = m / 4.0;
+d = (double)(m / 4);
+Console.WriteLine(k);
+Console.WriteLine(d);
+Console.WriteLine(m);
+Console.WriteLine(e);</pre>
+    <div>
+      <table class="tr"><tr><th>بعد السطر</th><th>k</th><th>d</th><th>m</th><th>e</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>6</td><td></td><td></td><td></td><td></td></tr></table>
+      المطبوع:<div class="lines" style="--h:28px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>بعد السطر</th><th>k</th><th>d</th><th>m</th><th>e</th></tr>
+      <tr><td>1</td><td>9</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>9</td><td>4</td><td>?</td><td>?</td></tr>
+      <tr><td>3</td><td>9</td><td>4</td><td>6</td><td>?</td></tr>
+      <tr><td>4</td><td>1</td><td>4</td><td>6</td><td>?</td></tr>
+      <tr><td>5</td><td>1</td><td>4</td><td>6</td><td>1.5</td></tr>
+      <tr><td>6</td><td>1</td><td>1</td><td>6</td><td>1.5</td></tr></table>
+    يُطبع في أربعة أسطر: <code>1</code> ، <code>1</code> ، <code>6</code> ، <code>1.5</code>.
+    <span class="note">السطر 2: <code>9 / 2 = 4</code> (صحيحة). السطر 3: <code>4.0 * 1.5 = 6.0</code> ← 6. السطر 4: <code>6 / 4 = 1</code>. السطر 5: <code>6 / 4.0 = 1.5</code>. السطر 6: القسمة الصحيحة أولًا (1) ثم التحويل — فات الأوان.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">جدوا القيم <span class="lvl l3">صعب</span> <span class="type">تتبّع عكسي</span></div>
+  <div class="two">
+<pre>int a = ___, b = ___;
+double r = a / b;
+double s = (double)a / b;
+Console.WriteLine(r);
+Console.WriteLine(s);</pre>
+    <div>اقترحوا عددين صحيحين موجبين <code>a</code> و <code>b</code> بحيث:<br>(أ) يُطبع <code>2</code> ثم <code>2.5</code>.<br>(ب) يُطبع <code>0</code> ثم <code>0.25</code>.<br>(ج) هل يمكن أن يُطبع <code>3</code> ثم <code>2.5</code>؟ علّلوا.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) مثلًا <code>a = 5, b = 2</code> (أو <code>10, 4</code>): <code>5 / 2 = 2</code> و <code>5.0 / 2 = 2.5</code>.
+    (ب) مثلًا <code>a = 1, b = 4</code> (أو <code>2, 8</code>): <code>1 / 4 = 0</code> و <code>0.25</code>.
+    (ج) لا. <code>r</code> هو دائمًا <code>s</code> بعد حذف الكسر (للأعداد الموجبة)، فإذا كان <code>s = 2.5</code> فلا بدّ أن يكون <code>r = 2</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">معدّل دقيق بلا (double) <span class="lvl l4">تحدٍّ</span> <span class="type">كتابة</span></div>
+  <code>int a = 7, b = 8;</code><br>
+  (أ) لماذا يعطي <code>double avg = (a + b) / 2;</code> القيمة 7 وليس 7.5؟<br>
+  (ب) اكتبوا مقطعًا يحسب المعدّل الصحيح 7.5 في متغيّر <code>double</code> <b>دون</b> كتابة <code>(double)</code> ودون كتابة أيّ عدد عشري (مثل <code>2.0</code>). تلميح: متغيّر مساعد.<br>
+  (ج) أضيفوا سطرًا يحسب المعدّل مقرَّبًا «تقريبًا مدرسيًّا» إلى عدد صحيح (7.5 ← 8) باستعمال التحويل <code>(int)</code> فقط.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>a + b = 15</code> و <code>2</code> كلاهما <code>int</code>، فالقسمة صحيحة = 7، وبعدها فقط تُخزَّن في <code>double</code>.
+<pre>double sum = a + b;      // 15.0: int converts to double implicitly
+double avg = sum / 2;    // double / int = 7.5
+int rounded = (int)(avg + 0.5);   // (int)8.0 = 8
+Console.WriteLine(avg);
+Console.WriteLine(rounded);</pre>
+    يُطبع <code>7.5</code> ثم <code>8</code>. <span class="note">الفكرة في (ب): الإسناد إلى متغيّر <code>double</code> يحوّل المجموع ضمنيًّا، فتصبح القسمة بعده عشرية. (حلّ آخر: <code>double two = 2;</code> ثم <code>(a + b) / two</code>.) في (ج): إضافة 0.5 ثم حذف الكسر تعطي التقريب المدرسي لعدد موجب.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 3 أسئلة تتبّع، وسؤال «ما هدف الشيفرة»، وسؤالا أخطاء، وسؤال تتبّع عكسي. كل الأسئلة جديدة وليست من شرائح الدرس.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

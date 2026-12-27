@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D10 الحلقة Node والتوجيهات</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: الحلقة <code>Node&lt;T&gt;</code> والتوجيهات</h1>
+    <div class="sub">الدرس D10 · نموذج 899271 · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. نرسم سلسلة الحلقات هكذا: «lst → 3 → 8 → 5 → null».</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">ابنوا وارسموا <span class="lvl l1">سهل</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; a = new Node&lt;int&gt;(8);
+Node&lt;int&gt; b = new Node&lt;int&gt;(3, a);
+Node&lt;int&gt; c = new Node&lt;int&gt;(5, b);
+Console.WriteLine(c.GetValue());
+Console.WriteLine(c.GetNext().GetNext().GetValue());
+Console.WriteLine(b.HasNext());
+Console.WriteLine(a.HasNext());</pre>
+    <div>(أ) ارسموا السلسلة التي تبدأ عند <code>c</code>.<br>(ب) ماذا يُطبع؟<br>(ج) أيّ متغيّر يمثّل السلسلة كلها؟ ولماذا لا يمثّلها <code>a</code>؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) «c → 5 → 3 → 8 → null» (<code>b</code> يشير إلى الحلقة 3، و<code>a</code> إلى الحلقة 8). (ب) <code>5</code>، <code>8</code>، <code>True</code>، <code>False</code> (كل قيمة في سطر).
+    (ج) <code>c</code>: السلسلة تُعرَف بتوجيه إلى <b>أولى</b> حلقاتها. من <code>a</code> (الأخيرة) لا نستطيع الوصول إلى ما قبلها.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">اكتبوا تعليمة واحدة <span class="lvl l1">سهل</span> <span class="type">كتابة</span></div>
+  السلسلة «lst → 2 → 4 → 6 → 8 → null». اكتبوا (بلا حلقة تكرار)، والبنود تُنفَّذ بالترتيب على السلسلة نفسها:<br>
+  (أ) تعبيرًا قيمته مجموع قيمتي الحلقة الأولى والحلقة الأخيرة.<br>
+  (ب) تعليمة تجعل قيمة الحلقة الثانية ضعف قيمة الحلقة الثالثة.<br>
+  (ج) تعليمة تُنهي السلسلة بعد الحلقة الثانية. ارسموا السلسلة بعدها.
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>lst.GetValue() + lst.GetNext().GetNext().GetNext().GetValue()</code> ← <code>10</code>.<br>
+    (ب) <code>lst.GetNext().SetValue(lst.GetNext().GetNext().GetValue() * 2);</code> ← «2 → 12 → 6 → 8».<br>
+    (ج) <code>lst.GetNext().SetNext(null);</code> ← «lst → 2 → 12 → null». <span class="note">الحلقتان 6 و 8 لم يعد يشير إليهما أحد.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">صحيح، خطأ أم استثناء؟ <span class="lvl l1">سهل</span> <span class="type">توجيهات</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; p = new Node&lt;int&gt;(4, new Node&lt;int&gt;(9));
+Node&lt;int&gt; q = p.GetNext();
+Node&lt;int&gt; r = new Node&lt;int&gt;(9);</pre>
+    <div>ماذا يُرجع كل تعبير (<code>True</code> / <code>False</code> / استثناء)؟<br>
+      (أ) <code>q == r</code> &nbsp; (ب) <code>q.GetValue() == r.GetValue()</code><br>
+      (ج) <code>p.GetNext() == q</code> &nbsp; (د) <code>q.HasNext()</code><br>
+      (هـ) <code>r.GetNext().GetValue()</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>False</code>: حلقتان مختلفتان (<code>==</code> يقارن التوجيهين). (ب) <code>True</code>: القيمتان 9. (ج) <code>True</code>: <code>q</code> هي الحلقة الثانية نفسها. (د) <code>False</code>: الحلقة 9 هي الأخيرة. (هـ) <b>استثناء</b> <code>NullReferenceException</code>: <code>r.GetNext()</code> هي <code>null</code> ونستدعي عليها <code>GetValue()</code>.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">ارسموا بعد كل تعليمة <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; lst = new Node&lt;int&gt;(1,
+    new Node&lt;int&gt;(2,
+        new Node&lt;int&gt;(3, new Node&lt;int&gt;(4))));
+Node&lt;int&gt; p = lst.GetNext();             // 4
+Node&lt;int&gt; q = p.GetNext();               // 5
+p.SetNext(q.GetNext());                  // 6
+q.SetNext(lst);                          // 7
+lst = q;                                 // 8
+p.SetValue(p.GetValue() + q.GetValue()); // 9
+Console.WriteLine(lst.GetNext().GetNext().GetValue()
+    + " " + p.HasNext());                // 10</pre>
+    <table class="tr"><tr><th>السطر</th><th>السلسلة من lst</th><th>p على</th><th>q على</th></tr>
+      <tr><td>5</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td></tr><tr><td>9</td><td></td><td></td><td></td></tr><tr><td>المطبوع</td><td colspan="3"></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر</th><th>السلسلة من lst</th><th>p على</th><th>q على</th></tr>
+      <tr><td>5</td><td>1 → 2 → 3 → 4</td><td>2</td><td>3</td></tr>
+      <tr><td>6</td><td>1 → 2 → 4</td><td>2</td><td>3 (→ 4)</td></tr>
+      <tr><td>7</td><td>1 → 2 → 4</td><td>2</td><td>3 (→ 1 → 2 → 4)</td></tr>
+      <tr><td>8</td><td>3 → 1 → 2 → 4</td><td>2</td><td>3</td></tr>
+      <tr><td>9</td><td>3 → 1 → 5 → 4</td><td>5</td><td>3</td></tr>
+      <tr><td>المطبوع</td><td colspan="3">5 True</td></tr></table>
+    <span class="note">السطر 6 يُخرج الحلقة 3 من السلسلة، والسطر 7 يضعها قبل الأولى، والسطر 8 يجعلها الرأس. أي: نُقلت الحلقة الثالثة إلى البداية. السطر 9: <code>2 + 3 = 5</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">الأولى إلى النهاية <span class="lvl l2">متوسط</span> <span class="type">كتابة</span></div>
+  السلسلة «lst → 7 → 3 → 9 → null» (ثلاث حلقات). اكتبوا تعليمات <b>بلا إنشاء حلقات جديدة وبلا <code>SetValue</code></b> تجعلها «lst → 3 → 9 → 7 → null». ثم: ماذا يحدث لو نسينا التعليمة الأخيرة في حلّكم؟
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>Node&lt;int&gt; first = lst;
+lst = lst.GetNext();                // lst → 3 → 9
+lst.GetNext().SetNext(first);       // 9 → 7
+first.SetNext(null);                // 7 → null</pre>
+    <span class="note">نحفظ الأولى في <code>first</code> قبل أن نحرّك <code>lst</code> (وإلا ضاعت). لو نسينا <code>first.SetNext(null)</code> لبقيت 7 تشير إلى 3، فتصير السلسلة <b>دائرية</b>: 3 → 9 → 7 → 3 → … بلا <code>null</code>، وأيّ مرور عليها لا ينتهي.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">بناء بحلقة تكرار <span class="lvl l2">متوسط</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; lst = null;
+for (int i = 1; i &lt;= 4; i++)
+{
+    if (i % 2 == 1)
+        lst = new Node&lt;int&gt;(i * 10, lst);
+    else
+        lst.SetNext(new Node&lt;int&gt;(i, lst.GetNext()));
+}</pre>
+    <div>
+      (أ) ارسموا السلسلة بعد كل دورة.
+      <table class="tr"><tr><th>i</th><th>السلسلة من lst</th></tr><tr><td>1</td><td></td></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td></td></tr><tr><td>4</td><td></td></tr></table>
+      (ب) ماذا يحدث لو بدأت حلقة التكرار من <code>i = 2</code>؟
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>i</th><th>السلسلة من lst</th></tr>
+      <tr><td>1</td><td>10 → null</td></tr><tr><td>2</td><td>10 → 2 → null</td></tr><tr><td>3</td><td>30 → 10 → 2 → null</td></tr><tr><td>4</td><td>30 → 4 → 10 → 2 → null</td></tr></table>
+    <span class="note">الفردي يُضاف في <b>البداية</b> (حلقة جديدة تشير إلى الرأس القديم)، والزوجي يُدخَل <b>بعد الأولى</b> (الجديدة تأخذ التالية أوّلًا). (ب) في الدورة الأولى <code>lst</code> هي <code>null</code> و<code>lst.SetNext(...)</code> ← <code>NullReferenceException</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">العملية <code>Mmm</code> <span class="lvl l2">متوسط</span> <span class="type">ما هدف العملية + تعقيد</span></div>
+  <div class="two">
+<pre>static void Mmm(Node&lt;int&gt; p)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(p.GetValue(), p.GetNext());
+    p.SetNext(n);
+}</pre>
+    <div>
+      السلسلة «lst → 4 → 6 → null».<br>
+      (أ) ارسموا السلسلة بعد <code>Mmm(lst);</code> ثم بعد <code>Mmm(lst.GetNext().GetNext());</code><br>
+      (ب) ما هدف العملية؟ لماذا لا تحتاج أن تُرجع شيئًا؟<br>
+      (ج) ما تعقيدها؟ وما تعقيد العمل نفسه في مصفوفة (إدخال نسخة بعد الخانة <code>i</code>)؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) «4 → 4 → 6 → null»، ثم (الحلقة الثالثة هي 6) «4 → 4 → 6 → 6 → null».<br>
+    (ب) تُدخل بعد الحلقة <code>p</code> حلقة جديدة بنفس قيمتها (تُكرّر الحلقة). الرأس لا يتغيّر، والتغيير يحدث داخل الحلقات التي يشير إليها المستدعي أيضًا (توجيه)، لذلك <code>void</code> يكفي.<br>
+    (ج) <code>O(1)</code>: إنشاء حلقة وتغيير توجيه، مهما كان طول السلسلة. في المصفوفة نُزيح كل ما بعد الخانة <code>i</code> (وقد نحتاج مصفوفة أكبر) ← <code>O(n)</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">من يشير إلى من؟ <span class="lvl l3">صعب</span> <span class="type">تتبّع</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; x = new Node&lt;int&gt;(2,
+    new Node&lt;int&gt;(5, new Node&lt;int&gt;(7)));
+Node&lt;int&gt; y = x.GetNext();                  // 2
+Node&lt;int&gt; z = new Node&lt;int&gt;(y.GetValue(), y); // 3
+x.SetNext(z);                               // 4
+y.SetValue(z.GetValue() + x.GetValue());    // 5
+y = y.GetNext();                            // 6
+z.GetNext().SetNext(null);                  // 7</pre>
+    <div>(أ) ارسموا السلسلة من <code>x</code> بعد كل من الأسطر 4، 5، 7.<br>(ب) على أيّ حلقة يشير <code>y</code> في النهاية؟ وهل هي في السلسلة؟<br>(ج) كم حلقة يمكن الوصول إليها من <code>x</code> في النهاية؟</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    السطر 4: «x → 2 → 5 (z) → 5 (y) → 7 → null». السطر 5: <code>5 + 2 = 7</code> في حلقة <code>y</code> ← «x → 2 → 5 → 7 → 7 → null». السطر 6: <code>y</code> ينتقل إلى الحلقة الأخيرة (7). السطر 7: <code>z.GetNext()</code> هي حلقة <code>y</code> القديمة؛ نقطع ما بعدها ← «x → 2 → 5 → 7 → null».<br>
+    (ب) <code>y</code> يشير إلى الحلقة 7 الأخيرة الأصلية، وقد انفصلت: «y → 7 → null» ليست في السلسلة. (ج) 3 حلقات.
+    <span class="note">الفخّ: في السطر 7 لم يتغيّر شيء في <code>y</code>، بل في الحلقة <b>قبلها</b>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">تبديل كل زوج <span class="lvl l3">صعب</span> <span class="type">كتابة</span></div>
+  السلسلة «lst → 1 → 2 → 3 → 4 → null» (أربع حلقات بالضبط). اكتبوا تعليمات <b>بلا إنشاء حلقات وبلا <code>SetValue</code></b> تجعلها «lst → 2 → 1 → 4 → 3 → null». ارسموا السلسلة في منتصف الطريق (بعد نصف التعليمات).
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>Node&lt;int&gt; a = lst;
+Node&lt;int&gt; b = a.GetNext();
+Node&lt;int&gt; c = b.GetNext();
+Node&lt;int&gt; d = c.GetNext();
+b.SetNext(a);       // 2 → 1
+a.SetNext(d);       // 1 → 4
+d.SetNext(c);       // 4 → 3
+c.SetNext(null);    // 3 → null
+lst = b;</pre>
+    <span class="note">نحفظ توجيهات الحلقات الأربع <b>قبل</b> أيّ <code>SetNext</code>، فلا يضيع شيء ويصبح الترتيب حرًّا. بعد <code>b.SetNext(a)</code> و <code>a.SetNext(d)</code>: «b → 2 → 1 → 4 → null»، والحلقة 3 ما زالت تشير إلى 4. في النهاية <code>lst = b</code> لأن الرأس تغيّر.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">رأس وذيل معًا <span class="lvl l4">تحدٍّ</span> <span class="type">تتبّع + كتابة</span></div>
+  <div class="two">
+<pre>Node&lt;int&gt; head = new Node&lt;int&gt;(1);
+Node&lt;int&gt; tail = head;
+for (int i = 2; i &lt;= 5; i++)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(i);
+    if (i % 2 == 0)
+    {
+        n.SetNext(head);
+        head = n;
+    }
+    else
+    {
+        tail.SetNext(n);
+        tail = n;
+    }
+}</pre>
+    <div>
+      (أ) ارسموا السلسلة من <code>head</code> بعد كل دورة، واكتبوا قيمة حلقة <code>tail</code>.<br>
+      (ب) ما السلسلة لو كان الشرط <code>i &lt;= 8</code>؟ (بلا تتبّع كامل: صفوا القاعدة.)<br>
+      (ج) غيّروا شيئًا واحدًا في الشيفرة لتكون النتيجة (مع <code>i &lt;= 5</code>) «head → 5 → 3 → 1 → 2 → 4 → null».<br>
+      (د) لماذا نحتفظ بـ <code>tail</code>؟ ما تعقيد بناء سلسلة من n حلقات بهذه الطريقة؟
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) i=2: «2 → 1» (tail 1) · i=3: «2 → 1 → 3» (tail 3) · i=4: «4 → 2 → 1 → 3» (tail 3) · i=5: «4 → 2 → 1 → 3 → 5» (tail 5).<br>
+    (ب) الزوجية تدخل في البداية فتظهر معكوسة، والفردية تُلحق في النهاية بترتيبها: «8 → 6 → 4 → 2 → 1 → 3 → 5 → 7 → null».<br>
+    (ج) نغيّر الشرط إلى <code>i % 2 == 1</code> (الفردية في البداية والزوجية في النهاية): 1 ← «1 → 2» ← «3 → 1 → 2» ← «3 → 1 → 2 → 4» ← «5 → 3 → 1 → 2 → 4».<br>
+    (د) <code>tail</code> توجيه إلى الحلقة الأخيرة، فالإلحاق في النهاية <code>O(1)</code> بلا مشي من البداية. كل دورة <code>O(1)</code> ← البناء كله <code>O(n)</code>.
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 5 أسئلة تتبّع ورسم، وسؤال «ما هدف العملية»، وسؤال تعقيد، وثلاثة أسئلة تغيير توجيهات بلا حلقات جديدة. كل الأسئلة جديدة وليست من شرائح الدرس ولا من البنك.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

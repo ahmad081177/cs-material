@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إعادة التعريف: virtual و override و ToString</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="19">
+<meta name="lesson:id" content="D19">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="الفئة الوارثة تغيّر سلوك عملية بواسطة virtual و override وتوسّعه بـ base.Method()، ونكتب ToString ونعدّ الكائنات بصفة static مشتركة، لنحلّ سؤال «اكتبوا العمليات البنائية و ToString حسب المخرجات».">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>إعادة التعريف: <span class="en">virtual</span> و <span class="en">override</span> و <span class="en">ToString</span></h1>
+  <div class="sub">الفئة الوارثة تتصرّف بطريقتها، والصفة <span class="en">static</span> يتشاركها الجميع</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D19</span></div>
+</section>
+
+<!-- 2 ========== HOOK (recap D18) ========== -->
+<section class="slide">
+  <h2>تذكير من D18: ماذا يطبع هذا؟</h2>
+  <div class="cols">
+    <pre class="code sm">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+}
+// in Main
+Car c = new Car("CD-22", 5);
+Console.WriteLine(c);
+    </pre>
+    <div>
+      <p class="small">في D18: <code class="i">Car</code> ترث من <code class="i">Vehicle</code> الصفتين المحميّتين <code class="i">plate</code> و <code class="i">wheels</code>، و <code class="i">: base(plate, 4)</code> تشغّل العملية البنائية للأساس أولًا.</p>
+      <div class="out fragment">Car</div>
+      <p class="small fragment">يُطبع <b>اسم الفئة</b> فقط (وإن كانت داخل <span class="en">namespace</span> يظهر اسمه قبلها، مثل <code class="i">MyApp.Car</code>)، لا اللوحة ولا المقاعد!</p>
+      <div class="callout fragment"><b class="h">سؤال الدرس</b>كيف نجعل <code class="i">Console.WriteLine(c)</code> يطبع <code class="i">CD-22 (4 wheels), 5 seats</code>؟ وكيف تتصرّف السيارة بشكل يختلف عن الشاحنة؟</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">كتابة عملية <span class="en">virtual</span> في الفئة الأساس وإعادة تعريفها بـ <span class="en">override</span> في الفئة الوارثة، وتوسيعها بـ <code class="i">base.Method()</code>.</li>
+    <li class="fragment">كتابة <code class="i">override string ToString()</code> في هرمية فئات، ومعرفة متى تُستدعى تلقائيًا.</li>
+    <li class="fragment">تتبّع صفة <span class="en">static</span> (عدّاد) يزداد في العملية البنائية للأساس، بواسطة جدول تتبّع.</li>
+    <li class="fragment">حلّ سؤال بجروت: «معطاة شيفرة ومخرجاتها، اكتبوا العمليات البنائية و <span class="en">ToString</span>».</li>
+  </ul>
+  <div class="callout fragment"><b class="h">لماذا هذا مهم؟</b>هذا بالضبط سؤال 11 (أ) في الفصل الثاني من نموذج 899271 (حوالي 9 نقاط)، وهو أساس أسئلة التتبّع في سؤال 12.</div>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>إعادة التعريف: <span class="en">virtual</span> و <span class="en">override</span></h2>
+</section>
+
+<!-- 5 ========== VIRTUAL IN BASE ========== -->
+<section class="slide">
+  <h2>نفس العملية، سلوك مختلف: نبدأ من الأساس</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="3-4|5|6-9|6"
+         data-caps="الصفات المحميّة من D18: تراها الفئات الوارثة|العملية البنائية Vehicle(plate, wheels) كما في D18|عملية تصف المركبة: تُرجِع نصًّا|الكلمة virtual: «مسموح للفئات الوارثة أن تعيد تعريفي»">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    // constructor Vehicle(plate, wheels) from D18
+    public virtual string Describe()
+    {
+        return "Vehicle " + plate;
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <p class="small">السيارة تريد وصفًا آخر: <code class="i">Car CD-22, 5 seats</code>. العملية نفسها (الاسم نفسه)، لكن <b>سلوك مختلف</b>.</p>
+      <div class="callout fragment"><b class="h">المصطلح</b>في الأساس نكتب <span class="term">عملية افتراضية<span class="en">virtual</span></span>، وفي الوارثة نكتب <span class="term">إعادة تعريف<span class="en">override</span></span> لها.</div>
+      <div class="callout warn fragment small">بدون <code class="i">virtual</code> في الأساس لا يُسمح بـ <code class="i">override</code> في الوارثة (خطأ برمجيّ، نراه بعد قليل).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== OVERRIDE IN CAR ========== -->
+<section class="slide">
+  <h2><span class="en">override</span> في الفئة الوارثة <span class="en">Car</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="8|8|10"
+         data-caps="override + الترويسة نفسها تمامًا: public string Describe()|نفس الاسم، نفس البارامترات (لا شيء)، نفس نمط الإرجاع string|جسم جديد: يستعمل plate (محميّة، موروثة) و seats">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public override string Describe()
+    {
+        return "Car " + plate + ", " + seats + " seats";
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Vehicle v = new Vehicle("AB-11", 2);
+Car c = new Car("CD-22", 5);
+Console.WriteLine(v.Describe());
+Console.WriteLine(c.Describe());
+      </pre>
+      <div class="out fragment">Vehicle AB-11
+Car CD-22, 5 seats</div>
+      <p class="small fragment">كل كائن يشغّل <b>نسخته</b>: الكائن من نوع <code class="i">Car</code> يشغّل <code class="i">Car.Describe()</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== WHO RUNS WHAT (Truck without override) ========== -->
+<section class="slide">
+  <h2>وإذا لم تُعِد الوارثة التعريف؟ الشاحنة <span class="en">Truck</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+class Truck : Vehicle
+{
+    private double load;
+    public Truck(string plate, double load) : base(plate, 6)
+    {
+        this.load = load;
+    }
+    // no Describe() here
+}
+    </pre>
+    <div>
+      <p class="small">أيّ <code class="i">Describe()</code> يعمل؟ توقّعوا قبل الكشف:</p>
+      <table class="trace sm">
+        <tr><th>الكائن</th><th>العملية التي تعمل</th><th>تُرجِع</th></tr>
+        <tr><td class="ltr"><code class="i">new Vehicle("AB-11", 2)</code></td><td><code class="i">Vehicle.Describe</code></td><td class="ltr">Vehicle AB-11</td></tr>
+        <tr><td class="ltr"><code class="i">new Car("CD-22", 5)</code></td><td><code class="i">Car.Describe</code></td><td class="ltr">Car CD-22, 5 seats</td></tr>
+        <tr><td class="ltr"><code class="i">new Truck("TR-33", 8)</code></td><td><code class="i">Vehicle.Describe</code> (موروثة)</td><td class="ltr">Vehicle TR-33</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>الوارثة التي لا تكتب <code class="i">override</code> تَرِث العملية كما هي من الأساس. إعادة التعريف <b>اختيارية</b>.</div>
+</section>
+
+<!-- 8 ========== base.Method() ========== -->
+<section class="slide">
+  <h2>نوسّع بدل أن نستبدل: <code class="i">base.Describe()</code></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="1|3"
+         data-caps="الشاحنة الآن تعيد تعريف Describe|base.Describe() تشغّل نسخة Vehicle، ثم نضيف إلى نتيجتها">
+public override string Describe()
+{
+    return base.Describe() + ", load " + load;
+}
+// in Main
+Truck t = new Truck("TR-33", 8);
+Console.WriteLine(t.Describe());
+    </pre>
+      <div class="out fragment">Vehicle TR-33, load 8</div>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">استبدال أم توسيع؟</b><code class="i">Car</code> كتبت النصّ كلّه من جديد (<b>استبدال</b>). <code class="i">Truck</code> أخذت نصّ الأساس وأضافت إليه (<b>توسيع</b>): إذا تغيّر الأساس يوما، تتغيّر الشاحنة معه.</div>
+      <div class="callout warn fragment small"><b class="h">انتبهوا</b>بدون <code class="i">base.</code>، أي <code class="i">return Describe() + ...</code>، تستدعي العملية نفسها بلا نهاية ← <code class="i">StackOverflowException</code>.</div>
+      <p class="small fragment">ملاحظة: <code class="i">load</code> من نوع <code class="i">double</code> وقيمته 8، فيُطبع <code class="i">8</code> (لا <code class="i">8.0</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// in class Car, instead of the old Describe:
+public override string Describe()
+{
+    return base.Describe() + " (" + seats + ")";
+}
+// in Main
+Car c = new Car("CD-22", 5);
+Console.WriteLine(c.Describe());
+    </pre>
+    <div class="quiz" data-correct="2">
+      <div class="q">ماذا يُطبع؟</div>
+      <button class="opt ltr">Car CD-22 (5)</button>
+      <button class="opt ltr">Vehicle CD-22 (5)</button>
+      <button class="opt ltr">Car CD-22, 5 seats (5)</button>
+      <div class="why callout ok"><code class="i">base.Describe()</code> تشغّل نسخة <code class="i">Vehicle</code> فتُرجِع <code class="i">Vehicle CD-22</code>، ثم نضيف <code class="i">" (5)"</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>العملية <span class="en">ToString</span>: كيف «يقدّم» الكائن نفسه</h2>
+</section>
+
+<!-- 11 ========== override ToString ========== -->
+<section class="slide">
+  <h2><code class="i">override string ToString()</code> في <span class="en">Vehicle</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="1|3"
+         data-caps="override وليس virtual: ToString موجودة أصلًا (virtual) في الفئة object التي ترث منها كل فئة|تُرجِع نصًّا يمثّل الكائن، ولا تطبع شيئًا">
+public override string ToString()
+{
+    return plate + " (" + wheels + " wheels)";
+}
+    </pre>
+      <pre class="code xs fragment">
+Vehicle v = new Vehicle("AB-11", 2);
+Console.WriteLine(v);
+Console.WriteLine("My: " + v);
+string s = v.ToString();
+Console.WriteLine(s);
+      </pre>
+    </div>
+    <div>
+      <div class="out fragment">AB-11 (2 wheels)
+My: AB-11 (2 wheels)
+AB-11 (2 wheels)</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">Console.WriteLine(v)</code> تستدعي <code class="i">v.ToString()</code> تلقائيًا.</li>
+        <li class="fragment">الربط بنصّ <code class="i">"My: " + v</code> يستدعيها تلقائيًا أيضًا.</li>
+        <li class="fragment">ويمكن استدعاؤها صراحةً: <code class="i">v.ToString()</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== ToString in hierarchy ========== -->
+<section class="slide">
+  <h2><span class="en">ToString</span> في الهرمية: الوارثة تعيد استعمال <code class="i">base.ToString()</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+// in class Car
+public override string ToString()
+{
+    return base.ToString() + ", " + seats + " seats";
+}
+// in class Truck
+public override string ToString()
+{
+    return base.ToString() + ", load " + load;
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Car c = new Car("CD-22", 5);
+Truck t = new Truck("TR-33", 8);
+Console.WriteLine(c);
+Console.WriteLine(t);
+      </pre>
+      <div class="out fragment">CD-22 (4 wheels), 5 seats
+TR-33 (6 wheels), load 8</div>
+      <p class="small fragment"><code class="i">base.ToString()</code> ← <code class="i">CD-22 (4 wheels)</code> (عدد العجلات 4 جاء من <code class="i">: base(plate, 4)</code>)، ثم تضيف <code class="i">Car</code> ما يخصّها.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">النمط</b>ToString في الوارثة = <code class="i">base.ToString()</code> + الصفات الجديدة. هكذا لا نكرّر ولا نحتاج الوصول إلى صفات <code class="i">private</code> في الأساس.</div>
+</section>
+
+<!-- 13 ========== PREVIEW D20 ========== -->
+<section class="slide">
+  <h2>توجيه من نوع الأساس إلى سيارة <span class="tag">نظرة مسبقة: D20</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Vehicle v = new Car("CD-22", 5);
+Console.WriteLine(v);
+      </pre>
+      <div class="out fragment">CD-22 (4 wheels), 5 seats</div>
+    </div>
+    <div>
+      <p class="small fragment">الكائن نفسه سيارة، و <code class="i">ToString</code> عملية افتراضية، لذلك تعمل <b>نسخة <code class="i">Car</code></b> حتى لو كتبنا <code class="i">Vehicle v</code>.</p>
+      <div class="callout fragment small"><b class="h">لاحقًا</b>قواعد نوع التوجيه ونوع الكائن والتحويل بينهما في D20. والفرق بين التحميل الزائد وإعادة التعريف في التتبّع (سؤال 12) في D21.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>صفة <span class="en">static</span>: نسخة واحدة للفئة كلّها</h2>
+</section>
+
+<!-- 15 ========== STATIC CONCEPT ========== -->
+<section class="slide">
+  <h2>صفة الكائن وصفة الفئة</h2>
+  <p class="small">الصفة العادية (<code class="i">plate</code>، <code class="i">wheels</code>): لكل كائن نسخة خاصة به. أمّا <span class="term">الصفة الخارجية<span class="en">static field</span></span> فتابعة <b>للفئة</b>: نسخة واحدة يتشاركها كل الكائنات، ومنها كائنات الفئات الوارثة.</p>
+  <div class="cols c3">
+    <div class="center fragment"><div class="frame">Vehicle<br>plate = AB-11<br>wheels = 2</div></div>
+    <div class="center fragment"><div class="frame">Car<br>plate = CD-22<br>wheels = 4<br>seats = 5</div></div>
+    <div class="center fragment"><div class="frame">Truck<br>plate = TR-33<br>wheels = 6<br>load = 8</div></div>
+  </div>
+  <div class="center fragment"><div class="frame cur">Vehicle.count = 3</div><div class="small muted">نسخة واحدة فقط، خارج الكائنات</div></div>
+  <div class="callout fragment small"><b class="h">تشبيه</b>لكل طالب دفتر خاص (صفة عادية)، لكن اللوح في الصف واحد يراه الجميع (صفة <code class="i">static</code>).</div>
+</section>
+
+<!-- 16 ========== STATIC COUNTER CODE ========== -->
+<section class="slide">
+  <h2>عدّاد <span class="en">static</span> في العملية البنائية للأساس</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="3|10|12"
+         data-caps="صفة الفئة: نسخة واحدة، تبدأ من 0 مرة واحدة فقط|كل كائن جديد يمرّ هنا: يزيد العدّاد المشترك|عملية خارجية (static): نستدعيها باسم الفئة Vehicle.GetCount()">
+class Vehicle
+{
+    private static int count = 0;
+    protected string plate;
+    protected int wheels;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+        count++;
+    }
+    public static int GetCount() { return count; }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">لماذا يعدّ السيارات أيضًا؟</b><code class="i">new Car(...)</code> تبدأ بـ <code class="i">: base(plate, 4)</code>، أي تشغّل العملية البنائية لـ <code class="i">Vehicle</code> أولًا، فيُنفَّذ <code class="i">count++</code>.</div>
+      <div class="callout warn fragment small"><code class="i">count</code> هنا <code class="i">private</code>: <code class="i">Car</code> لا تستطيع كتابة <code class="i">count++</code> بنفسها، ولا تحتاج إلى ذلك.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== TRACE ========== -->
+<section class="slide">
+  <h2>جدول تتبّع: العدّاد المشترك</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Vehicle a = new Vehicle("AB-11", 2);
+Console.WriteLine(Vehicle.GetCount());
+Car b = new Car("CD-22", 5);
+Truck c = new Truck("TR-33", 8);
+Car d = new Car("EF-44", 7);
+Console.WriteLine(Vehicle.GetCount());
+Console.WriteLine(d);
+    </pre>
+    <table class="trace sm">
+      <tr><th>السطر</th><th>العمليات البنائية (بالترتيب)</th><th>count</th><th>يُطبع</th></tr>
+      <tr><td>1</td><td class="ltr">Vehicle</td><td class="chg">1</td><td></td></tr>
+      <tr><td>2</td><td>—</td><td>1</td><td class="ltr">1</td></tr>
+      <tr><td>3</td><td class="ltr">Vehicle ← Car</td><td class="chg">2</td><td></td></tr>
+      <tr><td>4</td><td class="ltr">Vehicle ← Truck</td><td class="chg">3</td><td></td></tr>
+      <tr><td>5</td><td class="ltr">Vehicle ← Car</td><td class="chg">4</td><td></td></tr>
+      <tr><td>6</td><td>—</td><td>4</td><td class="ltr">4</td></tr>
+      <tr><td>7</td><td><code class="i">Car.ToString</code></td><td>4</td><td class="ltr">EF-44 (4 wheels), 7 seats</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">1
+4
+EF-44 (4 wheels), 7 seats</div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة</h2>
+  <table class="cmp">
+    <tr><th>الخطأ</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td>نسيان <code class="i">virtual</code> في الأساس، ثم <code class="i">override</code> في الوارثة</td><td>خطأ برمجيّ: لا يمكن إعادة تعريف عملية غير <span class="en">virtual</span></td></tr>
+    <tr class="fragment"><td>ترويسة مختلفة: <code class="i">override string Tostring()</code> أو <code class="i">override string Describe(int x)</code></td><td>خطأ برمجيّ: لا توجد عملية مناسبة لإعادة تعريفها</td></tr>
+    <tr class="fragment"><td>نسيان <code class="i">override</code>: <code class="i">public string ToString()</code></td><td>تحذير من المترجم، و <code class="i">Console.WriteLine(c)</code> يطبع اسم الفئة فقط</td></tr>
+    <tr class="fragment"><td><code class="i">Describe()</code> بدل <code class="i">base.Describe()</code> داخل الإعادة</td><td>استدعاء ذاتي بلا نهاية ← <code class="i">StackOverflowException</code></td></tr>
+    <tr class="fragment"><td>العدّاد بدون <code class="i">static</code>: <code class="i">private int count</code></td><td>لكل كائن عدّاد خاص قيمته 1 دائمًا</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== ToString RETURNS, NOT PRINTS ========== -->
+<section class="slide">
+  <h2><span class="en">ToString</span> تُرجِع نصًّا ولا تطبع</h2>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">خطأ</b>تطبع بدل أن تُرجِع</div>
+      <pre class="code xs">
+public override string ToString()
+{
+    Console.WriteLine(plate + " (" + wheels + " wheels)");
+}
+      </pre>
+      <div class="out small fragment">خطأ برمجيّ: العملية Vehicle.ToString() لا تُرجِع قيمة</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">صحيح</b>تُرجِع، والمستدعي هو الذي يطبع</div>
+      <pre class="code xs">
+public override string ToString()
+{
+    return plate + " (" + wheels + " wheels)";
+}
+// the caller decides:
+Console.WriteLine(v);
+string line = "My: " + v;
+      </pre>
+    </div>
+  </div>
+  <p class="small fragment">الترويسة ثابتة دائمًا: <code class="i">public override string ToString()</code>، بلا بارامترات، ونمط الإرجاع <code class="i">string</code> (وليس <code class="i">void</code>).</p>
+</section>
+
+<!-- 20 ========== EXAM METHOD ========== -->
+<section class="slide">
+  <h2>سؤال «شيفرة + مخرجات ← اكتبوا العمليات البنائية»: طريقة الحلّ</h2>
+  <ol class="small">
+    <li class="fragment">اقرأوا المخرجات سطرًا سطرًا: أيّ قيمة جاءت من <b>بارامتر</b>، وأيّ قيمة <b>ثابتة</b> لا تظهر في الاستدعاء؟ (قيمة افتراضية).</li>
+    <li class="fragment">العدّاد <span class="en">static</span>: في أيّ سطر زاد؟ إذن أيّ عملية بنائية تنفّذ <code class="i">count++</code>؟ (عادةً عملية واحدة في الأساس، وتصل إليها الأخرى بـ <code class="i">this(...)</code> أو <code class="i">base(...)</code>.)</li>
+    <li class="fragment">القيمة الافتراضية ← <code class="i">: this(قيمة)</code> داخل الفئة نفسها. الوارثة ← <code class="i">: base(...)</code>.</li>
+    <li class="fragment"><span class="en">ToString</span> الوارثة = <code class="i">base.ToString()</code> + الجزء الجديد، بالفواصل والمسافات <b>تمامًا</b> كما في المخرجات.</li>
+  </ol>
+  <div class="callout fragment small"><b class="h">مثال صغير</b><code class="i">new Car("GH-55")</code> يطبع <code class="i">GH-55 (4 wheels), 5 seats</code>. الرقم 5 غير موجود في الاستدعاء ← <code class="i">public Car(string plate) : this(plate, 5) { }</code></div>
+</section>
+
+<!-- 21 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">أكملوا العمليات البنائية في الفئتين و <code class="i">ToString</code> في <code class="i">VipTicket</code> (دون إضافة عمليات أخرى) بحيث تُطبع المخرجات المعطاة.</p>
+  <div class="cols">
+    <pre class="code xxs">
+class Ticket
+{
+    private static int sold = 0;
+    protected int price;
+    public Ticket() ...
+    public Ticket(int price) ...
+    public override string ToString()
+    { return "sold=" + sold + ", price=" + price; }
+}
+class VipTicket : Ticket
+{
+    private int seat;
+    public VipTicket(int price, int seat) ...
+    public VipTicket(int seat) ...
+    public override string ToString() ...
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+Ticket t1 = new Ticket();         Console.WriteLine(t1);
+Ticket t2 = new Ticket(35);       Console.WriteLine(t2);
+VipTicket t3 = new VipTicket(50, 7); Console.WriteLine(t3);
+VipTicket t4 = new VipTicket(12);  Console.WriteLine(t4);
+      </pre>
+      <div class="out small">sold=1, price=20
+sold=2, price=35
+sold=3, price=50, seat=7
+sold=4, price=100, seat=12</div>
+      <details class="sol"><summary>الحل</summary>
+        <pre class="code xxs">
+public Ticket() : this(20) { }
+public Ticket(int price) { this.price = price; sold++; }
+public VipTicket(int price, int seat) : base(price) { this.seat = seat; }
+public VipTicket(int seat) : this(100, seat) { }
+public override string ToString()
+{ return base.ToString() + ", seat=" + seat; }
+        </pre>
+        <p class="tiny">الزيادة <code class="i">sold++</code> في مكان واحد فقط؛ كل العمليات الأخرى تصل إليه بـ <code class="i">this</code>/<code class="i">base</code>. (مقبول أيضًا: <code class="i">Ticket() { price = 20; sold++; }</code>.)</p>
+      </details>
+    </div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 (أ).</div>
+</section>
+
+<!-- 22 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">تتبّع</span> <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+class P
+{
+    private static int n = 0;
+    protected int id;
+    public P()
+    {
+        n++;
+        id = n * 10;
+    }
+    public override string ToString() { return "id=" + id + " n=" + n; }
+}
+class Q : P
+{
+    public Q() : base()
+    {
+        id = id + 1;
+    }
+    public override string ToString() { return "Q:" + base.ToString(); }
+}
+    </pre>
+    <div>
+      <p class="small">ماذا يطبع الكود التالي؟</p>
+      <pre class="code xxs">
+P a = new P();
+Console.WriteLine(a);
+Q b = new Q();
+Q c = new Q();
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(c);
+      </pre>
+      <details class="sol"><summary>الحل</summary>
+        <div class="out small">id=10 n=1
+id=10 n=3
+Q:id=21 n=3
+Q:id=31 n=3</div>
+        <p class="tiny"><code class="i">id</code> صفة لكل كائن (تُحسب لحظة صنعه)، أمّا <code class="i">n</code> فمشتركة: عند الطباعة الثانية لـ <code class="i">a</code> صارت 3. في <code class="i">new Q()</code> يعمل <code class="i">P()</code> أولًا (id = 20) ثم جسم <code class="i">Q()</code> (id = 21).</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3 <span class="tag">أخطاء</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">الفئة <code class="i">Bike</code> ترث من <code class="i">Vehicle</code> (مع العدّاد <code class="i">private static int count</code>). جدوا 3 أخطاء برمجيّة وصحّحوها، بحيث يطبع <code class="i">Console.WriteLine(new Bike("BK-1", true))</code> السطر <code class="i">BK-1 (2 wheels) e=True</code>.</p>
+  <div class="cols">
+    <pre class="code xxs lnum">
+class Bike : Vehicle
+{
+    private bool electric;
+    public Bike(string plate, bool electric) : base(plate, 2)
+    {
+        this.electric = electric;
+        count++;
+    }
+    public override string Tostring()
+    {
+        Console.WriteLine(base.ToString() + " e=" + electric);
+    }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <p class="tiny">• السطر 7: <code class="i">count</code> خاصّة بـ <code class="i">Vehicle</code>، وهي تزداد أصلًا في <code class="i">base(plate, 2)</code>: نحذف السطر.<br>
+      • السطر 9: <code class="i">Tostring</code> ليست موجودة في الأساس: نكتب <code class="i">ToString</code>.<br>
+      • السطر 11: تطبع ولا تُرجِع: نكتب <code class="i">return</code>.</p>
+      <pre class="code xxs">
+public override string ToString()
+{
+    return base.ToString() + " e=" + electric;
+}
+      </pre>
+      <p class="tiny"><code class="i">bool</code> يُطبع <code class="i">True</code> بحرف كبير في <span class="en">C#</span>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// count starts at 0 (Vehicle from slide 16)
+Car x = new Car("A1", 4);
+Truck y = new Truck("B2", 3);
+Console.WriteLine(Vehicle.GetCount());
+    </pre>
+    <div class="quiz" data-correct="3">
+      <div class="q">ماذا يُطبع؟</div>
+      <button class="opt">0: لم ننشئ أيّ <span class="en">Vehicle</span></button>
+      <button class="opt">1: لكل فئة عدّاد خاص بها</button>
+      <button class="opt">2</button>
+      <div class="why callout ok">العملية البنائية لكل من <code class="i">Car</code> و <code class="i">Truck</code> تستدعي <code class="i">base(...)</code>، فيزيد العدّاد المشترك الوحيد مرتين.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">virtual</code> في الأساس + <code class="i">override</code> في الوارثة، بالترويسة <b>نفسها تمامًا</b>. كل كائن يشغّل نسخة فئته؛ والوارثة التي لا تعيد التعريف تَرِث نسخة الأساس.</li>
+    <li><code class="i">base.Method()</code> داخل الإعادة: نوسّع نتيجة الأساس بدل أن نكتبها من جديد.</li>
+    <li><code class="i">public override string ToString()</code> <b>تُرجِع</b> نصًّا؛ <code class="i">Console.WriteLine(obj)</code> والربط <code class="i">"..." + obj</code> يستدعيانها تلقائيًا.</li>
+    <li>صفة <code class="i">static</code>: نسخة واحدة للفئة؛ عدّاد يزداد في بنائية الأساس يعدّ كائنات الوارثة أيضًا، وقيمته عند الطباعة هي قيمته <b>الآن</b>.</li>
+    <li>سؤال 11 (أ): من المخرجات نستنتج القيم الافتراضية (<code class="i">this(...)</code>)، الأساس (<code class="i">base(...)</code>)، ومكان <code class="i">count++</code>.</li>
+  </ul>
+</section>
+
+<!-- 26 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> أعيدوا تعريف <code class="i">Describe()</code> في <code class="i">Truck</code> لتُرجِع <code class="i">"Truck " + plate + ", load " + load</code>. ماذا يُطبع لـ <code class="i">new Truck("TR-9", 3)</code>؟</li>
+    <li><span class="lvl l1">سهل</span> ما مخرجات <code class="i">Console.WriteLine(new Truck("TR-9", 3))</code> مع <span class="en">ToString</span> من الشريحة 12؟</li>
+    <li><span class="lvl l2">متوسط</span> اكتبوا <code class="i">Bus : Vehicle</code> (صفة <code class="i">int passengers</code>، 6 عجلات دائمًا) مع عملية بنائية و <span class="en">ToString</span> يطبع مثلًا <code class="i">BS-7 (6 wheels), 40 passengers</code>.</li>
+    <li><span class="lvl l2">متوسط</span> تتبّعوا: <code class="i">Car a = new Car("A1", 5); Truck b = new Truck("B2", 4);</code> ثم <code class="i">Console.WriteLine(Vehicle.GetCount() + " " + a);</code> ثم <code class="i">new Vehicle("C3", 2);</code> ثم <code class="i">Console.WriteLine(Vehicle.GetCount());</code></li>
+    <li><span class="lvl l3">صعب</span> <code class="i">Lamp</code> (<code class="i">private static int made = 0; protected int watt;</code>، <span class="en">ToString</span> يُرجِع <code class="i">"made=" + made + ", watt=" + watt</code>) و <code class="i">SmartLamp : Lamp</code> (<code class="i">string room</code>). اكتبوا <code class="i">Lamp()</code>، <code class="i">Lamp(int)</code>، <code class="i">SmartLamp(int, string)</code>، <code class="i">SmartLamp(string)</code> و <span class="en">ToString</span> بحيث تطبع <code class="i">new Lamp()</code>، <code class="i">new SmartLamp(9, "kitchen")</code>، <code class="i">new SmartLamp("hall")</code> بالترتيب: <code class="i">made=1, watt=60</code> / <code class="i">made=2, watt=9, room=kitchen</code> / <code class="i">made=3, watt=12, room=hall</code>.</li>
+    <li><span class="lvl l4">تحدٍّ</span> أضيفوا إلى <code class="i">Car</code> عدّادًا <code class="i">static</code> للسيارات فقط. بعد سيارتين وشاحنة، اطبعوا العدّادين: يجب أن يُطبع <code class="i">3 2</code>.</li>
+  </ol>
+  <details class="sol"><summary>الحلول</summary>
+    <div class="cols">
+      <p class="tiny">(1) <code class="i">Truck TR-9, load 3</code> · (2) <code class="i">TR-9 (6 wheels), load 3</code> · (3) <code class="i">: base(plate, 6)</code> و <code class="i">return base.ToString() + ", " + passengers + " passengers";</code> · (4) <code class="i">2 A1 (4 wheels), 5 seats</code> ثم <code class="i">3</code> · (6) في <code class="i">Car</code>: <code class="i">private static int cars = 0;</code> و <code class="i">cars++;</code> في بنائيتها و <code class="i">public static int GetCars()</code>، ثم <code class="i">Vehicle.GetCount() + " " + Car.GetCars()</code>.</p>
+      <pre class="code xxs">
+// (5)
+public Lamp() : this(60) { }
+public Lamp(int watt) { this.watt = watt; made++; }
+public SmartLamp(int watt, string room) : base(watt) { this.room = room; }
+public SmartLamp(string room) : this(12, room) { }
+public override string ToString()
+{ return base.ToString() + ", room=" + room; }
+      </pre>
+    </div>
+  </details>
+</section>
+
+</body>
+</html>

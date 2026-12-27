@@ -1,5 +1,8 @@
 /* slides.js — dependency-free slide engine (RTL Arabic). See .claude/skills/build-lesson/references/components.md
-   URL flags:  ?print  -> all slides stacked (Ctrl+P -> PDF)   ?check -> overflow check, result in console + window.__overflow */
+   URL flags:  ?print  -> all slides stacked (Ctrl+P -> PDF)   ?check -> overflow check, result in console + window.__overflow
+               ?core   -> core lesson only: skips slides whose <h2> has <span class="tag">متقدّم</span> or <section class="slide enrich">
+               ?teacher-> all solutions (details.sol) start open; otherwise every solution is closed behind an «إظهار الحل» button
+               Flags combine, e.g. ?core&print (core handout) or ?teacher&print (answer key). */
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search);
@@ -243,7 +246,15 @@
 
   function init() {
     if (Q.has('print')) document.body.classList.add('print');
+    var core = Q.has('core'), teacher = Q.has('teacher');
     var sects = $$('section.slide');
+    if (core) sects = sects.filter(function (s) {
+      var h = s.querySelector('h2'), tg = h && h.querySelector('.tag');
+      var adv = s.classList.contains('enrich') || !!(tg && /متقد/.test(h.textContent));
+      if (adv) s.parentNode.removeChild(s);
+      return !adv;
+    });
+    initSolutions(teacher);
     var deck = el('div', 'deck'); stage = el('div', 'stage');
     sects.forEach(function (s) { stage.appendChild(s); });
     deck.appendChild(stage); document.body.appendChild(deck);
@@ -253,17 +264,20 @@
     $$('[data-queue]').forEach(macroQueue); $$('[data-list]').forEach(macroList);
     $$('[data-tree]').forEach(macroTree); $$('.quiz').forEach(initQuiz);
     $$('table.trace').forEach(function (t) { // convenience: every body row after the header is a step
-      if (t.dataset.static == null) $$('tr', t).forEach(function (r) { if (!r.querySelector('th')) r.classList.add('fragment'); });
+      if (t.dataset.static == null && !t.closest('details.sol.auto')) $$('tr', t).forEach(function (r) { if (!r.querySelector('th')) r.classList.add('fragment'); });
     });
 
     var nav = lessonNav();
     var hud = el('div', 'hud', nav.home + nav.prev + '<span class="ttl">' + esc(document.title) + '</span><div class="bar"><i></i></div><span class="cnt"></span>' + nav.next +
+      '<button data-a="core" class="mode' + (core ? ' on' : '') + '" title="الدرس الأساسي فقط (إخفاء الشرائح المتقدّمة)">أساسي</button>' +
+      '<button data-a="tch" class="mode' + (teacher ? ' on' : '') + '" title="وضع المعلّم: كل الحلول مفتوحة">المعلّم</button>' +
       '<button data-a="ov" title="O">▦</button><button data-a="fs" title="F">⛶</button><button data-a="th" title="D">◐</button>');
     document.body.appendChild(hud);
     document.body.appendChild(el('div', 'grid'));
     hud.addEventListener('click', function (e) {
       var a = e.target.dataset && e.target.dataset.a;
       if (a === 'ov') overview(); if (a === 'th') toggleTheme();
+      if (a === 'core') toggleFlag('core'); if (a === 'tch') toggleFlag('teacher');
       if (a === 'fs') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
     });
 
@@ -280,12 +294,43 @@
         s.classList.add('active'); s._steps.forEach(function (x) { x.on(); });
         var dts = $$('details', s); dts.forEach(function (d) { d.open = true; }); // worst case: solutions expanded
         if (flagOverflow(s)) { window.__overflow.push(i + 1); (window.__why = window.__why || {})[i + 1] = s._why; }
-        dts.forEach(function (d) { d.open = false; });
+        dts.forEach(function (d) { d.open = teacher && d.classList.contains('sol'); });
         s.classList.remove('active');
       });
       show(fromHash ? fromHash - 1 : 0);
       console[window.__overflow.length ? 'warn' : 'log']('OVERFLOW slides: ' + (window.__overflow.join(',') || 'none'));
     }
+  }
+  /* Solutions: closed by default (even if the HTML says <details open>), opened with a clear button.
+     ?teacher opens them all. A summary that only says «الحل» is replaced by the button text. */
+  function initSolutions(teacher) {
+    // Solution slides (titles starting «حل» / «حلّ» / «حلول») whose content is not already inside details.sol:
+    // wrap everything after the <h2> so it is hidden too. «حلقة»/«حلّلوا» do not match (no letter/diacritic may follow),
+    // and «الحل…» titles are NOT matched on purpose: they are teaching slides («الحل: دور دائري», «الحل التراجعي»).
+    $$('section.slide').forEach(function (s) {
+      var h = s.querySelector(':scope > h2');
+      if (!h || !/^\s*(حلول|حلّ?)(?![\u0621-\u0652])/.test(h.textContent) || s.querySelector('details.sol')) return;
+      var d = el('details', 'sol auto'); d.appendChild(el('summary'));
+      while (h.nextSibling) d.appendChild(h.nextSibling);
+      $$('.fragment', d).forEach(function (f) { f.classList.remove('fragment'); }); // whole solution appears on click
+      s.appendChild(d);
+    });
+    $$('details.sol').forEach(function (d) {
+      d.open = teacher;
+      var sm = d.querySelector(':scope > summary');
+      if (!sm) { sm = el('summary'); d.insertBefore(sm, d.firstChild); }
+      if (/^\s*(ال)?حلّ?\s*:?\s*$/.test(sm.textContent)) sm.textContent = '';
+      var b = el('span', 'sol-btn');
+      sm.insertBefore(b, sm.firstChild);
+      var label = function () { b.textContent = d.open ? 'إخفاء الحل ▴' : 'إظهار الحل ▾'; };
+      label(); d.addEventListener('toggle', label);
+    });
+  }
+  function toggleFlag(name) {
+    var q = new URLSearchParams(location.search);
+    if (q.has(name)) q.delete(name); else q.set(name, '');
+    var s = q.toString().replace(/=(?=&|$)/g, '');
+    location.href = location.pathname + (s ? '?' + s : ''); // drop #slide: numbering changes in core mode
   }
   function toggleTheme() {
     var d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? '' : 'dark';

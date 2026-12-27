@@ -15,9 +15,22 @@
   <nav class="track-nav" aria-label="مسارات الدروس">
     <a href="#basics">أساسيات علوم الحاسوب</a>
     <a href="#ds">مبانِ المعطيات</a>
+    <a href="#mocks">امتحانات تجريبية</a>
+    <a href="teacher.html">دليل المعلّم</a>
   </nav>
 </header>
 <main class="wrap" id="app"></main>
+<section class="wrap track" id="mocks">
+  <h2>امتحانات تجريبية <small class="muted">(للطباعة؛ مفتاح التقييم في «وضع المعلّم»)</small></h2>
+  <div class="ulist">
+    <div class="lrow"><a class="lcard" href="mock/m371-1.html"><span class="no">371·1</span><span class="tx"><b>امتحان تجريبي 1 — نموذج 899371</b><span>6 أسئلة في فصلين · ساعتان ونصف</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m371-2.html"><span class="no">371·2</span><span class="tx"><b>امتحان تجريبي 2 — نموذج 899371</b><span>6 أسئلة في فصلين · ساعتان ونصف</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m271-1.html"><span class="no">271·1</span><span class="tx"><b>امتحان تجريبي 1 — نموذج 899271، الفصل الأوّل</b><span>3 أسئلة (سؤالان للإجابة) · مباني معطيات</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m271-2.html"><span class="no">271·2</span><span class="tx"><b>امتحان تجريبي 2 — نموذج 899271، الفصل الأوّل</b><span>3 أسئلة (سؤالان للإجابة) · مباني معطيات</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/moop-1.html"><span class="no">OOP·1</span><span class="tx"><b>امتحان تجريبي 1 — الفصل الثاني: برمجة موجّهة كائنات</b><span>الأسئلة 10–12 (سؤالان للإجابة)</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/moop-2.html"><span class="no">OOP·2</span><span class="tx"><b>امتحان تجريبي 2 — الفصل الثاني: برمجة موجّهة كائنات</b><span>الأسئلة 10–12 (سؤالان للإجابة)</span></span></a></div>
+  </div>
+</section>
 <script>
 (function () {
   var TRACKS = [
@@ -26,9 +39,13 @@
   ];
   var L = window.LESSONS || [], U = window.UNITS || [], app = document.getElementById('app');
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  // Lessons without a homework sheet: banks (…X) and the three exam workshops.
+  var NO_HW = { B25: 1, D17: 1, D24: 1 };
   var card = function (l) {
     var bank = /X$/.test(l.id);
-    return '<a class="lcard' + (bank ? ' bank' : '') + '" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' دقيقة' : '') + '</span></span></a>';
+    var a = '<a class="lcard' + (bank ? ' bank' : '') + '" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' دقيقة' : '') + '</span></span></a>';
+    var hw = (!bank && l.id && !NO_HW[l.id]) ? '<a class="hw" href="homework/' + l.id.toLowerCase() + '-homework.html" title="ورقة واجب للطباعة (10 أسئلة مع حلول مخفية)">ورقة<br>الواجب</a>' : '';
+    return '<div class="lrow">' + a + hw + '</div>';
   };
   app.innerHTML = TRACKS.map(function (t) {
     var items = L.filter(function (l) { return l.track === t.id; });

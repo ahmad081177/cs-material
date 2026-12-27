@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>من الفئة الوارثة إلى الفئة الأساس: أسئلة الاستنتاج</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="23">
+<meta name="lesson:id" content="D23">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="نقرأ شيفرة الفئة الوارثة فنستنتج صفات الفئة الأساس ورؤوس عملياتها ومعدّلات الوصول، ونكتب العمليات البنائية و ToString التي تُنتج مخرجًا معطى مع عدّاد static.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>من الفئة الوارثة إلى الفئة الأساس</h1>
+  <div class="sub">أسئلة الاستنتاج: نرى <span class="en">BBB</span> ونكتب <span class="en">AAA</span></div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D23</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>لم نرَ الفئة <span class="en">Pet</span>... لكننا نعرف عنها الكثير</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+public class Cat : Pet
+{
+    public Cat(string n) : base(n)
+    {
+    }
+    public override string Sound()
+    {
+        return "Meow " + age;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">هذه الشيفرة تُترجَم بنجاح. ماذا <b>يجب</b> أن يكون في <code class="i">Pet</code> ؟</p>
+      <ul class="small">
+        <li class="fragment">عملية بنائية تأخذ <code class="i">string</code>: <code class="i">public Pet(string n)</code></li>
+        <li class="fragment">عملية <code class="i">public virtual string Sound()</code></li>
+        <li class="fragment">صفة <code class="i">age</code> غير خاصة: <code class="i">protected</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">في الامتحان (سؤال 11)</b>بند «ج» (≈8 نقاط): «اكتبوا في <span class="en">AAA</span> الصفات مع معدّلات الوصول ورؤوس العمليات اللازمة لكي تكون <span class="en">BBB</span> سليمة». وبند «أ» (≈9 نقاط): «اكتبوا العمليات البنائية و <span class="en">ToString</span> لكي يُطبع المخرج المعطى».</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">استعمال <b>قائمة فحص</b> لاستنتاج العمليات البنائية التي تحتاجها الفئة الأساس من <code class="i">base(...)</code> ومن غيابها.</li>
+    <li class="fragment">تحديد معدّل الوصول (<code class="i">protected</code>) و <code class="i">static</code> و <code class="i">virtual</code> ونمط الإرجاع لكل صفة وعملية تستعملها الفئة الوارثة.</li>
+    <li class="fragment">قراءة مخرج معطى سطرًا سطرًا واستنتاج القيم الافتراضية وزيادات العدّاد وسلسلة <code class="i">this(...)</code> / <code class="i">base(...)</code>.</li>
+    <li class="fragment">كتابة العمليات البنائية و <code class="i">override ToString()</code> والتحقّق منها بجدول تتبّع للعدّاد.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">نعتمد على</b>الدروس <span class="en">D18–D22</span>: التوريث، <code class="i">base</code>، <code class="i">virtual / override</code>، الصفات <code class="i">static</code>، و <code class="i">ToString</code>.</div>
+</section>
+
+<!-- 4 ========== CHECKLIST 1: CONSTRUCTORS ========== -->
+<section class="slide">
+  <h2>الفحص 1: العمليات البنائية</h2>
+  <div class="cols">
+    <pre class="code sm">
+public class BBB : AAA
+{
+    private string s;
+    public BBB(double d, string s) : base(s, d * 2)
+    {
+        this.s = s;
+    }
+    public BBB()
+    {
+        s = "";
+    }
+}
+    </pre>
+    <div>
+      <p class="small fragment"><b>(1)</b> <code class="i">base(s, d * 2)</code>: الأول <code class="i">string</code> والثاني <code class="i">double</code> ← في <span class="en">AAA</span>:<br><code class="i">public AAA(string a, double b)</code></p>
+      <p class="small fragment"><b>(2)</b> <code class="i">BBB()</code> بلا <code class="i">: base(...)</code> ← المترجم يضيف <code class="i">: base()</code> بصمت ← في <span class="en">AAA</span>:<br><code class="i">public AAA()</code></p>
+      <div class="callout warn fragment small"><b class="h">انتبهوا</b>عملية بنائية تبدأ بـ <code class="i">: this(...)</code> لا تستدعي <span class="en">AAA</span> مباشرة. نتبع السلسلة داخل <span class="en">BBB</span> حتى نصل إلى العملية التي تستدعي <span class="en">AAA</span>.</div>
+      <p class="tiny muted fragment">وإذا لم تكتب <span class="en">BBB</span> أي عملية بنائية، يضيف المترجم <code class="i">BBB()</code> خفيّة تستدعي <code class="i">base()</code>، فنحتاج <code class="i">AAA()</code> أيضًا.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ========== CHECKLIST 2: FIELDS ========== -->
+<section class="slide">
+  <h2>الفحص 2: الصفات (اسم مباشر، اسم الفئة، أو عملية <span class="en">Get</span>)</h2>
+  <div class="cols">
+    <pre class="code sm">
+// inside class BBB : AAA
+public int Next()
+{
+    return num + 1;
+}
+public int Twice()
+{
+    return AAA.c * 2;
+}
+public string Who()
+{
+    return GetName();
+}
+    </pre>
+    <div>
+      <p class="small fragment"><b>(1)</b> <code class="i">num</code> بالاسم وغير معرَّفة في <span class="en">BBB</span> ← صفة في <span class="en">AAA</span> <b>ليست</b> <code class="i">private</code>: <code class="i">protected int num;</code></p>
+      <p class="small fragment"><b>(2)</b> <code class="i">AAA.c</code> (اسم الفئة ثم نقطة) ← صفة <code class="i">static</code>: <code class="i">protected static int c;</code></p>
+      <p class="small fragment"><b>(3)</b> <code class="i">GetName()</code> عملية وليست صفة ← <code class="i">public string GetName()</code>. الصفة نفسها (مثلًا <code class="i">name</code>) يمكن أن تبقى <code class="i">private</code>.</p>
+      <div class="callout fragment small"><b class="h">النمط من الاستعمال</b><code class="i">num + 1</code> تُرجَع من عملية <code class="i">int</code> ← نختار <code class="i">int</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== CHECKLIST 3: METHODS ========== -->
+<section class="slide">
+  <h2>الفحص 3: العمليات (<span class="en">override</span>، <span class="en">base.M</span>، تحميل زائد)</h2>
+  <div class="cols">
+    <pre class="code sm">
+// inside class BBB : AAA
+public override int Calc(int v)
+{
+    return base.Calc(v) * 2;
+}
+public int Size()
+{
+    return 5;
+}
+public bool IsOk()
+{
+    return this.Size(3);
+}
+    </pre>
+    <div>
+      <p class="small fragment"><b>(1)</b> <code class="i">override</code> ← في <span class="en">AAA</span> عملية افتراضية بالاسم والبارامترات ونمط الإرجاع ومعدّل الوصول نفسها: <code class="i">public virtual int Calc(int v)</code></p>
+      <p class="small fragment"><b>(2)</b> <code class="i">base.Calc(v)</code> ← <code class="i">Calc(int)</code> موجودة في <span class="en">AAA</span> (هي نفسها من (1)).</p>
+      <p class="small fragment"><b>(3)</b> <code class="i">this.Size(3)</code>: في <span class="en">BBB</span> توجد <code class="i">Size()</code> <b>بلا</b> بارامترات فقط ← في <span class="en">AAA</span> <span class="term">تحميل زائد<span class="en">overload</span></span> <code class="i">Size(int)</code>.</p>
+      <p class="small fragment"><b>(4)</b> نتيجتها تُرجَع من عملية <code class="i">bool</code> ← <code class="i">public bool Size(int k)</code> (وليس <code class="i">int</code> مثل <code class="i">Size()</code>!).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== CHECKLIST TABLE ========== -->
+<section class="slide">
+  <h2>قائمة الفحص كاملة: ما نراه في <span class="en">BBB</span> ← ما نكتبه في <span class="en">AAA</span></h2>
+  <table class="cmp small">
+    <tr><th>ما نراه في <span class="en">BBB</span></th><th>ما نكتبه في <span class="en">AAA</span></th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">: base(x, y)</code></td><td>عملية بنائية بأنماط البارامترات نفسها وبالترتيب نفسه</td></tr>
+    <tr class="fragment"><td>بنائية بلا <code class="i">base</code> ولا <code class="i">this</code> (أو لا بنائية أبدًا)</td><td class="ltr"><code class="i">public AAA()</code></td></tr>
+    <tr class="fragment"><td>صفة تُستعمل باسمها</td><td><code class="i">protected</code> + النمط من الاستعمال</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">AAA.x</code> / <code class="i">AAA.M()</code></td><td><code class="i">static</code> (صفة <code class="i">protected static</code> أو عملية <code class="i">public static</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">public override T M(...)</code></td><td class="ltr"><code class="i">public virtual T M(...)</code></td></tr>
+    <tr class="fragment"><td><code class="i">base.M(...)</code> أو <code class="i">M(...)</code> غير معرَّفة في <span class="en">BBB</span></td><td>رأس <code class="i">M</code> بالبارامترات المناسبة</td></tr>
+    <tr class="fragment"><td>استدعاء لا يطابق بارامترات عملية <span class="en">BBB</span></td><td>تحميل زائد في <span class="en">AAA</span></td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">نمط الإرجاع من الاستعمال</b>داخل <code class="i">if</code> أو مع <code class="i">&amp;&amp;</code> أو يُرجَع من عملية <code class="i">bool</code> ← <code class="i">bool</code>. يُسنَد إلى <code class="i">int</code> أو يُقارَن بـ <code class="i">&gt;</code> ← <code class="i">int</code>. ما يُستدعى بلا استعمال للنتيجة ← <code class="i">void</code> مقبول.</div>
+</section>
+
+<!-- 8 ========== EXAMPLE 1: WALK ========== -->
+<section class="slide">
+  <h2>مثال 1: ماذا يجب أن يكون في <span class="en">PPP</span>؟ <span class="lvl l1">سهل</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm lnum" data-walk="4|8|9|11|11|13"
+         data-caps="base(x) و x من نوع int ← PPP(int)|QQQ() بلا base ← تُستدعى PPP() ضمنيًّا|override int Calc() ← في PPP: public virtual int Calc()|base.Calc() ← هي نفسها Calc() الافتراضية في PPP|a غير معرَّفة في QQQ وتُستعمل بالاسم ← protected int a في PPP|PPP.max ← static، والناتج int ← protected static int max">
+public class QQQ : PPP
+{
+    private int k;
+    public QQQ(int x, int k) : base(x)
+    {
+        this.k = k;
+    }
+    public QQQ() { k = 1; }
+    public override int Calc()
+    {
+        return base.Calc() * k + a;
+    }
+    public int Gap() { return PPP.max - k; }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout"><b class="h">جرّبوا قبل أن نكشف</b>مرّوا على الأسطر واحدًا واحدًا بقائمة الفحص، واكتبوا في الدفتر: الصفات، العمليات البنائية، رؤوس العمليات.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== EXAMPLE 1: ANSWER ========== -->
+<section class="slide">
+  <h2>مثال 1: الحل</h2>
+  <div class="cols">
+    <pre class="code sm">
+public class PPP
+{
+    protected int a;
+    protected static int max;
+    public PPP() {...}
+    public PPP(int x) {...}
+    public virtual int Calc() {...}
+}
+    </pre>
+    <table class="cmp small">
+      <tr><th>السطر في <span class="en">QQQ</span></th><th>ما أضفناه</th></tr>
+      <tr class="fragment"><td>4: <code class="i">base(x)</code></td><td class="ltr"><code class="i">PPP(int x)</code></td></tr>
+      <tr class="fragment"><td>8: بلا <code class="i">base</code></td><td class="ltr"><code class="i">PPP()</code></td></tr>
+      <tr class="fragment"><td>9 + 11: <code class="i">override</code>، <code class="i">base.Calc()</code></td><td class="ltr"><code class="i">virtual int Calc()</code></td></tr>
+      <tr class="fragment"><td>11: <code class="i">a</code></td><td class="ltr"><code class="i">protected int a</code></td></tr>
+      <tr class="fragment"><td>13: <code class="i">PPP.max</code></td><td class="ltr"><code class="i">protected static int max</code></td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">لا حاجة إلى</b>تنفيذ العمليات (الجسم <code class="i">{...}</code> يكفي)، ولا إلى صفات لا تستعملها <span class="en">QQQ</span>. لكن كل ما تستعمله يجب أن يكون موجودًا.</div>
+</section>
+
+<!-- 10 ========== EXAMPLE 2: WALK ========== -->
+<section class="slide">
+  <h2>مثال 2: سلسلة <span class="en">this</span> وعملية <span class="en">static</span> وتحميل زائد <span class="lvl l2">متوسط</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs lnum" data-walk="4|8|9|12|12|17|18"
+         data-caps="base(s, 0) ← XXX(string, int)|this(...) تذهب إلى السطر 4 الذي يستدعي base ← لا نحتاج XXX()|override void Show(int) ← public virtual void Show(int n)|name.Length ← name صفة protected من نوع string|GetId() عملية تُقارَن بعدد ← public int GetId()|XXX.Total() يُسنَد إلى int ← public static int Total()|Price(t) داخل if وفي YYY توجد Price() فقط ← public bool Price(int x)">
+public class YYY : XXX
+{
+    private double rate;
+    public YYY(string s, double rate) : base(s, 0)
+    {
+        this.rate = rate;
+    }
+    public YYY(double rate) : this("none", rate) { }
+    public override void Show(int n)
+    {
+        base.Show(n + 1);
+        if (name.Length &gt; GetId())
+            Console.WriteLine(rate);
+    }
+    public double Price()
+    {
+        int t = XXX.Total();
+        if (this.Price(t)) return rate * t;
+        return 0;
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout"><b class="h">ثلاثة أشياء جديدة</b>(1) بنائية تبدأ بـ <code class="i">this(...)</code>.<br>(2) استدعاء <code class="i">XXX.Total()</code> باسم الفئة.<br>(3) <code class="i">Price</code> باسم موجود في <span class="en">YYY</span> لكن ببارامتر.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== EXAMPLE 2: ANSWER ========== -->
+<section class="slide">
+  <h2>مثال 2: الحل والفخاخ</h2>
+  <div class="cols">
+    <pre class="code sm">
+public class XXX
+{
+    protected string name;
+    private int id;          // optional
+    public XXX(string name, int id) {...}
+    public virtual void Show(int n) {...}
+    public int GetId() {...}
+    public static int Total() {...}
+    public bool Price(int x) {...}
+}
+    </pre>
+    <div>
+      <div class="callout warn fragment small"><b class="h">فخ 1: لا نضيف <code class="i">XXX()</code></b><code class="i">YYY(double)</code> تستدعي <code class="i">this("none", rate)</code>، وهذه تستدعي <code class="i">base(s, 0)</code>. لا توجد بنائية في <span class="en">YYY</span> تستدعي <code class="i">base()</code>.</div>
+      <div class="callout warn fragment small"><b class="h">فخ 2: <code class="i">GetId()</code> وليست صفة</b><span class="en">YYY</span> لا تلمس <code class="i">id</code> مباشرة، فيمكن أن تبقى <code class="i">private</code>. المطلوب هو العملية.</div>
+      <div class="callout warn fragment small"><b class="h">فخ 3: <code class="i">Price(int)</code> تُرجِع <code class="i">bool</code></b>مع أن <code class="i">Price()</code> في <span class="en">YYY</span> تُرجِع <code class="i">double</code>. التحميل الزائد يسمح بأنماط إرجاع مختلفة.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== COMMON MISTAKES PART 1 ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في أسئلة «اكتبوا رؤوس <span class="en">AAA</span>»</h2>
+  <table class="cmp small">
+    <tr><th>الخطأ</th><th>لماذا لا تُترجَم <span class="en">BBB</span>؟</th></tr>
+    <tr class="fragment"><td><code class="i">private int num;</code> مع أن <span class="en">BBB</span> تكتب <code class="i">num</code></td><td>الصفة الخاصة موجودة في الكائن لكن لا يُسمح باسمها في الفئة الوارثة ← <code class="i">protected</code></td></tr>
+    <tr class="fragment"><td>نسيان <code class="i">public AAA()</code></td><td>بنائية في <span class="en">BBB</span> بلا <code class="i">base(...)</code> تستدعي <code class="i">AAA()</code> ضمنيًّا</td></tr>
+    <tr class="fragment"><td><code class="i">public int Size(int k)</code> وهي تُستعمل في <code class="i">return</code> من عملية <code class="i">bool</code></td><td>لا تحويل ضمني من <code class="i">int</code> إلى <code class="i">bool</code></td></tr>
+    <tr class="fragment"><td><code class="i">protected int c;</code> و <span class="en">BBB</span> تكتب <code class="i">AAA.c</code></td><td>صفة غير <code class="i">static</code> تحتاج كائنًا ← <code class="i">protected static int c;</code></td></tr>
+    <tr class="fragment"><td>نسيان <code class="i">virtual</code>، أو <code class="i">protected virtual</code> مقابل <code class="i">public override</code></td><td><code class="i">override</code> يحتاج عملية افتراضية بالرأس نفسه ومعدّل الوصول نفسه</td></tr>
+  </table>
+</section>
+
+<!-- 13 ========== PART 2: METHOD ========== -->
+<section class="slide">
+  <h2>الجزء الثاني: «معطى الكود والمخرج، اكتبوا البنائيات و <span class="en">ToString</span>»</h2>
+  <ol class="small">
+    <li class="fragment"><b>لكل <code class="i">new</code></b>: أيّ عملية بنائية يستدعي (عدد البارامترات وأنماطها)؟</li>
+    <li class="fragment"><b>لكل سطر مخرج</b>: قيمة ظهرت ولم نمرّرها ← <b>قيمة افتراضية</b> نكتبها في البنائية (مثلًا 10).</li>
+    <li class="fragment"><b>العدّاد <code class="i">static</code></b>: هل زاد بعد هذا الـ <code class="i">new</code>؟ نعم ← السلسلة تمرّ بالبنائية التي تزيده. لا ← تتجنّبها.</li>
+    <li class="fragment"><b>السلسلة</b>: <code class="i">this(...)</code> داخل الفئة نفسها، <code class="i">base(...)</code> إلى الأساس. عدّاد <code class="i">private static</code> لا يتغيّر إلا داخل الأساس.</li>
+    <li class="fragment"><b><code class="i">ToString</code> الوارثة</b>: <code class="i">base.ToString()</code> + الجزء الجديد، بالمسافات والفواصل حرفًا بحرف.</li>
+    <li class="fragment"><b>التحقّق</b>: جدول تتبّع للعدّاد على الكود المعطى، مرة ثانية من البداية.</li>
+  </ol>
+  <div class="callout warn fragment small"><b class="h">قاعدة الامتحان</b>لا نضيف عمليات أخرى ولا نغيّر ما هو معطى (إجابة فيها عمليات إضافية لا تأخذ نقاطًا).</div>
+</section>
+
+<!-- 14 ========== EXAMPLE 3: GIVEN ========== -->
+<section class="slide">
+  <h2>مثال 3: <span class="en">Box</span> و <span class="en">GiftBox</span> <span class="lvl l2">متوسط</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+public class Box
+{
+    private static int count = 0;
+    protected int size;
+    public Box() ... {...}
+    public Box(int size) {...}
+    public override string ToString()
+    { return "#" + count + " size=" + size; }
+}
+public class GiftBox : Box
+{
+    private string color;
+    public GiftBox(int size, string color) ... {...}
+    public GiftBox(string color) ... {...}
+    public override string ToString() {...}
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Box b1 = new Box();
+Console.WriteLine(b1);
+Box b2 = new Box(4);
+Console.WriteLine(b2);
+Box b3 = new GiftBox(6, "red");
+Console.WriteLine(b3);
+Box b4 = new GiftBox("blue");
+Console.WriteLine(b4);
+Console.WriteLine(b1);
+      </pre>
+      <div class="out">#1 size=10
+#2 size=4
+#3 size=6 color=red
+#4 size=10 color=blue
+#4 size=10</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== EXAMPLE 3: TRACE ========== -->
+<section class="slide">
+  <h2>مثال 3: نقرأ المخرج سطرًا سطرًا (جدول العدّاد)</h2>
+  <table class="trace sm">
+    <tr><th>الأمر</th><th>ماذا نقرأ من المخرج؟</th><th>سلسلة البنائيات</th><th>count</th></tr>
+    <tr><td class="ltr"><code class="i">new Box()</code></td><td>العدّاد زاد، و <code class="i">size=10</code> لم نمرّرها ← قيمة افتراضية 10</td><td class="ltr"><code class="i">Box() → Box(10)</code></td><td class="chg">1</td></tr>
+    <tr><td class="ltr"><code class="i">new Box(4)</code></td><td>العدّاد زاد ← <code class="i">Box(int)</code> تزيده</td><td class="ltr"><code class="i">Box(4)</code></td><td class="chg">2</td></tr>
+    <tr><td class="ltr"><code class="i">new GiftBox(6, "red")</code></td><td>زاد، <code class="i">size=6</code> ← نمرّر 6 إلى الأساس</td><td class="ltr"><code class="i">GiftBox(6,"red") → Box(6)</code></td><td class="chg">3</td></tr>
+    <tr><td class="ltr"><code class="i">new GiftBox("blue")</code></td><td>زاد، <code class="i">size=10</code> افتراضية</td><td class="ltr"><code class="i">GiftBox("blue") → GiftBox(10,"blue") → Box(10)</code></td><td class="chg">4</td></tr>
+    <tr><td class="ltr"><code class="i">WriteLine(b1)</code></td><td><code class="i">#4</code> وليس <code class="i">#1</code>: العدّاد <b>واحد</b> لكل الكائنات</td><td>—</td><td>4</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">لماذا الزيادة في <code class="i">Box(int)</code>؟</b>كل الكائنات الأربعة زادت العدّاد، وكل السلاسل تنتهي في <code class="i">Box(int)</code>. ثم إن <code class="i">count</code> صفة <code class="i">private</code> فلا تستطيع <span class="en">GiftBox</span> أن تزيدها.</div>
+</section>
+
+<!-- 16 ========== EXAMPLE 3: SOLUTION ========== -->
+<section class="slide">
+  <h2>مثال 3: الحل</h2>
+  <div class="cols">
+    <pre class="code xs">
+// in Box
+public Box() : this(10)
+{
+}
+public Box(int size)
+{
+    this.size = size;
+    count++;
+}
+    </pre>
+    <pre class="code xs">
+// in GiftBox
+public GiftBox(int size, string color) : base(size)
+{
+    this.color = color;
+}
+public GiftBox(string color) : this(10, color)
+{
+}
+public override string ToString()
+{
+    return base.ToString() + " color=" + color;
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li class="fragment">حلّ آخر صحيح: <code class="i">Box() { size = 10; count++; }</code> دون سلسلة. المهم أن يزيد العدّاد مرة <b>واحدة</b> لكل كائن.</li>
+    <li class="fragment"><code class="i">base.ToString()</code> تطبع <code class="i">count</code> الخاصة نيابةً عنّا: لا نستطيع كتابة <code class="i">count</code> في <span class="en">GiftBox</span>.</li>
+  </ul>
+</section>
+
+<!-- 17 ========== EXAMPLE 4: GIVEN ========== -->
+<section class="slide">
+  <h2>مثال 4: عدّاد لا يزيد دائمًا <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+public class Player
+{
+    private static int total = 0;
+    protected int goals;
+    public Player() ... {...}
+    public Player(int goals) {...}
+    public override string ToString()
+    { return "total=" + total + " goals=" + goals; }
+}
+public class Captain : Player
+{
+    private char team;
+    public Captain(int goals, char team) ... {...}
+    public Captain(char team) ... {...}
+    public override string ToString() {...}
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Player p1 = new Player(5);
+Console.WriteLine(p1);
+Player p2 = new Player();
+Console.WriteLine(p2);
+Player p3 = new Captain(8, 'B');
+Console.WriteLine(p3);
+Player p4 = new Captain('C');
+Console.WriteLine(p4);
+      </pre>
+      <div class="out">total=0 goals=5
+total=1 goals=0
+total=1 goals=8 team=B
+total=2 goals=0 team=C</div>
+      <p class="small fragment">لاحظوا: بعد <code class="i">new Player(5)</code> بقي العدّاد 0!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== EXAMPLE 4: TRACE ========== -->
+<section class="slide">
+  <h2>مثال 4: جدول العدّاد والقرارات</h2>
+  <table class="trace sm">
+    <tr><th>الأمر</th><th>ماذا نقرأ من المخرج؟</th><th>القرار</th><th>total</th></tr>
+    <tr><td class="ltr"><code class="i">new Player(5)</code></td><td>العدّاد لم يزد</td><td><code class="i">Player(int)</code> <b>لا</b> تزيد العدّاد</td><td>0</td></tr>
+    <tr><td class="ltr"><code class="i">new Player()</code></td><td>زاد، و <code class="i">goals=0</code></td><td><code class="i">Player()</code> تزيده، و <code class="i">goals</code> تبقى 0</td><td class="chg">1</td></tr>
+    <tr><td class="ltr"><code class="i">new Captain(8, 'B')</code></td><td>لم يزد، و <code class="i">goals=8</code></td><td><code class="i">: base(goals)</code> ← <code class="i">Player(int)</code></td><td>1</td></tr>
+    <tr><td class="ltr"><code class="i">new Captain('C')</code></td><td>زاد، و <code class="i">goals=0</code></td><td><code class="i">: base()</code> ← <code class="i">Player()</code></td><td class="chg">2</td></tr>
+  </table>
+  <div class="callout bad fragment small"><b class="h">الفخ</b>لو كتبنا <code class="i">Captain(char team) : this(0, team)</code> لمرّت السلسلة بـ <code class="i">Player(0)</code> التي لا تزيد العدّاد، فيُطبع <code class="i">total=1</code> في السطر الرابع بدل <code class="i">total=2</code>.</div>
+</section>
+
+<!-- 19 ========== EXAMPLE 4: SOLUTION ========== -->
+<section class="slide">
+  <h2>مثال 4: الحل</h2>
+  <div class="cols">
+    <pre class="code xs">
+// in Player
+public Player() : this(0)
+{
+    total++;
+}
+public Player(int goals)
+{
+    this.goals = goals;
+}
+    </pre>
+    <pre class="code xs">
+// in Captain
+public Captain(int goals, char team) : base(goals)
+{
+    this.team = team;
+}
+public Captain(char team) : base()
+{
+    this.team = team;
+}
+public override string ToString()
+{
+    return base.ToString() + " team=" + team;
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">Player()</code>: تُنفَّذ <code class="i">Player(0)</code> أولًا ثم <code class="i">total++</code>. (ويصحّ أيضًا <code class="i">{ goals = 0; total++; }</code>.)</li>
+    <li class="fragment">في <code class="i">Captain(char)</code> يمكن حذف <code class="i">: base()</code>: المترجم يضيفه. نكتبه ليظهر قرارنا للمصحّح.</li>
+  </ul>
+</section>
+
+<!-- 20 ========== COMMON MISTAKES PART 2 ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في أسئلة «اكتبوا البنائيات لهذا المخرج»</h2>
+  <table class="cmp small">
+    <tr><th>الخطأ</th><th>النتيجة</th></tr>
+    <tr class="fragment"><td><code class="i">count++</code> في <code class="i">Box()</code> <b>و</b> في <code class="i">Box(int)</code> مع <code class="i">Box() : this(10)</code></td><td>الكائن يُعدّ مرتين</td></tr>
+    <tr class="fragment"><td><code class="i">count++</code> في بنائية الفئة الوارثة</td><td>العدّاد <code class="i">private</code> في الأساس ← خطأ برمجيّ (ولا نغيّر المعطى)</td></tr>
+    <tr class="fragment"><td><code class="i">this(...)</code> بدل <code class="i">base(...)</code> أو العكس دون فحص العدّاد</td><td>السلسلة تمرّ ببنائية خاطئة ← رقم خاطئ في المخرج</td></tr>
+    <tr class="fragment"><td>إعادة كتابة <code class="i">ToString</code> الوارثة كاملة بدل <code class="i">base.ToString()</code></td><td>لا نستطيع الوصول إلى <code class="i">count</code> الخاصة</td></tr>
+    <tr class="fragment"><td>مسافة أو فاصلة ناقصة: <code class="i">"color="</code> بدل <code class="i">" color="</code></td><td>المخرج لا يطابق حرفًا بحرف</td></tr>
+  </table>
+</section>
+
+<!-- 21 ========== EXAM 1 (Q11c) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 1 <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">الفئة <code class="i">KKK</code> ترث من <code class="i">JJJ</code>. اكتبوا في <code class="i">JJJ</code> الصفات (مع معدّلات الوصول) ورؤوس العمليات اللازمة لكي تكون <code class="i">KKK</code> سليمة. لا حاجة لتنفيذ العمليات.</p>
+  <div class="cols">
+    <pre class="code xs">
+public class KKK : JJJ
+{
+    private string tag;
+    public KKK(string tag) : base(tag.Length)
+    {
+        this.tag = tag;
+    }
+    public KKK() { tag = ""; }
+    public override string Info(char c)
+    {
+        return base.Info(c) + tag + level;
+    }
+    public bool Ok()
+    {
+        return JJJ.limit &gt; level &amp;&amp; this.Ok(tag);
+    }
+    public int Half() { return Sum(3) / 2; }
+}
+    </pre>
+    <details class="sol"><summary>الحل</summary>
+      <pre class="code xs">
+public class JJJ
+{
+    protected int level;
+    protected static int limit;
+    public JJJ() {...}
+    public JJJ(int n) {...}
+    public virtual string Info(char c) {...}
+    public bool Ok(string s) {...}
+    public int Sum(int k) {...}
+}
+      </pre>
+      <p class="tiny"><code class="i">tag.Length</code> عدد ← <code class="i">JJJ(int)</code>. <code class="i">this.Ok(tag)</code> مع <code class="i">&amp;&amp;</code> ← <code class="i">bool Ok(string)</code>. <code class="i">Sum(3) / 2</code> يُرجَع من عملية <code class="i">int</code> ← <code class="i">int Sum(int)</code>.</p>
+    </details>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 ج.</div>
+</section>
+
+<!-- 22 ========== EXAM 2 (Q11a) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 2 <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">اكتبوا العمليات البنائية في الفئتين و <code class="i">ToString</code> في <code class="i">Vip</code> لكي يُطبع المخرج المكتوب في التعليقات. لا تضيفوا عمليات أخرى.</p>
+  <div class="cols">
+    <pre class="code xxs">
+public class Ticket
+{
+    private static int sold = 0;
+    protected int price;
+    public Ticket() ... {...}
+    public Ticket(int price) ... {...}
+    public override string ToString()
+    { return sold + ": " + price; }
+}
+public class Vip : Ticket
+{
+    private int seat;
+    public Vip(int price, int seat) ... {...}
+    public Vip(int seat) ... {...}
+    public override string ToString() {...}
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+Ticket t1 = new Ticket();
+Console.WriteLine(t1);   // 1: 20
+Ticket t2 = new Vip(50, 7);
+Console.WriteLine(t2);   // VIP 2: 50 seat 7
+Ticket t3 = new Vip(3);
+Console.WriteLine(t3);   // VIP 3: 100 seat 3
+Ticket t4 = new Ticket(35);
+Console.WriteLine(t4);   // 4: 35
+Console.WriteLine(t1);   // 4: 20
+      </pre>
+      <details class="sol"><summary>الحل</summary>
+        <pre class="code xxs">
+public Ticket() : this(20) { }
+public Ticket(int price)
+{ this.price = price; sold++; }
+public Vip(int price, int seat) : base(price)
+{ this.seat = seat; }
+public Vip(int seat) : this(100, seat) { }
+public override string ToString()
+{ return "VIP " + base.ToString() + " seat " + seat; }
+        </pre>
+        <p class="tiny">كل كائن زاد العدّاد ← الزيادة في <code class="i">Ticket(int)</code> التي تنتهي عندها كل السلاسل. 20 و 100 قيم افتراضية.</p>
+      </details>
+    </div>
+  </div>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 11 أ.</div>
+</section>
+
+<!-- 23 ========== EXAM 3 (find the errors) ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان 3: صحّحوا إجابة طالب <span class="lvl l2">متوسط</span></h2>
+  <p class="small">كتب طالب الفئة <code class="i">MMM</code> لكي تُترجَم <code class="i">NNN</code>. جدوا <b>خمسة</b> أخطاء وصحّحوها.</p>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+public class NNN : MMM
+{
+    public NNN(int a) : base(a, a) { }
+    public NNN() { }
+    public override int F()
+    { return base.F() + x + MMM.y; }
+    public bool G() { return this.G(1) &gt; 0; }
+}
+      </pre>
+      <pre class="code xxs">
+// student's answer
+public class MMM
+{
+    private int x;
+    protected int y;
+    public MMM(int a, int b) {...}
+    public int F() {...}
+    public bool G(int k) {...}
+}
+      </pre>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <ol class="tiny">
+        <li><code class="i">private int x</code> ← <code class="i">protected int x</code> (تُستعمل بالاسم).</li>
+        <li><code class="i">protected int y</code> ← <code class="i">protected static int y</code> (<code class="i">MMM.y</code>).</li>
+        <li>ينقص <code class="i">public MMM()</code> (لأجل <code class="i">NNN()</code>).</li>
+        <li><code class="i">public int F()</code> ← <code class="i">public virtual int F()</code>.</li>
+        <li><code class="i">bool G(int k)</code> ← <code class="i">int G(int k)</code>: النتيجة تُقارَن بـ <code class="i">&gt; 0</code>، والمقارنة هي التي تعطي <code class="i">bool</code>.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">في <code class="i">AAA</code> عملية بنائية واحدة فقط: <code class="i">public AAA(int n)</code>. وفي <code class="i">BBB : AAA</code> كتبنا <code class="i">public BBB() { }</code>. ماذا يحدث؟</div>
+    <button class="opt">تُترجَم وتعمل، و <code class="i">n</code> تأخذ 0</button>
+    <button class="opt">خطأ برمجيّ: <code class="i">BBB()</code> تستدعي <code class="i">AAA()</code> ضمنيًّا وهي غير موجودة</button>
+    <button class="opt">تُترجَم، لكن يحدث خطأ أثناء التشغيل</button>
+    <div class="why callout ok">بنائية بلا <code class="i">: base(...)</code> تعني <code class="i">: base()</code>. لا توجد <code class="i">AAA()</code> ← خطأ برمجيّ. الحل: <code class="i">: base(0)</code> في <span class="en">BBB</span>، أو إضافة <code class="i">AAA()</code>.</div>
+  </div>
+</section>
+
+<!-- 25 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><code class="i">base(x, y)</code> ← بنائية في الأساس بالأنماط نفسها. بنائية بلا <code class="i">base</code> ولا <code class="i">this</code> ← <code class="i">AAA()</code>. ونتبع سلاسل <code class="i">this(...)</code> حتى النهاية.</li>
+    <li>صفة باسمها ← <code class="i">protected</code>. <code class="i">AAA.x</code> ← <code class="i">static</code>. عملية <code class="i">GetX()</code> ← الصفة قد تبقى <code class="i">private</code>.</li>
+    <li><code class="i">override</code> ← <code class="i">virtual</code> بالرأس نفسه. استدعاء ببارامترات أخرى ← تحميل زائد، ونمط إرجاعه من طريقة استعماله.</li>
+    <li>سؤال المخرج: لكل سطر نقرأ القيم الافتراضية وتغيّر العدّاد، فنقرّر <code class="i">this(...)</code> أم <code class="i">base(...)</code>.</li>
+    <li><code class="i">ToString</code> الوارثة = <code class="i">base.ToString()</code> + الجزء الجديد. ونتحقّق دائمًا بجدول للعدّاد.</li>
+  </ul>
+</section>
+
+<!-- 26 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <div class="cols wide-l">
+    <ol class="small">
+      <li><span class="lvl l1">سهل</span> اكتبوا في <code class="i">SSS</code> الصفات ورؤوس العمليات اللازمة لكي تُترجَم <code class="i">TTT</code> (جانبًا).</li>
+      <li><span class="lvl l2">متوسط</span> في المثال 4 نكتب <code class="i">Captain(char team) : this(0, team)</code>. ماذا يُطبع في السطر الرابع؟</li>
+      <li><span class="lvl l2">متوسط</span> في نهاية المثال 3 نضيف <code class="i">new GiftBox(2, "green")</code> ثم <code class="i">Console.WriteLine(b2)</code>. ماذا يُطبع؟</li>
+      <li><span class="lvl l2">متوسط</span> في المثال 2 نحذف <code class="i">: this("none", rate)</code>. ماذا يجب أن نضيف إلى <code class="i">XXX</code>؟</li>
+      <li><span class="lvl l3">صعب</span> اكتبوا فئة <code class="i">Z : W</code> تُجبر <code class="i">W</code> على: <code class="i">protected double w</code>، <code class="i">protected static int n</code>، <code class="i">W(double)</code>، <code class="i">virtual int Speed()</code>، <code class="i">bool Speed(int)</code>.</li>
+    </ol>
+    <pre class="code xxs">
+public class TTT : SSS
+{
+    public TTT() : base(1, "a") { }
+    public override bool Check()
+    { return base.Check() || n &gt; 0; }
+    public int Twice() { return 2 * SSS.k; }
+}
+    </pre>
+  </div>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols">
+      <div class="tiny">
+        <p><b>(1)</b> <code class="i">protected int n; protected static int k; public SSS(int x, string s); public virtual bool Check()</code>. لا حاجة إلى <code class="i">SSS()</code>.</p>
+        <p><b>(2)</b> <code class="i">total=1 goals=0 team=C</code> (السلسلة تمرّ بـ <code class="i">Player(0)</code>).</p>
+        <p><b>(3)</b> <code class="i">#5 size=4</code>. <b>(4)</b> <code class="i">public XXX()</code>.</p>
+      </div>
+      <pre class="code xxs">
+// (5) one possible answer
+public class Z : W
+{
+    public Z(double w) : base(w) { }
+    public override int Speed()
+    { return base.Speed() + W.n; }
+    public bool Fast()
+    { return w &gt; 10 &amp;&amp; this.Speed(3); }
+}
+      </pre>
+    </div>
+  </details>
+</section>
+
+</body>
+</html>

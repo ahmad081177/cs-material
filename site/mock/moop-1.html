@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امتحان تجريبي 1 — الفصل الثاني: برمجة موجّهة كائنات (نموذج 899271)</title>
+<!--
+  Mock exam, paper 899271, Chapter 2, OOP track (questions 10-12, answer 2 of 3, 25 points each).
+  Format and script copied from site/homework/b07-homework.html.
+  Student view: solutions hidden behind «إظهار الحل»; printing hides them completely.
+  Teacher view: add ?teacher to the URL -> all solutions open and they are printed (answer key).
+  Self-check: tools/verify/mock/moop-1.cs ; compile-error claims: tools/verify/must-fail/moop1-*.cs
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+  /* mock-exam additions */
+  ol.qs{counter-reset:q 9}
+  ol.qs>li{break-inside:auto}
+  .cover{border:2px solid var(--brand);border-radius:10px;padding:10px 16px;margin:0 0 16px;background:#f7f9fd}
+  .cover h2{margin:0 0 6px;font-size:18px;color:var(--brand)}
+  .cover ul{margin:4px 0;padding-inline-start:20px}
+  .part{margin:10px 0 4px}
+  .part>b:first-child{color:var(--brand)}
+  .pts{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;vertical-align:middle}
+  table.key{border-collapse:collapse;font-size:13px;margin:6px 0}
+  table.key th,table.key td{border:1px solid #9aa3b2;padding:2px 8px;text-align:right;vertical-align:top}
+  table.key th{background:#f2f4f8}
+  h4{margin:10px 0 2px;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>امتحان تجريبي 1 — الفصل الثاني: برمجة موجّهة كائنات (نموذج 899271)</h1>
+    <div class="sub">مسار برمجة موجّهة كائنات (بلغة #C) · الأسئلة 10–12 · الوقت: ساعة و 45 دقيقة تقريبًا · 50 درجة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+
+<div class="cover">
+  <h2>تعليمات</h2>
+  <ul>
+    <li><b>أجيبوا عن سؤالين من الأسئلة 10–12.</b> لكلّ سؤال 25 درجة (المجموع 50 درجة).</li>
+    <li>الوقت المقترح: ساعة و 45 دقيقة تقريبًا (نحو 50 دقيقة لكلّ سؤال، وبعض الدقائق للمراجعة).</li>
+    <li>اكتبوا جميع البرامج بلغة #C. لن تُخصم درجات إذا كتبتم حرفًا كبيرًا بدلًا من حرف صغير أو بالعكس.</li>
+    <li>في كلّ سؤال يُطلب فيه المُخرَج: إذا لم يكن الكود سليمًا، اذكروا ذلك واشرحوا لماذا.</li>
+    <li>الأسئلة في هذا النموذج ترد بصيغة الجمع، ورغم ذلك يجب على كلّ طالبة وطالب الإجابة عنها بشكل فرديّ.</li>
+  </ul>
+</div>
+
+<ol class="qs">
+
+<!-- ===================================================== Q10 ===================================================== -->
+<li>
+  <div class="qh">مصابيح: عمليّات بنائيّة، ToString ومخطّط هرميّ <span class="pts">25 درجة</span> <span class="type">عمليّات بنائيّة + مُخرَج</span></div>
+  أمامكم عنوانا الفئتين <code>Lamp</code> (مصباح) وَ <code>SmartLamp</code> (مصباح ذكيّ)، وصفاتهما:
+<pre>public class Lamp
+{
+    private int watt;
+    protected int hours;
+    ****
+}
+
+public class SmartLamp : Lamp
+{
+    private int level;
+    ****
+}</pre>
+  <span class="note">ملاحظة: انتبهوا – <b>لا</b> توجد عمليّات Get وَ Set للفئتين.</span><br>
+  أمامكم الفئة <code>Tester</code> التي تحوي عمليّة رئيسيّة:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        Lamp[] arr = new Lamp[6];
+        arr[0] = new Lamp();
+        arr[1] = new Lamp(60);
+        arr[2] = new Lamp(arr[1]);
+        arr[3] = new SmartLamp(4);
+        arr[4] = new SmartLamp(arr[0]);
+        arr[5] = new SmartLamp(arr[2]);
+    }
+}</pre>
+
+  <div class="part"><b>أ.</b> <span class="pts">10 درجات</span> أمامكم مخطّط الكائنات التي تكوّنت في أعقاب تشغيل قطعة الكود.
+    اكتبوا في الفئتين <code>Lamp</code> وَ <code>SmartLamp</code> العمليّات البنائيّة اللازمة للحصول على الكائنات التي في المخطّط.
+    اذكروا بالنسبة لكلّ واحد من الكائنات التي في المخطّط، العمليّة البنائيّة التي تكوّن هذا الكائن حسبها.<br>
+    <span class="note">ملاحظة: لا تضيفوا في هذا البند عمليّات ليست بنائيّة.</span></div>
+  <table class="tr">
+    <tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><th>Lamp</th><th>Lamp</th><th>Lamp</th><th>SmartLamp</th><th>SmartLamp</th><th>SmartLamp</th></tr>
+    <tr><td>watt = 40<br>hours = 0</td><td>watt = 60<br>hours = 0</td><td>watt = 60<br>hours = 0</td><td>watt = 10<br>hours = 0<br>level = 4</td><td>watt = 40<br>hours = 0<br>level = 1</td><td>watt = 60<br>hours = 0<br>level = 1</td></tr>
+  </table>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ب.</b> <span class="pts">9 درجات</span> معطاة قطعة كود سليمة (تُكتب بعد الأوامر في <code>Main</code>) والمُخرَج الذي نتج في أعقاب تشغيلها.
+    طبّقوا العمليّات <code>ToString</code> وَ <code>Use</code> وَ <code>Dim</code> في الفئتين الملائمتين حسب مبادئ البرمجة الموجّهة كائنات،
+    بحيث ينتج المُخرَج الذي أمامكم (طبّقوا فقط العمليّات الضروريّة).</div>
+  <div class="two">
+<pre>Console.WriteLine(arr[1]);     //1
+arr[1].Use(5);                 //2
+Console.WriteLine(arr[1]);     //3
+Console.WriteLine(arr[3]);     //4
+((SmartLamp)arr[3]).Dim();     //5
+((SmartLamp)arr[4]).Dim();     //6
+Console.WriteLine(arr[3]);     //7</pre>
+<pre>Lamp 60W 0h                    //1
+                               //2 (لا مُخرَج)
+Lamp 60W 5h                    //3
+Lamp 10W 0h level 4            //4
+level 3                        //5
+level 1                        //6
+Lamp 10W 0h level 3            //7</pre>
+  </div>
+  إضافة إلى ذلك، كلّ واحد من الأمرين التاليين <b>ليس سليمًا</b>، وينتج خطأ برمجيّ:
+<pre>arr[3].Dim();
+Lamp x = new SmartLamp();</pre>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ج.</b> <span class="pts">6 درجات</span> معطاة أربع فئات <code>W</code>، <code>X</code>، <code>Y</code>، <code>Z</code> (لكلّ واحدة منها عمليّة بنائيّة بدون پارامترات).
+    الأوامر التالية سليمة، ولا ينتج خطأ عند تشغيلها:</div>
+<pre>X x1 = new Z();
+W w1 = new X();
+Y y1 = new Z();</pre>
+  أمامكم أربعة مخطّطات هرميّة (السهم يشير إلى توريث: من الفئة الوارثة إلى الفئة التي ترث منها):
+  <div class="two">
+<pre>(1)  Z → Y → X → W
+
+(2)  Z → X → Y → W</pre>
+<pre>(3)        W
+         ↗   ↖
+        X     Y
+        ↑
+        Z
+
+(4)  Z → X → W → Y</pre>
+  </div>
+  (1) أيّ المخطّطات ممكنة وأيّها غير ممكنة؟ علّلوا بالنسبة لكلّ مخطّط غير ممكن.<br>
+  (2) أضيف بعد الأوامر أعلاه الأمر <code>Y y2 = (Y)w1;</code> وهو أيضًا سليم ولا ينتج خطأ عند التشغيل. أيّ المخطّطات بقيت ممكنة؟ علّلوا.
+  <div class="lines" style="--h:108px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <h4>أ. العمليّات البنائيّة</h4>
+<pre>public class Lamp
+{
+    private int watt;
+    protected int hours;
+
+    public Lamp()                    // arr[0]
+    {
+        this.watt = 40;
+        this.hours = 0;
+    }
+    public Lamp(int watt)            // arr[1]
+    {
+        this.watt = watt;
+        this.hours = 0;
+    }
+    public Lamp(Lamp other)          // arr[2]
+    {
+        this.watt = other.watt;
+        this.hours = other.hours;
+    }
+}
+
+public class SmartLamp : Lamp
+{
+    private int level;
+
+    public SmartLamp(int level) : base(10)        // arr[3]
+    {
+        this.level = level;
+    }
+    public SmartLamp(Lamp other) : base(other)    // arr[4], arr[5]
+    {
+        this.level = 1;
+    }
+}</pre>
+    <span class="note">الصفة <code>watt</code> خاصّة (private) في <code>Lamp</code>، لذلك لا يمكن كتابة <code>this.watt = 10</code> في <code>SmartLamp</code> (خطأ برمجيّ):
+    نمرّر القيمة إلى العمليّة البنائيّة للفئة الأساس بواسطة <code>: base(10)</code> أو <code>: base(other)</code>.
+    داخل <code>Lamp(Lamp other)</code> مسموح الوصول إلى <code>other.watt</code> لأنّنا داخل الفئة <code>Lamp</code> نفسها.
+    كلّ حلّ آخر يُنتج المخطّط نفسه مقبول (مثلًا <code>Lamp() : this(40)</code>).</span>
+
+    <h4>ب. العمليّات</h4>
+<pre>// في الفئة Lamp
+public override string ToString()
+{
+    return "Lamp " + this.watt + "W " + this.hours + "h";
+}
+public void Use(int h)
+{
+    this.hours = this.hours + h;
+}
+
+// في الفئة SmartLamp
+public override string ToString()
+{
+    return base.ToString() + " level " + this.level;
+}
+public void Dim()
+{
+    if (this.level &gt; 1)
+        this.level--;
+    Console.WriteLine("level " + this.level);
+}</pre>
+    <ul>
+      <li><code>Console.WriteLine(arr[3])</code> يستدعي <code>ToString()</code> حسب <b>نوع الكائن</b> (SmartLamp)، لذلك يُضاف <code>level 4</code>.
+        <code>base.ToString()</code> يمنع تكرار الكود ويسمح بقراءة <code>watt</code> الخاصّة.</li>
+      <li>السطر //6: المستوى 1 لا ينخفض، لذلك <code>Dim</code> تفحص <code>level &gt; 1</code>.</li>
+      <li><code>arr[3].Dim();</code> ليس سليمًا: نوع التوجيه هو <code>Lamp</code>، وفيه لا توجد <code>Dim</code>. إذن يجب أن تكون <code>Dim</code> في <code>SmartLamp</code> فقط (لا في <code>Lamp</code>).</li>
+      <li><code>Lamp x = new SmartLamp();</code> ليس سليمًا: لا توجد في <code>SmartLamp</code> عمليّة بنائيّة بدون پارامترات. إذن ممنوع إضافة <code>SmartLamp()</code>.</li>
+      <li><code>Use</code> تُكتب في <code>Lamp</code> (السطر //2 يستدعيها بتوجيه من نوع <code>Lamp</code>).</li>
+    </ul>
+
+    <h4>ج. المخطّطات</h4>
+    (1) الأوامر تعني: Z يرث من X، وَ X يرث من W، وَ Z يرث من Y.
+    <ul>
+      <li>(1) ممكن: Z → Y → X → W، وكلّ الأوامر الثلاثة تحويل إلى أعلى.</li>
+      <li>(2) ممكن: Z → X → Y → W.</li>
+      <li>(3) <b>غير ممكن</b>: Z ليس من نوع Y (هما في فرعين مختلفين)، لذلك <code>Y y1 = new Z();</code> خطأ برمجيّ.</li>
+      <li>(4) ممكن: Z → X → W → Y، إذن Z من نوع Y.</li>
+    </ul>
+    (2) الكائن الذي يشير إليه <code>w1</code> من نوع <b>X</b>. التحويل <code>(Y)w1</code> ينجح عند التشغيل فقط إذا كان X من نوع Y.
+    في (1) الفئة Y تحت X، لذلك كائن X ليس Y وينتج <code>InvalidCastException</code> ← يسقط المخطّط (1).
+    يبقى ممكنًا: <b>(2) وَ (4)</b> (في (4) هو تحويل إلى أعلى أيضًا).
+
+    <h4>مفتاح التقييم (25)</h4>
+    <table class="key">
+      <tr><th>البند</th><th>التوزيع</th></tr>
+      <tr><td>أ (10)</td><td>كلّ عمليّة بنائيّة صحيحة 1.5 × 5 = 7.5 · استعمال <code>: base(...)</code> في SmartLamp وعدم الوصول إلى watt مباشرة 1.5 · ربط الكائنات بالعمليّات البنائيّة 1</td></tr>
+      <tr><td>ب (9)</td><td>ToString في Lamp 2 · ToString في SmartLamp مع <code>override</code> و <code>base.ToString()</code> 2.5 · Use في Lamp 1.5 · Dim في SmartLamp فقط مع الحدّ الأدنى 1 · 3 (يُخصم 2 إذا وُضعت Dim في Lamp أو أضيفت SmartLamp())</td></tr>
+      <tr><td>ج (6)</td><td>(1) لكلّ مخطّط 1 (للمخطّط غير الممكن مع تعليل) = 4 · (2) الإجابة (2) وَ (4) مع تعليل 2</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q11 ===================================================== -->
+<li>
+  <div class="qh">شركة توصيل طرود: تصميم هرميّة <span class="pts">25 درجة</span> <span class="type">تصميم</span></div>
+  بنت شركة توصيل منظومة لإدارة الطرود في مستودعها، فيها الفئات التالية:
+  <code>Parcel</code>، <code>ExpressParcel</code>، <code>ColdParcel</code>، <code>BulkyParcel</code>، <code>Depot</code>.<br>
+  أمامكم تفصيل صفات الفئات:
+  <div class="two">
+    <div>
+      ✸ <b>Parcel</b> – طرد. صفات الفئة:
+      <ul>
+        <li><code>code</code> – كود الطرد، من نمط صحيح</li>
+        <li><code>weight</code> – الوزن بالكيلوغرام، من نمط حقيقيّ</li>
+        <li><code>price</code> – سعر التوصيل، من نمط صحيح</li>
+      </ul>
+      ✸ <b>ExpressParcel</b> – طرد سريع. صفات الفئة:
+      <ul>
+        <li><code>code</code>، <code>weight</code>، <code>price</code> (كما في Parcel)</li>
+        <li><code>hours</code> – أقصى مدّة للتوصيل بالساعات، من نمط صحيح</li>
+      </ul>
+      ✸ <b>BulkyParcel</b> – طرد كبير الحجم. صفات الفئة:
+      <ul>
+        <li><code>code</code>، <code>weight</code>، <code>price</code> (كما في Parcel)</li>
+        <li><code>volume</code> – الحجم باللترات، من نمط صحيح</li>
+      </ul>
+    </div>
+    <div>
+      ✸ <b>ColdParcel</b> – طرد مبرَّد. صفات الفئة:
+      <ul>
+        <li><code>code</code>، <code>weight</code>، <code>price</code> (كما في Parcel)</li>
+        <li><code>hours</code> – أقصى مدّة للتوصيل بالساعات، من نمط صحيح</li>
+        <li><code>maxTemp</code> – أعلى درجة حرارة مسموحة، من نمط صحيح</li>
+        <li><code>hasIce</code> – هل في الطرد ثلج جافّ، من نمط بوليانيّ</li>
+      </ul>
+      ✸ <b>Depot</b> – مستودع. صفات الفئة:
+      <ul>
+        <li><code>parcels</code> – مصفوفة طرود من نمط <code>Parcel</code> بكبر 500</li>
+        <li><code>count</code> – كمّيّة الطرود في المصفوفة</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="part"><b>أ.</b> (1) <span class="pts">3 درجات</span> ارسموا مخطّطًا هرميًّا يصف العلاقة بين فئات المنظومة.
+    يجب الإشارة إلى توريث بواسطة السهم، وإلى احتواء بطريقة أخرى (مثلًا خطّ مع المعيّن ◇ عند الفئة التي تحتوي).</div>
+  <div class="part">(2) <span class="pts">6 درجات</span> اكتبوا عناوين الفئات وصفاتها حسب مبادئ البرمجة الموجّهة كائنات.
+    افترضوا أنّ عمليّات Get وَ Set موجودة لجميع صفات الفئات، ولا حاجة لتطبيقها.</div>
+  <div class="part">(3) <span class="pts">4 درجات</span> معطى عنوان العمليّة البنائيّة للفئة <code>ExpressParcel</code> (لا حاجة لتطبيقها):
+<pre>public ExpressParcel(int code, double weight, int price, int hours)</pre>
+    طبّقوا العمليّة البنائيّة للفئة <code>ColdParcel</code>. قيمة <code>hasIce</code> هي <code>true</code> إذا كانت <code>maxTemp</code> أقلّ من 0، وإلّا <code>false</code>.
+<pre>public ColdParcel(int code, double weight, int price, int hours, int maxTemp)</pre></div>
+  <div class="lines" style="--h:189px"></div>
+
+  <div class="part"><b>ب.</b> <span class="pts">7 درجات</span> في الفئة <code>Depot</code> تُحفَظ الطرود من بداية المصفوفة بتسلسل، لكن يمكن ألّا تكون المصفوفة مملوءة حتّى النهاية.
+    اكتبوا عمليّة داخليّة في الفئة <code>Depot</code>:
+<pre>public double AvgExpressPrice(int h)</pre>
+    تُعيد العمليّة معدّل أسعار التوصيل لجميع الطرود السريعة (ومنها الطرود المبرَّدة) التي أقصى مدّة توصيلها <b>لا تزيد</b> عن <code>h</code> ساعات.
+    إذا لم يوجد أيّ طرد كهذا، تُعيد العمليّة 0.</div>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ج.</b> <span class="pts">5 درجات</span> المستودع يحفظ <b>جميع الطرود المبرَّدة في بداية المصفوفة</b> (قبل كلّ الطرود الأخرى)، لأنّها تُحمَّل أوّلًا.
+    اكتبوا عمليّة داخليّة في الفئة <code>Depot</code>:
+<pre>public bool Add(Parcel p)</pre>
+    إذا كانت المصفوفة مملوءة تُعيد العمليّة <code>false</code> بدون تغيير. خلاف ذلك تُدخل <code>p</code> بحيث يبقى الشرط صحيحًا، وتُحدّث <code>count</code>، وتُعيد <code>true</code>.
+    (ترتيب الطرود داخل كلّ مجموعة غير مهمّ.)<br>
+    <span class="note">مثال: بعد إدخال الطرود حسب الترتيب: Parcel(1)، ExpressParcel(2)، ColdParcel(3)، BulkyParcel(4)، ColdParcel(5)، ExpressParcel(6)
+    (الرقم = الكود) يمكن أن تكون الأكواد في المصفوفة: 3، 5، 1، 2، 4، 6.</span></div>
+  <div class="lines" style="--h:162px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <h4>أ (1). المخطّط الهرميّ</h4>
+<pre>                 Parcel  ◇───────── Depot      (احتواء: Depot يحتوي مصفوفة Parcel)
+               ↗        ↖
+   ExpressParcel        BulkyParcel
+         ↑
+     ColdParcel</pre>
+    <span class="note">ColdParcel يرث من ExpressParcel (لأنّ له كلّ صفاته وأيضًا hours)، لا من Parcel مباشرة. Depot ليس طردًا: هو <b>يحتوي</b> طرودًا (احتواء، ليس توريثًا).</span>
+
+    <h4>أ (2). عناوين الفئات وصفاتها</h4>
+<pre>public class Parcel
+{
+    protected int code;
+    protected double weight;
+    protected int price;
+}
+public class ExpressParcel : Parcel
+{
+    protected int hours;
+}
+public class ColdParcel : ExpressParcel
+{
+    private int maxTemp;
+    private bool hasIce;
+}
+public class BulkyParcel : Parcel
+{
+    private int volume;
+}
+public class Depot
+{
+    private Parcel[] parcels;   // new Parcel[500] في العمليّة البنائيّة
+    private int count;
+}</pre>
+    <span class="note">الصفات الموروثة لا تُكتب مرّة أخرى في الفئة الوارثة. يُقبل <code>private</code> بدل <code>protected</code> في الفئات الأساس (لأنّ عمليّات Get موجودة).</span>
+
+    <h4>أ (3). العمليّة البنائيّة</h4>
+<pre>public ColdParcel(int code, double weight, int price, int hours, int maxTemp)
+    : base(code, weight, price, hours)
+{
+    this.maxTemp = maxTemp;
+    this.hasIce = maxTemp &lt; 0;
+}</pre>
+
+    <h4>ب. AvgExpressPrice</h4>
+<pre>public double AvgExpressPrice(int h)
+{
+    int sum = 0;
+    int n = 0;
+    for (int i = 0; i &lt; this.count; i++)
+    {
+        if (this.parcels[i] is ExpressParcel)
+        {
+            ExpressParcel e = (ExpressParcel)this.parcels[i];
+            if (e.GetHours() &lt;= h)
+            {
+                sum = sum + e.GetPrice();
+                n++;
+            }
+        }
+    }
+    if (n == 0)
+        return 0;
+    return (double)sum / n;
+}</pre>
+    <span class="note"><code>is ExpressParcel</code> صحيح أيضًا لكائن من نوع <code>ColdParcel</code>، لذلك تُحسب الطرود المبرَّدة بدون شرط إضافيّ.
+    التحويل <code>(ExpressParcel)</code> ضروريّ لأنّ <code>GetHours()</code> غير موجودة في <code>Parcel</code>.
+    مثال: للطرود في المثال (أسعار: 1←30، 2←50 (24 ساعة)، 3←80 (12)، 4←120، 5←40 (48)، 6←70 (6)): <code>AvgExpressPrice(12)</code> = (80+70)/2 = 75،
+    وَ <code>AvgExpressPrice(48)</code> = (80+40+50+70)/4 = 60، وَ <code>AvgExpressPrice(5)</code> = 0.</span>
+
+    <h4>ج. Add</h4>
+<pre>public bool Add(Parcel p)
+{
+    if (this.count == this.parcels.Length)
+        return false;
+    if (p is ColdParcel)
+    {
+        int pos = 0;                                   // أوّل خليّة بعد المبرَّدة
+        while (pos &lt; this.count &amp;&amp; this.parcels[pos] is ColdParcel)
+            pos++;
+        for (int i = this.count; i &gt; pos; i--)          // إزاحة إلى اليمين
+            this.parcels[i] = this.parcels[i - 1];
+        this.parcels[pos] = p;
+    }
+    else
+    {
+        this.parcels[this.count] = p;
+    }
+    this.count++;
+    return true;
+}</pre>
+    <span class="note">حلّ آخر مقبول: بدل الإزاحة ننقل الطرد الموجود في <code>parcels[pos]</code> إلى <code>parcels[count]</code> ونضع <code>p</code> في <code>pos</code> (الترتيب داخل المجموعة غير مهمّ).
+    مع الإزاحة نحصل في المثال على الأكواد 3، 5، 1، 2، 4، 6.</span>
+
+    <h4>مفتاح التقييم (25)</h4>
+    <table class="key">
+      <tr><th>البند</th><th>التوزيع</th></tr>
+      <tr><td>أ (1) (3)</td><td>ColdParcel ← ExpressParcel ← Parcel وَ BulkyParcel ← Parcel 2 · احتواء Depot–Parcel بإشارة مختلفة 1</td></tr>
+      <tr><td>أ (2) (6)</td><td>عناوين صحيحة مع <code>:</code> 2 · صفات بدون تكرار الموروث 2 · أنماط وصلاحيات وصول (private/protected) 1 · Depot مع مصفوفة Parcel وَ count 1</td></tr>
+      <tr><td>أ (3) (4)</td><td><code>: base(code, weight, price, hours)</code> 2 · maxTemp 1 · hasIce حسب الشرط 1</td></tr>
+      <tr><td>ب (7)</td><td>مرور على <code>count</code> خلايا فقط 1 · <code>is ExpressParcel</code> 2 · تحويل + GetHours 2 · مجموع/عدد وقسمة حقيقيّة 1 · حالة لا يوجد ← 0 1</td></tr>
+      <tr><td>ج (5)</td><td>مصفوفة مملوءة ← false 1 · إيجاد مكان الإدخال للمبرَّد 1.5 · إزاحة/نقل صحيح بدون فقدان طرد 1.5 · غير المبرَّد في النهاية + count++ و true 1</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q12 ===================================================== -->
+<li>
+  <div class="qh">تتبّع: الفئات K، L، M، N <span class="pts">25 درجة</span> <span class="type">متابعة</span></div>
+  أمامكم الفئات <code>K</code>، <code>L</code>، <code>M</code>، <code>N</code>:
+  <div class="two">
+<pre>public class K
+{
+    public int num;
+    protected static int count = 0;
+    public K()
+    {
+        count++;
+        this.num = count * 10;
+        Console.WriteLine("K() num=" + this.num);
+    }
+    public K(int n)
+    {
+        count++;
+        this.num = n;
+        Console.WriteLine("K(int) num=" + this.num);
+    }
+    public virtual int Get()
+    {
+        return this.num;
+    }
+    public int Act(K other)
+    {
+        return this.Get() + other.Get();
+    }
+    public virtual int Act(int k)
+    {
+        return this.num * k;
+    }
+}</pre>
+<pre>public class L : K
+{
+    public L() : base(3)
+    {
+        this.num = this.num + count;
+        Console.WriteLine("L() num=" + this.num);
+    }
+    public L(int n) : base()
+    {
+        this.num = this.num + n;
+    }
+    public override int Get()
+    {
+        return this.num + 1;
+    }
+    public int Act(L other)
+    {
+        return other.num - this.num;
+    }
+}
+--------------------------------------
+public class M : L
+{
+    public M() : base(5)
+    {
+        Console.WriteLine("M() num=" + this.num);
+    }
+    public override int Act(int k)
+    {
+        return base.Act(k) + 1;
+    }
+    public int Twice()
+    {
+        return this.Get() * 2;
+    }
+}
+--------------------------------------
+public class N : K
+{
+    public N() : base(7)
+    {
+    }
+    public override int Get()
+    {
+        return -this.num;
+    }
+}</pre>
+  </div>
+  معطاة الفئة <code>Tester</code>:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        K k1 = new K();
+        K k2 = new L();
+        L l1 = new M();
+        K k3 = new N();
+        K k4 = new M();
+        L l2 = new L(4);
+        // ***
+    }
+}</pre>
+  <div class="part"><b>أ.</b> <span class="pts">10 درجات</span> اعرضوا الكائنات التي تكوّنت في العمليّة <code>Main</code> (نوع الكائن ونوع التوجيه وقيم الصفات)، واكتبوا مُخرَج العمليّة.
+    ما قيمة <code>count</code> في نهاية <code>Main</code>؟</div>
+  <table class="tr"><tr><th>التوجيه</th><th>نوع التوجيه</th><th>نوع الكائن</th><th>num</th></tr>
+    <tr><td>k1</td><td></td><td></td><td></td></tr><tr><td>k2</td><td></td><td></td><td></td></tr><tr><td>l1</td><td></td><td></td><td></td></tr>
+    <tr><td>k3</td><td></td><td></td><td></td></tr><tr><td>k4</td><td></td><td></td><td></td></tr><tr><td>l2</td><td></td><td></td><td></td></tr></table>
+  <div class="lines" style="--h:135px"></div>
+
+  <div class="part"><b>ب.</b> <span class="pts">15 درجة</span> عوّضوا كلّ واحد من الأوامر 1–10 التالية في العمليّة <code>Main</code> في المكان المُشار إليه أعلاه بـ <code>// ***</code>.
+    اكتبوا في الدفتر رقم الأمر، واذكروا هل الكود الناتج سليم أم غير سليم. إذا كان الكود سليمًا – اكتبوا المُخرَج. إذا لم يكن الكود سليمًا، اشرحوا لماذا
+    (خطأ برمجيّ أو خطأ عند التشغيل).<br>
+    <span class="note">انتبهوا: لا علاقة بين الأوامر التالية. الأوامر لا يتعلّق أحدها بالآخر.</span></div>
+<pre>1.  Console.WriteLine(k2.Get());
+2.  Console.WriteLine(k3.Act(k2));
+3.  Console.WriteLine(l1.Act(l2));
+4.  Console.WriteLine(k4.Act(l2));
+5.  Console.WriteLine(k4.Act(2));
+6.  Console.WriteLine(l1.Act(3));
+7.  Console.WriteLine(k2.Twice());
+8.  Console.WriteLine(((L)k4).Act((L)k2));
+9.  Console.WriteLine(((M)k2).Twice());
+10. N n1 = k3;</pre>
+  <div class="lines" style="--h:216px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <h4>أ. متابعة إنشاء الكائنات</h4>
+    <ul>
+      <li><code>new K()</code>: count=1، num=10.</li>
+      <li><code>new L()</code>: <code>base(3)</code> ← K(int): count=2، num=3. ثمّ جسم L(): num = 3 + count = 5.</li>
+      <li><code>new M()</code>: <code>base(5)</code> ← L(int) ← <code>base()</code> ← K(): count=3، num=30. L(int): num = 35. ثمّ جسم M() يطبع.</li>
+      <li><code>new N()</code>: K(int 7): count=4، num=7.</li>
+      <li><code>new M()</code>: K(): count=5، num=50 ← L(int): 55 ← M() يطبع.</li>
+      <li><code>new L(4)</code>: K(): count=6، num=60 ← L(int): 64 (L(int) لا تطبع).</li>
+    </ul>
+    <div class="two">
+      <table class="tr"><tr><th>التوجيه</th><th>نوع التوجيه</th><th>نوع الكائن</th><th>num</th></tr>
+        <tr><td>k1</td><td>K</td><td>K</td><td>10</td></tr><tr><td>k2</td><td>K</td><td>L</td><td>5</td></tr><tr><td>l1</td><td>L</td><td>M</td><td>35</td></tr>
+        <tr><td>k3</td><td>K</td><td>N</td><td>7</td></tr><tr><td>k4</td><td>K</td><td>M</td><td>55</td></tr><tr><td>l2</td><td>L</td><td>L</td><td>64</td></tr></table>
+<pre>K() num=10
+K(int) num=3
+L() num=5
+K() num=30
+M() num=35
+K(int) num=7
+K() num=50
+M() num=55
+K() num=60</pre>
+    </div>
+    قيمة <code>count</code> في النهاية: <b>6</b> (صفة <code>static</code> واحدة مشتركة؛ كلّ كائن يمرّ بعمليّة بنائيّة واحدة من K بالضبط).
+
+    <h4>ب. الأوامر 1–10</h4>
+    <span class="note">القاعدة: (1) عند الترجمة نختار العمليّة حسب <b>نوع التوجيه</b> وأنواع التوجيه للپارامترات؛ إذا وُجدت في فئة نوع التوجيه نفسها عمليّة (ليست override) مناسبة، لا ننظر إلى عمليّات الفئة الأساس.
+    (2) عند التشغيل: إذا كانت العمليّة المختارة <code>virtual</code> تُنفَّذ نسختها حسب <b>نوع الكائن</b>.</span>
+    <table class="key">
+      <tr><th>#</th><th>سليم؟</th><th>المُخرَج / الشرح</th></tr>
+      <tr><td>1</td><td>سليم</td><td><b>6</b> — Get افتراضيّة، الكائن L ← L.Get: 5+1.</td></tr>
+      <tr><td>2</td><td>سليم</td><td><b>-1</b> — في K تُختار Act(K) (ليست virtual). <code>this.Get()</code> للكائن N = ‎-7، وَ <code>other.Get()</code> للكائن L = 6.</td></tr>
+      <tr><td>3</td><td>سليم</td><td><b>29</b> — نوع التوجيه L، وفيها Act(L) مناسبة ← تُختار: other.num − this.num = 64 − 35.</td></tr>
+      <tr><td>4</td><td>سليم</td><td><b>121</b> — نوع التوجيه K: يعرف فقط Act(K) وَ Act(int) ← Act(K): M.Get (موروثة من L) = 56، وَ l2.Get = 65. (Act(L) غير معروفة عبر K.)</td></tr>
+      <tr><td>5</td><td>سليم</td><td><b>111</b> — Act(int) افتراضيّة، الكائن M ← M.Act: <code>base.Act(2)</code> = 55·2 = 110، ثمّ +1.</td></tr>
+      <tr><td>6</td><td>سليم</td><td><b>106</b> — في L توجد Act(L) لكنّها لا تناسب int، لذلك نصعد إلى K ← Act(int) افتراضيّة ← M.Act: 35·3 + 1.</td></tr>
+      <tr><td>7</td><td>غير سليم</td><td>خطأ برمجيّ: نوع التوجيه K وليس فيه العمليّة Twice (موجودة في M فقط).</td></tr>
+      <tr><td>8</td><td>سليم</td><td><b>-50</b> — التحويلان ينجحان (الكائن M هو L، والكائن L هو L). نوع التوجيه L ← Act(L): 5 − 55.</td></tr>
+      <tr><td>9</td><td>غير سليم</td><td>يُترجَم، لكن عند التشغيل ينتج خطأ <code>InvalidCastException</code>: الكائن الذي يشير إليه k2 من نوع L وليس M.</td></tr>
+      <tr><td>10</td><td>غير سليم</td><td>خطأ برمجيّ: لا يوجد تحويل تلقائيّ من K (الفئة الأساس) إلى N؛ يلزم تحويل صريح <code>(N)k3</code>.</td></tr>
+    </table>
+
+    <h4>مفتاح التقييم (25)</h4>
+    <table class="key">
+      <tr><th>البند</th><th>التوزيع</th></tr>
+      <tr><td>أ (10)</td><td>جدول الكائنات: 6 صفوف × 0.5 لأنواع التوجيه/الكائن + 6 × 0.5 لقيم num = 6 · المُخرَج كاملًا بالترتيب 3 · count = 6 · 1</td></tr>
+      <tr><td>ب (15)</td><td>1.5 لكلّ أمر: سليم/غير سليم 0.5 + المُخرَج الصحيح أو الشرح الصحيح 1. في الأمر 9 يجب ذكر أنّه خطأ عند التشغيل (ليس خطأ برمجيًّا).</td></tr>
+    </table>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص: السؤال 10 — عمليّات بنائيّة من مخطّط الكائنات، ToString ومُخرَج، استنتاج مخطّط هرميّ · السؤال 11 — تصميم هرميّة (توريث واحتواء)، عمليّة بنائيّة، is والتحويل، مصفوفة مرتّبة حسب النوع · السؤال 12 — متابعة: static، عمليّات بنائيّة متسلسلة، تحميل زائد وإعادة تعريف، تحويلات صريحة.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

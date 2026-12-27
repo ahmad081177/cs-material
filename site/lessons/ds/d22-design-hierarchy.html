@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تصميم هرمية فئات من نصّ (سؤال التصميم)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="22">
+<meta name="lesson:id" content="D22">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="طريقة من سبع خطوات لحلّ سؤال التصميم: من نصّ القصّة إلى المخطّط الهرميّ وعناوين الفئات وصفاتها، ثم عمليات الفئة الحاوية بـ is والتحويل الصريح، والإدراج في مصفوفة مرتّبة حسب النمط.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>تصميم هرمية فئات من نصّ</h1>
+  <div class="sub">سؤال التصميم: من القصّة إلى المخطّط، الفئات، والعمليات</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D22</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>سؤال الـ 25 نقطة الذي يبدأ بقصّة</h2>
+  <p>في الفصل الثاني (مسار البرمجة الموجّهة كائنات) يبدأ أحد الأسئلة دائمًا بـ<b>نصّ يصف نظامًا محوسبًا</b>: أسماء فئات وصفاتها، ولا سطر شيفرة واحدًا.</p>
+  <div class="cols c3">
+    <div class="callout fragment"><b class="h">(أ) التصميم</b>ارسموا <span class="term">مخطّطًا هرميًّا<span class="en">hierarchy diagram</span></span> واكتبوا عناوين الفئات وصفاتها.</div>
+    <div class="callout warn fragment"><b class="h">(ب) عملية في الفئة الحاوية</b>تمرّ على مصفوفة من نمط الفئة الأساس وتعدّ أو تبحث بـ <code class="i">is</code> + تحويل صريح.</div>
+    <div class="callout ok fragment"><b class="h">(ج) الإدراج</b>إدخال كائن جديد إلى مصفوفة يجب أن تبقى <b>مرتّبة حسب النمط</b>.</div>
+  </div>
+  <p class="fragment">سؤال للتفكير: في قصّة تقول «لكلّ قارئ مادّة مستعارة»، هل الفئة <code class="i">Reader</code> ترث من <code class="i">Item</code>؟ اليوم نتعلّم كيف نقرّر <b>بطريقة ثابتة</b>، لا بالتخمين.</p>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 10؛ وصيف 2025، سؤال 10.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">استخراج الفئات وصفاتها من نصّ، وتحديد الفئة الأساس والفئات الوارثة.</li>
+    <li class="fragment">التمييز بين «هو نوع من» (<span class="en">is-a</span>: <span class="term">التوريث<span class="en">inheritance</span></span>) و«لديه» (<span class="en">has-a</span>: <span class="term">الاحتواء<span class="en">containment</span></span>)، ورسم المخطّط الهرميّ.</li>
+    <li class="fragment">كتابة رؤوس الفئات وصفاتها مع محدّدات الوصول الصحيحة (<code class="i">protected</code> / <code class="i">private</code>).</li>
+    <li class="fragment">كتابة عملية في الفئة الحاوية تستعمل <code class="i">is</code> و<span class="term">التحويل الصريح<span class="en">casting</span></span>، وعملية إدراج تحافظ على ترتيب المصفوفة حسب النمط.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">الطريقة: 7 خطوات</b>(1) الأسماء ← فئات · (2) الصفات المشتركة ← فئة أساس · (3) هو/لديه · (4) المخطّط · (5) الرؤوس والصفات · (6) عمليات بـ <code class="i">is</code> · (7) الإدراج المرتّب.</div>
+</section>
+
+<!-- 4 ========== STEP 1 ========== -->
+<section class="slide">
+  <h2>الخطوة 1: نضع خطًّا تحت الأسماء ← فئات</h2>
+  <div class="callout"><b class="h">القصّة: مكتبة «نور»</b>في مكتبة «نور» نظام محوسب. لكلّ <u><b>مادّة</b></u> في المكتبة عنوان وسنة إصدار. هناك ثلاثة أنواع من الموادّ: <u><b>كتاب</b></u> وله عدد صفحات، <u><b>مجلّة</b></u> ولها رقم العدد، و<u><b>قرص</b></u> وله مدّة بالدقائق. لكلّ <u><b>قارئ</b></u> اسم، ومعه مادّة واحدة مستعارة. <u><b>المكتبة</b></u> تحفظ موادّها في مصفوفة مع عدّاد، والموادّ متتالية من بداية المصفوفة.</div>
+  <div class="cols c3">
+    <ul class="small">
+      <li class="fragment">مادّة ← <code class="i">Item</code></li>
+      <li class="fragment">كتاب ← <code class="i">Book</code></li>
+    </ul>
+    <ul class="small">
+      <li class="fragment">مجلّة ← <code class="i">Magazine</code></li>
+      <li class="fragment">قرص ← <code class="i">Disc</code></li>
+    </ul>
+    <ul class="small">
+      <li class="fragment">قارئ ← <code class="i">Reader</code></li>
+      <li class="fragment">المكتبة ← <code class="i">Library</code></li>
+    </ul>
+  </div>
+  <p class="small fragment">كلّ اسم «له صفات» يصير فئة. أمّا عنوان، سنة، صفحات… فهي <b>صفات</b> لا فئات (قيمة واحدة من نمط بسيط).</p>
+</section>
+
+<!-- 5 ========== STEP 2 ========== -->
+<section class="slide">
+  <h2>الخطوة 2: الصفات المشتركة ← فئة أساس</h2>
+  <div class="cols wide-r">
+    <div>
+      <p>نكتب لكل فئة صفاتها كما في النصّ، ثم نبحث عن صفات <b>تتكرّر</b>.</p>
+      <ul>
+        <li class="fragment"><code class="i">title</code> و <code class="i">year</code> موجودتان في الكتاب والمجلّة والقرص.</li>
+        <li class="fragment">إذن نضعهما <b>مرّة واحدة</b> في <span class="term">الفئة الأساس<span class="en">base class</span></span> <code class="i">Item</code>.</li>
+        <li class="fragment">كل <span class="term">فئة وارثة<span class="en">derived class</span></span> تُضيف صفتها الخاصّة فقط.</li>
+      </ul>
+    </div>
+    <table class="trace" data-static>
+      <tr><th>الفئة</th><th>الصفات حسب النصّ</th></tr>
+      <tr><td>Book</td><td><b>title, year</b>, pages</td></tr>
+      <tr><td>Magazine</td><td><b>title, year</b>, issue</td></tr>
+      <tr><td>Disc</td><td><b>title, year</b>, minutes</td></tr>
+      <tr><td>Reader</td><td>name, borrowed</td></tr>
+      <tr><td>Library</td><td>items[], count</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">انتبهوا</b>الفئة الوارثة <b>لا تكرّر</b> صفات الأساس: <code class="i">Book</code> فيها <code class="i">pages</code> فقط، و<code class="i">title</code> و<code class="i">year</code> تصلانها بالتوريث.</div>
+</section>
+
+<!-- 6 ========== STEP 3 ========== -->
+<section class="slide">
+  <h2>الخطوة 3: «هو نوع من» ← توريث، «لديه» ← احتواء</h2>
+  <p>نختبر كل زوج فئات بجملة عربية بسيطة:</p>
+  <table class="trace">
+    <tr><th>الجملة</th><th>صحيحة؟</th><th>القرار</th></tr>
+    <tr><td>الكتاب <b>هو نوع من</b> المادّة</td><td>نعم</td><td class="chg"><code class="i">class Book : Item</code></td></tr>
+    <tr><td>القارئ <b>هو نوع من</b> المادّة</td><td>لا</td><td>القارئ <b>لديه</b> مادّة ← صفة <code class="i">Item borrowed</code></td></tr>
+    <tr><td>المكتبة <b>هي نوع من</b> المادّة</td><td>لا</td><td>المكتبة <b>لديها موادّ كثيرة</b> ← <code class="i">Item[] items</code> + <code class="i">count</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">لماذا <code class="i">Item[]</code> وليس <code class="i">Book[]</code>؟</b>توجيه من نمط الأساس يستطيع أن يشير إلى كائن من أيّ فئة وارثة (تحويل إلى أعلى). فمصفوفة واحدة من نمط <code class="i">Item</code> تحمل كتبًا ومجلّات وأقراصًا معًا.</div>
+  <p class="small fragment">القارئ والمكتبة هما <span class="term">فئات حاوية<span class="en">container classes</span></span>: لا ترث، بل تحتوي توجيهات إلى كائنات.</p>
+</section>
+
+<!-- 7 ========== STEP 4: DIAGRAM ========== -->
+<section class="slide">
+  <h2>الخطوة 4: نرسم المخطّط الهرميّ</h2>
+  <div class="center"><svg viewBox="0 0 1000 290" width="1000" height="290" direction="ltr" display="block" margin="auto">
+<defs><marker id="d22inhA" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--brand)"/></marker></defs>
+<rect x="410" y="20" width="180" height="70" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="3"/>
+<text x="500" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Item</text>
+<text x="500" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">title, year</text>
+<rect x="40" y="20" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="130" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Reader</text>
+<text x="130" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">name, borrowed</text>
+<rect x="780" y="20" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="870" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Library</text>
+<text x="870" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">items[], count</text>
+<rect x="130" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="220" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Book</text>
+<text x="220" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">pages</text>
+<rect x="410" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="500" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Magazine</text>
+<text x="500" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">issue</text>
+<rect x="690" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="780" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Disc</text>
+<text x="780" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">minutes</text>
+<line x1="220" y1="200" x2="448" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<line x1="500" y1="200" x2="500" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<line x1="780" y1="200" x2="552" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<text x="300" y="140" font-size="18" font-family="Tajawal, sans-serif" fill="var(--brand)" text-anchor="middle">يرث من</text>
+<polygon points="220,55 238,45 256,55 238,65" fill="var(--warn)"/>
+<line x1="256" y1="55" x2="410" y2="55" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="333" y="38" font-size="18" font-family="Tajawal, sans-serif" fill="var(--warn)" text-anchor="middle">يحتوي</text>
+<polygon points="780,55 762,45 744,55 762,65" fill="var(--warn)"/>
+<line x1="744" y1="55" x2="590" y2="55" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="667" y="38" font-size="18" font-family="Tajawal, sans-serif" fill="var(--warn)" text-anchor="middle">يحتوي (مصفوفة)</text>
+</svg></div>
+  <ul class="small">
+    <li class="fragment"><b>توريث:</b> سهم من الفئة الوارثة <b>إلى</b> الفئة الأساس (كما في الامتحان). الأساس في الأعلى.</li>
+    <li class="fragment"><b>احتواء:</b> خطّ بعلامة مختلفة (معيّن ◆) عند الفئة الحاوية. استعملوا بالضبط الرمز الذي يحدّده نصّ السؤال.</li>
+  </ul>
+</section>
+
+<!-- 8 ========== STEP 5a ========== -->
+<section class="slide">
+  <h2>الخطوة 5: رؤوس الفئات والصفات (1)</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-5|6-9" data-caps="الأساس: الصفات المشتركة protected حتى تصلها الفئات الوارثة|رأس الفئة الوارثة: class Book : Item، وصفتها الخاصّة فقط private">
+class Item
+{
+    protected string title;
+    protected int year;
+}
+class Book : Item
+{
+    private int pages;
+}
+</pre>
+    <div>
+      <ul>
+        <li class="fragment">في الامتحان يُطلب عادةً: <b>الرؤوس والصفات فقط</b>، و«افترضوا وجود عمليات <span class="en">Get/Set</span> وعمليات بنائية».</li>
+        <li class="fragment"><code class="i">protected</code> (<span class="term">محميّ<span class="en">protected</span></span>): تصل إليها الفئة نفسها والفئات الوارثة، ولا تصل إليها فئة غريبة مثل <code class="i">Library</code>.</li>
+        <li class="fragment">انتبهوا للأنماط: عدد الصفحات <code class="i">int</code>، العنوان <code class="i">string</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== STEP 5b ========== -->
+<section class="slide">
+  <h2>الخطوة 5: رؤوس الفئات والصفات (2)</h2>
+  <div class="cols c3">
+    <pre class="code sm">
+class Magazine : Item
+{
+    private int issue;
+}
+class Disc : Item
+{
+    private int minutes;
+}
+</pre>
+    <pre class="code sm">
+class Reader
+{
+    private string name;
+    private Item borrowed;
+}
+</pre>
+    <pre class="code sm">
+class Library
+{
+    private Item[] items;
+    private int count;
+}
+</pre>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">Reader</code> و <code class="i">Library</code> بلا <code class="i">:</code> في الرأس: لا ترثان من أحد.</li>
+    <li class="fragment"><code class="i">Item borrowed</code>: صفة نمطها فئة (احتواء كائن واحد). من نمط <code class="i">Item</code> لأنّ المستعار قد يكون كتابًا أو مجلّة أو قرصًا.</li>
+    <li class="fragment"><code class="i">Item[] items</code> + <code class="i">int count</code>: الخانات <code class="i">0 … count-1</code> تحمل كائنات، والباقي <code class="i">null</code>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">القاعدة</b>الصفات <b>أبدًا</b> ليست <code class="i">public</code>: <code class="i">protected</code> في الأساس، و<code class="i">private</code> في كل مكان آخر.</div>
+</section>
+
+<!-- 10 ========== STEP 6a: WHY CAST ========== -->
+<section class="slide">
+  <h2>الخطوة 6: لماذا نحتاج <span class="en">is</span> ثم التحويل الصريح؟</h2>
+  <pre class="code sm" data-walk="1|2|3|4-7" data-caps="items[3] كائن Magazine، والتوجيه it نمطه Item: تحويل إلى أعلى، مسموح|خطأ برمجيّ: المترجم ينظر إلى نمط التوجيه Item، وليس فيه GetPages|تُترجَم، لكن في زمن التشغيل InvalidCastException: الكائن ليس Book|الصحيح: نفحص بـ is أوّلًا، وبعدها فقط نحوّل إلى Book">
+Item it = items[3];               // a Magazine object
+int p1 = it.GetPages();           // compile error
+int p2 = ((Book)it).GetPages();   // runtime error
+if (it is Book)
+{
+    int p3 = ((Book)it).GetPages();
+}
+</pre>
+  <div class="cols">
+    <div class="callout fragment"><b class="h"><code class="i">is</code> يسأل عن الكائن</b><code class="i">x is Book</code> صحيح إذا كان الكائن نفسه <code class="i">Book</code> (أو يرث منها)، وخطأ إذا كان <code class="i">x</code> يساوي <code class="i">null</code>.</div>
+    <div class="callout warn fragment"><b class="h">التحويل يغيّر نمط التوجيه</b><code class="i">(Book)it</code> لا يغيّر الكائن، بل يسمح لنا باستدعاء عمليات <code class="i">Book</code>. الأقواس <code class="i">((Book)it)</code> ضرورية قبل النقطة.</div>
+  </div>
+</section>
+
+<!-- 11 ========== STEP 6b: METHOD + TRACE ========== -->
+<section class="slide">
+  <h2>الخطوة 6: عملية <span class="en">CountLongBooks</span> وتتبّعها</h2>
+  <p class="small">اكتبوا في <code class="i">Library</code> عملية تستقبل <code class="i">n</code> وتُرجع عدد الكتب التي فيها أكثر من <code class="i">n</code> صفحة.</p>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|3|4|6|7|9" data-caps="عملية في الفئة الحاوية: تصل مباشرة إلى items و count|عدّاد يبدأ من 0|نمرّ حتى count، لا حتى items.Length|نفحص النمط بـ is، وإذا صحّ نحوّل ونقرأ الصفحات|&amp;&amp; قصير الدارة: إذا لم يكن كتابًا لا يُنفَّذ التحويل أبدًا|نُرجع العدّاد">
+public int CountLongBooks(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (items[i] is Book &amp;&amp; ((Book)items[i]).GetPages() &gt; n)
+            c++;
+    }
+    return c;
+}
+</pre>
+    <div>
+      <div data-array="B412,B280,B350,M7,D55,null,null" data-name="items" data-dim="5,6" data-size="sm"></div>
+      <div class="tiny muted">count = 5 · الاستدعاء <code class="i">CountLongBooks(300)</code></div>
+      <table class="trace xs">
+        <tr><th>i</th><th>is Book</th><th>&gt; 300</th><th>c</th></tr>
+        <tr><td>0</td><td>true</td><td>412: true</td><td class="chg">1</td></tr>
+        <tr><td>1</td><td>true</td><td>280: false</td><td>1</td></tr>
+        <tr><td>2</td><td>true</td><td>350: true</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td>false</td><td>لا يُفحص</td><td>2</td></tr>
+        <tr><td>4</td><td>false</td><td>لا يُفحص</td><td>2</td></tr>
+        <tr><td>5</td><td colspan="2"><code class="i">5 &lt; 5</code> false</td><td>تُرجع 2</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== STEP 7a: ORDERED BY TYPE ========== -->
+<section class="slide">
+  <h2>الخطوة 7: مصفوفة «مرتّبة حسب النمط»</h2>
+  <div class="cols wide-l">
+    <div>
+      <p class="small">في المكتبة: أوّلًا كلّ الكتب، ثم المجلّات، ثم الأقراص. نريد إدراج مجلّة جديدة <code class="i">M8</code>.</p>
+      <div data-array="B412,B280,B350,M7,D55,null,null" data-name="items" data-dim="5,6" data-tags="4:pos" data-size="sm"></div>
+      <ol class="small">
+        <li class="fragment">إذا كانت المصفوفة ممتلئة (<code class="i">count == items.Length</code>) نُرجع <code class="i">false</code>.</li>
+        <li class="fragment">نجد <code class="i">pos</code>: أوّل خانة نمطها «بعد» نمط الكائن الجديد (هنا: أوّل قرص، <code class="i">pos = 4</code>).</li>
+        <li class="fragment">نزيح من <code class="i">count-1</code> حتى <code class="i">pos</code> خانة واحدة إلى اليمين، <b>من النهاية</b> (كما في درس الإدراج في المصفوفة).</li>
+        <li class="fragment">نضع الكائن في <code class="i">pos</code>، ونزيد <code class="i">count</code>.</li>
+      </ol>
+    </div>
+    <div>
+      <p class="small">عملية مساعدة تعطي كلّ نمط <b>رتبة</b> حسب ترتيبه:</p>
+      <pre class="code sm">
+private int Rank(Item it)
+{
+    if (it is Book)
+        return 0;
+    if (it is Magazine)
+        return 1;
+    return 2;
+}
+</pre>
+      <p class="small fragment">توقّعوا: كتاب جديد يدخل إلى <code class="i">pos = 3</code>؛ قرص جديد إلى <code class="i">pos = 5</code> (أي <code class="i">count</code>، بلا إزاحة).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== STEP 7b: INSERT + TRACE ========== -->
+<section class="slide">
+  <h2>الخطوة 7: عملية <span class="en">Insert</span> وتتبّعها</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4-6|7-8|9-11" data-caps="لا مكان: نُرجع false|نتقدّم ما دامت رتبة الخانة أصغر أو تساوي رتبة الجديد|إزاحة إلى اليمين من النهاية حتى pos|نضع الكائن، نزيد العدّاد، ونُرجع true">
+public bool Insert(Item it)
+{
+    if (count == items.Length) return false;
+    int pos = 0;
+    while (pos &lt; count &amp;&amp; Rank(items[pos]) &lt;= Rank(it))
+        pos++;
+    for (int i = count; i &gt; pos; i--)
+        items[i] = items[i - 1];
+    items[pos] = it;
+    count++;
+    return true;
+}
+</pre>
+    <div>
+      <table class="trace xs">
+        <tr><th>الخطوة</th><th>ما يحدث (إدراج M8)</th></tr>
+        <tr><td>pos = 0..2</td><td>Book: <code class="i">0 &lt;= 1</code> ← نتقدّم</td></tr>
+        <tr><td>pos = 3</td><td>Magazine: <code class="i">1 &lt;= 1</code> ← نتقدّم</td></tr>
+        <tr><td>pos = 4</td><td>Disc: <code class="i">2 &gt; 1</code> ← نتوقّف</td></tr>
+        <tr><td>i = 5</td><td class="chg"><code class="i">items[5] = items[4]</code> (D55)</td></tr>
+        <tr><td>i = 4</td><td><code class="i">4 &gt; 4</code> false ← نتوقّف</td></tr>
+        <tr><td>نهاية</td><td class="chg"><code class="i">items[4] = M8</code>، <code class="i">count = 6</code></td></tr>
+      </table>
+      <div data-array="B412,B280,B350,M7,M8,D55,null" data-name="items" data-hl="4" data-dim="6" data-size="sm"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== METHOD CARD ========== -->
+<section class="slide">
+  <h2>بطاقة الطريقة: سؤال التصميم في 7 خطوات</h2>
+  <div class="cols">
+    <ol>
+      <li class="fragment">خطّ تحت كل <b>اسم له صفات</b> ← فئة.</li>
+      <li class="fragment">صفات تتكرّر في عدّة فئات ← <b>فئة أساس</b>.</li>
+      <li class="fragment">«هو نوع من» ← <code class="i">:</code> توريث؛ «لديه» ← صفة (أو مصفوفة + <code class="i">count</code>).</li>
+      <li class="fragment">المخطّط: سهم التوريث من الوارثة إلى الأساس؛ الاحتواء بالرمز المطلوب.</li>
+    </ol>
+    <ol start="5">
+      <li class="fragment">الرؤوس والصفات: <code class="i">protected</code> في الأساس، <code class="i">private</code> في الباقي، بلا تكرار صفات موروثة.</li>
+      <li class="fragment">عملية الحاوية: حلقة تكرار حتى <code class="i">count</code>، ثم <code class="i">is</code> ثم <code class="i">((T)x)</code>.</li>
+      <li class="fragment">الإدراج المرتّب: امتلاء؟ ← <code class="i">pos</code> ← إزاحة من النهاية ← وضع + <code class="i">count++</code>.</li>
+    </ol>
+  </div>
+  <div class="callout fragment"><b class="h">نصيحة للامتحان</b>ارسموا المخطّط أوّلًا ولو بسرعة: كلّ الأجزاء (ب) و(ج) تعتمد عليه، وخطأ فيه يكلّف نقاطًا في كلّ السؤال.</div>
+</section>
+
+<!-- 15 ========== MISTAKES 1 ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة (1): التصميم والتحويل</h2>
+  <table class="trace">
+    <tr><th>الخطأ</th><th>لماذا خطأ؟</th><th>الصحيح</th></tr>
+    <tr><td><code class="i">class Reader : Item</code></td><td>القارئ ليس نوعًا من المادّة؛ القارئ <b>لديه</b> مادّة</td><td><code class="i">private Item borrowed;</code></td></tr>
+    <tr><td><code class="i">class Library : Item</code></td><td>المكتبة <b>تحتوي</b> موادّ، ليست مادّة</td><td><code class="i">private Item[] items;</code> + <code class="i">count</code></td></tr>
+    <tr><td><code class="i">public string title;</code></td><td>صفة عامّة تكسر <span class="term">التغليف<span class="en">encapsulation</span></span>، وتخصم نقاطًا</td><td><code class="i">protected</code> في الأساس، <code class="i">private</code> في الباقي</td></tr>
+    <tr><td><code class="i">pages</code> و <code class="i">title</code> معًا في <code class="i">Book</code></td><td>تكرار صفة موروثة</td><td><code class="i">Book</code> فيها <code class="i">pages</code> فقط</td></tr>
+    <tr><td><code class="i">items[i] is Book &amp;&amp; items[i].GetPages() &gt; n</code></td><td>خطأ برمجيّ: نمط التوجيه ما زال <code class="i">Item</code>؛ <code class="i">is</code> لا يحوّل</td><td><code class="i">((Book)items[i]).GetPages()</code></td></tr>
+  </table>
+</section>
+
+<!-- 16 ========== MISTAKES 2 ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة (2): الترتيب وخانات <span class="en">null</span></h2>
+  <div class="cols c3">
+    <div>
+      <pre class="code xs">
+items[count] = it;
+count++;
+</pre>
+      <div class="callout bad fragment small"><b class="h">يكسر الترتيب</b>الإضافة في النهاية دائمًا: مجلّة جديدة تظهر بعد الأقراص.</div>
+    </div>
+    <div>
+      <pre class="code xs">
+for (int i = pos; i &lt; count; i++)
+    items[i + 1] = items[i];
+</pre>
+      <div class="callout bad fragment small"><b class="h">إزاحة في الاتجاه الخاطئ</b>تنسخ <code class="i">items[pos]</code> إلى كل الخانات بعدها. الإزاحة إلى اليمين تبدأ <b>من النهاية</b>.</div>
+    </div>
+    <div>
+      <pre class="code xs">
+for (int i = 0; i &lt; items.Length; i++)
+    Console.WriteLine(items[i].GetTitle());
+</pre>
+      <div class="callout bad fragment small"><b class="h">خانات بعد <code class="i">count</code></b>عند <code class="i">i = count</code> الخانة <code class="i">null</code> ← <code class="i">NullReferenceException</code>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">وأيضًا</b>نسيان فحص الامتلاء <code class="i">count == items.Length</code> قبل الإزاحة ← <code class="i">items[count]</code> خارج المصفوفة: <code class="i">IndexOutOfRangeException</code>.</div>
+</section>
+
+<!-- 17 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان (1): نادي «الأبطال» <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">في نادي «الأبطال» الرياضي نظام محوسب. لكلّ عضو (<code class="i">Member</code>) اسم وعمر. السبّاح (<code class="i">Swimmer</code>) عضو وله أفضل زمن بالثواني (عدد صحيح). العدّاء (<code class="i">Runner</code>) عضو وله أطول مسافة ركضها بالكيلومترات (عدد عشري). لاعب كرة السلّة (<code class="i">Player</code>) عضو وله اسم فريقه. النادي (<code class="i">Club</code>) يحفظ أعضاءه في مصفوفة، متتالين من بدايتها، مع عدّاد.<br><b>(أ)</b> (1) ارسموا مخطّطًا هرميًّا لكل الفئات. (2) اكتبوا عناوين الفئات وصفاتها (افترضوا وجود <span class="en">Get/Set</span> وعمليات بنائية).</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols c3">
+      <div>
+      <svg viewBox="0 0 620 245" width="360" height="142" direction="ltr" display="block" margin="auto">
+<defs><marker id="d22inhB" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--brand)"/></marker></defs>
+<rect x="220" y="15" width="180" height="60" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="3"/>
+<text x="310" y="45" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Member</text>
+<rect x="460" y="15" width="150" height="60" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="535" y="45" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Club</text>
+<rect x="10" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="100" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Swimmer</text>
+<rect x="220" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="310" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Runner</text>
+<rect x="430" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="520" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Player</text>
+<line x1="100" y1="175" x2="268" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<line x1="310" y1="175" x2="310" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<line x1="520" y1="175" x2="352" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<polygon points="460,45 444,36 428,45 444,54" fill="var(--warn)"/>
+<line x1="428" y1="45" x2="400" y2="45" stroke="var(--warn)" stroke-width="2.5"/>
+</svg>
+      <pre class="code xs">
+class Club
+{
+    private Member[] members;
+    private int count;
+}
+</pre>
+      </div>
+      <pre class="code xs">
+class Member
+{
+    protected string name;
+    protected int age;
+}
+class Swimmer : Member
+{
+    private int bestTime;
+}
+</pre>
+      <pre class="code xs">
+class Runner : Member
+{
+    private double km;
+}
+class Player : Member
+{
+    private string team;
+}
+</pre>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 10 (أ). قصّة جديدة.</div>
+</section>
+
+<!-- 18 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>سؤال بأسلوب الامتحان (2): عمليات <span class="en">Club</span> <span class="tag">بجروت</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small"><b>(ب)</b> اكتبوا في <code class="i">Club</code> العملية <code class="i">Runner Farthest()</code>: تُرجع العدّاء صاحب أطول مسافة، أو <code class="i">null</code> إن لم يكن في النادي عدّاء.<br>
+  <b>(ج)</b> المصفوفة «مرتّبة» إذا ظهر فيها أوّلًا السبّاحون، ثم العدّاؤون، ثم اللاعبون. اكتبوا <code class="i">Rank</code> لهذا الترتيب. ثم: في المصفوفة <code class="i">S S R P P null</code> (<code class="i">count = 5</code>)، أيّ خانة يأخذ عدّاء جديد عند <code class="i">Insert</code> (العملية نفسها التي في المكتبة)؟ وكيف تبدو المصفوفة بعدها؟</p>
+  <details class="sol"><summary>الحل</summary>
+    <div class="cols wide-l">
+      <pre class="code xs">
+public Runner Farthest()
+{
+    Runner best = null;
+    for (int i = 0; i &lt; count; i++)
+        if (members[i] is Runner)
+        {
+            Runner r = (Runner)members[i];
+            if (best == null || r.GetKm() &gt; best.GetKm())
+                best = r;
+        }
+    return best;
+}
+</pre>
+      <div>
+        <pre class="code xs">
+private int Rank(Member m)
+{
+    if (m is Swimmer)
+        return 0;
+    if (m is Runner)
+        return 1;
+    return 2;
+}
+</pre>
+        <p class="small"><code class="i">pos</code> يتوقّف عند <code class="i">3</code> (أوّل <code class="i">P</code>: رتبة <code class="i">2 &gt; 1</code>). إزاحة: <code class="i">i = 5</code> ثم <code class="i">i = 4</code>. النتيجة: <code class="i">S S R R P P</code>، <code class="i">count = 6</code>.</p>
+      </div>
+    </div>
+  </details>
+  <div class="src">على نمط: نموذج 899271، صيف 2026، سؤال 10 (ب)، (ج). قصّة جديدة.</div>
+</section>
+
+<!-- 19 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>اختبار سريع</h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">في المكتبة <code class="i">items[3]</code> هو مجلّة. أيّ سطر <b>يُترجَم ويعمل</b> بلا خطأ؟</div>
+    <button class="opt ltr">int p = items[3].GetPages();</button>
+    <button class="opt ltr">int p = ((Book)items[3]).GetPages();</button>
+    <button class="opt ltr">int p = 0; if (items[3] is Book) p = ((Book)items[3]).GetPages();</button>
+    <div class="why callout ok">الأوّل خطأ برمجيّ (نمط التوجيه <code class="i">Item</code> ليس فيه <code class="i">GetPages</code>). الثاني يُترجَم لكنّه يرمي <code class="i">InvalidCastException</code> لأنّ الكائن مجلّة. الثالث صحيح: <code class="i">is</code> يُرجع <code class="i">false</code> فلا يحدث التحويل، و<code class="i">p</code> يبقى <code class="i">0</code>.</div>
+  </div>
+</section>
+
+<!-- 20 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li>الأسماء ← فئات؛ الصفات المشتركة ← فئة أساس؛ كل فئة وارثة تضيف صفتها فقط.</li>
+    <li>«هو نوع من» ← توريث (<code class="i">class Book : Item</code>)؛ «لديه» ← احتواء (صفة، أو مصفوفة من نمط الأساس + <code class="i">count</code>).</li>
+    <li>المخطّط: سهم من الوارثة إلى الأساس؛ الاحتواء بعلامة أخرى عند الحاوية.</li>
+    <li>الصفات: <code class="i">protected</code> في الأساس، <code class="i">private</code> في الباقي، أبدًا <code class="i">public</code>.</li>
+    <li>في الحاوية: حلقة تكرار حتى <code class="i">count</code>، ثم <code class="i">is</code> ثم <code class="i">((T)x)</code>؛ الإدراج المرتّب: امتلاء ← <code class="i">pos</code> ← إزاحة من النهاية ← وضع.</li>
+  </ul>
+</section>
+
+<!-- 21 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>واجب بيتي</h2>
+  <ol class="small">
+    <li><span class="lvl l1">سهل</span> توريث أم احتواء؟ مستشفى–طبيب، طبيب–موظّف، سيّارة–محرّك، مربّع–شكل.
+      <details class="sol"><summary>الحل</summary>احتواء (مصفوفة أطبّاء)، توريث (<code class="i">Doctor : Employee</code>)، احتواء (صفة <code class="i">Engine</code>)، توريث (<code class="i">Square : Shape</code>).</details></li>
+    <li><span class="lvl l2">متوسط</span> جدوا خطأين: <code class="i">for (int i = 0; i &lt; items.Length; i++) if (items[i] is Disc) sum += items[i].GetMinutes();</code>
+      <details class="sol"><summary>الحل</summary>الحدّ يجب أن يكون <code class="i">count</code>؛ وينقص التحويل: <code class="i">((Disc)items[i]).GetMinutes()</code> (وإلّا خطأ برمجيّ).</details></li>
+    <li><span class="lvl l3">صعب</span> قصّة كاملة: في مشتل، لكلّ نبتة (<code class="i">Plant</code>) اسم وسعر؛ الشجرة (<code class="i">Tree</code>) لها ارتفاع، الزهرة (<code class="i">Flower</code>) لون، والصبّار (<code class="i">Cactus</code>) «هل فيه أشواك». المشتل (<code class="i">Nursery</code>) يحفظ نباتاته في مصفوفة مع عدّاد. (أ) المخطّط والرؤوس والصفات. (ب) <code class="i">int CountThorny()</code>. (ج) <code class="i">Insert</code> بترتيب: أشجار، أزهار، صبّار.
+      <details class="sol"><summary>الحل</summary>
+        <div class="cols">
+          <p class="small">(أ) <code class="i">Plant</code>: <code class="i">protected string name; protected double price;</code> ← <code class="i">Tree : Plant</code> (<code class="i">private int height</code>)، <code class="i">Flower : Plant</code> (<code class="i">private string color</code>)، <code class="i">Cactus : Plant</code> (<code class="i">private bool hasThorns</code>). <code class="i">Nursery</code> يحتوي (◆) <code class="i">Plant</code>: <code class="i">private Plant[] plants; private int count;</code><br>(ج) مثل <code class="i">Insert</code> في المكتبة تمامًا، مع <code class="i">Rank</code>: <code class="i">Tree</code> ← 0، <code class="i">Flower</code> ← 1، غير ذلك ← 2.</p>
+          <pre class="code xxs">
+public int CountThorny()
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+        if (plants[i] is Cactus &amp;&amp; ((Cactus)plants[i]).GetHasThorns())
+            c++;
+    return c;
+}
+</pre>
+        </div>
+      </details></li>
+    <li><span class="lvl l4">تحدٍّ ★</span> اكتبوا <code class="i">Insert</code> للمكتبة <b>بلا</b> العملية المساعدة <code class="i">Rank</code>.
+      <details class="sol"><summary>الحل</summary>كتاب: <code class="i">pos</code> = أوّل خانة ليست <code class="i">Book</code>؛ مجلّة: أوّل خانة <code class="i">is Disc</code>؛ قرص: <code class="i">pos = count</code>. بعدها الإزاحة والوضع كما في الدرس.</details></li>
+  </ol>
+</section>
+
+</body>
+</html>

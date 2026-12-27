@@ -27,31 +27,31 @@ window.UNITS = [
   "id": "basics-5",
   "track": "basics",
   "no": 5,
-  "title": "العمليات الخارجية (static methods)"
+  "title": "العمليات الخارجية (static methods) وتطبيقها: مونتي كارلو"
  },
  {
   "id": "basics-6",
   "track": "basics",
   "no": 6,
-  "title": "المصفوفات: الخوارزميات، الحلقات المتداخلة، التصنيف والبحث"
+  "title": "المصفوفات: الحلقات المتداخلة، الخوارزميات، التصنيف والبحث"
  },
  {
   "id": "basics-7",
   "track": "basics",
   "no": 7,
-  "title": "مواضيع متقدّمة: switch والمصفوفات الثنائية"
+  "title": "الفئات والكائنات"
  },
  {
   "id": "basics-8",
   "track": "basics",
   "no": 8,
-  "title": "الفئات والكائنات"
+  "title": "مواضيع متقدّمة: switch والمصفوفات الثنائية"
  },
  {
   "id": "basics-9",
   "track": "basics",
   "no": 9,
-  "title": "تطبيق ومراجعة للامتحان"
+  "title": "التحضير للامتحان"
  },
  {
   "id": "ds-1",
@@ -63,7 +63,7 @@ window.UNITS = [
   "id": "ds-2",
   "track": "ds",
   "no": 2,
-  "title": "الكفاءة: تعقيد زمن التشغيل (Big-O)"
+  "title": "الكفاءة (Big-O) وتطبيقها: فيبوناتشي وأكرمان"
  },
  {
   "id": "ds-3",
@@ -88,6 +88,12 @@ window.UNITS = [
   "track": "ds",
   "no": 6,
   "title": "التحضير للامتحان"
+ },
+ {
+  "id": "ds-7",
+  "track": "ds",
+  "no": 7,
+  "title": "المسار: البرمجة الموجّهة كائنات (الفصل الثاني)"
  }
 ];
 window.LESSONS = [
@@ -242,134 +248,134 @@ window.LESSONS = [
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b14-arrays-1d.html",
+  "file": "lessons/basics/b14-monte-carlo-pi.html",
   "track": "basics",
-  "unit": "basics-6",
+  "unit": "basics-5",
   "order": 14,
   "id": "B14",
-  "title": "المصفوفات أحادية البعد",
-  "summary": "المصفوفة: صفّ من الخانات باسم واحد. الإنشاء، المؤشّر، التمرير بـ for و foreach، المصفوفة كتوجيهة (reference)، وتمريرها إلى العمليات.",
-  "minutes": 60
+  "title": "طريقة مونتي كارلو: حساب π والمساحات بالرمي العشوائي",
+  "summary": "قصة مونتي كارلو، تقدير مساحة شكل غير منتظم بالنقاط العشوائية، ثم تقدير π بدائرة داخل مربع وبرنامج بـ Random.",
+  "minutes": 50
  },
  {
-  "file": "lessons/basics/b15-array-algorithms.html",
+  "file": "lessons/basics/b15-arrays-1d.html",
   "track": "basics",
   "unit": "basics-6",
   "order": 15,
   "id": "B15",
-  "title": "خوارزميات على المصفوفات",
-  "summary": "المجموع والمعدّل، الأكبر ومؤشّره، العدّ، البحث الخطّي، المعكوس، الإزاحة، المقارنة، الإدراج والحذف، وأسئلة بأسلوب الامتحان.",
+  "title": "المصفوفات أحادية البعد",
+  "summary": "المصفوفة: صفّ من الخانات باسم واحد. الإنشاء، المؤشّر، التمرير بـ for و foreach، المصفوفة كتوجيه (reference)، وتمريرها إلى العمليات.",
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b16-index-arrays.html",
+  "file": "lessons/basics/b16-nested-loops.html",
   "track": "basics",
   "unit": "basics-6",
   "order": 16,
   "id": "B16",
-  "title": "مصفوفة العدّ (مصفوفة المؤشّرات)",
-  "summary": "مصفوفة يكون فيها المؤشّر هو القيمة: عدّ العلامات والأرقام والحروف، الأكثر تكرارًا، الناقص والمكرّر، التبديل (permutation).",
-  "minutes": 60
- },
- {
-  "file": "lessons/basics/b17-nested-loops.html",
-  "track": "basics",
-  "unit": "basics-6",
-  "order": 17,
-  "id": "B17",
   "title": "حلقة تكرار داخل حلقة تكرار",
   "summary": "الحلقات المتداخلة: كيف تُنفَّذ، عدّ مرات التنفيذ، جداول التتبّع، رسم الأشكال، الأزواج، التكرارات في المصفوفة.",
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b18-sorting-searching.html",
+  "file": "lessons/basics/b17-array-algorithms.html",
+  "track": "basics",
+  "unit": "basics-6",
+  "order": 17,
+  "id": "B17",
+  "title": "خوارزميات على المصفوفات",
+  "summary": "المجموع والمعدّل، الأكبر ومؤشّره، العدّ، البحث الخطّي، المعكوس، الإزاحة، المقارنة، الإدراج والحذف، وأسئلة بأسلوب الامتحان.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/basics/b18-index-arrays.html",
   "track": "basics",
   "unit": "basics-6",
   "order": 18,
   "id": "B18",
+  "title": "مصفوفة العدّ (مصفوفة المؤشّرات)",
+  "summary": "مصفوفة يكون فيها المؤشّر هو القيمة: عدّ العلامات والأرقام والحروف، الأكثر تكرارًا، الناقص والمكرّر، التبديل (permutation).",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/basics/b19-sorting-searching.html",
+  "track": "basics",
+  "unit": "basics-6",
+  "order": 19,
+  "id": "B19",
   "title": "التصنيف والبحث: تصنيف الفقاعات",
   "summary": "تصنيف الفقاعات (Bubble sort) خطوة بخطوة مع التتبّع والتعقيد، ومراجعة البحث الخطّي، ثم البحث الثنائي والتصنيف بالإدراج ودمج مصفوفتين مرتّبتين (متقدّم).",
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b18x-bank-methods-arrays.html",
+  "file": "lessons/basics/b19x-bank-methods-arrays.html",
   "track": "basics",
   "unit": "basics-6",
-  "order": 18,
-  "id": "B18X",
+  "order": 19,
+  "id": "B19X",
   "title": "بنك تمارين: العمليات والمصفوفات والتصنيف والبحث",
   "summary": "بنك من 59 تمرينًا مدرّجًا بالصعوبة (سهل، متوسط، صعب، تحدٍّ) على العمليات الخارجية والمصفوفات وخوارزميات المصفوفات ومصفوفات العدّ والتصنيف والبحث، مع حلول مجرَّبة.",
   "minutes": 90
  },
  {
-  "file": "lessons/basics/b19-switch.html",
-  "track": "basics",
-  "unit": "basics-7",
-  "order": 19,
-  "id": "B19",
-  "title": "تعليمة switch",
-  "summary": "تعليمة switch (متقدّم): case وbreak وdefault، تجميع الحالات، الفرق عن if/else if، التحويل بين الاثنتين، وقائمة خيارات صغيرة.",
-  "minutes": 45
- },
- {
-  "file": "lessons/basics/b20-arrays-2d.html",
+  "file": "lessons/basics/b20-classes-1.html",
   "track": "basics",
   "unit": "basics-7",
   "order": 20,
   "id": "B20",
-  "title": "المصفوفات ثنائية البعد",
-  "summary": "مصفوفات ثنائية البعد: التصريح والتهيئة، GetLength، المسح بحلقتين متداخلتين، المجاميع والقطر والتحويل (transpose)، foreach، وتمريرها إلى العمليات.",
-  "minutes": 60
- },
- {
-  "file": "lessons/basics/b20x-bank-switch-2d-nested.html",
-  "track": "basics",
-  "unit": "basics-7",
-  "order": 20,
-  "id": "B20X",
-  "title": "بنك تمارين: switch والمصفوفات الثنائية والحلقات المتداخلة",
-  "summary": "59 تمرينًا مصنّفة (سهل / متوسط / صعب / تحدٍّ) على switch والمصفوفات الثنائية والحلقات المتداخلة، بحلول مجرَّبة، لتوزيعها واجبًا بيتيًا.",
-  "minutes": 90
- },
- {
-  "file": "lessons/basics/b21-classes-1.html",
-  "track": "basics",
-  "unit": "basics-8",
-  "order": 21,
-  "id": "B21",
   "title": "الفئات I: كائنات وصفات",
   "summary": "ما هي الفئة والكائن؟ الصفات الخاصة، التغليف، عمليات القراءة والكتابة Get/Set، عمليات الفئة، التوجيهات، null.",
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b22-classes-2-constructors.html",
+  "file": "lessons/basics/b21-classes-2-constructors.html",
   "track": "basics",
-  "unit": "basics-8",
-  "order": 22,
-  "id": "B22",
+  "unit": "basics-7",
+  "order": 21,
+  "id": "B21",
   "title": "الفئات II: العمليات البنائية",
   "summary": "العملية البنائية: الافتراضية، بالبارامترات، الناسخة، واستدعاء عملية بنائية أخرى. التحقّق من القيم، العمليات الخاصة، تصميم فئة.",
   "minutes": 60
  },
  {
-  "file": "lessons/basics/b23-complex-classes.html",
+  "file": "lessons/basics/b22-complex-classes.html",
   "track": "basics",
-  "unit": "basics-8",
-  "order": 23,
-  "id": "B23",
+  "unit": "basics-7",
+  "order": 22,
+  "id": "B22",
   "title": "فئات مركّبة: مصفوفة كائنات وفئات فيها مصفوفة أو كائن",
   "summary": "مصفوفة كائنات، فئة فيها مصفوفة، فئة فيها كائن من فئة أخرى، النسخ السطحي والعميق، وأسئلة الفصل الثاني.",
   "minutes": 55
  },
  {
-  "file": "lessons/basics/b24-monte-carlo-pi.html",
+  "file": "lessons/basics/b23-switch.html",
   "track": "basics",
-  "unit": "basics-9",
+  "unit": "basics-8",
+  "order": 23,
+  "id": "B23",
+  "title": "تعليمة switch",
+  "summary": "تعليمة switch (متقدّم): case وbreak وdefault، تجميع الحالات، الفرق عن if/else if، التحويل بين الاثنتين، وقائمة خيارات صغيرة.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/basics/b24-arrays-2d.html",
+  "track": "basics",
+  "unit": "basics-8",
   "order": 24,
   "id": "B24",
-  "title": "طريقة مونتي كارلو: حساب π والمساحات بالرمي العشوائي",
-  "summary": "قصة مونتي كارلو، تقدير مساحة شكل غير منتظم بالنقاط العشوائية، ثم تقدير π بدائرة داخل مربع وبرنامج بـ Random.",
-  "minutes": 50
+  "title": "المصفوفات ثنائية البعد",
+  "summary": "مصفوفات ثنائية البعد: التصريح والتهيئة، GetLength، المسح بحلقتين متداخلتين، المجاميع والقطر والتحويل (transpose)، foreach، وتمريرها إلى العمليات.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/basics/b24x-bank-switch-2d-nested.html",
+  "track": "basics",
+  "unit": "basics-8",
+  "order": 24,
+  "id": "B24X",
+  "title": "بنك تمارين: switch والمصفوفات الثنائية والحلقات المتداخلة",
+  "summary": "59 تمرينًا مصنّفة (سهل / متوسط / صعب / تحدٍّ) على switch والمصفوفات الثنائية والحلقات المتداخلة، بحلول مجرَّبة، لتوزيعها واجبًا بيتيًا.",
+  "minutes": 90
  },
  {
   "file": "lessons/basics/b25-exam-workshop.html",
@@ -390,6 +396,16 @@ window.LESSONS = [
   "title": "بنك تمارين: الفئات والعمليات البنائية والمحاكاة وأسئلة بنمط الامتحان",
   "summary": "68 تمرينًا مصنّفًا بالمستوى (سهل ← تحدٍّ) على الفئات والعمليات البنائية والفئات المركّبة ومحاكاة مونتي كارلو ومسائل على نمط الامتحان، كلّها بحلول مجرّبة.",
   "minutes": 90
+ },
+ {
+  "file": "lessons/basics/b26-string-algorithms.html",
+  "track": "basics",
+  "unit": "basics-9",
+  "order": 26,
+  "id": "B26",
+  "title": "خوارزميات على النصوص ومصفوفات النصوص",
+  "summary": "المرور على نصّ رمزًا رمزًا، فحص نوع الرمز (حرف صغير/كبير/رقم) و c - '0'، العدّ بشرط، بناء نصّ جديد (عكس، تصفية، تبديل الحالة)، مقارنة نصّين خليّة بخليّة و«بول وإصابة» بمصفوفة عدّ، المتناظر بمؤشّرين، قواعد الأنماط، ومعالجة مصفوفة نصوص وعمليّة تُعيد string[] جديدة، مع أسئلة بأسلوب الامتحان.",
+  "minutes": 45
  },
  {
   "file": "lessons/ds/d01-recursion-1.html",
@@ -418,18 +434,8 @@ window.LESSONS = [
   "order": 3,
   "id": "D03",
   "title": "الاستدعاء الذاتي (Recursion) III: المصفوفات، البحث الثنائي، والاستدعاء المتبادل",
-  "summary": "الاستدعاء الذاتي III: عمليات تراجعية على المصفوفات (مجموع، أكبر عنصر، بحث، تناظر، بحث ثنائي)، الاستدعاء المتبادل Foo وGoo، وعمليات فيها شروط وحلقات تكرار. (فيبوناتشي وأكرمان في الدرس D03B.)",
+  "summary": "الاستدعاء الذاتي III: عمليات تراجعية على المصفوفات (مجموع، أكبر عنصر، بحث، تناظر، بحث ثنائي)، الاستدعاء المتبادل Foo وGoo، وعمليات فيها شروط وحلقات تكرار. (فيبوناتشي وأكرمان في الدرس D05.)",
   "minutes": 50
- },
- {
-  "file": "lessons/ds/d03b-fibonacci-ackermann.html",
-  "track": "ds",
-  "unit": "ds-1",
-  "order": 3,
-  "id": "D03B",
-  "title": "فيبوناتشي وأكرمان: من قصة الأرانب إلى الأعداد الهائلة",
-  "summary": "الاستدعاء المزدوج: قصة فيبوناتشي والأرانب، فيبوناتشي في الطبيعة وجسم الإنسان، المعادلة المباشرة بالنسبة الذهبية، شجرة استدعاءات Fib(5) وFib(10) وعددها الهائل، ثم أكرمان: نمو فلكي ولا معادلة بسيطة، وعدد الاستدعاءات وعمق الراصة.",
-  "minutes": 90
  },
  {
   "file": "lessons/ds/d04-big-o.html",
@@ -442,163 +448,243 @@ window.LESSONS = [
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d04x-bank-recursion-bigo.html",
+  "file": "lessons/ds/d05-fibonacci-ackermann.html",
   "track": "ds",
   "unit": "ds-2",
-  "order": 4,
-  "id": "D04X",
+  "order": 5,
+  "id": "D05",
+  "title": "فيبوناتشي وأكرمان: من قصة الأرانب إلى الأعداد الهائلة",
+  "summary": "الاستدعاء المزدوج: قصة فيبوناتشي والأرانب، فيبوناتشي في الطبيعة وجسم الإنسان، المعادلة المباشرة بالنسبة الذهبية، شجرة استدعاءات Fib(5) وFib(10) وعددها الهائل، ثم أكرمان: نمو فلكي ولا معادلة بسيطة، وعدد الاستدعاءات وعمق الراصة.",
+  "minutes": 90
+ },
+ {
+  "file": "lessons/ds/d05x-bank-recursion-bigo.html",
+  "track": "ds",
+  "unit": "ds-2",
+  "order": 5,
+  "id": "D05X",
   "title": "بنك تمارين: التراجع والتعقيد (Big-O)",
   "summary": "بنك من 66 تمرينًا مصنّفًا بالصعوبة (سهل/متوسط/صعب/تحدٍّ) على الاستدعاء الذاتي وفيبوناتشي/أكرمان وتعقيد Big-O، بحلول مجرَّبة.",
   "minutes": 90
  },
  {
-  "file": "lessons/ds/d05-stack.html",
+  "file": "lessons/ds/d06-stack.html",
   "track": "ds",
   "unit": "ds-3",
-  "order": 5,
-  "id": "D05",
+  "order": 6,
+  "id": "D06",
   "title": "الراصة Stack",
   "summary": "الراصة Stack: آخر من يدخل أول من يخرج (LIFO). العمليات Push و Pop و Top و IsEmpty، الاستثناء عند الراصة الفارغة، وأنماط الامتحان: الطباعة والنسخ والعكس والمجموع وتوازن الأقواس.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d06-queue.html",
+  "file": "lessons/ds/d07-queue.html",
   "track": "ds",
   "unit": "ds-3",
-  "order": 6,
-  "id": "D06",
+  "order": 7,
+  "id": "D07",
   "title": "الدور Queue",
   "summary": "الدور Queue: أول من يدخل أول من يخرج (FIFO). العمليات Insert و Remove و Head و IsEmpty، الاستثناء عند الدور الفارغ، حيلة التدوير q.Insert(q.Remove())، وتتبّع حلقات الدور بأسلوب الامتحان وتعقيدها.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d07-stack-queue.html",
+  "file": "lessons/ds/d08-stack-queue.html",
   "track": "ds",
   "unit": "ds-3",
-  "order": 7,
-  "id": "D07",
+  "order": 8,
+  "id": "D08",
   "title": "الراصة والدور معًا",
   "summary": "الراصة والدور في عملية واحدة: النقل بينهما وأثره على الترتيب، العكس، النسخ مع الحفاظ على الأصل، الدمج، فحص التناظر، وأسئلة «ما هدف العملية؟».",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d08-stack-queue-arrays.html",
+  "file": "lessons/ds/d09-stack-queue-arrays.html",
   "track": "ds",
   "unit": "ds-3",
-  "order": 8,
-  "id": "D08",
+  "order": 9,
+  "id": "D09",
   "title": "تنفيذ الراصة والدور بمصفوفة",
   "summary": "ما بداخل الراصة والدور: التنفيذ بمصفوفة وعدّاد، تكبير المصفوفة، الدور الدائري، الدور من راصتين، والمقارنة بين التنفيذات في الكفاءة.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d08x-bank-stack-queue.html",
+  "file": "lessons/ds/d09x-bank-stack-queue.html",
   "track": "ds",
   "unit": "ds-3",
-  "order": 8,
-  "id": "D08X",
+  "order": 9,
+  "id": "D09X",
   "title": "بنك تمارين: الراصة والدور",
   "summary": "57 تمرينًا مصنّفًا حسب الصعوبة على الراصة والدور وتنفيذاتهما بمصفوفة، مع حلول مُجرَّبة، لتوزيعها واجبًا بيتيًّا.",
   "minutes": 90
  },
  {
-  "file": "lessons/ds/d09-node.html",
-  "track": "ds",
-  "unit": "ds-4",
-  "order": 9,
-  "id": "D09",
-  "title": "الحلقة Node والتوجيهات",
-  "summary": "من البداية: ما هو مبنى المعطيات وما هي سلسلة الحلقات، نبني الفئة IntNode بأيدينا ثم ننتقل إلى Node<T>. التوجيهة (reference): كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيهة.",
-  "minutes": 60
- },
- {
-  "file": "lessons/ds/d10-linked-list-1.html",
+  "file": "lessons/ds/d10-node.html",
   "track": "ds",
   "unit": "ds-4",
   "order": 10,
   "id": "D10",
+  "title": "الحلقة Node والتوجيهات",
+  "summary": "من البداية: ما هو مبنى المعطيات وما هي سلسلة الحلقات، نبني الفئة IntNode بأيدينا ثم ننتقل إلى Node<T>. التوجيه (reference): كيف نبني سلسلة حلقات يدويًا، ونقرأها ونغيّرها بـ GetNext/SetNext، وما معنى null والاسمين لحلقة واحدة وضياع التوجيه.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/ds/d11-linked-list-1.html",
+  "track": "ds",
+  "unit": "ds-4",
+  "order": 11,
+  "id": "D11",
   "title": "القائمة المترابطة I",
   "summary": "القائمة المترابطة (سلسلة حلقات): المرور، الطول، المجموع، البحث، الحلقة الأخيرة، النسخ التراجعية، الإضافة في البداية والنهاية وبعد حلقة، والحذف.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d11-linked-list-2.html",
+  "file": "lessons/ds/d12-linked-list-2.html",
   "track": "ds",
   "unit": "ds-4",
-  "order": 11,
-  "id": "D11",
+  "order": 12,
+  "id": "D12",
   "title": "القائمة المترابطة II: حذف وإدراج (بأسلوب الامتحان)",
   "summary": "حذف حلقة حسب قيمة أو شرط، العملية Remove(n, pr) بأسلوب الامتحان وإعادة استعمال البند أ، الإدراج المرتّب، بناء قائمة جديدة، ودمج قائمتين مرتّبتين.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d12-stack-queue-nodes.html",
+  "file": "lessons/ds/d13-stack-queue-nodes.html",
   "track": "ds",
   "unit": "ds-4",
-  "order": 12,
-  "id": "D12",
+  "order": 13,
+  "id": "D13",
   "title": "تطبيق: الراصة والدور بسلسلة حلقات",
   "summary": "تطبيق على سلسلة الحلقات: تنفيذ الراصة (top) والدور (head و tail) بالحلقات، تتبّعهما، أخطاء الدور الفارغ، ومقارنة كل التنفيذات بمصفوفة وبحلقات في الكفاءة.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d12x-bank-lists.html",
+  "file": "lessons/ds/d13x-bank-lists.html",
   "track": "ds",
   "unit": "ds-4",
-  "order": 12,
-  "id": "D12X",
+  "order": 13,
+  "id": "D13X",
   "title": "بنك تمارين: القوائم المترابطة",
   "summary": "62 تمرينًا مصنّفة بالمستوى (سهل ← تحدٍّ) على الحلقة Node والقوائم المترابطة: مرور، إدخال، حذف، دمج، تقاطع، إعادة ترتيب الروابط، وأسئلة بأسلوب الامتحان.",
   "minutes": 90
  },
  {
-  "file": "lessons/ds/d13-binary-trees-1.html",
+  "file": "lessons/ds/d14-binary-trees-1.html",
   "track": "ds",
   "unit": "ds-5",
-  "order": 13,
-  "id": "D13",
+  "order": 14,
+  "id": "D14",
   "title": "الأشجار البينارية I: المصطلحات والبناء",
   "summary": "الشجرة البينارية: الجذر والورقة والمستوى والمسار والشجرة الفرعية، الفئة BinNode، بناء الشجرة باليد، التنقّل فيها، وأول عمليات تراجعية عليها.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d14-binary-trees-2.html",
+  "file": "lessons/ds/d15-binary-trees-2.html",
   "track": "ds",
   "unit": "ds-5",
-  "order": 14,
-  "id": "D14",
+  "order": 15,
+  "id": "D15",
   "title": "الأشجار البينارية II: المسح الأولي والداخلي والنهائي، والمسح العرضي",
   "summary": "المسح الأولي والداخلي والنهائي بالاستدعاء الذاتي، المسح العرضي (BFS) بواسطة دور، والمسح للعمق (DFS) بدون استدعاء ذاتي بواسطة راصة، وشجرة التعبير الحسابي (رسم، Eval، CountOperators، ToInfixString).",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d15-tree-algorithms.html",
+  "file": "lessons/ds/d16-tree-algorithms.html",
   "track": "ds",
   "unit": "ds-5",
-  "order": 15,
-  "id": "D15",
+  "order": 16,
+  "id": "D16",
   "title": "خوارزميات على الأشجار: التفكير التراجعي على BinNode",
   "summary": "NumOfNodes وNumOfLeaves وExists والمجموع والارتفاع والأكبر والمسار وRemoveNode، بقالب الاستدعاء الذاتي على BinNode، مع تتبّع عمليات Foo الغامضة وتصميم الأشجار.",
   "minutes": 60
  },
  {
-  "file": "lessons/ds/d15x-bank-trees.html",
+  "file": "lessons/ds/d16x-bank-trees.html",
   "track": "ds",
   "unit": "ds-5",
-  "order": 15,
-  "id": "D15X",
-  "title": "بنك تمارين: الأشجار البينارية (D13–D15)",
+  "order": 16,
+  "id": "D16X",
+  "title": "بنك تمارين: الأشجار البينارية (D14–D16)",
   "summary": "54 تمرينًا أصليًّا على BinNode مصنّفة سهل / متوسط / صعب / تحدٍّ: عدّ وقياس وبحث، مسارات، حذف وتعديل ومقارنة، مسح عرضي وعمقي، أشجار التعبير، وتتبّع عمليات غامضة وتصميم أشجار، مع حلول جُرّبت.",
   "minutes": 90
  },
  {
-  "file": "lessons/ds/d16-exam-workshop.html",
+  "file": "lessons/ds/d17-exam-workshop.html",
   "track": "ds",
   "unit": "ds-6",
-  "order": 16,
-  "id": "D16",
+  "order": 17,
+  "id": "D17",
   "title": "ورشة امتحان: نموذج 899271",
-  "summary": "بنية نموذج 899271 (الفصل الأول والمسارات)، ما يُسمح به، خطة الوقت، أسلوب كل نوع سؤال (دور، قائمة، شجرة، تعقيد)، وخمسة أسئلة تدريبية أصلية كاملة بحلولها.",
+  "summary": "بنية نموذج 899271 (الفصل الأول والمسارات)، ما يُسمح به، خطة الوقت، أسلوب كل نوع سؤال (دور، قائمة، شجرة، تعقيد)، وثمانية أسئلة تدريبية أصلية كاملة بحلولها.",
+  "minutes": 60
+ },
+ {
+  "file": "lessons/ds/d18-inheritance.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 18,
+  "id": "D18",
+  "title": "التوريث: فئة أساس وفئة وارثة",
+  "summary": "التوريث في C#: فئة أساس وفئة وارثة، علاقة «هو» مقابل الاحتواء، الصفات المحميّة protected، العمليات البنائية مع base(...) وترتيب تنفيذها، والمخطّط الهرميّ.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d19-override.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 19,
+  "id": "D19",
+  "title": "إعادة التعريف: virtual و override و ToString",
+  "summary": "الفئة الوارثة تغيّر سلوك عملية بواسطة virtual و override وتوسّعه بـ base.Method()، ونكتب ToString ونعدّ الكائنات بصفة static مشتركة، لنحلّ سؤال «اكتبوا العمليات البنائية و ToString حسب المخرجات».",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d20-reference-types.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 20,
+  "id": "D20",
+  "title": "نوع التوجيه ونوع الكائن: التحويل بين الأنواع و is",
+  "summary": "توجيه من نوع الفئة الأساس قد يشير إلى كائن من فئة وارثة: ماذا يُسمح باستدعائه، التحويل الضمني والصريح، الخطأ البرمجيّ مقابل InvalidCastException، العامل is، واستنتاج المخطّط الهرميّ من أسطر تُترجَم وتعمل.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d21-polymorphism-trace.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 21,
+  "id": "D21",
+  "title": "تتبّع تعدّد الأشكال: تحميل زائد أم إعادة تعريف؟",
+  "summary": "تتبّع أسئلة تعدّد الأشكال: التمييز بين التحميل الزائد وإعادة التعريف، وتطبيق إجراء الخطوتين (وقت الترجمة ثم وقت التشغيل) على كل سطر، وأثر التحويل الصريح وقاعدة C# الخاصة، وجدول الكائنات، مع سؤالي امتحان كاملين.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d22-design-hierarchy.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 22,
+  "id": "D22",
+  "title": "تصميم هرمية فئات من نصّ (سؤال التصميم)",
+  "summary": "طريقة من سبع خطوات لحلّ سؤال التصميم: من نصّ القصّة إلى المخطّط الهرميّ وعناوين الفئات وصفاتها، ثم عمليات الفئة الحاوية بـ is والتحويل الصريح، والإدراج في مصفوفة مرتّبة حسب النمط.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d23-reverse-engineering.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 23,
+  "id": "D23",
+  "title": "من الفئة الوارثة إلى الفئة الأساس: أسئلة الاستنتاج",
+  "summary": "نقرأ شيفرة الفئة الوارثة فنستنتج صفات الفئة الأساس ورؤوس عملياتها ومعدّلات الوصول، ونكتب العمليات البنائية و ToString التي تُنتج مخرجًا معطى مع عدّاد static.",
+  "minutes": 45
+ },
+ {
+  "file": "lessons/ds/d24-oop-exam-workshop.html",
+  "track": "ds",
+  "unit": "ds-7",
+  "order": 24,
+  "id": "D24",
+  "title": "ورشة امتحان: الفصل الثاني — البرمجة الموجّهة كائنات",
+  "summary": "بنية الفصل الثاني في مسار البرمجة الموجّهة كائنات (الأسئلة 10–12)، كيف تختارون سؤالين، خطة الوقت، ما يكسب النقاط وما يضيّعها، وثلاثة أسئلة تدريبية أصلية (تصميم، بناء وهرمية، تتبّع) بحلول كاملة.",
   "minutes": 60
  }
 ];

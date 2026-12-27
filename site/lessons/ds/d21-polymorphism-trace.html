@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تتبّع تعدّد الأشكال: تحميل زائد أم إعادة تعريف؟</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="21">
+<meta name="lesson:id" content="D21">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="تتبّع أسئلة تعدّد الأشكال: التمييز بين التحميل الزائد وإعادة التعريف، وتطبيق إجراء الخطوتين (وقت الترجمة ثم وقت التشغيل) على كل سطر، وأثر التحويل الصريح وقاعدة C# الخاصة، وجدول الكائنات، مع سؤالي امتحان كاملين.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/slides.css">
+<script src="../../assets/manifest.js"></script>
+<script src="../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- NOTE: examples traced by hand (no compiler in the authoring session). Compile with tools/verify/run.ps1 before teaching. -->
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>تتبّع تعدّد الأشكال</h1>
+  <div class="sub">تحميل زائد أم إعادة تعريف؟ إجراء الخطوتين لكل سطر</div>
+  <div class="meta"><span class="pill">علوم الحاسوب</span><span class="pill">نموذج 899271 · الفصل الثاني</span><span class="pill">الدرس D21</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>لغز: الكائن نفسه، البارامتر نفسه، ناتجان مختلفان!</h2>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class X
+{
+    public int Val(int k)
+    {
+        return k + 1;
+    }
+    public virtual int Val(X o)
+    {
+        return 10;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class Y : X
+{
+    public int Val(Y o)
+    {
+        return 30;
+    }
+    public override int Val(X o)
+    {
+        return 20;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+X xy = new Y();
+Y y  = new Y();
+Console.WriteLine(xy.Val(y));
+Console.WriteLine(((Y)xy).Val(y));
+      </pre>
+      <div class="out fragment">20
+30</div>
+    </div>
+  </div>
+  <p class="fragment">في السطرين: الكائن من نوع <span class="en">Y</span> والبارامتر هو <code class="i">y</code>. الفرق الوحيد هو <b>نوع التوجيه</b>. اليوم نتعلّم لماذا، ونبني إجراءً ثابتًا يحلّ كل سطر في السؤال 12.</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>أهداف الدرس</h2>
+  <p>في نهاية الدرس سيكون الطالب قادرًا على:</p>
+  <ul>
+    <li class="fragment">التمييز بين <span class="term">تحميل زائد<span class="en">overload</span></span> و<span class="term">إعادة تعريف<span class="en">override</span></span> في شيفرة معطاة.</li>
+    <li class="fragment">تطبيق <b>إجراء الخطوتين</b> على كل استدعاء: وقت الترجمة (أيّ عملية؟) ثم وقت التشغيل (أيّ <span class="en">override</span>؟).</li>
+    <li class="fragment">تحديد أثر <span class="term">التحويل الصريح<span class="en">casting</span></span> داخل الاستدعاء، وتطبيق قاعدة <span class="en">C#</span> الخاصة بالعمليات المعلَنة في فئة التوجيه.</li>
+    <li class="fragment">بناء <b>جدول الكائنات</b> (نوع الكائن، نوع التوجيه، قيمة <code class="i">num</code>) وكتابة ناتج كل سطر طباعة، كما في السؤال 12.</li>
+  </ul>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+<!-- 4 ========== OVERLOAD VS OVERRIDE ========== -->
+<section class="slide">
+  <h2>تحميل زائد أم إعادة تعريف؟</h2>
+  <table class="trace sm" data-static>
+    <tr><th></th><th>تحميل زائد <span class="en">overload</span></th><th>إعادة تعريف <span class="en">override</span></th></tr>
+    <tr><td>الاسم</td><td>الاسم نفسه</td><td>الاسم نفسه</td></tr>
+    <tr><td>البارامترات</td><td><b>مختلفة</b> (عددًا أو أنواعًا)</td><td><b>التوقيع نفسه تمامًا</b> (signature)</td></tr>
+    <tr><td>أين؟</td><td>في الفئة نفسها أو في فئة وارثة</td><td>في فئة وارثة فقط</td></tr>
+    <tr><td>كلمات خاصة</td><td>لا شيء</td><td><code class="i">virtual</code> في الأساس و<code class="i">override</code> في الوارثة</td></tr>
+    <tr><td>من يختار؟</td><td><b>المترجم</b>، حسب نوع التوجيه وأنواع البارامترات</td><td><b>وقت التشغيل</b>، حسب نوع الكائن</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">في اللغز</b><code class="i">Val(int)</code> و<code class="i">Val(X)</code> و<code class="i">Val(Y)</code> = ثلاث عمليات مختلفة (تحميل زائد). أمّا <code class="i">Val(X)</code> في <span class="en">Y</span> فهي <b>إعادة تعريف</b> لـ <code class="i">Val(X)</code> في <span class="en">X</span>: نسخة أخرى من العملية نفسها.</div>
+</section>
+
+<!-- 5 ========== METHOD TABLE ========== -->
+<section class="slide">
+  <h2>الخطوة 0: جدول العمليات</h2>
+  <p class="small">قبل أيّ سطر نكتب لكل فئة عملياتها: التوقيع، نوعها، وماذا تُرجع.</p>
+  <div class="cols">
+    <table class="trace sm" data-static>
+      <tr><th>الفئة</th><th>العملية</th><th>نوعها</th><th>تُرجع</th></tr>
+      <tr><td>X</td><td class="ltr">Val(int k)</td><td>عادية</td><td class="ltr">k + 1</td></tr>
+      <tr><td>X</td><td class="ltr">Val(X o)</td><td>virtual</td><td>10</td></tr>
+      <tr><td>Y</td><td class="ltr">Val(Y o)</td><td>جديدة في Y</td><td>30</td></tr>
+      <tr><td>Y</td><td class="ltr">Val(X o)</td><td>override</td><td>20</td></tr>
+    </table>
+    <div>
+      <ul class="small">
+        <li class="fragment">توجيه من نوع <span class="en">X</span> «يرى» فقط: <code class="i">Val(int)</code> و<code class="i">Val(X)</code>.</li>
+        <li class="fragment">توجيه من نوع <span class="en">Y</span> يرى أولًا ما <b>أُعلن</b> في <span class="en">Y</span>: <code class="i">Val(Y)</code>، وإن لم يناسب يصعد إلى <span class="en">X</span>.</li>
+        <li class="fragment"><code class="i">override</code> ليست عملية جديدة: هي «ملك» الفئة التي أعلنت <code class="i">virtual</code> (هنا <span class="en">X</span>)، ولا تُحسب من عمليات <span class="en">Y</span> عند الاختيار.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== TWO-STAGE RULE ========== -->
+<section class="slide">
+  <h2>القاعدة: كل استدعاء يمرّ بخطوتين</h2>
+  <div class="flow">
+    <div class="st">الاستدعاء<small class="ltr">t.M(arg)</small></div><div class="ar">←</div>
+    <div class="st cur fragment">الخطوة 1: وقت الترجمة<small>أيّ عملية؟</small></div><div class="ar fragment">←</div>
+    <div class="st cur fragment">الخطوة 2: وقت التشغيل<small>أيّ نسخة تُنفَّذ؟</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">الناتج</div>
+  </div>
+  <div class="callout fragment"><b class="h">الخطوة 1: وقت الترجمة</b>نوع التوجيه ونوع البارامترات يحدّدان أيّ عملية. المترجم لا يعرف الكائن الحقيقي؛ يعرف فقط الأنواع المكتوبة في التعريف (وبعد التحويل الصريح).</div>
+  <div class="callout ok fragment"><b class="h">الخطوة 2: وقت التشغيل</b>إن كانت العملية المختارة <span class="en">virtual</span> فنوع الكائن يحدّد أيّ <span class="en">override</span> يُنفَّذ. إن لم تكن <span class="en">virtual</span> تُنفَّذ كما اختيرت، ولا ننظر إلى نوع الكائن.</div>
+</section>
+
+<!-- 7 ========== PROCEDURE CARD ========== -->
+<section class="slide recap">
+  <h2>بطاقة الإجراء: إجراء الخطوتين</h2>
+  <ol class="small">
+    <li class="fragment"><b>تحضير:</b> جدول العمليات (عادية / <span class="en">virtual</span> / <span class="en">override</span> / جديدة) + جدول الكائنات (نوع الكائن، نوع التوجيه، <code class="i">num</code>).</li>
+    <li class="fragment"><b>الخطوة 1 (وقت الترجمة):</b> اكتب نوع التوجيه للهدف ونوع كل بارامتر <b>كما هو مكتوب</b> (التحويل الصريح يغيّر النوع).</li>
+    <li class="fragment">ابدأ من فئة التوجيه: هل فيها عملية <b>معلَنة</b> (ليست <span class="en">override</span>) تقبل البارامترات؟ نعم ← نختار منها فقط. لا ← اصعد إلى الأب، وهكذا.</li>
+    <li class="fragment">إن ناسبت أكثر من عملية في الفئة نفسها: الأقرب يفوز (النوع المطابق أفضل من نوع أب). لا شيء يناسب ← <b>خطأ برمجيّ</b>.</li>
+    <li class="fragment"><b>الخطوة 2 (وقت التشغيل):</b> العملية <span class="en">virtual</span>؟ اذهب إلى <b>نوع الكائن</b> واصعد منه حتى أول <span class="en">override</span> (أو الأصل). ليست <span class="en">virtual</span>؟ نفّذها كما هي.</li>
+    <li class="fragment"><b>احسب:</b> <code class="i">this</code> = الكائن الذي استُدعيت عليه، <code class="i">other</code> = كائن البارامتر، بقيم جدول الكائنات.</li>
+  </ol>
+  <p class="small muted fragment">في الامتحان يُسمّى التتبّع <b>«متابعة»</b>: «يجب عرض متابعة». هذا الإجراء المكتوب سطرًا سطرًا هو المتابعة المطلوبة.</p>
+</section>
+
+<!-- 8 ========== TRACE X/Y ========== -->
+<section class="slide">
+  <h2>نطبّق الإجراء: سطرًا سطرًا</h2>
+  <p class="small"><code class="i">X x = new X();  X xy = new Y();  Y y = new Y();</code> (العمليات في جدول الخطوة 0)</p>
+  <table class="trace sm">
+    <tr><th>الاستدعاء</th><th>الخطوة 1: توجيه · بارامتر ← العملية</th><th>virtual؟</th><th>الخطوة 2: نوع الكائن ← تُنفَّذ</th><th>الناتج</th></tr>
+    <tr><td class="ltr">x.Val(5)</td><td>X · int ← <span class="ltr">X.Val(int)</span></td><td>لا</td><td>كما اختيرت</td><td class="chg">6</td></tr>
+    <tr><td class="ltr">x.Val(y)</td><td>X · Y ← <span class="ltr">X.Val(X)</span></td><td>نعم</td><td>X ← نسخة X</td><td class="chg">10</td></tr>
+    <tr><td class="ltr">xy.Val(y)</td><td>X · Y ← <span class="ltr">X.Val(X)</span> (X لا تعرف <span class="ltr">Val(Y)</span>)</td><td>نعم</td><td>Y ← override في Y</td><td class="chg">20</td></tr>
+    <tr><td class="ltr">y.Val(y)</td><td>Y · Y ← <span class="ltr">Y.Val(Y)</span> (معلَنة في Y)</td><td>لا</td><td>كما اختيرت</td><td class="chg">30</td></tr>
+    <tr><td class="ltr">y.Val(xy)</td><td>Y · X ← <span class="ltr">Val(Y)</span> لا تقبل X ← نصعد: <span class="ltr">X.Val(X)</span></td><td>نعم</td><td>Y ← override في Y</td><td class="chg">20</td></tr>
+    <tr><td class="ltr">y.Val(5)</td><td>Y · int ← لا شيء في Y ← <span class="ltr">X.Val(int)</span></td><td>لا</td><td>كما اختيرت</td><td class="chg">6</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">حلّ اللغز</b><code class="i">xy.Val(y)</code>: التوجيه <span class="en">X</span> فالعملية <code class="i">Val(X)</code> (20). <code class="i">((Y)xy).Val(y)</code>: التوجيه صار <span class="en">Y</span> فالعملية <code class="i">Val(Y)</code> (30).</div>
+</section>
+
+<!-- 9 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>اختبار سريع 1 <span class="lvl l1">سهل</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">بالفئتين <span class="en">X</span> و<span class="en">Y</span>، و<code class="i">X x = new X();</code>، ماذا يطبع <code class="i">Console.WriteLine(x.Val(new Y()));</code> ؟</div>
+    <button class="opt">30</button>
+    <button class="opt">10</button>
+    <button class="opt">20</button>
+    <button class="opt">خطأ برمجيّ</button>
+    <div class="why callout ok">الخطوة 1: التوجيه <span class="en">X</span> والبارامتر <span class="en">Y</span> ← <code class="i">X.Val(X)</code> (لأنّ <span class="en">Y</span> يتحوّل إلى <span class="en">X</span>). الخطوة 2: العملية <span class="en">virtual</span> والكائن من نوع <span class="en">X</span> ← نسخة <span class="en">X</span> ← <b>10</b>. نوع <b>البارامتر</b> الحقيقي لا يغيّر الاختيار.</div>
+  </div>
+</section>
+
+<!-- 10 ========== C# RULE ========== -->
+<section class="slide">
+  <h2>قاعدة <span class="en">C#</span>: فئة التوجيه أولًا <span class="tag">هذا يختلف عن Java</span></h2>
+  <div class="cols c3">
+    <pre class="code xs">
+public class P
+{
+    public int Who(Q q)
+    {
+        return 1;
+    }
+}
+    </pre>
+    <pre class="code xs">
+public class Q : P
+{
+    public int Who(P p)
+    {
+        return 2;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Q q  = new Q();
+P pq = q;
+Console.WriteLine(q.Who(q));
+Console.WriteLine(pq.Who(q));
+      </pre>
+      <div class="out fragment">2
+1</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h"><code class="i">q.Who(q)</code> ← 2</b>التوجيه <span class="en">Q</span>. في <span class="en">Q</span> عملية معلَنة تقبل البارامتر: <code class="i">Who(P)</code> (لأنّ <span class="en">Q</span> يتحوّل إلى <span class="en">P</span>). لذلك <b>لا ننظر</b> إلى عمليات <span class="en">P</span> أبدًا، مع أنّ <code class="i">Who(Q)</code> مطابقة تمامًا!</div>
+  <div class="callout fragment small"><b class="h"><code class="i">pq.Who(q)</code> ← 1</b>التوجيه <span class="en">P</span>: المرشّحة الوحيدة <code class="i">P.Who(Q)</code>.</div>
+  <div class="callout bad fragment small"><b class="h">هذا يختلف عن Java</b>في <span class="en">Java</span> يجمع المترجم عمليات كل الفئات ويختار الأقرب، فيطبع <code class="i">q.who(q)</code> هناك 1. نحن نكتب بـ <span class="en">C#</span>: فئة التوجيه أولًا.</div>
+</section>
+
+<!-- 11 ========== OVERRIDE BELONGS TO BASE ========== -->
+<section class="slide">
+  <h2>وحتى لو كانت في <span class="en">Q</span> نسخة <span class="en">override</span> مطابقة</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code xxs">
+public class P
+{
+    public virtual int Who(Q q)
+    {
+        return 1;
+    }
+}
+public class Q : P
+{
+    public int Who(P p)
+    {
+        return 2;
+    }
+    public override int Who(Q q)
+    {
+        return 3;
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <p class="small"><code class="i">Q q = new Q();  P pq = q;</code></p>
+      <table class="trace sm">
+        <tr><th>الاستدعاء</th><th>الخطوة 1</th><th>الخطوة 2</th><th>الناتج</th></tr>
+        <tr><td class="ltr">q.Who(q)</td><td>Q · Q ← المعلَنة في Q: <span class="ltr">Who(P)</span> تقبل ← <span class="ltr">Q.Who(P)</span></td><td>ليست virtual</td><td class="chg">2</td></tr>
+        <tr><td class="ltr">pq.Who(q)</td><td>P · Q ← <span class="ltr">P.Who(Q)</span></td><td>virtual، الكائن Q ← override</td><td class="chg">3</td></tr>
+        <tr><td class="ltr">((P)q).Who(q)</td><td>P · Q ← <span class="ltr">P.Who(Q)</span></td><td>virtual، الكائن Q ← override</td><td class="chg">3</td></tr>
+      </table>
+      <div class="callout warn fragment small"><b class="h">لماذا 2 في السطر الأول؟</b><code class="i">override Who(Q)</code> تُحسب من عمليات <span class="en">P</span> (التي أعلنت <span class="en">virtual</span>)، أمّا <code class="i">Who(P)</code> فمعلَنة في <span class="en">Q</span> نفسها، فهي تفوز.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>اختبار سريع 2 <span class="lvl l2">متوسط</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">بالفئتين <span class="en">P</span> و<span class="en">Q</span> من الشريحة السابقة (مع <span class="en">virtual</span> و<span class="en">override</span>)، ماذا يطبع <code class="i">Console.WriteLine(pq.Who((Q)pq));</code> ؟</div>
+    <button class="opt">1</button>
+    <button class="opt">2</button>
+    <button class="opt">3</button>
+    <button class="opt">خطأ برمجيّ</button>
+    <div class="why callout ok">الخطوة 1: التوجيه <span class="en">P</span>، والبارامتر بعد التحويل من نوع <span class="en">Q</span> ← <code class="i">P.Who(Q)</code>. الخطوة 2: <span class="en">virtual</span> والكائن من نوع <span class="en">Q</span> ← نسخة <span class="en">override</span> ← <b>3</b>. بدون التحويل (<code class="i">pq.Who(pq)</code>) كان خطأ برمجيّ: <span class="en">P</span> ليس عندها عملية تقبل <span class="en">P</span>.</div>
+  </div>
+</section>
+
+<!-- 13 ========== CASTS INSIDE CALLS ========== -->
+<section class="slide">
+  <h2>التحويل الصريح داخل الاستدعاء</h2>
+  <p class="small">التحويل الصريح <b>لا يغيّر الكائن</b>؛ يغيّر فقط النوع الذي «يراه» المترجم، أي يؤثّر على <b>الخطوة 1</b> فقط. (الفئتان <span class="en">X</span> و<span class="en">Y</span> من بداية الدرس.)</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+X xy = new Y();
+Y y  = new Y();
+X x  = new X();
+Console.WriteLine(y.Val(xy));        // A
+Console.WriteLine(y.Val((Y)xy));     // B
+Console.WriteLine(((Y)xy).Val(xy));  // C
+Console.WriteLine(y.Val((Y)x));      // D
+    </pre>
+    <ul class="small">
+      <li class="fragment"><b>A:</b> البارامتر من نوع <span class="en">X</span> ← <code class="i">X.Val(X)</code> ← الكائن <span class="en">Y</span> ← <b>20</b>.</li>
+      <li class="fragment"><b>B:</b> البارامتر صار <span class="en">Y</span> ← <code class="i">Y.Val(Y)</code> ← <b>30</b>.</li>
+      <li class="fragment"><b>C:</b> تحويل <b>الهدف</b>: التوجيه <span class="en">Y</span>، البارامتر <span class="en">X</span> ← <code class="i">Val(Y)</code> لا تقبل ← <code class="i">X.Val(X)</code> ← <b>20</b>.</li>
+      <li class="fragment"><b>D:</b> يُترجَم، لكنّ الكائن من نوع <span class="en">X</span> وليس <span class="en">Y</span> ← <b><span class="en">InvalidCastException</span></b> وقت التشغيل (لا يُطبع شيء).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 ========== CONSTRUCTORS + OBJECT TABLE ========== -->
+<section class="slide">
+  <h2>جدول الكائنات: عملية بنائية تستدعي عملية</h2>
+  <div class="cols">
+    <pre class="code xs">
+public class M
+{
+    public int num;
+    public M(int n) { this.num = Twice(n); }
+    public int Twice(int k) { return k * 2; }
+}
+public class N : M
+{
+    public N(int n) : base(n + 1)
+    {
+        this.num = this.num + Twice(1);
+    }
+}
+
+M m  = new M(3);
+M mn = new N(3);
+N n2 = new N(0);
+    </pre>
+    <div>
+      <table class="trace sm">
+        <tr><th>التوجيه</th><th>نوع التوجيه</th><th>نوع الكائن</th><th>التنفيذ</th><th>num</th></tr>
+        <tr><td>m</td><td>M</td><td>M</td><td class="ltr">Twice(3) = 6</td><td class="chg">6</td></tr>
+        <tr><td>mn</td><td>M</td><td>N</td><td class="ltr">M(4): 8 → 8 + 2</td><td class="chg">10</td></tr>
+        <tr><td>n2</td><td>N</td><td>N</td><td class="ltr">M(1): 2 → 2 + 2</td><td class="chg">4</td></tr>
+      </table>
+      <ul class="small">
+        <li class="fragment">العملية البنائية للأساس تُنفَّذ <b>أولًا</b> (<code class="i">base(n + 1)</code>)، ثم جسم الوارثة.</li>
+        <li class="fragment">الاستدعاء داخل العملية البنائية يمرّ بالخطوتين أيضًا: <code class="i">Twice(int)</code> ليست <span class="en">virtual</span> فتُنفَّذ كما هي.</li>
+        <li class="fragment">لو كانت <span class="en">virtual</span> لنُفِّذ <span class="en">override</span> نوع الكائن الحقيقي، حتى داخل العملية البنائية للأساس.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>أخطاء شائعة في السؤال 12</h2>
+  <div class="callout bad fragment small"><b class="h">1. اختيار العملية حسب نوع الكائن</b><code class="i">X xy = new Y();  xy.Val(y)</code> ← «الكائن <span class="en">Y</span> وعنده <code class="i">Val(Y)</code> فالناتج 30». خطأ! التوجيه <span class="en">X</span> لا يعرف <code class="i">Val(Y)</code>: الخطوة 1 تختار <code class="i">X.Val(X)</code>، والكائن يتدخّل فقط في الخطوة 2 ← <b>20</b>.</div>
+  <div class="callout bad fragment small"><b class="h">2. نسيان أنّ التحويل الصريح يغيّر النوع</b><code class="i">y.Val(xy)</code> ← 20، لكن <code class="i">y.Val((Y)xy)</code> ← 30. كل تحويل داخل السطر يغيّر نوع التوجيه أو البارامتر في الخطوة 1. وفي الاتجاه المعاكس: التحويل لا يغيّر الكائن، فلا يغيّر الخطوة 2.</div>
+  <div class="callout bad fragment small"><b class="h">3. «إرسال» عملية ليست virtual إلى نوع الكائن</b><code class="i">q.Who(q)</code> (مع <span class="en">override</span>) ← «الكائن <span class="en">Q</span> وعنده <code class="i">override Who(Q)</code> فالناتج 3». خطأ! الخطوة 1 اختارت <code class="i">Q.Who(P)</code>، وهي ليست <span class="en">virtual</span>، فتُنفَّذ كما هي ← <b>2</b>. الخطوة 2 تعمل فقط إن كانت العملية المختارة <span class="en">virtual</span>.</div>
+</section>
+
+<!-- 16 ========== EXAM 1: CLASSES ========== -->
+<section class="slide exam">
+  <h2>سؤال 1 بأسلوب الامتحان <span class="tag">بجروت</span> <span class="lvl l2">متوسط</span></h2>
+  <p class="small">لديكم الفئات <span class="en">A</span>، <span class="en">B</span>، <span class="en">C</span>. ابدؤوا بجدول العمليات (الخطوة 0).</p>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class A
+{
+    public int num;
+    public A() { this.num = 3; }
+    public A(int num) { this.num = num; }
+    public int Calc(int x)
+    {
+        return x + this.num;
+    }
+    public virtual int Calc(A other)
+    {
+        return this.num * other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class B : A
+{
+    public B(int n) : base(n)
+    {
+        this.num = Calc(n);
+    }
+    public override int Calc(A other)
+    {
+        return this.num - other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class C : B
+{
+    public C(int k) : base(k)
+    {
+        this.num = this.num + 10;
+    }
+    public int Calc(B other)
+    {
+        return this.num + 100;
+    }
+}
+    </pre>
+  </div>
+  <details class="sol"><summary>الحل: جدول العمليات</summary>
+    <code class="i">A.Calc(int)</code> عادية ← <code class="i">x + num</code> · <code class="i">A.Calc(A)</code> <span class="en">virtual</span> ← <code class="i">num * o.num</code> · <code class="i">B.Calc(A)</code> <span class="en">override</span> ← <code class="i">num - o.num</code> · <code class="i">C.Calc(B)</code> جديدة في <span class="en">C</span> (ليست <span class="en">virtual</span>) ← <code class="i">num + 100</code>.
+  </details>
+  <div class="src">صياغة جديدة على نمط: نموذج 899271، صيف 2026، سؤال 12.</div>
+</section>
+
+<!-- 17 ========== EXAM 1: (a) OBJECT TABLE ========== -->
+<section class="slide exam">
+  <h2>سؤال 1 (أ): جدول الكائنات</h2>
+  <div class="cols">
+    <div>
+      <p class="small">لديكم قطعة الكود التالية التي تعمل بلا أخطاء. اعرضوا الكائنات التي أُنشئت: نوع الكائن ونوع التوجيه وقيم الصفات (هنا <code class="i">num</code>).</p>
+      <pre class="code sm">
+A a  = new A();
+A ab = new B(2);
+B b  = new B(5);
+A ac = new C(1);
+C c  = new C(3);
+      </pre>
+      <div class="callout small"><b class="h">تلميح</b>في <code class="i">B(int n)</code> الاستدعاء <code class="i">Calc(n)</code>: نوع <code class="i">this</code> هو <span class="en">B</span> والبارامتر <span class="en">int</span>.</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>التوجيه</th><th>نوع الكائن</th><th>نوع التوجيه</th><th>num</th></tr>
+        <tr><td>a</td><td>A</td><td>A</td><td>3</td></tr>
+        <tr><td>ab</td><td>B</td><td>A</td><td>4</td></tr>
+        <tr><td>b</td><td>B</td><td>B</td><td>10</td></tr>
+        <tr><td>ac</td><td>C</td><td>A</td><td>12</td></tr>
+        <tr><td>c</td><td>C</td><td>C</td><td>16</td></tr>
+      </table>
+      <p class="small"><code class="i">Calc(n)</code> في <span class="en">B</span>: لا عملية معلَنة في <span class="en">B</span> (فقط <span class="en">override</span>) ← <code class="i">A.Calc(int)</code> ← <code class="i">n + num = 2n</code>.<br>
+      <code class="i">new C(1)</code>: <code class="i">A(1)</code> ← 1، جسم <span class="en">B</span> ← <code class="i">1 + 1 = 2</code>، جسم <span class="en">C</span> ← <code class="i">2 + 10 = 12</code>. وبالمثل <code class="i">new C(3)</code>: 3 ← 6 ← 16.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 18 ========== EXAM 1: (b) LINES 1-4 ========== -->
+<section class="slide exam">
+  <h2>سؤال 1 (ب): ماذا يطبع كل سطر؟ (1–4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(a.Calc(4));     // 1
+Console.WriteLine(a.Calc(b));     // 2
+Console.WriteLine(ab.Calc(a));    // 3
+Console.WriteLine(b.Calc(ac));    // 4
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>التوجيه</th><th>a</th><th>ab</th><th>b</th><th>ac</th><th>c</th></tr>
+        <tr><td>نوع التوجيه</td><td>A</td><td>A</td><td>B</td><td>A</td><td>C</td></tr>
+        <tr><td>نوع الكائن</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>3</td><td>4</td><td>10</td><td>12</td><td>16</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <ol class="small">
+        <li><b>خ1:</b> توجيه <span class="en">A</span>، بارامتر <span class="en">int</span> ← <code class="i">A.Calc(int)</code>. <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">4 + 3</code> = <b>7</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">A</span>، بارامتر <span class="en">B</span> ← <code class="i">A.Calc(A)</code>. <b>خ2:</b> <span class="en">virtual</span>، الكائن <span class="en">A</span> ← نسخة <span class="en">A</span>: <code class="i">3 * 10</code> = <b>30</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">A</span>، بارامتر <span class="en">A</span> ← <code class="i">A.Calc(A)</code>. <b>خ2:</b> الكائن <span class="en">B</span> ← <span class="en">override</span> في <span class="en">B</span>: <code class="i">4 - 3</code> = <b>1</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">B</span> (لا عملية معلَنة فيها) ← نصعد: بارامتر <span class="en">A</span> ← <code class="i">A.Calc(A)</code>. <b>خ2:</b> الكائن <span class="en">B</span> ← <code class="i">10 - 12</code> = <b><code class="i">-2</code></b></li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 19 ========== EXAM 1: (b) LINES 5-8 ========== -->
+<section class="slide exam">
+  <h2>سؤال 1 (ب): تتمة (5–8) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(ac.Calc(c));        // 5
+Console.WriteLine(c.Calc(ab));        // 6
+Console.WriteLine(c.Calc((B)ab));     // 7
+Console.WriteLine(((C)ac).Calc(b));   // 8
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>التوجيه</th><th>a</th><th>ab</th><th>b</th><th>ac</th><th>c</th></tr>
+        <tr><td>نوع التوجيه</td><td>A</td><td>A</td><td>B</td><td>A</td><td>C</td></tr>
+        <tr><td>نوع الكائن</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>3</td><td>4</td><td>10</td><td>12</td><td>16</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <ol class="small" start="5">
+        <li><b>خ1:</b> توجيه <span class="en">A</span>: لا يرى <code class="i">C.Calc(B)</code>؛ بارامتر <span class="en">C</span> ← <code class="i">A.Calc(A)</code>. <b>خ2:</b> الكائن <span class="en">C</span>، لا <span class="en">override</span> في <span class="en">C</span> ← نصعد إلى <span class="en">B</span>: <code class="i">12 - 16</code> = <b><code class="i">-4</code></b></li>
+        <li><b>خ1:</b> توجيه <span class="en">C</span>، بارامتر <span class="en">A</span> ← <code class="i">C.Calc(B)</code> لا تقبل <span class="en">A</span> ← نصعد: <code class="i">A.Calc(A)</code>. <b>خ2:</b> الكائن <span class="en">C</span> ← نسخة <span class="en">B</span>: <code class="i">16 - 4</code> = <b>12</b></li>
+        <li><b>خ1:</b> بعد التحويل البارامتر <span class="en">B</span> ← <code class="i">C.Calc(B)</code> معلَنة في <span class="en">C</span> وتقبل. <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">16 + 100</code> = <b>116</b></li>
+        <li><b>خ1:</b> الهدف بعد التحويل <span class="en">C</span>، بارامتر <span class="en">B</span> ← <code class="i">C.Calc(B)</code>. <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">12 + 100</code> = <b>112</b></li>
+      </ol>
+      <p class="small">قارنوا 6 و7: التحويل وحده غيّر العملية المختارة.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 20 ========== EXAM 2: CLASSES ========== -->
+<section class="slide exam">
+  <h2>سؤال 2 بأسلوب الامتحان <span class="tag">بجروت</span> <span class="lvl l3">صعب</span></h2>
+  <p class="small">لديكم الفئات <span class="en">A</span>، <span class="en">B</span>، <span class="en">C</span> (فئات جديدة، غير فئات السؤال 1).</p>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class A
+{
+    public int num;
+    public A(int num) { this.num = num; }
+    public virtual int Go(B other)
+    {
+        return this.num + other.num;
+    }
+    public int Go(int k)
+    {
+        return this.num * k;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class B : A
+{
+    public B(int n) : base(n * 2) { }
+    public int Go(A other)
+    {
+        return other.num - this.num;
+    }
+    public override int Go(B other)
+    {
+        return this.num * 10 + other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class C : B
+{
+    public C(int n) : base(n)
+    {
+        this.num = Go(n) + 1;
+    }
+    public override int Go(B other)
+    {
+        return this.num;
+    }
+}
+    </pre>
+  </div>
+  <details class="sol"><summary>الحل: جدول العمليات</summary>
+    <code class="i">A.Go(B)</code> <span class="en">virtual</span> ← <code class="i">num + o.num</code> · <code class="i">A.Go(int)</code> عادية ← <code class="i">num * k</code> · <code class="i">B.Go(A)</code> <b>جديدة في <span class="en">B</span></b> (ليست <span class="en">virtual</span>) ← <code class="i">o.num - num</code> · <code class="i">B.Go(B)</code> <span class="en">override</span> ← <code class="i">num * 10 + o.num</code> · <code class="i">C.Go(B)</code> <span class="en">override</span> ← <code class="i">num</code>.
+  </details>
+  <div class="src">صياغة جديدة على نمط: نموذج 899271، صيف 2026، سؤال 12.</div>
+</section>
+
+<!-- 21 ========== EXAM 2: (a) OBJECT TABLE ========== -->
+<section class="slide exam">
+  <h2>سؤال 2 (أ): جدول الكائنات</h2>
+  <div class="cols">
+    <div>
+      <p class="small">اعرضوا الكائنات التي أُنشئت: نوع الكائن ونوع التوجيه وقيم الصفات (هنا <code class="i">num</code>).</p>
+      <pre class="code sm">
+A a  = new A(5);
+B b  = new B(3);
+A ab = new B(1);
+B bc = new C(1);
+C c  = new C(2);
+      </pre>
+      <div class="callout small"><b class="h">تلميح</b>في <code class="i">C(int n)</code> الاستدعاء <code class="i">Go(n)</code> يمرّ بالخطوة 1: أيّ عملية تقبل <span class="en">int</span>؟</div>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <table class="trace sm" data-static>
+        <tr><th>التوجيه</th><th>نوع الكائن</th><th>نوع التوجيه</th><th>num</th></tr>
+        <tr><td>a</td><td>A</td><td>A</td><td>5</td></tr>
+        <tr><td>b</td><td>B</td><td>B</td><td>6</td></tr>
+        <tr><td>ab</td><td>B</td><td>A</td><td>2</td></tr>
+        <tr><td>bc</td><td>C</td><td>B</td><td>3</td></tr>
+        <tr><td>c</td><td>C</td><td>C</td><td>9</td></tr>
+      </table>
+      <p class="small"><code class="i">Go(n)</code> في <span class="en">C</span>: <code class="i">B.Go(A)</code> لا تقبل <span class="en">int</span> ← <code class="i">A.Go(int)</code> (ليست <span class="en">virtual</span>).<br>
+      <code class="i">new C(1)</code>: <code class="i">A(2)</code> ← 2، ثم <code class="i">Go(1) + 1 = 2 * 1 + 1</code> = 3. <code class="i">new C(2)</code>: <code class="i">A(4)</code> ← 4، ثم <code class="i">4 * 2 + 1</code> = 9.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 22 ========== EXAM 2: (b) LINES 1-4 ========== -->
+<section class="slide exam">
+  <h2>سؤال 2 (ب): ماذا يطبع كل سطر؟ (1–4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(a.Go(b));         // 1
+Console.WriteLine(b.Go(c));         // 2
+Console.WriteLine(ab.Go(b));        // 3
+Console.WriteLine(ab.Go((B)ab));    // 4
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>التوجيه</th><th>a</th><th>b</th><th>ab</th><th>bc</th><th>c</th></tr>
+        <tr><td>نوع التوجيه</td><td>A</td><td>B</td><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td>نوع الكائن</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>5</td><td>6</td><td>2</td><td>3</td><td>9</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <ol class="small">
+        <li><b>خ1:</b> توجيه <span class="en">A</span>، بارامتر <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>خ2:</b> <span class="en">virtual</span>، الكائن <span class="en">A</span> ← <code class="i">5 + 6</code> = <b>11</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">B</span>: فيها <code class="i">Go(A)</code> معلَنة وتقبل <span class="en">C</span> ← <code class="i">B.Go(A)</code> (قاعدة <span class="en">C#</span>: لا ننظر إلى <code class="i">Go(B)</code> لأنها ملك <span class="en">A</span>). <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">9 - 6</code> = <b>3</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">A</span>، بارامتر <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>خ2:</b> الكائن <span class="en">B</span> ← <span class="en">override</span> في <span class="en">B</span>: <code class="i">2 * 10 + 6</code> = <b>26</b></li>
+        <li><b>خ1:</b> بعد التحويل البارامتر <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>خ2:</b> الكائن <span class="en">B</span> ← <code class="i">2 * 10 + 2</code> = <b>22</b>. (بدون التحويل: خطأ برمجيّ.)</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 2: (b) LINES 5-8 ========== -->
+<section class="slide exam">
+  <h2>سؤال 2 (ب): تتمة (5–8) <span class="lvl l3">صعب</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(((B)ab).Go(b));   // 5
+Console.WriteLine(bc.Go(c));        // 6
+Console.WriteLine(bc.Go(4));        // 7
+Console.WriteLine(((A)c).Go(bc));   // 8
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>التوجيه</th><th>a</th><th>b</th><th>ab</th><th>bc</th><th>c</th></tr>
+        <tr><td>نوع التوجيه</td><td>A</td><td>B</td><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td>نوع الكائن</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>5</td><td>6</td><td>2</td><td>3</td><td>9</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>الحل</summary>
+      <ol class="small" start="5">
+        <li><b>خ1:</b> الهدف بعد التحويل <span class="en">B</span> ← <code class="i">B.Go(A)</code> معلَنة في <span class="en">B</span> وتقبل <span class="en">B</span>. <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">6 - 2</code> = <b>4</b> (قارنوا بالسطر 3: الكائنان أنفسهما!)</li>
+        <li><b>خ1:</b> توجيه <span class="en">B</span> ← <code class="i">B.Go(A)</code>. <b>خ2:</b> ليست <span class="en">virtual</span>، فلا يهمّ أنّ الكائن <span class="en">C</span> ← <code class="i">9 - 3</code> = <b>6</b></li>
+        <li><b>خ1:</b> توجيه <span class="en">B</span>، بارامتر <span class="en">int</span>: <code class="i">Go(A)</code> لا تقبل ← نصعد: <code class="i">A.Go(int)</code>. <b>خ2:</b> ليست <span class="en">virtual</span> ← <code class="i">3 * 4</code> = <b>12</b></li>
+        <li><b>خ1:</b> الهدف بعد التحويل <span class="en">A</span>، بارامتر <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>خ2:</b> <span class="en">virtual</span>، الكائن <span class="en">C</span> ← <span class="en">override</span> في <span class="en">C</span>: <code class="i">num</code> = <b>9</b></li>
+      </ol>
+      <p class="small">السطر 8: التحويل إلى <span class="en">A</span> غيّر الخطوة 1 فقط؛ الكائن بقي <span class="en">C</span>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>الخلاصة</h2>
+  <ul>
+    <li><b>تحميل زائد</b> = الاسم نفسه وبارامترات مختلفة (يختاره المترجم). <b>إعادة تعريف</b> = التوقيع نفسه مع <code class="i">virtual</code>/<code class="i">override</code> (يُختار وقت التشغيل).</li>
+    <li><b>الخطوة 1 (وقت الترجمة):</b> نوع التوجيه ونوع البارامترات يحدّدان أيّ عملية. <b>الخطوة 2 (وقت التشغيل):</b> إن كانت <span class="en">virtual</span> فنوع الكائن يحدّد أيّ <span class="en">override</span>.</li>
+    <li>قاعدة <span class="en">C#</span>: نبدأ بالعمليات <b>المعلَنة</b> في فئة التوجيه؛ <span class="en">override</span> تُحسب للفئة التي أعلنت <span class="en">virtual</span>. هذا يختلف عن <span class="en">Java</span>.</li>
+    <li>التحويل الصريح يغيّر النوع في الخطوة 1 فقط، ولا يغيّر الكائن.</li>
+    <li>في الامتحان: جدول العمليات + جدول الكائنات، ثم كل سطر بخطوتين مكتوبتين.</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>الواجب البيتي</h2>
+  <div class="cols">
+    <ol class="small">
+      <li><span class="lvl l1">سهل</span> بالفئتين <span class="en">X</span>/<span class="en">Y</span>: ماذا يطبع <code class="i">x.Val(xy)</code>، <code class="i">xy.Val(5)</code>، <code class="i">((Y)xy).Val(xy)</code>؟</li>
+      <li><span class="lvl l2">متوسط</span> بالفئتين <span class="en">P</span>/<span class="en">Q</span> (مع <span class="en">override</span>): <code class="i">q.Who(pq)</code>، <code class="i">pq.Who(pq)</code>، <code class="i">((P)q).Who((Q)pq)</code>.</li>
+      <li><span class="lvl l2">متوسط</span> السؤال 1: <code class="i">b.Calc(7)</code>، <code class="i">ab.Calc(ab)</code>، <code class="i">c.Calc(c)</code>، وأضيفوا إلى جدول الكائنات <code class="i">B t = new C(5);</code></li>
+      <li><span class="lvl l3">صعب</span> السؤال 2: <code class="i">c.Go(b)</code>، <code class="i">c.Go(2)</code>، <code class="i">a.Go(ab)</code>، <code class="i">a.Go((B)ab)</code>.</li>
+      <li><span class="lvl l4">تحدٍّ</span> في السؤال 2 نحذف العملية <code class="i">Go(A)</code> من <span class="en">B</span>. ماذا تطبع الأسطر 2 و5 و6 الآن؟ علّلوا. ★</li>
+    </ol>
+    <details class="sol"><summary>الحلول</summary>
+      <ol class="small">
+        <li>10 (<code class="i">X.Val(X)</code>، الكائن <span class="en">X</span>) · 6 · 20 (<code class="i">Val(Y)</code> لا تقبل <span class="en">X</span> ← <code class="i">X.Val(X)</code>، الكائن <span class="en">Y</span>)</li>
+        <li>2 (<code class="i">Q.Who(P)</code>) · خطأ برمجيّ (<span class="en">P</span> تعرف فقط <code class="i">Who(Q)</code>) · 3</li>
+        <li>17 (<code class="i">A.Calc(int)</code>: <code class="i">7 + 10</code>) · 0 (<code class="i">4 - 4</code>) · 116 (<code class="i">C.Calc(B)</code>) · <code class="i">t</code>: كائن <span class="en">C</span>، توجيه <span class="en">B</span>، <code class="i">num</code> = 20</li>
+        <li><code class="i">-3</code> (<code class="i">B.Go(A)</code>: <code class="i">6 - 9</code>) · 18 (<code class="i">A.Go(int)</code>) · خطأ برمجيّ · 7 (<code class="i">5 + 2</code>)</li>
+        <li>تبقى <code class="i">A.Go(B)</code> وحدها فتعمل الخطوة 2: السطر 2 ← 69 (<code class="i">6 * 10 + 9</code>)، السطر 5 ← 26 (<code class="i">2 * 10 + 6</code>)، السطر 6 ← 3 (<span class="en">override</span> في <span class="en">C</span>).</li>
+      </ol>
+    </details>
+  </div>
+  <p class="small">مستوى الصعوبة: <span class="lvl l1">سهل</span> · <span class="lvl l2">متوسط</span> · <span class="lvl l3">صعب</span> · <span class="lvl l4">تحدٍّ</span></p>
+</section>
+
+</body>
+</html>

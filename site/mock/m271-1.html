@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امتحان تجريبي 1 — نموذج 899271، الفصل الأوّل</title>
+<!--
+  Mock exam, paper 899271, Chapter 1 (data structures, C#). Self-contained: no shared CSS/JS needed.
+  3 questions x 25 points, the student answers 2 (50 points, about 1h45).
+  Student view: solutions hidden behind «إظهار الحل»; printing hides them completely.
+  Teacher view: add ?teacher to the URL -> all solutions open and they are printed (answer key).
+  Every concrete value in the questions and solutions is checked by tools/verify/mock/m271-1.cs.
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  /* mock-exam additions */
+  .rules{border:2px solid var(--brand);border-radius:8px;padding:8px 14px;margin:0 0 14px;font-size:14px}
+  .rules ul{margin:4px 0;padding-inline-start:20px}
+  .box{border:1px solid #333;padding:6px 10px;margin:6px 0;font-size:14px}
+  .pts{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .part{margin:8px 0 2px}
+  .part>b:first-child{color:var(--brand)}
+  .chain{direction:ltr;unicode-bidi:embed;font-family:Consolas,"Courier New",monospace;background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:4px 10px;display:inline-block;margin:4px 0}
+  svg.tree{direction:ltr;display:block;margin:6px auto}
+  svg.tree line{stroke:#333;stroke-width:1.5}
+  svg.tree circle{fill:#fff;stroke:#333;stroke-width:1.5}
+  svg.tree text{font:14px Consolas,"Courier New",monospace;text-anchor:middle;dominant-baseline:central}
+  .key{margin:6px 0 2px;font-weight:800;color:var(--ok)}
+  .key+ul{margin:0;padding-inline-start:20px;font-size:14px}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb;break-inside:auto}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>امتحان تجريبي 1 — نموذج 899271، الفصل الأوّل</h1>
+    <div class="sub">علم الحاسوب · هياكل المعطيات بلغة C# · الوقت المقترح لهذا الفصل: ساعة و45 دقيقة · 50 درجة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+
+<div class="rules">
+  <b>تعليمات</b>
+  <ul>
+    <li>في هذا الفصل <b>ثلاثة</b> أسئلة. أجيبوا عن <b>سؤالين</b> منها فقط. لكلّ سؤال 25 درجة (المجموع 50 درجة).</li>
+    <li>اكتبوا جميع البرامج بلغة C#. في كلّ سؤال يُطلب فيه استقبال، لا حاجة لفحص سلامة المُدخَلات.</li>
+    <li>في كلّ سؤال يُطلب فيه «علّلوا» يجب كتابة تعليل قصير وواضح.</li>
+  </ul>
+  <div class="box"><b>انتبهوا:</b> في كلّ سؤال يُطلب فيه تطبيق، بإمكانكم استعمال عمليّات الفئات: دور وراصّة وشجرة بيناريّة وحلقة، بدون تطبيقها. إذا استعملتم عمليّات إضافيّة، يجب تطبيقها.</div>
+</div>
+
+<ol class="qs">
+
+<!-- ===================== Q1 ===================== -->
+<li>
+  <div class="qh">سلسلة حلقات داخل فئة: قائمة الأغاني <span class="pts">25 درجة</span> <span class="type">سلسلة حلقات</span></div>
+  معطاة الفئة <b>Song</b> – أغنية، ولها صفتان:
+  <table class="tr"><tr><th>الصفة</th><th>الشرح</th></tr>
+    <tr><td><code>private string title;</code></td><td>اسم الأغنية</td></tr>
+    <tr><td><code>private int sec;</code></td><td>طول الأغنية بالثواني (أكبر من 0)</td></tr></table>
+  افترضوا أنّه توجد للفئة عمليّة بنائيّة <code>Song(string title, int sec)</code> وعمليّتا <code>GetTitle()</code> و<code>GetSec()</code>.
+  <p>معطاة الفئة <b>Playlist</b> – قائمة تشغيل، ولها صفة واحدة: <code>private Node&lt;Song&gt; first;</code> – توجيه إلى الحلقة الأولى في سلسلة حلقات الأغاني (أو <code>null</code> إذا كانت القائمة فارغة).
+  بإمكانكم استعمال العمليّات التالية بدون تطبيقها: العمليّة البنائيّة <code>Playlist()</code> (تبني قائمة فارغة)، <code>Node&lt;Song&gt; GetFirst()</code>، و<code>void AddLast(Song s)</code> (تُضيف أغنية إلى نهاية القائمة).</p>
+  في الأمثلة نكتب كلّ أغنية بالشكل <code>اسم(ثوانٍ)</code>. معطاة قائمة التشغيل <code>p</code>:
+  <div class="chain">first → A(200) → B(150) → C(340) → D(120) → E(90) → F(260) → G(180) → null</div>
+
+  <div class="part"><b>أ.</b> طبّقوا العمليّة الداخليّة التالية في الفئة Playlist: <span class="pts">6 درجات</span>
+<pre>public int CountLonger(int limit)</pre>
+  تتلقّى العمليّة عددًا صحيحًا <code>limit</code>، وتُعيد عدد الأغاني في القائمة التي طولها <b>أكبر</b> من <code>limit</code>.
+  <br>مثال: بالنسبة للقائمة <code>p</code>، الاستدعاء <code>p.CountLonger(190)</code> يُعيد 3، والاستدعاء <code>p.CountLonger(400)</code> يُعيد 0.</div>
+
+  <div class="part"><b>ب.</b> <span class="pts">10 درجات</span><br>
+  (1) طبّقوا العمليّة الداخليّة التالية في الفئة Playlist:
+<pre>public void RemoveLonger(int limit)</pre>
+  تحذف العمليّة من القائمة كلّ أغنية طولها أكبر من <code>limit</code>. ترتيب الأغاني الباقية لا يتغيّر. انتبهوا: قد تكون الأغنية الأولى (أو عدّة أغانٍ في بداية القائمة) من بين الأغاني المحذوفة.
+  <br>مثال 1: بعد الاستدعاء <code>p.RemoveLonger(250)</code> تصبح القائمة <code>p</code>:
+  <div class="chain">first → A(200) → B(150) → D(120) → E(90) → G(180) → null</div>
+  <br>مثال 2: للقائمة <span class="chain">first → X(500) → Y(100) → Z(600) → null</span> بعد الاستدعاء <code>RemoveLonger(300)</code> تصبح القائمة <span class="chain">first → Y(100) → null</span>.
+  <br>(2) ما تعقيدات زمن التشغيل للعمليّة التي كتبتموها؟ علّلوا.</div>
+
+  <div class="part"><b>ج.</b> معطاة العمليّة الخارجيّة Mystery: <span class="pts">9 درجات</span>
+<pre>public static int Mystery(Node&lt;Song&gt; lst)
+{
+    int best = 0;
+    int cur = 0;
+    Node&lt;Song&gt; pos = lst;
+    while (pos != null)
+    {
+        if (pos.GetValue().GetSec() &lt; 240)
+        {
+            cur = cur + pos.GetValue().GetSec();
+            if (cur &gt; best)
+                best = cur;
+        }
+        else
+            cur = 0;
+        pos = pos.GetNext();
+    }
+    return best;
+}</pre>
+  (1) ما القيمة التي تُعيدها العمليّة بالنسبة للاستدعاء <code>Mystery(p.GetFirst())</code>، مع القائمة <code>p</code> <b>الأصليّة</b> المعطاة أعلاه (قبل البند ب)؟ يجب عرض متابعة لتنفيذ العمليّة. <span class="pts">4</span>
+  <br>(2) اشرحوا ماذا تنفّذ العمليّة بالنسبة لكلّ قائمة أغانٍ. <span class="pts">3</span>
+  <br>(3) ما تعقيدات زمن تشغيل العمليّة؟ علّلوا. <span class="pts">2</span></div>
+  <div class="lines" style="--h:81px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <p><b>أ.</b></p>
+<pre>public int CountLonger(int limit)
+{
+    int count = 0;
+    Node&lt;Song&gt; pos = this.first;
+    while (pos != null)
+    {
+        if (pos.GetValue().GetSec() &gt; limit)
+            count++;
+        pos = pos.GetNext();
+    }
+    return count;
+}</pre>
+    <span class="note">فحص: مع <code>limit = 190</code> الأغاني الأطول هي A(200)، C(340)، F(260) ← 3. مع 400 لا توجد أغنية أطول (أطولها 340) ← 0.</span>
+    <p><b>ب. (1)</b> نحذف أوّلًا من بداية القائمة (تغيير <code>first</code>)، ثمّ نفحص دائمًا <b>الحلقة التالية</b> كي نستطيع ربط ما قبلها بما بعدها:</p>
+<pre>public void RemoveLonger(int limit)
+{
+    while (this.first != null &amp;&amp; this.first.GetValue().GetSec() &gt; limit)
+        this.first = this.first.GetNext();
+    if (this.first == null)
+        return;
+    Node&lt;Song&gt; pos = this.first;
+    while (pos.HasNext())
+    {
+        if (pos.GetNext().GetValue().GetSec() &gt; limit)
+            pos.SetNext(pos.GetNext().GetNext());   // لا نتقدّم: الحلقة الجديدة التالية لم تُفحص بعد
+        else
+            pos = pos.GetNext();
+    }
+}</pre>
+    <span class="note">فحص: <code>RemoveLonger(250)</code> على <code>p</code> تحذف C(340) وF(260) ← A(200) → B(150) → D(120) → E(90) → G(180) → null. في المثال 2 تُحذف X من البداية ثمّ Z ← Y(100) → null. وإذا استدعينا <code>RemoveLonger(50)</code> على <code>p</code> الأصليّة تصبح القائمة فارغة (<code>first = null</code>).</span>
+    <p><b>ب. (2)</b> O(n) حيث n عدد الأغاني: كلّ حلقة تُفحص مرّة واحدة؛ في كلّ دورة إمّا نتقدّم خطوة وإمّا نحذف حلقة، والحذف بتغيير توجيه واحد يتمّ في زمن ثابت.</p>
+    <p><b>ج. (1)</b> متابعة (القيمتان بعد معالجة كلّ حلقة):</p>
+    <table class="tr"><tr><th>الحلقة</th><th>sec &lt; 240 ?</th><th>cur</th><th>best</th></tr>
+      <tr><td>A(200)</td><td>True</td><td>200</td><td>200</td></tr>
+      <tr><td>B(150)</td><td>True</td><td>350</td><td>350</td></tr>
+      <tr><td>C(340)</td><td>False</td><td>0</td><td>350</td></tr>
+      <tr><td>D(120)</td><td>True</td><td>120</td><td>350</td></tr>
+      <tr><td>E(90)</td><td>True</td><td>210</td><td>350</td></tr>
+      <tr><td>F(260)</td><td>False</td><td>0</td><td>350</td></tr>
+      <tr><td>G(180)</td><td>True</td><td>180</td><td>350</td></tr></table>
+    العمليّة تُعيد <b>350</b>.
+    <p><b>ج. (2)</b> تُعيد العمليّة أكبر مجموع أطوال لمقطع من أغانٍ <b>متتالية</b> في القائمة، كلّ أغنية فيه أقصر من 240 ثانية (أي أطول «تشغيل متواصل» لأغانٍ قصيرة فقط). إذا لم توجد أغنية أقصر من 240 تُعيد 0.</p>
+    <p><b>ج. (3)</b> O(n): مرور واحد على القائمة، وفي كلّ حلقة عدد ثابت من العمليّات.</p>
+    <div class="key">مفتاح التقييم</div>
+    <ul>
+      <li>أ (6): مرور صحيح على السلسلة حتّى <code>null</code> – 3؛ شرط «أكبر» (ليس «أكبر أو يساوي») والعدّ – 2؛ إعادة القيمة – 1.</li>
+      <li>ب(1) (8): معالجة الحذف من بداية القائمة بحلقة تكرار (وليس <code>if</code> واحدة) – 3؛ الحذف من الوسط/النهاية بربط <code>pos.SetNext(...)</code> – 3؛ عدم التقدّم بعد الحذف (وإلّا تُفوَّت أغنيتان طويلتان متتاليتان) – 1؛ معالجة قائمة تفرغ تمامًا بدون خطأ – 1.</li>
+      <li>ب(2) (2): O(n) – 1؛ تعليل – 1.</li>
+      <li>ج(1) (4): متابعة صحيحة – 3؛ القيمة 350 – 1. ج(2) (3): «مقطع متتالٍ» – 1، «كلّ أغنية أقصر من 240» – 1، «أكبر مجموع» – 1. ج(3) (2): O(n) مع تعليل.</li>
+    </ul>
+  </details>
+</li>
+
+<!-- ===================== Q2 ===================== -->
+<li>
+  <div class="qh">دور كائنات: بطاقات الانتظار في عيادة <span class="pts">25 درجة</span> <span class="type">دور وراصّة</span></div>
+  معطاة الفئة <b>Ticket</b> – بطاقة انتظار، ولها صفتان:
+  <ul style="margin:2px 0">
+    <li><code>num</code> – رقم البطاقة، من نمط صحيح.</li>
+    <li><code>kind</code> – نوع البطاقة، من نمط رمز: <code>'U'</code> بطاقة مستعجلة، <code>'R'</code> بطاقة عاديّة.</li>
+  </ul>
+  افترضوا أنّه توجد للفئة عمليّة بنائيّة <code>Ticket(int num, char kind)</code> وعمليّتا <code>GetNum()</code> و<code>GetKind()</code>.
+  في الأمثلة نكتب كلّ بطاقة بالشكل <code>رقم+نوع</code>، مثلًا <code>12U</code>. معطى الدور <code>q</code>:
+  <div class="chain">(رأس الدور) 11R, 12U, 13R, 14R, 15U, 16R (نهاية الدور)</div>
+  <p class="note" style="margin:2px 0">(البطاقة 11R في رأس الدور.)</p>
+
+  <div class="part"><b>أ.</b> طبّقوا العمليّة الخارجيّة: <span class="pts">7 درجات</span>
+<pre>public static int CountKind(Queue&lt;Ticket&gt; q, char k)</pre>
+  تتلقّى العمليّة دورًا من البطاقات ورمزًا <code>k</code>، وتُعيد عدد البطاقات من النوع <code>k</code> في الدور.
+  في نهاية العمليّة يجب أن يكون الدور <code>q</code> كما كان في بدايتها (نفس البطاقات بنفس الترتيب).
+  <br>مثال: للدور <code>q</code> أعلاه، <code>CountKind(q, 'R')</code> تُعيد 4، و<code>CountKind(q, 'U')</code> تُعيد 2.</div>
+
+  <div class="part"><b>ب.</b> <span class="pts">10 درجات</span><br>
+  (1) طبّقوا العمليّة الخارجيّة:
+<pre>public static Queue&lt;Ticket&gt; Reorder(Queue&lt;Ticket&gt; q)</pre>
+  تُعيد العمليّة دورًا <b>جديدًا</b> فيه جميع بطاقات <code>q</code>: أوّلًا كلّ البطاقات المستعجلة حسب ترتيبها في <code>q</code>، وبعدها كلّ البطاقات العاديّة حسب ترتيبها في <code>q</code>. في نهاية العمليّة يكون الدور <code>q</code> كما كان في بدايتها.
+  <br>مثال: للدور <code>q</code> أعلاه تُعيد العمليّة الدور: <span class="chain">(رأس الدور) 12U, 15U, 11R, 13R, 14R, 16R (نهاية الدور)</span>
+  <br>(2) ما تعقيدات زمن تشغيل العمليّة <code>Reorder</code>؟ علّلوا.</div>
+
+  <div class="part"><b>ج.</b> معطاة العمليّة Mix: <span class="pts">8 درجات</span>
+<pre>public static Queue&lt;int&gt; Mix(Queue&lt;int&gt; q)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (!s.IsEmpty() &amp;&amp; s.Top() &gt; x)
+            res.Insert(s.Pop());
+        s.Push(x);
+    }
+    while (!s.IsEmpty())
+        res.Insert(s.Pop());
+    return res;
+}</pre>
+  معطى الدور <code>nums</code>: <span class="chain">(رأس الدور) 4, 7, 2, 9, 5, 1 (نهاية الدور)</span>.
+  <br>(1) ما الدور الذي تُعيده العمليّة <code>Mix(nums)</code> لهذا الدور، وما حالة الدور <code>nums</code> بعد الاستدعاء؟ يجب عرض متابعة لتنفيذ العمليّة (محتوى الراصّة <code>s</code> والدور <code>res</code> بعد كلّ دورة). <span class="pts">6</span>
+  <br>(2) ما تعقيدات زمن تشغيل العمليّة <code>Mix</code>؟ علّلوا. <span class="pts">2</span></div>
+  <div class="lines" style="--h:81px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <p><b>أ.</b> ننقل كلّ البطاقات إلى دور مساعد ونعدّ، ثمّ نُعيدها إلى <code>q</code> بنفس الترتيب:</p>
+<pre>public static int CountKind(Queue&lt;Ticket&gt; q, char k)
+{
+    Queue&lt;Ticket&gt; tmp = new Queue&lt;Ticket&gt;();
+    int count = 0;
+    while (!q.IsEmpty())
+    {
+        Ticket t = q.Remove();
+        if (t.GetKind() == k)
+            count++;
+        tmp.Insert(t);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return count;
+}</pre>
+    <p><b>ب. (1)</b></p>
+<pre>public static Queue&lt;Ticket&gt; Reorder(Queue&lt;Ticket&gt; q)
+{
+    Queue&lt;Ticket&gt; res = new Queue&lt;Ticket&gt;();       // المستعجلة أوّلًا
+    Queue&lt;Ticket&gt; regular = new Queue&lt;Ticket&gt;();
+    Queue&lt;Ticket&gt; tmp = new Queue&lt;Ticket&gt;();       // لإرجاع q كما كان
+    while (!q.IsEmpty())
+    {
+        Ticket t = q.Remove();
+        tmp.Insert(t);
+        if (t.GetKind() == 'U')
+            res.Insert(t);
+        else
+            regular.Insert(t);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    while (!regular.IsEmpty())
+        res.Insert(regular.Remove());
+    return res;
+}</pre>
+    <span class="note">فحص: الدور المُعاد 12U, 15U, 11R, 13R, 14R, 16R، والدور <code>q</code> بعد الاستدعاء 11R, 12U, 13R, 14R, 15U, 16R كما كان. (الدور الجديد يحوي توجيهات إلى نفس الكائنات، وهذا مسموح.)</span>
+    <p><b>ب. (2)</b> O(n) حيث n عدد البطاقات: كلّ بطاقة تُخرَج من <code>q</code> مرّة، وتمرّ في عدد ثابت من الأدوار المساعدة؛ كلّ عمليّة <code>Insert</code>/<code>Remove</code> زمنها ثابت.</p>
+    <p><b>ج. (1)</b> متابعة (الراصّة مكتوبة من الأسفل إلى الأعلى، أي العنصر الأيمن هو الذي تُعيده <code>Top()</code>):</p>
+    <table class="tr"><tr><th>x</th><th>s.Top() &gt; x ?</th><th>s</th><th>res (رأس الدور أوّلًا)</th></tr>
+      <tr><td>4</td><td>(فارغة)</td><td>4</td><td>—</td></tr>
+      <tr><td>7</td><td>4 &gt; 7 False</td><td>4, 7</td><td>—</td></tr>
+      <tr><td>2</td><td>7 &gt; 2 True</td><td>4, 2</td><td>7</td></tr>
+      <tr><td>9</td><td>2 &gt; 9 False</td><td>4, 2, 9</td><td>7</td></tr>
+      <tr><td>5</td><td>9 &gt; 5 True</td><td>4, 2, 5</td><td>7, 9</td></tr>
+      <tr><td>1</td><td>5 &gt; 1 True</td><td>4, 2, 1</td><td>7, 9, 5</td></tr>
+      <tr><td>(تفريغ s)</td><td></td><td>—</td><td>7, 9, 5, 1, 2, 4</td></tr></table>
+    تُعيد العمليّة الدور <b>7, 9, 5, 1, 2, 4</b> (7 في رأس الدور). الدور <code>nums</code> بعد الاستدعاء <b>فارغ</b>، لأنّ العمليّة أخرجت منه كلّ العناصر ولم تُعِدها.
+    <p><b>ج. (2)</b> O(n): كلّ عنصر يُخرَج من <code>q</code> مرّة، ويدخل الراصّة مرّة ويخرج منها مرّة، ويدخل <code>res</code> مرّة. في كلّ دورة من الحلقة الأولى يوجد <code>Pop</code> واحد على الأكثر.</p>
+    <div class="key">مفتاح التقييم</div>
+    <ul>
+      <li>أ (7): المرور على الدور كلّه بواسطة <code>Remove</code> حتّى <code>IsEmpty</code> – 2؛ العدّ الصحيح – 2؛ إرجاع الدور إلى حالته الأصليّة بنفس الترتيب – 3 (من استعمل راصّة واحدة وقلب الترتيب يخسر 2).</li>
+      <li>ب(1) (8): فصل المستعجلة عن العاديّة مع حفظ الترتيب داخل كلّ نوع – 4؛ إعادة <code>q</code> كما كان – 2؛ بناء الدور الجديد وإعادته – 2.</li>
+      <li>ب(2) (2): O(n) مع تعليل.</li>
+      <li>ج(1) (6): متابعة صحيحة للراصّة والدور – 4؛ الدور المُعاد 7, 9, 5, 1, 2, 4 – 1؛ <code>nums</code> فارغ – 1. ج(2) (2): O(n) مع تعليل (كلّ عنصر يدخل ويخرج من الراصّة مرّة واحدة).</li>
+    </ul>
+  </details>
+</li>
+
+<!-- ===================== Q3 ===================== -->
+<li>
+  <div class="qh">شجرة بيناريّة: متابعة وكتابة <span class="pts">25 درجة</span> <span class="type">شجرة بيناريّة</span></div>
+  أمامكم شجرة بيناريّة، جذرها <code>root</code> يحوي أعدادًا صحيحة:
+  <svg class="tree" viewBox="0 0 420 220" width="420" height="220" role="img" aria-label="شجرة السؤال 3">
+    <text x="200" y="4" style="font-size:12px">root</text>
+    <line x1="200" y1="10" x2="200" y2="16"/>
+    <line x1="200" y1="32" x2="110" y2="85"/><line x1="200" y1="32" x2="290" y2="85"/>
+    <line x1="110" y1="85" x2="60" y2="140"/><line x1="110" y1="85" x2="160" y2="140"/>
+    <line x1="290" y1="85" x2="340" y2="140"/>
+    <line x1="160" y1="140" x2="120" y2="195"/><line x1="160" y1="140" x2="200" y2="195"/>
+    <line x1="340" y1="140" x2="380" y2="195"/>
+    <circle cx="200" cy="32" r="16"/><text x="200" y="32">5</text>
+    <circle cx="110" cy="85" r="16"/><text x="110" y="85">12</text>
+    <circle cx="290" cy="85" r="16"/><text x="290" y="85">-4</text>
+    <circle cx="60" cy="140" r="16"/><text x="60" y="140">7</text>
+    <circle cx="160" cy="140" r="16"/><text x="160" y="140">-2</text>
+    <circle cx="340" cy="140" r="16"/><text x="340" y="140">9</text>
+    <circle cx="120" cy="195" r="16"/><text x="120" y="195">3</text>
+    <circle cx="200" cy="195" r="16"/><text x="200" y="195">6</text>
+    <circle cx="380" cy="195" r="16"/><text x="380" y="195">-8</text>
+  </svg>
+  <p class="note" style="margin:0">(الابن الأيسر لـ 12 هو 7 والأيمن -2؛ للعقدة -4 ابن أيمن فقط هو 9؛ للعقدة 9 ابن أيمن فقط هو -8.)</p>
+
+  <div class="part"><b>أ.</b> معطاة العمليّة What: <span class="pts">13 درجة</span>
+<pre>public static int What(BinNode&lt;int&gt; t, int lvl)
+{
+    if (t == null)
+        return 0;
+    int s = What(t.GetLeft(), lvl + 1) + What(t.GetRight(), lvl + 1);
+    if (lvl % 2 == 0)
+        return s + t.GetValue();
+    return s - t.GetValue();
+}</pre>
+  (1) ما القيمة التي تُعيدها العمليّة بالنسبة للاستدعاء <code>What(root, 0)</code> مع الشجرة المعطاة؟ يجب عرض متابعة لتنفيذ العمليّة. <span class="pts">7</span>
+  <br>(2) اشرحوا ماذا تنفّذ العمليّة <code>What(t, 0)</code> بالنسبة لكلّ شجرة لأعداد صحيحة. <span class="pts">4</span>
+  <br>(3) ما القيمة التي يُعيدها الاستدعاء <code>What(root, 1)</code>؟ علّلوا بدون متابعة كاملة. <span class="pts">2</span></div>
+
+  <div class="part"><b>ب.</b> طبّقوا العمليّة: <span class="pts">9 درجات</span>
+<pre>public static int CountBigger(BinNode&lt;int&gt; t)</pre>
+  تتلقّى العمليّة شجرة بيناريّة لأعداد صحيحة، وتُعيد عدد العقد في الشجرة التي قيمتها <b>أكبر من قيمة أبيها</b> (الجذر لا يُحسب لأنّه ليس له أب).
+  <br>مثال: للشجرة المعطاة تُعيد العمليّة 4 (العقد 12، 9، 3، 6).</div>
+
+  <div class="part"><b>ج.</b> ما تعقيدات زمن تشغيل العمليّة <code>What</code> والعمليّة <code>CountBigger</code> بالنسبة لشجرة فيها n عقد؟ علّلوا. <span class="pts">3 درجات</span></div>
+  <div class="lines" style="--h:81px"></div>
+
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <p><b>أ. (1)</b> متابعة من الأسفل إلى الأعلى (s = مجموع ما أعاده الابنان؛ مستوى زوجيّ: s + القيمة، فرديّ: s − القيمة):</p>
+    <table class="tr"><tr><th>الاستدعاء</th><th>lvl</th><th>s</th><th>تُعيد</th></tr>
+      <tr><td>What(7)</td><td>2</td><td>0 + 0 = 0</td><td>0 + 7 = 7</td></tr>
+      <tr><td>What(3)</td><td>3</td><td>0</td><td>0 − 3 = −3</td></tr>
+      <tr><td>What(6)</td><td>3</td><td>0</td><td>0 − 6 = −6</td></tr>
+      <tr><td>What(−2)</td><td>2</td><td>−3 + (−6) = −9</td><td>−9 + (−2) = −11</td></tr>
+      <tr><td>What(12)</td><td>1</td><td>7 + (−11) = −4</td><td>−4 − 12 = −16</td></tr>
+      <tr><td>What(−8)</td><td>3</td><td>0</td><td>0 − (−8) = 8</td></tr>
+      <tr><td>What(9)</td><td>2</td><td>0 + 8 = 8</td><td>8 + 9 = 17</td></tr>
+      <tr><td>What(−4)</td><td>1</td><td>0 + 17 = 17</td><td>17 − (−4) = 21</td></tr>
+      <tr><td>What(5)</td><td>0</td><td>−16 + 21 = 5</td><td>5 + 5 = <b>10</b></td></tr></table>
+    العمليّة تُعيد <b>10</b>.
+    <p><b>أ. (2)</b> تُعيد العمليّة (مجموع قيم العقد في المستويات الزوجيّة) ناقص (مجموع قيم العقد في المستويات الفرديّة)، حيث الجذر في المستوى 0.
+    فحص: الزوجيّة 5 + 7 + (−2) + 9 = 19، الفرديّة 12 + (−4) + 3 + 6 + (−8) = 9، و19 − 9 = 10.</p>
+    <p><b>أ. (3)</b> <b>−10</b>: عندما نبدأ من <code>lvl = 1</code> تنقلب زوجيّة كلّ المستويات، فكلّ قيمة كانت تُجمع تُطرح وبالعكس، فالنتيجة هي سالب النتيجة السابقة.</p>
+    <p><b>ب.</b> كلّ عقدة تفحص ابنيها (هكذا لا نحتاج إلى پارامتر للأب):</p>
+<pre>public static int CountBigger(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    int c = 0;
+    if (t.HasLeft() &amp;&amp; t.GetLeft().GetValue() &gt; t.GetValue())
+        c++;
+    if (t.HasRight() &amp;&amp; t.GetRight().GetValue() &gt; t.GetValue())
+        c++;
+    return c + CountBigger(t.GetLeft()) + CountBigger(t.GetRight());
+}</pre>
+    <span class="note">فحص: 12 &gt; 5 ✓، −4 &gt; 5 ✗، 7 &gt; 12 ✗، −2 &gt; 12 ✗، 9 &gt; −4 ✓، 3 &gt; −2 ✓، 6 &gt; −2 ✓، −8 &gt; 9 ✗ ← 4.</span>
+    <p><b>ج.</b> كلتاهما O(n): كلّ عقدة تُزار مرّة واحدة فقط (استدعاء واحد لكلّ عقدة، بالإضافة إلى استدعاءات <code>null</code> التي عددها n + 1)، وفي كلّ استدعاء عدد ثابت من العمليّات.</p>
+    <div class="key">مفتاح التقييم</div>
+    <ul>
+      <li>أ(1) (7): متابعة منظّمة لكلّ الاستدعاءات (جدول أو شجرة استدعاءات) – 5؛ القيمة 10 – 2. خطأ حسابيّ واحد مع متابعة سليمة – خصم 1.</li>
+      <li>أ(2) (4): «مجموع المستويات الزوجيّة» – 2؛ «ناقص مجموع المستويات الفرديّة» – 1؛ ذكر أنّ الجذر في المستوى 0 – 1. وصف سطرًا بسطر للكود – 0.</li>
+      <li>أ(3) (2): −10 – 1؛ تعليل – 1.</li>
+      <li>ب (9): شرط التوقّف – 1؛ فحص الابنين مع <code>HasLeft</code>/<code>HasRight</code> قبل <code>GetValue</code> – 3؛ المقارنة الصحيحة (ابن &gt; أب) – 2؛ الاستدعاء على الابنين وجمع النتائج – 3. (حلّ صحيح بپارامتر إضافيّ لقيمة الأب مع عمليّة مساعدة مطبّقة – علامة كاملة.)</li>
+      <li>ج (3): O(n) للعمليّتين – 1؛ تعليل – 2.</li>
+    </ul>
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الامتحان: س1 سلسلة حلقات داخل فئة (عدّ، حذف، متابعة + «ماذا تنفّذ» + تعقيدات) · س2 دور كائنات مع حفظ الدور الأصليّ + متابعة راصّة ودور · س3 متابعة عمليّة تراجعيّة على شجرة بيناريّة + كتابة + تعقيدات. كل الأسئلة جديدة، وكل القيم فُحصت بالبرنامج <code>tools/verify/mock/m271-1.cs</code>.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

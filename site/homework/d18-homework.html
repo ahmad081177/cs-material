@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واجب بيتي — D18 التوريث</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="يفتح كل الحلول، والطباعة تُخرج مفتاح الإجابات">وضع المعلّم</button>
+  <button onclick="window.print()">طباعة</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>واجب بيتي: التوريث، <code>protected</code> و <code>base(...)</code></h1>
+    <div class="sub">الدرس D18 · نموذج 899271 · الفصل الثاني · الوقت المقترح: 45 دقيقة · 10 أسئلة</div>
+  </div>
+  <div class="who"><span>الاسم:</span><span></span><span>الصف:</span><span></span><span>التاريخ:</span><span></span></div>
+</header>
+<p class="legend">المستوى: <span class="lvl l1">سهل</span> <span class="lvl l2">متوسط</span> <span class="lvl l3">صعب</span> <span class="lvl l4">تحدٍّ</span> · اكتبوا الإجابات على الورقة، ثم تحقّقوا بالحاسوب إن أمكن. في المخطّط الهرميّ نكتب التوريث بسهم من الفئة الوارثة إلى الفئة الأساس (<code>Car ──▷ Vehicle</code>)، والاحتواء بمعيّن عند الفئة التي تحتوي (<code>Garage ◆── Vehicle</code>).</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">توريث أم احتواء؟ <span class="lvl l1">سهل</span> <span class="type">تصنيف</span></div>
+  لكل زوج من الفئات اكتبوا: <b>توريث</b> (ومَن يرث مِن مَن) أو <b>احتواء</b> (ومَن يحتوي مَن).
+  <div class="two">
+    <div>(أ) <code>Lion</code> و <code>Animal</code><br>(ب) <code>Zoo</code> و <code>Animal</code><br>(ج) <code>Laptop</code> و <code>Computer</code></div>
+    <div>(د) <code>Laptop</code> و <code>Keyboard</code><br>(هـ) <code>Bicycle</code> و <code>Wheel</code><br>(و) <code>Manager</code> و <code>Employee</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) توريث: <code>Lion : Animal</code> · (ب) احتواء: <code>Zoo</code> يحتوي <code>Animal[]</code> · (ج) توريث: <code>Laptop : Computer</code> · (د) احتواء: <code>Laptop</code> يحتوي <code>Keyboard</code> · (هـ) احتواء: <code>Bicycle</code> يحتوي <code>Wheel[]</code> · (و) توريث: <code>Manager : Employee</code> (كل مدير هو موظّف).
+    <br><span class="note">الاختبار: «كل X <b>هو</b> Y» ← توريث. «X <b>فيه / له</b> Y» ← احتواء.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">ترتيب العمليّات البنائيّة <span class="lvl l1">سهل</span> <span class="type">متابعة</span></div>
+  <div class="two">
+<pre>class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+        Console.WriteLine("Vehicle " + plate + " " + wheels);
+    }
+}
+class Van : Vehicle
+{
+    private int doors;
+    public Van(string plate, int doors) : base(plate, 4)
+    {
+        this.doors = doors;
+        Console.WriteLine("Van " + doors);
+    }
+}
+// in Main
+Van a = new Van("VN-5", 3);
+Vehicle b = new Vehicle("AB-1", 2);</pre>
+    <div>
+      أكملوا الجدول:
+      <table class="tr"><tr><th>السطر في Main</th><th>العمليّات البنائيّة بالترتيب</th><th>المُخرَج</th></tr>
+        <tr><td>new Van(...)</td><td></td><td></td></tr>
+        <tr><td>new Vehicle(...)</td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    <table class="tr"><tr><th>السطر في Main</th><th>العمليّات البنائيّة بالترتيب</th><th>المُخرَج</th></tr>
+      <tr><td>new Van(...)</td><td>Vehicle ← ثم Van</td><td>Vehicle VN-5 4<br>Van 3</td></tr>
+      <tr><td>new Vehicle(...)</td><td>Vehicle فقط</td><td>Vehicle AB-1 2</td></tr></table>
+    <span class="note">العمليّة البنائيّة للأساس تعمل أوّلًا دائمًا؛ والعدد 4 جاء من <code>base(plate, 4)</code> لا من الاستدعاء.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">من يستطيع الوصول؟ <span class="lvl l1">سهل</span> <span class="type">محدِّدات وصول</span></div>
+  <div class="two">
+<pre>class Vehicle
+{
+    protected string plate;
+    private int km;
+    public int GetKm() { return km; }
+    // constructor omitted
+}
+class Car : Vehicle { ... }
+// in Main: Car c = new Car(...);</pre>
+    <div>اكتبوا لكل سطر ✓ (سليم) أو ✗ (خطأ برمجيّ) وعلّلوا:<br>
+      (أ) داخل <code>Car</code>: <code>plate = "X-1";</code><br>
+      (ب) داخل <code>Car</code>: <code>km = km + 10;</code><br>
+      (ج) داخل <code>Car</code>: <code>int k = GetKm();</code><br>
+      (د) في <code>Main</code>: <code>Console.WriteLine(c.plate);</code><br>
+      (هـ) في <code>Main</code>: <code>Console.WriteLine(c.GetKm());</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) ✓ <code>protected</code> متاحة في الفئة الوارثة. (ب) ✗ <code>km</code> صفة <code>private</code> في <code>Vehicle</code>: موجودة في كائن <code>Car</code> لكن لا يمكن ذكر اسمها في <code>Car</code>. (ج) ✓ العمليّة عامّة وموروثة. (د) ✗ <code>protected</code> مغلقة أمام <code>Main</code> (فئة أخرى). (هـ) ✓.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">الكود سليم أم غير سليم؟ اشرحوا <span class="lvl l2">متوسط</span> <span class="type">سليم / غير سليم</span></div>
+  للفئة <code>Vehicle</code> (صفتان <code>protected</code>: <code>plate</code>، <code>wheels</code>) عمليّة بنائيّة <b>واحدة فقط</b>: <code>Vehicle(string plate, int wheels)</code>. الفئة <code>Tractor : Vehicle</code> فيها الصفة <code>private int power</code>. كل بند يُفحَص وحده:
+<pre>// (A) in Tractor
+public Tractor(int power)
+{
+    this.power = power;
+}
+// (B) in Tractor: both constructors together
+public Tractor(string plate, int power) : base(plate, 4)
+{
+    this.power = power;
+}
+public Tractor(string plate) : this(plate, 50) { }
+// (C) in Tractor
+public Tractor(string plate)
+{
+    base(plate, 4);
+    power = 50;
+}
+// (D) in Tractor
+public bool IsStrong() { return power &gt; 100 &amp;&amp; wheels == 4; }
+// (E) in Main (GetPower is written in Tractor)
+Vehicle v = new Vehicle("AB-1", 4);
+Console.WriteLine(v.GetPower());</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (A) غير سليم: خطأ برمجيّ. بدون <code>: base(...)</code> تُستدعى <code>Vehicle()</code> بلا پارامترات، وهي غير موجودة.
+    (B) سليم. <code>Tractor(string)</code> تنتقل بـ <code>this(...)</code> إلى <code>Tractor(string, int)</code> التي تستدعي الأساس؛ العمليّة البنائيّة لـ <code>Vehicle</code> تعمل مرّة واحدة.
+    (C) غير سليم: خطأ برمجيّ. <code>base(...)</code> تُكتب بعد رأس العمليّة (<code>... ) : base(plate, 4)</code>) لا داخل جسمها.
+    (D) سليم: <code>wheels</code> محميّة وموروثة.
+    (E) غير سليم: خطأ برمجيّ. الفئة الأساس لا تعرف ما أضافته الوارثة؛ لا توجد في <code>Vehicle</code> عمليّة <code>GetPower</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">نادي كرة القدم <span class="lvl l2">متوسط</span> <span class="type">بأسلوب الامتحان: تصميم (سؤال 10 أ)</span></div>
+  في نادٍ رياضيّ: <b>عضو</b> <code>Member</code> له اسم <code>name</code> (نصّ) وعمر <code>age</code> (عدد صحيح). <b>لاعب</b> <code>Player</code> هو عضو له أيضًا رقم قميص <code>number</code>. <b>مدرّب</b> <code>Coach</code> هو عضو له أيضًا سنوات خبرة <code>years</code>. <b>فريق</b> <code>Team</code> فيه مصفوفة لاعبين <code>players</code> وعددهم <code>count</code>، ومدرّب واحد <code>coach</code>.
+  <br>(أ) ارسموا مخطّطًا هرميًّا (يجب الإشارة إلى التوريث بواسطة السهم، والاحتواء بمعيّن).
+  <br>(ب) اكتبوا عناوين الفئات وصفاتها.
+  <br>(ج) اكتبوا العمليّة البنائيّة <code>Player(string name, int age, int number)</code> والعمليّة البنائيّة التي تحتاجها في <code>Member</code>.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ)
+<pre>Player ──▷ Member
+Coach  ──▷ Member
+Team ◆── Player   (Player[] players)
+Team ◆── Coach    (Coach coach)</pre>
+    (ب) و (ج)
+<pre>class Member
+{
+    protected string name;
+    protected int age;
+    public Member(string name, int age)
+    {
+        this.name = name;
+        this.age = age;
+    }
+}
+class Player : Member
+{
+    private int number;
+    public Player(string name, int age, int number) : base(name, age)
+    {
+        this.number = number;
+    }
+}
+class Coach : Member
+{
+    private int years;
+    public Coach(string name, int age, int years) : base(name, age)
+    {
+        this.years = years;
+    }
+}
+class Team
+{
+    private Player[] players;
+    private int count;
+    private Coach coach;
+}</pre>
+    <span class="note">الفريق ليس لاعبًا ولا مدرّبًا: لا نكتب <code>Team : Member</code>. صفات الأساس <code>protected</code> لأن الوارثات قد تحتاجها؛ صفات الوارثات <code>private</code>. انتبهوا: لأنّ <code>Member</code> فيها عمليّة بنائيّة ببارامترات فقط، <b>يجب</b> أن تكون لـ <code>Coach</code> أيضًا عمليّة بنائيّة تستدعي <code>base(name, age)</code>، وإلّا فالكود غير سليم (خطأ برمجيّ).</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">توريث من ثلاثة مستويات <span class="lvl l2">متوسط</span> <span class="type">متابعة</span></div>
+  <div class="two">
+<pre>class A
+{
+    protected int x;
+    public A()
+    {
+        x = 1;
+        Console.WriteLine("A " + x);
+    }
+    public A(int x)
+    {
+        this.x = x;
+        Console.WriteLine("A(int) " + x);
+    }
+}
+class B : A
+{
+    protected int y;
+    public B() : base(5)
+    {
+        y = x + 1;
+        Console.WriteLine("B " + y);
+    }
+    public B(int y)
+    {
+        this.y = y;
+        x = x + y;
+        Console.WriteLine("B(int) " + x);
+    }
+}
+class C : B
+{
+    public C() : base(10)
+    {
+        x = x * 2;
+        Console.WriteLine("C " + x + " " + y);
+    }
+}</pre>
+    <div>
+      (أ) ماذا يُطبع عند <code>new B();</code>؟
+      <div class="lines" style="--h:54px"></div>
+      (ب) أكملوا جدول المتابعة لـ <code>new C();</code> (سطر لكل جسم عمليّة بنائيّة يُنفَّذ، بالترتيب):
+      <table class="tr"><tr><th>الجسم الذي يُنفَّذ</th><th>x بعده</th><th>y بعده</th><th>المُخرَج</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>B()</code> ← <code>base(5)</code> ← <code>A(5)</code>: <code>A(int) 5</code> ثم <code>y = 6</code>: <code>B 6</code>.
+    <br>(ب) <code>C()</code> ← <code>B(10)</code>، وفي <code>B(int)</code> لا يوجد <code>base(...)</code> ← تُستدعى <code>A()</code>:
+    <table class="tr"><tr><th>الجسم الذي يُنفَّذ</th><th>x بعده</th><th>y بعده</th><th>المُخرَج</th></tr>
+      <tr><td>A()</td><td>1</td><td>0</td><td>A 1</td></tr>
+      <tr><td>B(int y = 10)</td><td>11</td><td>10</td><td>B(int) 11</td></tr>
+      <tr><td>C()</td><td>22</td><td>10</td><td>C 22 10</td></tr></table>
+    <span class="note">انتبهوا: <code>new C()</code> لا تمرّ بـ <code>B()</code> ولا بـ <code>A(int)</code>؛ كل فئة تستدعي العمليّة التي اختارتها لأبيها المباشر فقط.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">اكتبوا العمليّات البنائيّة حسب المُخرَج <span class="lvl l2">متوسط</span> <span class="type">بأسلوب الامتحان (سؤال 11 أ)</span></div>
+  <div class="two">
+<pre>class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    public Vehicle() ...
+    public Vehicle(string plate, int wheels) ...
+    public string Info()
+    {
+        return plate + "/" + wheels;
+    }
+}
+class Truck : Vehicle
+{
+    private double load;
+    public Truck(string plate, double load) ...
+    public Truck(double load) ...
+    public Truck() ...
+    public string TruckInfo()
+    {
+        return Info() + "/" + load;
+    }
+}</pre>
+    <div>
+<pre>Vehicle v = new Vehicle();
+Console.WriteLine(v.Info());
+Truck t1 = new Truck("TR-1", 12);
+Console.WriteLine(t1.TruckInfo());
+Truck t2 = new Truck(8);
+Console.WriteLine(t2.TruckInfo());
+Truck t3 = new Truck();
+Console.WriteLine(t3.TruckInfo());</pre>
+      المُخرَج:
+<pre>new/4
+TR-1/6/12
+new/6/8
+new/6/5</pre>
+    </div>
+  </div>
+  (أ) اكتبوا العمليّتين البنائيّتين في <code>Vehicle</code>. (ب) اكتبوا العمليّات البنائيّة الثلاث في <code>Truck</code> (لا تضيفوا عمليّات أخرى). (ج) لماذا لا يصحّ أن تكون <code>Truck(double load)</code> مع <code>: base()</code>؟
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+<pre>// (a) in Vehicle
+public Vehicle() : this("new", 4) { }
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+}
+// (b) in Truck
+public Truck(string plate, double load) : base(plate, 6)
+{
+    this.load = load;
+}
+public Truck(double load) : this("new", load) { }
+public Truck() : this(5) { }</pre>
+    (ج) <code>base()</code> تشغّل <code>Vehicle()</code> فيصبح <code>wheels = 4</code>، والمُخرَج يطلب <code>new/6/8</code>. لذلك ننتقل بـ <code>this("new", load)</code> إلى العمليّة التي تمرّر 6.
+    <span class="note">(مقبول أيضًا: <code>public Vehicle() { plate = "new"; wheels = 4; }</code>.)</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh"><code>this(...)</code> و <code>base(...)</code> معًا <span class="lvl l3">صعب</span> <span class="type">متابعة</span></div>
+  <div class="two">
+<pre>class Box
+{
+    protected int w;
+    protected int h;
+    public Box(int w, int h)
+    {
+        this.w = w;
+        this.h = h;
+        Console.WriteLine("Box " + w + "x" + h);
+    }
+    public Box(int side) : this(side, side)
+    {
+        Console.WriteLine("square");
+    }
+    public int Area() { return w * h; }
+}
+class ColorBox : Box
+{
+    private string color;
+    public ColorBox(string color, int side) : base(side + 1)
+    {
+        this.color = color;
+        w = w - 2;
+        Console.WriteLine(color + " " + w + "x" + h);
+    }
+    public ColorBox(string color) : this(color, 3)
+    {
+        Console.WriteLine("default");
+    }
+}</pre>
+    <div>
+<pre>ColorBox a = new ColorBox("red");
+Console.WriteLine(a.Area());</pre>
+      (أ) أكملوا جدول المتابعة:
+      <table class="tr"><tr><th>الجسم الذي يُنفَّذ</th><th>w</th><th>h</th><th>المُخرَج</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      وما يطبعه السطر الأخير: ______
+      <br>(ب) ماذا يُطبع عند <code>new ColorBox("blue", 1);</code>؟
+      <div class="lines" style="--h:54px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) السلسلة: <code>ColorBox("red")</code> ← <code>this("red", 3)</code> ← <code>base(4)</code> ← <code>Box(4)</code> ← <code>this(4, 4)</code>. الأجسام تُنفَّذ من الأعمق:
+    <table class="tr"><tr><th>الجسم الذي يُنفَّذ</th><th>w</th><th>h</th><th>المُخرَج</th></tr>
+      <tr><td>Box(4, 4)</td><td>4</td><td>4</td><td>Box 4x4</td></tr>
+      <tr><td>Box(4)</td><td>4</td><td>4</td><td>square</td></tr>
+      <tr><td>ColorBox("red", 3)</td><td>2</td><td>4</td><td>red 2x4</td></tr>
+      <tr><td>ColorBox("red")</td><td>2</td><td>4</td><td>default</td></tr></table>
+    السطر الأخير يطبع <code>8</code> (2 × 4).
+    <br>(ب) <code>base(2)</code> ← <code>Box(2, 2)</code>:
+<pre>Box 2x2
+square
+blue 0x2</pre>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">سيّارة سباق ومحرّك <span class="lvl l3">صعب</span> <span class="type">توريث مقابل احتواء</span></div>
+  <div class="two">
+<pre>class Engine
+{
+    private int hp;
+    public Engine(int hp)
+    {
+        this.hp = hp;
+        Console.WriteLine("Engine " + hp);
+    }
+}
+class Vehicle
+{
+    protected string plate;
+    public Vehicle(string plate)
+    {
+        this.plate = plate;
+        Console.WriteLine("Vehicle " + plate);
+    }
+}
+class Car : Vehicle
+{
+    private Engine engine;
+    public Car(string plate, int hp) : base(plate)
+    {
+        engine = new Engine(hp);
+        Console.WriteLine("Car " + plate);
+    }
+}
+class SportsCar : Car
+{
+    public SportsCar(string plate) : base(plate, 300)
+    {
+        Console.WriteLine("Sports");
+    }
+}</pre>
+    <div>
+      (أ) ماذا يُطبع عند <code>new SportsCar("S-1");</code>؟<br>
+      (ب) ارسموا المخطّط الهرميّ للفئات الأربع.<br>
+      (ج) كم كائنًا صُنع في الذاكرة بهذا السطر الواحد؟ علّلوا.<br>
+      (د) طالب اقترح أن نكتب <code>class Car : Engine</code> بدل الصفة <code>engine</code>. لماذا هذا تصميم خاطئ؟
+      <div class="lines" style="--h:108px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) <code>SportsCar</code> ← <code>Car(plate, 300)</code> ← <code>Vehicle(plate)</code>. المحرّك يُصنع <b>داخل جسم</b> <code>Car</code>، أي بعد انتهاء <code>Vehicle</code> وقبل طباعة <code>Car</code>:
+<pre>Vehicle S-1
+Engine 300
+Car S-1
+Sports</pre>
+    (ب)
+<pre>SportsCar ──▷ Car ──▷ Vehicle
+Car ◆── Engine</pre>
+    (ج) كائنان: كائن واحد من نوع <code>SportsCar</code> (فيه صفات <code>Vehicle</code> و <code>Car</code> أيضًا؛ العمليّات البنائيّة الثلاث تبني أجزاء الكائن نفسه)، وكائن <code>Engine</code> صنعه <code>new Engine(hp)</code>.
+    (د) السيّارة ليست محرّكًا؛ السيّارة <b>فيها</b> محرّك ← احتواء. كما أن <code>Car</code> ترث من <code>Vehicle</code>، ولكل فئة في C# فئة أساس مباشرة واحدة فقط.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">مَن استُدعي؟ <span class="lvl l4">تحدٍّ</span> <span class="type">متابعة عكسيّة</span></div>
+  <div class="two">
+<pre>class P
+{
+    protected int a;
+    public P() : this(1)
+    {
+        Console.WriteLine("P()");
+    }
+    public P(int a)
+    {
+        this.a = a;
+        Console.WriteLine("P " + a);
+    }
+}
+class Q : P
+{
+    public Q(int k) : base(k * 2)
+    {
+        Console.WriteLine("Q " + k);
+    }
+    public Q()
+    {
+        a = a + 5;
+        Console.WriteLine("Q() " + a);
+    }
+}
+class R : Q
+{
+    public R(int k) : base(k + 1)
+    {
+        Console.WriteLine("R " + a);
+    }
+    public R() : this(0)
+    {
+        Console.WriteLine("R()");
+    }
+}</pre>
+    <div>
+      (أ) لكل مُخرَج اكتبوا سطرًا واحدًا <code>new ...</code> في <code>Main</code> يطبعه بالضبط:
+      <table class="tr"><tr><th>مُخرَج 1</th><th>مُخرَج 2</th><th>مُخرَج 3</th></tr>
+        <tr><td>P 1<br>P()<br>Q() 6</td><td>P 8<br>Q 4<br>R 8</td><td>P 2<br>Q 1<br>R 2<br>R()</td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      (ب) هل يوجد سطر <code>new ...</code> واحد يكون مُخرَجه الأوّل <code>P 5</code> والثاني يبدأ بـ <code>Q</code>؟ علّلوا.
+      <div class="lines" style="--h:54px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">إظهار الحل</span></summary>
+    (أ) مُخرَج 1: <code>new Q();</code> (لا <code>base</code> ← <code>P()</code> ← <code>this(1)</code>: <code>P 1</code> ثم <code>P()</code>، ثم <code>a = 6</code>).
+    مُخرَج 2: <code>new R(3);</code> (<code>Q(4)</code> ← <code>P(8)</code>).
+    مُخرَج 3: <code>new R();</code> (<code>this(0)</code> ← <code>R(0)</code> ← <code>Q(1)</code> ← <code>P(2)</code>، وأخيرًا جسم <code>R()</code>).
+    <br>(ب) لا. السطر الثاني يبدأ بـ <code>Q</code> فقط من <code>Q(int k)</code>، وهي تمرّر <code>k * 2</code> إلى <code>P(int)</code>: عدد زوجيّ دائمًا. أمّا <code>Q()</code> فتطبع <code>P 1</code> ثم <code>P()</code>. لذلك لا يمكن <code>P 5</code> متبوعًا بسطر <code>Q</code>.
+  </details>
+</li>
+
+</ol>
+<p class="note">ملخّص الورقة: 3 سهل · 4 متوسط · 2 صعب · 1 تحدٍّ — منها 4 أسئلة متابعة (2، 6، 8، 10)، وسؤال «الكود سليم أم غير سليم؟»، وسؤالا كتابة بأسلوب الامتحان (تصميم هرميّ، وعمليّات بنائيّة حسب المُخرَج). كل الأسئلة جديدة وليست من شرائح الدرس. المصطلحات «الفئة الأساس / الفئة الوارثة / محميّ» مصطلحات تعليميّة لا تظهر كلمات في الامتحان.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'إخفاء الحل' : 'إظهار الحل'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>
