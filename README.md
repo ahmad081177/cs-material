@@ -36,31 +36,24 @@ Lessons are grouped into units on the index page: each lesson declares
 
 ## Renumbering of 2026-12-27
 
-Lessons were reordered and their codes renumbered so the index reads in teaching order.
-**File names were NOT changed** (old links keep working), so a file name may not match its code:
+Lessons were reordered and renumbered so the index reads in teaching order, and the files were renamed
+to match their codes (`tools/rename-to-codes.ps1`). Old code → new code:
+B24→B14 (Monte Carlo), B14→B15, B17→B16, B15→B17, B16→B18, B18/B18X→B19/B19X, B21–B23→B20–B22,
+B19→B23 (switch), B20/B20X→B24/B24X; D03B→D05, D04X→D05X, D05…D16 → D06…D17. New: B26, D18–D24 (OOP track).
+Older documents (the review report) use the old codes.
 
-| New code | File | Old code |
-|---|---|---|
-| B14 Monte Carlo | b14-monte-carlo-pi.html | B24 |
-| B15 1D arrays | b15-arrays-1d.html | B14 |
-| B16 nested loops | b16-nested-loops.html | B17 |
-| B17 array algorithms | b17-array-algorithms.html | B15 |
-| B18 counting arrays | b18-index-arrays.html | B16 |
-| B19 / B19X sorting + bank | b18-…, b18x-… | B18 / B18X |
-| B20–B22 classes | b21-…, b22-…, b23-… | B21–B23 |
-| B23 switch | b23-switch.html | B19 |
-| B24 / B24X 2D arrays + bank | b20-…, b20x-… | B20 / B20X |
-| D05 Fibonacci & Ackermann | d05-fibonacci-ackermann.html | D03B |
-| D05X recursion + Big-O bank | d05x-bank-recursion-bigo.html | D04X |
-| D06 … D17 | d05-… … d16-… | D05 … D16 (each +1) |
+## Teaching modes, homework, mocks
 
-B01–B13, B25, B25X, D01–D04 are unchanged. Renaming the files to match (with `git mv`) is a later task.
-The notes in `.claude/skills/build-lesson/references/curriculum.md` still use the old codes.
+- `site/teacher.html` — teacher guide (pacing, homework table, exam-question → lesson map).
+- `site/homework/<code>-homework.html` — one sheet per lesson; `site/mock/` — six timed mock exams.
+- Checks (run in a terminal): `tools\verify\run-checks.ps1` (all outputs on slides, sheets and mocks; 723 PASS on
+  27 Dec 2026) and `tools\verify\run-must-fail.ps1` (every «خطأ برمجيّ» claim really fails to compile; 108 PASS).
 
 ## Tasks for later
 
-- [ ] Rename lesson files to match the new codes (`git mv`), then update links.
-- [ ] Update `curriculum.md` in the build-lesson skill to the new codes and order.
+- [x] Rename lesson files to match the new codes.
+- [x] Update `curriculum.md` in the build-lesson skill to the new codes and order (the rename script fixed file
+  names there, but the lesson table and unit descriptions still describe the old order).
 - [x] Group related lessons by topic in the navigation: track → unit → lessons.
 - [x] Stack/queue implementations split into
   [D09](site/lessons/ds/d09-stack-queue-arrays.html) (arrays, before Node) and
