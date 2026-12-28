@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>עצים בינאריים II: סריקה תחילית, תוכית וסופית, וחיפוש לרוחב</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="15">
+<meta name="lesson:id" content="D15">
+<meta name="lesson:unit" content="ds-5">
+<meta name="lesson:summary" content="סריקה תחילית, תוכית וסופית ברקורסיה, חיפוש לרוחב (BFS) בעזרת תור, וחיפוש לעומק (DFS) ללא רקורסיה בעזרת מחסנית, ועץ ביטוי חשבוני (ציור, Eval, CountOperators, ToInfixString).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>עצים בינאריים II</h1>
+  <div class="sub">איך מבקרים בכל צומת בעץ? סריקה תחילית, תוכית וסופית, וחיפוש לרוחב בעזרת תור</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D15</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>אני רוצה «לבקר» בכל צומת פעם אחת</h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+      <div class="muted small">עץ בן 6 צמתים</div>
+    </div>
+    <div>
+      <p>ב־<b>D14</b> בנינו את העץ בעצמנו. היום אנחנו רוצים <b>לעבור</b> על כל צומת, למשל כדי להדפיס את הערכים שלהם.</p>
+      <p class="fragment">למערך יש דרך אחת: <code class="i">0, 1, 2, …</code>. לעומת זאת לעץ יש <b>יותר מסדר אחד</b> אפשרי.</p>
+      <p class="fragment">כתבו סדר שנראה לכם «טבעי» להדפסת ששת הערכים. האם החבר או החברה לצידכם מסכימים איתכם?</p>
+      <div class="callout warn fragment"><b class="h">השאלה הגדולה</b>איך בוחרים את הסדר, ובאיזה <b>מבנה נתונים</b> מממשים אותו: רקורסיה, מחסנית או תור?</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבה ומעקב של <span class="term">סריקה תחילית<span class="en">Pre-Order</span></span>, <span class="term">סריקה תוכית<span class="en">In-Order</span></span> ו<span class="term">סריקה סופית<span class="en">Post-Order</span></span> ברקורסיה, וכתיבת סדר הביקור של כל עץ.</li>
+    <li class="fragment">כתיבת <span class="term">חיפוש לרוחב<span class="en">BFS</span></span> בעזרת <span class="term">תור<span class="en">Queue</span></span>, ומעקב אחריו עם ציור התור בכל צעד.</li>
+    <li class="fragment">כתיבת <span class="term">חיפוש לעומק<span class="en">DFS</span></span> ללא רקורסיה בעזרת <span class="term">מחסנית<span class="en">Stack</span></span>.</li>
+    <li class="fragment">ציור <b>עץ ביטוי חשבוני</b> מביטוי וכתיבת הביטוי ממנו (תחילי / תוכי עם סוגריים / סופי), וכתיבת <code class="i">Eval</code>, <code class="i">CountOperators</code> ו־<code class="i">ToInfixString</code>.</li>
+    <li class="fragment">פתרון שאלות בסגנון הבחינה: מעקב, «מה הפעולה עושה?», וכתיבת פעולה.</li>
+  </ul>
+</section>
+
+<!-- 4 SECTION -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>חיפוש לעומק ברקורסיה</h2>
+  <p>שלוש תבניות: תחילית, תוכית וסופית. ההבדל ביניהן שורה אחת!</p>
+</section>
+
+<!-- 5 TEMPLATE -->
+<section class="slide">
+  <h2>התבנית: שלוש עבודות בכל צומת</h2>
+  <p class="small">בכל צומת <code class="i">root</code> עושים שלוש עבודות: <b>ביקור</b> בצומת (הדפסתו), וסריקת תת־העץ <b>השמאלי</b>, וסריקת תת־העץ <b>הימני</b>. <b>מתי</b> מבקרים בצומת — זה מה שקובע את התבנית.</p>
+  <div class="cols c3">
+    <div>
+      <h3>תחילית Pre</h3>
+      <pre class="code xs">
+visit(root);
+Pre(left);
+Pre(right);
+</pre>
+      <p class="small fragment">השורש <b>לפני</b> שני הבנים.</p>
+    </div>
+    <div>
+      <h3>תוכית In</h3>
+      <pre class="code xs">
+In(left);
+visit(root);
+In(right);
+</pre>
+      <p class="small fragment">השורש <b>בין</b> שני הבנים.</p>
+    </div>
+    <div>
+      <h3>סופית Post</h3>
+      <pre class="code xs">
+Post(left);
+Post(right);
+visit(root);
+</pre>
+      <p class="small fragment">השורש <b>אחרי</b> שני הבנים.</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">תנאי עצירה</b>העץ הריק (<code class="i">root == null</code>): לא עושים כלום וחוזרים. בלעדיו מגיעים ל־<span class="en">NullReferenceException</span>.</div>
+</section>
+
+<!-- 6 PRE -->
+<section class="slide">
+  <h2>סריקה תחילית (Pre-Order): שורש, שמאל, ימין</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="העץ הריק: אין במה לבקר|מבקרים קודם בשורש (מדפיסים אותו)|אחר כך סורקים את כל התת־עץ השמאלי|ואחר כך את כל התת־עץ הימני">
+static void PreOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    Console.Write(root.GetValue() + " ");
+    PreOrder(root.GetLeft());
+    PreOrder(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="pre" data-tags="5:tree"></div>
+      <div class="out fragment">5 3 8 1 7 4</div>
+    </div>
+  </div>
+  <div class="small muted">המספרים הקטנים בציור = סדר הביקור (הרצנו את הקוד והוא הדפיס את הפלט הזה).</div>
+</section>
+
+<!-- 7 PRE TRACE -->
+<section class="slide">
+  <h2>מעקב אחר הסריקה התחילית על עץ קטן</h2>
+  <div class="cols wide-l">
+    <div>
+      <table class="trace sm">
+        <tr><th>הקריאה</th><th>מה קורה?</th><th>מה שהודפס עד כה</th></tr>
+        <tr><td class="ltr">Pre(5)</td><td>מדפיסים 5 ואז יורדים שמאלה</td><td class="chg ltr">5</td></tr>
+        <tr><td class="ltr">Pre(3)</td><td>מדפיסים 3, ואז שמאלה וימינה</td><td class="chg ltr">5 3</td></tr>
+        <tr><td class="ltr">Pre(null) × 2</td><td>שני הבנים של 3 ריקים: חוזרים פעמיים</td><td class="ltr">5 3</td></tr>
+        <tr><td class="ltr">Pre(7)</td><td>חזרנו ל־5, סורקים את ימינו: מדפיסים 7</td><td class="chg ltr">5 3 7</td></tr>
+        <tr><td class="ltr">Pre(null) × 2</td><td>שני הבנים של 7 ריקים: חוזרים</td><td class="ltr">5 3 7</td></tr>
+      </table>
+    </div>
+    <div class="center">
+      <div data-tree="5(3,7)" data-order="pre" data-tags="5:tree"></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>לכל צומת <b>שתי קריאות ריקות</b> לכל היותר. עץ בן <code class="i">n</code> צמתים נותן <code class="i">n</code> קריאות «אמיתיות» + <code class="i">n + 1</code> קריאות ריקות.</div>
+</section>
+
+<!-- 8 IN -->
+<section class="slide">
+  <h2>סריקה תוכית (In-Order): שמאל, שורש, ימין</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="העץ הריק: חוזרים|קודם סורקים את תת־העץ השמאלי|רק עכשיו מבקרים בשורש|ואז סורקים את הימני">
+static void InOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    InOrder(root.GetLeft());
+    Console.Write(root.GetValue() + " ");
+    InOrder(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="in" data-tags="5:tree"></div>
+      <div class="out fragment">8 3 1 5 7 4</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">היזהרו</b>הפלט <b>אינו ממוין</b>. זה אינו עץ חיפוש (לא נלמד בחומר הזה), ולכן אל תצפו לסדר עולה.</div>
+</section>
+
+<!-- 9 POST -->
+<section class="slide">
+  <h2>סריקה סופית (Post-Order): שמאל, ימין, שורש</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1-2|3|4|5"
+         data-caps="העץ הריק: חוזרים|סורקים קודם את השמאלי|ואחר כך את הימני|ומבקרים בשורש בסוף, אחרי שסיימנו עם שני הבנים">
+static void PostOrder(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    PostOrder(root.GetLeft());
+    PostOrder(root.GetRight());
+    Console.Write(root.GetValue() + " ");
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-order="post" data-tags="5:tree"></div>
+      <div class="out fragment">8 1 3 4 7 5</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">תועלת</b>בסריקה סופית השורש תמיד <b>האחרון</b> (<b class="en">5</b> כאן). נחוץ כשצריך לסיים עם הבנים לפני האב, למשל לחישוב ערך (עץ הביטוי).</div>
+</section>
+
+<!-- 10 COMPARE -->
+<section class="slide">
+  <h2>שלוש התבניות על אותו עץ</h2>
+  <div class="cols">
+    <div class="center"><div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div></div>
+    <table class="cmp">
+      <tr><th>הטיפוס</th><th>מתי מדפיסים את השורש?</th><th>הפלט</th></tr>
+      <tr class="fragment"><td>תחילית</td><td>לפני שני הבנים</td><td><code class="i">5 3 8 1 7 4</code></td></tr>
+      <tr class="fragment"><td>תוכית</td><td>בין שני הבנים</td><td><code class="i">8 3 1 5 7 4</code></td></tr>
+      <tr class="fragment"><td>סופית</td><td>אחרי שני הבנים</td><td><code class="i">8 1 3 4 7 5</code></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">דרך מהירה על הנייר</b>ציירו קו שמקיף את העץ. כתבו את הצומת: ב<b>תחילית</b> בפגישה הראשונה איתו, ב<b>תוכית</b> כשעוברים מתחתיו, ב<b>סופית</b> כשעוזבים אותו ועולים.</div>
+</section>
+
+<!-- 11 EDGE CASES -->
+<section class="slide enrich">
+  <h2>מקרי קצה: ריק, צומת בודד, שרשרת <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>העץ</th><th>תחילית</th><th>תוכית</th><th>סופית</th></tr>
+    <tr class="fragment"><td>ריק (<code class="i">null</code>)</td><td colspan="3">לא מודפס דבר ואין שגיאה (תנאי עצירה)</td></tr>
+    <tr class="fragment"><td>צומת בודד <code class="i">9</code></td><td class="ltr">9</td><td class="ltr">9</td><td class="ltr">9</td></tr>
+    <tr class="fragment"><td>שרשרת שמאלית: 3 ← 2 ← 1</td><td class="ltr">3 2 1</td><td class="ltr">1 2 3</td><td class="ltr">1 2 3</td></tr>
+    <tr class="fragment"><td>שרשרת ימנית: 1 → 2 → 3</td><td class="ltr">1 2 3</td><td class="ltr">1 2 3</td><td class="ltr">3 2 1</td></tr>
+  </table>
+  <div class="small muted">כל הפלטים בטבלה הם מהרצה בפועל של שלושת הקודים.</div>
+</section>
+
+<!-- 12 EXPR TREE -->
+<section class="slide">
+  <h2>עץ הביטוי החשבוני</h2>
+  <div class="cols">
+    <div>
+      <p>הביטוי <code class="i">(3 + 4) * 2</code> נשמר בעץ: הפעולות החשבוניות בצמתים הפנימיים והמספרים ב<b>עלים</b>.</p>
+      <p class="fragment">הסוגריים אינם מופיעים, אבל <b>צורת העץ</b> נושאת את משמעותם: <code class="i">+</code> מתחת ל־<code class="i">*</code> פירושו שהיא מחושבת קודם.</p>
+    </div>
+    <div class="center">
+      <div data-tree="*(+(3,4),2)"></div>
+    </div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th>הטיפוס</th><th>הפלט</th><th>השם הנפוץ</th></tr>
+    <tr><td>תחילית</td><td><code class="i">* + 3 4 2</code></td><td>prefix</td></tr>
+    <tr><td>תוכית</td><td><code class="i">3 + 4 * 2</code></td><td>infix (בלי סוגריים: סכנה! הנכון <code class="i">(3 + 4) * 2</code>)</td></tr>
+    <tr><td>סופית</td><td><code class="i">3 4 + 2 *</code></td><td>postfix</td></tr>
+  </table>
+  </section>
+
+<!-- EX-A FROM EXPRESSION TO TREE -->
+<section class="slide enrich">
+  <h2>מביטוי לעץ <span class="tag">העשרה</span></h2>
+  <ol class="small">
+    <li class="fragment">הפעולה שמבצעים <b>אחרונה</b> (מחוץ לסוגריים, והחלשה ביותר בקדימות) היא <b>השורש</b>.</li>
+    <li class="fragment">מה שמשמאלה הוא העץ השמאלי שלה, ומה שמימינה הוא העץ הימני שלה; וחוזרים על כך.</li>
+    <li class="fragment">כשהקדימות שווה מחשבים משמאל, ולכן הפעולה האחרונה מימין היא השורש.</li>
+  </ol>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small"><code class="i">2 + 3 * 4</code> = 14</div><div data-tree="+(2,*(3,4))"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">(2 + 3) * 4</code> = 20</div><div data-tree="*(+(2,3),4)"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">8 - 2 - 1</code> = 5</div><div data-tree="-(-(8,2),1)"></div></div>
+  </div>
+</section>
+
+<!-- EX-B FROM TREE TO EXPRESSION -->
+<section class="slide enrich">
+  <h2>מהעץ לביטוי: תחילי, תוכי (עם סוגריים) וסופי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center"><div data-tree="/(*(-(8,2),+(1,4)),3)"></div></div>
+    <table class="cmp small">
+      <tr><th>הסריקה</th><th>הפלט</th></tr>
+      <tr class="fragment"><td>תחילי (prefix)</td><td class="ltr"><code class="i">/ * - 8 2 + 1 4 3</code></td></tr>
+      <tr class="fragment"><td>תוכי (infix) עם סוגריים</td><td class="ltr"><code class="i">(((8 - 2) * (1 + 4)) / 3)</code></td></tr>
+      <tr class="fragment"><td>סופי (postfix)</td><td class="ltr"><code class="i">8 2 - 1 4 + * 3 /</code></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">למה סוגריים?</b>בתוכי השורש עובר למקום שבין בניו וצורת העץ אובדת. שמים סוגריים סביב כל פעולה: <code class="i">(שמאל אופרטור ימין)</code>. תחילי וסופי אינם צריכים סוגריים. ערך הביטוי: <b class="en">10</b> (נוסה).</div>
+</section>
+
+<!-- 13 EVAL -->
+<section class="slide">
+  <h2>חישוב ערכו של עץ ביטוי: <span class="en">Eval</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1-4|5-6|7-11"
+         data-caps="עלה (אין שני בנים): ערכו מספר בצורת טקסט, וממירים אותו ב־int.Parse|לא עלה: מחשבים קודם את הבן השמאלי ואחר כך את הימני (סריקה סופית)|ואז מפעילים את הפעולה השמורה בשורש על שתי התוצאות">
+static int Eval(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return int.Parse(root.GetValue());
+    int a = Eval(root.GetLeft());
+    int b = Eval(root.GetRight());
+    string op = root.GetValue();
+    if (op == "+") return a + b;
+    if (op == "-") return a - b;
+    if (op == "*") return a * b;
+    return a / b;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="*(-(8,2),+(1,4))"></div></div>
+      <p class="small fragment">לביטוי <code class="i">(8 - 2) * (1 + 4)</code> הפעולה <code class="i">Eval</code> מחזירה את הערך <b class="en">30</b> (הרצנו את הקוד).</p>
+    </div>
+  </div>
+</section>
+
+<!-- EX-C EVAL TRACE -->
+<section class="slide enrich">
+  <h2>מעקב Eval: מהעלים אל השורש <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>a (שמאל)</th><th>b (ימין)</th><th>החישוב</th><th>מחזירה</th></tr>
+      <tr><td class="ltr">-</td><td>8</td><td>2</td><td class="ltr">8 - 2</td><td class="chg">6</td></tr>
+      <tr><td class="ltr">+</td><td>1</td><td>4</td><td class="ltr">1 + 4</td><td class="chg">5</td></tr>
+      <tr><td class="ltr">*</td><td>6</td><td>5</td><td class="ltr">6 * 5</td><td class="chg">30</td></tr>
+    </table>
+    <div class="center"><div data-tree="*(-(8,2),+(1,4))" data-order="post"></div></div>
+  </div>
+  <div class="callout fragment small"><b class="h">הסדר</b>העלים מחזירים את ערכם מיד, וכל פעולה ממתינה לשני בניה: זו סריקה סופית (המספרים על הצמתים = סדר הביקור). הצעדים הודפסו מהרצה בפועל.</div>
+</section>
+
+<!-- EX-D INTEGER DIVISION / DIV BY ZERO -->
+<section class="slide enrich">
+  <h2>Eval: חילוק שלמים וחילוק באפס <span class="tag">העשרה</span></h2>
+  <div class="cols c3">
+    <div class="center"><div class="small"><code class="i">7 / 2</code> = 3</div><div data-tree="/(7,2)"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">9 - 6 / 4</code> = 8</div><div data-tree="-(9,/(6,4))"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">5 / (3 - 3)</code></div><div data-tree="/(5,-(3,3))"></div></div>
+  </div>
+  <div class="callout warn small fragment"><b class="h">שימו לב</b>חילוק בין שני מספרים <code class="i">int</code> הוא חילוק שלמים: <code class="i">7 / 2</code> = 3, ו־<code class="i">6 / 4</code> = 1 ולכן <code class="i">9 - 1</code> = 8 (נוסה). ואילו <code class="i">5 / (3 - 3)</code> מפיל את התוכנית ב־<span class="en">DivideByZeroException</span>. בבחינה ייתכן שיבקשו מכם להניח שהמחלק אינו שווה לאפס.</div>
+</section>
+
+<!-- EX-E EXERCISE CountOperators / ToInfixString -->
+<section class="slide exam enrich">
+  <h2>תרגיל: CountOperators ו־ToInfixString <span class="tag">אימון</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <p class="small">לעץ ביטוי לא ריק <code class="i">BinNode&lt;string&gt;</code> כתבו <b>בשמות האלה</b>: <code class="i">static int CountOperators(BinNode&lt;string&gt; root)</code> (מספר האופרטורים החשבוניים), ו־<code class="i">static string ToInfixString(BinNode&lt;string&gt; root)</code> (מחרוזת תוכית עם סוגריים סביב כל פעולה). נסו אותן על העץ בשקף הקודם.</p>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static int CountOperators(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return 0;
+    return 1 + CountOperators(root.GetLeft())
+             + CountOperators(root.GetRight());
+}
+</pre><pre class="code xxs">
+static string ToInfixString(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue();
+    return "(" + ToInfixString(root.GetLeft())
+         + " " + root.GetValue() + " "
+         + ToInfixString(root.GetRight()) + ")";
+}
+</pre></div>
+<div class="out">3   ((8 - 2) * (1 + 4))</div>
+<p class="tiny">מספר האופרטורים = מספר העלים - 1. על העץ הבודד <code class="i">7</code>: <code class="i">0</code> ו־<code class="i">7</code>. שתיהן <code class="i">O(n)</code>.</p>
+</details>
+</section>
+
+<!-- EX-F EXERCISE DRAW -->
+<section class="slide exam enrich">
+  <h2>תרגיל: ציירו את העץ ואז כתבו את התבניות <span class="tag">אימון</span> <span class="tag">העשרה</span></h2>
+  <p class="small">לכל ביטוי: ציירו את העץ שלו, כתבו את הסריקה התחילית והסופית, וחשבו את ערכו (חילוק שלמים):</p>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> <code class="i">6 + 4 / 2</code></li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">(7 - 3) * (2 + 8)</code></li>
+  </ol>
+  <details class="sol"><summary>פתרון (הטבלאות; הציורים בשקף הבא)</summary>
+    <table class="cmp small">
+      <tr><th>#</th><th>תחילית</th><th>סופית</th><th>הערך</th></tr>
+      <tr><td>1</td><td class="ltr"><code class="i">+ 6 / 4 2</code></td><td class="ltr"><code class="i">6 4 2 / +</code></td><td>8</td></tr>
+      <tr><td>2</td><td class="ltr"><code class="i">* - 7 3 + 2 8</code></td><td class="ltr"><code class="i">7 3 - 2 8 + *</code></td><td>40</td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- EX-G EXERCISE DRAW SOLUTION -->
+<section class="slide enrich">
+  <h2>פתרון התרגיל: העצים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center"><div class="small"><code class="i">6 + 4 / 2</code></div><div data-tree="+(6,/(4,2))"></div></div>
+    <div class="center"><div class="small"><code class="i">(7 - 3) * (2 + 8)</code></div><div data-tree="*(-(7,3),+(2,8))"></div></div>
+  </div>
+</section>
+
+<!-- EX-H EXERCISE HasDivByZero -->
+<section class="slide exam enrich">
+  <h2>תרגיל: האם יש חילוק באפס? <span class="tag">אימון</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כתבו <code class="i">static bool HasDivByZero(BinNode&lt;string&gt; root)</code> שמחזירה <code class="i">true</code> אם חישוב העץ מוביל לחילוק באפס. מותר להשתמש ב־<code class="i">Eval</code> (נתונה) <b>אחרי שמוודאים שהמחלק עצמו תקין</b>.</p>
+  <p class="small">דוגמאות: <code class="i">8 / (4 - 2)</code> ← <b class="en">false</b>, ו־<code class="i">2 + 6 / (2 - 2)</code> ← <b class="en">true</b>.</p>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l"><pre class="code xxs">
+static bool HasDivByZero(BinNode&lt;string&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return false;
+    if (HasDivByZero(root.GetLeft())
+        || HasDivByZero(root.GetRight()))
+        return true;
+    return root.GetValue() == "/"
+        &amp;&amp; Eval(root.GetRight()) == 0;
+}
+</pre><p class="tiny">בודקים קודם את שני הבנים, ואם הם תקינים אז הקריאה ל־<code class="i">Eval</code> על המחלק בטוחה. סיבוכיותה במקרה הגרוע <code class="i">O(n²)</code> (שרשרת חילוקים): קוראים ל־<code class="i">Eval</code> (שהיא <code class="i">O(n)</code>) בתוך הרקורסיה. נוסתה: <code class="i">5 / (1 / 0)</code> ← true.</p></div>
+</details>
+</section>
+
+<!-- 14 QUIZ -->
+<section class="slide enrich">
+  <h2>בוחן מהיר (1) <span class="lvl l1">קל</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">עץ ששורשו <code class="i">1</code> ובנו השמאלי <code class="i">2</code> ובנו הימני <code class="i">3</code> (והם שני עלים). איזו סריקה מפיקה <code class="i">2 3 1</code> ?</div>
+    <button class="opt">התחילית</button>
+    <button class="opt">הסופית</button>
+    <button class="opt">התוכית</button>
+    <div class="why callout ok">הסופית: שמאל (2), ימין (3), ואז השורש (1). התחילית נותנת <code class="i">1 2 3</code>, והתוכית <code class="i">2 1 3</code>.</div>
+  </div>
+</section>
+
+<!-- 15 MISTAKES -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בסריקה ברקורסיה <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td>שכחו <code class="i">if (root == null) return;</code></td><td><span class="en">NullReferenceException</span> כשמגיעים לבן שאינו קיים</td></tr>
+    <tr class="fragment"><td>הצבת ההדפסה במקום הלא נכון</td><td>תבנית אחרת! שימו את שורת ההדפסה: לפני שתי הקריאות (תחילית), ביניהן (תוכית), אחריהן (סופית)</td></tr>
+    <tr class="fragment"><td>קריאה ל־<code class="i">root.GetLeft()</code> ללא בדיקה, ואז <code class="i">.GetValue()</code> עליו</td><td>אם אין בן הערך הוא <code class="i">null</code> והתוכנית קורסת. בדקו לפני הקריאה או בתוכה</td></tr>
+    <tr class="fragment"><td>האמונה שהתוכית נותנת סדר עולה</td><td>קורה רק בעץ חיפוש. כאן: <code class="i">8 3 1 5 7 4</code></td></tr>
+    <tr class="fragment"><td>החלפת סדר שתי הקריאות (ימין לפני שמאל)</td><td>סריקה «הפוכה»: תחילית הפוכה לעץ שלנו = <code class="i">5 7 4 3 1 8</code></td></tr>
+  </table>
+</section>
+
+<!-- 16 RECONSTRUCT -->
+<section class="slide">
+  <h2>ציור העץ משני סדרי ביקור <span class="tag">מתקדם</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">ערכי העץ אינם חוזרים. הסריקה התחילית: <code class="i">6 2 5 9 4</code>. הסריקה התוכית: <code class="i">5 2 9 6 4</code>. ציירו את העץ.</p>
+  <div class="cols">
+    <ol class="small">
+      <li class="fragment">בתחילית: הערך הראשון הוא השורש ← <b class="en">6</b>.</li>
+      <li class="fragment">בתוכית: מה ש<b>לפני</b> 6 הוא העץ השמאלי <code class="i">5 2 9</code>, ומה שאחריו הוא הימני <code class="i">4</code> (צומת אחד).</li>
+      <li class="fragment">חוזרים על כך בשמאלי: בתחילית הוא בא אחרי 6 ולכן מתחיל ב־<b class="en">2</b> (שורשו); בתוכית <code class="i">5</code> לפני 2 ו־<code class="i">9</code> אחריו.</li>
+      <li class="fragment">לכן התוצאה: בניו של 2 הם 5 (שמאל) ו־9 (ימין).</li>
+    </ol>
+    <div class="center fragment">
+      <div data-tree="6(2(5,9),4)" data-order="pre"></div>
+      <div class="small muted">בדקנו בהרצת התבניות: תחילית <code class="i">6 2 5 9 4</code>, תוכית <code class="i">5 2 9 6 4</code>, סופית <code class="i">5 9 2 4 6</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEW:N1 -->
+<!-- N1 CLONE -->
+<section class="slide enrich">
+  <h2>העתקת עץ: <span class="en">Clone</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+<pre class="code xs">
+static BinNode&lt;int&gt; Clone(BinNode&lt;int&gt; root)
+{
+    if (root == null) return null;
+    BinNode&lt;int&gt; copy =
+        new BinNode&lt;int&gt;(root.GetValue());
+    copy.SetLeft(Clone(root.GetLeft()));
+    copy.SetRight(Clone(root.GetRight()));
+    return copy;
+}
+</pre>
+    <div class="center fragment"><div class="small">המקור <code class="i">a</code> אחרי שינוי ההעתק <code class="i">c</code></div><div data-tree="4(2(,3),5(1,))" data-tags="4:a"></div></div>
+  </div>
+  <ul class="small">
+    <li class="fragment">כל צומת <b>חדש</b>: <code class="i">a == c</code> ← false גם אם הערכים שווים. אחרי <code class="i">c.SetValue(99)</code> ו־<code class="i">c.GetLeft().SetValue(77)</code> נשאר המקור <code class="i">4(2(,3),5(1,))</code> וההעתק <code class="i">99(77(,3),5(1,))</code>.</li>
+    <li class="fragment">לעומת זאת <code class="i">alias = a</code> אינה מעתיקה: <code class="i">alias.SetValue(0)</code> שינתה את המקור. ובצורה אחת: <code class="i">return new BinNode&lt;int&gt;(Clone(root.GetLeft()), root.GetValue(), Clone(root.GetRight()));</code> (נוסתה) וסיבוכיותה <code class="i">O(n)</code>.</li>
+  </ul>
+</section>
+<!-- /NEW:N1 -->
+
+<!-- NEW:N2 -->
+<!-- N2 ADDBRO -->
+<section class="slide enrich">
+  <h2>שינוי העץ תוך כדי הסריקה: <span class="en">AddBro</span> <span class="tag">העשרה</span></h2>
+  <p class="small">לכל צומת <b>שיש לו בן אחד בלבד</b> מוסיפים בן נוסף שערכו 1 (האח). השיטה: סריקה תחילית: מטפלים בצומת ואז יורדים אל שני בניו.</p>
+  <div class="cols">
+<pre class="code xs">
+static void AddBro(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    if (!root.HasLeft() &amp;&amp; root.HasRight())
+        root.SetLeft(new BinNode&lt;int&gt;(1));
+    else if (!root.HasRight() &amp;&amp; root.HasLeft())
+        root.SetRight(new BinNode&lt;int&gt;(1));
+    AddBro(root.GetLeft());
+    AddBro(root.GetRight());
+}
+</pre>
+    <div class="center fragment"><div class="small">אחרי: היה <code class="i">4(2(,3),5(1,))</code></div><div data-tree="4(2(1,3),5(1,1))"></div></div>
+  </div>
+  <p class="small fragment">לצומת 2 יש רק בן ימני ← הוספנו בן שמאלי; ולצומת 5 יש רק בן שמאלי ← הוספנו בן ימני (נוסתה). הפעולה <code class="i">void</code>: משנה את העץ עצמו ולכן לא מחזירים דבר. הבנים החדשים הם עלים ולכן לא משתנה דבר כשיורדים אליהם.</p>
+  <div class="src">בנוסח חומר המורה «העץ הבינארי / BinNode»: <span class="en">AddBro</span> — התוצאות נוסו</div>
+</section>
+<!-- /NEW:N2 -->
+
+<!-- NEW:N3 -->
+<!-- N3 PRINTALL -->
+<section class="slide enrich">
+  <h2>כל מסלול שלם: <span class="en">PrintAll</span> (פרמטר שמצטבר) <span class="tag">העשרה</span></h2>
+  <p class="small">כל מסלול מהשורש אל עלה (הספרות הן מספרים) מייצג מספר: מדפיסים את כל המספרים האלה. הרעיון: נושאים איתנו למטה את מחרוזת המסלול <code class="i">path</code>.</p>
+  <div class="cols wide-r">
+<pre class="code xxs">
+static void PrintAll(BinNode&lt;int&gt; root, string path)
+{
+    if (root == null) return;
+    path = path + root.GetValue();
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        Console.WriteLine(path);
+    else
+    {
+        PrintAll(root.GetLeft(), path);
+        PrintAll(root.GetRight(), path);
+    }
+}
+</pre>
+    <table class="trace xs">
+      <tr><th>הצומת</th><th>path אחרי ההוספה</th><th>פעולה</th></tr>
+      <tr><td>1</td><td>"1"</td><td>יורדים</td></tr>
+      <tr><td>2</td><td>"12"</td><td>יורדים</td></tr>
+      <tr><td>3</td><td>"123"</td><td class="chg">עלה: מדפיס 123</td></tr>
+      <tr><td>2</td><td>"122"</td><td class="chg">עלה: מדפיס 122</td></tr>
+      <tr><td>9</td><td>"19"</td><td>יורדים (השמאלי null)</td></tr>
+      <tr><td>5</td><td>"195"</td><td class="chg">עלה: מדפיס 195</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">על העץ <code class="i">1(2(3,2),9(,5))</code> מודפס <code class="i">123</code> ואז <code class="i">122</code> ואז <code class="i">195</code> (נוסתה). המחרוזת מועתקת בכל קריאה ולכן אין צורך ב«חזרה לאחור». ועל צומת בודד 7 מודפס <code class="i">7</code>, ועל <code class="i">null</code> לא מודפס דבר.</p>
+</section>
+<!-- /NEW:N3 -->
+
+<!-- 17 SECTION 2 -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>חיפוש לרוחב (BFS) בעזרת תור</h2>
+  <p>רמה אחרי רמה, מלמעלה למטה, ומשמאל לימין.</p>
+</section>
+
+<!-- 18 BFS IDEA -->
+<section class="slide">
+  <h2>הרעיון של החיפוש לרוחב: «גלים» מהשורש</h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+    </div>
+    <div>
+      <table class="cmp">
+        <tr><th>הרמה (השורש = 0)</th><th>הצמתים</th></tr>
+        <tr class="fragment"><td>0</td><td class="ltr">5</td></tr>
+        <tr class="fragment"><td>1</td><td class="ltr">3 7</td></tr>
+        <tr class="fragment"><td>2</td><td class="ltr">8 1 4</td></tr>
+      </table>
+      <p class="fragment">פלט החיפוש לרוחב: <code class="i">5 3 7 8 1 4</code> (הרמות לפי הסדר, כל רמה משמאל).</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">איך מממשים אותו?</b>רקורסיה יורדת <b>לעומק</b> ולכן אינה מתאימה. אנחנו צריכים לבקר «הוותיק קודם», וזה מה שתור עושה: <b>הראשון שנכנס הוא הראשון שיוצא</b> (<span class="en">FIFO</span>).</div>
+</section>
+
+<!-- 19 BFS ALGO -->
+<section class="slide">
+  <h2>אלגוריתם החיפוש לרוחב</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum" data-walk="3-4|5-6|8|9-10|11-12"
+         data-caps="יוצרים תור של צמתים (BinNode) ומכניסים אליו את השורש|חוזרים כל עוד התור אינו ריק: מוציאים את הצומת הוותיק ביותר|מבקרים בו (מדפיסים את ערכו)|אם יש לו בן שמאלי מכניסים אותו לסוף התור|וכך גם את הבן הימני (בודקים HasLeft/HasRight כדי לא להכניס null)">
+static void Bfs(BinNode&lt;int&gt; root)
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasLeft())
+            q.Insert(n.GetLeft());
+        if (n.HasRight())
+            q.Insert(n.GetRight());
+    }
+}
+</pre>
+    <div>
+      <ol class="small">
+        <li class="fragment">התור מכיל <b>צמתים</b> ולא מספרים: <code class="i">Queue&lt;BinNode&lt;int&gt;&gt;</code>.</li>
+        <li class="fragment">מוציאים מהראש <span class="en">Head</span>, ומכניסים לסוף התור <span class="en">Tail</span>.</li>
+        <li class="fragment">הבנים נכנסים <b>אחרי</b> כל צמתי הרמה הנוכחית, ולכן מבקרים בהם אחריהם.</li>
+      </ol>
+      <div class="callout warn fragment"><b class="h">השורש <code class="i">null</code>?</b>אילו העץ היה ריק הקוד היה קורס בשורה <code class="i">n.GetValue()</code>. הוסיפו <code class="i">if (root == null) return;</code> אם צריך.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 BFS TRACE TABLE -->
+<section class="slide">
+  <h2>מעקב אחר החיפוש לרוחב: התור אחרי כל צעד</h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>השלב</th><th>n</th><th>מה שהודפס</th><th>התור אחרי הצעד (Head ← Tail)</th></tr>
+      <tr><td>התחלה</td><td>—</td><td>—</td><td class="ltr">[5]</td></tr>
+      <tr><td>1</td><td>5</td><td class="ltr">5</td><td class="chg ltr">[3, 7]</td></tr>
+      <tr><td>2</td><td>3</td><td class="ltr">5 3</td><td class="chg ltr">[7, 8, 1]</td></tr>
+      <tr><td>3</td><td>7</td><td class="ltr">5 3 7</td><td class="chg ltr">[8, 1, 4]</td></tr>
+      <tr><td>4</td><td>8</td><td class="ltr">5 3 7 8</td><td class="chg ltr">[1, 4]</td></tr>
+      <tr><td>5</td><td>1</td><td class="ltr">5 3 7 8 1</td><td class="chg ltr">[4]</td></tr>
+      <tr><td>6</td><td>4</td><td class="ltr">5 3 7 8 1 4</td><td class="chg ltr">[ ]</td></tr>
+    </table>
+    <div class="center">
+      <div data-tree="5(3(8,1),7(,4))" data-tags="5:tree"></div>
+      <div class="muted small">הערכים שמופיעים בתור הם ערכי הצמתים (בדקנו בהדפסת התור בכל סבב).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 BFS SNAPSHOTS -->
+<section class="slide enrich">
+  <h2>תמונות מצב מהחיפוש לרוחב <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center">
+      <b class="small">אחרי צעד 2 (הוצאו 5 ואז 3)</b>
+      <div data-tree="5(3(8,1),7(,4))" data-hl="5,3"></div>
+      <div data-queue="7,8,1" data-name="q"></div>
+    </div>
+    <div class="center">
+      <b class="small">אחרי צעד 5</b>
+      <div data-tree="5(3(8,1),7(,4))" data-hl="5,3,7,8,1"></div>
+      <div data-queue="4" data-name="q"></div>
+    </div>
+  </div>
+  <div class="callout fragment">המוצלל = צמתים שביקרנו בהם. התור = צמתים שגילינו ועדיין לא ביקרנו בהם.</div>
+</section>
+
+<!-- 22 BFS NOTES -->
+<section class="slide enrich">
+  <h2>חיפוש לרוחב: הערות וטעות נפוצה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>הסיבוכיות:</b> כל צומת נכנס לתור פעם אחת ויוצא פעם אחת, ולכן הזמן <code class="i">O(n)</code>.</li>
+        <li class="fragment">גודל התור תלוי ב<b>רוחב העץ</b> (ייתכן שיהיו בו צמתים משתי רמות רצופות). עץ שרשרת: תור שיש בו צומת אחד בלבד. ואין פעולה <code class="i">Size</code> לתור.</li>
+        <li class="fragment">סדר הבנים: שמאל ואחר כך ימין. אילו היפכנו אותו היינו מבקרים בכל רמה מימין.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout bad fragment"><b class="h">⚠ הכנסת הבנים ללא בדיקה</b></div>
+      <pre class="code xs fragment">
+q.Insert(n.GetLeft());   // may be null!
+q.Insert(n.GetRight());
+</pre>
+      <div class="out fragment">5 3 7 8 1
+System.NullReferenceException</div>
+      <p class="small fragment">מכניס <code class="i">null</code> לתור, וכשמוציאים אותו קוראים ל־<code class="i">GetValue()</code> על <code class="i">null</code>. (ניסינו: הודפסו 5 ערכים ואז התוכנית קרסה.)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 SECTION 3 -->
+<section class="slide section enrich">
+  <div class="num">3</div>
+  <h2>חיפוש לעומק (DFS) בעזרת מחסנית <span class="tag">העשרה</span></h2>
+  <p>ללא רקורסיה: כותבים את מחסנית הקריאות בעצמנו.</p>
+</section>
+
+<!-- 24 DFS ITER -->
+<section class="slide enrich">
+  <h2>סריקה תחילית ללא רקורסיה <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum" data-walk="3-4|5-6|8|9-10|11-12"
+         data-caps="מחסנית של צמתים, ומניחים בה את השורש|חוזרים כל עוד המחסנית אינה ריקה: מוציאים צומת מהפסגה|מבקרים בו (מדפיסים אותו)|מניחים קודם את הבן הימני ...|... ואחר כך את השמאלי, כך שהשמאלי בפסגה ויוצא ראשון">
+static void DfsIter(BinNode&lt;int&gt; root)
+{
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    st.Push(root);
+    while (!st.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = st.Pop();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasRight())
+            st.Push(n.GetRight());
+        if (n.HasLeft())
+            st.Push(n.GetLeft());
+    }
+}
+</pre>
+    <div>
+      <p class="small">המחסנית מוציאה את <b>החדש ביותר קודם</b> (<span class="en">LIFO</span>). אנחנו רוצים לבקר קודם בשמאל, ולכן מניחים אותו <b>אחרון</b> כך שיהיה בפסגה.</p>
+      <div class="out fragment">5 3 8 1 7 4</div>
+      <div class="callout ok fragment"><b class="h">התוצאה</b>היא בדיוק הפלט של הסריקה התחילית ברקורסיה. המחסנית כאן ממלאת את תפקיד «מחסנית הקריאות».</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 DFS TRACE -->
+<section class="slide enrich">
+  <h2>מעקב אחר החיפוש לעומק במחסנית <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>השלב</th><th>n</th><th>מה שהודפס</th><th>המחסנית (תחתית ← פסגה)</th></tr>
+      <tr><td>התחלה</td><td>—</td><td>—</td><td class="ltr">[5]</td></tr>
+      <tr><td>1</td><td>5</td><td class="ltr">5</td><td class="chg ltr">[7, 3]</td></tr>
+      <tr><td>2</td><td>3</td><td class="ltr">5 3</td><td class="chg ltr">[7, 1, 8]</td></tr>
+      <tr><td>3</td><td>8</td><td class="ltr">5 3 8</td><td class="chg ltr">[7, 1]</td></tr>
+      <tr><td>4</td><td>1</td><td class="ltr">5 3 8 1</td><td class="chg ltr">[7]</td></tr>
+      <tr><td>5</td><td>7</td><td class="ltr">5 3 8 1 7</td><td class="chg ltr">[4]</td></tr>
+      <tr><td>6</td><td>4</td><td class="ltr">5 3 8 1 7 4</td><td class="chg ltr">[ ]</td></tr>
+    </table>
+    <div class="center">
+      <div data-stack="7,1" data-name="st"></div>
+      <div class="small muted">המחסנית אחרי צעד 3: הפסגה היא 1, ואילו 7 ממתין בתחתית.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 DFS SNAPSHOTS -->
+<section class="slide enrich">
+  <h2>תמונות מצב מהמחסנית <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center"><b class="small">אחרי צעד 2 (הוצאו 5 ואז 3)</b><div data-tree="5(3(8,1),7(,4))" data-hl="5,3"></div><div data-stack="7,1,8" data-name="st"></div></div>
+    <div class="center"><b class="small">אחרי צעד 5</b><div data-tree="5(3(8,1),7(,4))" data-hl="5,3,8,1,7"></div><div data-stack="4" data-name="st"></div></div>
+  </div>
+</section>
+
+<!-- 27 COMPARE -->
+<section class="slide">
+  <h2>תור או מחסנית? כמעט אותו קוד</h2>
+  <div class="cols">
+    <div>
+      <h3>חיפוש לרוחב (BFS)</h3>
+      <pre class="code xs">
+Queue&lt;BinNode&lt;int&gt;&gt; q = ...;
+q.Insert(root);
+while (!q.IsEmpty())
+{
+    n = q.Remove();
+    visit(n);
+    if (n.HasLeft())  q.Insert(left);
+    if (n.HasRight()) q.Insert(right);
+}
+</pre>
+      <p class="small">הפלט: <code class="i">5 3 7 8 1 4</code></p>
+    </div>
+    <div>
+      <h3>חיפוש לעומק (DFS)</h3>
+      <pre class="code xs">
+Stack&lt;BinNode&lt;int&gt;&gt; st = ...;
+st.Push(root);
+while (!st.IsEmpty())
+{
+    n = st.Pop();
+    visit(n);
+    if (n.HasRight()) st.Push(right);
+    if (n.HasLeft())  st.Push(left);
+}
+</pre>
+      <p class="small">הפלט: <code class="i">5 3 8 1 7 4</code></p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">ההבדל היחיד</b>מבנה הנתונים: <b>תור = לרוחב</b>, <b>מחסנית = לעומק</b>. (הנחת השמאלי לפני הימני במחסנית נותנת <code class="i">5 7 4 3 1 8</code>.)</div>
+</section>
+
+<!-- 28 SUMMARY TABLE -->
+<section class="slide enrich">
+  <h2>סיכום השיטות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הסריקה</th><th>הפלט על העץ שלנו</th><th>איך מממשים</th></tr>
+    <tr class="fragment"><td>תחילית (Pre)</td><td class="ltr">5 3 8 1 7 4</td><td>רקורסיה (הדפסה לפני הבנים) או מחסנית</td></tr>
+    <tr class="fragment"><td>תוכית (In)</td><td class="ltr">8 3 1 5 7 4</td><td>רקורסיה (הדפסה בין הבנים)</td></tr>
+    <tr class="fragment"><td>סופית (Post)</td><td class="ltr">8 1 3 4 7 5</td><td>רקורסיה (הדפסה אחרי הבנים)</td></tr>
+    <tr class="fragment"><td>לרוחב (BFS)</td><td class="ltr">5 3 7 8 1 4</td><td>תור</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">הסיבוכיות</b>כל השיטות מבקרות בכל צומת פעם אחת: <code class="i">O(n)</code>. מחסנית או תור דורשים זיכרון נוסף שפרופורציוני לרוחב העץ (תור) או לגובהו (מחסנית).</div>
+</section>
+
+<!-- 29 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה (1) <span class="tag">מעקב עם תור</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xxs">
+static int Mmm(BinNode&lt;int&gt; root)
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        if (n.GetValue() % 2 == 0)
+            c++;
+        else
+            Console.Write(n.GetValue() + " ");
+        if (n.HasLeft()) q.Insert(n.GetLeft());
+        if (n.HasRight()) q.Insert(n.GetRight());
+    }
+    return c;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="4(7(3,10),5(,6(9,)))" data-tags="4:root"></div></div>
+      <p class="tiny"><b>(א)</b> עקבו אחר <code class="i">Mmm(root)</code> בטבלה (<code class="i">n</code>, התור, <code class="i">c</code>, המודפס). מה מודפס ומה מוחזר?<br>
+      <b>(ב)</b> מה הפעולה עושה? ומהי סיבוכיות זמן הריצה שלה?<br>
+      <b>(ג)</b> מחליפים את התור במחסנית (<code class="i">Push</code> ו־<code class="i">Pop</code>). מה מודפס?</p>
+    </div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2025, שאלה 2 (מעקב אחר לולאה על תור + מטרת הפעולה + הסיבוכיות) עם עץ.</div>
+</section>
+
+<!-- 30 EXAM 1 SOL -->
+<section class="slide">
+  <h2>פתרון שאלה (1)</h2>
+  <div class="cols wide-r">
+    <table class="trace sm">
+      <tr><th>n</th><th>c</th><th>מה שהודפס</th><th>התור אחרי הצעד</th></tr>
+      <tr><td>התחלה</td><td>0</td><td>—</td><td class="ltr">[4]</td></tr>
+      <tr><td>4</td><td class="chg">1</td><td>—</td><td class="ltr">[7, 5]</td></tr>
+      <tr><td>7</td><td>1</td><td class="chg ltr">7</td><td class="ltr">[5, 3, 10]</td></tr>
+      <tr><td>5</td><td>1</td><td class="chg ltr">7 5</td><td class="ltr">[3, 10, 6]</td></tr>
+      <tr><td>3</td><td>1</td><td class="chg ltr">7 5 3</td><td class="ltr">[10, 6]</td></tr>
+      <tr><td>10</td><td class="chg">2</td><td class="ltr">7 5 3</td><td class="ltr">[6]</td></tr>
+      <tr><td>6</td><td class="chg">3</td><td class="ltr">7 5 3</td><td class="ltr">[9]</td></tr>
+      <tr><td>9</td><td>3</td><td class="chg ltr">7 5 3 9</td><td class="ltr">[ ]</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(א)</b> מודפס <code class="i">7 5 3 9</code> ומוחזר <b class="en">3</b>.</li>
+      <li class="fragment"><b>(ב)</b> מדפיסה את הערכים <b>האי־זוגיים</b> בסדר החיפוש לרוחב, ומחזירה את <b>מספר הצמתים הזוגיים</b>. זמנה <code class="i">O(n)</code>: כל צומת נכנס לתור ויוצא פעם אחת.</li>
+      <li class="fragment"><b>(ג)</b> עם המחסנית מבקרים בצמתים בסדר «השורש, אחר כך ימין, אחר כך שמאל» (החדש ביותר קודם), ולכן מודפס <code class="i">5 9 7 3</code> והמוחזר נשאר <b class="en">3</b>.</li>
+    </ul>
+  </div>
+  <div class="small muted">הטבלה והפלטים הם מהרצה בפועל.</div>
+</section>
+
+<!-- 31 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה (2) <span class="tag">כתיבת פעולות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">נתון עץ בינארי <code class="i">root</code> שיש בו מספרים שלמים. מותר להשתמש בפעולות <code class="i">BinNode</code>, <code class="i">Queue</code> ו־<code class="i">Stack</code> בלי לכתוב אותן; כל פעולת עזר אחרת צריך לכתוב.</p>
+  <div class="cols wide-l">
+    <p class="small"><b>(א)</b> כתבו <code class="i">static Queue&lt;int&gt; InQueue(BinNode&lt;int&gt; root)</code> שמחזירה תור שיש בו ערכי העץ בסדר <b>הסריקה התוכית</b> (ראש התור = הערך הראשון).<br>
+    <b>(ב)</b> כתבו <code class="i">static void PreIter(BinNode&lt;int&gt; root)</code> שמדפיסה את ערכי העץ בסדר <b>הסריקה התחילית</b> <u>ללא רקורסיה</u> (השתמשו במחסנית).<br>
+    <b>(ג)</b> מה הפלט לעץ הזה, ב־(א) אם מרוקנים את התור המוחזר בהדפסה, וב־(ב)?</p>
+    <div class="center"><div data-tree="4(7(3,10),5(,6(9,)))" data-tags="4:root"></div></div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2026, שאלה 3 (שאלות עצים) והנחיית «שימוש בפעולות של מחלקות בלי לממש אותן».</div>
+</section>
+
+<!-- 32 EXAM 2 SOL -->
+<section class="slide">
+  <h2>פתרון שאלה (2)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+static void Fill(BinNode&lt;int&gt; r, Queue&lt;int&gt; q)
+{
+    if (r == null) return;
+    Fill(r.GetLeft(), q);
+    q.Insert(r.GetValue());
+    Fill(r.GetRight(), q);
+}
+static Queue&lt;int&gt; InQueue(BinNode&lt;int&gt; root)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    Fill(root, q);
+    return q;
+}
+</pre>
+      <p class="small fragment">פעולת עזר <code class="i">Fill</code> (חובה לכתוב אותה): סורקת בסריקה תוכית ומכניסה לתור שהועבר במקום להדפיס.</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+static void PreIter(BinNode&lt;int&gt; root)
+{
+    if (root == null) return;
+    Stack&lt;BinNode&lt;int&gt;&gt; st = new Stack&lt;BinNode&lt;int&gt;&gt;();
+    st.Push(root);
+    while (!st.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = st.Pop();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasRight()) st.Push(n.GetRight());
+        if (n.HasLeft()) st.Push(n.GetLeft());
+    }
+}
+</pre>
+      <p class="small fragment"><b>(ג)</b> (א): <code class="i">3 7 10 4 5 9 6</code>. (ב): <code class="i">4 7 3 10 5 6 9</code> (הרצנו את שתיהן).</p>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">נקודות שנוטים לאבד</b>התור נוצר פעם אחת <b>מחוץ</b> לרקורסיה ומועבר כפרמטר, אחרת נוצר תור חדש בכל קריאה.</div>
+</section>
+
+<!-- NEW:N4 -->
+<!-- N4 EXAM PATHS -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">מסלולים</span> (דוגמאות המורה) <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small"><b>א.</b> עץ ספרות (1 עד 9): <code class="i">static int SumPaths(BinNode&lt;int&gt; root)</code> מחזירה את <b>סכום המספרים</b> שהמסלולים מייצגים (<code class="i">1(2(3,2),9(,5))</code> ← <code class="i">123+122+195 = 440</code>). <b>ב.</b> עץ תווים: <code class="i">static bool HasWord(BinNode&lt;char&gt; root, string word)</code>: האם יש מסלול יורד מהשורש שמאייתת את המילה?</p>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static int SumPaths(BinNode&lt;int&gt; root)
+{
+    return SumPaths(root, 0);
+}
+static int SumPaths(BinNode&lt;int&gt; root, int acc)
+{
+    if (root == null) return 0;
+    acc = acc * 10 + root.GetValue();
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return acc;
+    return SumPaths(root.GetLeft(), acc)
+         + SumPaths(root.GetRight(), acc);
+}
+</pre><pre class="code xxs">
+static bool HasWord(BinNode&lt;char&gt; root, string word)
+{
+    if (root == null || root.GetValue() != word[0])
+        return false;
+    if (word.Length == 1)
+        return true;
+    string rest = word.Substring(1);
+    return HasWord(root.GetLeft(), rest)
+        || HasWord(root.GetRight(), rest);
+}
+</pre></div>
+<p class="small">(א) הפעולה הנדרשת <code class="i">SumPaths(root)</code> קוראת לפעולת עזר באותו שם עם <code class="i">acc = 0</code>; <code class="i">acc*10 + digit</code> (נוסתה: 440). (ב) על <code class="i">g(o(d,a),o(,x))</code>: <code class="i">"god"</code> true, ו־<code class="i">"od"</code> false (המסלול מתחיל בשורש). הסיבוכיות <code class="i">O(n)</code>.</p>
+</details>
+</section>
+<!-- /NEW:N4 -->
+
+<!-- NEW:N5 -->
+<!-- N5 TREE TO CHAIN -->
+<section class="slide exam">
+  <h2>עץ ושרשרת יחד: ספירת הופעות תווים <span class="tag">מתקדם</span> <span class="lvl l4">אתגר</span></h2>
+  <p class="small">במחלקה <code class="i">Pair</code> יש <code class="i">GetCh()</code>, <code class="i">GetNum()</code> ו־<code class="i">SetNum(n)</code>. כתבו <code class="i">static Node&lt;Pair&gt; BuildList(BinNode&lt;char&gt; root)</code> שמחזירה שרשרת שמופיע בה כל תו מהעץ <b>פעם אחת</b> עם מספר הופעותיו (הסדר אינו חשוב). </p>
+  <div class="cols">
+<pre class="code xxs">
+static Node&lt;Pair&gt; BuildList(BinNode&lt;char&gt; root)
+{
+    return Update(root, null);
+}
+static Node&lt;Pair&gt; Update(BinNode&lt;char&gt; root, Node&lt;Pair&gt; lst)
+{
+    if (root == null) return lst;
+    Node&lt;Pair&gt; pos = GetPos(lst, root.GetValue());
+    if (pos == null)
+        lst = new Node&lt;Pair&gt;(new Pair(root.GetValue(), 1), lst);
+    else
+        pos.GetValue().SetNum(pos.GetValue().GetNum() + 1);
+    lst = Update(root.GetLeft(), lst);
+    return Update(root.GetRight(), lst);
+}
+</pre>
+    <div><pre class="code xxs">
+static Node&lt;Pair&gt; GetPos(Node&lt;Pair&gt; lst, char ch)
+{
+    Node&lt;Pair&gt; pos = lst;
+    while (pos != null &amp;&amp; pos.GetValue().GetCh() != ch)
+        pos = pos.GetNext();
+    return pos;
+}
+</pre>
+  <table class="trace xs">
+    <tr><th>הצומת (מ־<code class="i">a(b(a,c),a(,b))</code>)</th><th>השרשרת</th></tr>
+    <tr><td>a</td><td class="ltr">a:1</td></tr>
+    <tr><td>b</td><td class="ltr">b:1 a:1</td></tr>
+    <tr><td>a</td><td class="ltr">b:1 a:2</td></tr>
+    <tr><td>c</td><td class="ltr">c:1 b:1 a:2</td></tr>
+    <tr><td>a</td><td class="ltr">c:1 b:1 a:3</td></tr>
+    <tr><td>b</td><td class="ltr">c:1 b:2 a:3</td></tr>
+  </table></div>
+  </div>
+  <div class="src">מחומר המורה (דוגמת עץ תווים ← שרשרת <span class="en">Pair</span>) — נוסתה; הסיבוכיות <span class="en">O(n·k)</span></div>
+</section>
+<!-- /NEW:N5 -->
+
+<!-- NEW:N6 -->
+<!-- N6 PREDICT -->
+<section class="slide enrich">
+  <h2>אימון: מה הסריקה מדפיסה? <span class="tag">אימון</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center"><div data-tree="8(3(1,6),10(,14))" data-tags="8:t"></div>
+      <div class="out fragment">F: 1 6 14
+G: 8 10 14 3 6 1</div></div>
+    <div><pre class="code xxs">
+static void F(BinNode&lt;int&gt; t)
+{
+    if (t == null) return;
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        Console.Write(t.GetValue() + " ");
+    F(t.GetLeft());
+    F(t.GetRight());
+}
+</pre><pre class="code xxs">
+static void G(BinNode&lt;int&gt; t)
+{
+    if (t == null) return;
+    Console.Write(t.GetValue() + " ");
+    G(t.GetRight());
+    G(t.GetLeft());
+}
+</pre></div>
+  </div>
+  <p class="small fragment"><code class="i">F</code>: סריקה תחילית שמדפיסה רק את העלים משמאל לימין. <code class="i">G</code>: «השורש, אחר כך ימין, אחר כך שמאל». אתגר: העבירו את הרמה כפרמטר כדי שיודפס <code class="i">8:0 3:1 1:2 6:2 10:1 14:2</code> (נוסתה).</p>
+</section>
+<!-- /NEW:N6 -->
+
+<!-- 33 QUIZ 2 -->
+<section class="slide">
+  <h2>חידון קצר (2) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">בחיפוש לרוחב בעזרת תור: אחרי הביקור בצומת, מתי מבקרים בבניו?</div>
+    <button class="opt">מיד, לפני כל צומת אחר</button>
+    <button class="opt">אחרי הביקור בכל הצמתים שנכנסו לתור לפניו</button>
+    <button class="opt">בסוף אחרי כל העץ</button>
+    <div class="why callout ok">הבנים נכנסים לסוף התור, ולפניהם מבקרים בכל הצמתים שממתינים בתור (צמתי אותה רמה). לכן הסדר הוא רמה אחרי רמה.</div>
+  </div>
+</section>
+
+<!-- 34 QUIZ 3 -->
+<section class="slide enrich">
+  <h2>בוחן מהיר (3) <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">העץ <code class="i">5(3(8,1),7(,4))</code>. מהו הערך האחרון שמודפס בסריקה <b>התוכית</b> ?</div>
+    <button class="opt">5</button>
+    <button class="opt">1</button>
+    <button class="opt">4</button>
+    <div class="why callout ok">התוכית: <code class="i">8 3 1 5 7 4</code>. הערך האחרון הוא הצומת הימני ביותר (הבן הימני של 7) = 4.</div>
+  </div>
+</section>
+
+<!-- 35 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>שלוש תבניות ברקורסיה:</b> השורש לפני הבנים (תחילית), ביניהם (תוכית), אחריהם (סופית). היסוד <code class="i">root == null</code>.</li>
+    <li><b>התוכית אינה סדר עולה</b> אלא בעץ חיפוש. <b>הסופית</b> שמה את השורש אחרון, ומתאימה לחישוב ערכים מלמטה.</li>
+    <li><b>עץ ביטוי:</b> סופי = <span class="en">postfix</span>, תחילי = <span class="en">prefix</span>, תוכי = <span class="en">infix</span> (עם סוגריים סביב כל פעולה). <code class="i">Eval</code> סריקה סופית; החילוק שלם וחילוק באפס הוא חריגה.</li>
+    <li><b>חיפוש לרוחב</b> = תור (הבנים בסוף התור). <b>חיפוש לעומק ללא רקורסיה</b> = מחסנית (קודם הימני). שניהם <code class="i">O(n)</code>.</li>
+    <li>אל תכניסו <code class="i">null</code> לתור או למחסנית: בדקו <code class="i">HasLeft()</code> ו־<code class="i">HasRight()</code>.</li>
+  </ul>
+</section>
+
+<!-- 36 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> לעץ <code class="i">8(2(1,6),9(,4(3,)))</code> כתבו על הנייר את הסריקה התחילית, התוכית, הסופית והלרוחב.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static int SumPost(BinNode&lt;int&gt; root)</code> שמחזירה את סכום הערכים (תבנית סופית: <code class="i">ערך שמאל + ערך ימין + השורש</code>).</li>
+    <li><span class="lvl l3">קשה</span> שנו את <code class="i">Bfs</code> כך שידפיס כל רמה בשורה נפרדת (רמז: אין <code class="i">Size</code> לתור, לכן שמרו שני מונים: צמתי הרמה הנוכחית שנותרו, וצמתי הרמה הבאה).</li>
+    <li><span class="lvl l3">קשה</span> רמת הבחינה: לעץ שלה תחילית <code class="i">1 2 3 4</code> ותוכית <code class="i">2 1 4 3</code>. ציירו אותו וכתבו את הסופית שלו.</li>
+    <li><span class="lvl l4">אתגר</span> מהי צורת העץ שבו התחילית והסופית <b>הפוכות</b> זו לזו? ★</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 37 HW ANSWERS -->
+<section class="slide">
+  <h2>פתרונות מוצעים לשיעורי הבית</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><span class="lvl l1">קל</span> <b>(1)</b> העץ <code class="i">8(2(1,6),9(,4(3,)))</code>:</p>
+      <table class="cmp">
+        <tr class="fragment"><td>תחילית</td><td class="ltr">8 2 1 6 9 4 3</td></tr>
+        <tr class="fragment"><td>תוכית</td><td class="ltr">1 2 6 8 9 3 4</td></tr>
+        <tr class="fragment"><td>סופית</td><td class="ltr">1 6 2 3 4 9 8</td></tr>
+        <tr class="fragment"><td>לרוחב</td><td class="ltr">8 2 9 1 6 4 3</td></tr>
+      </table>
+    </div>
+    <div>
+      <pre class="code xs">
+static int SumPost(BinNode&lt;int&gt; root)
+{
+    if (root == null) return 0;
+    int a = SumPost(root.GetLeft());
+    int b = SumPost(root.GetRight());
+    return a + b + root.GetValue();
+}
+</pre>
+      <p class="small fragment"><span class="lvl l3">קשה</span> <b>(4)</b> השורש הוא הערך הראשון בתחילית: <code class="i">1</code>. בתוכית מה שלפניו (<code class="i">2</code>) הוא השמאל ומה שאחריו (<code class="i">4 3</code>) הוא הימין. שורש הימני <code class="i">3</code> (בא ראשון בתחילית), ולפניו <code class="i">4</code> ולכן הוא בנו השמאלי. העץ <code class="i">1(2,3(4,))</code> והסופית שלו <code class="i">2 4 3 1</code> (בדקנו).</p>
+    </div>
+  </div>
+  <div class="small"><span class="lvl l4">אתגר</span> <b>(5)</b> העץ שבכל צומת שלו <b>בן אחד לכל היותר</b> (שרשרת, גם אם היא מתפתלת בין שמאל לימין): התחילית יורדת מלמעלה למטה והסופית עולה, ולכן הן הפוכות. דוגמה שבדקנו: <code class="i">1(,2(3(,4),))</code> תחילית <code class="i">1 2 3 4</code> וסופית <code class="i">4 3 2 1</code>.</div>
+</section>
+
+<!-- 38 HW ANSWER 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3): כל רמה בשורה</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3-5|8-9|10-11|12-17">
+static void BfsLevels(BinNode&lt;int&gt; root)   // root != null
+{
+    Queue&lt;BinNode&lt;int&gt;&gt; q = new Queue&lt;BinNode&lt;int&gt;&gt;();
+    q.Insert(root);
+    int cur = 1, next = 0;   // left in this level, in next level
+    while (!q.IsEmpty())
+    {
+        BinNode&lt;int&gt; n = q.Remove();
+        Console.Write(n.GetValue() + " ");
+        if (n.HasLeft())  { q.Insert(n.GetLeft());  next++; }
+        if (n.HasRight()) { q.Insert(n.GetRight()); next++; }
+        cur--;
+        if (cur == 0)
+        {
+            Console.WriteLine();
+            cur = next;  next = 0;
+        }
+    }
+}
+</pre>
+    <div>
+      <div class="out">5
+3 7
+8 1 4</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">cur</code> סופר את מה שנותר מהרמה הנוכחית. כשהוא מגיע ל־0 יורדים שורה, והרמה הבאה הופכת לנוכחית.</li>
+        <li class="fragment">הפלט מהרצה בפועל. לעץ <code class="i">8(2(1,6),9(,4(3,)))</code>: ארבע שורות.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D03 רקורסיה (3)</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/ds/d03-recursion-3.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: רקורסיה (3): מערכים, חיפוש בינארי ורקורסיה הדדית</h1>
+    <div class="sub">שיעור D03 · שאלון 899271 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">קפיצות במערך <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(int[] a, int i)
+{
+    if (i &gt;= a.Length)
+        return 0;
+    return a[i] + Foo(a, i + 2);
+}
+// int[] a = { 3, 8, 1, 6, 4 };</pre>
+    <div>
+      (א) עקבו אחר <code>Foo(a, 0)</code>:
+      <table class="tr"><tr><th>i</th><th>a[i]</th><th>מחזירה</th></tr>
+        <tr><td>0</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      (ב) מהו הערך של <code>Foo(a, 1)</code>?<br>(ג) למה נכתב <code>i &gt;= a.Length</code> ולא <code>i == a.Length</code>?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>a[i]</th><th>מחזירה</th></tr>
+      <tr><td>0</td><td>3</td><td>3 + Foo(a, 2) = 3 + 5 = 8</td></tr>
+      <tr><td>2</td><td>1</td><td>1 + Foo(a, 4) = 1 + 4 = 5</td></tr>
+      <tr><td>4</td><td>4</td><td>4 + Foo(a, 6) = 4</td></tr>
+      <tr><td>6</td><td>–</td><td>0 (6 ≥ 5)</td></tr></table>
+    (א) <b>8</b>: סכום האיברים באינדקסים הזוגיים. (ב) <code>8 + 6 + 0 = 14</code> (האינדקסים 1 ו־3, ואז <code>i = 5</code>).
+    (ג) האינדקס קופץ 2, ולכן הוא עלול «לקפוץ מעל» <code>a.Length</code>: מ־4 ל־6. עם <code>==</code> מגיעים ל־<code>a[6]</code> ולכן מתרחש <code>IndexOutOfRangeException</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מעקב אחר חיפוש בינארי <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int BinSearch(int[] a, int x, int lo, int hi)
+{
+    if (lo &gt; hi)
+        return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x)
+        return mid;
+    if (a[mid] &lt; x)
+        return BinSearch(a, x, mid + 1, hi);
+    return BinSearch(a, x, lo, mid - 1);
+}
+// int[] a = { 4, 9, 13, 21, 30, 42, 57 };
+// BinSearch(a, x, 0, 6)</pre>
+    <div>
+      השלימו טבלה לכל קריאה, פעם עבור <code>x = 42</code> ופעם עבור <code>x = 10</code>. מה הפעולה מחזירה? וכמה קריאות התבצעו?
+      <table class="tr"><tr><th>x</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+        <tr><td>42</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>10</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>x</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+      <tr><td>42</td><td>0</td><td>6</td><td>3</td><td>21 &lt; 42 ← lo = 4</td></tr>
+      <tr><td></td><td>4</td><td>6</td><td>5</td><td>42 == 42 ← מחזירה 5</td></tr>
+      <tr><td>10</td><td>0</td><td>6</td><td>3</td><td>21 &gt; 10 ← hi = 2</td></tr>
+      <tr><td></td><td>0</td><td>2</td><td>1</td><td>9 &lt; 10 ← lo = 2</td></tr>
+      <tr><td></td><td>2</td><td>2</td><td>2</td><td>13 &gt; 10 ← hi = 1</td></tr>
+      <tr><td></td><td>2</td><td>1</td><td>–</td><td>lo &gt; hi ← מחזירה -1</td></tr></table>
+    <code>x = 42</code>: מחזירה <b>5</b> אחרי שתי קריאות. <code>x = 10</code>: מחזירה <b>-1</b> (לא קיים) אחרי ארבע קריאות.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מכפלת האיברים <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static int Product(int[] a, int i)</code> שמחזירה את מכפלת האיברים מהאינדקס <code>i</code> ועד סוף המערך. הקריאה מבחוץ: <code>Product(a, 0)</code>. מה היא מחזירה עבור מערך ריק?
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Product(int[] a, int i)
+{
+    if (i == a.Length)
+        return 1;
+    return a[i] * Product(a, i + 1);
+}</pre>
+    <span class="note"><code>{2, 5, 3}</code> ← <code>2 · 5 · 3 · 1 = 30</code>. עבור מערך ריק היא מחזירה <b>1</b>: תנאי העצירה מחזיר את «האיבר הנייטרלי» של הכפל (אילו החזיר 0 התוצאה הייתה תמיד 0).</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">מהי מטרת הפעולה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static bool What(int[] a, int i)
+{
+    if (i &gt;= a.Length - 1)
+        return true;
+    if (a[i] % 2 == a[i + 1] % 2)
+        return false;
+    return What(a, i + 1);
+}</pre>
+    <div>האיברים הם מספרים אי־שליליים, והקריאה <code>What(a, 0)</code>.<br>(א) מה היא מחזירה עבור <code>{4, 7, 2, 9}</code>? ועבור <code>{3, 6, 8, 1}</code>? ועבור <code>{5}</code>?<br>(ב) מהי מטרת הפעולה?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>{4, 7, 2, 9}</code> ← <code>True</code> (זוגי, אי־זוגי, זוגי, אי־זוגי). <code>{3, 6, 8, 1}</code> ← <code>False</code> ב־<code>i = 1</code> (6 ו־8 זוגיים). <code>{5}</code> ← <code>True</code> מיד (<code>0 &gt;= 0</code>).
+    (ב) בודקת אם המספרים הזוגיים והאי־זוגיים <b>מתחלפים</b> במערך (כל שני איברים סמוכים שונים בזוגיות).
+    <span class="note">התנאי <code>i &gt;= a.Length - 1</code> מגן מפני <code>a[i + 1]</code> מחוץ למערך, ועובד גם למערך ריק.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מעקב אחר רקורסיה הדדית <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Sod(int n)
+{
+    if (n &lt;= 0)
+        return 1;
+    return Mmm(n - 1) + n;
+}
+static int Mmm(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    return Sod(n - 2) * 2;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Sod(5)</code>:
+      <table class="tr"><tr><th>הקריאה</th><th>מחזירה</th></tr>
+        <tr><td>Sod(5)</td><td></td></tr>
+        <tr><td></td><td></td></tr>
+        <tr><td></td><td></td></tr>
+        <tr><td></td><td></td></tr>
+        <tr><td></td><td></td></tr></table>
+      (ב) מהו הערך של <code>Mmm(3)</code>?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>מחזירה</th></tr>
+      <tr><td>Sod(5)</td><td>Mmm(4) + 5 = 8 + 5 = 13</td></tr>
+      <tr><td>Mmm(4)</td><td>Sod(2) * 2 = 4 * 2 = 8</td></tr>
+      <tr><td>Sod(2)</td><td>Mmm(1) + 2 = 2 + 2 = 4</td></tr>
+      <tr><td>Mmm(1)</td><td>Sod(-1) * 2 = 1 * 2 = 2</td></tr>
+      <tr><td>Sod(-1)</td><td>1 (n ≤ 0)</td></tr></table>
+    (א) <code>Sod(5) = 13</code>. (ב) <code>Mmm(3) = Sod(1) * 2</code>, ו־<code>Sod(1) = Mmm(0) + 1 = 0 + 1 = 1</code>, ולכן <code>Mmm(3) = 2</code>.
+    <span class="note">שימו לב לשם הפעולה בכל שורה, ולכך ש־<code>Mmm</code> מפחיתה 2 ולא 1.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">רקורסיה על מחרוזת: הכפלת כל תו <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static string Stretch(string s)</code> שמחזירה מחרוזת שבה כל תו מ־<code>s</code> מופיע פעמיים ברציפות. מותר: <code>s[i]</code>, <code>s.Length</code>, <code>s.Substring(…)</code>.
+  <br><span class="note">דוגמה: <code>Stretch("ab3")</code> ← <code>"aabb33"</code> · <code>Stretch("")</code> ← <code>""</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static string Stretch(string s)
+{
+    if (s.Length == 0)
+        return "";
+    return "" + s[0] + s[0] + Stretch(s.Substring(1));
+}</pre>
+    <span class="note">שימו לב: <code>s[0] + s[0]</code> לבדו הוא חיבור של <b>שני תווים</b> ולכן נותן מספר (למשל <code>'a' + 'a' = 194</code>). התחלה עם <code>""</code> הופכת את החיבור לשרשור מחרוזות. <code>Substring(1)</code> היא המחרוזת בלי התו הראשון, כלומר הבעיה הקטנה יותר.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את שתי השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// should return the sum of the
+// positive elements of a
+static int SumPos(int[] a, int i)
+{
+    if (i == a.Length - 1)
+        return 0;
+    if (a[i] &gt; 0)
+        return a[i] + SumPos(a, i);
+    return SumPos(a, i + 1);
+}</pre>
+    <div>(א) מה קורה ב־<code>SumPos({-2, 7}, 0)</code>? וב־<code>SumPos({7, -2}, 0)</code>?<br>(ב) ציינו את שתי השגיאות וכתבו את הפעולה מתוקנת.<br>(ג) מה מחזירה הפעולה המתוקנת עבור <code>{3, -2, 5, -1, 4}</code>?</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>{-2, 7}</code>: מחזירה <b>0</b> במקום 7 (האיבר האחרון אינו נבדק). <code>{7, -2}</code>: <code>SumPos(a, 0)</code> קוראת לעצמה עם אותו <code>i</code> ולכן אינה מסתיימת (גלישת מחסנית).
+    (ב) (1) תנאי העצירה צריך להיות <code>i == a.Length</code> (אחרת מתעלמים מהאיבר האחרון, ועבור מערך ריק מתרחש <code>IndexOutOfRangeException</code>). (2) שכחו להזיז את האינדקס: <code>i + 1</code>.
+<pre>static int SumPos(int[] a, int i)
+{
+    if (i == a.Length)
+        return 0;
+    if (a[i] &gt; 0)
+        return a[i] + SumPos(a, i + 1);
+    return SumPos(a, i + 1);
+}</pre>
+    (ג) <code>3 + 5 + 4 = 12</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">הרצף הארוך ביותר של איברים שווים סמוכים <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static int LongestRun(int[] a, int i, int cur, int best)</code> שמחזירה את אורך הרצף הארוך ביותר של איברים שווים סמוכים במערך לא ריק. <code>cur</code> הוא אורך הרצף הנוכחי שמסתיים ב־<code>a[i-1]</code>, ו־<code>best</code> הוא הארוך ביותר עד כה. הקריאה מבחוץ: <code>LongestRun(a, 1, 1, 1)</code>.
+  <br><span class="note">דוגמה: <code>{4, 4, 7, 7, 7, 2}</code> ← 3 · <code>{1, 2, 3}</code> ← 1 · <code>{5}</code> ← 1</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int LongestRun(int[] a, int i, int cur, int best)
+{
+    if (i == a.Length)
+        return best;
+    if (a[i] == a[i - 1])
+        cur++;
+    else
+        cur = 1;
+    if (cur &gt; best)
+        best = cur;
+    return LongestRun(a, i + 1, cur, best);
+}</pre>
+    <span class="note">מעקב אחר <code>{4, 4, 7, 7, 7, 2}</code> (<code>i: cur, best</code>): <code>1: 2,2 · 2: 1,2 · 3: 2,2 · 4: 3,3 · 5: 1,3 · 6 ← 3</code>. התשובה נישאת כלפי מטה בשני הפרמטרים (רקורסיית זנב, D02). ו־<code>{5}</code>: <code>i = 1 == a.Length</code> ולכן היא מחזירה 1 מיד.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הדפסה לפני הקריאה ואחריה על מערך <span class="lvl l3">קשה</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>static void Goo(int[] a, int i)
+{
+    if (i &gt;= a.Length)
+        return;
+    if (a[i] &gt; 0)
+        Console.Write(a[i] + " ");
+    Goo(a, i + 1);
+    if (a[i] &lt; 0)
+        Console.Write(a[i] + " ");
+}
+// int[] a = { 5, -1, 3, -4, 2 };</pre>
+    <div>
+      (א) עקבו אחר <code>Goo(a, 0)</code>:
+      <table class="tr"><tr><th>i</th><th>a[i]</th><th>מדפיס לפני</th><th>מדפיס אחרי</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מה מודפס בסך הכול? (ג) תארו מה הפעולה מדפיסה. ומה לגבי המספר 0?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>a[i]</th><th>מדפיס לפני</th><th>מדפיס אחרי</th></tr>
+      <tr><td>0</td><td>5</td><td>5</td><td>–</td></tr>
+      <tr><td>1</td><td>-1</td><td>–</td><td>-1</td></tr>
+      <tr><td>2</td><td>3</td><td>3</td><td>–</td></tr>
+      <tr><td>3</td><td>-4</td><td>–</td><td>-4</td></tr>
+      <tr><td>4</td><td>2</td><td>2</td><td>–</td></tr></table>
+    (ב) הירידה מדפיסה <code>5 3 2</code>, והחזרה מ־<code>i = 4</code> עד <code>i = 0</code> מדפיסה <code>-4 -1</code>: המודפס <code>5 3 2 -4 -1</code>.
+    (ג) מדפיסה את <b>החיוביים לפי סדרם</b> ואז את <b>השליליים בסדר הפוך</b>. המספר 0 אינו מודפס לעולם.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">היכן מתחיל המערך המסובב? <span class="lvl l4">אתגר</span> <span class="type">כתיבה + מעקב</span></div>
+  מערך ממוין בסדר עולה עם מספרים שונים «סובב»: חלק מתחילתו הועבר לסופו, כמו <code>{15, 22, 30, 2, 5, 9}</code>. כתבו פעולה רקורסיבית <code>static int MinRot(int[] a, int lo, int hi)</code> שמחזירה את <b>האינדקס</b> של האיבר הקטן ביותר, ברעיון של חיפוש בינארי (חצי מהטווח בכל קריאה, בלי לולאה). הקריאה: <code>MinRot(a, 0, a.Length - 1)</code>. ואז עקבו אחר הדוגמה.
+  <span class="note">רמז: אם <code>a[lo] &lt;= a[hi]</code> הטווח ממוין. אחרת השוו את <code>a[mid]</code> עם <code>a[hi]</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int MinRot(int[] a, int lo, int hi)
+{
+    if (a[lo] &lt;= a[hi])
+        return lo;
+    int mid = (lo + hi) / 2;
+    if (a[mid] &gt; a[hi])
+        return MinRot(a, mid + 1, hi);
+    return MinRot(a, lo, mid);
+}</pre>
+    <span class="note">מעקב אחר <code>{15, 22, 30, 2, 5, 9}</code>: <code>(0,5)</code>: <code>15 &gt; 9</code>, <code>mid = 2</code>, <code>30 &gt; 9</code> ← <code>(3,5)</code>: <code>2 &lt;= 9</code> ← <b>3</b>.
+    ו־<code>{30, 2, 5, 9, 15, 22}</code>: <code>(0,5) → (0,2) → (0,1) → (1,1)</code> ← 1. ומערך שאינו מסובב <code>{1, 2, 3}</code> ← 0 מיד.
+    אם <code>a[mid] &gt; a[hi]</code> אז ה«קפיצה» לקטן ביותר נמצאת בחצי הימני אחרי <code>mid</code>, ואחרת הקטן ביותר ב־<code>[lo, mid]</code> (ויכול להיות <code>mid</code> עצמו, ולכן לא כותבים <code>mid - 1</code>).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 4 שאלות מעקב, שתי שאלות «מהי מטרת הפעולה», שאלת שגיאות, ושאלת רקורסיה על מחרוזת. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

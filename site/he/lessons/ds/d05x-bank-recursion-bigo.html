@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>בנק תרגילים: רקורסיה וסיבוכיות (Big-O)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="5">
+<meta name="lesson:id" content="D05X">
+<meta name="lesson:unit" content="ds-2">
+<meta name="lesson:summary" content="בנק של 66 תרגילים מדורגים לפי רמת קושי (קל/בינוני/קשה/אתגר) על רקורסיה, פיבונאצ׳י/אקרמן וסיבוכיות Big-O, עם פתרונות שנבדקו.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+
+<section class="slide title">
+  <h1>בנק תרגילים: רקורסיה וסיבוכיות</h1>
+  <div class="sub">66 תרגילים מדורגים לפי רמת קושי — לשיעורי בית במנות</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">אחרי שיעור D04</span><span class="pill">D05X</span></div>
+</section>
+
+<section class="slide">
+  <h2>איך משתמשים בבנק הזה?</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>כל תרגיל בשקף: <b>נוסח</b> + דוגמה מהרצה אמיתית + <b>רמז</b> + <b>פתרון</b> (נפתח בלחיצה).</li>
+        <li>בחרו כמה תרגילים לכל שיעורי בית: ככל שהתלמיד פותר יותר, הוא מתקדם יותר.</li>
+        <li>כל הפתרונות כתובים ב־C# והורצו; אין צורך בספריות מחוץ לתוכנית הלימודים.</li>
+        <li>התווית «בסגנון בחינה» = בניסוח ובסגנון של שאלת בגרות.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>הרמה</th><th>המשמעות</th><th>המספר</th></tr>
+        <tr><td><span class="lvl l1">קל</span></td><td>רעיון אחד ישיר</td><td>11</td></tr>
+        <tr><td><span class="lvl l2">בינוני</span></td><td>שני רעיונות או מעקב של ~10 צעדים</td><td>24</td></tr>
+        <tr><td><span class="lvl l3">קשה</span></td><td>רמת בחינה: תכנון ומקרי קצה</td><td>23</td></tr>
+        <tr><td><span class="lvl l4">אתגר</span></td><td>מעבר לבחינה הרגילה, דורש תובנה</td><td>8</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מפת הבנק</h2>
+  <table>
+    <tr><th>פרק</th><th>נושא</th><th>התרגילים</th><th><span class="lvl l1">קל</span></th><th><span class="lvl l2">בינוני</span></th><th><span class="lvl l3">קשה</span></th><th><span class="lvl l4">אתגר</span></th></tr>
+    <tr><td>1</td><td>מספרים שלמים וספרות</td><td><span class="ltr">1–12</span></td><td>4</td><td>5</td><td>3</td><td>0</td></tr>
+    <tr><td>2</td><td>הלוך וחזור</td><td><span class="ltr">13–18</span></td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+    <tr><td>3</td><td>מערכים ומחרוזות</td><td><span class="ltr">19–31</span></td><td>3</td><td>4</td><td>5</td><td>1</td></tr>
+    <tr><td>4</td><td>קריאה כפולה והדדית</td><td><span class="ltr">32–44</span></td><td>1</td><td>5</td><td>4</td><td>3</td></tr>
+    <tr><td>5</td><td>פיבונאצ׳י, אקרמן וקרוביהם</td><td><span class="ltr">45–50</span></td><td>0</td><td>2</td><td>2</td><td>2</td></tr>
+    <tr><td>6</td><td>סיבוכיות זמן ריצה Big-O</td><td><span class="ltr">51–66</span></td><td>2</td><td>6</td><td>6</td><td>2</td></tr>
+  </table>
+  <p class="small muted">כדי לעבור ישירות לשקף מסוים הוסיפו <code class="i">#מספר_השקף</code> לכתובת; אינדקס המספרים בסוף הבנק.</p>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>מספרים שלמים וספרות</h2>
+  <p class="muted">תרגילים רקורסיביים על מספרים: ספרות, חילוק, סיביות.</p>
+</section>
+
+<section class="slide" id="ex1">
+<h2>תרגיל 1: סכום הריבועים <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו פעולה רקורסיבית <code class="i">int SumSquares(int n)</code> שמחזירה <code class="i">1*1 + 2*2 + … + n*n</code> (כאשר <code class="i">n ≥ 0</code>).</p>
+<div class="out">SumSquares(4) = 30
+SumSquares(10) = 385</div>
+<details><summary>רמז</summary><p class="small">מהו סכום הריבועים של המספרים מ־1 עד <code class="i">n-1</code>? הוסיפו אליו <code class="i">n*n</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int SumSquares(int n)
+{
+    if (n == 0) return 0;
+    return n * n + SumSquares(n - 1);
+}
+</pre>
+<p class="small">תנאי העצירה <code class="i">n == 0</code> מחזיר 0. אחרת מוסיפים <code class="i">n*n</code> לתוצאת הקריאה הקטנה יותר.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>, ועומק מחסנית הקריאות <code class="i">n</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex2">
+<h2>תרגיל 2: מכפלת הספרות <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int ProdDigits(int n)</code> שמחזירה את מכפלת ספרות המספר <code class="i">n</code> (כאשר <code class="i">n &gt; 0</code>).</p>
+<div class="out">ProdDigits(234) = 24
+ProdDigits(506) = 0</div>
+<details><summary>רמז</summary><p class="small">אל תגדירו את תנאי העצירה <code class="i">n == 0</code> והחזרת 0: כל מכפלה תהפוך לאפס! מה צריך לקרות כשיש ספרה אחת?</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int ProdDigits(int n)
+{
+    if (n &lt; 10) return n;
+    return (n % 10) * ProdDigits(n / 10);
+}
+</pre>
+<p class="small">תנאי עצירה: מספר בן ספרה אחת <code class="i">n &lt; 10</code> מחזיר את עצמו. אחרת מכפילים את הספרה האחרונה <code class="i">n % 10</code> במכפלת השאר. (אילו החזרנו 0 ב־<code class="i">n == 0</code> כל התוצאה הייתה אפס.)</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code> כאשר <code class="i">d</code> הוא מספר הספרות.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex3">
+<h2>תרגיל 3: ספירת האפסים במספר <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int CountZeros(int n)</code> שמחזירה כמה ספרות שוות ל־0 יש במספר <code class="i">n</code> (כאשר <code class="i">n &gt; 0</code>).</p>
+<div class="out">CountZeros(1000) = 3
+CountZeros(50206) = 2
+CountZeros(7) = 0</div>
+<details><summary>רמז</summary><p class="small">בדקו את הספרה האחרונה: האם היא 0? ואז ספרו בשאר <code class="i">n / 10</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountZeros(int n)
+{
+    if (n == 0) return 0;
+    int here = 0;
+    if (n % 10 == 0) here = 1;
+    return here + CountZeros(n / 10);
+}
+</pre>
+<p class="small">בודקים את הספרה האחרונה ומוסיפים 1 או 0 (משתנה <code class="i">here</code>) ואז ממשיכים על <code class="i">n / 10</code>. תנאי העצירה <code class="i">n == 0</code> (לא נותרו ספרות). שימו לב: המספר 0 עצמו מחוץ לתנאי <code class="i">n &gt; 0</code> כי הפתרון מחזיר עבורו 0 במקום 1.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex4">
+<h2>תרגיל 4: האחדות בייצוג הבינארי <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int CountOnes(int n)</code> שמחזירה את מספר הספרות 1 בייצוג הבינארי של המספר <code class="i">n ≥ 0</code> (למשל ב־<code class="i">13 = 1101</code> יש שלוש אחדות). אל תבנו את מחרוזת הייצוג הבינארי.</p>
+<div class="out">CountOnes(13) = 3
+CountOnes(1023) = 10
+CountOnes(64) = 1</div>
+<details><summary>רמז</summary><p class="small">הספרה הבינארית האחרונה היא <code class="i">n % 2</code>, ומחיקתה משמעה <code class="i">n / 2</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountOnes(int n)
+{
+    if (n == 0) return 0;
+    return n % 2 + CountOnes(n / 2);
+}
+</pre>
+<p class="small">הספרה הבינארית האחרונה <code class="i">n % 2</code> (0 או 1) מתווספת ישירות, ואז סופרים ב־<code class="i">n / 2</code>. אותו רעיון כמו סכום הספרות, אבל בבסיס 2.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(log n)</code> כי המספר מתחלק ב־2 בכל פעם.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex5">
+<h2>תרגיל 5: ספרות עולות בהחלט <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">bool IsIncreasing(int n)</code> שמחזירה <code class="i">true</code> אם ספרות <code class="i">n</code> עולות בהחלט משמאל לימין (1359 כן, 1339 לא). מספר בן ספרה אחת נחשב עולה.</p>
+<div class="out">IsIncreasing(1359) = True
+IsIncreasing(1339) = False
+IsIncreasing(9531) = False</div>
+<details><summary>רמז</summary><p class="small">השוו את הספרה האחרונה לזו שלפניה: <code class="i">(n / 10) % 10</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool IsIncreasing(int n)
+{
+    if (n &lt; 10) return true;
+    int last = n % 10;
+    int prev = (n / 10) % 10;
+    return prev &lt; last &amp;&amp; IsIncreasing(n / 10);
+}
+</pre>
+<p class="small">לוקחים <code class="i">last</code> ו־<code class="i">prev</code> ובודקים <code class="i">prev &lt; last</code> ואז ממשיכים על <code class="i">n / 10</code> (מוחקים את הספרה האחרונה). בספרה אחת: <code class="i">true</code>. הקריאה בתוך <code class="i">&amp;&amp;</code> לא מתבצעת אם ההשוואה הראשונה נכשלה.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex6">
+<h2>תרגיל 6: המחלק המשותף הגדול ביותר (אוקלידס) <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>אלגוריתם אוקלידס: המחלק המשותף הגדול ביותר של <code class="i">a</code> ו־<code class="i">b</code> שווה למחלק המשותף הגדול ביותר של <code class="i">b</code> ו־<code class="i">a % b</code>, וכאשר <code class="i">b = 0</code> התשובה היא <code class="i">a</code>. כתבו <code class="i">int Gcd(int a, int b)</code>.</p>
+<div class="out">Gcd(84, 36) = 12
+Gcd(17, 5) = 1
+Gcd(0, 9) = 9</div>
+<details><summary>רמז</summary><p class="small">מהו תנאי העצירה? ואיך הטווח מצטמצם בכל קריאה? (השארית קטנה מ־<code class="i">b</code>).</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Gcd(int a, int b)
+{
+    if (b == 0) return a;
+    return Gcd(b, a % b);
+}
+</pre>
+<p class="small">מעקב: <code class="i">Gcd(84,36) → Gcd(36,12) → Gcd(12,0) → 12</code>. בכל פעם קריאה אחת עם החלפת <code class="i">(a,b) → (b, a%b)</code>; השארית תמיד קטנה מהמחלק ולכן מתקרבת ל־0 במהירות.</p>
+<p class="small"><b>סיבוכיות:</b> הגדול קטן לפחות בחצי כל שתי קריאות: זמן <code class="i">O(log n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex7">
+<h2>תרגיל 7: צעדי קולץ <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>מתחילים ממספר <code class="i">n ≥ 1</code>: אם הוא זוגי מחלקים ב־2, ואם הוא אי־זוגי מכפילים ב־3 ומוסיפים 1, וחוזרים עד שמגיעים ל־1. כתבו <code class="i">int Steps(int n)</code> שמחזירה את מספר הצעדים הדרושים.</p>
+<div class="out">Steps(6) = 8
+Steps(7) = 16
+Steps(27) = 111</div>
+<details><summary>רמז</summary><p class="small">שלושה מקרים: <code class="i">n == 1</code>, זוגי, אי־זוגי. כל מקרה מוסיף צעד אחד.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Steps(int n)
+{
+    if (n == 1) return 0;
+    if (n % 2 == 0) return 1 + Steps(n / 2);
+    return 1 + Steps(3 * n + 1);
+}
+</pre>
+<p class="small">המקרה הזוגי והמקרה האי־זוגי מוסיפים 1 למספר הצעדים של המספר החדש. הערה מעניינת: המספר עלול לגדול לפני שיקטן (7 עולה ל־52), ואיש עדיין לא הצליח להוכיח שכל מספר מגיע ל־1 — לכן לפעולה הזו «אין ערובה מתמטית» שתיעצר, אבל היא נעצרת לכל מספר שנבדק.</p>
+<p class="small"><b>סיבוכיות:</b> אין חסם פשוט ידוע; בפועל קצרה מאוד.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex8">
+<h2>תרגיל 8: השורש הספרתי <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>השורש הספרתי: מחברים את הספרות וחוזרים על החיבור עד שנשארת ספרה אחת (9875 ← 29 ← 11 ← 2). כתבו <code class="i">int DigitalRoot(int n)</code>. מותרת פעולת עזר רקורסיבית.</p>
+<div class="out">DigitalRoot(9875) = 2
+DigitalRoot(999999999) = 9
+DSum(9875) = 29, DSum(29) = 11, DSum(11) = 2</div>
+<details><summary>רמז</summary><p class="small">כתבו קודם <code class="i">DSum(n)</code> (סכום הספרות). ואז <code class="i">DigitalRoot</code> שקוראת לעצמה על <code class="i">DSum(n)</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int DSum(int n)
+{
+    if (n == 0) return 0;
+    return n % 10 + DSum(n / 10);
+}
+static int DigitalRoot(int n)
+{
+    if (n &lt; 10) return n;
+    return DigitalRoot(DSum(n));
+}
+</pre>
+<p class="small"><code class="i">DSum</code> מחברת ספרות ו־<code class="i">DigitalRoot</code> חוזרת עד <code class="i">n &lt; 10</code>. התוצאה קטנה בכל פעם (לפחות שתי ספרות) ולכן הפעולה נעצרת.</p>
+<p class="small"><b>סיבוכיות:</b> מהירה מאוד; כל חיבור <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex9">
+<h2>תרגיל 9: כמה מספרים סכום ספרותיהם זוגי? <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>כתבו <code class="i">int CountEvenDigitSum(int n)</code> שמחזירה כמה מספרים מבין <code class="i">1..n</code> סכום ספרותיהם זוגי. השתמשו בפעולת עזר לסכום הספרות.</p>
+<div class="out">CountEvenDigitSum(20) = 10
+CountEvenDigitSum(100) = 49</div>
+<details><summary>רמז</summary><p class="small">קריאה רקורסיבית שעוברת על <code class="i">n, n-1, …, 1</code> ובכל מספר שואלת פעולת עזר רקורסיבית.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol9">
+<h2>פתרון תרגיל 9: כמה מספרים סכום ספרותיהם זוגי?</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int CountEvenDigitSum(int n)
+{
+    if (n == 0) return 0;
+    int here = 0;
+    if (DSum(n) % 2 == 0) here = 1;
+    return here + CountEvenDigitSum(n - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">(<code class="i">DSum</code> היא פעולת העזר מתרגיל «השורש הספרתי».) פעולה שעוברת על הטווח ברקורסיה על <code class="i">n-1</code> וקוראת ל־<code class="i">DSum</code> לכל מספר. (11 סכומו 2 זוגי; 12 סכומו 3 אי־זוגי.)</p>
+<p class="small"><b>סיבוכיות:</b> קוראים ל־<code class="i">n</code> פעמים וכל פעם עולה <code class="i">O(log n)</code>: סך הכול <code class="i">O(n log n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex10">
+<h2>תרגיל 10: מספר פלינדרום בלי מחרוזת <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">bool IsPalNum(int n)</code> שבודקת אם המספר <code class="i">n</code> נקרא אותו דבר משני הצדדים (12321 כן, 1231 לא). אסור להמיר אותו ל־<code class="i">string</code>. שימו לב למספרים כמו 10201.</p>
+<div class="out">IsPalNum(12321) = True
+IsPalNum(10201) = True
+IsPalNum(1231) = False
+IsPalNum(7) = True</div>
+<details><summary>רמז</summary><p class="small">השוו את הספרה הראשונה לאחרונה ואז מחקו אותן. הספרה הראשונה דורשת <code class="i">n / 10^(len-1)</code>. מלכודת: אחרי מחיקת הקצוות מ־10201 נשאר «020» ולא 20!</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol10">
+<h2>פתרון תרגיל 10: מספר פלינדרום בלי מחרוזת</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<pre class="code xs">
+static int Pow10(int k)
+{
+    if (k == 0) return 1;
+    return 10 * Pow10(k - 1);
+}
+static int Len(int n)
+{
+    if (n &lt; 10) return 1;
+    return 1 + Len(n / 10);
+}
+</pre>
+</div>
+<div>
+<pre class="code xs">
+static bool PalRec(int n, int len)
+{
+    if (len &lt;= 1) return true;
+    int p = Pow10(len - 1);
+    if (n / p != n % 10) return false;
+    return PalRec((n % p) / 10, len - 2);
+}
+static bool IsPalNum(int n)
+{
+    return PalRec(n, Len(n));
+}
+</pre>
+</div>
+</div>
+<p class="small">מעבירים את האורך <code class="i">len</code> כפרמטר כי מחיקת הקצוות עלולה להשאיר אפסים משמאל שאובדים ב־<code class="i">int</code> (020 הופך ל־20). משווים את הראשונה <code class="i">n / p</code> לאחרונה <code class="i">n % 10</code> ואז ממשיכים על <code class="i">(n % p) / 10</code> באורך <code class="i">len - 2</code>. עצירה: <code class="i">len ≤ 1</code>.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d²)</code> כי <code class="i">Pow10</code> עולה <code class="i">O(d)</code> בכל קריאה (אפשר לשפר על ידי העברת <code class="i">p</code>).</p>
+</details>
+</section>
+
+<section class="slide" id="ex11">
+<h2>תרגיל 11: מפרידי אלפים <span class="lvl l3">קשה</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">string Commas(int n)</code> שמחזירה את מחרוזת המספר <code class="i">n ≥ 0</code> עם פסיק בין כל שלוש ספרות מימין (1234567 ← «1,234,567»). שימו לב ל־1000005.</p>
+<div class="out">Commas(1234567) = 1,234,567
+Commas(1000005) = 1,000,005
+Commas(999) = 999</div>
+<details><summary>רמז</summary><p class="small">שלוש הספרות האחרונות הן <code class="i">n % 1000</code> ותמיד צריך להדפיס אותן כשלוש ספרות (הוסיפו אפסים משמאל).</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static string Commas(int n)
+{
+    if (n &lt; 1000) return "" + n;
+    int r = n % 1000;
+    string pad = "";
+    if (r &lt; 100) pad = "0";
+    if (r &lt; 10) pad = "00";
+    return Commas(n / 1000) + "," + pad + r;
+}
+</pre>
+<p class="small">אם <code class="i">n &lt; 1000</code> מחזירים את המספר כמו שהוא. אחרת: מחרוזת <code class="i">Commas(n / 1000)</code> + «,» + הקבוצה האחרונה <code class="i">r</code> עם אפסי ריפוד (5 ← «005»). בלי הריפוד נקבל «1,0,5» במקום «1,000,005».</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code> קריאות (<code class="i">d/3</code> בדיוק).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex12">
+<h2>תרגיל 12: הכפל הרוסי <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>מכפילים <code class="i">a * b</code> בלי אופרטור הכפל בין המשתנים: אם <code class="i">b</code> זוגי אז <code class="i">a*b = (2a) * (b/2)</code>, ואם הוא אי־זוגי אז <code class="i">a*b = a + (2a) * (b/2)</code>. כתבו <code class="i">int RusMul(int a, int b)</code> (כאשר <code class="i">b ≥ 0</code>).</p>
+<div class="out">RusMul(13, 11) = 143
+RusMul(25, 0) = 0
+RusMul(7, 1000) = 7000</div>
+<details><summary>רמז</summary><p class="small">השתמשו רק ב־<code class="i">a * 2</code> וב־<code class="i">b / 2</code>. מהו תנאי העצירה? (מה נשאר מ־<code class="i">b</code> בסוף?)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol12">
+<h2>פתרון תרגיל 12: הכפל הרוסי</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int RusMul(int a, int b)
+{
+    if (b == 0) return 0;
+    if (b % 2 == 0) return RusMul(a * 2, b / 2);
+    return a + RusMul(a * 2, b / 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">כל קריאה מחצה את <code class="i">b</code> ומכפילה את <code class="i">a</code> פי שניים, והאי־זוגי מוסיף את <code class="i">a</code> הנוכחי. דוגמה <code class="i">13*11</code>: 11 אי־זוגי ← <code class="i">13 + RusMul(26,5)</code> וכן הלאה. תנאי העצירה <code class="i">b == 0</code>.</p>
+<p class="small"><b>סיבוכיות:</b> מספר הקריאות = מספר הספרות הבינאריות של <code class="i">b</code>: זמן <code class="i">O(log b)</code> — מהיר בהרבה מחיבור חוזר <code class="i">O(b)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>הלוך וחזור</h2>
+  <p class="muted">מה יודפס ובאיזה סדר: הדפסה לפני הקריאה ואחריה.</p>
+</section>
+
+<section class="slide" id="ex13">
+<h2>תרגיל 13: מה יודפס? הדפסה אחרי הקריאה <span class="lvl l1">קל</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>מה מדפיסה <code class="i">Foo1(7)</code>? ומה מדפיסה <code class="i">Foo1(10)</code>? ומה ישתנה אילו שמנו את שורת התנאי וההדפסה לפני הקריאה הרקורסיבית?</p>
+<pre class="code xs">
+static void Foo1(int n)
+{
+    if (n &gt; 0)
+    {
+        Foo1(n - 1);
+        if (n % 2 == 1) Console.Write(n + " ");
+    }
+}
+</pre>
+<details><summary>רמז</summary><p class="small">ההדפסה מתרחשת בחזרה מהקריאה, כלומר אחרי שהקריאות הקטנות יותר מסתיימות.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">1 3 5 7 
+1 3 5 7 9 
+7 5 3 1 </div>
+<p class="small">הדפסה אחרי הקריאה ← הקטן קודם: <code class="i">Foo1(7)</code> מדפיסה <b class="en">1 3 5 7</b>, ו־<code class="i">Foo1(10)</code> מדפיסה <b class="en">1 3 5 7 9</b>. אם נעביר את ההדפסה לפני הקריאה הסדר יתהפך: <code class="i">Foo1(7)</code> מדפיסה <b class="en">7 5 3 1</b> (מההרצה).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex14">
+<h2>תרגיל 14: מה יודפס? לפני ואחרי הקריאה <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>מה הפלט של <code class="i">Goo2(23)</code>? ומה הפלט של <code class="i">Goo2(8)</code>? שימו לב למשהו משותף בשתי התוצאות והסבירו את הסיבה.</p>
+<pre class="code xs">
+static void Goo2(int n)
+{
+    if (n &gt; 0)
+    {
+        Console.Write(n % 3);
+        Goo2(n / 3);
+        Console.Write(n % 3);
+    }
+}
+</pre>
+<details><summary>רמז</summary><p class="small">עקבו אחר <code class="i">n</code>: 23 ← 7 ← 2 ← 0, ורשמו את <code class="i">n % 3</code> בכל רמה.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">212212
+2222</div>
+<p class="small"><code class="i">23 % 3 = 2</code>, <code class="i">7 % 3 = 1</code>, <code class="i">2 % 3 = 2</code>. ההדפסה הראשונה (בירידה) נותנת <b class="en">2 1 2</b> והשנייה (בעלייה) נותנת <b class="en">2 1 2</b> בסדר הפוך. הפלט: <b class="en">212212</b>. <code class="i">Goo2(8)</code> ← <b class="en">2222</b>. הפלט תמיד «סימטרי» כי כל ספרה מודפסת פעמיים: פעם בירידה ופעם בעלייה.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex15">
+<h2>תרגיל 15: הדפסת ספרות לסירוגין <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">void PrintAlt(int n)</code> שמדפיסה את הספרות שנמצאות במקומות האי־זוגיים מימין (האחרונה, השלישית מהסוף, …) בסדר שלהן משמאל לימין, בלי מפרידים. דוגמה: עבור 987654 מודפס 864.</p>
+<div class="out">864
+975</div>
+<details><summary>רמז</summary><p class="small">התקדמו שני צעדים בכל קריאה: <code class="i">n / 100</code>, והדפיסו אחרי הקריאה.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void PrintAlt(int n)
+{
+    if (n &gt; 0)
+    {
+        PrintAlt(n / 100);
+        Console.Write(n % 10);
+    }
+}
+</pre>
+<p class="small">הקריאה על <code class="i">n / 100</code> מוחקת שתי ספרות בכל פעם, וההדפסה <code class="i">n % 10</code> אחרי הקריאה מוציאה את הספרות משמאל לימין (אותו סדר של הספרות המקוריות). תנאי העצירה <code class="i">n &gt; 0</code>. עבור מספר בעל מספר אי־זוגי של ספרות (98765) מודפס 9 7 5.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex16">
+<h2>תרגיל 16: שעון חול של כוכביות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">void Hourglass(int n)</code> שמדפיסה שעון חול: שורות שבהן <code class="i">n</code> ואז <code class="i">n-1</code> … עד כוכבית אחת, ואז 2 … עד <code class="i">n</code>. השורה שבה כוכבית אחת מופיעה פעם אחת בלבד. מותרת פעולת עזר רקורסיבית להדפסת שורת כוכביות.</p>
+<div class="out">****
+***
+**
+*
+**
+***
+****</div>
+<details><summary>רמז</summary><p class="small">הדפיסו את השורה <code class="i">n</code>, אחר כך קריאה רקורסיבית לטווח שבין הקצוות, ואז את השורה <code class="i">n</code> פעם שנייה. תנאי עצירה מיוחד: <code class="i">n == 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol16">
+<h2>פתרון תרגיל 16: שעון חול של כוכביות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<pre class="code xxs">
+static void Row(int k)
+{
+    if (k &gt; 0)
+    {
+        Console.Write("*");
+        Row(k - 1);
+    }
+}
+</pre>
+</div>
+<div>
+<pre class="code xxs">
+static void Hourglass(int n)
+{
+    if (n == 1)
+    {
+        Row(1);
+        Console.WriteLine();
+        return;
+    }
+    Row(n);
+    Console.WriteLine();
+    Hourglass(n - 1);
+    Row(n);
+    Console.WriteLine();
+}
+</pre>
+</div>
+</div>
+<p class="small">השורה הארוכה מודפסת לפני הקריאה (בירידה) ואחריה (בעלייה) וכך נוצרת הסימטריה. ב־<code class="i">n == 1</code> מדפיסים את השורה פעם אחת וחוזרים, אחרת השורה האמצעית הייתה כפולה. <code class="i">Row</code> מדפיסה <code class="i">k</code> כוכביות ברקורסיה.</p>
+<p class="small"><b>סיבוכיות:</b> מספר הקריאות <code class="i">O(n)</code> אבל ההדפסה <code class="i">O(n²)</code> כוכביות.</p>
+</details>
+</section>
+
+<section class="slide exam" id="ex17">
+<h2>תרגיל 17: מעקב עם שתי הדפסות ושתי קריאות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>עקבו אחר <code class="i">Mmm5(3)</code> ורשמו לפי הסדר כל מה שמודפס. ואז ענו על <code class="i">Mmm5(4)</code> בלי לצייר את כל הקריאות.</p>
+<pre class="code xs">
+static void Mmm5(int n)
+{
+    if (n &gt; 0)
+    {
+        Console.Write(n);
+        Mmm5(n - 1);
+        Console.Write(n);
+        Mmm5(n - 2);
+    }
+}
+</pre>
+<details><summary>רמז</summary><p class="small">ציירו עץ קריאות: כל צומת מדפיס <code class="i">n</code> ואז יורד ל־<code class="i">n-1</code> ואז מדפיס <code class="i">n</code> ואז יורד ל־<code class="i">n-2</code>. קריאות עם הערכים <code class="i">≤ 0</code> לא עושות דבר.</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol17">
+<h2>פתרון תרגיל 17: מעקב עם שתי הדפסות ושתי קריאות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">32112311
+43211231142112</div>
+</div>
+<div>
+<p class="small"><code class="i">Mmm5(3)</code>: מדפיסה 3, ואז <code class="i">Mmm5(2)</code> (מדפיסה 2, ואז <code class="i">Mmm5(1)</code> שמדפיסה 1 ואז 1, ואז 2), ואז <code class="i">Mmm5(0)</code> שקטה, ואז 3, ואז <code class="i">Mmm5(1)</code> (מדפיסה 1 1). הפלט <b class="en">32112311</b>. <code class="i">Mmm5(4)</code> מדפיסה 4, ואז הפלט של <code class="i">Mmm5(3)</code>, ואז 4, ואז הפלט של <code class="i">Mmm5(2)</code>: <b class="en">43211231142112</b>. הכלל: <code class="i">Mmm5(n) = n + Mmm5(n-1) + n + Mmm5(n-2)</code>.</p>
+<p class="small"><b>סיבוכיות:</b> מספר הקריאות גדל כמו פיבונאצ׳י (שני ענפים: <code class="i">n-1</code> ו־<code class="i">n-2</code>).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex18">
+<h2>תרגיל 18: סרגל המספרים <span class="lvl l3">קשה</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">void Ruler(int n)</code> שמדפיסה את הסדרה: עבור <code class="i">n = 1</code> מודפס <b class="en">1</b>, עבור <code class="i">n = 2</code> מודפס <b class="en">1 2 1</b>, עבור <code class="i">n = 3</code> מודפס <b class="en">1 2 1 3 1 2 1</b>, וכן הלאה. כמה מספרים מודפסים עבור הערך <code class="i">n</code>?</p>
+<div class="out">1 2 1 3 1 2 1 
+1 2 1 3 1 2 1 4 1 2 1 3 1 2 1 </div>
+<details><summary>רמז</summary><p class="small">סדרה <code class="i">n</code> היא סדרה <code class="i">n-1</code>, ואז המספר <code class="i">n</code>, ואז סדרה <code class="i">n-1</code> שוב.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void Ruler(int n)
+{
+    if (n &gt; 0)
+    {
+        Ruler(n - 1);
+        Console.Write(n + " ");
+        Ruler(n - 1);
+    }
+}
+</pre>
+<p class="small">שתי קריאות לאותה פעולה ובינהן הדפסה (סריקה «תוכית» in-order על עץ קריאות). קריאה עם הערך 0 לא מדפיסה דבר. מספר המספרים <code class="i">2^n - 1</code> (<code class="i">n=3</code> ← 7, <code class="i">n=4</code> ← 15 כמו בהרצה).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(2^n)</code> כי מספר ההדפסות <code class="i">2^n - 1</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>מערכים ומחרוזות</h2>
+  <p class="muted">רקורסיה על אינדקס או על Substring, וחיפוש בינארי.</p>
+</section>
+
+<section class="slide" id="ex19">
+<h2>תרגיל 19: ספירת המספרים החיוביים במערך <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int CountPositive(int[] a, int i)</code> שמחזירה כמה איברים חיוביים (גדולים מ־0) יש ב־<code class="i">a[i..]</code>. הקריאה הראשונית <code class="i">CountPositive(a, 0)</code>.</p>
+<div class="out">a = {3, -1, 0, 8, 5, -7}  -&gt;  3
+a = {}  -&gt;  0</div>
+<details><summary>רמז</summary><p class="small">תנאי עצירה: <code class="i">i == a.Length</code> (לא נותרו איברים).</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountPositive(int[] a, int i)
+{
+    if (i == a.Length) return 0;
+    int here = 0;
+    if (a[i] &gt; 0) here = 1;
+    return here + CountPositive(a, i + 1);
+}
+</pre>
+<p class="small">בודקים <code class="i">a[i]</code> ומוסיפים 1 או 0 לספירה הרקורסיבית על <code class="i">i+1</code>. מערך ריק מחזיר 0 מיד.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>, עומק <code class="i">n</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex20">
+<h2>תרגיל 20: הדפסת המערך בסדר הפוך בלי לולאה <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">void PrintBackwards(int[] a, int i)</code> שמדפיסה את איברי המערך מהאחרון לראשון בלי שום לולאה. הקריאה <code class="i">PrintBackwards(a, 0)</code>.</p>
+<div class="out">16 15 8 4 </div>
+<details><summary>רמז</summary><p class="small">הדפסה אחרי הקריאה הרקורסיבית נותנת סדר הפוך.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void PrintBackwards(int[] a, int i)
+{
+    if (i &lt; a.Length)
+    {
+        PrintBackwards(a, i + 1);
+        Console.Write(a[i] + " ");
+    }
+}
+</pre>
+<p class="small">יורדים עד סוף המערך ואז מדפיסים בחזרה, ולכן האיבר האחרון מופיע ראשון. אילו שמנו את ההדפסה לפני הקריאה היינו מדפיסים בסדר הרגיל.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex21">
+<h2>תרגיל 21: מיקום האיבר הקטן ביותר <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int MinIndex(int[] a, int i)</code> שמחזירה את המיקום (האינדקס) של האיבר הקטן ביותר ב־<code class="i">a[i..]</code> (במקרה של שוויון: האינדקס הקטן יותר). הניחו שהמערך אינו ריק.</p>
+<div class="out">a = {7, 3, 9, 3, 5}  -&gt;  1
+a = {4}  -&gt;  0</div>
+<details><summary>רמז</summary><p class="small">תנאי העצירה באיבר האחרון. אחרת השוו את <code class="i">a[i]</code> לאיבר במיקום שהקריאה מחזירה.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int MinIndex(int[] a, int i)
+{
+    if (i == a.Length - 1) return i;
+    int j = MinIndex(a, i + 1);
+    if (a[i] &lt;= a[j]) return i;
+    return j;
+}
+</pre>
+<p class="small">באיבר האחרון הוא הקטן ביותר בטווח שלו. אחרת מקבלים <code class="i">j</code> (המיקום הטוב ביותר בשאר) ומשווים: <code class="i">a[i] &lt;= a[j]</code> (עם <code class="i">=</code> כדי להעדיף את האינדקס הקטן במקרה של שוויון). אילו כתבנו רק <code class="i">&lt;</code> היינו מחזירים <code class="i">3</code> במקום <code class="i">1</code> בדוגמה.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex22">
+<h2>תרגיל 22: ספירת זוגות סמוכים שווים <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">int CountAdjEqual(int[] a, int i)</code> שסופרת כמה פעמים <code class="i">a[k] == a[k+1]</code> עבור הערכים <code class="i">k ≥ i</code>. פועלת גם על מערך ריק או עם איבר אחד.</p>
+<div class="out">a = {1, 1, 2, 2, 2, 5, 5}  -&gt;  4
+a = {1, 2, 3}  -&gt;  0</div>
+<details><summary>רמז</summary><p class="small">צריך שני איברים: תנאי העצירה ב־<code class="i">i &gt;= a.Length - 1</code> ולא ב־<code class="i">i == a.Length</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountAdjEqual(int[] a, int i)
+{
+    if (i &gt;= a.Length - 1) return 0;
+    int here = 0;
+    if (a[i] == a[i + 1]) here = 1;
+    return here + CountAdjEqual(a, i + 1);
+}
+</pre>
+<p class="small">הסכנה ב־<code class="i">a[i+1]</code>: באיבר האחרון האינדקס חורג מגבולות המערך. לכן עוצרים מוקדם ב־<code class="i">i &gt;= a.Length - 1</code> (וזה מכסה גם את המערך הריק).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex23">
+<h2>תרגיל 23: ספירת התנועות <span class="lvl l1">קל</span></h2>
+<div class="st">
+<p>כתבו <code class="i">int CountVowels(string s, int i)</code> שסופרת כמה תווים מ־<code class="i">a e i o u</code> יש ב־<code class="i">s</code> החל מהמיקום <code class="i">i</code>.</p>
+<div class="out">CountVowels("recursion", 0) = 4
+CountVowels("rhythm", 0) = 0</div>
+<details><summary>רמז</summary><p class="small">הוציאו את <code class="i">s[i]</code> למשתנה <code class="i">char</code> ואז השוו אותו לחמש האותיות.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol23">
+<h2>פתרון תרגיל 23: ספירת התנועות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int CountVowels(string s, int i)
+{
+    if (i == s.Length) return 0;
+    char c = s[i];
+    int here = 0;
+    if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')
+        here = 1;
+    return here + CountVowels(s, i + 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">סריקה לינארית עם האינדקס <code class="i">i</code>: מוסיפים 1 עבור תו שהוא תנועה ואז ממשיכים. תנאי העצירה <code class="i">i == s.Length</code>.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex24">
+<h2>תרגיל 24: מחיקת תו ממחרוזת <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">string RemoveChar(string s, char c)</code> שמחזירה את המחרוזת <code class="i">s</code> אחרי מחיקת כל מופע של התו <code class="i">c</code>. השתמשו ב־<code class="i">Substring</code>.</p>
+<div class="out">RemoveChar("banana", 'a') = "bnn"
+RemoveChar("xyz", 'a') = "xyz"
+RemoveChar("aaa", 'a') = ""</div>
+<details><summary>רמז</summary><p class="small">מחרוזת ריקה מחזירה את עצמה. אחרת בצעו את הקריאה על <code class="i">s.Substring(1)</code> ואז החליטו אם להוסיף <code class="i">s[0]</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static string RemoveChar(string s, char c)
+{
+    if (s == "") return "";
+    string rest = RemoveChar(s.Substring(1), c);
+    if (s[0] == c) return rest;
+    return s[0] + rest;
+}
+</pre>
+<p class="small">פותרים קודם את הבעיה על השאר <code class="i">rest</code>, ואז מחליטים: אם <code class="i">s[0] == c</code> מחזירים רק <code class="i">rest</code>, אחרת מדביקים <code class="i">s[0]</code> בתחילתו. הביטוי <code class="i">s[0] + rest</code> נותן מחרוזת כי אחד הצדדים הוא מחרוזת.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">Substring</code> מעתיק את המחרוזת בכל קריאה: הזמן <code class="i">O(n²)</code> (ראו תרגיל «העלות הנסתרת»).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex25">
+<h2>תרגיל 25: היפוך מחרוזת <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>כתבו <code class="i">string Rev(string s)</code> שמחזירה את המחרוזת בהיפוך ("stack" ← "kcats") בלי לולאה.</p>
+<div class="out">Rev("stack") = "kcats"
+Rev("a") = "a"</div>
+<details><summary>רמז</summary><p class="small">מהו היפוך המחרוזת בלי התו הראשון שלה? ולאן הולך התו הראשון במחרוזת ההפוכה?</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static string Rev(string s)
+{
+    if (s.Length &lt;= 1) return s;
+    return Rev(s.Substring(1)) + s[0];
+}
+</pre>
+<p class="small">היפוך המחרוזת = היפוך <code class="i">s.Substring(1)</code> ואז התו הראשון בסוף. תנאי העצירה: מחרוזת באורך 0 או 1 מחזירה את עצמה.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n²)</code> בגלל ההעתקה ב־<code class="i">Substring</code> (ראו תרגיל העלות הנסתרת).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex26">
+<h2>תרגיל 26: האם זו תת־מחרוזת לפי הסדר? <span class="lvl l3">קשה</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>אומרים ש־<code class="i">s</code> היא «תת־סדרה» של <code class="i">t</code> אם תווי <code class="i">s</code> מופיעים ב־<code class="i">t</code> באותו סדר (לא בהכרח סמוכים). כתבו <code class="i">bool IsSub(string s, string t)</code> ("ace" ב־"abcde" כן, "aec" לא).</p>
+<div class="out">IsSub("ace", "abcde") = True
+IsSub("aec", "abcde") = False
+IsSub("", "xyz") = True</div>
+<details><summary>רמז</summary><p class="small">השוו <code class="i">s[0]</code> ו־<code class="i">t[0]</code>: אם הם זהים התקדמו בשתי המחרוזות, אחרת התקדמו רק ב־<code class="i">t</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool IsSub(string s, string t)
+{
+    if (s == "") return true;
+    if (t == "") return false;
+    if (s[0] == t[0]) return IsSub(s.Substring(1), t.Substring(1));
+    return IsSub(s, t.Substring(1));
+}
+</pre>
+<p class="small">שני מקרי העצירה: <code class="i">s</code> ריק ← <code class="i">true</code> (אין מה למצוא), ו־<code class="i">t</code> ריק ו־<code class="i">s</code> לא ריק ← <code class="i">false</code> (הסדר חשוב: בודקים קודם את <code class="i">s</code>). ההתאמה החמדנית נכונה: לקיחת המופע הקרוב ביותר אינה פוגעת במה שאחריו.</p>
+<p class="small"><b>סיבוכיות:</b> כל קריאה גוזרת <code class="i">t</code>: מספר הקריאות <code class="i">O(|t|)</code> (ועם העתקת <code class="i">Substring</code> הזמן <code class="i">O(|t|²)</code>).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex27">
+<h2>תרגיל 27: פלינדרום תוך התעלמות מרווחים <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">bool IsPalSp(string s, int i, int j)</code> שבודקת אם <code class="i">s[i..j]</code> פלינדרום אם מתעלמים מהרווחים ("never odd or even" כן). הקריאה הראשונית <code class="i">IsPalSp(s, 0, s.Length - 1)</code>.</p>
+<div class="out">"never odd or even" -&gt; True
+"was it a car or a cat i saw" -&gt; True
+"hello world" -&gt; False</div>
+<details><summary>רמז</summary><p class="small">שני מצביעים משני הקצוות. אם אחד מהם על רווח דלגו עליו בלבד בלי להזיז את השני.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol27">
+<h2>פתרון תרגיל 27: פלינדרום תוך התעלמות מרווחים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool IsPalSp(string s, int i, int j)
+{
+    if (i &gt;= j) return true;
+    if (s[i] == ' ') return IsPalSp(s, i + 1, j);
+    if (s[j] == ' ') return IsPalSp(s, i, j - 1);
+    if (s[i] != s[j]) return false;
+    return IsPalSp(s, i + 1, j - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">עצירה: <code class="i">i &gt;= j</code> ← <code class="i">true</code>. אם <code class="i">s[i]</code> הוא רווח מזיזים רק את <code class="i">i</code>, ואם <code class="i">s[j]</code> הוא רווח מזיזים רק את <code class="i">j</code>, אחרת משווים ומצמצמים משני הצדדים. הזזת שני המצביעים יחד ברווח היא טעות נפוצה.</p>
+<p class="small"><b>סיבוכיות:</b> כל קריאה מקרבת את המצביעים: זמן <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex28">
+<h2>תרגיל 28: דחיסת מחרוזת לפי חזרות רצופות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">string Compress(string s)</code> שדוחסת כל קבוצת תווים זהים רצופים ל«התו ואחריו מספר החזרות שלו»: <code class="i">"aaabccdddd"</code> ← <code class="i">"a3b1c2d4"</code>. השתמשו בפעולת עזר רקורסיבית שסופרת את אורך הקבוצה.</p>
+<div class="out">Compress("aaabccdddd") = "a3b1c2d4"
+Compress("xyz") = "x1y1z1"
+Compress("") = ""</div>
+<details><summary>רמז</summary><p class="small"><code class="i">RunLen(s, c)</code> סופרת כמה פעמים <code class="i">c</code> חוזר בתחילת <code class="i">s</code>. אחר כך גזרו <code class="i">k</code> תווים באמצעות <code class="i">Substring(k)</code>.</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol28">
+<h2>פתרון תרגיל 28: דחיסת מחרוזת לפי חזרות רצופות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int RunLen(string s, char c)
+{
+    if (s == "" || s[0] != c) return 0;
+    return 1 + RunLen(s.Substring(1), c);
+}
+static string Compress(string s)
+{
+    if (s == "") return "";
+    int k = RunLen(s, s[0]);
+    return s[0] + "" + k + Compress(s.Substring(k));
+}
+</pre>
+</div>
+<div>
+<p class="small">לוקחים את אורך הקבוצה הראשונה <code class="i">k</code> ואז מוסיפים את התו ו־<code class="i">k</code> ואחר כך דוחסים את השאר <code class="i">s.Substring(k)</code> (מדלג על הקבוצה כולה). הביטוי <code class="i">s[0] + "" + k</code> הופך את התו והמספר למחרוזת. תנאי העצירה: המחרוזת הריקה.</p>
+<p class="small"><b>סיבוכיות:</b> כל תו נבדק פעם אחת; עם העתקת <code class="i">Substring</code> הזמן <code class="i">O(n²)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex29">
+<h2>תרגיל 29: מופע ראשון במערך ממוין <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>המערך <code class="i">a</code> ממוין בסדר עולה ויש בו חזרות. כתבו <code class="i">int FirstOcc(int[] a, int lo, int hi, int x)</code> שמחזירה את האינדקס הקטן ביותר של <code class="i">x</code> (או <code class="i">-1</code>) בחיפוש בינארי — כלומר בסיבוכיות <code class="i">O(log n)</code> ולא לינארית.</p>
+<div class="out">a = {1, 2, 2, 2, 2, 5, 8, 8}, x=2 -&gt; 1
+x=8 -&gt; 6
+x=4 -&gt; -1</div>
+<details><summary>רמז</summary><p class="small">כשמוצאים את <code class="i">x</code> באמצע אל תעצרו: חפשו אותו גם בחצי השמאלי, ואם לא מצאתם אותו שם האמצע הוא התשובה.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol29">
+<h2>פתרון תרגיל 29: מופע ראשון במערך ממוין</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int FirstOcc(int[] a, int lo, int hi, int x)
+{
+    if (lo &gt; hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x)
+    {
+        int left = FirstOcc(a, lo, mid - 1, x);
+        if (left == -1) return mid;
+        return left;
+    }
+    if (a[mid] &lt; x) return FirstOcc(a, mid + 1, hi, x);
+    return FirstOcc(a, lo, mid - 1, x);
+}
+</pre>
+</div>
+<div>
+<p class="small">ב־<code class="i">a[mid] == x</code> שואלים את החצי השמאלי <code class="i">[lo, mid-1]</code>; אם הוא החזיר <code class="i">-1</code> האמצע הוא המופע הראשון, אחרת מחזירים את מה שהוא מצא. בכל המקרים רק קריאה אחת ממשיכה לרדת.</p>
+<p class="small"><b>סיבוכיות:</b> חצי מהטווח בכל קריאה: זמן <code class="i">O(log n)</code> גם אם כל האיברים שווים.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex30">
+<h2>תרגיל 30: מיזוג שני מערכים ממוינים <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">void Merge(int[] a, int[] b, int[] res, int i, int j)</code> שממלאת את <code class="i">res</code> (שאורכו <code class="i">a.Length + b.Length</code>) באיברי <code class="i">a</code> ו־<code class="i">b</code> (שניהם ממוינים) בצורה ממוינת, בלי לולאה. <code class="i">i</code> ו־<code class="i">j</code> הם מקומות הקריאה. הקריאה <code class="i">Merge(a, b, res, 0, 0)</code>.</p>
+<div class="out">{1, 4, 9} + {2, 3, 10, 11}  -&gt;  {1, 2, 3, 4, 9, 10, 11}
+{1, 4, 9} + {}  -&gt;  {1, 4, 9}</div>
+<details><summary>רמז</summary><p class="small">מקום הכתיבה ב־<code class="i">res</code> הוא <code class="i">i + j</code>. מאיזה מערך לוקחים כשאחד מהם נגמר?</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol30">
+<h2>פתרון תרגיל 30: מיזוג שני מערכים ממוינים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static void Merge(int[] a, int[] b, int[] res, int i, int j)
+{
+    if (i == a.Length &amp;&amp; j == b.Length) return;
+    int k = i + j;
+    if (j == b.Length || (i &lt; a.Length &amp;&amp; a[i] &lt;= b[j]))
+    {
+        res[k] = a[i];
+        Merge(a, b, res, i + 1, j);
+    }
+    else
+    {
+        res[k] = b[j];
+        Merge(a, b, res, i, j + 1);
+    }
+}
+</pre>
+</div>
+<div>
+<p class="small">מקום הכתיבה <code class="i">k = i + j</code>. לוקחים מ־<code class="i">a</code> אם <code class="i">b</code> נגמר או אם <code class="i">a[i] &lt;= b[j]</code> (הסדר בתנאי חשוב: בודקים קודם את <code class="i">j == b.Length</code> כדי להימנע מ־<code class="i">b[j]</code> מחוץ לגבולות), אחרת מ־<code class="i">b</code>. עוצרים כששני המערכים נגמרו.</p>
+<p class="small"><b>סיבוכיות:</b> כל קריאה ממלאת תא אחד: זמן <code class="i">O(n + m)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex31">
+<h2>תרגיל 31: חלוקת מערך לשתי קבוצות בעלות סכום שווה <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>מערך של מספרים חיוביים. כתבו <code class="i">bool CanSplit(int[] a)</code> שמחזירה <code class="i">true</code> אם אפשר לחלק את איבריו לשתי קבוצות בעלות אותו סכום. השתמשו בפעולת עזר רקורסיבית <code class="i">CanMake(a, i, target)</code>: האם אפשר ליצור <code class="i">target</code> מאיברי <code class="i">a[i..]</code>?</p>
+<div class="out">{3, 1, 1, 2, 2, 1} -&gt; True
+{2, 4, 7} -&gt; False
+{4, 5, 6, 7} -&gt; True
+{1, 2, 5, 10} -&gt; False</div>
+<details><summary>רמז</summary><p class="small">לכל איבר שתי אפשרויות: לוקחים אותו (<code class="i">target - a[i]</code>) או משאירים. אם סכום הכול אי־זוגי אין צורך לחפש.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol31">
+<h2>פתרון תרגיל 31: חלוקת מערך לשתי קבוצות בעלות סכום שווה</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool CanMake(int[] a, int i, int target)
+{
+    if (target == 0) return true;
+    if (target &lt; 0 || i == a.Length) return false;
+    return CanMake(a, i + 1, target - a[i]) || CanMake(a, i + 1, target);
+}
+static bool CanSplit(int[] a)
+{
+    int total = 0;
+    foreach (int x in a) total += x;
+    if (total % 2 != 0) return false;
+    return CanMake(a, 0, total / 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">אם הסכום הכולל אי־זוגי ← <code class="i">false</code>. אחרת מחפשים תת־קבוצה שסכומה <code class="i">total / 2</code>: <code class="i">CanMake</code> מנסה «לקחת את האיבר» או «להשאיר אותו» (שתי קריאות עם <code class="i">||</code>). <code class="i">target == 0</code> ← הצלחה, <code class="i">target &lt; 0</code> או שהאיברים נגמרו ← כישלון.</p>
+<p class="small"><b>סיבוכיות:</b> סיבוכיות הפתרון <code class="i">O(2^n)</code> במקרה הגרוע (עץ החלטות בינארי). יש פתרון מהיר יותר בתכנות דינמי מחוץ לתוכנית הלימודים.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>קריאה כפולה והדדית</h2>
+  <p class="muted">שתי קריאות בכל פעם, או שתי פעולות שכל אחת קוראת לאחרת.</p>
+</section>
+
+<section class="slide" id="ex32">
+<h2>תרגיל 32: סדרה עם שני איברים קודמים <span class="lvl l1">קל</span></h2>
+<div class="st">
+<p>הוגדרה הסדרה: <code class="i">J(0) = 0</code>, <code class="i">J(1) = 1</code>, ו־<code class="i">J(n) = J(n-1) + 2*J(n-2)</code>. כתבו פעולה רקורסיבית <code class="i">int Jac(int n)</code>, חשבו את <code class="i">J(2) … J(7)</code> ידנית, וציירו עץ קריאות של <code class="i">Jac(4)</code> וספרו את הצמתים.</p>
+<div class="out">Jac(0..7) = 0, 1, 1, 3, 5, 11, 21, 43
+calls for Jac(0) = 1
+calls for Jac(1) = 1
+calls for Jac(2) = 3
+calls for Jac(3) = 5
+calls for Jac(4) = 9
+calls for Jac(5) = 15</div>
+<details><summary>רמז</summary><p class="small">אל תשכחו להכפיל ב־2 רק את האיבר הרחוק יותר. הערכים הראשונים: 0, 1, ואז <code class="i">1 + 2*0 = 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol32">
+<h2>פתרון תרגיל 32: סדרה עם שני איברים קודמים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Jac(int n)
+{
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return Jac(n - 1) + 2 * Jac(n - 2);
+}
+</pre>
+</div>
+<div>
+<p class="small">פעולה עם שני מקרי עצירה (<code class="i">n=0</code> ו־<code class="i">n=1</code>) ושתי קריאות. מספר הקריאות <code class="i">C(n) = 1 + C(n-1) + C(n-2)</code>: 1, 1, 3, 5, 9, 15 (מההרצה) — בעץ של <code class="i">Jac(4)</code> יש 9 צמתים.</p>
+<p class="small"><b>סיבוכיות:</b> מספר הקריאות גדל באופן מעריכי: <code class="i">O(2^n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex33">
+<h2>תרגיל 33: עלייה במדרגות בצעד או בשני צעדים <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>גרם מדרגות עם <code class="i">n</code> מדרגות. בכל פעם עולים מדרגה אחת או שתיים. כתבו <code class="i">int Stairs(int n)</code> שמחזירה את מספר הדרכים השונות לעלות (עבור 3 מדרגות: 3 דרכים: <code class="i">1+1+1</code>, <code class="i">1+2</code>, <code class="i">2+1</code>).</p>
+<div class="out">Stairs(0..10) = 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89</div>
+<details><summary>רמז</summary><p class="small">איפה הייתם לפני הצעד האחרון? או על מדרגה <code class="i">n-1</code> או <code class="i">n-2</code>. חברו את הדרכים.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Stairs(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Stairs(n - 1) + Stairs(n - 2);
+}
+</pre>
+<p class="small">הצעד האחרון הוא או 1 (מ־<code class="i">n-1</code>) או 2 (מ־<code class="i">n-2</code>) ולכן מחברים את הדרכים של שני המקרים. הערכים תואמים לפיבונאצ׳י: 1, 1, 2, 3, 5, 8 … (מההרצה). מקרי העצירה <code class="i">n ≤ 1</code> מחזירים 1 (דרך אחת: כלום/מדרגה).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(2^n)</code> (שתי קריאות בלי אחסון מוקדם).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex34">
+<h2>תרגיל 34: מסלולים ברשת <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>רשת של <code class="i">r</code> שורות ו־<code class="i">c</code> עמודות. מתחילים מהפינה השמאלית העליונה ועוברים צעד ימינה או למטה בלבד עד הפינה הימנית התחתונה. כתבו <code class="i">int Paths(int r, int c)</code> שמחזירה את מספר המסלולים.</p>
+<div class="out">Paths(3, 3) = 6
+Paths(3, 7) = 28
+Paths(5, 5) = 70
+Paths(1, 9) = 1</div>
+<details><summary>רמז</summary><p class="small">כמה מסלולים יש אם ברשת שורה אחת בלבד? אחרת הצעד האחרון הגיע מלמעלה או משמאל.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol34">
+<h2>פתרון תרגיל 34: מסלולים ברשת</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Paths(int r, int c)
+{
+    if (r == 1 || c == 1) return 1;
+    return Paths(r - 1, c) + Paths(r, c - 1);
+}
+</pre>
+</div>
+<div>
+<p class="small">אם <code class="i">r == 1</code> או <code class="i">c == 1</code> יש מסלול אחד. אחרת הצעד האחרון הגיע מתא למעלה (<code class="i">Paths(r-1, c)</code>) או מתא משמאל (<code class="i">Paths(r, c-1)</code>). טבלת הערכים היא «משולש פסקל» הפוך.</p>
+<p class="small"><b>סיבוכיות:</b> זמן כמעט מעריכי <code class="i">O(2^(r+c))</code> בלי אחסון מוקדם.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex35">
+<h2>תרגיל 35: משולש פסקל <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>במשולש פסקל כל מספר הוא סכום שני המספרים שמעליו, וקצוות כל שורה הם 1. כתבו <code class="i">int Pascal(int r, int c)</code> שמחזירה את המספר בשורה <code class="i">r</code> ובמקום <code class="i">c</code> (מתחילים מ־0) והדפיסו בעזרתה את השורה השישית.</p>
+<div class="out">Pascal(6, 3) = 20
+row 6: 1 6 15 20 15 6 1</div>
+<details><summary>רמז</summary><p class="small">מקרה עצירה: <code class="i">c == 0</code> או <code class="i">c == r</code>. אחרת חברו שני מספרים מהשורה הקודמת.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Pascal(int r, int c)
+{
+    if (c == 0 || c == r) return 1;
+    return Pascal(r - 1, c - 1) + Pascal(r - 1, c);
+}
+</pre>
+<p class="small"><code class="i">Pascal(r,c) = Pascal(r-1,c-1) + Pascal(r-1,c)</code>. הקצוות מחזירים 1. השורה השישית: 1 6 15 20 15 6 1 (סכומה 64 = <code class="i">2^6</code>). אלה מספרי «בחירת <code class="i">c</code> מתוך <code class="i">r</code>».</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(2^r)</code> בלי אחסון מוקדם.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex36">
+<h2>תרגיל 36: מגדלי האנוי <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>שלושה עמודים A ו־B ו־C, ועל A דיסקיות מסודרות (הגדולה למטה). מעבירים דיסקית אחת בכל פעם, ולא מניחים דיסקית גדולה על קטנה. כתבו <code class="i">int Hanoi(int n, char from, char to, char via)</code> שמדפיסה את ההעברות ומחזירה את מספרן.</p>
+<div class="out">disk 1: A -&gt; B
+disk 2: A -&gt; C
+disk 1: B -&gt; C
+
+Hanoi(3) moves = 7
+Hanoi(10) moves = 1023, 2^10 - 1 = 1023</div>
+<details><summary>רמז</summary><p class="small">כדי להעביר <code class="i">n</code> דיסקיות: העבירו <code class="i">n-1</code> לעמוד העזר, אחר כך את הדיסקית הגדולה ביותר, ואז העבירו <code class="i">n-1</code> מעמוד העזר ליעד.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol36">
+<h2>פתרון תרגיל 36: מגדלי האנוי</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Hanoi(int n, char from, char to, char via)
+{
+    if (n == 0) return 0;
+    int c = Hanoi(n - 1, from, via, to);
+    Console.WriteLine("disk " + n + ": " + from + " -&gt; " + to);
+    return c + 1 + Hanoi(n - 1, via, to, from);
+}
+</pre>
+</div>
+<div>
+<p class="small">סמכו על הרקורסיה: <code class="i">Hanoi(n-1, from, via, to)</code> מעביר <code class="i">n-1</code> דיסקיות הצידה, מדפיסים את העברת הדיסקית <code class="i">n</code>, ואז <code class="i">Hanoi(n-1, via, to, from)</code>. החלפנו את תפקידי העמודים בכל קריאה. מספר ההעברות <code class="i">T(n) = 2T(n-1) + 1 = 2^n - 1</code> (<code class="i">n=10</code> ← 1023 מההרצה).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(2^n)</code> והוא אופטימלי: אי אפשר בפחות העברות.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex37">
+<h2>תרגיל 37: כל תת־הקבוצות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">void Subsets(int[] a, int i, string cur)</code> שמדפיסה את כל תת־הקבוצות של איברי <code class="i">a</code> (כל קבוצה בשורה, גם הריקה). הקריאה <code class="i">Subsets(a, 0, "")</code>. כמה שורות יודפסו עבור מערך באורך 10?</p>
+<details><summary>רמז</summary><p class="small">לכל איבר שתי אפשרויות: נכנס לקבוצה או לא. <code class="i">cur</code> מחזיקה את מה שבחרנו עד כה.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol37">
+<h2>פתרון תרגיל 37: כל תת־הקבוצות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static void Subsets(int[] a, int i, string cur)
+{
+    if (i == a.Length)
+    {
+        Console.WriteLine("{ " + cur + "}");
+        return;
+    }
+    Subsets(a, i + 1, cur);
+    Subsets(a, i + 1, cur + a[i] + " ");
+}
+</pre>
+</div>
+<div>
+<div class="out">{ }
+{ 3 }
+{ 2 }
+{ 2 3 }
+{ 1 }
+{ 1 3 }
+{ 1 2 }
+{ 1 2 3 }</div>
+</div>
+</div>
+<p class="small">ב־<code class="i">i == a.Length</code> (החלטנו על כל האיברים) מדפיסים <code class="i">cur</code>. שתי קריאות לכל איבר: בלעדיו ואיתו ( <code class="i">cur + a[i] + " "</code> ). מספר הקבוצות <code class="i">2^n</code> ← לאורך 10: 1024 שורות.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(2^n)</code> כי מספר הפלטים עצמו <code class="i">2^n</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex38">
+<h2>תרגיל 38: מחרוזות בינאריות בלי שני אחדים סמוכים <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>כתבו <code class="i">int NoAdj(int n, string cur)</code> שמדפיסה את כל המחרוזות הבינאריות באורך <code class="i">n</code> שאין בהן <b class="en">11</b> (שני אחדים סמוכים) ומחזירה את מספרן. אחר כך גלו איזו סדרה מוכרת יוצרים המספרים עבור <code class="i">n = 1…8</code>.</p>
+<div class="out">n=1..8: 2 3 5 8 13 21 34 55 </div>
+<details><summary>רמז</summary><p class="small">תמיד אפשר להוסיף 0. את 1 אפשר להוסיף רק אם התו האחרון ב־<code class="i">cur</code> הוא 0 (או שאין תו).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol38">
+<h2>פתרון תרגיל 38: בלי שני אחדים סמוכים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int NoAdj(int n, string cur)
+{
+    if (n == 0)
+    {
+        Console.WriteLine(cur);
+        return 1;
+    }
+    int cnt = NoAdj(n - 1, cur + "0");
+    if (cur == "" || cur[cur.Length - 1] == '0')
+        cnt += NoAdj(n - 1, cur + "1");
+    return cnt;
+}
+</pre>
+</div>
+<div>
+<div class="out">000
+001
+010
+100
+101
+
+count n=3: 5</div>
+</div>
+</div>
+<p class="small">הקריאה הראשונה מוסיפה 0, השנייה מוסיפה 1 אם <code class="i">cur == ""</code> או שהמחרוזת מסתיימת ב־0. 2, 3, 5, 8, 13, 21, 34, 55 הם <b>פיבונאצ׳י</b>: סיום ב־0 (לפניו אורך <code class="i">n-1</code>) או ב־10 (לפניו אורך <code class="i">n-2</code>).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(F(n))</code> ~ <code class="i">O(1.6^n)</code>.</p>
+</details>
+</section>
+
+<section class="slide exam" id="ex39">
+<h2>תרגיל 39: מעקב אחר שתי פעולות הדדיות <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>הפעולות <code class="i">A</code> ו־<code class="i">B</code> קוראות זו לזו. חשבו את <code class="i">A(5)</code> בטבלת קריאות (מי קורא למי ועם איזה ערך ומה מוחזר).</p>
+<pre class="code xs">
+static int A(int n)
+{
+    if (n &lt;= 0) return 0;
+    return B(n - 1) + 2;
+}
+static int B(int n)
+{
+    if (n &lt;= 0) return 1;
+    return A(n / 2) * 3;
+}
+</pre>
+<details><summary>רמז</summary><p class="small">התחילו מ־<code class="i">A(5)</code> ← <code class="i">B(4)</code> ← <code class="i">A(2)</code> ← <code class="i">B(1)</code> ← <code class="i">A(0)</code>. ואז חזרו עם התוצאות.</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol39">
+<h2>פתרון תרגיל 39: מעקב אחר שתי פעולות הדדיות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">A(5) = 8
+B(4) = 6
+A(2) = 2
+B(1) = 0
+A(1) = 3</div>
+</div>
+<div>
+<p class="small">הירידה: <code class="i">A(5) ← B(4) ← A(2) ← B(1) ← A(0)</code>. העלייה: <code class="i">A(0) = 0</code>, <code class="i">B(1) = 0*3 = 0</code>, <code class="i">A(2) = 0 + 2 = 2</code>, <code class="i">B(4) = 2*3 = 6</code>, <code class="i">A(5) = 6 + 2 = 8</code> (תואם להרצה). כל קריאה מתקרבת לתנאי העצירה דרך שתי הפעולות יחד.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex40">
+<h2>תרגיל 40: סכום ספרות לסירוגין <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>כתבו שתי פעולות הדדיות <code class="i">Plus(n)</code> ו־<code class="i">Minus(n)</code>: <code class="i">Plus</code> לוקחת את הספרה האחרונה בסימן חיובי ומשאירה את השאר ל־<code class="i">Minus</code> שלוקחת את הספרה הבאה בסימן שלילי, וכן הלאה לסירוגין (9275 ← <code class="i">5 − 7 + 2 − 9</code> = −9). מה הקשר לכך להתחלקות ב־11?</p>
+<div class="out">Plus(9275) = -9
+Plus(2728) = 11   (2728 = 11 * 248)
+Plus(1234) = 2
+Plus(0) = 0</div>
+<details><summary>רמז</summary><p class="small">שתיהן נעצרות ב־<code class="i">n == 0</code> ומחזירות 0.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol40">
+<h2>פתרון תרגיל 40: סכום ספרות לסירוגין</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Plus(int n)
+{
+    if (n == 0) return 0;
+    return n % 10 + Minus(n / 10);
+}
+static int Minus(int n)
+{
+    if (n == 0) return 0;
+    return -(n % 10) + Plus(n / 10);
+}
+</pre>
+</div>
+<div>
+<p class="small">כל פעולה מטפלת בספרה וקוראת לאחרת על <code class="i">n / 10</code>. מבחן התחלקות ב־11: מספר מתחלק ב־11 אם ורק אם סכומו לסירוגין מתחלק ב־11 (למשל 2728: הערך 11 ← <code class="i">2728 = 11 × 248</code>).</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(d)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex41">
+<h2>תרגיל 41: מחרוזת שבה a ו־b מתחלפים <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>מחרוזת «תקינה» אם היא מתחילה ב־<code class="i">a</code> ו־<code class="i">a</code> ו־<code class="i">b</code> מתחלפים והיא מסתיימת ב־<code class="i">b</code> (כמו <code class="i">"abab"</code> ו־<code class="i">"ab"</code> לא <code class="i">"aba"</code> ולא <code class="i">"abba"</code> ולא ריקה). כתבו שתי פעולות הדדיות <code class="i">WantA(s, i)</code> ו־<code class="i">WantB(s, i)</code> (הראשונה «מחכה ל־a כאן» והשנייה «מחכה ל־b כאן»).</p>
+<div class="out">"abab" -&gt; True
+"ab" -&gt; True
+"aba" -&gt; False
+"abba" -&gt; False
+"b" -&gt; False
+"" -&gt; False
+"ababab" -&gt; True</div>
+<details><summary>רמז</summary><p class="small"><code class="i">WantA</code> נכשלת כשהמחרוזת נגמרת. <code class="i">WantB</code> מצליחה אם קראה b וזה היה התו האחרון, אחרת מחכה ל־a.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol41">
+<h2>פתרון תרגיל 41: מחרוזת שבה a ו־b מתחלפים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static bool WantA(string s, int i)
+{
+    if (i == s.Length) return false;
+    return s[i] == 'a' &amp;&amp; WantB(s, i + 1);
+}
+static bool WantB(string s, int i)
+{
+    if (i == s.Length) return false;
+    if (s[i] != 'b') return false;
+    return i + 1 == s.Length || WantA(s, i + 1);
+}
+</pre>
+</div>
+<div>
+<p class="small"><code class="i">WantA(s,i)</code>: המחרוזת נגמרה ← <code class="i">false</code>, אחרת חייב <code class="i">s[i]=='a'</code> ואז <code class="i">WantB(s, i+1)</code>. <code class="i">WantB(s,i)</code>: המחרוזת נגמרה ← <code class="i">false</code>, חייב <code class="i">b</code>, ואם זה התו האחרון ← <code class="i">true</code> אחרת <code class="i">WantA(s,i+1)</code>. זו «מכונת מצבים» בת שני מצבים.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex42">
+<h2>תרגיל 42: סדרות נקבה וזכר <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>הוגדרו שתי סדרות: <code class="i">F(0) = 1</code>, <code class="i">M(0) = 0</code>, ו־<code class="i">F(n) = n − M(F(n−1))</code>, <code class="i">M(n) = n − F(M(n−1))</code>. כתבו את שתי הפעולות ההדדיות, הדפיסו את הערכים מ־0 עד 12, ואז הסבירו מדוע שתי הפעולות נעצרות אף שהקריאה אינה על <code class="i">n-1</code> ישירות.</p>
+<div class="out">F(0..12): 1 1 2 2 3 3 4 5 5 6 6 7 8 
+M(0..12): 0 0 1 2 2 3 4 4 5 6 6 7 7 </div>
+<details><summary>רמז</summary><p class="small">התחילו בחישוב <code class="i">F(1)</code> ו־<code class="i">M(1)</code> ידנית. שימו לב שהארגומנט בקריאה החיצונית הפך לביטוי שמכיל קריאה.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol42">
+<h2>פתרון תרגיל 42: סדרות נקבה וזכר</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int F(int n)
+{
+    if (n == 0) return 1;
+    return n - M(F(n - 1));
+}
+static int M(int n)
+{
+    if (n == 0) return 0;
+    return n - F(M(n - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">כדי לחשב <code class="i">F(n)</code> צריך קודם <code class="i">F(n-1)</code> (ארגומנט קטן יותר) ואז <code class="i">M</code> על הערך שהתקבל. העובדה החשובה: <code class="i">F(k) ≤ k</code> ו־<code class="i">M(k) ≤ k</code> לכל <code class="i">k ≥ 1</code>, ולכן הארגומנט שמועבר לפעולה השנייה אינו עולה על <code class="i">n-1</code> ומתקרב לתנאי העצירה. את מקרה הקצה עקבו אחריו ידנית: <code class="i">F(1) = 1 - M(F(0)) = 1 - M(1) = 1 - 0 = 1</code>. הערכים קרובים מאוד (בערך <code class="i">n / 1.618</code> עבור הנקבה).</p>
+<p class="small"><b>סיבוכיות:</b> בלי אחסון מוקדם זמן החישוב גדל במהירות; אבל בפועל הערכים שמוזנים קטנים.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex43">
+<h2>תרגיל 43: יצירת כל הסוגריים המאוזנים <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>כתבו <code class="i">int Parens(int open, int close, string cur)</code> שמדפיסה את כל הצירופים התקינים של <code class="i">n</code> זוגות סוגריים (כמו <code class="i">(())</code> ו־<code class="i">()()</code> עבור <code class="i">n=2</code> ולא <code class="i">)(</code>) ומחזירה את מספרם. הקריאה הראשונית <code class="i">Parens(n, n, "")</code> (<code class="i">open</code> ו־<code class="i">close</code> = מה שנותר לנו להניח).</p>
+<div class="out">((()))
+(()())
+(())()
+()(())
+()()()</div>
+<details><summary>רמז</summary><p class="small">מתי מותר להניח «(»? ומתי מותר להניח «)»? (יש סוגר פתוח שעדיין לא נסגר.)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol43">
+<h2>פתרון תרגיל 43: יצירת כל הסוגריים המאוזנים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Parens(int open, int close, string cur)
+{
+    if (open == 0 &amp;&amp; close == 0)
+    {
+        Console.WriteLine(cur);
+        return 1;
+    }
+    int cnt = 0;
+    if (open &gt; 0) cnt += Parens(open - 1, close, cur + "(");
+    if (close &gt; open) cnt += Parens(open, close - 1, cur + ")");
+    return cnt;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=1..7: 1 2 5 14 42 132 429 </div>
+</div>
+</div>
+<p class="small">מניחים «(» כל עוד <code class="i">open &gt; 0</code>. ומניחים «)» רק אם מספר הסוגריים שנותרו לסגירה גדול ממספר אלה שנותרו לפתיחה (<code class="i">close &gt; open</code>) כלומר יש סוגר פתוח שממתין. עוצרים כששניהם אזלו. עבור <code class="i">n=1..7</code> מחזירה: 1 2 5 14 42 132 429 (מספרי קטלן).</p>
+<p class="small"><b>סיבוכיות:</b> מספר הפלטים הוא מספר קטלן ~ <code class="i">4^n / n^1.5</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex44">
+<h2>תרגיל 44: בעיית יוספוס <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p><code class="i">n</code> אנשים עומדים במעגל ממוספרים מ־0 עד <code class="i">n-1</code>, ובכל פעם מוציאים את האדם ה־<code class="i">k</code> (סופרים מהבא אחרי המוצא) עד שנשאר אחד. כתבו <code class="i">int Josephus(int n, int k)</code> שמחזירה את מספרו של השורד. רמז רקורסיבי: אחרי הוצאת האדם הראשון המעגל הופך ל־<code class="i">n-1</code> והמספור מוזז ב־<code class="i">k</code>.</p>
+<div class="out">Josephus(7, 3) = 3  (person number 4)
+Josephus(41, 3) = 30  (person number 31)
+Josephus(1, 5) = 0</div>
+<details><summary>רמז</summary><p class="small">אילו ידעתם מי השורד במעגל <code class="i">n-1</code> (במספור חדש שמתחיל אחרי המוצא), איך הייתם הופכים אותו למספור של מעגל <code class="i">n</code>?</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol44">
+<h2>פתרון תרגיל 44: בעיית יוספוס</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Josephus(int n, int k)
+{
+    if (n == 1) return 0;
+    return (Josephus(n - 1, k) + k) % n;
+}
+</pre>
+</div>
+<div>
+<p class="small">ב־<code class="i">n == 1</code> השורד הוא מספר 0. אחרת: <code class="i">(Josephus(n-1,k) + k) % n</code> — ממירים את מספר השורד במעגל הקטן יותר למעגל הגדול בהזזה של <code class="i">k</code> (והשארית <code class="i">% n</code> לסגירת המעגל). בדקנו את הפתרון בסימולציה מילולית (מערך <code class="i">bool</code>) לכל <code class="i">n ≤ 60</code> ו־<code class="i">k ≤ 7</code>: התוצאות זהות.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code> בעוד שהסימולציה <code class="i">O(n·k)</code> או יותר.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>פיבונאצ׳י, אקרמן וקרוביהם</h2>
+  <p class="muted">סדרות ומשפחות פעולות שגדלות מהר.</p>
+</section>
+
+<section class="slide" id="ex45">
+<h2>תרגיל 45: פיבונאצ׳י עם שני צוברים <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>כתבו <code class="i">long FibFast(int n, long a, long b)</code> שמחזירה <code class="i">Fib(n)</code> בקריאה רקורסיבית אחת בלבד (קריאת זנב), כאשר <code class="i">a</code> ו־<code class="i">b</code> הם שני מספרים עוקבים בסדרה. הקריאה הראשונית <code class="i">FibFast(n, 0, 1)</code>.</p>
+<div class="out">FibFast(10, 0, 1) = 55
+FibFast(50, 0, 1) = 12586269025
+FibFast(90, 0, 1) = 2880067194370816120</div>
+<details><summary>רמז</summary><p class="small">אחרי צעד אחד הזוג <code class="i">(a, b)</code> הופך ל־<code class="i">(b, a+b)</code>. מתי <code class="i">a</code> היא התשובה?</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol45">
+<h2>פתרון תרגיל 45: פיבונאצ׳י עם שני צוברים</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static long FibFast(int n, long a, long b)
+{
+    if (n == 0) return a;
+    return FibFast(n - 1, b, a + b);
+}
+</pre>
+</div>
+<div>
+<p class="small">מזיזים חלון של שני מספרים על הסדרה: <code class="i">(0,1) → (1,1) → (1,2) → …</code>, ואחרי <code class="i">n</code> צעדים <code class="i">a</code> היא <code class="i">Fib(n)</code>. תנאי העצירה <code class="i">n == 0</code> ומחזיר <code class="i">a</code>. משתמשים ב־<code class="i">long</code> כי <code class="i">Fib(90)</code> גדול מהאיבר <code class="i">int</code>.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code> במקום <code class="i">O(2^n)</code> בפתרון הנאיבי.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex46">
+<h2>תרגיל 46: כמה קריאות בפיבונאצ׳י הנאיבית? <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>המונה <code class="i">calls</code> גדל ב־1 בכל קריאה. חשבו במעקב את מספר הקריאות של <code class="i">Fib(n)</code> עבור <code class="i">n = 0…5</code>, ואז נחשו קשר בין <code class="i">calls(n)</code> לערכי <code class="i">Fib</code> ובדקו אותו על <code class="i">n = 10</code>.</p>
+<pre class="code xs">
+static int calls = 0;
+static int Fib(int n)
+{
+    calls++;
+    if (n &lt;= 1) return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+</pre>
+<details><summary>רמז</summary><p class="small">נסו <code class="i">2 * Fib(n+1) - 1</code>. או הסיקו: <code class="i">calls(n) = 1 + calls(n-1) + calls(n-2)</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol46">
+<h2>פתרון תרגיל 46: כמה קריאות בפיבונאצ׳י הנאיבית?</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">n=0: Fib=0, calls=1
+n=1: Fib=1, calls=1
+n=2: Fib=1, calls=3
+n=3: Fib=2, calls=5
+n=4: Fib=3, calls=9
+n=5: Fib=5, calls=15
+n=6: Fib=8, calls=25
+n=7: Fib=13, calls=41
+n=8: Fib=21, calls=67
+n=9: Fib=34, calls=109
+n=10: Fib=55, calls=177
+calls for Fib(25) = 242785</div>
+</div>
+<div>
+<p class="small"><code class="i">calls(n) = 1 + calls(n-1) + calls(n-2)</code> עם <code class="i">calls(0)=calls(1)=1</code> ← הנוסחה הסגורה: <code class="i">calls(n) = 2*Fib(n+1) - 1</code>. מההרצה: <code class="i">n=10</code> ← <code class="i">177 = 2×89−1.</code> ו־<code class="i">Fib(25)</code> דורש 242785 קריאות: הזמן מוכפל בערך (×1.6) עם כל הגדלה ב־1.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(2^n)</code> (במדויק <code class="i">O(1.618^n)</code>).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex47">
+<h2>תרגיל 47: מחיבור לחזקה ברקורסיה <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>יש לנו רק את שתי הפעולות «+1» ו־«−1» (השתמשו ב־<code class="i">b - 1</code> וב־<code class="i">+ 1</code>). כתבו ברקורסיה: <code class="i">Add(a,b)</code> (בחזרה על +1) ואז <code class="i">Mul(a,b)</code> (בחזרה על <code class="i">Add</code>) ואז <code class="i">Pow(a,b)</code> (בחזרה על <code class="i">Mul</code>). כל פעולה קוראת לזו שלפניה ב«גרם המדרגות».</p>
+<div class="out">Add(8, 5) = 13
+Mul(7, 6) = 42
+Pow(2, 10) = 1024
+Pow(3, 4) = 81</div>
+<details><summary>רמז</summary><p class="small">המספרים <code class="i">b ≥ 0</code>. <code class="i">Add(a,0) = a</code>, <code class="i">Mul(a,0) = 0</code>, <code class="i">Pow(a,0) = 1</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol47">
+<h2>פתרון תרגיל 47: מחיבור לחזקה ברקורסיה</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int Add(int a, int b)
+{
+    if (b == 0) return a;
+    return Add(a, b - 1) + 1;
+}
+static int Mul(int a, int b)
+{
+    if (b == 0) return 0;
+    return Add(a, Mul(a, b - 1));
+}
+static int Pow(int a, int b)
+{
+    if (b == 0) return 1;
+    return Mul(a, Pow(a, b - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">כל פעולה = «חזור על הפעולה שמתחתיה <code class="i">b</code> פעמים»: כפל הוא חיבור חוזר וחזקה היא כפל חוזר. זה מה שהפונקציה «היפר» מכלילה (התרגיל הבא). מתברר גם מדוע <code class="i">Pow</code> איטית: מספר הקריאות הפנימיות מוכפל בין השכבות.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">Add</code> עולה <code class="i">O(b)</code>, ו־<code class="i">Mul</code> <code class="i">O(a·b)</code> צעדי +1, ו־<code class="i">Pow</code> עצומה יותר.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex48">
+<h2>תרגיל 48: פונקציית היפר: הכללה של חיבור, כפל וחזקה <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>הוגדרה <code class="i">Hyper(lvl, a, b)</code>: <code class="i">Hyper(0,a,b) = b+1</code>; כאשר <code class="i">b = 0</code>: מחזירה <code class="i">a</code> אם <code class="i">lvl = 1</code>, 0 אם <code class="i">lvl = 2</code>, 1 אם <code class="i">lvl ≥ 3</code>; אחרת <code class="i">Hyper(lvl, a, b) = Hyper(lvl-1, a, Hyper(lvl, a, b-1))</code>. כתבו אותה, נחשו מה מחשב כל ערך של <code class="i">lvl</code> (1 ו־2 ו־3 ו־4) ובדקו.</p>
+<div class="out">Hyper(1, 5, 3) = 8
+Hyper(2, 5, 3) = 15
+Hyper(3, 2, 10) = 1024
+Hyper(4, 2, 3) = 16
+Hyper(4, 3, 2) = 27
+Hyper(4, 2, 2) = 4</div>
+<details><summary>רמז</summary><p class="small">חשבו ידנית את <code class="i">Hyper(1,5,3)</code> ואת <code class="i">Hyper(2,5,3)</code> כדי לראות את התבנית. רמה 4 «מגדל חזקות».</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol48">
+<h2>פתרון תרגיל 48: פונקציית היפר: הכללה של חיבור, כפל וחזקה</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static long Hyper(int lvl, long a, long b)
+{
+    if (lvl == 0) return b + 1;
+    if (b == 0)
+    {
+        if (lvl == 1) return a;
+        if (lvl == 2) return 0;
+        return 1;
+    }
+    return Hyper(lvl - 1, a, Hyper(lvl, a, b - 1));
+}
+</pre>
+</div>
+<div>
+<p class="small">רמה 1 = חיבור (<code class="i">8 = 5+3</code>), 2 = כפל (15), 3 = חזקה (<code class="i">1024 = 2^10</code>), 4 = «חזקה חוזרת» כלומר מגדל: <code class="i">Hyper(4,2,3) = 2^(2^2) = 16</code>, <code class="i">Hyper(4,3,2) = 3^3 = 27</code>. כל רמה היא «חזור על הרמה הנמוכה <code class="i">b</code> פעמים» — בדיוק כמו בתרגיל הקודם. אזהרה: <code class="i">Hyper(4,2,4) = 65536</code> נכון מתמטית אבל דורש עומק עצום של מחסנית קריאות; אל תריצו אותו.</p>
+<p class="small"><b>סיבוכיות:</b> הגידול עצום; אותה משפחה של אקרמן (ראו D05).</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex49">
+<h2>תרגיל 49: ייצוג צקנדורף בפיבונאצ׳י <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>כל מספר חיובי הוא סכום של מספרי פיבונאצ׳י שונים ולא סמוכים (ייצוג צקנדורף). השיטה החמדנית: קחו את מספר הפיבונאצ׳י הגדול ביותר שאינו עולה על <code class="i">n</code>, הפחיתו אותו, וחזרו על השאר. כתבו <code class="i">void Zeck(int n)</code> שמדפיסה את המספרים האלה, עם פעולת עזר שמחזירה את מספר הפיבונאצ׳י הגדול ביותר ≤ <code class="i">n</code>.</p>
+<div class="out">89 8 3 
+34 13 3 </div>
+<details><summary>רמז</summary><p class="small">לעזרה: <code class="i">LargestFib(n, a, b)</code> מחליקה את הזוג העוקב עד ש־<code class="i">b</code> עולה על <code class="i">n</code> ואז מחזירה <code class="i">a</code> (התחילו ב־1 וב־2).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol49">
+<h2>פתרון תרגיל 49: ייצוג צקנדורף בפיבונאצ׳י</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int LargestFib(int n, int a, int b)
+{
+    if (b &gt; n) return a;
+    return LargestFib(n, b, a + b);
+}
+static void Zeck(int n)
+{
+    if (n == 0) return;
+    int f = LargestFib(n, 1, 2);
+    Console.Write(f + " ");
+    Zeck(n - f);
+}
+</pre>
+</div>
+<div>
+<p class="small">כל קריאה מדפיסה את מספר הפיבונאצ׳י הגדול ביותר ואז ממשיכה על השארית <code class="i">n - f</code>. היא נעצרת כי השארית תמיד קטנה מ־<code class="i">n</code>, ואחרי הפחתת פיבונאצ׳י הגדול ביותר השארית קטנה מפיבונאצ׳י שקדם לו ולכן אין שני מספרים סמוכים. דוגמה: <code class="i">100 = 89 + 8 + 3</code> (מההרצה).</p>
+<p class="small"><b>סיבוכיות:</b> מספר הקריאות <code class="i">O(log n)</code> (השארית קטנה במהירות) וכל עוזר <code class="i">O(log n)</code>: סך הכול <code class="i">O(log² n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex50">
+<h2>תרגיל 50: סדרה בסגנון אקרמן <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>חשבו ידנית <code class="i">G(1, 3)</code> ו־<code class="i">G(2, 3)</code> (כתבו את כל הקריאות). ואז נחשו נוסחה ישירה עבור <code class="i">G(1, n)</code> אחרי חישוב <code class="i">n = 0…3</code>.</p>
+<pre class="code xs">
+static int G(int m, int n)
+{
+    if (m == 0) return n + 2;
+    if (n == 0) return m;
+    return G(m - 1, G(m, n - 1));
+}
+</pre>
+<details><summary>רמז</summary><p class="small">התחילו ב־<code class="i">G(1,0) = 1</code> (המקרה <code class="i">n == 0</code>) ואז <code class="i">G(1,n) = G(0, G(1,n-1)) = G(1,n-1) + 2</code>.</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol50">
+<h2>פתרון תרגיל 50: סדרה בסגנון אקרמן</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">G(1, 3) = 7
+G(2, 3) = 23
+G(1, 0..5) = 1 3 5 7 9 11 
+G(2, 0..5) = 2 5 11 23 47 95 </div>
+</div>
+<div>
+<p class="small"><code class="i">G(1,n)</code> = <code class="i">G(1,n-1) + 2</code> עם <code class="i">G(1,0) = 1</code> ← <code class="i">2n + 1</code>: <code class="i">G(1,3) = 7</code>. וברמה 2: <code class="i">G(2,n) = G(1, G(2,n-1)) = 2*G(2,n-1) + 1</code> עם <code class="i">G(2,0) = 2</code>: 2, 5, 11, 23 ← <code class="i">G(2,3) = 23</code> (תואם <code class="i">3·2^n - 1</code>). הערכים מההרצה תואמים.</p>
+<p class="small"><b>סיבוכיות:</b> הגידול מואץ עם כל רמה (חיבור ← כפל ← חזקה …) כמו אקרמן.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">6</div>
+  <h2>סיבוכיות זמן ריצה Big-O</h2>
+  <p class="muted">ספירת צעדים, סדר גודל, רקורסיה ולולאות יחד.</p>
+</section>
+
+<section class="slide" id="ex51">
+<h2>תרגיל 51: כמה פעמים מתבצע הגוף? ארבע לולאות <span class="lvl l1">קל</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>לכל לולאה: כמה פעמים מתבצע <code class="i">c++</code> כאשר <code class="i">n = 100</code>? ומהו סדר הגודל כפונקציה של <code class="i">n</code>?</p>
+<pre class="code xs">
+for (int i = 0; i &lt; n; i++)            // A
+    c++;
+for (int i = 0; i &lt; n; i++)            // B
+    for (int j = 0; j &lt; n; j++)
+        c++;
+for (int i = 1; i &lt; n; i *= 2)         // C
+    c++;
+for (int i = 0; i &lt; n; i += 5)         // D
+    c++;
+</pre>
+<details><summary>רמז</summary><p class="small">ב־C הערך <code class="i">i</code> מוכפל בכל פעם (1, 2, 4, …). ב־D הקפיצה קבועה 5.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">n=100: loopA=100 loopB=10000 loopC=7 loopD=20</div>
+<p class="small">A: <code class="i">n</code> פעמים ← <code class="i">O(n)</code>. B: <code class="i">n·n</code> ← <code class="i">O(n²)</code>. C: <code class="i">log₂ n</code> בקירוב ← <code class="i">O(log n)</code>. D: <code class="i">n/5</code> ← <code class="i">O(n)</code> (הקבוע <code class="i">1/5</code> מתבטל). הערכים בפועל עבור <code class="i">n = 100</code>: <code class="i">A=100</code>, <code class="i">B=10000</code>, <code class="i">C=7</code>, <code class="i">D=20</code> (מההרצה).</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex52">
+<h2>תרגיל 52: סדרו את סדרי הגודל <span class="lvl l1">קל</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>סדרו מהמהיר (הגדל הכי לאט) לאיטי: <code class="i">O(n²)</code>, <code class="i">O(2^n)</code>, <code class="i">O(log n)</code>, <code class="i">O(n)</code>, <code class="i">O(1)</code>, <code class="i">O(n log n)</code>, <code class="i">O(√n)</code>. ואז תנו דוגמה מוכרת לשלושה מהם.</p>
+<details><summary>רמז</summary><p class="small">נסו <code class="i">n = 1024</code>: <code class="i">log n = 10</code>, <code class="i">√n = 32</code>, <code class="i">n log n ≈ 10240</code>, <code class="i">n² ≈ מיליון</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<p class="small"><code class="i">O(1) &lt; O(log n) &lt; O(√n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2^n)</code>. דוגמאות: <code class="i">O(1)</code> גישה ל־<code class="i">a[i]</code>, <code class="i">O(log n)</code> חיפוש בינארי, <code class="i">O(n)</code> חיפוש לינארי, <code class="i">O(n²)</code> מיון בועות, <code class="i">O(2^n)</code> פיבונאצ׳י הנאיבית.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex53">
+<h2>תרגיל 53: לולאה פנימית התלויה בחיצונית <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>כמה פעמים מתבצע <code class="i">t++</code> כפונקציה של <code class="i">n</code>? נסו <code class="i">n = 5</code> ידנית ואז הכלילו, וקבעו את סדר הגודל.</p>
+<pre class="code xs">
+int t = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; i; j++)
+        t++;
+</pre>
+<div class="out">n=10: 45   n(n-1)/2 = 45
+n=100: 4950   n(n-1)/2 = 4950
+n=1000: 499500   n(n-1)/2 = 499500</div>
+<details><summary>רמז</summary><p class="small"><code class="i">i = 0</code> ← 0 פעמים, <code class="i">i = 1</code> ← 1 פעמים, … <code class="i">i = n-1</code> ← <code class="i">n-1</code> פעמים. חברו.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<p class="small">הסכום <code class="i">0 + 1 + 2 + … + (n-1) = n(n-1)/2</code> (מההרצה: <code class="i">n=10</code> ← 45, <code class="i">n=1000</code> ← 499500). בהתעלמות מהקבוע ½ ומהאיבר הקטן ← <code class="i">O(n²)</code>: חצי מהריבוע אבל נשאר ריבועי.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n²)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide exam" id="ex54">
+<h2>תרגיל 54: לולאה פנימית שמוכפלת <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>מהו ערך <code class="i">t</code> כאשר <code class="i">n = 16</code>? ומהו סדר הגודל של זמן הריצה? נמקו.</p>
+<pre class="code xs">
+int t = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 1; j &lt; n; j *= 2)
+        t++;
+</pre>
+<details><summary>רמז</summary><p class="small">כמה פעמים מתבצעת הלולאה הפנימית עבור ערך קבוע של <code class="i">i</code>? (ערכי <code class="i">j</code>: 1, 2, 4, 8 …)</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">n=16: 64
+n=1024: 10240
+n=65536: 1048576</div>
+<p class="small">הלולאה הפנימית מתבצעת <code class="i">log₂ n</code> פעמים (<code class="i">n=16</code> ← 4: 1, 2, 4, 8) בכל סבב של החיצונית, והחיצונית <code class="i">n</code> פעמים, ולכן הסך הכול <code class="i">n · log n</code> (<code class="i">n=16</code> ← 64, <code class="i">n=1024</code> ← 10240 מההרצה). הסדר <code class="i">O(n log n)</code>.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n log n)</code>.</p>
+</details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="ex55">
+<h2>תרגיל 55: לולאה שמחלקת ב־10 <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>כמה סבבים מבצעת הלולאה הזו כפונקציה של <code class="i">n</code>? והאם היא <code class="i">O(n)</code>? נסו <code class="i">n = 987654</code>.</p>
+<pre class="code xs">
+int t = 0;
+while (n &gt; 0)
+{
+    t++;
+    n = n / 10;
+}
+</pre>
+<details><summary>רמז</summary><p class="small">כמה ספרות יש ב־<code class="i">n</code>? בכל פעם שמכפילים את <code class="i">n</code> ב־10 מוסיפים ספרה אחת.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">n=7: 1 iterations
+n=987654: 6 iterations
+n=123456789: 9 iterations</div>
+<p class="small">מספר הסבבים = מספר ספרות <code class="i">n</code> ≈ <code class="i">log₁₀ n</code> ← <code class="i">O(log n)</code> ולא <code class="i">O(n)</code>. מההרצה: 987654 ← 6 סבבים, ו־123456789 ← 9 סבבים. (מספר הספרות גדל לאט: מיליארד אינו עולה על 10 ספרות.)</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(log n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide exam" id="ex56">
+<h2>תרגיל 56: בדיקת ראשוניות ולולאת השורש הריבועי <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>מהו מספר הסבבים הגרוע ביותר של הפעולה הזו כפונקציה של <code class="i">n</code>? מהו סדר הגודל שלה? ולמה מספיק לבדוק עד <code class="i">i*i ≤ n</code> במקום <code class="i">n-1</code>?</p>
+<pre class="code xs">
+static bool IsPrime(int n)
+{
+    for (int i = 2; i * i &lt;= n; i++)
+    {
+        if (n % i == 0) return false;
+    }
+    return n &gt;= 2;
+}
+</pre>
+<details><summary>רמז</summary><p class="small">הלולאה נעצרת כש־<code class="i">i</code> גדול מהשורש הריבועי של <code class="i">n</code>. אם <code class="i">n = a·b</code> אז אחד הגורמים <code class="i">≤ √n</code>.</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol56">
+<h2>פתרון תרגיל 56: בדיקת ראשוניות ולולאת השורש הריבועי</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">n=97: prime=True, iterations=8
+n=1000003: prime=True, iterations=999
+n=999999937: prime=True, iterations=31621</div>
+</div>
+<div>
+<p class="small">המקרה הגרוע: <code class="i">n</code> ראשוני ולכן ממשיכים עד <code class="i">i ≈ √n</code> ← <code class="i">O(√n)</code> סבבים. מההרצה: 97 ← 8 סבבים, 1000003 ← 999, ו־999999937 ← 31621 בלבד! אילו בדקנו עד <code class="i">n-1</code> היינו צריכים <code class="i">O(n)</code>: הבדל עצום. אילו ל־<code class="i">n</code> היו שני גורמים גדולים הם לא יכלו להיות גדולים שניהם מ־<code class="i">√n</code>.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(√n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex57">
+<h2>תרגיל 57: חיפוש לינארי: מקרה טוב, גרוע וממוצע <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>מערך באורך <code class="i">n</code> עם איברים שונים, מחפשים בלולאה איבר קיים. כמה השוואות במקרה הטוב ביותר? במקרה הגרוע ביותר? וכמה בממוצע אם כל מיקום סביר באותה מידה? (חשבו עבור <code class="i">n = 10</code>).</p>
+<details><summary>רמז</summary><p class="small">איבר במיקום <code class="i">k</code> דורש <code class="i">k+1</code> השוואות. הממוצע = סכום הכול ÷ <code class="i">n</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">n=10: best=1 worst=10, sum over all targets=55, average=5.5</div>
+<p class="small">הטוב ביותר: 1 (הראשון) ← <code class="i">O(1)</code>. הגרוע ביותר: <code class="i">n</code> (האחרון או לא קיים) ← <code class="i">O(n)</code>. הממוצע: <code class="i">(1 + 2 + … + n) / n = (n+1)/2</code> (<code class="i">n=10</code> ← 5.5 מההרצה) ← נשאר <code class="i">O(n)</code> כי ½ הוא קבוע. בדרך כלל בבחינה מציינים את הגרוע ביותר אלא אם נשאלנו על אחר.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n)</code> במקרה הגרוע.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex58">
+<h2>תרגיל 58: כמה סבבים דורש החיפוש הבינארי? <span class="lvl l2">בינוני</span></h2>
+<div class="st">
+<p>במערך ממוין באורך <code class="i">n</code> משתמשים בחיפוש בינארי (לולאה). מהו מספר הסבבים המרבי האפשרי כאשר <code class="i">n = 1000</code>? וכאשר <code class="i">n = 1000000</code>? תנו נוסחה כללית.</p>
+<details><summary>רמז</summary><p class="small">כמה פעמים מחלקים 1000 ב־2 עד שמגיעים ל־1? (ואז הוסיפו סבב אחרון.)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol58">
+<h2>פתרון תרגיל 58: כמה סבבים דורש החיפוש הבינארי?</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xxs">
+static int BinSteps(int[] a, int x)
+{
+    int lo = 0, hi = a.Length - 1, steps = 0;
+    while (lo &lt;= hi)
+    {
+        steps++;
+        int mid = (lo + hi) / 2;
+        if (a[mid] == x) return steps;
+        if (a[mid] &lt; x) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return steps;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=10: worst number of loop rounds = 4
+n=1000: worst number of loop rounds = 10
+n=1000000: worst number of loop rounds = 20</div>
+</div>
+</div>
+<p class="small">כל סבב מחצה את הטווח: המקרה הגרוע <code class="i">⌊log₂ n⌋ + 1</code> סבבים. מהרצה מלאה על כל היעדים האפשריים: <code class="i">n=1000</code> ← 10 סבבים, <code class="i">n=1000000</code> ← 20 סבבים בלבד (לעומת מיליון בחיפוש לינארי). הסדר <code class="i">O(log n)</code>.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(log n)</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex59">
+<h2>תרגיל 59: שתי קריאות על החצי לעומת קריאה אחת <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>עבור <code class="i">n = 16</code> כמה קריאות נוצרות מ־<code class="i">Foo9(n)</code> ומ־<code class="i">Hoo(n)</code>? ומהו סדר הגודל של כל אחת מהן? מה מחזירה <code class="i">Foo9(16)</code>?</p>
+<pre class="code xs">
+static int Foo9(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Foo9(n / 2) + Foo9(n / 2);
+}
+static int Hoo(int n)
+{
+    if (n &lt;= 1) return 1;
+    return Hoo(n / 2);
+}
+</pre>
+<details><summary>רמז</summary><p class="small">ציירו את העץ: ב־<code class="i">Foo9</code> כל רמה מכפילה את מספר הצמתים ומספר הרמות <code class="i">log n</code>.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol59">
+<h2>פתרון תרגיל 59: שתי קריאות על החצי לעומת קריאה אחת</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">n=1: Foo calls=1, Hoo calls=1
+n=2: Foo calls=3, Hoo calls=2
+n=4: Foo calls=7, Hoo calls=3
+n=8: Foo calls=15, Hoo calls=4
+n=16: Foo calls=31, Hoo calls=5
+n=64: Foo calls=127, Hoo calls=7
+n=1024: Foo calls=2047, Hoo calls=11</div>
+</div>
+<div>
+<p class="small"><code class="i">Foo9</code>: רמות <code class="i">log n</code> ומספר הצמתים מוכפל: <code class="i">1 + 2 + 4 + … + n = 2n-1</code> ← <code class="i">O(n)</code> (<code class="i">n=16</code> ← 31). <code class="i">Hoo</code>: שרשרת של קריאה אחת <code class="i">log n</code> פעמים ← <code class="i">O(log n)</code> (<code class="i">n=16</code> ← 5). ו־<code class="i">Foo9(16) = 16</code> (סכום עלים 1). הבדל חשוב: שתי קריאות על החצי ≠ קריאה אחת.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">Foo9</code>: <code class="i">O(n)</code>, <code class="i">Hoo</code>: <code class="i">O(log n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam" id="ex60">
+<h2>תרגיל 60: לולאה בתוך פעולה רקורסיבית <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>מה מחזירה <code class="i">Goo11(16)</code>? ומהו סדר הגודל של זמן הריצה כפונקציה של <code class="i">n</code>? (עבודת הלולאה והקריאות יחד).</p>
+<pre class="code xs">
+static int Goo11(int n)
+{
+    if (n &lt;= 1) return 0;
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+        c++;
+    return c + Goo11(n / 2);
+}
+</pre>
+<details><summary>רמז</summary><p class="small">רשמו לכל רמת קריאה: ערך <code class="i">n</code> ועבודת הלולאה. ואז חברו: 16, 8, 4, …</p></details>
+</div>
+<div class="src">בסגנון בחינה — ניסוח חדש</div>
+</section>
+
+<section class="slide" id="sol60">
+<h2>פתרון תרגיל 60: לולאה בתוך פעולה רקורסיבית</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<div class="out">Goo(16) = 30
+Goo(64) = 126
+Goo(1024) = 2046</div>
+</div>
+<div>
+<p class="small">הרמות: <code class="i">n = 16, 8, 4, 2</code> (ב־1 עוצרים) והלולאה סופרת <code class="i">n</code> בכל רמה: <code class="i">16 + 8 + 4 + 2 = 30</code>. הסך הכול <code class="i">n + n/2 + n/4 + … ≈ 2n</code> ← <code class="i">O(n)</code> ולא <code class="i">O(n log n)</code> כי הלולאה מצטמצמת לחצי עם כל רמה. (מההרצה: 16 ← 30, 64 ← 126, 1024 ← 2046.)</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n)</code>.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="slide" id="ex61">
+<h2>תרגיל 61: שלוש קריאות בכל פעם <span class="lvl l3">קשה</span></h2>
+<div class="cols wide-l">
+<div class="st">
+<p>כמה קריאות נוצרות מ־<code class="i">T3(n)</code> עבור <code class="i">n = 0…5</code>? הסיקו את הקשר, את הנוסחה הכללית ואת סיבוכיות הזמן. מה קורה כאשר <code class="i">n = 40</code>?</p>
+<pre class="code xs">
+static int T3(int n)
+{
+    if (n == 0) return 1;
+    return T3(n - 1) + T3(n - 1) + T3(n - 1);
+}
+</pre>
+<details><summary>רמז</summary><p class="small"><code class="i">calls(n) = 1 + 3 * calls(n-1)</code> עם <code class="i">calls(0) = 1</code>. מצאו את התבנית: 1, 4, 13, 40 …</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<div class="out">n=0: calls=1
+n=1: calls=4
+n=2: calls=13
+n=3: calls=40
+n=4: calls=121
+n=5: calls=364
+n=6: calls=1093</div>
+<p class="small">1, 4, 13, 40, 121, 364 (מההרצה) ← <code class="i">calls(n) = (3^(n+1) - 1) / 2</code> ← <code class="i">O(3^n)</code>. כאשר <code class="i">n = 40</code> מספר הקריאות עולה על <code class="i">10^19</code> — בפועל לא מסתיימת לעולם (אף שעומק המחסנית הוא 40 בלבד!).</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(3^n)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex62">
+<h2>תרגיל 62: העלות הנסתרת ב־Substring <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>משווים שני פתרונות להיפוך מחרוזת: <code class="i">Rev(s)</code> (מתרגיל «היפוך מחרוזת»: משתמשת ב־<code class="i">Substring(1)</code>) ו־<code class="i">RevIdx(s, i)</code> עם מצביע שמתחיל מ־<code class="i">s.Length - 1</code> ויורד. בשניהם קריאה אחת בכל פעם והעומק <code class="i">n</code>. האם סדר הגודל של זמן הריצה זהה? מדדו את מספר התווים שהועתקו.</p>
+<details><summary>רמז</summary><p class="small"><code class="i">Substring(1)</code> בונה מחרוזת חדשה ומעתיקה את כל התווים שנותרו. כמה תווים היא מעתיקה בקריאות העוקבות? (n-1, n-2, …)</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol62">
+<h2>פתרון תרגיל 62: העלות הנסתרת ב־Substring</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static string RevIdx(string s, int i)
+{
+    if (i &lt; 0) return "";
+    return s[i] + RevIdx(s, i - 1);
+}
+</pre>
+</div>
+<div>
+<div class="out">n=10: chars copied by Substring = 45, same result = True
+n=100: chars copied by Substring = 4950, same result = True
+n=1000: chars copied by Substring = 499500, same result = True</div>
+</div>
+</div>
+<p class="small">ב־<code class="i">Rev</code> כל קריאה מעתיקה את המחרוזת שנותרה: <code class="i">(n-1) + (n-2) + … + 1 = n(n-1)/2</code> תווים ← <code class="i">O(n²)</code> (<code class="i">n=1000</code> ← 499500 מההרצה). ב־<code class="i">RevIdx</code> אין העתקה של הקלט. הלקח: מספר הקריאות אינו מספיק, חשבו את העבודה של כל קריאה. (ההדבקה <code class="i">s[i] + …</code> עדיין מעתיקה את התוצאה החלקית.)</p>
+<p class="small"><b>סיבוכיות:</b> Rev: <code class="i">O(n²)</code>.</p>
+</details>
+</section>
+
+<section class="slide" id="ex63">
+<h2>תרגיל 63: האם יש חזרה במערך? שני פתרונות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>מערך <code class="i">a</code> שיש בו <code class="i">n</code> מספרים בין 0 ל־999. הפעולה <code class="i">HasDupPairs</code> משווה כל זוג, והפעולה <code class="i">HasDupCount</code> משתמשת במערך ספירה באורך 1000. מהו סדר הגודל של כל אחת? ומתי כל פתרון עדיף? (השוו עבור <code class="i">n = 1000</code> בלי חזרות.)</p>
+<details><summary>רמז</summary><p class="small">בראשון מספר הזוגות <code class="i">n(n-1)/2</code>. בשני <code class="i">n</code> בדיקות בנוסף ליצירת המערך (אורך <code class="i">m</code>).</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol63">
+<h2>פתרון תרגיל 63: האם יש חזרה במערך? שני פתרונות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols">
+<div>
+<pre class="code xxs">
+static bool HasDupPairs(int[] a)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j]) return true;
+    return false;
+}
+</pre>
+</div>
+<div>
+<pre class="code xxs">
+static bool HasDupCount(int[] a, int m)
+{
+    int[] cnt = new int[m];
+    foreach (int x in a)
+    {
+        if (cnt[x] &gt; 0) return true;
+        cnt[x]++;
+    }
+    return false;
+}
+</pre>
+</div>
+</div>
+<div class="out">one duplicate: HasDupPairs = True, HasDupCount = True
+no duplicate: HasDupPairs = False, HasDupCount = False, pairs compared = 499500</div>
+<p class="small"><code class="i">HasDupPairs</code>: <code class="i">O(n²)</code> (499500 השוואות עבור <code class="i">n=1000</code>) וזיכרון <code class="i">O(1)</code>. <code class="i">HasDupCount</code>: <code class="i">O(n + m)</code> וזיכרון <code class="i">O(m)</code> (m הוא גודל הטווח). מחליפים זיכרון בזמן; אבל זה לא מתאים אם הטווח עצום (מיליארד).</p>
+</details>
+</section>
+
+<section class="slide" id="ex64">
+<h2>תרגיל 64: זוג שסכומו S במערך ממוין <span class="lvl l4">אתגר</span></h2>
+<div class="st">
+<p>מערך ממוין בסדר עולה. כתבו <code class="i">bool HasPairSum(int[] a, int s)</code> שבודקת אם יש שני איברים (בשני מיקומים שונים) שסכומם <code class="i">s</code> בזמן <code class="i">O(n)</code> בלבד ולא <code class="i">O(n²)</code>.</p>
+<div class="out">a = {1, 3, 4, 6, 9, 12, 15}, S=18 -&gt; True
+S=2 -&gt; False
+S=10 -&gt; True
+S=30 -&gt; False</div>
+<details><summary>רמז</summary><p class="small">הציבו מצביע אחד בהתחלה ואחר בסוף. אם הסכום קטן מ־<code class="i">s</code> איזה מצביע זז? ולמה לא מפסידים פתרון?</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol64">
+<h2>פתרון תרגיל 64: זוג שסכומו S במערך ממוין</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xxs">
+static bool HasPairSum(int[] a, int s)
+{
+    int lo = 0, hi = a.Length - 1;
+    while (lo &lt; hi)
+    {
+        int t = a[lo] + a[hi];
+        if (t == s) return true;
+        if (t &lt; s) lo++;
+        else hi--;
+    }
+    return false;
+}
+</pre>
+</div>
+<div>
+<div class="out">n=2000, no pair: brute force pairs = 1999000, two pointers rounds = 1999</div>
+</div>
+</div>
+<p class="small">אם <code class="i">a[lo] + a[hi] &lt; s</code> אז <code class="i">a[lo]</code> לא יכול ליצור זוג עם אף איבר ≤ <code class="i">a[hi]</code> (כולם קטנים יותר) ← מזיזים את <code class="i">lo</code>. ואם הסכום גדול מזיזים את <code class="i">hi</code> בהיגיון הפוך. כל סבב מקרב את המצביעים: פחות מ־<code class="i">n</code> סבבים. מההרצה עבור <code class="i">n = 2000</code> בלי זוג: כוח גס 1999000 זוגות, ושני המצביעים 1999 סבבים.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n)</code> זמן ו־<code class="i">O(1)</code> זיכרון.</p>
+</details>
+</section>
+
+<section class="slide" id="ex65">
+<h2>תרגיל 65: הקבועים חשובים לגדלים קטנים <span class="lvl l2">בינוני</span></h2>
+<div class="cols wide-r">
+<div class="st">
+<p>אלגוריתם X מבצע <code class="i">100·n</code> צעדים, ואלגוריתם Y מבצע <code class="i">n²</code> צעדים. איזה מהם מהיר יותר כאשר <code class="i">n = 10</code>? ו־<code class="i">n = 1000</code>? באיזה <code class="i">n</code> הם שווים? ומה לומדים על Big-O?</p>
+<div class="out">n=10: 100n=1000  n^2=100
+n=50: 100n=5000  n^2=2500
+n=100: 100n=10000  n^2=10000
+n=200: 100n=20000  n^2=40000
+n=1000: 100n=100000  n^2=1000000</div>
+<details><summary>רמז</summary><p class="small">פתרו <code class="i">100·n = n²</code>.</p></details>
+</div>
+<details class="sol"><summary>פתרון</summary>
+<p class="small">Y מהיר יותר למספרים קטנים (<code class="i">n=10</code>: 100 לעומת 1000), והם שווים ב־<code class="i">n = 100</code>, ואחר כך X מהיר בהרבה (<code class="i">n=1000</code>: 100000 לעומת 1000000). Big-O מתאר את התנהגות הגידול רק עבור <code class="i">n</code> גדול; הוא אינו אומר מי מהיר יותר במספר קטן.</p>
+<p class="small"><b>סיבוכיות:</b> <code class="i">O(n)</code> לעומת <code class="i">O(n²)</code>.</p>
+</details>
+</div>
+
+</section>
+
+<section class="slide" id="ex66">
+<h2>תרגיל 66: עומק מחסנית הקריאות <span class="lvl l3">קשה</span></h2>
+<div class="st">
+<p>סכום <code class="i">1..n</code> בפעולה הרקורסיבית <code class="i">SumTo(n)</code>. מהו המספר המרבי של קריאות «פתוחות» בו־זמנית (עומק המחסנית) כפונקציה של <code class="i">n</code>? ומהי הסכנה כאשר <code class="i">n = 1000000</code>? ואיך נמנעים ממנה?</p>
+<details><summary>רמז</summary><p class="small">המונה <code class="i">depth</code> גדל בכניסה וקטן ביציאה; <code class="i">maxDepth</code> הוא הערך הגבוה ביותר שהגיע אליו.</p></details>
+</div>
+
+</section>
+
+<section class="slide" id="sol66">
+<h2>פתרון תרגיל 66: עומק מחסנית הקריאות</h2>
+<details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<div>
+<pre class="code xs">
+static int depth = 0, maxDepth = 0;
+static int SumTo(int n)
+{
+    depth++;
+    if (depth &gt; maxDepth) maxDepth = depth;
+    int r = 0;
+    if (n &gt; 0) r = n + SumTo(n - 1);
+    depth--;
+    return r;
+}
+</pre>
+</div>
+<div>
+<div class="out">SumTo(10) = 55, max depth = 11
+SumTo(1000) = 500500, max depth = 1001</div>
+</div>
+</div>
+<p class="small">העומק <code class="i">n + 1</code> (<code class="i">n=1000</code> ← 1001 מההרצה) ← זיכרון <code class="i">O(n)</code> על המחסנית. במיליון קריאות מחסנית הקריאות מתמלאת ומתרחשת «חריגה» (Stack Overflow) והתוכנית נעצרת — לא מריצים אותה לניסוי. הפתרון: לולאה (עומק 1, זיכרון <code class="i">O(1)</code>) או נוסחה ישירה <code class="i">n(n+1)/2</code>.</p>
+<p class="small"><b>סיבוכיות:</b> זמן <code class="i">O(n)</code>, זיכרון מחסנית <code class="i">O(n)</code>.</p>
+</details>
+</section>
+
+<section class="slide recap">
+  <h2>הצעות לשיעורי בית</h2>
+  <ul>
+    <li><span class="lvl l1">קל</span> <b>חימום:</b> 1, 3, 13, 19, 51</li>
+    <li><span class="lvl l2">בינוני</span> <b>אימון בסיסי:</b> 6, 14, 21, 33, 39, 55</li>
+    <li><span class="lvl l3">קשה</span> <b>רמת בחינה:</b> 10, 17, 28, 26, 60, 56</li>
+    <li><span class="lvl l4">אתגר</span> <b>למחוננים:</b> 31, 44, 42, 62, 64</li>
+    <li><b>דף סיבוכיות:</b> 52, 53, 54, 58, 59, 61</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 1: מספרים שלמים וספרות (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>1</td><td>סכום הריבועים</td><td><span class="lvl l1">קל</span></td><td>5</td></tr>
+<tr><td>2</td><td>מכפלת הספרות</td><td><span class="lvl l1">קל</span></td><td>6</td></tr>
+<tr><td>3</td><td>ספירת האפסים במספר</td><td><span class="lvl l1">קל</span></td><td>7</td></tr>
+<tr><td>4</td><td>האחדות בייצוג הבינארי</td><td><span class="lvl l1">קל</span></td><td>8</td></tr>
+<tr><td>5</td><td>ספרות עולות בהחלט</td><td><span class="lvl l2">בינוני</span></td><td>9</td></tr>
+<tr><td>6</td><td>המחלק המשותף הגדול ביותר (אוקלידס)</td><td><span class="lvl l2">בינוני</span></td><td>10</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 1: מספרים שלמים וספרות (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>7</td><td>צעדי קולץ</td><td><span class="lvl l2">בינוני</span></td><td>11</td></tr>
+<tr><td>8</td><td>השורש הספרתי</td><td><span class="lvl l2">בינוני</span></td><td>12</td></tr>
+<tr><td>9</td><td>כמה מספרים סכום ספרותיהם זוגי?</td><td><span class="lvl l2">בינוני</span></td><td>13</td></tr>
+<tr><td>10</td><td>מספר פלינדרום בלי מחרוזת</td><td><span class="lvl l3">קשה</span></td><td>15</td></tr>
+<tr><td>11</td><td>מפרידי אלפים</td><td><span class="lvl l3">קשה</span></td><td>17</td></tr>
+<tr><td>12</td><td>הכפל הרוסי</td><td><span class="lvl l3">קשה</span></td><td>18</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 2: הלוך וחזור</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>13</td><td>מה יודפס? הדפסה אחרי הקריאה</td><td><span class="lvl l1">קל</span></td><td>21</td></tr>
+<tr><td>14</td><td>מה יודפס? לפני ואחרי הקריאה</td><td><span class="lvl l2">בינוני</span></td><td>22</td></tr>
+<tr><td>15</td><td>הדפסת ספרות לסירוגין</td><td><span class="lvl l2">בינוני</span></td><td>23</td></tr>
+<tr><td>16</td><td>שעון חול של כוכביות</td><td><span class="lvl l3">קשה</span></td><td>24</td></tr>
+<tr><td>17</td><td>מעקב עם שתי הדפסות ושתי קריאות</td><td><span class="lvl l3">קשה</span></td><td>26</td></tr>
+<tr><td>18</td><td>סרגל המספרים</td><td><span class="lvl l3">קשה</span></td><td>28</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 3: מערכים ומחרוזות (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>19</td><td>ספירת המספרים החיוביים במערך</td><td><span class="lvl l1">קל</span></td><td>30</td></tr>
+<tr><td>20</td><td>הדפסת המערך בסדר הפוך בלי לולאה</td><td><span class="lvl l1">קל</span></td><td>31</td></tr>
+<tr><td>21</td><td>מיקום האיבר הקטן ביותר</td><td><span class="lvl l2">בינוני</span></td><td>32</td></tr>
+<tr><td>22</td><td>ספירת זוגות סמוכים שווים</td><td><span class="lvl l2">בינוני</span></td><td>33</td></tr>
+<tr><td>23</td><td>ספירת תנועות</td><td><span class="lvl l1">קל</span></td><td>34</td></tr>
+<tr><td>24</td><td>מחיקת תו ממחרוזת</td><td><span class="lvl l2">בינוני</span></td><td>36</td></tr>
+<tr><td>25</td><td>היפוך מחרוזת</td><td><span class="lvl l2">בינוני</span></td><td>37</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 3: מערכים ומחרוזות (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>26</td><td>האם זו תת־מחרוזת לפי הסדר?</td><td><span class="lvl l3">קשה</span></td><td>38</td></tr>
+<tr><td>27</td><td>פלינדרום תוך התעלמות מרווחים</td><td><span class="lvl l3">קשה</span></td><td>39</td></tr>
+<tr><td>28</td><td>דחיסת מחרוזת לפי חזרות רצופות</td><td><span class="lvl l3">קשה</span></td><td>41</td></tr>
+<tr><td>29</td><td>מופע ראשון במערך ממוין</td><td><span class="lvl l3">קשה</span></td><td>43</td></tr>
+<tr><td>30</td><td>מיזוג שני מערכים ממוינים</td><td><span class="lvl l3">קשה</span></td><td>45</td></tr>
+<tr><td>31</td><td>חלוקת מערך לשתי קבוצות בעלות סכום שווה</td><td><span class="lvl l4">אתגר</span></td><td>47</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 4: קריאה כפולה והדדית (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>32</td><td>סדרה עם שני איברים קודמים</td><td><span class="lvl l1">קל</span></td><td>50</td></tr>
+<tr><td>33</td><td>עלייה במדרגות בצעד או בשני צעדים</td><td><span class="lvl l2">בינוני</span></td><td>52</td></tr>
+<tr><td>34</td><td>מסלולים ברשת</td><td><span class="lvl l2">בינוני</span></td><td>53</td></tr>
+<tr><td>35</td><td>משולש פסקל</td><td><span class="lvl l2">בינוני</span></td><td>55</td></tr>
+<tr><td>36</td><td>מגדלי האנוי</td><td><span class="lvl l3">קשה</span></td><td>56</td></tr>
+<tr><td>37</td><td>כל תת־הקבוצות</td><td><span class="lvl l3">קשה</span></td><td>58</td></tr>
+<tr><td>38</td><td>מחרוזות בינאריות בלי שני אחדים סמוכים</td><td><span class="lvl l3">קשה</span></td><td>60</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 4: קריאה כפולה והדדית (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>39</td><td>מעקב אחר שתי פעולות הדדיות</td><td><span class="lvl l2">בינוני</span></td><td>62</td></tr>
+<tr><td>40</td><td>סכום ספרות לסירוגין</td><td><span class="lvl l2">בינוני</span></td><td>64</td></tr>
+<tr><td>41</td><td>מחרוזת שבה a ו־b מתחלפים</td><td><span class="lvl l3">קשה</span></td><td>66</td></tr>
+<tr><td>42</td><td>סדרות נקבה וזכר</td><td><span class="lvl l4">אתגר</span></td><td>68</td></tr>
+<tr><td>43</td><td>יצירת כל הסוגריים המאוזנים</td><td><span class="lvl l4">אתגר</span></td><td>70</td></tr>
+<tr><td>44</td><td>בעיית יוספוס</td><td><span class="lvl l4">אתגר</span></td><td>72</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 5: פיבונאצ׳י, אקרמן וקרוביהם</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>45</td><td>פיבונאצ׳י עם שני צוברים</td><td><span class="lvl l2">בינוני</span></td><td>75</td></tr>
+<tr><td>46</td><td>כמה קריאות בפיבונאצ׳י הנאיבית?</td><td><span class="lvl l3">קשה</span></td><td>77</td></tr>
+<tr><td>47</td><td>מחיבור לחזקה ברקורסיה</td><td><span class="lvl l2">בינוני</span></td><td>79</td></tr>
+<tr><td>48</td><td>פונקציית היפר: הכללה של חיבור, כפל וחזקה</td><td><span class="lvl l4">אתגר</span></td><td>81</td></tr>
+<tr><td>49</td><td>ייצוג צקנדורף בפיבונאצ׳י</td><td><span class="lvl l4">אתגר</span></td><td>83</td></tr>
+<tr><td>50</td><td>סדרה בסגנון אקרמן</td><td><span class="lvl l3">קשה</span></td><td>85</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 6: סיבוכיות זמן ריצה Big-O (1/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>51</td><td>כמה פעמים מתבצע הגוף? ארבע לולאות</td><td><span class="lvl l1">קל</span></td><td>88</td></tr>
+<tr><td>52</td><td>סדרו את סדרי הגודל</td><td><span class="lvl l1">קל</span></td><td>89</td></tr>
+<tr><td>53</td><td>לולאה פנימית שתלויה בחיצונית</td><td><span class="lvl l2">בינוני</span></td><td>90</td></tr>
+<tr><td>54</td><td>לולאה פנימית שמוכפלת</td><td><span class="lvl l2">בינוני</span></td><td>91</td></tr>
+<tr><td>55</td><td>לולאה שמחלקת ב־10</td><td><span class="lvl l2">בינוני</span></td><td>92</td></tr>
+<tr><td>56</td><td>בדיקת ראשוניות ולולאת השורש הריבועי</td><td><span class="lvl l3">קשה</span></td><td>93</td></tr>
+<tr><td>57</td><td>חיפוש לינארי: מקרה טוב, גרוע וממוצע</td><td><span class="lvl l2">בינוני</span></td><td>95</td></tr>
+<tr><td>58</td><td>כמה סבבים דורש החיפוש הבינארי?</td><td><span class="lvl l2">בינוני</span></td><td>96</td></tr>
+</table>
+</section>
+
+<section class="slide">
+  <h2>אינדקס פרק 6: סיבוכיות זמן ריצה Big-O (2/2)</h2>
+<table class="small">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th><th>שקף</th></tr>
+<tr><td>59</td><td>שתי קריאות על החצי לעומת קריאה אחת</td><td><span class="lvl l3">קשה</span></td><td>98</td></tr>
+<tr><td>60</td><td>לולאה בתוך פעולה רקורסיבית</td><td><span class="lvl l3">קשה</span></td><td>100</td></tr>
+<tr><td>61</td><td>שלוש קריאות בכל פעם</td><td><span class="lvl l3">קשה</span></td><td>102</td></tr>
+<tr><td>62</td><td>העלות הנסתרת ב־Substring</td><td><span class="lvl l4">אתגר</span></td><td>103</td></tr>
+<tr><td>63</td><td>האם יש חזרה במערך? שני פתרונות</td><td><span class="lvl l3">קשה</span></td><td>105</td></tr>
+<tr><td>64</td><td>זוג שסכומו S במערך ממוין</td><td><span class="lvl l4">אתגר</span></td><td>107</td></tr>
+<tr><td>65</td><td>הקבועים חשובים לגדלים קטנים</td><td><span class="lvl l2">בינוני</span></td><td>109</td></tr>
+<tr><td>66</td><td>עומק מחסנית הקריאות</td><td><span class="lvl l3">קשה</span></td><td>110</td></tr>
+</table>
+</section>
+
+</body>
+</html>

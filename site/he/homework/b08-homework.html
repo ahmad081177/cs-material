@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B08 בעיות מתמטיות עם תנאים</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b08-math-problems.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: בעיות מתמטיות עם תנאים ו־<code>Math</code></h1>
+    <div class="sub">שיעור B08 · שאלון 899371 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מה יודפס? פעולות <code>Math</code> <span class="lvl l1">קל</span> <span class="type">ביטוי</span></div>
+  כתבו מה <code>Console.WriteLine(...)</code> מדפיסה עבור כל ביטוי:
+  <div class="two">
+    <div>(א) <code>Math.Sqrt(49) + Math.Pow(2, 3)</code><br>(ב) <code>Math.Max(-4, Math.Abs(-9)) % 4</code><br>(ג) <code>Math.Round(10.0 / 3, 2)</code></div>
+    <div>(ד) <code>Math.Min(7 / 2, 3.4)</code><br>(ה) <code>Math.Abs(3 - 8) * 2</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>7 + 8</code> ← <code>15</code> · (ב) <code>Math.Max(-4, 9) = 9</code> ו־<code>9 % 4</code> ← <code>1</code> · (ג) <code>3.33</code> · (ד) <code>7 / 2</code> חילוק שלמים = 3, ו־<code>Math.Min(3, 3.4)</code> ← <code>3</code> · (ה) <code>10</code>.
+    <br><span class="note">שימו לב ב־(ד): חילוק השלמים מתבצע <b>לפני</b> הקריאה ל־<code>Math.Min</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">עלות המשלוח <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>double cost;
+if (w &lt;= 0)
+    cost = -1;
+else if (w &lt;= 2)
+    cost = 15;
+else if (w &lt;= 10)
+    cost = 15 + (w - 2) * 4;
+else
+    cost = 50;
+Console.WriteLine(cost);</pre>
+    <table class="tr"><tr><th>w</th><th>התנאי הנכון הראשון</th><th>מה שהודפס</th></tr><tr><td>2</td><td></td><td></td></tr><tr><td>2.5</td><td></td><td></td></tr><tr><td>10</td><td></td><td></td></tr><tr><td>12</td><td></td><td></td></tr><tr><td>0</td><td></td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>w</th><th>התנאי הנכון הראשון</th><th>מה שהודפס</th></tr>
+      <tr><td>2</td><td>w &lt;= 2</td><td>15</td></tr>
+      <tr><td>2.5</td><td>w &lt;= 10</td><td>17</td></tr>
+      <tr><td>10</td><td>w &lt;= 10</td><td>47</td></tr>
+      <tr><td>12</td><td>else</td><td>50</td></tr>
+      <tr><td>0</td><td>w &lt;= 0</td><td>-1</td></tr></table>
+    <span class="note">2.5 ← <code>15 + 0.5 * 4 = 17</code>, ו־10 ← <code>15 + 8 * 4 = 47</code>. הערכים 2 ו־10 הם ערכי קצה.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">כתבו ביטוי בוליאני <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  (א) המספר <code>n</code> מתחלק ב־3 ואינו מתחלק ב־9.<br>
+  (ב) רק אחד מהמספרים <code>a</code> ו־<code>b</code> שלילי (לא שניהם).<br>
+  (ג) המספר <code>c</code> גדול ממש משני המספרים <code>a</code> ו־<code>b</code>.
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>n % 3 == 0 &amp;&amp; n % 9 != 0</code><br>
+    (ב) <code>(a &lt; 0 &amp;&amp; b &gt;= 0) || (a &gt;= 0 &amp;&amp; b &lt; 0)</code><br>
+    (ג) <code>c &gt; a &amp;&amp; c &gt; b</code> (ולא כותבים <code>c &gt; a &amp;&amp; b</code>).
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">הגדול והקטן <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int big = Math.Max(a, b);
+int small = Math.Min(a, b);
+int r;
+if (big % small == 0)
+    r = big / small;
+else
+    r = big % small;
+if (r &gt; 3)
+    r = r - 3;
+Console.WriteLine(r);</pre>
+    <div>
+      (א) השלימו את הטבלה (<code>a</code> ו־<code>b</code> חיוביים):
+      <table class="tr"><tr><th>a, b</th><th>big</th><th>small</th><th>r לפני ה־if האחרון</th><th>מה שהודפס</th></tr>
+        <tr><td>6, 42</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>17, 5</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>13, 13</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>8, 27</td><td></td><td></td><td></td><td></td></tr></table>
+      (ב) האם ייתכן שיודפס <code>0</code>? נמקו.
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>a, b</th><th>big</th><th>small</th><th>r לפני ה־if האחרון</th><th>מה שהודפס</th></tr>
+      <tr><td>6, 42</td><td>42</td><td>6</td><td>7</td><td>4</td></tr>
+      <tr><td>17, 5</td><td>17</td><td>5</td><td>2</td><td>2</td></tr>
+      <tr><td>13, 13</td><td>13</td><td>13</td><td>1</td><td>1</td></tr>
+      <tr><td>8, 27</td><td>27</td><td>8</td><td>3</td><td>3</td></tr></table>
+    (ב) לא. אם <code>small</code> מחלק את <code>big</code> אז <code>r = big / small</code> לא קטן מ־1. אחרת השארית <code>big % small</code> לא קטנה מ־1. וכאשר <code>r &gt; 3</code> <code>r - 3</code> הופך לפחות לאחד.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הקוד עושה? <span class="lvl l2">בינוני</span> <span class="type">מהי מטרת הקוד</span></div>
+  <div class="two">
+<pre>int q = x / k;
+if (x % k != 0)
+    q++;
+Console.WriteLine(q);</pre>
+    <div><code>x</code> הוא מספר התלמידים ו־<code>k</code> הוא מספר המושבים באוטובוס (שניהם חיוביים).<br>(א) מה יודפס אם <code>x=50, k=12</code>? ואם <code>x=48, k=12</code>? ואם <code>x=5, k=12</code>?<br>(ב) מהי מטרת הקוד?<br>(ג) מדוע לא כותבים פשוט <code>x / k + 1</code>?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>50 / 12 = 4</code> והשארית 2 ← <code>5</code> · <code>48 / 12 = 4</code> והשארית 0 ← <code>4</code> · <code>5 / 12 = 0</code> והשארית 5 ← <code>1</code>.<br>
+    (ב) מדפיס את <b>מספר האוטובוסים הקטן ביותר</b> שמספיק להסעת כל התלמידים (החילוק מעוגל כלפי מעלה).<br>
+    (ג) כי הוא טועה כאשר החילוק ללא שארית: עבור <code>48, 12</code> נותן 5 במקום 4.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">הציון הסופי <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  המשתמש מקליד את ציון הבחינה <code>e</code> ואת ציון הפרויקט <code>p</code> (שני מספרים שלמים מ־0 עד 100). הציון הסופי הוא 70% מהבחינה ו־30% מהפרויקט, <b>אלא אם</b> ציון הבחינה נמוך מ־45: אז הציון הסופי הוא ציון הבחינה עצמו. הדפיסו את הציון הסופי ואז <code>pass</code> אם הוא 55 או יותר, ואחרת <code>fail</code>.
+  <br><span class="note">דוגמאות: <code>80, 90 ← 83 pass</code> · <code>40, 100 ← 40 fail</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>int e = int.Parse(Console.ReadLine());
+int p = int.Parse(Console.ReadLine());
+double grade;
+if (e &lt; 45)
+    grade = e;
+else
+    grade = (7 * e + 3 * p) / 10.0;
+if (grade &gt;= 55)
+    Console.WriteLine(grade + " pass");
+else
+    Console.WriteLine(grade + " fail");</pre>
+    <span class="note">כותבים <code>/ 10.0</code> כדי שהחילוק לא יהיה חילוק שלמים. בדיקות: <code>50, 70 ← 56 pass</code> · <code>45, 60 ← 49.5 fail</code> (45 הוא ערך קצה: לא נחשב נמוך מ־45).</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את השגיאה ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  (א) המשתנים <code>a, b, c</code> מטיפוס <code>int</code>: <code>double avg = (a + b + c) / 3;</code><br>
+  (ב) <code>double x1 = (-b + Math.Sqrt(d)) / 2 * a;</code> (הפתרון הראשון של המשוואה הריבועית)<br>
+  (ג) נדרש להדפיס <code>four</code> לכפולות של 4, ו־<code>even</code> לשאר המספרים הזוגיים:
+<pre>if (n % 2 == 0) Console.WriteLine("even");
+else if (n % 4 == 0) Console.WriteLine("four");</pre>
+  (ד) <code>int r = Math.Sqrt(n);</code>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) שגיאה לוגית: חילוק שלמים. עבור <code>4, 5, 8</code> נותן 5 במקום <code>5.666…</code>. התיקון: <code>/ 3.0</code>.<br>
+    (ב) שגיאה לוגית: <code>/ 2 * a</code> מחלקת ב־2 ואז מכפילה ב־<code>a</code>. התיקון: <code>/ (2 * a)</code>. (השגיאה לא מתגלה כאשר <code>a = 1</code>, ולכן בודקים גם <code>a = 2</code>.)<br>
+    (ג) שגיאה לוגית: כל כפולה של 4 היא זוגית, ולכן היא נכנסת לענף הראשון ולעולם לא מגיעה ל־<code>four</code>. התיקון: בודקים קודם את <code>n % 4 == 0</code> (הספציפי קודם).<br>
+    (ד) שגיאת קומפילציה: <code>Math.Sqrt</code> מחזירה <code>double</code>. התיקון: <code>int r = (int)Math.Sqrt(n);</code> או <code>double r = Math.Sqrt(n);</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">הזווית בין מחוגי השעון <span class="lvl l3">קשה</span> <span class="type">כתיבה + בדיקה</span></div>
+  המשתמש מקליד את השעה <code>h</code> (מ־0 עד 23) ואת הדקות <code>m</code> (מ־0 עד 59). מחוג הדקות נע 6 מעלות בדקה, ומחוג השעות 30 מעלות בשעה ו־0.5 מעלה בדקה. הדפיסו את הזווית <b>הקטנה</b> בין המחוגים (מ־0 עד 180). ואז כתבו מה יודפס עבור <code>3:00</code>, <code>9:00</code>, <code>12:30</code>, <code>2:20</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>double hourAngle = (h % 12) * 30 + m * 0.5;
+double minAngle = m * 6;
+double diff = Math.Abs(hourAngle - minAngle);
+if (diff &gt; 180)
+    diff = 360 - diff;
+Console.WriteLine(diff);</pre>
+    <span class="note"><code>3:00 ← 90</code> · <code>9:00</code>: ההפרש 270 ← <code>90</code> · <code>12:30</code>: <code>h % 12 = 0</code>, השעות 15 והדקות 180 ← <code>165</code> · <code>2:20</code>: 70 מול 120 ← <code>50</code>. ובדיקת קצה: <code>18:00 ← 180</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">מצאו קלט <span class="lvl l3">קשה</span> <span class="type">מעקב לאחור</span></div>
+  <div class="two">
+<pre>int m = Math.Max(a, Math.Max(b, c));
+int rest = a + b + c - m;
+if (rest &lt;= m)
+    Console.WriteLine("none");
+else if (a == b &amp;&amp; b == c)
+    Console.WriteLine("equal");
+else if (2 * m * m == a * a + b * b + c * c)
+    Console.WriteLine("right");
+else
+    Console.WriteLine("other");</pre>
+    <div>(א) הציעו שלושה מספרים חיוביים <code>a, b, c</code> כך שיודפס כל אחד מ: <code>none</code>, <code>equal</code>, <code>right</code>, <code>other</code>.<br>(ב) מה יודפס עבור <code>1, 2, 3</code>? ולמה זה נכון מבחינה גאומטרית?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) למשל: <code>none</code>: <code>1, 2, 5</code> · <code>equal</code>: <code>4, 4, 4</code> · <code>right</code>: <code>6, 8, 10</code> (<code>2 * 100 = 36 + 64 + 100</code>) · <code>other</code>: <code>4, 5, 6</code> (<code>72 ≠ 77</code>).<br>
+    (ב) <code>m = 3</code> ו־<code>rest = 3</code>, והתנאי <code>3 &lt;= 3</code> מתקיים ← <code>none</code>. שתי הצלעות הקצרות יחד שוות לארוכה ולכן לא נוצר משולש (ערך קצה).
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">המספר הגדול והקטן מאותן ספרות <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  המשתנה <code>int n</code> הוא מספר בן שלוש ספרות. הדפיסו את המספר <b>הגדול</b> ביותר בן שלוש ספרות שנבנה מספרותיו, ואת המספר <b>הקטן</b> ביותר בן שלוש ספרות שנבנה מהן (שאינו מתחיל ב־0), ואת ההפרש ביניהם. בלי לולאות.
+  <span class="note">דוגמאות: <code>382 ← 832 238 594</code> · <code>507 ← 750 507 243</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>int h = n / 100;
+int t = n / 10 % 10;
+int u = n % 10;
+int max = Math.Max(h, Math.Max(t, u));
+int min = Math.Min(h, Math.Min(t, u));
+int mid = h + t + u - max - min;
+int large = max * 100 + mid * 10 + min;
+int small;
+if (min != 0)
+    small = min * 100 + mid * 10 + max;
+else if (mid != 0)
+    small = mid * 100 + max;      // mid, 0, max
+else
+    small = max * 100;            // two zeros
+Console.WriteLine(large + " " + small + " " + (large - small));</pre>
+    <span class="note">בדיקות: <code>900 ← 900 900 0</code> · <code>110 ← 110 101 9</code>. לידיעה: אם חוזרים על הפעולה על ההפרש (594 ← <code>954 - 459 = 495</code>) מגיעים ל־495 ונשארים בו.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מתוכן שתי שאלות מעקב עם טבלה, שאלה על «מהי מטרת הקוד», שאלת שגיאות, ושאלת «מצאו קלט». כל השאלות חדשות ואינן מהשקופיות של השיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

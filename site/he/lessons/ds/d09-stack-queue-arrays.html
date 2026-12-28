@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מימוש מחסנית ותור באמצעות מערך</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="9">
+<meta name="lesson:id" content="D09">
+<meta name="lesson:unit" content="ds-3">
+<meta name="lesson:summary" content="מה בתוך המחסנית והתור: מימוש באמצעות מערך ומונה, הגדלת המערך, תור מעגלי, תור משתי מחסניות, והשוואה ביעילות בין המימושים.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>מימוש מחסנית ותור באמצעות מערך</h1>
+  <div class="sub">מה יש בתוך הקופסה? בונים בעצמנו מחסנית ותור ממערך</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D09</span></div>
+</section>
+
+<section class="slide">
+  <h2>השתמשנו הרבה ב־<span class="en">Stack</span> וב־<span class="en">Queue</span>... אז מי כתב אותם?</h2>
+  <pre class="code sm">
+Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+st.Push(5);
+st.Push(8);
+Console.WriteLine(st.Pop());
+  </pre>
+  <p class="fragment">אנחנו לא יודעים איך הערכים מאוחסנים בתוך <code class="i">st</code>, ואין צורך לדעת: מספיק לדעת מהן <b>הפעולות</b> המותרות.</p>
+  <div class="callout fragment"><b class="h">היום</b>פותחים את הקופסה וכותבים בעצמנו מחלקות עם אותן פעולות, וכל מה שצריך: <b>מערך</b> ומונה. וזה מופיע בבחינה בנוסח: מחלקה שתכונתה מערך, וכתבו בה פעולה או עקבו אחר תוכן המערך.</div>
+</section>
+
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הבחנה בין <b>הממשק</b> (מה הפעולות עושות) ל<b>מימוש</b> (איך הנתונים מאוחסנים).</li>
+    <li class="fragment">מימוש <span class="term">מחסנית<span class="en">Stack</span></span> באמצעות מערך ומונה, ומעקב אחר תוכן המערך וערך המונה.</li>
+    <li class="fragment">הבנת הגדלת המערך כשהוא מתמלא (הוספה קבועה או הכפלה) וכתיבת פעולות נוספות בתוך המחלקה.</li>
+    <li class="fragment">מימוש <span class="term">תור<span class="en">Queue</span></span> באמצעות מערך: הזזה נאיבית, ותור מעגלי <span class="tag">מתקדם</span>, ותור משתי מחסניות.</li>
+    <li class="fragment">השוואת המימושים ביעילות (<b class="en">O(1)</b> לעומת <b class="en">O(n)</b>).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>הממשק והמימוש</h2>
+  <div class="flow">
+    <div class="st">התוכנית שלנו<small>קוראת ל-Push / Pop</small></div><div class="ar">←</div>
+    <div class="st cur">הממשק<small>Interface: שמות הפעולות ומה הן עושות</small></div><div class="ar">←</div>
+    <div class="st">המימוש<small>Implementation: מערך? או משהו אחר?</small></div>
+  </div>
+  <ul>
+    <li class="fragment"><b>הממשק</b> אינו משתנה: <code class="i">IsEmpty / Push / Pop / Top</code> למחסנית, ו־<code class="i">IsEmpty / Insert / Remove / Head</code> לתור.</li>
+    <li class="fragment"><b>המימוש</b> יכול להשתנות בלי שהתוכנית תרגיש בכך, כל עוד הפעולות מחזירות אותן תוצאות.</li>
+    <li class="fragment">התכונות במחלקה הן <b>פרטיות</b> (<code class="i">private</code>): רק קוד המחלקה ניגש אליהן (הכמסה, B20).</li>
+  </ul>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>מחסנית באמצעות מערך</h2>
+</section>
+
+<section class="slide">
+  <h2>הרעיון: מערך + מונה</h2>
+  <p class="small">מקצים מערך <code class="i">data</code> ושומרים מונה <code class="i">count</code> = מספר האיברים שיש בפועל. התחתית בתא 0 וראש המחסנית בתא <code class="i">count - 1</code>.</p>
+  <div data-array="4,7,1,0,0" data-name="data" data-hl="0,1,2" data-dim="3,4" data-tags="2:Top,3:count"></div>
+  <ul>
+    <li class="fragment"><code class="i">count == 0</code> ← המחסנית ריקה. <code class="i">count == data.Length</code> ← מלאה.</li>
+    <li class="fragment">התא שיקבל את האיבר החדש הוא <code class="i">data[count]</code>.</li>
+    <li class="fragment">הראש הוא <code class="i">data[count - 1]</code>. כאן <code class="i">count = 3</code> ולכן הראש <code class="i">1</code>.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>המחלקה <span class="en">ArrayStack</span>: המבנה</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-3|5-9|10">
+class ArrayStack
+{
+    private int[] data;
+    private int count;
+
+    public ArrayStack(int capacity)
+    {
+        data = new int[capacity];
+        count = 0;
+    }
+    public bool IsEmpty() { return count == 0; }
+    ...
+}
+    </pre>
+    <div>
+      <p class="fragment">התכונות פרטיות: המערך והמונה.</p>
+      <p class="fragment">הפעולה הבונה יוצרת את המערך בקיבולת הנדרשת, ומתחילה בלי איברים.</p>
+      <div class="callout warn fragment"><b class="h">קיבולת קבועה</b>גודל המערך אינו משתנה אחרי יצירתו (B15). לכן המחסנית הזו <b>מוגבלת</b>. נראה מה קורה כשהיא מתמלאת.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>הפעולות: <span class="en">Push</span> ו־<span class="en">Pop</span> ו־<span class="en">Top</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="1-5|6-9|10-13" data-caps="Push: כותבים בתא הפנוי data[count] ואז מגדילים את המונה|Top: קוראים את הראש data[count-1] ולא משנים דבר|Pop: מקטינים קודם את המונה ואז data[count] הוא הראש הקודם, ומחזירים אותו">
+public void Push(int v)
+{
+    data[count] = v;
+    count++;
+}
+public int Top()
+{
+    return data[count - 1];
+}
+public int Pop()
+{
+    count--;
+    return data[count];
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">כולן <code class="i">O(1)</code></b>מספר קטן של צעדים בלי קשר למספר האיברים.</div>
+      <div class="callout warn fragment"><b class="h">הסדר חשוב</b>ב־<code class="i">Push</code>: כתבו ואז הגדילו. וב־<code class="i">Pop</code>: הקטינו ואז קראו.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מעקב: קיבולת 5</h2>
+  <table class="trace sm">
+    <tr><th>הפעולה</th><th>תוכן data (כל התאים)</th><th>count</th><th>מחזירה</th></tr>
+    <tr><td class="ltr">new ArrayStack(5)</td><td class="ltr">[0,0,0,0,0]</td><td>0</td><td>–</td></tr>
+    <tr><td class="ltr">Push(4)</td><td class="ltr">[4,0,0,0,0]</td><td class="chg">1</td><td>–</td></tr>
+    <tr><td class="ltr">Push(7)</td><td class="ltr">[4,7,0,0,0]</td><td class="chg">2</td><td>–</td></tr>
+    <tr><td class="ltr">Push(1)</td><td class="ltr">[4,7,1,0,0]</td><td class="chg">3</td><td>–</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,1,0,0]</td><td class="chg">2</td><td class="ltr">1</td></tr>
+    <tr><td class="ltr">Push(9)</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">3</td><td>–</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">2</td><td class="ltr">9</td></tr>
+    <tr><td class="ltr">Pop()</td><td class="ltr">[4,7,9,0,0]</td><td class="chg">1</td><td class="ltr">7</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>הערה חשובה: <span class="en">Pop</span> לא מוחקת את הערך</h2>
+  <div data-array="4,7,9,0,0" data-name="data" data-hl="0" data-dim="1,2,3,4" data-tags="1:count"></div>
+  <p class="small">אחרי הטבלה הקודמת: <code class="i">count = 1</code>, ולכן במחסנית איבר אחד (4) בלבד. התאים 7 ו־9 עדיין במערך, אבל הם <b>מחוץ למחסנית</b> כי <code class="i">count</code> לא מגיעה אליהם.</p>
+  <div class="callout ok fragment"><b class="h">למה לא מוחקים אותם?</b>אין צורך: ה־<code class="i">Push</code> הראשון כותב עליהם. מה שקובע את המחסנית הוא <code class="i">count</code> ולא תוכן המערך. (בשאלת מעקב: כתבו את המערך כולו ואז סמנו את <code class="i">count</code>.)</div>
+</section>
+
+<section class="slide">
+  <h2>מחסנית מלאה וריקה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+ArrayStack t = new ArrayStack(2);
+t.Push(1);
+t.Push(2);
+t.Push(3);   // full!
+      </pre>
+      <div class="out fragment">IndexOutOfRangeException</div>
+      <pre class="code xs fragment">
+ArrayStack u = new ArrayStack(3);
+u.Pop();     // empty!
+      </pre>
+      <div class="out fragment">IndexOutOfRangeException   (and count == -1 !)</div>
+    </div>
+    <div>
+      <p class="small fragment">השגיאה השנייה גרועה יותר: התוכנית נעצרה אבל <code class="i">count</code> הפך ל־<b>-1</b>, ולכן המחלקה נהייתה פגומה.</p>
+      <div class="callout fragment"><b class="h">הגנה</b>בבחינה מניחים שהפעולות נקראות כראוי. להגנה בודקים לפני השינוי:</div>
+      <pre class="code xs fragment">
+public int Pop()
+{
+    if (count == 0)
+        throw new Exception("empty");
+    count--;
+    return data[count];
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מחסנית שגדלה כשהיא מתמלאת <span class="tag">מתקדם</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5|6-9|10-12" data-caps="אם המערך התמלא...|יוצרים מערך כפול בגודלו|מעתיקים את האיברים למערך החדש|מחליפים את המערך, ואז ממשיכים בהכנסה כרגיל">
+public void Push(int v)
+{
+    if (count == data.Length)
+    {
+        int[] bigger = new int[data.Length * 2];
+        for (int i = 0; i &lt; count; i++)
+            bigger[i] = data[i];
+        data = bigger;
+    }
+    data[count] = v;
+    count++;
+}
+    </pre>
+    <div>
+      <p class="small">התחלנו בקיבולת 2 והכנסנו 9 ערכים. הקיבולת אחרי כל <code class="i">Push</code> (הורצה):</p>
+      <div class="out fragment">2 2 4 4 8 8 8 8 16</div>
+      <p class="small fragment">ההעתקה עולה <b class="en">O(n)</b> אבל קורית לעיתים רחוקות (ב־2 וב־4 וב־8 וב־16...), ולכן רוב ה־<code class="i">Push</code> נשאר <b class="en">O(1)</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide enrich">
+  <h2>מחסנית המורה הכללית: <span class="en">MyStack&lt;T&gt;</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+class MyStack&lt;T&gt;
+{
+    private static readonly int DEFAULT_SIZE = 32;
+    private static readonly int INCREASE_BY = 32;
+    private T[] data;
+    private int index;   // top position, -1 = empty
+
+    public MyStack()
+    {
+        data = new T[DEFAULT_SIZE];
+        index = -1;
+    }
+    public bool IsEmpty() { return index == -1; }
+    ...
+}
+    </pre>
+    <pre class="code xxs">
+public T Top()
+{
+    if (index &lt; 0)
+        throw new InvalidOperationException(
+            "Error: access empty stack");
+    return data[index];
+}
+public T Pop()
+{
+    if (index &lt; 0)
+        throw new InvalidOperationException(
+            "Error: Trying to remove from empty stack");
+    return data[index--];
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small"><b>ההבדל מ־<code class="i" dir="ltr">ArrayStack</code>:</b> המשתנה <code class="i" dir="ltr">index</code> הוא מיקום הראש, כלומר <code class="i" dir="ltr">count - 1</code> (ובמחסנית ריקה <code class="i" dir="ltr">-1</code>). <code class="i" dir="ltr">T</code> הוא טיפוס כללי ולכן המחלקה מתאימה למספרים ולמחרוזות. ולקבועי הקיבולת יש שמות במקום «מספרים קסומים». <code class="i" dir="ltr">Pop</code> על מחסנית ריקה זורקת חריגה עם הודעה (הרצה אמיתית).</span></div>
+</section>
+
+<section class="slide enrich">
+  <h2><span class="en">Push</span> עם הגדלת הקיבולת בכמות קבועה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+public void Push(T t)
+{
+    if (index == data.Length - 1)
+        IncreaseData();
+    data[++index] = t;
+}
+private void IncreaseData()
+{
+    T[] temp = new T[data.Length + INCREASE_BY];
+    for (int i = 0; i &lt; data.Length; i++)
+        temp[i] = data[i];
+    data = temp;
+}
+    </pre>
+    <table class="trace xs">
+      <tr><th>Push</th><th>הגודל</th><th>הקיבולת</th><th>הועתקו עד כה</th></tr>
+      <tr><td>10</td><td>1</td><td>3</td><td>0</td></tr>
+      <tr><td>20</td><td>2</td><td>3</td><td>0</td></tr>
+      <tr><td>30</td><td>3</td><td>3</td><td>0</td></tr>
+      <tr><td>40</td><td>4</td><td class="chg">6</td><td class="chg">3</td></tr>
+      <tr><td>50</td><td>5</td><td>6</td><td>3</td></tr>
+      <tr><td>60</td><td>6</td><td>6</td><td>3</td></tr>
+      <tr><td>70</td><td>7</td><td class="chg">9</td><td class="chg">9</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><span class="small"><code class="i" dir="ltr">++index</code> מגדילה ואז כותבת בתא החדש. הטבלה למחסנית שמתחילה בקיבולת 3 ומגדילה ב־3 (במקום 32) כדי לראות את ההגדלה במהירות; מילוי המערך קורא ל־<code class="i" dir="ltr">IncreaseData</code> שמעתיקה את כל האיברים: <code class="i" dir="ltr">O(n)</code> באותה פעם בלבד.</span></div>
+</section>
+
+<section class="slide enrich">
+  <h2>הוספה קבועה או הכפלה? כמה העתקות מתבצעות <span class="tag">העשרה</span></h2>
+  <p class="small">מתחילים בקיבולת 32 ומבצעים <code class="i" dir="ltr">n</code> פעם <code class="i" dir="ltr">Push</code>. מספר העתקות האיברים הכולל (מהרצה אמיתית):</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th>הוספה של 32 בכל פעם</th><th>הכפלת הקיבולת</th></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">192</td><td class="ltr">96</td></tr>
+    <tr class="fragment"><td class="ltr">1,000</td><td class="ltr">15,872</td><td class="ltr">992</td></tr>
+    <tr class="fragment"><td class="ltr">10,000</td><td class="ltr">1,562,496</td><td class="ltr">16,352</td></tr>
+  </table>
+  <div class="callout ok fragment"><span class="small">מ־<code class="i" dir="ltr">n = 1,000</code> ל־<code class="i" dir="ltr">n = 10,000</code> עלו ההעתקות של «הוספה של 32» בערך פי 100, כלומר <code class="i" dir="ltr">O(n²)</code> לסכום <code class="i" dir="ltr">Push</code> הסדרה. לעומת זאת ההעתקות של ההכפלה נשארו קרובות ל־<code class="i" dir="ltr">n</code> כלומר <code class="i" dir="ltr">O(n)</code>. ו־<code class="i" dir="ltr">Push</code> היחידה במקרה הגרוע <code class="i" dir="ltr">O(n)</code>, כפי שכתב המורה בהערה <code class="i" dir="ltr">Push</code></span></div>
+</section>
+
+<section class="slide enrich">
+  <h2>תרגיל: הוסיפו פעולות בתוך <span class="en">MyStack</span> <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+public int Size() { return index + 1; }
+public void Clear() { index = -1; }
+public bool Contains(T v)
+{
+    for (int i = 0; i &lt;= index; i++)
+        if (data[i].Equals(v))
+            return true;
+    return false;
+}
+public T SecondTop()
+{
+    if (index &lt; 1)
+        throw new InvalidOperationException(
+            "Error: fewer than two items");
+    return data[index - 1];
+}
+    </pre>
+    <ul class="small">
+      <li class="fragment"><code class="i" dir="ltr">Size</code> ו־<code class="i" dir="ltr">Clear</code>: <code class="i" dir="ltr">O(1)</code>. אין צורך ב־<code class="i" dir="ltr">Pop</code> שוב ושוב: מספיק לשנות את <code class="i" dir="ltr">index</code>.</li>
+      <li class="fragment"><code class="i" dir="ltr">Contains</code>: מעבר על המערך מ־0 עד <code class="i" dir="ltr">index</code> (לא נוגעים במחסנית): <code class="i" dir="ltr">O(n)</code>. משווים ל־<code class="i" dir="ltr">Equals</code> כי <code class="i" dir="ltr">T</code> כללי.</li>
+      <li class="fragment"><code class="i" dir="ltr">SecondTop</code>: האיבר מתחת לראש בלי מחיקה. על מחסנית עם איבר אחד זורקת חריגה.</li>
+      <li class="fragment">הרצה אמיתית אחרי 7 פעמים <code class="i" dir="ltr">Push</code> (10 עד 70): <code class="i" dir="ltr">SecondTop</code> ← 60, <code class="i" dir="ltr">Contains(30)</code> ← <code class="i" dir="ltr">true</code>, <code class="i" dir="ltr">Contains(35)</code> ← <code class="i" dir="ltr">false</code>, ואחרי <code class="i" dir="ltr">Clear</code> המחסנית ריקה.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>תור באמצעות מערך</h2>
+</section>
+
+<section class="slide">
+  <h2>הניסיון הנאיבי: <span class="en">Remove</span> מזיזה את כל האיברים</h2>
+  <div class="cols">
+    <pre class="code xs">
+public int Remove()
+{
+    int v = data[0];
+    for (int i = 1; i &lt; size; i++)
+        data[i - 1] = data[i];
+    size--;
+    return v;
+}
+    </pre>
+    <div>
+      <p class="small">האיבר הראשון תמיד בתא 0, ולכן אחרי מחיקתו מזיזים את השאר תא אחד שמאלה.</p>
+      <div data-array="1,2,3,4" data-name="data"></div>
+      <div data-array="2,3,4,4" data-name="data" data-hl="0,1,2" class="fragment"></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">כמה זה איטי?</b>הכנסנו 1000 איברים ואז הוצאנו את כולם: ההזזות (הורצה) = <b class="en">499500</b>. כלומר <b class="en">O(n)</b> לכל <code class="i">Remove</code>.</div>
+</section>
+
+<section class="slide">
+  <h2>הפתרון: תור מעגלי <span class="tag">מתקדם</span></h2>
+  <p class="small">לא מזיזים דבר. שומרים את <code class="i">head</code> (מצביע על האיבר הראשון) ואת <code class="i">size</code> (המספר). האיבר החדש נכנס במיקום <code class="i">(head + size) % data.Length</code> — ואם הגענו לסוף חוזרים להתחלה.</p>
+  <div data-array="5,6,3,4" data-name="data" data-hl="2,3,0,1" data-tags="2:head"></div>
+  <div class="callout fragment"><b class="h">דוגמה</b>קיבולת 4, <code class="i">head = 2</code>, <code class="i">size = 4</code>: האיברים לפי הסדר במיקומים <code class="i">2, 3, 0, 1</code> כלומר <code class="i">3, 4, 5, 6</code>. השארית בחילוק <code class="i">%</code> היא ש«מלפפת» את המצביע.</div>
+</section>
+
+<section class="slide">
+  <h2>המחלקה <span class="en">ArrayQueue</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3-4|5|6|7-11|12|13-19">
+class ArrayQueue
+{
+    private int[] data;
+    private int head, size;
+    public ArrayQueue(int capacity) { data = new int[capacity]; }
+    public bool IsEmpty() { return size == 0; }
+    public void Insert(int v)
+    {
+        data[(head + size) % data.Length] = v;
+        size++;
+    }
+    public int Head() { return data[head]; }
+    public int Remove()
+    {
+        int v = data[head];
+        head = (head + 1) % data.Length;
+        size--;
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout ok"><b class="h">כל הפעולות <code class="i">O(1)</code></b>אין לולאות. רק חישוב מיקום.</div>
+      <div class="callout warn fragment"><b class="h">איבר</b>הקיבולת עדיין קבועה: <code class="i">size == data.Length</code> ← מלא.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מעקב אחר התור המעגלי: קיבולת 4</h2>
+  <table class="trace sm">
+    <tr><th>הפעולה</th><th>data</th><th>head</th><th>size</th></tr>
+    <tr><td class="ltr">Insert(1)</td><td class="ltr">[1,0,0,0]</td><td>0</td><td class="chg">1</td></tr>
+    <tr><td class="ltr">Insert(2)</td><td class="ltr">[1,2,0,0]</td><td>0</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Insert(3)</td><td class="ltr">[1,2,3,0]</td><td>0</td><td class="chg">3</td></tr>
+    <tr><td class="ltr">Remove() → 1</td><td class="ltr">[1,2,3,0]</td><td class="chg">1</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Remove() → 2</td><td class="ltr">[1,2,3,0]</td><td class="chg">2</td><td class="chg">1</td></tr>
+    <tr><td class="ltr">Insert(4)</td><td class="ltr">[1,2,3,4]</td><td>2</td><td class="chg">2</td></tr>
+    <tr><td class="ltr">Insert(5)</td><td class="ltr chg">[5,2,3,4]</td><td>2</td><td class="chg">3</td></tr>
+    <tr><td class="ltr">Insert(6)</td><td class="ltr chg">[5,6,3,4]</td><td>2</td><td class="chg">4</td></tr>
+  </table>
+  <div class="callout fragment small">ב־<code class="i">Insert(5)</code>: <code class="i">(2 + 2) % 4 = 0</code> ולכן חזרנו לתא 0. התור עכשיו: <code class="i">3, 4, 5, 6</code>.</div>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>אותו ממשק, מימוש שונה לגמרי</h2>
+</section>
+
+<section class="slide">
+  <h2>תור הבנוי משתי מחסניות <span class="tag">מתקדם</span></h2>
+  <p class="small">משתמשים רק ב־<code class="i">Stack&lt;int&gt;</code> המוכנה: מחסנית <code class="i">inS</code> להכנסה ומחסנית <code class="i">outS</code> להוצאה.</p>
+  <div class="cols">
+    <div class="center"><div class="small muted">Insert(1), Insert(2), Insert(3)</div><div data-stack="1,2,3" data-name="inS"></div></div>
+    <div class="center fragment"><div class="small muted">העברנו הכול ל־outS (הסדר מתהפך)</div><div data-stack="3,2,1" data-name="outS"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>המחסנית הופכת את הסדר. העברה למחסנית שנייה הופכת אותו <b>שוב</b>, וכך הראש הוא האיבר הוותיק ביותר: <code class="i">1</code>. זה סדר התור (FIFO).</div>
+</section>
+
+<section class="slide enrich">
+  <h2>קוד התור משתי מחסניות <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5|6-10|11-12">
+class TwoStackQueue
+{
+    private Stack&lt;int&gt; inS = new Stack&lt;int&gt;();
+    private Stack&lt;int&gt; outS = new Stack&lt;int&gt;();
+    public bool IsEmpty() { return inS.IsEmpty() &amp;&amp; outS.IsEmpty(); }
+    public void Insert(int v) { inS.Push(v); }
+    private void Move()
+    {
+        if (outS.IsEmpty())
+            while (!inS.IsEmpty())
+                outS.Push(inS.Pop());
+    }
+    public int Head() { Move(); return outS.Top(); }
+    public int Remove() { Move(); return outS.Pop(); }
+}
+    </pre>
+    <div>
+      <p class="small">ניסוי: <code class="i">Insert 1,2,3</code> ואז <code class="i">Remove</code>, ואז <code class="i">Insert 4</code> ואז שלוש <code class="i">Remove</code>:</p>
+      <div class="out fragment">1
+2 3 4</div>
+      <div class="callout warn fragment small"><b class="h">מעבירים רק אם <code class="i">outS</code> ריקה</b>אחרת הסדר מתערבב. <code class="i">Remove</code> עלולה לעלות <b class="en">O(n)</b> פעם אחת, אבל כל איבר מועבר פעם אחת בלבד.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>השוואת מימושי המערך ביעילות</h2>
+  <table class="cmp">
+    <tr><th>המימוש</th><th class="ltr">Push / Insert</th><th class="ltr">Pop / Remove</th><th>הערה</th></tr>
+    <tr class="fragment"><td>מחסנית במערך</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>קיבולת מוגבלת</td></tr>
+    <tr class="fragment"><td>מחסנית במערך שגדל</td><td>בדרך כלל <code class="i">O(1)</code>, ובהעתקה <code class="i">O(n)</code></td><td class="ltr">O(1)</td><td>הכפלה עדיפה על הוספה קבועה</td></tr>
+    <tr class="fragment"><td>תור במערך נאיבי</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td><td>הזזת כל האיברים</td></tr>
+    <tr class="fragment"><td>תור מעגלי במערך</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>קיבולת קבועה</td></tr>
+    <tr class="fragment"><td>תור משתי מחסניות</td><td class="ltr">O(1)</td><td>המקרה הגרוע <code class="i">O(n)</code></td><td>תלוי ב-<span class="en">Stack</span> המוכנה</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">כלל הבחינה</b>פעולות <code class="i">Stack</code> ו־<code class="i">Queue</code> המוכנות (<code class="i">Push, Pop, Top, Insert, Remove, Head, IsEmpty</code>) כולן <b class="en">O(1)</b>; חשבו את הסיבוכיות לפי מספר הקריאות אליהן.</div>
+</section>
+
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> מחסנית במערך <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במחלקה <code class="i">ArrayStack</code> מהשקף 8 בוצע הקטע הבא. כתבו את תוכן המערך <code class="i">data</code> כולו, את ערך <code class="i">count</code> ואת ערכי <code class="i">x</code> ו־<code class="i">y</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+ArrayStack s = new ArrayStack(6);
+s.Push(3);
+s.Push(8);
+s.Push(5);
+int x = s.Pop();
+s.Push(x + s.Top());
+s.Push(2);
+int y = s.Pop();
+s.Push(y * s.Pop());
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>אחרי שורה</th><th>data</th><th>count</th></tr>
+        <tr><td class="ltr">Push 3, 8, 5</td><td class="ltr">[3,8,5,0,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">x = Pop() = 5</td><td class="ltr">[3,8,5,0,0,0]</td><td>2</td></tr>
+        <tr><td class="ltr">Push(5 + 8)</td><td class="ltr">[3,8,13,0,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">Push(2)</td><td class="ltr">[3,8,13,2,0,0]</td><td>4</td></tr>
+        <tr><td class="ltr">y = Pop() = 2</td><td class="ltr">[3,8,13,2,0,0]</td><td>3</td></tr>
+        <tr><td class="ltr">Pop() = 13 ואז Push(26)</td><td class="ltr">[3,8,26,2,0,0]</td><td>3</td></tr>
+      </table>
+      <div class="small">התוצאה (הורצה): <code class="i">[3,8,26,2,0,0]</code> ו־<code class="i">count = 3</code> ו־<code class="i">x = 5</code> ו־<code class="i">y = 2</code>. האיבר 2 עדיין במערך אבל מחוץ למחסנית.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: תוכנית לימודים 899271 פרק 6 (מימוש מבנה נתונים באמצעות מערך)</div>
+</section>
+
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">כתיבה</span> פעולות נוספות <span class="lvl l3">קשה</span></h2>
+  <p class="small">הוסיפו ל־<code class="i">ArrayQueue</code> שתי פעולות: <code class="i">public int Last()</code> מחזירה את האיבר האחרון שהוכנס בלי למחוק אותו (כאן 6), ו־<code class="i">public bool Contains(int x)</code> מחזירה אם <code class="i">x</code> בתור. אל תשנו את התור.</p>
+  <div class="cols">
+    <div class="center"><div class="small muted ltr">data = [5,6,3,4], head = 2, size = 4</div><div data-array="5,6,3,4" data-name="data" data-tags="2:head"></div></div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+public int Last()
+{
+    return data[(head + size - 1) % data.Length];
+}
+public bool Contains(int x)
+{
+    for (int i = 0; i &lt; size; i++)
+        if (data[(head + i) % data.Length] == x)
+            return true;
+    return false;
+}
+      </pre>
+      <div class="small">מוחקים רק <code class="i">size</code> איבר מ־<code class="i">head</code> (הורצו). <code class="i">Last</code>: <b class="en">O(1)</b>, <code class="i">Contains</code>: <b class="en">O(n)</b>.</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>חידון קצר: מה במערך? <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מחסנית במערך בקיבולת 4 ובה <code class="i">[4,7,9,0]</code> ו־<code class="i">count = 3</code>. אחרי <code class="i">Pop()</code> ואז <code class="i">Push(1)</code> מהו תוכן <code class="i">data</code> בסוף?</div>
+    <button class="opt ltr">[4,7,0,0]</button><button class="opt ltr">[4,7,9,1]</button><button class="opt ltr">[4,7,1,0]</button>
+    <div class="why callout ok">Pop מקטינה את count ל־2 (בלי למחוק את 9), ואז Push כותבת 1 ב־<code class="i">data[2]</code> על 9, וכך count חוזר ל־3: <code class="i">[4,7,1,0]</code> ו־<code class="i">count = 3</code>.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>חידון קצר: התור המעגלי <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">תור מעגלי בקיבולת 5 ובו <code class="i">head = 3</code> ו־<code class="i">size = 4</code>. באיזה מיקום של <code class="i">data</code> נכתב האיבר הבא כאשר <code class="i">Insert</code>?</div>
+    <button class="opt ltr">7</button><button class="opt ltr">2</button><button class="opt ltr">0</button>
+    <div class="why callout ok"><code class="i">(head + size) % data.Length</code> כלומר <code class="i">(3 + 4) % 5 = 2</code>. המיקום 7 לא קיים במערך באורך 5, והשארית בחילוק היא ש«מלפפת» את המצביע להתחלה (הורצה).</div>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>הממשק קבוע והמימוש משתנה: התוכנית קוראת לאותן פעולות בלי קשר למה שבתוך המחלקה.</li>
+    <li>מחסנית במערך: <code class="i">data</code> ו־<code class="i">count</code>. <code class="i">Push</code>: כתבו ואז הגדילו. <code class="i">Pop</code>: הקטינו ואז קראו. הערך שנמחק נשאר במערך.</li>
+    <li>הקיבולת קבועה: כשמתמלאים יוצרים מערך גדול יותר ומעתיקים <b class="en">O(n)</b>; הכפלה משתלמת יותר מהוספה קבועה.</li>
+    <li>תור במערך: ההזזה איטית <b class="en">O(n)</b>; התור המעגלי <code class="i">% data.Length</code> מהיר <b class="en">O(1)</b>.</li>
+    <li>תור משתי מחסניות: <code class="i">inS</code> ו־<code class="i">outS</code>, מעבירים רק כש־<code class="i">outS</code> מתרוקנת.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> הוסיפו <code class="i">Size()</code> ו־<code class="i">Clear()</code> ל־<code class="i">ArrayStack</code>.</li>
+    <li><span class="lvl l1">קל</span> כתבו פעולה <code class="i">Bottom()</code> ב־<code class="i">ArrayStack</code> שמחזירה את האיבר התחתון בלי למחוק דבר. מהי הסיבוכיות שלה?</li>
+    <li><span class="lvl l1">קל</span> הוסיפו <code class="i">IsFull()</code> ל־<code class="i">ArrayQueue</code> (התור המעגלי).</li>
+    <li><span class="lvl l2">בינוני</span> עקבו אחר תור מעגלי בקיבולת 3: <code class="i">Insert 1, 2, 3; Remove; Insert 4; Remove; Insert 5</code>. ציירו <code class="i">data</code> ו־<code class="i">head</code> ו־<code class="i">size</code> אחרי כל צעד.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: ממשו <b>מחסנית</b> באמצעות <b>שני תורים</b> (<code class="i">Queue</code> מוכן) בלבד. <span class="tag">מתקדם</span></li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<section class="slide">
+  <h2>פתרון שיעורי הבית (סעיפים 1 ו־2 ו־3)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// ArrayStack
+public int Size() { return count; }
+public void Clear() { count = 0; }
+public int Bottom() { return data[0]; }
+    </pre>
+    <pre class="code xs">
+// ArrayQueue
+public bool IsFull()
+{
+    return size == data.Length;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">הערות</b>כל הפעולות האלה <b class="en">O(1)</b>: אין לולאות. <code class="i">Clear</code> לא מוחקת את המערך: מספיק ש־<code class="i">count = 0</code> יהפוך. <code class="i">Bottom</code> קוראת את תא 0 ישירות כי התחתית תמיד שם. ניסוי <code class="i">IsFull</code> על תור בקיבולת 3: אחרי שתי הכנסות <code class="i">False</code>, אחרי השלישית <code class="i">True</code>, ואחרי <code class="i">Remove</code> <code class="i">False</code> (הורצה).</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון שיעורי הבית (סעיפים 4 ו־5)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>הפעולה (קיבולת 3)</th><th>data</th><th>head</th><th>size</th></tr>
+      <tr><td class="ltr">Insert 1, 2, 3</td><td class="ltr">[1,2,3]</td><td>0</td><td>3</td></tr>
+      <tr><td class="ltr">Remove() → 1</td><td class="ltr">[1,2,3]</td><td class="chg">1</td><td class="chg">2</td></tr>
+      <tr><td class="ltr">Insert(4)</td><td class="ltr chg">[4,2,3]</td><td>1</td><td class="chg">3</td></tr>
+      <tr><td class="ltr">Remove() → 2</td><td class="ltr">[4,2,3]</td><td class="chg">2</td><td class="chg">2</td></tr>
+      <tr><td class="ltr">Insert(5)</td><td class="ltr chg">[4,5,3]</td><td>2</td><td class="chg">3</td></tr>
+    </table>
+    <pre class="code xxs">
+// 5: stack from two queues q1, q2
+public void Push(int v)
+{
+    q2.Insert(v);
+    while (!q1.IsEmpty())
+        q2.Insert(q1.Remove());
+    Queue&lt;int&gt; t = q1; q1 = q2; q2 = t;
+}
+public int Pop() { return q1.Remove(); }
+    </pre>
+  </div>
+  <ul class="small">
+    <li><span class="lvl l2">בינוני</span> <b>4.</b> את התור בסוף: <code class="i">3, 4, 5</code> (הורצה).</li>
+    <li><span class="lvl l4">אתגר</span> <b>5.</b> החדש נכנס ראשון ואחריו נכנס הישן, וכך הוא הראש. <code class="i">Push</code> כאן <b class="en">O(n)</b> ו־<code class="i">Pop</code> <b class="en">O(1)</b>. אחרי <code class="i">Push 1, 2, 3</code> מוציאים <code class="i">Pop</code> שלוש פעמים: <code class="i">3, 2, 1</code> (הורצה).</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>מה הלאה? מימוש שלישי בחוליות</h2>
+  <div class="flow">
+    <div class="st">מימוש במערך<small>D09: היום</small></div><div class="ar">←</div>
+    <div class="st">שרשרת החוליות <span class="en">Node</span><small>D10–D12</small></div><div class="ar">←</div>
+    <div class="st cur">מחסנית ותור בחוליות<small>D13</small></div>
+  </div>
+  <ul>
+    <li class="fragment">ראינו היום את מגבלות המערך: <b>קיבולת קבועה</b> (או העתקת <b class="en">O(n)</b> להגדלה), ו<b>הזזה</b> או חישוב מעגלי בתור.</li>
+    <li class="fragment">בשיעורים הבאים נלמד מבנה חדש שגדל איבר איבר בלי קיבולת: <span class="term">חוליה<span class="en">Node</span></span> ו<b>שרשרת חוליות</b>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">ההבטחה</b>אחרי שנלמד שרשרת חוליות (D10–D12) נראה ב־D13 מימוש שלישי בחוליות: אותו ממשק <code class="i">Push / Pop / Insert / Remove</code>, ומה שבתוך הקופסה שונה לגמרי.</div>
+</section>
+
+</body>
+</html>

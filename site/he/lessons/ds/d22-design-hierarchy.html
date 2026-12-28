@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>תכנון היררכיית מחלקות מתוך טקסט (שאלת התכנון)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="22">
+<meta name="lesson:id" content="D22">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="שיטה בשבעה שלבים לפתרון שאלת התכנון: מטקסט הסיפור אל התרשים ההיררכי, כותרות המחלקות ותכונותיהן, ואז פעולות המחלקה המכילה בעזרת is והמרה מפורשת, והכנסה למערך ממוין לפי הטיפוס.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>תכנון היררכיית מחלקות מתוך טקסט</h1>
+  <div class="sub">שאלת התכנון: מהסיפור אל התרשים, המחלקות והפעולות</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271 · חלק שני</span><span class="pill">שיעור D22</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>שאלת 25 הנקודות שמתחילה בסיפור</h2>
+  <p>בחלק השני (מסלול התכנות מונחה העצמים) אחת השאלות מתחילה תמיד ב<b>טקסט שמתאר מערכת ממוחשבת</b>: שמות מחלקות ותכונותיהן, ובלי אף שורת קוד.</p>
+  <div class="cols c3">
+    <div class="callout fragment"><b class="h">(א) התכנון</b>שרטטו <span class="term">תרשים היררכי<span class="en">hierarchy diagram</span></span> וכתבו את כותרות המחלקות ותכונותיהן.</div>
+    <div class="callout warn fragment"><b class="h">(ב) פעולה במחלקה המכילה</b>עוברת על מערך מטיפוס מחלקת האב וסופרת או מחפשת בעזרת <code class="i">is</code> + המרה מפורשת.</div>
+    <div class="callout ok fragment"><b class="h">(ג) ההכנסה</b>הכנסת עצם חדש למערך שחייב להישאר <b>ממוין לפי הטיפוס</b>.</div>
+  </div>
+  <p class="fragment">שאלה למחשבה: בסיפור שאומר «לכל קורא יש פריט מושאל», האם המחלקה <code class="i">Reader</code> יורשת מ-<code class="i">Item</code>? היום נלמד להחליט <b>בדרך קבועה</b>, לא בניחוש.</p>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 10; וקיץ 2025, שאלה 10.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הפקת המחלקות ותכונותיהן מתוך טקסט, וקביעת מחלקת האב והמחלקות היורשות.</li>
+    <li class="fragment">הבחנה בין «הוא סוג של» (<span class="en">is-a</span>: <span class="term">ירושה<span class="en">inheritance</span></span>) ל«יש לו» (<span class="en">has-a</span>: <span class="term">הכלה<span class="en">containment</span></span>), ושרטוט התרשים ההיררכי.</li>
+    <li class="fragment">כתיבת כותרות המחלקות ותכונותיהן עם מגדירי הגישה הנכונים (<code class="i">protected</code> / <code class="i">private</code>).</li>
+    <li class="fragment">כתיבת פעולה במחלקה המכילה שמשתמשת ב-<code class="i">is</code> וב<span class="term">המרה מפורשת<span class="en">casting</span></span>, ופעולת הכנסה ששומרת על סדר המערך לפי הטיפוס.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">השיטה: 7 שלבים</b>(1) שמות ← מחלקות · (2) תכונות משותפות ← מחלקת אב · (3) הוא/יש לו · (4) התרשים · (5) הכותרות והתכונות · (6) פעולות עם <code class="i">is</code> · (7) הכנסה ממוינת.</div>
+</section>
+
+<!-- 4 ========== STEP 1 ========== -->
+<section class="slide">
+  <h2>שלב 1: מסמנים קו מתחת לשמות ← מחלקות</h2>
+  <div class="callout"><b class="h">הסיפור: ספריית «נור»</b>בספריית «נור» יש מערכת ממוחשבת. לכל <u><b>פריט</b></u> בספרייה יש כותרת ושנת הוצאה. יש שלושה סוגי פריטים: <u><b>ספר</b></u> שיש לו מספר עמודים, <u><b>כתב עת</b></u> שיש לו מספר גיליון, ו<u><b>דיסק</b></u> שיש לו משך בדקות. לכל <u><b>קורא</b></u> יש שם, ואצלו פריט אחד מושאל. <u><b>הספרייה</b></u> שומרת את פריטיה במערך עם מונה, והפריטים רציפים מתחילת המערך.</div>
+  <div class="cols c3">
+    <ul class="small">
+      <li class="fragment">פריט ← <code class="i">Item</code></li>
+      <li class="fragment">ספר ← <code class="i">Book</code></li>
+    </ul>
+    <ul class="small">
+      <li class="fragment">כתב עת ← <code class="i">Magazine</code></li>
+      <li class="fragment">דיסק ← <code class="i">Disc</code></li>
+    </ul>
+    <ul class="small">
+      <li class="fragment">קורא ← <code class="i">Reader</code></li>
+      <li class="fragment">הספרייה ← <code class="i">Library</code></li>
+    </ul>
+  </div>
+  <p class="small fragment">כל שם ש«יש לו תכונות» הופך למחלקה. ואילו כותרת, שנה, עמודים… הן <b>תכונות</b> ולא מחלקות (ערך אחד מטיפוס פשוט).</p>
+</section>
+
+<!-- 5 ========== STEP 2 ========== -->
+<section class="slide">
+  <h2>שלב 2: תכונות משותפות ← מחלקת אב</h2>
+  <div class="cols wide-r">
+    <div>
+      <p>כותבים לכל מחלקה את תכונותיה כמו בטקסט, ואז מחפשים תכונות ש<b>חוזרות</b>.</p>
+      <ul>
+        <li class="fragment"><code class="i">title</code> ו-<code class="i">year</code> קיימות בספר, בכתב העת ובדיסק.</li>
+        <li class="fragment">לכן מציבים אותן <b>פעם אחת</b> ב<span class="term">מחלקת האב<span class="en">base class</span></span> <code class="i">Item</code>.</li>
+        <li class="fragment">כל <span class="term">מחלקה יורשת<span class="en">derived class</span></span> מוסיפה רק את התכונה המיוחדת לה.</li>
+      </ul>
+    </div>
+    <table class="trace" data-static>
+      <tr><th>המחלקה</th><th>התכונות לפי הטקסט</th></tr>
+      <tr><td>Book</td><td><b>title, year</b>, pages</td></tr>
+      <tr><td>Magazine</td><td><b>title, year</b>, issue</td></tr>
+      <tr><td>Disc</td><td><b>title, year</b>, minutes</td></tr>
+      <tr><td>Reader</td><td>name, borrowed</td></tr>
+      <tr><td>Library</td><td>items[], count</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>מחלקה יורשת <b>לא חוזרת</b> על תכונות האב: ב-<code class="i">Book</code> רק <code class="i">pages</code>, ו-<code class="i">title</code> ו-<code class="i">year</code> מגיעות בירושה.</div>
+</section>
+
+<!-- 6 ========== STEP 3 ========== -->
+<section class="slide">
+  <h2>שלב 3: «הוא סוג של» ← ירושה, «יש לו» ← הכלה</h2>
+  <p>בודקים כל זוג מחלקות במשפט פשוט:</p>
+  <table class="trace">
+    <tr><th>המשפט</th><th>נכון?</th><th>ההחלטה</th></tr>
+    <tr><td>ספר <b>הוא סוג של</b> פריט</td><td>כן</td><td class="chg"><code class="i">class Book : Item</code></td></tr>
+    <tr><td>קורא <b>הוא סוג של</b> פריט</td><td>לא</td><td>לקורא <b>יש</b> פריט ← תכונה <code class="i">Item borrowed</code></td></tr>
+    <tr><td>הספרייה <b>היא סוג של</b> פריט</td><td>לא</td><td>לספרייה <b>יש פריטים רבים</b> ← <code class="i">Item[] items</code> + <code class="i">count</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">למה <code class="i">Item[]</code> ולא <code class="i">Book[]</code>?</b>הפניה מטיפוס האב יכולה להצביע על עצם מכל מחלקה יורשת (המרה כלפי מעלה). לכן מערך אחד מטיפוס <code class="i">Item</code> מחזיק ספרים, כתבי עת ודיסקים יחד.</div>
+  <p class="small fragment">הקורא והספרייה הם <span class="term">מחלקות מכילות<span class="en">container classes</span></span>: אינם יורשים, אלא מכילים הפניות לעצמים.</p>
+</section>
+
+<!-- 7 ========== STEP 4: DIAGRAM ========== -->
+<section class="slide">
+  <h2>שלב 4: משרטטים את התרשים ההיררכי</h2>
+  <div class="center"><svg viewBox="0 0 1000 290" width="1000" height="290" direction="ltr" display="block" margin="auto">
+<defs><marker id="d22inhA" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--brand)"/></marker></defs>
+<rect x="410" y="20" width="180" height="70" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="3"/>
+<text x="500" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Item</text>
+<text x="500" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">title, year</text>
+<rect x="40" y="20" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="130" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Reader</text>
+<text x="130" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">name, borrowed</text>
+<rect x="780" y="20" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="870" y="46" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Library</text>
+<text x="870" y="72" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">items[], count</text>
+<rect x="130" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="220" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Book</text>
+<text x="220" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">pages</text>
+<rect x="410" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="500" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Magazine</text>
+<text x="500" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">issue</text>
+<rect x="690" y="200" width="180" height="70" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="780" y="226" font-weight="700" font-size="22" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Disc</text>
+<text x="780" y="252" font-size="16" font-family="var(--mono)" fill="var(--muted)" text-anchor="middle" dominant-baseline="central">minutes</text>
+<line x1="220" y1="200" x2="448" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<line x1="500" y1="200" x2="500" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<line x1="780" y1="200" x2="552" y2="93" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhA)"/>
+<text x="300" y="140" font-size="18" font-family="Heebo, sans-serif" fill="var(--brand)" text-anchor="middle">יורש מ</text>
+<polygon points="220,55 238,45 256,55 238,65" fill="var(--warn)"/>
+<line x1="256" y1="55" x2="410" y2="55" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="333" y="38" font-size="18" font-family="Heebo, sans-serif" fill="var(--warn)" text-anchor="middle">מכיל</text>
+<polygon points="780,55 762,45 744,55 762,65" fill="var(--warn)"/>
+<line x1="744" y1="55" x2="590" y2="55" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="667" y="38" font-size="18" font-family="Heebo, sans-serif" fill="var(--warn)" text-anchor="middle">מכיל (מערך)</text>
+</svg></div>
+  <ul class="small">
+    <li class="fragment"><b>ירושה:</b> חץ מהמחלקה היורשת <b>אל</b> מחלקת האב (כמו בבחינה). האב למעלה.</li>
+    <li class="fragment"><b>הכלה:</b> קו עם סימן אחר (מעוין ◆) בצד המחלקה המכילה. השתמשו בדיוק בסמל שקובע נוסח השאלה.</li>
+  </ul>
+</section>
+
+<!-- 8 ========== STEP 5a ========== -->
+<section class="slide">
+  <h2>שלב 5: כותרות המחלקות והתכונות (1)</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-5|6-9" data-caps="האב: התכונות המשותפות protected כדי שהמחלקות היורשות יגיעו אליהן|כותרת המחלקה היורשת: class Book : Item, ותכונתה המיוחדת בלבד private">
+class Item
+{
+    protected string title;
+    protected int year;
+}
+class Book : Item
+{
+    private int pages;
+}
+</pre>
+    <div>
+      <ul>
+        <li class="fragment">בבחינה בדרך כלל נדרש: <b>הכותרות והתכונות בלבד</b>, ו«הניחו שקיימות פעולות <span class="en">Get/Set</span> ופעולות בונות».</li>
+        <li class="fragment"><code class="i">protected</code> (<span class="term">מוגנת<span class="en">protected</span></span>): המחלקה עצמה והמחלקות היורשות מגיעות אליה, ומחלקה זרה כמו <code class="i">Library</code> אינה מגיעה אליה.</li>
+        <li class="fragment">שימו לב לטיפוסים: מספר העמודים <code class="i">int</code>, הכותרת <code class="i">string</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== STEP 5b ========== -->
+<section class="slide">
+  <h2>שלב 5: כותרות המחלקות והתכונות (2)</h2>
+  <div class="cols c3">
+    <pre class="code sm">
+class Magazine : Item
+{
+    private int issue;
+}
+class Disc : Item
+{
+    private int minutes;
+}
+</pre>
+    <pre class="code sm">
+class Reader
+{
+    private string name;
+    private Item borrowed;
+}
+</pre>
+    <pre class="code sm">
+class Library
+{
+    private Item[] items;
+    private int count;
+}
+</pre>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">Reader</code> ו-<code class="i">Library</code> בלי <code class="i">:</code> בכותרת: אינן יורשות מאף אחת.</li>
+    <li class="fragment"><code class="i">Item borrowed</code>: תכונה שטיפוסה מחלקה (הכלה של עצם אחד). מטיפוס <code class="i">Item</code> כי הפריט המושאל עשוי להיות ספר, כתב עת או דיסק.</li>
+    <li class="fragment"><code class="i">Item[] items</code> + <code class="i">int count</code>: התאים <code class="i">0 … count-1</code> מחזיקים עצמים, והשאר <code class="i">null</code>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הכלל</b>התכונות <b>אף פעם</b> אינן <code class="i">public</code>: <code class="i">protected</code> באב, ו-<code class="i">private</code> בכל מקום אחר.</div>
+</section>
+
+<!-- 10 ========== STEP 6a: WHY CAST ========== -->
+<section class="slide">
+  <h2>שלב 6: למה צריך <span class="en">is</span> ואז המרה מפורשת?</h2>
+  <pre class="code sm" data-walk="1|2|3|4-7" data-caps="items[3] הוא עצם Magazine, וההפניה it מטיפוס Item: המרה כלפי מעלה, מותר|שגיאת הידור: המהדר מסתכל על טיפוס ההפניה Item, ואין בו GetPages|מתהדר, אבל בזמן ריצה InvalidCastException: העצם אינו Book|הנכון: בודקים קודם עם is, ורק אחר כך ממירים ל-Book">
+Item it = items[3];               // a Magazine object
+int p1 = it.GetPages();           // compile error
+int p2 = ((Book)it).GetPages();   // runtime error
+if (it is Book)
+{
+    int p3 = ((Book)it).GetPages();
+}
+</pre>
+  <div class="cols">
+    <div class="callout fragment"><b class="h"><code class="i">is</code> שואל על העצם</b><code class="i">x is Book</code> נכון אם העצם עצמו <code class="i">Book</code> (או יורש ממנה), ושגוי אם <code class="i">x</code> שווה ל-<code class="i">null</code>.</div>
+    <div class="callout warn fragment"><b class="h">ההמרה משנה את טיפוס ההפניה</b><code class="i">(Book)it</code> אינה משנה את העצם, אלא מאפשרת לנו לקרוא לפעולות של <code class="i">Book</code>. הסוגריים <code class="i">((Book)it)</code> הכרחיים לפני הנקודה.</div>
+  </div>
+</section>
+
+<!-- 11 ========== STEP 6b: METHOD + TRACE ========== -->
+<section class="slide">
+  <h2>שלב 6: הפעולה <span class="en">CountLongBooks</span> והמעקב אחריה</h2>
+  <p class="small">כתבו ב-<code class="i">Library</code> פעולה שמקבלת <code class="i">n</code> ומחזירה את מספר הספרים שיש בהם יותר מ-<code class="i">n</code> עמודים.</p>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|3|4|6|7|9" data-caps="פעולה במחלקה המכילה: ניגשת ישירות ל-items ול-count|מונה שמתחיל מ-0|עוברים עד count, לא עד items.Length|בודקים את הטיפוס עם is, ואם נכון ממירים וקוראים את העמודים|&amp;&amp; הערכה מקוצרת: אם זה לא ספר, ההמרה לא מתבצעת לעולם|מחזירים את המונה">
+public int CountLongBooks(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (items[i] is Book &amp;&amp; ((Book)items[i]).GetPages() &gt; n)
+            c++;
+    }
+    return c;
+}
+</pre>
+    <div>
+      <div data-array="B412,B280,B350,M7,D55,null,null" data-name="items" data-dim="5,6" data-size="sm"></div>
+      <div class="tiny muted">count = 5 · הקריאה <code class="i">CountLongBooks(300)</code></div>
+      <table class="trace xs">
+        <tr><th>i</th><th>is Book</th><th>&gt; 300</th><th>c</th></tr>
+        <tr><td>0</td><td>true</td><td>412: true</td><td class="chg">1</td></tr>
+        <tr><td>1</td><td>true</td><td>280: false</td><td>1</td></tr>
+        <tr><td>2</td><td>true</td><td>350: true</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td>false</td><td>לא נבדק</td><td>2</td></tr>
+        <tr><td>4</td><td>false</td><td>לא נבדק</td><td>2</td></tr>
+        <tr><td>5</td><td colspan="2"><code class="i">5 &lt; 5</code> false</td><td>מחזירה 2</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== STEP 7a: ORDERED BY TYPE ========== -->
+<section class="slide">
+  <h2>שלב 7: מערך «ממוין לפי הטיפוס»</h2>
+  <div class="cols wide-l">
+    <div>
+      <p class="small">בספרייה: קודם כל הספרים, אחר כך כתבי העת, אחר כך הדיסקים. רוצים להכניס כתב עת חדש <code class="i">M8</code>.</p>
+      <div data-array="B412,B280,B350,M7,D55,null,null" data-name="items" data-dim="5,6" data-tags="4:pos" data-size="sm"></div>
+      <ol class="small">
+        <li class="fragment">אם המערך מלא (<code class="i">count == items.Length</code>) מחזירים <code class="i">false</code>.</li>
+        <li class="fragment">מוצאים <code class="i">pos</code>: התא הראשון שטיפוסו «אחרי» טיפוס העצם החדש (כאן: הדיסק הראשון, <code class="i">pos = 4</code>).</li>
+        <li class="fragment">מזיזים מ-<code class="i">count-1</code> עד <code class="i">pos</code> תא אחד ימינה, <b>מהסוף</b> (כמו בשיעור ההכנסה למערך).</li>
+        <li class="fragment">מציבים את העצם ב-<code class="i">pos</code>, ומגדילים את <code class="i">count</code>.</li>
+      </ol>
+    </div>
+    <div>
+      <p class="small">פעולת עזר שנותנת לכל טיפוס <b>דרגה</b> לפי סדרו:</p>
+      <pre class="code sm">
+private int Rank(Item it)
+{
+    if (it is Book)
+        return 0;
+    if (it is Magazine)
+        return 1;
+    return 2;
+}
+</pre>
+      <p class="small fragment">נחשו: ספר חדש נכנס ל-<code class="i">pos = 3</code>; דיסק חדש ל-<code class="i">pos = 5</code> (כלומר <code class="i">count</code>, בלי הזזה).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== STEP 7b: INSERT + TRACE ========== -->
+<section class="slide">
+  <h2>שלב 7: הפעולה <span class="en">Insert</span> והמעקב אחריה</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4-6|7-8|9-11" data-caps="אין מקום: מחזירים false|מתקדמים כל עוד דרגת התא קטנה או שווה לדרגת החדש|הזזה ימינה מהסוף עד pos|מציבים את העצם, מגדילים את המונה, ומחזירים true">
+public bool Insert(Item it)
+{
+    if (count == items.Length) return false;
+    int pos = 0;
+    while (pos &lt; count &amp;&amp; Rank(items[pos]) &lt;= Rank(it))
+        pos++;
+    for (int i = count; i &gt; pos; i--)
+        items[i] = items[i - 1];
+    items[pos] = it;
+    count++;
+    return true;
+}
+</pre>
+    <div>
+      <table class="trace xs">
+        <tr><th>השלב</th><th>מה קורה (הכנסת M8)</th></tr>
+        <tr><td>pos = 0..2</td><td>Book: <code class="i">0 &lt;= 1</code> ← מתקדמים</td></tr>
+        <tr><td>pos = 3</td><td>Magazine: <code class="i">1 &lt;= 1</code> ← מתקדמים</td></tr>
+        <tr><td>pos = 4</td><td>Disc: <code class="i">2 &gt; 1</code> ← עוצרים</td></tr>
+        <tr><td>i = 5</td><td class="chg"><code class="i">items[5] = items[4]</code> (D55)</td></tr>
+        <tr><td>i = 4</td><td><code class="i">4 &gt; 4</code> false ← עוצרים</td></tr>
+        <tr><td>סוף</td><td class="chg"><code class="i">items[4] = M8</code>, <code class="i">count = 6</code></td></tr>
+      </table>
+      <div data-array="B412,B280,B350,M7,M8,D55,null" data-name="items" data-hl="4" data-dim="6" data-size="sm"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== METHOD CARD ========== -->
+<section class="slide">
+  <h2>כרטיס השיטה: שאלת התכנון ב-7 שלבים</h2>
+  <div class="cols">
+    <ol>
+      <li class="fragment">קו מתחת לכל <b>שם שיש לו תכונות</b> ← מחלקה.</li>
+      <li class="fragment">תכונות שחוזרות בכמה מחלקות ← <b>מחלקת אב</b>.</li>
+      <li class="fragment">«הוא סוג של» ← <code class="i">:</code> ירושה; «יש לו» ← תכונה (או מערך + <code class="i">count</code>).</li>
+      <li class="fragment">התרשים: חץ הירושה מהיורשת אל האב; ההכלה בסמל הנדרש.</li>
+    </ol>
+    <ol start="5">
+      <li class="fragment">הכותרות והתכונות: <code class="i">protected</code> באב, <code class="i">private</code> בשאר, בלי לחזור על תכונות מורשות.</li>
+      <li class="fragment">פעולת המחלקה המכילה: לולאה עד <code class="i">count</code>, ואז <code class="i">is</code> ואז <code class="i">((T)x)</code>.</li>
+      <li class="fragment">הכנסה ממוינת: מלא? ← <code class="i">pos</code> ← הזזה מהסוף ← הצבה + <code class="i">count++</code>.</li>
+    </ol>
+  </div>
+  <div class="callout fragment"><b class="h">עצה לבחינה</b>שרטטו קודם את התרשים, גם אם במהירות: כל סעיפים (ב) ו-(ג) תלויים בו, וטעות בו עולה בנקודות בכל השאלה.</div>
+</section>
+
+<!-- 15 ========== MISTAKES 1 ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות (1): תכנון והמרה</h2>
+  <table class="trace">
+    <tr><th>הטעות</th><th>למה שגוי?</th><th>הנכון</th></tr>
+    <tr><td><code class="i">class Reader : Item</code></td><td>קורא אינו סוג של פריט; ל<b>קורא יש</b> פריט</td><td><code class="i">private Item borrowed;</code></td></tr>
+    <tr><td><code class="i">class Library : Item</code></td><td>הספרייה <b>מכילה</b> פריטים, היא אינה פריט</td><td><code class="i">private Item[] items;</code> + <code class="i">count</code></td></tr>
+    <tr><td><code class="i">public string title;</code></td><td>תכונה ציבורית שוברת את <span class="term">ההכמסה<span class="en">encapsulation</span></span>, ומורידה נקודות</td><td><code class="i">protected</code> באב, <code class="i">private</code> בשאר</td></tr>
+    <tr><td><code class="i">pages</code> ו-<code class="i">title</code> יחד ב-<code class="i">Book</code></td><td>חזרה על תכונה מורשת</td><td>ב-<code class="i">Book</code> יש רק <code class="i">pages</code></td></tr>
+    <tr><td><code class="i">items[i] is Book &amp;&amp; items[i].GetPages() &gt; n</code></td><td>שגיאת הידור: טיפוס ההפניה עדיין <code class="i">Item</code>; <code class="i">is</code> אינו ממיר</td><td><code class="i">((Book)items[i]).GetPages()</code></td></tr>
+  </table>
+</section>
+
+<!-- 16 ========== MISTAKES 2 ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות (2): הסדר ותאי <span class="en">null</span></h2>
+  <div class="cols c3">
+    <div>
+      <pre class="code xs">
+items[count] = it;
+count++;
+</pre>
+      <div class="callout bad fragment small"><b class="h">שובר את הסדר</b>הוספה בסוף תמיד: כתב עת חדש מופיע אחרי הדיסקים.</div>
+    </div>
+    <div>
+      <pre class="code xs">
+for (int i = pos; i &lt; count; i++)
+    items[i + 1] = items[i];
+</pre>
+      <div class="callout bad fragment small"><b class="h">הזזה בכיוון הלא נכון</b>מעתיקה את <code class="i">items[pos]</code> לכל התאים שאחריו. הזזה ימינה מתחילה <b>מהסוף</b>.</div>
+    </div>
+    <div>
+      <pre class="code xs">
+for (int i = 0; i &lt; items.Length; i++)
+    Console.WriteLine(items[i].GetTitle());
+</pre>
+      <div class="callout bad fragment small"><b class="h">תאים אחרי <code class="i">count</code></b>כש-<code class="i">i = count</code> התא <code class="i">null</code> ← <code class="i">NullReferenceException</code>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">וגם</b>שכחו לבדוק אם המערך מלא <code class="i">count == items.Length</code> לפני ההזזה ← <code class="i">items[count]</code> מחוץ למערך: <code class="i">IndexOutOfRangeException</code>.</div>
+</section>
+
+<!-- 17 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה (1): מועדון «האלופים» <span class="tag">בגרות</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במועדון «האלופים» יש מערכת ממוחשבת. לכל חבר (<code class="i">Member</code>) יש שם וגיל. שחיין (<code class="i">Swimmer</code>) הוא חבר עם זמן שיא בשניות (מספר שלם). רץ (<code class="i">Runner</code>) הוא חבר עם המרחק הארוך ביותר שרץ בק״מ (מספר ממשי). שחקן כדורסל (<code class="i">Player</code>) הוא חבר עם שם הקבוצה שלו. המועדון (<code class="i">Club</code>) שומר את חבריו במערך, רציפים מתחילתו, עם מונה.<br><b>(א)</b> (1) שרטטו תרשים היררכי. (2) כתבו כותרות מחלקות ותכונות (הניחו שקיימות <span class="en">Get/Set</span> ופעולות בונות).</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols c3">
+      <div>
+      <svg viewBox="0 0 620 245" width="360" height="142" direction="ltr" display="block" margin="auto">
+<defs><marker id="d22inhB" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="var(--brand)"/></marker></defs>
+<rect x="220" y="15" width="180" height="60" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="3"/>
+<text x="310" y="45" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Member</text>
+<rect x="460" y="15" width="150" height="60" rx="10" fill="var(--paper)" stroke="var(--warn)" stroke-width="2.5"/>
+<text x="535" y="45" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Club</text>
+<rect x="10" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="100" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Swimmer</text>
+<rect x="220" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="310" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Runner</text>
+<rect x="430" y="175" width="180" height="60" rx="10" fill="var(--paper)" stroke="var(--brand)" stroke-width="2.5"/>
+<text x="520" y="205" font-weight="700" font-size="24" font-family="var(--mono)" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">Player</text>
+<line x1="100" y1="175" x2="268" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<line x1="310" y1="175" x2="310" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<line x1="520" y1="175" x2="352" y2="78" stroke="var(--brand)" stroke-width="2.5" marker-end="url(#d22inhB)"/>
+<polygon points="460,45 444,36 428,45 444,54" fill="var(--warn)"/>
+<line x1="428" y1="45" x2="400" y2="45" stroke="var(--warn)" stroke-width="2.5"/>
+</svg>
+      <pre class="code xs">
+class Club
+{
+    private Member[] members;
+    private int count;
+}
+</pre>
+      </div>
+      <pre class="code xs">
+class Member
+{
+    protected string name;
+    protected int age;
+}
+class Swimmer : Member
+{
+    private int bestTime;
+}
+</pre>
+      <pre class="code xs">
+class Runner : Member
+{
+    private double km;
+}
+class Player : Member
+{
+    private string team;
+}
+</pre>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 10 (א). סיפור חדש.</div>
+</section>
+
+<!-- 18 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה (2): פעולות <span class="en">Club</span> <span class="tag">בגרות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small"><b>(ב)</b> כתבו ב-<code class="i">Club</code> את הפעולה <code class="i">Runner Farthest()</code>: מחזירה את הרץ בעל המרחק הארוך ביותר, או <code class="i">null</code> אם אין במועדון רץ.<br>
+  <b>(ג)</b> המערך «ממוין» אם מופיעים בו קודם השחיינים, אחר כך הרצים, ואחר כך השחקנים. כתבו <code class="i">Rank</code> לסדר הזה. ואז: במערך <code class="i">S S R P P null</code> (<code class="i">count = 5</code>), איזה תא יקבל רץ חדש בעת <code class="i">Insert</code> (אותה פעולה כמו בספרייה)? ואיך נראה המערך אחר כך?</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l">
+      <pre class="code xs">
+public Runner Farthest()
+{
+    Runner best = null;
+    for (int i = 0; i &lt; count; i++)
+        if (members[i] is Runner)
+        {
+            Runner r = (Runner)members[i];
+            if (best == null || r.GetKm() &gt; best.GetKm())
+                best = r;
+        }
+    return best;
+}
+</pre>
+      <div>
+        <pre class="code xs">
+private int Rank(Member m)
+{
+    if (m is Swimmer)
+        return 0;
+    if (m is Runner)
+        return 1;
+    return 2;
+}
+</pre>
+        <p class="small"><code class="i">pos</code> נעצר ב-<code class="i">3</code> (ה-<code class="i">P</code> הראשון: דרגה <code class="i">2 &gt; 1</code>). הזזה: <code class="i">i = 5</code> ואז <code class="i">i = 4</code>. התוצאה: <code class="i">S S R R P P</code>, <code class="i">count = 6</code>.</p>
+      </div>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 10 (ב), (ג). סיפור חדש.</div>
+</section>
+
+<!-- 19 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>בוחן קצר</h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">בספרייה <code class="i">items[3]</code> הוא כתב עת. איזו שורה <b>מתהדרת ורצה</b> בלי שגיאה?</div>
+    <button class="opt ltr">int p = items[3].GetPages();</button>
+    <button class="opt ltr">int p = ((Book)items[3]).GetPages();</button>
+    <button class="opt ltr">int p = 0; if (items[3] is Book) p = ((Book)items[3]).GetPages();</button>
+    <div class="why callout ok">הראשונה שגיאת הידור (בטיפוס ההפניה <code class="i">Item</code> אין <code class="i">GetPages</code>). השנייה מתהדרת אבל זורקת <code class="i">InvalidCastException</code> כי העצם הוא כתב עת. השלישית נכונה: <code class="i">is</code> מחזיר <code class="i">false</code> ולכן אין המרה, ו-<code class="i">p</code> נשאר <code class="i">0</code>.</div>
+  </div>
+</section>
+
+<!-- 20 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>שמות ← מחלקות; תכונות משותפות ← מחלקת אב; כל מחלקה יורשת מוסיפה רק את תכונתה.</li>
+    <li>«הוא סוג של» ← ירושה (<code class="i">class Book : Item</code>); «יש לו» ← הכלה (תכונה, או מערך מטיפוס האב + <code class="i">count</code>).</li>
+    <li>התרשים: חץ מהיורשת אל האב; ההכלה בסימן אחר בצד המכילה.</li>
+    <li>התכונות: <code class="i">protected</code> באב, <code class="i">private</code> בשאר, אף פעם לא <code class="i">public</code>.</li>
+    <li>במכילה: לולאה עד <code class="i">count</code>, ואז <code class="i">is</code> ואז <code class="i">((T)x)</code>; הכנסה ממוינת: מלא ← <code class="i">pos</code> ← הזזה מהסוף ← הצבה.</li>
+  </ul>
+</section>
+
+<!-- 21 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> ירושה או הכלה? בית חולים–רופא, רופא–עובד, מכונית–מנוע, ריבוע–צורה.
+      <details class="sol"><summary>פתרון</summary>הכלה (מערך רופאים), ירושה (<code class="i">Doctor : Employee</code>), הכלה (תכונה <code class="i">Engine</code>), ירושה (<code class="i">Square : Shape</code>).</details></li>
+    <li><span class="lvl l2">בינוני</span> מצאו שתי שגיאות: <code class="i">for (int i = 0; i &lt; items.Length; i++) if (items[i] is Disc) sum += items[i].GetMinutes();</code>
+      <details class="sol"><summary>פתרון</summary>הגבול חייב להיות <code class="i">count</code>; וחסרה ההמרה: <code class="i">((Disc)items[i]).GetMinutes()</code> (אחרת שגיאת הידור).</details></li>
+    <li><span class="lvl l3">קשה</span> סיפור שלם: במשתלה, לכל צמח (<code class="i">Plant</code>) יש שם ומחיר; לעץ (<code class="i">Tree</code>) יש גובה, לפרח (<code class="i">Flower</code>) צבע, ולקקטוס (<code class="i">Cactus</code>) «האם יש בו קוצים». המשתלה (<code class="i">Nursery</code>) שומרת את צמחיה במערך עם מונה. (א) התרשים, הכותרות והתכונות. (ב) <code class="i">int CountThorny()</code>. (ג) <code class="i">Insert</code> בסדר: עצים, פרחים, קקטוס.
+      <details class="sol"><summary>פתרון</summary>
+        <div class="cols">
+          <p class="small">(א) <code class="i">Plant</code>: <code class="i">protected string name; protected double price;</code> ← <code class="i">Tree : Plant</code> (<code class="i">private int height</code>), <code class="i">Flower : Plant</code> (<code class="i">private string color</code>), <code class="i">Cactus : Plant</code> (<code class="i">private bool hasThorns</code>). <code class="i">Nursery</code> מכילה (◆) את <code class="i">Plant</code>: <code class="i">private Plant[] plants; private int count;</code><br>(ג) בדיוק כמו <code class="i">Insert</code> בספרייה, עם <code class="i">Rank</code>: <code class="i">Tree</code> ← 0, <code class="i">Flower</code> ← 1, אחרת ← 2.</p>
+          <pre class="code xxs">
+public int CountThorny()
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+        if (plants[i] is Cactus &amp;&amp; ((Cactus)plants[i]).GetHasThorns())
+            c++;
+    return c;
+}
+</pre>
+        </div>
+      </details></li>
+    <li><span class="lvl l4">אתגר ★</span> כתבו <code class="i">Insert</code> לספרייה <b>בלי</b> פעולת העזר <code class="i">Rank</code>.
+      <details class="sol"><summary>פתרון</summary>ספר: <code class="i">pos</code> = התא הראשון שאינו <code class="i">Book</code>; כתב עת: התא הראשון <code class="i">is Disc</code>; דיסק: <code class="i">pos = count</code>. אחר כך ההזזה וההצבה כמו בשיעור.</details></li>
+  </ol>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B11 אלגוריתמים קלאסיים עם לולאות</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b11-loop-algorithms.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: אלגוריתמים קלאסיים עם לולאות</h1>
+    <div class="sub">שיעור B11 · שאלון 899371 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. · בבחינה נקרא המעקב גם: הרצה יבשה.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">הקטן ביותר וכמה פעמים הוא השתנה <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int x = int.Parse(Console.ReadLine());
+int min = x, c = 0;
+for (int k = 2; k &lt;= 6; k++)
+{
+    x = int.Parse(Console.ReadLine());
+    if (x &lt; min)
+    {
+        min = x;
+        c++;
+    }
+}
+Console.WriteLine(min + " " + c);</pre>
+    <div>
+      הקלטים: <code>8 5 9 5 2 7</code>
+      <table class="tr"><tr><th>k</th><th>x</th><th>x &lt; min</th><th>min</th><th>c</th></tr>
+        <tr><td>-</td><td>8</td><td>-</td><td>8</td><td>0</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      הפלט: ..................
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>k</th><th>x</th><th>x &lt; min</th><th>min</th><th>c</th></tr>
+      <tr><td>-</td><td>8</td><td>-</td><td>8</td><td>0</td></tr>
+      <tr><td>2</td><td>5</td><td>True</td><td>5</td><td>1</td></tr>
+      <tr><td>3</td><td>9</td><td>False</td><td>5</td><td>1</td></tr>
+      <tr><td>4</td><td>5</td><td>False</td><td>5</td><td>1</td></tr>
+      <tr><td>5</td><td>2</td><td>True</td><td>2</td><td>2</td></tr>
+      <tr><td>6</td><td>7</td><td>False</td><td>2</td><td>2</td></tr></table>
+    יודפס <code>2 2</code>. <span class="note">ב־<code>k = 4</code>: <code>5 &lt; 5</code> שקרי, ולכן ערך שווה לא נחשב שינוי.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">הערך ההתחלתי הנכון <span class="lvl l1">קל</span> <span class="type">תבניות</span></div>
+  השלימו את הערך ההתחלתי וכתבו את שם התבנית (מונה / צובר / מקסימום / דגל):
+  <table class="tr"><tr><th>הנדרש</th><th>ערך התחלתי</th><th>הטיפוס</th></tr>
+    <tr><td>(א) <code>s</code> = סכום ספרות המספר</td><td></td><td></td></tr>
+    <tr><td>(ב) <code>p</code> = מכפלת המספרים האי־זוגיים עד <code>n</code></td><td></td><td></td></tr>
+    <tr><td>(ג) <code>best</code> = הטמפרטורה הגבוהה ביותר (ייתכן שכולן שליליות)</td><td></td><td></td></tr>
+    <tr><td>(ד) <code>allPos</code> = האם כל המספרים שהוקלדו חיוביים?</td><td></td><td></td></tr>
+    <tr><td>(ה) <code>hasZero</code> = האם הספרה 0 קיימת במספר?</td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>0</code> צובר · (ב) <code>1</code> צובר (מכפלה) · (ג) הערך הראשון שהוקלד (או <code>int.MinValue</code>), תבנית המקסימום, ולא מתחילים מ־0 · (ד) <code>true</code> דגל «האם כל…?» · (ה) <code>false</code> דגל «האם קיים…?».
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">שבוע של הליכה <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו קוד שקורא את מספר צעדי ההליכה ב־7 ימים (מספרים שלמים), ומדפיס את סך הצעדים ובכמה ימים המספר הגיע ל־10000 או יותר. ואם מספר הימים האלה הוא 5 או יותר מדפיס גם <code>great week</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>int total = 0, good = 0;
+for (int day = 1; day &lt;= 7; day++)
+{
+    int steps = int.Parse(Console.ReadLine());
+    total += steps;
+    if (steps &gt;= 10000)
+        good++;
+}
+Console.WriteLine(total + " " + good);
+if (good &gt;= 5)
+    Console.WriteLine("great week");</pre>
+    <span class="note">בדיקה: <code>12000 8000 10000 15000 9000 11000 10500</code> ← <code>75500 5</code> ואז <code>great week</code> (10000 הוא ערך קצה ונספר).</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">סדרה דמוית פיבונאצ'י <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int a = 1, b = 2, s = 0;
+for (int i = 1; i &lt;= 5; i++)
+{
+    s += a;
+    int t = a + 2 * b;
+    a = b;
+    b = t;
+}
+Console.WriteLine(a + " " + b + " " + s);</pre>
+    <div>
+      (א) עקבו באמצעות טבלה וכתבו מה יודפס.
+      <table class="tr"><tr><th>i</th><th>s</th><th>t</th><th>a</th><th>b</th></tr>
+        <tr><td>-</td><td>0</td><td>-</td><td>1</td><td>2</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ב) אילו כתבנו <code>a = b; b = a + 2 * b;</code> במקום שלוש השורות, מה יהיה ערכו של <code>b</code> אחרי הסבב הראשון?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>s</th><th>t</th><th>a</th><th>b</th></tr>
+      <tr><td>-</td><td>0</td><td>-</td><td>1</td><td>2</td></tr>
+      <tr><td>1</td><td>1</td><td>5</td><td>2</td><td>5</td></tr>
+      <tr><td>2</td><td>3</td><td>12</td><td>5</td><td>12</td></tr>
+      <tr><td>3</td><td>8</td><td>29</td><td>12</td><td>29</td></tr>
+      <tr><td>4</td><td>20</td><td>70</td><td>29</td><td>70</td></tr>
+      <tr><td>5</td><td>49</td><td>169</td><td>70</td><td>169</td></tr></table>
+    (א) <code>70 169 49</code>. (ב) <code>a = 2</code> ואז <code>b = 2 + 2 * 2 = 6</code> (במקום 5): הערך הישן של <code>a</code> אבד, ולכן אנחנו צריכים <code>t</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הקוד עושה? <span class="lvl l2">בינוני</span> <span class="type">מהי מטרת הקוד</span></div>
+  <div class="two">
+<pre>bool f = false;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d == n / 10 % 10)
+        f = true;
+    n /= 10;
+}
+Console.WriteLine(f);</pre>
+    <div>(א) מה יודפס אם <code>n = 4775</code>? ואם <code>n = 1010</code>?<br>(ב) מהי מטרת הקוד?<br>(ג) מהו המספר הקטן ביותר בן שלוש ספרות שעבורו יודפס <code>True</code>?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) 4775: בסבב השני <code>d = 7</code> ו־<code>477 / 10 % 10 = 7</code> ← <code>True</code>. 1010: אין שתי ספרות סמוכות שוות ← <code>False</code>.<br>
+    (ב) בודק אם יש במספר <b>שתי ספרות סמוכות שוות</b> (דגל «האם קיים…?»).<br>
+    (ג) <code>100</code>: שתי הספרות האחרונות <code>0</code> ו־<code>0</code> סמוכות ושוות.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מושלם, עודף או חסר? <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו קוד שקורא מספר חיובי <code>n</code> ומחשב את סכום מחלקיו <b>הקטנים ממנו</b>, ואז מדפיס את הסכום ואת: <code>perfect</code> אם הוא שווה ל־<code>n</code>, <code>abundant</code> אם הוא גדול מ־<code>n</code>, ו־<code>deficient</code> אם הוא קטן.
+  <br><span class="note">דוגמאות: <code>6 ← 6 perfect</code> · <code>12 ← 16 abundant</code> · <code>8 ← 7 deficient</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>int n = int.Parse(Console.ReadLine());
+int sum = 0;
+for (int d = 1; d &lt; n; d++)
+{
+    if (n % d == 0)
+        sum += d;
+}
+if (sum == n)
+    Console.WriteLine(sum + " perfect");
+else if (sum &gt; n)
+    Console.WriteLine(sum + " abundant");
+else
+    Console.WriteLine(sum + " deficient");</pre>
+    <span class="note">12: <code>1 + 2 + 3 + 4 + 6 = 16</code>. מקרה קצה: <code>n = 1</code> ← הלולאה לא מסתובבת ← <code>0 deficient</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את השגיאה ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// (א) האם n ראשוני?
+bool prime = true;
+for (int d = 2; d &lt; n; d++)
+{
+    if (n % d == 0)
+        prime = false;
+    else
+        prime = true;
+}</pre>
+<pre>// (ב) מספר הספרות של n
+int cnt = 0;
+while (n &gt;= 0)
+{
+    cnt++;
+    n /= 10;
+}</pre>
+  </div>
+<pre>// (ג) המחלק המשותף הגדול ביותר
+while (b != 0)
+{
+    a = b;
+    b = a % b;
+}
+Console.WriteLine(a);</pre>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>else prime = true</code> מוחק את מה שהתגלה: התוצאה תלויה רק ב־<code>d</code> האחרון. עבור 9: <code>9 % 8 = 1</code> ← מכריז ש־9 ראשוני. התיקון: מוחקים את <code>else</code> (ועדיף: <code>break</code> אחרי <code>prime = false</code>). ושימו לב גם ל־<code>n = 1</code>: הלולאה לא מסתובבת ← מתחילים ב־<code>bool prime = n &gt; 1;</code>.<br>
+    (ב) <code>0 / 10 = 0</code> ו־<code>n &gt;= 0</code> נשאר נכון ← לולאה אינסופית. התיקון: <code>n &gt; 0</code>.<br>
+    (ג) סדר שגוי: אחרי <code>a = b</code> <code>a % b = b % b = 0</code> הופך תמיד. עבור 48 ו־18 מודפס 18 במקום 6. התיקון: <code>int r = a % b; a = b; b = r;</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מספר פיבונאצ'י הקרוב ביותר <span class="lvl l3">קשה</span> <span class="type">כתיבה + בדיקה</span></div>
+  סדרת פיבונאצ'י: <code>1, 1, 2, 3, 5, 8, 13, 21, …</code>. כתבו קוד שקורא מספר חיובי <code>n</code> ומדפיס את האיבר הקטן ביותר בסדרה שגדול מ־<code>n</code> או שווה לו, ואז את המרחק בין <code>n</code> לאיבר הקרוב אליו ביותר (מתחתיו או מעליו). ואז כתבו מה יודפס עבור <code>n = 10</code> ו־<code>n = 21</code> ו־<code>n = 4</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>int n = int.Parse(Console.ReadLine());
+int a = 1, b = 1;
+while (b &lt; n)
+{
+    int t = a + b;
+    a = b;
+    b = t;
+}
+// a &lt; n &lt;= b
+Console.WriteLine(b + " " + Math.Min(n - a, b - n));</pre>
+    <span class="note"><code>n = 10</code>: הלולאה נעצרת ב־<code>a = 8, b = 13</code> ← <code>13 2</code> · <code>n = 21</code> ← <code>21 0</code> · <code>n = 4</code>: <code>a = 3, b = 5</code> ← <code>5 1</code>. ערך קצה: <code>n = 1</code> ← <code>1 0</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">אוקלידס עם מונה <span class="lvl l3">קשה</span> <span class="type">מעקב + לאחור</span></div>
+  <div class="two">
+<pre>int k = 0;
+while (b != 0)
+{
+    int r = a % b;
+    a = b;
+    b = r;
+    k++;
+}
+Console.WriteLine(a + " " + k);</pre>
+    <div>(א) עקבו באמצעות טבלה (<code>r, a, b, k</code>) עבור <code>a = 91, b = 35</code>.<br>(ב) מה יודפס עבור <code>a = 35, b = 91</code>? מה קרה בסבב הראשון?<br>(ג) כתבו זוג <code>a, b</code> שעבורו יודפס <code>5 2</code>.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>r</th><th>a</th><th>b</th><th>k</th></tr>
+      <tr><td>-</td><td>91</td><td>35</td><td>0</td></tr>
+      <tr><td>21</td><td>35</td><td>21</td><td>1</td></tr>
+      <tr><td>14</td><td>21</td><td>14</td><td>2</td></tr>
+      <tr><td>7</td><td>14</td><td>7</td><td>3</td></tr>
+      <tr><td>0</td><td>7</td><td>0</td><td>4</td></tr></table>
+    (א) <code>7 4</code>. (ב) <code>35 % 91 = 35</code> ולכן הסבב הראשון <b>מחליף</b> בין שני המספרים (<code>a = 91, b = 35</code>), ואז כמו ב־(א) ← <code>7 5</code>.<br>
+    (ג) למשל <code>15, 10</code>: <code>r = 5</code> ← <code>(10, 5)</code> ← <code>r = 0</code> ← <code>(5, 0)</code> ← <code>5 2</code>. וגם <code>5, 10</code> או <code>20, 15</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">כמה אפסים בסוף n! ? <span class="lvl l4">אתגר</span> <span class="type">כתיבה + הסבר</span></div>
+  <code>n! = 1 · 2 · 3 · … · n</code>. למשל <code>10! = 3628800</code> ובסופו שני אפסים. (א) מדוע אי אפשר לחשב את <code>25!</code> במשתנה <code>int</code> ואז לספור את האפסים שלו? (ב) כל אפס בסוף נובע מגורם <code>10 = 2 · 5</code>, והגורמים 2 רבים בהרבה מהגורמים 5. כתבו לולאה <b>אחת</b> שסופרת את הגורמים 5 ב־<code>n!</code> ומדפיסה את מספר האפסים. ואז כתבו מה יודפס עבור <code>n = 25</code> ו־<code>n = 100</code>.
+  <span class="note">רמז: כמה מספרים עד <code>n</code> מתחלקים ב־5? וב־25?</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>n!</code> חורג מהטווח של <code>int</code> במהירות (כבר מ־<code>13!</code>), ולכן התוצאה שגויה.
+<pre>int z = 0;
+int p = 5;
+while (p &lt;= n)
+{
+    z += n / p;     // multiples of 5, then of 25, ...
+    p *= 5;
+}
+Console.WriteLine(z);</pre>
+    <span class="note">כפולות של 5 נותנות גורם 5 אחד, וכפולות של 25 גורם נוסף, וכן הלאה. <code>n = 10 ← 2</code> · <code>n = 25 ← 5 + 1 = 6</code> · <code>n = 100 ← 20 + 4 = 24</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מתוכן 3 שאלות מעקב (שתיים עם טבלה ריקה), שאלה על «מהי מטרת הקוד», שאלת שגיאות, ושתי שאלות «מצאו קלט». כל השאלות חדשות ואינן מהשקופיות של השיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

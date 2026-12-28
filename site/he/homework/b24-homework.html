@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B24 מערכים דו־ממדיים</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b24-arrays-2d.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מערכים דו־ממדיים <code>int[,]</code></h1>
+    <div class="sub">שיעור B24 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">שורות, עמודות ואינדקסים <span class="lvl l1">קל</span> <span class="type">ערכים</span></div>
+  <code>int[,] g = { { 4, 0, 7 }, { 2, 9, 5 } };</code> &nbsp;כתבו את הערך של כל ביטוי:
+  <div class="two">
+    <div>(א) <code>g.GetLength(0)</code><br>(ב) <code>g.GetLength(1)</code><br>(ג) <code>g.Length</code><br>(ד) <code>g[1, 0]</code></div>
+    <div>(ה) <code>g[0, 2]</code><br>(ו) <code>g[1, 2] + g[0, 1]</code><br>(ז) <code>g[2, 1]</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) 2 (שורות) · (ב) 3 (עמודות) · (ג) 6 (כל התאים) · (ד) 2 · (ה) 7 · (ו) 5 + 0 = 5 · (ז) אין שורה 2 (יש רק שורות 0 ו־1) ← <code>IndexOutOfRangeException</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מלאו את הטבלה <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int[,] m = new int[3, 3];
+for (int r = 0; r &lt; 3; r++)
+    for (int c = 0; c &lt; 3; c++)
+        m[r, c] = (r + c) % 3;
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+    s += m[r, 1];
+Console.WriteLine(s);</pre>
+    <div>כתבו את הערך של כל תא אחרי שתי הלולאות, ואז מה שמודפס:
+      <table class="tr"><tr><th></th><th>c=0</th><th>c=1</th><th>c=2</th></tr>
+        <tr><th>r=0</th><td></td><td></td><td></td></tr>
+        <tr><th>r=1</th><td></td><td></td><td></td></tr>
+        <tr><th>r=2</th><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th></th><th>c=0</th><th>c=1</th><th>c=2</th></tr>
+      <tr><th>r=0</th><td>0</td><td>1</td><td>2</td></tr>
+      <tr><th>r=1</th><td>1</td><td>2</td><td>0</td></tr>
+      <tr><th>r=2</th><td>2</td><td>0</td><td>1</td></tr></table>
+    יודפס <code>3</code>: סכום עמודה 1 הוא 1 + 2 + 0. <span class="note">שימו לב: בכל שורה ובכל עמודה יש 0 ו־1 ו־2 פעם אחת.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">האם הערך קיים? <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה <code>static bool Contains(int[,] m, int x)</code> המחזירה <code>true</code> אם הערך <code>x</code> מופיע בתא אחד לפחות במערך (בכל גודל).
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool Contains(int[,] m, int x)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            if (m[r, c] == x)
+                return true;
+    return false;
+}</pre>
+    <span class="note"><code>return false</code> רק אחרי שתי הלולאות. אילו כתבנו <code>else return false;</code> בתוך הלולאה היינו בודקים את התא הראשון בלבד.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int Mmm(int[,] a)
+{
+    int k = 0;
+    for (int c = 0; c &lt; a.GetLength(1); c++)
+    {
+        bool ok = true;
+        for (int r = 1; r &lt; a.GetLength(0); r++)
+            if (a[r, c] &lt;= a[r - 1, c])
+                ok = false;
+        if (ok)
+            k++;
+    }
+    return k;
+}</pre>
+    <div>
+<pre>{ { 1, 5, 2, 7 },
+  { 3, 5, 4, 6 },
+  { 8, 9, 6, 9 } }</pre>
+      (א) מה מחזירה <code>Mmm</code> עבור המערך? הראו לכל עמודה.<br>(ב) מהי מטרת הפעולה?<br>(ג) למה הלולאה הפנימית מתחילה מ־<code>r = 1</code>?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) עמודה 0: 1 &lt; 3 &lt; 8 ✓ · עמודה 1: 5 ואז 5 ✗ · עמודה 2: 2 &lt; 4 &lt; 6 ✓ · עמודה 3: 7 ואז 6 ✗. מחזירה <b>2</b>.
+    (ב) סופרת את העמודות שערכיהן <b>עולים ממש</b> מלמעלה למטה.
+    (ג) כי משווים כל תא לתא <b>שמעליו</b> <code>a[r - 1, c]</code>, ומעל שורה 0 אין כלום.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  נדרש: פעולה המחזירה את הערך הגדול ביותר בשורה <code>r</code> (הערכים עשויים להיות שליליים, והמערך אינו בהכרח ריבועי). בקוד יש <b>ארבע</b> שגיאות.
+<pre>static int MaxInRow(int[,] m, int r)
+{
+    int max = 0;
+    for (int c = 0; c &lt;= m.GetLength(0); c++)
+        if (m[c, r] &gt; max)
+            max = m[c, r];
+    return max;
+}</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) <code>max = 0</code>: אם כל ערכי השורה שליליים היא מחזירה 0 בטעות. מתחילים מ־<code>m[r, 0]</code>.
+    (2) <code>GetLength(0)</code> הוא מספר השורות, והנדרש הוא מספר העמודות <code>GetLength(1)</code>.
+    (3) <code>&lt;=</code> מגיע לאינדקס שאינו קיים. הנכון <code>&lt;</code>.
+    (4) <code>m[c, r]</code>: השורה תמיד ראשונה ← <code>m[r, c]</code>.
+<pre>static int MaxInRow(int[,] m, int r)
+{
+    int max = m[r, 0];
+    for (int c = 1; c &lt; m.GetLength(1); c++)
+        if (m[r, c] &gt; max)
+            max = m[r, c];
+    return max;
+}</pre>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">היום היציב ביותר <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  במערך <code>int[,] t</code> יש טמפרטורות: כל שורה היא יום, וכל עמודה היא מדידה בשעה מסוימת.<br>
+  (א) כתבו <code>static int DayRange(int[,] t, int d)</code> המחזירה את ההפרש בין המדידה הגבוהה ביותר לנמוכה ביותר ביום <code>d</code>.<br>
+  (ב) כתבו <code>static int StableDay(int[,] t)</code> המחזירה את מספר היום בעל ההפרש הקטן ביותר (בשוויון: המוקדם יותר). השתמשו ב־(א).
+  <br><span class="note">דוגמה: <code>{ {12, 20, 15}, {14, 18, 16}, {10, 22, 13} }</code>: ההפרשים 8, 4, 12 ← <code>StableDay</code> = 1</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int DayRange(int[,] t, int d)
+{
+    int max = t[d, 0];
+    int min = t[d, 0];
+    for (int c = 1; c &lt; t.GetLength(1); c++)
+    {
+        if (t[d, c] &gt; max) max = t[d, c];
+        if (t[d, c] &lt; min) min = t[d, c];
+    }
+    return max - min;
+}
+static int StableDay(int[,] t)
+{
+    int best = 0;
+    for (int d = 1; d &lt; t.GetLength(0); d++)
+        if (DayRange(t, d) &lt; DayRange(t, best))
+            best = d;
+    return best;
+}</pre>
+    <span class="note">ב־(א) לולאה אחת והשורה קבועה. ב־(ב) לולאה על השורות הקוראת ל־(א). ההשוואה <code>&lt;</code> (ולא <code>&lt;=</code>) משאירה את המוקדם בשוויון.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">טבלת מעקב <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int[,] a = { { 2, 4, 1 },
+             { 3, 0, 5 } };
+int x = 0, y = 0;
+for (int r = 0; r &lt; 2; r++)
+    for (int c = 0; c &lt; 3; c++)
+    {
+        if ((r + c) % 2 == 0)
+            x += a[r, c];
+        else
+            y += a[r, c];
+    }
+Console.WriteLine(x + " " + y);</pre>
+    <table class="tr"><tr><th>r</th><th>c</th><th>a[r,c]</th><th>x</th><th>y</th></tr>
+      <tr><td>0</td><td>0</td><td></td><td></td><td></td></tr><tr><td>0</td><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>0</td><td>2</td><td></td><td></td><td></td></tr><tr><td>1</td><td>0</td><td></td><td></td><td></td></tr>
+      <tr><td>1</td><td>1</td><td></td><td></td><td></td></tr><tr><td>1</td><td>2</td><td></td><td></td><td></td></tr></table>
+  </div>
+  מה מודפס? ומה <code>x</code> מחשב אילו ציירנו את המערך כלוח שחמט?
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>r</th><th>c</th><th>a[r,c]</th><th>x</th><th>y</th></tr>
+      <tr><td>0</td><td>0</td><td>2</td><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td><td>4</td><td>2</td><td>4</td></tr>
+      <tr><td>0</td><td>2</td><td>1</td><td>3</td><td>4</td></tr><tr><td>1</td><td>0</td><td>3</td><td>3</td><td>7</td></tr>
+      <tr><td>1</td><td>1</td><td>0</td><td>3</td><td>7</td></tr><tr><td>1</td><td>2</td><td>5</td><td>3</td><td>12</td></tr></table>
+    יודפס <code>3 12</code>. <span class="note"><code>x</code> הוא סכום התאים ש־<code>r + c</code> בהם זוגי, כלומר תאי ה«צבע» שבו נמצא התא [0, 0], ו־<code>y</code> הוא סכום תאי הצבע השני.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מראה אופקית <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static void MirrorRows(int[,] m)</code> ההופכת כל שורה <b>במערך עצמו</b> (בלי מערך חדש): התא הראשון מתחלף עם האחרון, השני עם הלפני אחרון, וכן הלאה.
+  <br><span class="note">דוגמה: <code>{ {1, 2, 3}, {4, 5, 6} }</code> ← <code>{ {3, 2, 1}, {6, 5, 4} }</code></span><br>
+  ואז: מה יקרה אילו הלולאה הפנימית הייתה עוברת על <b>כל</b> העמודות במקום על חציין?
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static void MirrorRows(int[,] m)
+{
+    int cols = m.GetLength(1);
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; cols / 2; c++)
+        {
+            int t = m[r, c];
+            m[r, c] = m[r, cols - 1 - c];
+            m[r, cols - 1 - c] = t;
+        }
+}</pre>
+    אילו עברה על כל העמודות, כל זוג היה מתחלף <b>פעמיים</b> (פעם מכל צד) והמערך היה חוזר למצבו המקורי.
+    <span class="note">עם 3 עמודות: <code>cols / 2 = 1</code> ולכן מחליפים רק את עמודות 0 ו־2, והעמודה האמצעית נשארת. הפעולה משנה את המקור כי המערך מועבר כהפניה.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הזמנת שני מקומות סמוכים <span class="lvl l3">קשה</span> <span class="type">כתיבה + מעקב</span></div>
+  אולם תיאטרון במערך <code>char[,] h</code>: <code>'.'</code> מקום פנוי ו־<code>'X'</code> מקום תפוס.<br>
+  (א) כתבו <code>static int FindPair(char[,] h, int r)</code> המחזירה את העמודה הראשונה <code>c</code> בשורה <code>r</code> שבה שני המקומות <code>c</code> ו־<code>c + 1</code> פנויים, או -1.<br>
+  (ב) כתבו <code>static bool BookPair(char[,] h)</code> השומרת את הזוג הפנוי הראשון (מהשורה הראשונה עד האחרונה) ומחזירה אם ההזמנה הצליחה. השתמשו ב־(א).<br>
+  (ג) לאולם הבא: מה מחזירות שלוש קריאות רצופות ל־<code>BookPair</code>? ואילו מקומות נשמרים?
+<pre>{ { 'X', '.', 'X', '.' },
+  { '.', 'X', '.', '.' },
+  { '.', '.', 'X', 'X' } }</pre>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int FindPair(char[,] h, int r)
+{
+    for (int c = 0; c &lt; h.GetLength(1) - 1; c++)
+        if (h[r, c] == '.' &amp;&amp; h[r, c + 1] == '.')
+            return c;
+    return -1;
+}
+static bool BookPair(char[,] h)
+{
+    for (int r = 0; r &lt; h.GetLength(0); r++)
+    {
+        int c = FindPair(h, r);
+        if (c != -1)
+        {
+            h[r, c] = 'X';
+            h[r, c + 1] = 'X';
+            return true;
+        }
+    }
+    return false;
+}</pre>
+    (ג) הראשונה: בשורה 0 אין זוג, שורה 1 ← עמודות 2 ו־3, <code>True</code>. השנייה: בשורות 0 ו־1 אין זוג, שורה 2 ← עמודות 0 ו־1, <code>True</code>. השלישית: אין זוג באף שורה ← <code>False</code>.
+    <span class="note">ב־(א) <code>c</code> נעצר ב־<code>GetLength(1) - 2</code> כי קוראים <code>c + 1</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">הריבוע הפנימי הכבד ביותר <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  (א) כתבו <code>static int BlockSum(int[,] m, int top, int left, int k)</code> המחזירה את סכום הריבוע הפנימי בגודל <code>k×k</code> שהפינה השמאלית העליונה שלו <code>[top, left]</code>.<br>
+  (ב) כתבו <code>static int BestBlock(int[,] m, int k)</code> המחזירה את הסכום הגדול ביותר של ריבוע <code>k×k</code> בתוך <code>m</code> (הניחו ש־<code>k</code> אינו עולה על מספר השורות ולא על מספר העמודות).<br>
+  (ג) במערך <code>n×n</code>: כמה ריבועים בגודל <code>k×k</code> בודקת <code>BestBlock</code>?
+  <br><span class="note">דוגמה: <code>{ {1, 2, 0}, {3, 4, 1}, {0, 1, 5} }</code>: עם <code>k = 2</code> ← 11, ועם <code>k = 3</code> ← 17</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int BlockSum(int[,] m, int top, int left, int k)
+{
+    int s = 0;
+    for (int r = top; r &lt; top + k; r++)
+        for (int c = left; c &lt; left + k; c++)
+            s += m[r, c];
+    return s;
+}
+static int BestBlock(int[,] m, int k)
+{
+    int best = BlockSum(m, 0, 0, k);
+    for (int r = 0; r + k &lt;= m.GetLength(0); r++)
+        for (int c = 0; c + k &lt;= m.GetLength(1); c++)
+        {
+            int s = BlockSum(m, r, c, k);
+            if (s &gt; best)
+                best = s;
+        }
+    return best;
+}</pre>
+    בדוגמה עם <code>k = 2</code>: סכומי ארבעת הריבועים 10, 7, 8, 11 ← <b>11</b>. ועם <code>k = 3</code> יש ריבוע אחד שהוא כל המערך ← <b>17</b>.
+    (ג) <code>(n − k + 1)²</code> ריבועים: <code>n − k + 1</code> מקומות לפינה בכל כיוון.
+    <span class="note">מתחילים את <code>best</code> מריבוע אמיתי ולא מ־0, כדי שהפעולה תעבוד עם ערכים שליליים. התנאי <code>r + k &lt;= GetLength(0)</code> מבטיח שהריבוע נמצא בתוך המערך.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן שתי שאלות מעקב עם טבלה, שאלה של «מהי מטרת הפעולה», ושאלת שגיאות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

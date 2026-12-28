@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D01 רקורסיה (1)</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/ds/d01-recursion-1.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: רקורסיה (1): הרעיון והמעקב</h1>
+    <div class="sub">שיעור D01 · שאלון 899271 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טבלת מעקב <code>Foo(4)</code> <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(int n)
+{
+    if (n == 0)
+        return 1;
+    return Foo(n - 1) + n;
+}</pre>
+    <div>
+      השלימו את הטבלה בצורה <code>f(n) → f(n-1)</code>, ואז כתבו מה מחזירה <code>Foo(4)</code>.
+      <table class="tr"><tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+        <tr><td>Foo(4)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+      <tr><td>Foo(4)</td><td>false</td><td>Foo(3) + 4 = 7 + 4 = 11</td></tr>
+      <tr><td>Foo(3)</td><td>false</td><td>Foo(2) + 3 = 4 + 3 = 7</td></tr>
+      <tr><td>Foo(2)</td><td>false</td><td>Foo(1) + 2 = 2 + 2 = 4</td></tr>
+      <tr><td>Foo(1)</td><td>false</td><td>Foo(0) + 1 = 1 + 1 = 2</td></tr>
+      <tr><td>Foo(0)</td><td>true</td><td>1</td></tr></table>
+    <code>Foo(4) = 11</code>. <span class="note">הערכים מחושבים בזמן החזרה מלמטה למעלה. תנאי העצירה מחזיר 1 (ולא 0), ולכן התוצאה גדולה ב־1 מהסכום 1 … 4.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מה יודפס? <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static void Sod(int n)
+{
+    if (n &gt; 20)
+        return;
+    Console.Write(n + " ");
+    Sod(n * 2);
+}</pre>
+    <div>(א) מה מדפיסה <code>Sod(3)</code>?<br>(ב) ומה מדפיסה <code>Sod(5)</code>?<br>(ג) ומה מדפיסה <code>Sod(21)</code>?<br>(ד) מה קורה ב־<code>Sod(0)</code>? נמקו.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>3 6 12</code> (ואז <code>Sod(24)</code> יוצאת כי <code>24 &gt; 20</code>). (ב) <code>5 10 20</code> (הערך 20 מודפס כי <code>20 &gt; 20</code> שגוי). (ג) כלום: תנאי העצירה מתקיים מיד.
+    (ד) <code>0 * 2 = 0</code>, ולכן הקריאה אינה מתקרבת לתנאי העצירה: מודפס <code>0</code> פעמים רבות ואז התוכנית מסתיימת בשגיאה <code>StackOverflowException</code> (גלישת מחסנית).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">סדרה חשבונית <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  בסדרה: האיבר הראשון הוא 5, וכל איבר גדול מקודמו ב־3: <code>5, 8, 11, 14, …</code>. כתבו פעולה רקורסיבית <code>static int Seq(int n)</code> שמחזירה את האיבר שמספרו <code>n</code> (<code>n &gt;= 1</code>), בלי לולאה. ואז חשבו <code>Seq(10)</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Seq(int n)
+{
+    if (n == 1)
+        return 5;
+    return Seq(n - 1) + 3;
+}</pre>
+    <span class="note">בדיקה: <code>Seq(1) = 5</code> · <code>Seq(4) = 14</code> · <code>Seq(10) = 5 + 9·3 = 32</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">מהי מטרת הפעולה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int What(int a, int b)
+{
+    if (b == 0)
+        return a;
+    return What(a + 1, b - 1);
+}</pre>
+    <div>(א) עקבו אחר <code>What(5, 3)</code> וכתבו מה היא מחזירה. כמה קריאות התבצעו?<br>(ב) מהי מטרת הפעולה (עבור <code>b &gt;= 0</code>)?<br>(ג) מה קורה ב־<code>What(5, -1)</code>?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>What(5,3) → What(6,2) → What(7,1) → What(8,0) = 8</code>. ארבע קריאות (<code>b + 1</code>).
+    (ב) מחזירה את <b>סכום שני המספרים</b> <code>a + b</code>: בכל קריאה מעבירים 1 מ־<code>b</code> אל <code>a</code>.
+    (ג) <code>b</code> נהיה <code>-2, -3, …</code> ולעולם אינו מגיע ל־0, ולכן הפעולה אינה מסתיימת (גלישת מחסנית).
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">עקבו: שני תנאים בצעד הרקורסיבי <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Goo(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 3 == 0)
+        return Goo(n - 1) + 10;
+    return Goo(n - 1) - 1;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Goo(5)</code> בטבלה.
+      <table class="tr"><tr><th>הקריאה</th><th>n % 3 == 0</th><th>מחזירה</th></tr>
+        <tr><td>Goo(5)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      (ב) השתמשו בתוצאה כדי לחשב את <code>Goo(6)</code> בלי מעקב חדש.
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>n % 3 == 0</th><th>מחזירה</th></tr>
+      <tr><td>Goo(5)</td><td>false</td><td>Goo(4) - 1 = 7 - 1 = 6</td></tr>
+      <tr><td>Goo(4)</td><td>false</td><td>Goo(3) - 1 = 8 - 1 = 7</td></tr>
+      <tr><td>Goo(3)</td><td>true</td><td>Goo(2) + 10 = -2 + 10 = 8</td></tr>
+      <tr><td>Goo(2)</td><td>false</td><td>Goo(1) - 1 = -1 - 1 = -2</td></tr>
+      <tr><td>Goo(1)</td><td>false</td><td>Goo(0) - 1 = 0 - 1 = -1</td></tr>
+      <tr><td>Goo(0)</td><td>–</td><td>0 (תנאי העצירה)</td></tr></table>
+    (א) <code>Goo(5) = 6</code>. (ב) <code>6 % 3 == 0</code> ולכן <code>Goo(6) = Goo(5) + 10 = 16</code>.
+    <span class="note">כל כפולה של 3 מוסיפה 10, וכל מספר אחר מחסיר 1.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// should return how many numbers
+// from 1 to n divide by 5
+static int Count5(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 5 == 0)
+        return 1 + Count5(n);
+    Count5(n - 1);
+}</pre>
+    <div>בפעולה שלוש בעיות: שגיאת הידור אחת, שגיאה שמונעת סיום, ותנאי עצירה שאינו מספיק לקלט שלילי. מצאו אותן וכתבו את הפעולה מתוקנת. ואז חשבו <code>Count5(23)</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) בשורה האחרונה חסר <code>return</code>: שגיאת הידור «not all code paths return a value». (2) <code>Count5(n)</code> אינה מקטינה את הבעיה: בכפולה של 5 הפעולה אינה מסתיימת (גלישת מחסנית). (3) <code>n == 0</code> אינו מספיק עבור <code>n</code> שלילי, והטוב יותר <code>n &lt;= 0</code>.
+<pre>static int Count5(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 5 == 0)
+        return 1 + Count5(n - 1);
+    return Count5(n - 1);
+}</pre>
+    <span class="note"><code>Count5(23) = 4</code> (המספרים 5, 10, 15, 20) · <code>Count5(4) = 0</code> · <code>Count5(-3) = 0</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">סכום בסימנים מתחלפים <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static int Alt(int n)</code> (<code>n &gt;= 0</code>) שמחזירה <code>1 - 2 + 3 - 4 + … ± n</code>: המספרים האי־זוגיים נסכמים והזוגיים מופחתים.
+  <br><span class="note">דוגמאות: <code>Alt(0) = 0</code> · <code>Alt(3) = 2</code> · <code>Alt(4) = -2</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Alt(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 2 == 1)
+        return Alt(n - 1) + n;
+    return Alt(n - 1) - n;
+}</pre>
+    <span class="note">בדיקה: <code>Alt(1) = 1</code> · <code>Alt(2) = -1</code> · <code>Alt(3) = 2</code> · <code>Alt(4) = -2</code> · <code>Alt(5) = 3</code>. סומכים על כך ש־<code>Alt(n-1)</code> נכונה ומוסיפים רק את האיבר האחרון עם הסימן שלו.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">פעולה שמחזירה מחרוזת <span class="lvl l3">קשה</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>static string Mmm(int n)
+{
+    if (n == 0)
+        return "";
+    if (n % 2 == 0)
+        return "E" + Mmm(n - 1);
+    return Mmm(n - 1) + "O";
+}</pre>
+    <div>(א) עקבו אחר <code>Mmm(4)</code> בטבלה (הקריאה, זוגי?, מחזירה).<br>(ב) מה מחזירה <code>Mmm(5)</code>? ומהו אורך המחרוזת <code>Mmm(n)</code>?<br>(ג) תארו את המחרוזת שהפעולה מחזירה.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>זוגי?</th><th>מחזירה</th></tr>
+      <tr><td>Mmm(4)</td><td>כן</td><td>"E" + Mmm(3) = "EEOO"</td></tr>
+      <tr><td>Mmm(3)</td><td>לא</td><td>Mmm(2) + "O" = "EOO"</td></tr>
+      <tr><td>Mmm(2)</td><td>כן</td><td>"E" + Mmm(1) = "EO"</td></tr>
+      <tr><td>Mmm(1)</td><td>לא</td><td>Mmm(0) + "O" = "O"</td></tr>
+      <tr><td>Mmm(0)</td><td>–</td><td>""</td></tr></table>
+    (א) <code>"EEOO"</code>. (ב) <code>"EEOOO"</code>, והאורך <code>n</code> (אות לכל מספר).
+    (ג) לכל מספר זוגי מ־1 עד <code>n</code> האות <code>E</code> ב<b>תחילת</b> המחרוזת, ולכל מספר אי־זוגי האות <code>O</code> ב<b>סופה</b>.
+    <span class="note">מקום הקריאה בביטוי (לפני האות או אחריה) קובע היכן האות מוצמדת.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">האם המספר הוא חזקה של 3? <span class="lvl l3">קשה</span> <span class="type">כתיבה + בדיקה</span></div>
+  כתבו פעולה רקורסיבית <code>static bool IsPow3(int n)</code> שמחזירה <code>true</code> אם <code>n</code> הוא מהמספרים <code>1, 3, 9, 27, 81, …</code>, ואחרת <code>false</code> (לכל <code>n</code> שלם, גם אפס ושלילי). ואז כתבו מה היא מחזירה עבור המספרים 81, 18, 1, 0.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool IsPow3(int n)
+{
+    if (n == 1)
+        return true;
+    if (n &lt;= 0 || n % 3 != 0)
+        return false;
+    return IsPow3(n / 3);
+}</pre>
+    <span class="note">81 ← 27 ← 9 ← 3 ← 1: <code>True</code> · 18 ← 6 ← 2 (אינו מתחלק ב־3): <code>False</code> · 1: <code>True</code> (<code>3<sup>0</sup></code>) · 0: <code>False</code>. בלי <code>n &lt;= 0</code> הפעולה <code>IsPow3(0)</code> קוראת לעצמה לנצח כי <code>0 % 3 == 0</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">קפיצות עד אחד <span class="lvl l4">אתגר</span> <span class="type">מעקב + ניתוח</span></div>
+  <div class="two">
+<pre>static int Hop(int n)
+{
+    if (n == 1)
+        return 0;
+    if (n % 2 == 0)
+        return 1 + Hop(n / 2);
+    return 1 + Hop(n + 1);
+}</pre>
+    <div>(א) עקבו אחר <code>Hop(5)</code> וכתבו את ערכה.<br>(ב) מהו הערך של <code>Hop(16)</code>?<br>(ג) מהו ה־<code>n</code> החיובי הקטן ביותר שיש לו <code>Hop(n) = 4</code>?<br>(ד) עבור אילו קלטים הפעולה אינה מסתיימת? נמקו.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>5 → 6 → 3 → 4 → 2 → 1</code>: חמש קפיצות, ולכן <code>Hop(5) = 5</code> (שש קריאות).
+    (ב) <code>16 → 8 → 4 → 2 → 1</code>: <code>Hop(16) = 4</code>.
+    (ג) מחשבים: <code>Hop(1)=0, Hop(2)=1, Hop(3)=3, Hop(4)=2, Hop(5)=5, Hop(6)=4</code> ← התשובה <b>6</b> (<code>6 → 3 → 4 → 2 → 1</code>).
+    (ד) כל <code>n &lt;= 0</code>: <code>Hop(0)</code> קוראת ל־<code>Hop(0)</code> (כי <code>0</code> זוגי ו־<code>0 / 2 = 0</code>), והשלילי גדל עד שמגיע ל־0 ואז נתקע שם. התוצאה גלישת מחסנית.
+    <span class="note">תיקון אפשרי: שורה ראשונה <code>if (n &lt; 1) return -1;</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 5 שאלות מעקב, שתי שאלות «מהי מטרת הפעולה», ושאלת שגיאות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

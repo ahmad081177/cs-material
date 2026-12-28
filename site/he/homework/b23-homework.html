@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B23 הוראת switch</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b23-switch.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: הוראת <code>switch</code></h1>
+    <div class="sub">שיעור B23 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. דף קל: <code>switch</code> הוא נושא מתקדם, ותמיד אפשר לכתוב במקומו <code>if</code>.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">המדליות <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>switch (n)
+{
+    case 1:
+        Console.WriteLine("gold");
+        break;
+    case 2:
+        Console.WriteLine("silver");
+        break;
+    case 3:
+        Console.WriteLine("bronze");
+        break;
+    default:
+        Console.WriteLine("no medal");
+        break;
+}</pre>
+    <table class="tr"><tr><th>n</th><th>מה שהודפס</th></tr><tr><td>2</td><td></td></tr><tr><td>3</td><td></td></tr><tr><td>0</td><td></td></tr><tr><td>7</td><td></td></tr><tr><td>1</td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    2 ← <code>silver</code> · 3 ← <code>bronze</code> · 0 ← <code>no medal</code> · 7 ← <code>no medal</code> · 1 ← <code>gold</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מידות חולצות <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>switch (c)
+{
+    case 'S':
+    case 's':
+        Console.Write("small");
+        break;
+    case 'M':
+    case 'm':
+        Console.Write("medium");
+        break;
+    case 'L':
+        Console.Write("large");
+        break;
+    default:
+        Console.Write("?");
+        break;
+}
+Console.WriteLine("!");</pre>
+    <table class="tr"><tr><th>c</th><th>מה שהודפס</th></tr><tr><td>'s'</td><td></td></tr><tr><td>'M'</td><td></td></tr><tr><td>'L'</td><td></td></tr><tr><td>'l'</td><td></td></tr><tr><td>'X'</td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    's' ← <code>small!</code> · 'M' ← <code>medium!</code> · 'L' ← <code>large!</code> · 'l' ← <code>?!</code> · 'X' ← <code>?!</code>.
+    <span class="note">'l' הקטנה אינה באף <code>case</code> (שכחנו לאגד אותה עם 'L'), ולכן היא הולכת אל <code>default</code>. ו־<code>"!"</code> אחרי <code>switch</code> מודפס תמיד.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מ־<code>switch</code> אל <code>if</code> <span class="lvl l1">קל</span> <span class="type">המרה</span></div>
+  <div class="two">
+<pre>switch (k)
+{
+    case 0:
+        x = 1;
+        break;
+    case 5:
+    case 10:
+        x = 2;
+        break;
+    default:
+        x = 3;
+        break;
+}</pre>
+    <div>כתבו מחדש את הקוד עם <code>if / else if / else</code> כך שייתן את אותה תוצאה לכל ערך של <code>k</code>.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>if (k == 0)
+    x = 1;
+else if (k == 5 || k == 10)
+    x = 2;
+else
+    x = 3;</pre>
+    <span class="note">שני המקרים המאוגדים מחוברים באמצעות <code>||</code>, ו־<code>default</code> נהיית <code>else</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>string level = "high";
+switch (level)
+{
+    case "low":
+        Console.WriteLine("L");
+    case 'm':
+        Console.WriteLine("M");
+        break;
+    case "high":
+        Console.WriteLine("H");
+        break;
+    case "low":
+        Console.WriteLine("L2");
+        break;
+}</pre>
+    <div>בקוד יש <b>שלוש</b> שגיאות הידור. מצאו אותן ותקנו. מה הקוד מדפיס אחרי התיקון?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) למקרה הראשון <code>"low"</code> יש הוראות בלי <code>break</code> (שגיאת הידור). מוסיפים <code>break;</code>.
+    (2) <code>case 'm':</code> תו (<code>char</code>) ב־<code>switch</code> על מחרוזת. הנכון <code>case "medium":</code> (או <code>"m"</code>).
+    (3) הערך <code>"low"</code> מופיע פעמיים (שגיאת הידור). מוחקים את המקרה האחרון או משנים את ערכו.
+    אחרי התיקון יודפס <code>H</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">נקודות הליגה <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  (א) כתבו פעולה <code>static int Points(char r)</code> המשתמשת ב־<code>switch</code>: <code>'W'</code> (ניצחון) ← 3, <code>'D'</code> (תיקו) ← 1, <code>'L'</code> (הפסד) ← 0, וכל תו אחר ← -1.<br>
+  (ב) כתבו קטע קוד שמחשב את סכום הנקודות לרצף התוצאות <code>"WDLWW"</code> ומדפיס אותו. מהו הפלט?
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Points(char r)
+{
+    switch (r)
+    {
+        case 'W': return 3;
+        case 'D': return 1;
+        case 'L': return 0;
+        default: return -1;
+    }
+}
+// in Main:
+int total = 0;
+foreach (char c in "WDLWW")
+    total += Points(c);
+Console.WriteLine(total);</pre>
+    הפלט <b>10</b> (3 + 1 + 0 + 3 + 3). <span class="note"><code>return</code> מייתר את <code>break</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int Mmm(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        switch (n % 10)
+        {
+            case 0:
+            case 6:
+            case 9:
+                s++;
+                break;
+            case 8:
+                s += 2;
+                break;
+        }
+        n = n / 10;
+    }
+    return s;
+}</pre>
+    <div>(א) מה מחזירה <code>Mmm(1806)</code>?<br>(ב) <code>Mmm(2357)</code>?<br>(ג) <code>Mmm(989)</code>?<br>(ד) מהי מטרת הפעולה? (רמז: הסתכלו על צורת הספרות כשהן כתובות.)</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) הספרות מימין: 6 (+1), 0 (+1), 8 (+2), 1 (כלום) ← <b>4</b>. (ב) <b>0</b>. (ג) 9 (+1), 8 (+2), 9 (+1) ← <b>4</b>.
+    (ד) סופרת «חורים» (עיגולים סגורים) בספרות המספר כשהן כתובות: ל־0 ול־6 ול־9 יש חור אחד, ול־8 יש שני חורים.
+    <span class="note">אין <code>default</code>: שאר הספרות אינן משנות דבר.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מכונת הקפה <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int total = 0;
+foreach (char c in "ctwxcc?t")
+{
+    switch (c)
+    {
+        case 'c': total += 8; break;
+        case 't': total += 5; break;
+        case 'w': total += 3; break;
+        case 'x': total = 0; break;
+    }
+}
+Console.WriteLine(total);</pre>
+    <div>כל תו הוא הזמנה: קפה (c) ב־8 שקלים, תה (t) ב־5, מים (w) ב־3, ו־x מבטל את כל מה שקדם. השלימו את הטבלה ואת מה שמודפס.
+      <table class="tr"><tr><th>c</th><td>c</td><td>t</td><td>w</td><td>x</td><td>c</td><td>c</td><td>?</td><td>t</td></tr>
+        <tr><th>total</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>c</th><td>c</td><td>t</td><td>w</td><td>x</td><td>c</td><td>c</td><td>?</td><td>t</td></tr>
+      <tr><th>total</th><td>8</td><td>13</td><td>16</td><td>0</td><td>8</td><td>16</td><td>16</td><td>21</td></tr></table>
+    יודפס <code>21</code>. <span class="note">התו '?' אינו מתאים לאף מקרה ואין <code>default</code>, ולכן דבר אינו משתנה.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מספר היום בשנה <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  (א) כתבו <code>static int DaysInMonth(int m)</code> עם <code>switch</code> תוך איגוד מקרים (שנה לא מעוברת: בחודש 2 יש 28 ימים; בחודשים 4, 6, 9, 11 יש 30; ובשאר 31).<br>
+  (ב) השתמשו ב־(א) לכתיבת <code>static int DayOfYear(int d, int m)</code> המחזירה את מספר היום בשנה.
+  <br><span class="note">דוגמאות: <code>DayOfYear(1, 1)</code> ← 1 · <code>DayOfYear(15, 3)</code> ← 74 · <code>DayOfYear(31, 12)</code> ← 365</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int DaysInMonth(int m)
+{
+    switch (m)
+    {
+        case 4:
+        case 6:
+        case 9:
+        case 11:
+            return 30;
+        case 2:
+            return 28;
+        default:
+            return 31;
+    }
+}
+static int DayOfYear(int d, int m)
+{
+    int sum = 0;
+    for (int i = 1; i &lt; m; i++)
+        sum += DaysInMonth(i);
+    return sum + d;
+}</pre>
+    <span class="note">מסכמים את הימים של כל החודשים <b>שלפני</b> החודש <code>m</code> ואז מוסיפים <code>d</code>. למשל 15/3: 31 + 28 + 15 = 74. ודוגמה נוספת: 10/7 ← 181 + 10 = 191.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">מ־<code>if</code> אל <code>switch</code> <span class="lvl l3">קשה</span> <span class="type">המרה</span></div>
+  <div class="two">
+<pre>if (score &gt;= 90)
+    bonus = 3;
+else if (score &gt;= 70)
+    bonus = 2;
+else if (score &gt;= 50)
+    bonus = 1;
+else
+    bonus = 0;</pre>
+    <div><code>score</code> הוא ציון בין 0 ל־100.<br>(א) כתבו מחדש את הקוד עם <code>switch</code>. (רמז: טריק החילוק ב־10.)<br>(ב) אילו התנאי השני היה <code>score &gt;= 75</code>, האם הטריק עובד כמו שהוא? למה?</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>switch (score / 10)
+{
+    case 10:
+    case 9:
+        bonus = 3;
+        break;
+    case 8:
+    case 7:
+        bonus = 2;
+        break;
+    case 6:
+    case 5:
+        bonus = 1;
+        break;
+    default:
+        bonus = 0;
+        break;
+}</pre>
+    (ב) לא: הציונים 70–74 ו־75–79 כולם נותנים <code>score / 10 = 7</code>, ולכן אי אפשר להבדיל ביניהם בערך אחד. הטריק עובד רק כאשר כל הטווחים מתחילים בעשרות שלמות, ואחרת נשארים עם <code>if</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מספר במילים <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static string Words(int n)</code> למספר <code>n</code> בין 20 ל־99, המחזירה את המספר במילים באנגלית. השתמשו בשתי פעולות עזר עם <code>switch</code>: אחת לעשרות (twenty … ninety) ואחת לאחדות (one … nine).
+  <br><span class="note">דוגמאות: 42 ← <code>"forty two"</code> · 70 ← <code>"seventy"</code> (בלי רווח בסוף) · 99 ← <code>"ninety nine"</code></span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static string Tens(int t)
+{
+    switch (t)
+    {
+        case 2: return "twenty";
+        case 3: return "thirty";
+        case 4: return "forty";
+        case 5: return "fifty";
+        case 6: return "sixty";
+        case 7: return "seventy";
+        case 8: return "eighty";
+        default: return "ninety";
+    }
+}
+static string Ones(int u)
+{
+    switch (u)
+    {
+        case 1: return "one";
+        case 2: return "two";
+        case 3: return "three";
+        case 4: return "four";
+        case 5: return "five";
+        case 6: return "six";
+        case 7: return "seven";
+        case 8: return "eight";
+        default: return "nine";
+    }
+}
+static string Words(int n)
+{
+    if (n % 10 == 0)
+        return Tens(n / 10);
+    return Tens(n / 10) + " " + Ones(n % 10);
+}</pre>
+    <span class="note">מפרידים את המספר לשתי ספרות באמצעות <code>/ 10</code> ו־<code>% 10</code>. את מקרה האחדות 0 מטפלים לפני הקריאה, ולכן <code>Ones</code> מקבלת רק 1..9.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב, שאלה של «מהי מטרת הפעולה», שאלת שגיאות, ושתי שאלות המרה. דף קל יותר משאר הדפים כי <code>switch</code> אינו במבחן הבגרות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

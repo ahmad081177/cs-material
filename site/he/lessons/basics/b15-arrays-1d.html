@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מערכים חד־ממדיים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="15">
+<meta name="lesson:id" content="B15">
+<meta name="lesson:unit" content="basics-6">
+<meta name="lesson:summary" content="המערך: שורה של תאים בשם אחד. יצירה, אינדקס, מעבר עם for ו־foreach, המערך כהפניה (reference), והעברתו לפעולות.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מערכים חד־ממדיים</h1>
+  <div class="sub">שורה של תאים בשם אחד <span class="en">int[]</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B15</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ציונים של 30 תלמידים: כמה משתנים נצטרך?</h2>
+  <pre class="code sm">
+int grade1 = 85;
+int grade2 = 70;
+int grade3 = 92;
+// ... 27 more variables ...
+int grade30 = 66;
+  </pre>
+  <p class="fragment">ואם נרצה לחשב את הסכום? נכתוב <code class="i">grade1 + grade2 + ... + grade30</code>. ומה אם הכיתה תגדל ל־300 תלמידים?</p>
+  <div class="callout ok fragment"><b class="h">הפתרון</b>צריך «קופסה גדולה» עם תאים ממוספרים ושם אחד, ואז עוברים על התאים שלה בלולאת <code class="i">for</code> שכבר למדנו. זה ה<b>מערך</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הגדרת מערך מטיפוסים שונים, יצירתו לפי גודל או לפי רשימת ערכים, והכרת ערכי ברירת המחדל שלו.</li>
+    <li class="fragment">קריאה וכתיבה של התא <code class="i">a[i]</code> ושימוש ב־<code class="i">Length</code> מבלי לחרוג מהגבולות.</li>
+    <li class="fragment">מעבר על המערך עם <code class="i">for</code> ו־<code class="i">foreach</code> ומעקב אחר ההרצה בטבלה.</li>
+    <li class="fragment">הבנה שהמערך הוא <b>הפניה</b> (reference), ומה נובע מכך בהשמה, בהשוואה ובהעברה לפעולה.</li>
+    <li class="fragment">כתיבת פעולות שמקבלות מערך או מחזירות מערך.</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>מהו מערך?</h2>
+  <div class="callout"><b class="h">הגדרה</b><span class="term">מערך<span class="en">Array</span></span> הוא אוסף של <b>איברים</b> (elements) מ<b>טיפוס אחד</b>, השמורים זה לצד זה תחת שם אחד. לכל איבר יש מספר שנקרא <span class="term">אינדקס<span class="en">index</span></span>.</div>
+  <div data-array="85,70,92,66,78" data-name="grades" data-tags="0:first,4:last"></div>
+  <ul>
+    <li class="fragment">המספרים מתחת לתאים הם האינדקסים, והם מתחילים מ־<b>0</b> ולא מ־1.</li>
+    <li class="fragment">מספר התאים נקבע ביצירה ואינו משתנה אחר כך.</li>
+    <li class="fragment">כל האיברים מאותו טיפוס: כולם <code class="i">int</code> או כולם <code class="i">string</code>...</li>
+  </ul>
+</section>
+
+<!-- 5 ========== DECLARE ========== -->
+<section class="slide">
+  <h2>יצירת מערך לפי גודל</h2>
+  <pre class="code" data-walk="1|1|1" data-caps="int[] : הטיפוס «מערך של מספרים שלמים», ו־a : שמו|new int[5] : הקצה 5 תאים מטיפוס int|התוצאה: 5 תאים עם אינדקסים מ־0 עד 4">
+int[] a = new int[5];
+  </pre>
+  <div data-array="0,0,0,0,0" data-name="a" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>לא כתבנו אף ערך, ובכל זאת התאים אינם ריקים: C# ממלאת אותם בערך התחלתי לפי הטיפוס (בשקופית הבאה).</div>
+</section>
+
+<!-- 6 ========== DEFAULTS ========== -->
+<section class="slide">
+  <h2>ערכי ההתחלה של התאים</h2>
+  <table class="cmp">
+    <tr><th>היצירה</th><th>הערך בכל תא</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new int[3]</code></td><td class="ltr"><code class="i">0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new double[3]</code></td><td class="ltr"><code class="i">0</code> (כלומר 0.0)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new bool[3]</code></td><td class="ltr"><code class="i">false</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new char[3]</code></td><td>התו שמספרו 0 (<code class="i">'\0'</code>), בלתי נראה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new string[3]</code></td><td class="ltr"><code class="i">null</code> (כלום)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">אזהרה</b>הערך ההתחלתי של תא <code class="i">string</code> הוא <code class="i">null</code> ולא <code class="i">""</code>. קריאה ל־<code class="i">names[0].Length</code> עליו גורמת לשגיאת זמן ריצה.</div>
+</section>
+
+<!-- 7 ========== INITIALIZER ========== -->
+<section class="slide">
+  <h2>יצירת מערך לפי רשימת ערכים</h2>
+  <pre class="code">
+int[] p = {4, 8, 15};
+string[] names = {"Sara", "Omar", "Lina"};
+char[] letters = {'c', 'a', 't'};
+  </pre>
+  <div class="cols">
+    <div data-array="4,8,15" data-name="p"></div>
+    <div data-array="Sara,Omar,Lina" data-name="names"></div>
+  </div>
+  <div class="callout fragment"><b class="h">כלל</b>הגודל שווה למספר הערכים ברשימה, ולכן אין צורך ב־<code class="i">new</code>. משתמשים בדרך זו כשהערכים ידועים מראש. הצורה הזו נכתבת <b>רק</b> בעת ההגדרה.</div>
+</section>
+
+<!-- 8 ========== INDEX + LENGTH ========== -->
+<section class="slide">
+  <h2>האינדקס ו־<span class="en">Length</span></h2>
+  <div data-array="4,8,15,16,23" data-name="p" data-tags="0:p[0],2:p[2],4:p[4]" data-hl="4"></div>
+  <ul>
+    <li class="fragment"><code class="i">p.Length</code> = מספר התאים = <b>5</b> (תכונה, בלי סוגריים).</li>
+    <li class="fragment">אינדקסי התאים: מ־<code class="i">0</code> עד <code class="i">p.Length - 1</code>.</li>
+    <li class="fragment">התא האחרון: <code class="i">p[p.Length - 1]</code> וערכו 23. האינדקס יכול להיות משתנה או ביטוי: <code class="i">p[i + 1]</code>.</li>
+  </ul>
+  <div class="callout warn fragment"><b class="h">אין <code class="i">p[5]</code></b>יש 5 תאים אבל האינדקס האחרון הוא 4. זהו מקור השגיאה הנפוץ ביותר במערכים.</div>
+</section>
+
+<!-- 9 ========== READ/WRITE STATES ========== -->
+<section class="slide">
+  <h2>קריאה וכתיבה: <span class="en">a[i]</span></h2>
+  <p class="small">התחלנו עם <code class="i">int[] a = new int[5];</code> ומבצעים את ההוראות בזו אחר זו. עקבו אחר המצב:</p>
+  <div class="cols wide-r">
+    <div class="fragment ltr"><code class="i">a[1] = 7;</code><div data-array="0,7,0,0,0" data-name="a" data-hl="1"></div></div>
+    <div class="fragment ltr"><code class="i">a[3] = a[1] + 2;</code><div data-array="0,7,0,9,0" data-name="a" data-hl="3"></div></div>
+  </div>
+  <div class="cols wide-r">
+    <div class="fragment ltr"><code class="i">a[0] = a[3] - a[1];</code><div data-array="2,7,0,9,0" data-name="a" data-hl="0"></div></div>
+    <div class="fragment ltr"><code class="i">a[4] = a[0] + a[1] + a[3];</code><div data-array="2,7,0,9,18" data-name="a" data-hl="4"></div></div>
+  </div>
+</section>
+
+<!-- 11 ========== OUT OF RANGE ========== -->
+<section class="slide">
+  <h2>חריגה מהגבולות</h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3" data-caps="3 תאים: האינדקסים 0, 1 ו־2|בסדר: p[2] הוא התא האחרון|אין תא 3: התוכנית נעצרת!">
+int[] p = {4, 8, 15};
+Console.WriteLine(p[2]);
+Console.WriteLine(p[3]);
+    </pre></div>
+    <div data-array="4,8,15" data-name="p"></div>
+  </div>
+  <div class="out fragment">15
+Unhandled exception. System.IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+  <div class="callout bad fragment"><b class="h">שגיאת זמן ריצה</b>המהדר אינו מגלה אותה (חוץ ממקרים מובהקים), ולכן התוכנית עוברת הידור ונעצרת בהרצה. אותה שגיאה קורית גם עם אינדקס שלילי.</div>
+</section>
+
+<!-- 12 ========== TRAVERSE FOR ========== -->
+<section class="slide">
+  <h2>מעבר על המערך בלולאת <span class="en">for</span></h2>
+  <div class="cols wide-l"><div>
+  <pre class="code sm" data-walk="1|2|3-4" data-caps="סופרים את האינדקס i מ־0 עד התא האחרון|התנאי i &lt; Length (ולא &lt;=)|קוראים את התא a[i] ומדפיסים אותו">
+int[] a = {4, 8, 15, 3};
+for (int i = 0; i &lt; a.Length; i++)
+{
+    Console.WriteLine("a[" + i + "] = " + a[i]);
+}
+  </pre></div>
+  <div class="out fragment">a[0] = 4
+a[1] = 8
+a[2] = 15
+a[3] = 3</div></div>
+  <div class="callout ok fragment"><b class="h">תבנית «הסריקה»</b>הצורה <code class="i">for (int i = 0; i &lt; a.Length; i++)</code> היא התבנית שנשתמש בה מאות פעמים. שננו אותה כמות שהיא.</div>
+</section>
+
+<!-- 13 ========== SUM TRACE ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: סכום איברי המערך <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int[] g = {4, 8, 15, 3};
+int sum = 0;
+for (int i = 0; i &lt; g.Length; i++)
+{
+    sum += g[i];
+}
+Console.WriteLine(sum);
+      </pre>
+      <div data-array="4,8,15,3" data-name="g"></div>
+    </div>
+    <div>
+      <table class="trace">
+        <tr><th>i</th><th>g[i]</th><th>sum</th></tr>
+        <tr><td>–</td><td>–</td><td>0</td></tr>
+        <tr><td>0</td><td>4</td><td class="chg">4</td></tr>
+        <tr><td>1</td><td>8</td><td class="chg">12</td></tr>
+        <tr><td>2</td><td>15</td><td class="chg">27</td></tr>
+        <tr><td>3</td><td>3</td><td class="chg">30</td></tr>
+      </table>
+      <div class="out fragment">30</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== FOREACH ========== -->
+<section class="slide">
+  <h2>לולאת <span class="en">foreach</span>: בלי אינדקס</h2>
+  <div class="cols">
+    <pre class="code sm">
+int sum = 0;
+foreach (int v in g)
+{
+    sum += v;
+}
+Console.WriteLine(sum);
+    </pre>
+    <div>
+      <p>נקרא: «לכל <code class="i">v</code> מטיפוס <code class="i">int</code> בתוך <code class="i">g</code>».</p>
+      <p class="fragment">בכל סבב <code class="i">v</code> מקבל את ערך האיבר הבא: 4, אחר כך 8, 15 ו־3.</p>
+      <div class="out fragment">30</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">מתי?</b>כשרוצים <b>לקרוא</b> את כל האיברים לפי הסדר ואין צורך במספר התא. הקוד קצר יותר ופחות מועד לטעויות.</div>
+</section>
+
+<!-- 15 ========== FOREACH LIMITS ========== -->
+<section class="slide enrich">
+  <h2>איברי <span class="en">foreach</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+foreach (int v in a)
+{
+    v = v * 2;   // error!
+}
+      </pre>
+      <div class="out fragment">error CS1656: Cannot assign to 'v'
+because it is a 'foreach iteration variable'</div>
+      <p class="fragment small">המשתנה <code class="i">v</code> הוא עותק לקריאה בלבד. אי אפשר לשנות את המערך באמצעותו.</p>
+    </div>
+    <table class="cmp fragment">
+      <tr><th></th><th class="ltr">for</th><th class="ltr">foreach</th></tr>
+      <tr><td>קריאת איברים</td><td>כן</td><td>כן</td></tr>
+      <tr><td>שינוי איברים</td><td>כן</td><td>לא</td></tr>
+      <tr><td>הכרת האינדקס</td><td>כן</td><td>לא</td></tr>
+      <tr><td>התחלה/סיום/קפיצות</td><td>כן</td><td>לא (כל האיברים)</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">כלל</b>אם צריך את האינדקס, או לשנות ערך, או לסרוק רק חלק מהמערך: משתמשים ב־<code class="i">for</code>.</div>
+</section>
+
+<!-- 15b ========== DOUBLE EACH ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: שינוי איברים עם <span class="en">for</span> (הכפלה) <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int[] d = {4, 8, 15};
+for (int i = 0; i &lt; d.Length; i++)
+{
+    d[i] = d[i] * 2;
+}
+      </pre>
+      <div data-array="8,16,30" data-name="d" class="fragment"></div>
+    </div>
+    <table class="trace sm">
+      <tr><th>i</th><th>d[i] לפני</th><th>d[i] אחרי</th></tr>
+      <tr><td>0</td><td>4</td><td class="chg">8</td></tr>
+      <tr><td>1</td><td>8</td><td class="chg">16</td></tr>
+      <tr><td>2</td><td>15</td><td class="chg">30</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">שימו לב</b>כאן צריך <code class="i">for</code> כי אנחנו <b>כותבים</b> בתא <code class="i">d[i]</code>. עם <code class="i">foreach</code> היה מופיע <code class="i">CS1656</code>.</div>
+</section>
+
+<!-- 16 ========== OTHER TYPES ========== -->
+<section class="slide enrich">
+  <h2>מערכים מטיפוסים אחרים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+double[] prices = {9.5, 12.25, 3};
+string[] names = {"Sara", "Omar", "Lina"};
+char[] letters = {'c', 'a', 't'};
+bool[] flags = new bool[3];
+flags[1] = true;
+    </pre>
+    <div>
+      <div data-array="9.5,12.25,3" data-name="prices"></div>
+      <div data-array="Sara,Omar,Lina" data-name="names"></div>
+      <div data-array="'c','a','t'" data-name="letters"></div>
+      <div data-array="false,true,false" data-name="flags" data-hl="1"></div>
+    </div>
+  </div>
+  <p class="small fragment">הוראות שימושיות: <code class="i">names[1].Length</code> ← 4 , <code class="i">names[2][0]</code> ← <code class="i">'L'</code>. תא מחרוזת הוא מחרוזת רגילה.</p>
+</section>
+
+<!-- 17 ========== INPUT ========== -->
+<section class="slide enrich">
+  <h2>תוכנית שלמה: קלט של 5 מספרים והדפסה הפוכה <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] nums = new int[5];
+        for (int i = 0; i &lt; nums.Length; i++)
+        {
+            Console.Write("Enter number " + i + ": ");
+            nums[i] = int.Parse(Console.ReadLine());
+        }
+        Console.WriteLine("Reversed:");
+        for (int i = nums.Length - 1; i &gt;= 0; i--)
+            Console.WriteLine(nums[i]);
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">Enter number 0: 4
+Enter number 1: 8
+Enter number 2: 15
+Enter number 3: 16
+Enter number 4: 23
+Reversed:
+23
+16
+15
+8
+4</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== PRINT METHOD ========== -->
+<section class="slide">
+  <h2>הדפסת מערך: הפעולה <span class="en">Print</span></h2>
+  <div class="callout bad"><b class="h">טעות נפוצה</b><code class="i">Console.WriteLine(a);</code> אינה מדפיסה את האיברים! היא מדפיסה את שם הטיפוס: <code class="i">System.Int32[]</code>. צריך לעבור על האיברים בלולאה.</div>
+  <pre class="code sm fragment">
+static void Print(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        Console.Write(arr[i] + " ");
+    Console.WriteLine();
+}
+  </pre>
+  <p class="fragment small">מעכשיו נשתמש ב־<code class="i">Print(a)</code> כדי לראות את המצב. זוהי פעולה <code class="i">void</code> עם פרמטר מטיפוס <code class="i">int[]</code> (כמו בשיעור על פעולות חיצוניות).</p>
+</section>
+
+<!-- 20 ========== MEMORY MODEL ========== -->
+<section class="slide">
+  <h2>מה מחזיק המשתנה <span class="en">a</span>?</h2>
+  <div class="cols">
+    <div>
+      <p>המשתנה <code class="i">int x = 5;</code> מחזיק את <b>הערך</b> עצמו.</p>
+      <div class="center"><div class="box"><small>x</small>5</div></div>
+    </div>
+    <div class="fragment">
+      <p>ואילו ב־<code class="i">int[] a = {7, 8, 9};</code> המערך נשמר במקום אחר, ו־<code class="i">a</code> מחזיק <b>הפניה</b> (כתובת) אליו.</p>
+    </div>
+  </div>
+  <div class="viz fragment" style="align-items:center;gap:14px;margin-top:10px">
+    <div class="box"><small>a</small>●</div><span style="font-size:48px;color:var(--accent)">⟶</span><div data-array="7,8,9"></div>
+  </div>
+  <div class="callout fragment"><b class="h">למה זה חשוב?</b>כי העתקת המשתנה <code class="i">a</code> מעתיקה רק את ה<b>הפניה</b>, ולא את המערך! וזה מה שנראה עכשיו.</div>
+</section>
+
+<!-- 21 ========== ALIASING ========== -->
+<section class="slide">
+  <h2>ההשמה <span class="en">b = a</span> אינה מעתיקה את המערך</h2>
+  <pre class="code sm" data-walk="1|2|3|4" data-caps="מערך אחד, ו־a מצביע עליו|b מקבל את אותה הפניה: אין מערך חדש|משנים דרך b|קוראים דרך a: רואים את השינוי (מודפס 99 99)!">
+int[] a = {1, 2, 3};
+int[] b = a;
+b[0] = 99;
+Console.WriteLine(a[0] + " " + b[0]);
+  </pre>
+  <div class="viz fragment" style="gap:10px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:6px"><div class="box"><small>a</small>●</div><div class="box"><small>b</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div>
+    <div data-array="99,2,3" data-hl="0" style="align-self:center"></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שני שמות למערך אחד</b>קוראים לזה <span class="term">כינוי כפול<span class="en">aliasing</span></span>. כל שינוי דרך אחד השמות נראה גם דרך השני.</div>
+</section>
+
+<!-- 22 ========== == TRAP ========== -->
+<section class="slide">
+  <h2>מלכודת ההשוואה <span class="en">a == b</span></h2>
+  <div class="cols">
+  <pre class="code sm">
+int[] u = {1, 2, 3};
+int[] v = {1, 2, 3};
+int[] w = u;
+Console.WriteLine(u == v);
+Console.WriteLine(u == w);
+  </pre>
+  <div class="out fragment">False
+True</div></div>
+  <div class="viz fragment" style="gap:10px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:6px"><div class="box"><small>u</small>●</div><div class="box"><small>w</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div><div data-array="1,2,3" style="align-self:center"></div>
+    <span style="width:30px"></span>
+    <div class="box"><small>v</small>●</div><span style="font-size:36px;color:var(--accent)">⟶</span><div data-array="1,2,3" style="align-self:center"></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">כלל</b><code class="i">==</code> משווה בין <b>שתי ההפניות</b> (האם זה אותו מערך?) ולא בין האיברים. השוואה אמיתית נעשית בלולאה (שיעור B17).</div>
+</section>
+
+<!-- 23 ========== COPY ========== -->
+<section class="slide">
+  <h2>עותק אמיתי: כותבים אותו בלולאה</h2>
+  <div class="cols wide-l">
+    <div><pre class="code sm" data-walk="1|2|3-4|5" data-caps="המקור|מערך חדש באותו גודל|מעתיקים את האיברים אחד אחד|שינוי בעותק אינו משפיע על המקור">
+int[] x = {10, 20, 35};
+int[] z = new int[x.Length];
+for (int i = 0; i &lt; x.Length; i++)
+    z[i] = x[i];
+z[0] = -1;
+    </pre></div>
+    <div class="fragment">
+      <div data-array="10,20,35" data-name="x"></div>
+      <div data-array="-1,20,35" data-name="z" data-hl="0"></div>
+    </div>
+  </div>
+  <p class="fragment small"><code class="i">x</code> ו־<code class="i">z</code> הפכו לשני מערכים עצמאיים.</p>
+</section>
+
+<!-- 24 ========== PASS: INT vs ARRAY ========== -->
+<section class="slide">
+  <h2>העברה לפעולה: מספר לעומת מערך</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static void Inc(int x)
+{
+    x = x + 1;
+}
+// in Main:
+int k = 5;
+Inc(k);
+Console.WriteLine(k);
+      </pre>
+      <div class="out fragment">5</div>
+      <p class="small fragment">העברה <b>לפי ערך</b> (שיעור B13): הפעולה עובדת על עותק, ולכן <code class="i">k</code> אינו משתנה.</p>
+    </div>
+    <div>
+      <pre class="code sm">
+static void IncAll(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        arr[i]++;
+}
+// in Main:
+int[] h = {1, 2, 3};
+IncAll(h);
+Print(h);
+      </pre>
+      <div class="out fragment">2 3 4</div>
+      <p class="small fragment">מועתקת רק ה<b>הפניה</b>, ולכן הפעולה עובדת על המערך המקורי עצמו: השינוי נראה בחוץ.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== PASS TRACE ========== -->
+<section class="slide enrich">
+  <h2>תרשים הזיכרון בזמן הקריאה ל־<span class="en">IncAll(h)</span> <span class="tag">העשרה</span></h2>
+  <div class="viz" style="gap:14px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="box"><small>h (Main)</small>●</div><div class="box fragment"><small>arr (IncAll)</small>●</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span><span class="fragment" style="font-size:44px;line-height:78px;height:78px;color:var(--accent)">⟶</span></div>
+    <div data-array="1,2,3" style="align-self:center"></div>
+  </div>
+  <div class="cols">
+    <div class="fragment"><p class="small">אחרי <code class="i">arr[i]++</code> לכל תא:</p><div data-array="2,3,4" data-hl="0,1,2"></div></div>
+    <div class="callout fragment"><b class="h">היזהרו</b>אם נכתוב בתוך הפעולה <code class="i">arr = new int[3];</code>, זה משנה רק את ההפניה <b>המועתקת</b>, ולכן <code class="i">h</code> אינו מושפע. לעומת זאת <code class="i">arr[0] = ...</code> משנה את המערך המקורי.</div>
+  </div>
+</section>
+
+<!-- 26 ========== RETURN ARRAY ========== -->
+<section class="slide">
+  <h2>פעולה שמחזירה מערך</h2>
+  <div class="cols wide-l">
+    <div><pre class="code sm" data-walk="1|3|4-5|6" data-caps="הטיפוס המוחזר int[]|יוצרים מערך חדש בגודל n|מעתיקים את האיברים: כל תא = ריבוע האינדקס שלו|מחזירים את ההפניה למערך החדש">
+static int[] Squares(int n)
+{
+    int[] res = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        res[i] = i * i;
+    return res;
+}
+    </pre></div>
+    <div>
+      <pre class="code sm fragment">
+int[] q = Squares(6);
+Print(q);
+      </pre>
+      <div class="out fragment">0 1 4 9 16 25</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">תבנית «מערך התוצאות»</b>יוצרים <code class="i">res</code> חדש, ממלאים אותו בלולאה ואז מחזירים אותו. המערך החדש נשאר קיים גם אחרי שהפעולה מסתיימת. (בבחינה קראו: האם משנים את המערך המקורי או מחזירים חדש?)</div>
+</section>
+
+<!-- 27a ========== COPY PART ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: העתקת חלק ממערך עם בדיקת גודל <span class="tag">העשרה</span></h2>
+  <p class="small">פעולת עזר שמעתיקה את <code class="i">size</code> האיברים הראשונים ממערך אחד לאחר, ומוודאת קודם ששני המערכים גדולים מספיק. אחר כך בונים עליה את <code class="i">FirstK</code>.</p>
+  <div class="cols">
+    <pre class="code xxs" data-walk="1-8|9-14" data-caps="CopyPart: אם אחד המערכים קטן מ־size מדפיסים שגיאה במקום להעתיק|FirstK: מערך חדש בגודל k ואז קוראים ל־CopyPart">
+static void CopyPart(int[] src, int[] dst, int size)
+{
+    if (src.Length &lt; size || dst.Length &lt; size)
+        Console.WriteLine("Error");
+    else
+        for (int i = 0; i &lt; size; i++)
+            dst[i] = src[i];
+}
+static int[] FirstK(int[] arr, int k)
+{
+    int[] res = new int[k];
+    CopyPart(arr, res, k);
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">יהי <code class="i">a = {5, 8, 2, 9}</code>:</p>
+      <table class="cmp small">
+        <tr><th>הקריאה</th><th>התוצאה</th></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">FirstK(a, 2)</code></td><td class="ltr">5 8</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">CopyPart(a, big, 6)</code></td><td>מדפיס <code class="i">Error</code> (יש בו רק 4 תאים)</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">CopyPart(a, big, 3)</code></td><td class="ltr">big = 5 8 2 0 0 0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 27b ========== MORE PRACTICE ========== -->
+<section class="slide enrich">
+  <h2>תרגילים עם פתרונות <span class="tag">מערך חדש</span> <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">1) <code class="i">Concat(a, b)</code>: מערך חדש עם איברי <code class="i">a</code> ואחריהם <code class="i">b</code>. 2) <code class="i">Has(arr, x)</code>: האם <code class="i">x</code> קיים? 3) <code class="i">ReverseNew(arr)</code>: מערך חדש הפוך, המקורי לא משתנה.</p>
+  <div class="cols">
+    <details class="sol"><summary>1: Concat</summary>
+      <pre class="code xxs">
+static int[] Concat(int[] a, int[] b)
+{
+    int[] res = new int[a.Length + b.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        res[i] = a[i];
+    for (int i = 0; i &lt; b.Length; i++)
+        res[a.Length + i] = b[i];
+    return res;
+}
+      </pre>
+      <p class="small"><code class="i">Concat({1,2}, {7,8,9})</code> ← <code class="i">1 2 7 8 9</code></p>
+    </details>
+    <details class="sol"><summary>2 ו־3: Has ו־ReverseNew</summary>
+      <pre class="code xxs">
+static bool Has(int[] arr, int x)
+{
+    foreach (int v in arr)
+        if (v == x) return true;
+    return false;
+}
+static int[] ReverseNew(int[] arr)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        res[arr.Length - 1 - i] = arr[i];
+    return res;
+}
+      </pre>
+      <p class="small"><code class="i">ReverseNew({5,8,2,9})</code> ← <code class="i">9 2 8 5</code></p>
+    </details>
+  </div>
+</section>
+
+<!-- 28 ========== COMMON MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>שגיאות נפוצות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>תוצאה / נכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">i &lt;= a.Length</code></td><td>חריגה מהגבולות בסבב האחרון. הנכון <code class="i">i &lt; a.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a[a.Length]</code></td><td>האחרון הוא <code class="i">a[a.Length - 1]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a.Length()</code> / <code class="i">a.length</code></td><td>ב־<span class="en">C#</span>: <code class="i">Length</code> באות גדולה וללא סוגריים</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">b = a;</code> להעתקה</td><td>לא מעתיק! שם שני לאותו מערך</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (a == b)</code></td><td>משווה בין שתי ההפניות, לא בין האיברים</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Console.WriteLine(a)</code></td><td>מדפיסה <code class="i">System.Int32[]</code> ולא את האיברים</td></tr>
+  </table>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l1">קל</span></h2>
+  <p class="small">עקבו אחר ההרצה בטבלת מעקב על <code class="i">What(w)</code> כאשר <code class="i">w = {5, 1, 7, 2, 9, 4}</code>, וכתבו מה הפעולה מחזירה. אחר כך: מה הפעולה מחשבת?</p>
+  <div data-array="5,1,7,2,9,4" data-name="w" data-size="sm"></div>
+  <div class="cols">
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int s = 0;
+    for (int i = 1; i &lt; arr.Length; i += 2)
+    {
+        s += arr[i];
+    }
+    return s;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>s</th></tr>
+        <tr><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>3</td><td>2</td><td>3</td></tr>
+        <tr><td>5</td><td>4</td><td>7</td></tr>
+      </table>
+      <div class="small">מחזירה <b>7</b>: סכום האיברים בעלי האינדקסים <b>האי־זוגיים</b>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2025, שאלה 1 (מעקב אחר פעולה על מערך)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מה הפעולה עושה?</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מהי מטרת הפעולה <code class="i">Foo</code>? נסו <code class="i">{3, 6, 9, 12}</code>, ואחר כך חשבו: האם המערך המקורי משתנה?</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Foo(int[] a)
+{
+    int[] r = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        r[a.Length - 1 - i] = a[i];
+    }
+    return r;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div data-array="3,6,9,12" data-name="a"></div>
+      <div data-array="12,9,6,3" data-name="r"></div>
+      <div class="small">מחזירה מערך חדש שבו האיברים <b>בסדר הפוך</b> (12 9 6 3). המערך <code class="i">a</code> אינו משתנה.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מערך <code class="i">arr</code> מכיל ציונים של תלמידים. כתבו פעולה <code class="i">Flags</code> שמקבלת <code class="i">arr</code> ואת המספר <code class="i">limit</code> ומחזירה מערך חדש באותו גודל: בכל תא <b>1</b> אם הציון באותו אינדקס גדול מ־<code class="i">limit</code>, ואחרת <b>0</b>. אין לשנות אותו.</p>
+  <div class="cols">
+    <div>
+            <div class="small muted ltr">limit = 70</div><div data-array="40,75,90,60,75" data-name="arr"></div>
+      <div data-array="0,1,1,0,1" data-name="res" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static int[] Flags(int[] arr, int limit)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; limit)
+            res[i] = 1;
+    }
+    return res;
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 2 (מערך חדש ממערך)</div>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">מה יודפס?</span> הפניות <span class="tag">העשרה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">מה מדפיסה כל <code class="i">Print</code> בתוכנית הבאה?</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] x = {10, 20, 30};
+int[] y = x;
+y[1] = 0;
+x[2] = x[2] + y[1] + 5;
+Print(x);
+Print(y);
+int[] z = new int[3];
+for (int i = 0; i &lt; 3; i++)
+    z[i] = x[i];
+z[0] = -1;
+Print(x);
+Print(z);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">10 0 35
+10 0 35
+10 0 35
+-1 0 35</div>
+      <div class="small"><code class="i">y</code> הוא <code class="i">x</code> עצמו, ולכן שני השינויים הופיעו בשניהם: <code class="i">x[2] = 30 + 0 + 5</code>. אחרי ההעתקה <code class="i">z</code> הפך עצמאי.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מערך <code class="i">int[] a = new int[4];</code> ואחר כך <code class="i">a[1] = 6; a[2] = a[1] + a[3];</code> מהו הערך של <code class="i">a[2]</code>?</div>
+    <button class="opt ltr">0</button><button class="opt ltr">12</button><button class="opt ltr">6</button><button class="opt ltr">IndexOutOfRangeException</button>
+    <div class="why callout ok">התא <code class="i">a[3]</code> לא נכתב ולכן ערכו 0, והסכום <code class="i">6 + 0 = 6</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>המערך: איברים מטיפוס אחד בשם אחד, האינדקסים שלו <code class="i">0 … Length-1</code>, וגודלו קבוע.</li>
+    <li><code class="i">new int[n]</code> ממלא ב־0 (ו־<code class="i">false</code> ו־<code class="i">null</code> לפי הטיפוס), או שכותבים את הערכים <code class="i">{1, 2, 3}</code>.</li>
+    <li>הסריקה: <code class="i">for (int i = 0; i &lt; a.Length; i++)</code>, או <code class="i">foreach</code> לקריאה בלבד בלי אינדקס.</li>
+    <li>חריגה מהגבולות ← <code class="i">IndexOutOfRangeException</code> בזמן ריצה.</li>
+    <li>המערך הוא <b>הפניה</b>: <code class="i">b = a</code> הוא שם שני, <code class="i">a == b</code> משווה בין שתי ההפניות, ופעולות שמקבלות אותו עשויות לשנות אותו. העתקה אמיתית נעשית בלולאה.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> צרו מערך של 6 מספרים והדפיסו אותו עם <code class="i">for</code> ואחר כך עם <code class="i">foreach</code>, ועקבו אחר המצב על הנייר.</li>
+    <li><span class="lvl l1">קל</span> קראו 5 ציונים מהמשתמש והדפיסו את סכומם.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">static void Fill(int[] arr, int v)</code> ששמה <code class="i">v</code> בכל התאים. האם השינוי נראה ב־<code class="i">Main</code>? למה?</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static int[] Copy(int[] arr)</code> שמחזירה עותק אמיתי, והוכיחו זאת על ידי שינוי העותק והדפסת המקור.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static int[] Negate(int[] arr)</code> שמחזירה מערך חדש שכל איבריו הפוכים בסימנם.</li>
+    <li><span class="lvl l3">קשה</span> למה הפעולה הזו אינה עובדת? <code class="i">static void Swap(int a, int b)</code> להחלפת שני תאים? כתבו את <code class="i">static void Swap(int[] arr, int i, int j)</code> שכן עובדת.</li>
+  </ol>
+</section>
+
+<!-- 36 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void Fill(int[] arr, int v)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        arr[i] = v;
+}
+static int[] Copy(int[] arr)
+{
+    int[] c = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        c[i] = arr[i];
+    return c;
+}
+    </pre>
+    <pre class="code xxs">
+static int[] Negate(int[] arr)
+{
+    int[] c = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        c[i] = -arr[i];
+    return c;
+}
+static void Swap(int[] arr, int i, int j)
+{
+    int t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (נוסו)</b><code class="i">Fill(a, 7)</code> ← <code class="i">7 7 7 7 7 7</code> (ונראה ב־<code class="i">Main</code>) · <code class="i">Swap(s,0,2)</code> על <code class="i">{8,5,2}</code> ← <code class="i">2 5 8</code>. ואילו <code class="i">Swap(int a, int b)</code> מחליפה שני עותקים בלבד. (סעיפים 1 ו־2 כמו בשקופית 13.)</div>
+</section>
+
+</body>
+</html>

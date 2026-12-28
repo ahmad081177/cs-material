@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>רקורסיה (Recursion) II: ספרות, חזקות ושני הכיוונים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="2">
+<meta name="lesson:id" content="D02">
+<meta name="lesson:unit" content="ds-1">
+<meta name="lesson:summary" content="רקורסיה II: מספר הספרות וסכומן, עצרת וחזקות, הדפסה לפני הקריאה הרקורסיבית ואחריה (הלוך וחזור), רקורסיית זנב וצובר, ופעולות void לעומת פעולות שמחזירות ערך.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>רקורסיה (2)</h1>
+  <div class="sub">ספרות, חזקות ושני הכיוונים: ירידה וחזרה <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D02</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>כמה ספרות יש במספר <span class="en">4075</span>? בלי לולאה!</h2>
+  <p class="small">ב־D01: פעולה שקוראת לעצמה עם בעיה קטנה יותר, ויש בה תנאי עצירה. היום נחיל זאת על <b>מספרים</b>:</p>
+  <ul class="small">
+    <li class="fragment">«חתכו» את הספרה האחרונה: <code class="i">4075 / 10 = 407</code> (B03). נשאר מספר קצר באחת, וזו בעיה קטנה יותר.</li>
+    <li class="fragment">כמה ספרות יש ב־<code class="i">4075</code>? זה <b>1 + כמה ספרות יש ב־</b><code class="i">407</code>.</li>
+    <li class="fragment">עוצרים במספר בן ספרה אחת (קטן מ־10): יש בו ספרה אחת.</li>
+  </ul>
+  <div class="callout ok fragment small"><b class="h">הרעיון</b>החיסור <code class="i">n - 1</code> ב־D01 הפך כאן ל־<code class="i">n / 10</code>. אחר כך נלמד מתי השורות מתבצעות: לפני הקריאה הרקורסיבית (בירידה) או אחריה (בחזרה).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת פעולות רקורסיביות על ספרות המספר (מספר הספרות, סכומן, קיום ספרה …) ועל <b>עצרת</b> ו<b>חזקות</b>.</li>
+    <li class="fragment">הבחנה בין מה שמתבצע <b>לפני</b> הקריאה הרקורסיבית (הירידה) לבין מה שמתבצע <b>אחריה</b> (החזרה), ומעקב אחר הפלט בשני המקרים.</li>
+    <li class="fragment">כתיבת צורת <b>זנב</b> (tail) בעזרת פרמטר <b>צובר</b> (accumulator).</li>
+    <li class="fragment">הבחנה בין פעולת <code class="i">void</code> רקורסיבית לפעולה שמחזירה ערך, וניתוח «מהי מטרת הפעולה?» בבחינה.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>ספרות המספר ברקורסיה</h2>
+</section>
+
+<!-- 5 ========== PEELING DIGITS ========== -->
+<section class="slide">
+  <h2>חיתוך ספרות: <span class="en">n % 10</span> ו־<span class="en">n / 10</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>המספר</th><th>הספרה האחרונה <code class="i">n % 10</code></th><th>השאר <code class="i">n / 10</code></th></tr>
+      <tr class="fragment"><td class="ltr">4075</td><td class="ltr">5</td><td class="ltr">407</td></tr>
+      <tr class="fragment"><td class="ltr">407</td><td class="ltr">7</td><td class="ltr">40</td></tr>
+      <tr class="fragment"><td class="ltr">40</td><td class="ltr">0</td><td class="ltr">4</td></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">4</td><td class="ltr">0</td></tr>
+    </table>
+    <div>
+      <ul class="small">
+        <li class="fragment">המספר <code class="i">n</code> הופך לבעיה קטנה יותר: <code class="i">n / 10</code>.</li>
+        <li class="fragment">תנאי עצירה: <code class="i">n &lt; 10</code> (ספרה אחת) או <code class="i">n == 0</code> (אין ספרות). בחירת התנאי משנה את התשובה!</li>
+        <li class="fragment">אחרי שהגענו ל־<code class="i">0</code> לא נשאר מה לחתוך.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== COUNTDIGITS ========== -->
+<section class="slide">
+  <h2><span class="en">CountDigits</span>: כמה ספרות יש במספר?</h2>
+  <div class="cols">
+    <pre class="code sm lnum" data-walk="1-2|3|4|1"
+         data-caps="תנאי עצירה: מספר בן ספרה אחת (קטן מ־10)|יש בו ספרה אחת|אחרת: ספרה אחת (האחרונה) + מספר הספרות של השאר n / 10|CountDigits(4075) = 1 + CountDigits(407)">
+static int CountDigits(int n)
+{
+    if (n &lt; 10)
+        return 1;
+    return 1 + CountDigits(n / 10);
+}
+    </pre>
+    <div>
+      <div class="out fragment">CountDigits(4075) = 4
+CountDigits(7) = 1
+CountDigits(0) = 1</div>
+      <p class="small fragment">(נוסה.) גם ב־<code class="i">0</code> יש ספרה אחת: לכן בחרנו <code class="i">n &lt; 10</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== COUNTDIGITS TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר <span class="en">CountDigits(4075)</span></h2>
+  <div class="cols wide-r">
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">CountDigits(4075)</div>
+        <div class="frame fragment">CountDigits(407)</div>
+        <div class="frame fragment">CountDigits(40)</div>
+        <div class="frame cur fragment">CountDigits(4)</div>
+      </div>
+    </div>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n &lt; 10</th><th>מחזירה</th></tr>
+      <tr><td>CountDigits(4075)</td><td>false</td><td>1 + CountDigits(407)</td></tr>
+      <tr><td>CountDigits(407)</td><td>false</td><td>1 + CountDigits(40)</td></tr>
+      <tr><td>CountDigits(40)</td><td>false</td><td>1 + CountDigits(4)</td></tr>
+      <tr><td>CountDigits(4)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>חזרה: (40)</td><td>–</td><td class="chg">1 + 1 = 2</td></tr>
+      <tr><td>חזרה: (407)</td><td>–</td><td class="chg">1 + 2 = 3</td></tr>
+      <tr><td>חזרה: (4075)</td><td>–</td><td class="chg">1 + 3 = 4</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8 ========== BASE CASE CHOICE ========== -->
+<section class="slide">
+  <h2>היזהרו בבחירת תנאי העצירה</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int CountDigitsBad(int n)
+{
+    if (n == 0)
+        return 0;
+    return 1 + CountDigitsBad(n / 10);
+}
+    </pre>
+    <div>
+      <div class="out fragment">CountDigitsBad(4075) = 4
+CountDigitsBad(0) = 0</div>
+      <p class="small fragment">נכונה עבור <code class="i">4075</code> אבל מחזירה <b>0</b> עבור המספר <code class="i">0</code> (והנכון 1). הסיבה: ב־<code class="i">n == 0</code> לא סופרים כלום.</p>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">לקח חשוב</b>שאלו תמיד: מהו <b>הקלט הקטן ביותר</b> האפשרי, ומה צריכה להיות תשובתו? (בספרות: <code class="i">0</code> ומספר בן ספרה אחת). ובהמשך: הרשימה הריקה, הרשימה בת חוליה אחת, והעץ הריק.</div>
+</section>
+
+<!-- 9 ========== SUMDIGITS ========== -->
+<section class="slide">
+  <h2><span class="en">SumDigits</span>: סכום הספרות</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumDigits(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + SumDigits(n / 10);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+      <tr><td>SumDigits(4075)</td><td>false</td><td>5 + SumDigits(407)</td></tr>
+      <tr><td>SumDigits(407)</td><td>false</td><td>7 + SumDigits(40)</td></tr>
+      <tr><td>SumDigits(40)</td><td>false</td><td>0 + SumDigits(4)</td></tr>
+      <tr><td>SumDigits(4)</td><td>false</td><td>4 + SumDigits(0)</td></tr>
+      <tr><td>SumDigits(0)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">החזרה</b><code class="i">4 + 0 = 4</code> ← <code class="i">0 + 4 = 4</code> ← <code class="i">7 + 4 = 11</code> ← <code class="i">5 + 11 = 16</code>. (ו־<code class="i">SumDigits(982) = 19</code>, ו־<code class="i">SumDigits(0) = 0</code>.) כאן התשובה 0 לקלט הקטן ביותר <code class="i">n == 0</code> נכונה כי הסכום של «כלום» הוא 0.</div>
+</section>
+
+<!-- 10 ========== COMPARE LOOP ========== -->
+<section class="slide enrich">
+  <h2>אותה בעיה: לולאה ורקורסיה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">B13 (לולאה)</div>
+      <pre class="code xs">
+static int SumDigits(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">D02 (רקורסיבי)</div>
+      <pre class="code xs">
+static int SumDigits(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + SumDigits(n / 10);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">ההשוואה</b>בלולאה: <code class="i">s</code> משתנה אחד משתנה. ברקורסיה: לכל קריאה יש <code class="i">n</code> משלה, וה«צובר» נבנה בזמן החזרה. התוצאה זהה: <code class="i">16</code> עבור המספר <code class="i">4075</code>.</div>
+</section>
+
+<!-- 11 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>עצרת וחזקות</h2>
+</section>
+
+<!-- 12 ========== FACTORIAL ========== -->
+<section class="slide">
+  <h2>העצרת <span class="en">n!</span></h2>
+  <p class="small"><code class="i">5! = 5 × 4 × 3 × 2 × 1 = 5 × 4!</code>, והעצרת מסתיימת ב־1 (ו־<code class="i">0! = 1</code> מהגדרה).</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Fact(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return n * Fact(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n &lt;= 1</th><th>מחזירה</th></tr>
+      <tr><td>Fact(4)</td><td>false</td><td>4 * Fact(3)</td></tr>
+      <tr><td>Fact(3)</td><td>false</td><td>3 * Fact(2)</td></tr>
+      <tr><td>Fact(2)</td><td>false</td><td>2 * Fact(1)</td></tr>
+      <tr><td>Fact(1)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>חזרה: (2)</td><td>–</td><td class="chg">2 * 1 = 2</td></tr>
+      <tr><td>חזרה: (3)</td><td>–</td><td class="chg">3 * 2 = 6</td></tr>
+      <tr><td>חזרה: (4)</td><td>–</td><td class="chg">4 * 6 = 24</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">התוצאות (נוסו)</b><code class="i">Fact(5) = 120</code> ו־<code class="i">Fact(0) = 1</code> ו־<code class="i">Fact(10) = 3628800</code>. משתמשים ב־<code class="i">n &lt;= 1</code> כדי שזה יכלול גם את 0.</div>
+</section>
+
+<!-- 13 ========== OVERFLOW ========== -->
+<section class="slide enrich">
+  <h2>העצרת גדלה מהר: הגבול <span class="en">int</span> <span class="tag">העשרה</span></h2>
+  <div class="out">Fact(12) = 479001600
+Fact(13) = 1932053504
+Fact(14) = 1278945280</div>
+  <div class="callout warn fragment small"><b class="h">שימו לב</b>העצרת האמיתית של 13 היא <code class="i">6227020800</code> והיא גדולה מהערך הגדול ביותר ב־<code class="i">int</code> (<code class="i">2147483647</code>), ולכן מופיע מספר שגוי בלי שום שגיאה נראית לעין (גלישה). זו אינה שגיאה ברקורסיה אלא בגבולות הטיפוס. בבחינה מניחים ש־<code class="i">n</code> קטן מספיק (או משתמשים ב־<code class="i">long</code>).</div>
+</section>
+
+<!-- 14 ========== POWER ========== -->
+<section class="slide">
+  <h2><span class="en">Power(m, n)</span>: <span class="en">m</span> בחזקת <span class="en">n</span> בלי <span class="en">Math.Pow</span></h2>
+  <p class="small"><code class="i">2<sup>5</sup> = 2 × 2<sup>4</sup></code> ומסתיימת ב־<code class="i">2<sup>0</sup> = 1</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Power(int m, int n)
+{
+    if (n == 0)
+        return 1;
+    return m * Power(m, n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+      <tr><td>Power(2, 3)</td><td>false</td><td>2 * Power(2, 2)</td></tr>
+      <tr><td>Power(2, 2)</td><td>false</td><td>2 * Power(2, 1)</td></tr>
+      <tr><td>Power(2, 1)</td><td>false</td><td>2 * Power(2, 0)</td></tr>
+      <tr><td>Power(2, 0)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>חזרה</td><td>–</td><td class="chg">2 ← 4 ← 8</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">תוצאות (נוסו)</b><code class="i">Power(2,5) = 32</code> ו־<code class="i">Power(3,4) = 81</code> ו־<code class="i">Power(5,0) = 1</code>. מה שמשתנה הוא <code class="i">n</code> בלבד, ו־<code class="i">m</code> מועבר כמו שהוא.</div>
+</section>
+
+<!-- 15 ========== POWER FAST ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> חזקות מהירות יותר: חצי מהמעריך</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int PowerFast(int m, int n)
+{
+    if (n == 0)
+        return 1;
+    int h = PowerFast(m, n / 2);
+    if (n % 2 == 0)
+        return h * h;
+    return h * h * m;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>h</th><th>מחזירה</th></tr>
+      <tr><td>PowerFast(3, 5)</td><td>PowerFast(3, 2)</td><td></td></tr>
+      <tr><td>PowerFast(3, 2)</td><td>PowerFast(3, 1)</td><td></td></tr>
+      <tr><td>PowerFast(3, 1)</td><td>PowerFast(3, 0)</td><td></td></tr>
+      <tr><td>PowerFast(3, 0)</td><td>–</td><td class="chg">1</td></tr>
+      <tr><td>חזרה (3,1)</td><td>1</td><td class="chg">1·1·3 = 3</td></tr>
+      <tr><td>חזרה (3,2)</td><td>3</td><td class="chg">3·3 = 9</td></tr>
+      <tr><td>חזרה (3,5)</td><td>9</td><td class="chg">9·9·3 = 243</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">למה מהיר יותר?</b>המעריך מחולק בשניים בכל קריאה. לחישוב <code class="i">2<sup>30</sup></code>: <code class="i">Power</code> דורשת <b class="en">31</b> קריאות, ו־<code class="i">PowerFast</code> דורשת <b class="en">6</b> בלבד (שינינו את הקוד כך שיספור: נוסה). נבין זאת לעומק ב־D04.</div>
+</section>
+
+<!-- 16 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>שני הכיוונים: לפני הקריאה ואחריה</h2>
+</section>
+
+<!-- 17 ========== FWD VS BACK ========== -->
+<section class="slide">
+  <h2>איפה מניחים את <span class="en">Write</span>: לפני הקריאה או אחריה?</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">הדפסה <b>לפני</b> (בירידה)</div>
+      <pre class="code sm">
+static void Fwd(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n + " ");
+    Fwd(n - 1);
+}
+      </pre>
+      <div class="out fragment">3 2 1</div>
+    </div>
+    <div>
+      <div class="muted small">הדפסה <b>אחרי</b> (בחזרה)</div>
+      <pre class="code sm">
+static void Back(int n)
+{
+    if (n == 0)
+        return;
+    Back(n - 1);
+    Console.Write(n + " ");
+}
+      </pre>
+      <div class="out fragment">1 2 3</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">הפלט של</b><code class="i">Fwd(3)</code> ו־<code class="i">Back(3)</code> (נוסו). כמעט אותן שורות, אבל החלפת הסדר של שתי שורות <b>הפכה</b> את התוצאה!</div>
+</section>
+
+<!-- 18 ========== BACK TRACE ========== -->
+<section class="slide enrich">
+  <h2>למה <span class="en">Back(3)</span> מדפיסה <span class="en">1 2 3</span>? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Back(int n)
+{
+    if (n == 0)
+        return;
+    Back(n - 1);       // (A)
+    Console.Write(n + " ");   // (B)
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>השלב</th><th>האירוע</th><th>הפלט</th></tr>
+      <tr><td>1</td><td><span dir="rtl"><span class="en">Back(3)</span>: מבצעים (<span class="en">A</span>) וקוראים ל־<span class="en">Back(2)</span></span></td><td></td></tr>
+      <tr><td>2</td><td><span dir="rtl"><span class="en">Back(2)</span>: מבצעים (<span class="en">A</span>) וקוראים ל־<span class="en">Back(1)</span></span></td><td></td></tr>
+      <tr><td>3</td><td><span dir="rtl"><span class="en">Back(1)</span>: מבצעים (<span class="en">A</span>) וקוראים ל־<span class="en">Back(0)</span></span></td><td></td></tr>
+      <tr><td>4</td><td>Back(0): n == 0 ← return</td><td></td></tr>
+      <tr><td>5</td><td><span dir="rtl">חזרה אל <span class="en">Back(1)</span>: מגיעים אל (<span class="en">B</span>)</span></td><td class="chg">1</td></tr>
+      <tr><td>6</td><td><span dir="rtl">חזרה אל <span class="en">Back(2)</span>: (<span class="en">B</span>)</span></td><td class="chg">1 2</td></tr>
+      <tr><td>7</td><td><span dir="rtl">חזרה אל <span class="en">Back(3)</span>: (<span class="en">B</span>)</span></td><td class="chg">1 2 3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הכלל</b>מה שלפני הקריאה הרקורסיבית מתבצע בסדר <b>הירידה</b> (3, 2, 1). ומה שאחריה מתבצע בסדר <b>החזרה</b> (1, 2, 3): הפוך לירידה, כי זו מחסנית.</div>
+</section>
+
+<!-- 19 ========== BOTH ========== -->
+<section class="slide">
+  <h2>שני הכיוונים יחד (הלוך וחזור)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Both(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n + " ");   // down
+    Both(n - 1);
+    Console.Write(n + " ");   // up
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>השלב</th><th>האירוע</th><th>הפלט</th></tr>
+      <tr><td>1</td><td><span dir="rtl"><span class="en">Both(3)</span>: מדפיס 3 ואז יורד</span></td><td class="chg">3</td></tr>
+      <tr><td>2</td><td><span dir="rtl"><span class="en">Both(2)</span>: מדפיס 2 ואז יורד</span></td><td class="chg">3 2</td></tr>
+      <tr><td>3</td><td><span dir="rtl"><span class="en">Both(1)</span>: מדפיס 1 ואז יורד</span></td><td class="chg">3 2 1</td></tr>
+      <tr><td>4</td><td>Both(0): return</td><td></td></tr>
+      <tr><td>5</td><td><span dir="rtl">חזרה אל <span class="en">Both(1)</span>: מדפיס 1</span></td><td class="chg">3 2 1 1</td></tr>
+      <tr><td>6</td><td><span dir="rtl">חזרה אל <span class="en">Both(2)</span>: מדפיס 2</span></td><td class="chg">3 2 1 1 2</td></tr>
+      <tr><td>7</td><td><span dir="rtl">חזרה אל <span class="en">Both(3)</span>: מדפיס 3</span></td><td class="chg">3 2 1 1 2 3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הפלט (נוסה)</b><code class="i">3 2 1 1 2 3</code>. כל קריאה «עוברת» במסגרת פעמיים: פעם בירידה ופעם בחזרה.</div>
+</section>
+
+<!-- 20 ========== PRINTDIGITS ========== -->
+<section class="slide">
+  <h2>הדפסת ספרות המספר: בסדר ובסדר הפוך</h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">הספרה <b>אחרי</b> הקריאה ← בסדר</div>
+      <pre class="code sm">
+static void PrintDigits(int n)
+{
+    if (n &gt;= 10)
+        PrintDigits(n / 10);
+    Console.Write(n % 10 + " ");
+}
+      </pre>
+      <div class="out fragment">4 0 7 5</div>
+    </div>
+    <div>
+      <div class="muted small">הספרה <b>לפני</b> הקריאה ← בסדר הפוך</div>
+      <pre class="code sm">
+static void PrintDigitsRev(int n)
+{
+    Console.Write(n % 10 + " ");
+    if (n &gt;= 10)
+        PrintDigitsRev(n / 10);
+}
+      </pre>
+      <div class="out fragment">5 7 0 4</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>כדי להדפיס את <code class="i">4075</code> משמאל (בסדר) לא מספיקים <code class="i">%</code> ו־<code class="i">/</code> בלולאה: צריך «לרדת» עד הספרה הראשונה ורק אז להדפיס בחזרה. זה נותן פתרון אלגנטי שהלולאה לא נותנת בקלות (נוסה).</div>
+</section>
+
+<!-- 21 ========== BINARY ========== -->
+<section class="slide">
+  <h2>דוגמה: הדפסת המספר בבסיס בינארי</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintBinary(int n)
+{
+    if (n &gt; 0)
+    {
+        PrintBinary(n / 2);
+        Console.Write(n % 2);
+    }
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n &gt; 0</th><th>מדפיס בחזרה</th></tr>
+      <tr><td>PrintBinary(13)</td><td>true</td><td>13 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(6)</td><td>true</td><td>6 % 2 = 0</td></tr>
+      <tr><td>PrintBinary(3)</td><td>true</td><td>3 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(1)</td><td>true</td><td>1 % 2 = 1</td></tr>
+      <tr><td>PrintBinary(0)</td><td>false</td><td>–</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">סדר ההדפסה</b>החזרה מדפיסה מלמטה למעלה: <b class="en">1 1 0 1</b> כלומר <code class="i">1101</code> (נוסה: <code class="i">PrintBinary(13)</code> מדפיסה <b class="en">1101</b>). זה הסדר הנכון לבסיס בינארי, ואילו חילוק חוזר נותן את הספרות בסדר הפוך.</div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section enrich">
+  <div class="num">4</div>
+  <h2>רקורסיית זנב וצובר <span class="tag">העשרה</span></h2>
+</section>
+
+<!-- 23 ========== TAIL ========== -->
+<section class="slide enrich">
+  <h2>רקורסיית זנב <span class="en">(Tail Recursion)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">ב־<code class="i">Sum</code> וב־<code class="i">Fact</code> נשאר עוד עבודה אחרי הקריאה (חיבור או כפל). <b>בזנב</b>: הקריאה היא הדבר האחרון, לא נשארת עבודה אחריה, והתוצאה «נישאת» בפרמטר נוסף.</p>
+  <div class="cols">
+    <div>
+      <div class="muted small">לא רקורסיית זנב</div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0) return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">רקורסיית זנב (עם צובר <code class="i">acc</code>)</div>
+      <pre class="code sm">
+static int SumT(int n, int acc)
+{
+    if (n == 0) return acc;
+    return SumT(n - 1, acc + n);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">קוראים לה</b><code class="i">SumT(4, 0)</code>: מתחילים בצובר 0. והיא מחזירה 10 (נוסתה).</div>
+</section>
+
+<!-- 24 ========== TAIL TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר <span class="en">SumT(4, 0)</span>: התשובה נישאת כלפי מטה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumT(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return SumT(n - 1, acc + n);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>הקריאה הבאה</th></tr>
+      <tr><td>SumT(4, 0)</td><td>false</td><td>SumT(3, 4)</td></tr>
+      <tr><td>SumT(3, 4)</td><td>false</td><td>SumT(2, 7)</td></tr>
+      <tr><td>SumT(2, 7)</td><td>false</td><td>SumT(1, 9)</td></tr>
+      <tr><td>SumT(1, 9)</td><td>false</td><td>SumT(0, 10)</td></tr>
+      <tr><td>SumT(0, 10)</td><td>true</td><td class="chg"><span dir="rtl">מחזיר <span class="en">acc</span> = 10</span></td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">שימו לב</b>אין חישוב בזמן החזרה: כל קריאה מחזירה <b>את אותו</b> ערך שהחזירה הקריאה שאחריה. זה דומה ללולאה: <code class="i">acc</code> הוא המשתנה <code class="i">s</code>, ו־<code class="i">n</code> הוא המונה. ואיננו מסתמכים על כך ש־C# הופכת אותה ללולאה: היא עדיין צורכת מחסנית.</div>
+</section>
+
+<!-- 25 ========== REVNUM ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: היפוך מספר עם צובר <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int RevNum(int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return RevNum(n / 10, acc * 10 + n % 10);
+}
+// קריאה: RevNum(1204, 0)
+    </pre>
+    <table class="trace sm">
+      <tr><th>n</th><th>acc</th><th>n % 10</th><th>acc החדש</th></tr>
+      <tr><td>1204</td><td>0</td><td>4</td><td class="chg">4</td></tr>
+      <tr><td>120</td><td>4</td><td>0</td><td class="chg">40</td></tr>
+      <tr><td>12</td><td>40</td><td>2</td><td class="chg">402</td></tr>
+      <tr><td>1</td><td>402</td><td>1</td><td class="chg">4021</td></tr>
+      <tr><td>0</td><td>4021</td><td>–</td><td class="chg">מחזיר 4021</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">הערות</b><code class="i">RevNum(1204, 0) = 4021</code> ו־<code class="i">RevNum(1230, 0) = 321</code> (האפס בסוף נעלם). זו אותה תבנית של היפוך מספר מ־B11 אבל בלי לולאה. והצובר מתחיל ב־<b>0</b> כי 0 הוא האיבר הניטרלי ב«×10 +».</div>
+</section>
+
+<!-- 26 ========== PATTERNS TABLE ========== -->
+<section class="slide">
+  <h2>שלוש תבניות: מתי משתמשים בכל אחת?</h2>
+  <table class="cmp">
+    <tr><th>הטיפוס</th><th>איפה העבודה?</th><th>דוגמה</th></tr>
+    <tr class="fragment"><td><b>void</b> עובד בירידה</td><td>הדפסה לפני הקריאה</td><td class="ltr"><code class="i">Fwd, Stars</code></td></tr>
+    <tr class="fragment"><td><b>void</b> עובד בחזרה</td><td>הדפסה אחרי הקריאה</td><td class="ltr"><code class="i">Back, PrintDigits</code></td></tr>
+    <tr class="fragment"><td>מחזירה ערך (מחברת בחזרה)</td><td><code class="i">n + F(n-1)</code></td><td class="ltr"><code class="i">Sum, Fact, Power, CountDigits</code></td></tr>
+    <tr class="fragment"><td>זנב (צובר)</td><td>בפרמטרים של הקריאה</td><td class="ltr"><code class="i">SumT, RevNum</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">איך מחליטים?</b>«כתבו פעולה ש<b>מחזירה</b>…» ← התבנית השלישית. «<b>מדפיסה</b> בסדר או בסדר הפוך» ← void, והחליטו: לפני או אחרי? «עם צובר» או «רקורסיית זנב» ← התבנית הרביעית.</div>
+</section>
+
+<!-- 27 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>שגיאות נפוצות בשיעור הזה</h2>
+  <ol class="small">
+    <li class="fragment"><b>תנאי עצירה שגוי במספרים:</b> <code class="i">n == 0</code> במקום <code class="i">n &lt; 10</code> ב־<code class="i">CountDigits</code> נותן 0 עבור המספר 0.</li>
+    <li class="fragment"><b>שכחו להקטין את הבעיה:</b> <code class="i">CountDigits(n)</code> במקום <code class="i">CountDigits(n / 10)</code> ← קריאה שאינה מסתיימת.</li>
+    <li class="fragment"><b>בלבול בין <code class="i">%</code> ל־<code class="i">/</code>:</b> מעבירים <code class="i">n / 10</code> לקריאה (השאר) ומשתמשים ב־<code class="i">n % 10</code> (הספרה האחרונה).</li>
+    <li class="fragment"><b>הדפסה במקום הלא נכון:</b> לפני הקריאה = ירידה; אחריה = חזרה (התוצאה הפוכה).</li>
+    <li class="fragment"><b>שכחו את <code class="i">return</code> לפני הקריאה הרקורסיבית</b> בפעולות שמחזירות ערך: <code class="i">n * Fact(n-1);</code> בלי <code class="i">return</code>.</li>
+    <li class="fragment"><b>הצובר:</b> אתחול <code class="i">acc</code> בערך שגוי (0 לחיבור, 1 לכפל).</li>
+  </ol>
+</section>
+
+<!-- 28 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר (1) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה מדפיסה <code class="i">Back(4)</code> (ההדפסה <b>אחרי</b> הקריאה הרקורסיבית בסדר <code class="i">n, n-1 …</code>)?</div>
+    <button class="opt ltr">4 3 2 1</button><button class="opt ltr">1 2 3 4</button><button class="opt ltr">4 3 2 1 1 2 3 4</button>
+    <div class="why callout ok">ההדפסה בחזרה, והחזרה מתחילה מ־<code class="i">n</code> הקטן ביותר: <b class="en">1 2 3 4</b>.</div>
+  </div>
+</section>
+
+<!-- 29 ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2) <span class="tag">העשרה</span> <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מהו ערך <code class="i">SumDigits(905)</code> ?</div>
+    <button class="opt ltr">905</button><button class="opt ltr">9</button><button class="opt ltr">14</button><button class="opt ltr">5</button>
+    <div class="why callout ok">5 + SumDigits(90) = 5 + (0 + SumDigits(9)) = 5 + 0 + 9 = 14.</div>
+  </div>
+</section>
+
+<!-- 30 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">עקבו: לפני ואחרי</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Foo(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    Console.Write(n + " ");
+    int r = Foo(n - 1);
+    Console.Write(n + " ");
+    return r + n;
+}
+      </pre>
+      <p class="small">(א) מה מודפס ומה מחזירה <code class="i">Foo(3)</code>? עקבו בטבלה. (ב) מהי מטרת הפעולה (הערך המוחזר שלה)?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>הקריאה</th><th>מדפיס לפני</th><th>r מהקטן</th><th>מדפיס אחרי</th><th>מחזירה</th></tr>
+        <tr><td>Foo(3)</td><td>3</td><td>Foo(2) = 3</td><td>3</td><td>6</td></tr>
+        <tr><td>Foo(2)</td><td>2</td><td>Foo(1) = 1</td><td>2</td><td>3</td></tr>
+        <tr><td>Foo(1)</td><td>1</td><td>Foo(0) = 0</td><td>1</td><td>1</td></tr>
+        <tr><td>Foo(0)</td><td colspan="4">מחזיר 0</td></tr>
+      </table>
+      <p class="small">(א) מודפס <code class="i">3 2 1 1 2 3</code> והיא מחזירה <b class="en">6</b>. (ב) סכום המספרים מ־1 עד <code class="i">n</code>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, השנים <code class="i">2024</code> עד <code class="i">2026</code>, מעקב אחר פעולה רקורסיבית ואז «מהי מטרת הפעולה?» (בבחינה על רשימה או עץ)</div>
+</section>
+
+<!-- 31 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתבו פעולה על ספרות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">(א) כתבו פעולה רקורסיבית <code class="i">CountDigit(int n, int d)</code> שמחזירה כמה פעמים מופיעה הספרה <code class="i">d</code> במספר החיובי <code class="i">n</code>. (ב) כתבו פעולה רקורסיבית <code class="i">IsAllEven(int n)</code> שמחזירה <code class="i">true</code> אם <b>כל</b> ספרות <code class="i">n</code> זוגיות. (ג) כתבו פעולה <code class="i">SameCount(a, b, d)</code> שמחזירה <code class="i">true</code> אם <code class="i">d</code> מופיעה אותו מספר פעמים ב־<code class="i">a</code> וב־<code class="i">b</code> (השתמשו בסעיף א).</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static int CountDigit(int n, int d)
+{
+    if (n == 0)
+        return 0;
+    if (n % 10 == d)
+        return 1 + CountDigit(n / 10, d);
+    return CountDigit(n / 10, d);
+}
+static bool SameCount(int a, int b, int d)
+{
+    return CountDigit(a, d) == CountDigit(b, d);
+}
+      </pre>
+      <pre class="code xxs">
+static bool IsAllEven(int n)
+{
+    if (n == 0)
+        return true;
+    if (n % 2 != 0)
+        return false;
+    return IsAllEven(n / 10);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: CountDigit(7747, 7) = 3; IsAllEven(2468) = True, IsAllEven(2478) = False</div>
+  </details>
+</section>
+
+<!-- 32 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 3 <span class="tag">מהי מטרת הפעולה?</span> <span class="tag">העשרה</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Mmm(int n)
+{
+    if (n &lt; 10)
+        return n;
+    return Mmm(n / 10 + n % 10);
+}
+      </pre>
+      <p class="small">(א) עקבו אחר <code class="i">Mmm(38)</code> ו־<code class="i">Mmm(4075)</code>. (ב) מה מחזירות <code class="i">Mmm(99)</code> ו־<code class="i">Mmm(7)</code>? (ג) תארו את מטרת הפעולה.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <code class="i">Mmm(38) → Mmm(3 + 8 = 11) → Mmm(1 + 1 = 2) = 2</code>.</p>
+      <p class="small"><code class="i">Mmm(4075) → Mmm(407 + 5 = 412) → Mmm(41 + 2 = 43) → Mmm(4 + 3 = 7) = 7</code>.</p>
+      <p class="small">(ב) <code class="i">Mmm(99) → Mmm(9 + 9 = 18) → Mmm(1 + 8 = 9) = 9</code>, ו־<code class="i">Mmm(7) = 7</code>.</p>
+      <p class="small">(ג) מחברת «את השאר עם הספרה האחרונה» שוב ושוב עד שנשארת ספרה אחת: זה מה שנקרא <b>שורש ספרתי</b> (אותה תוצאה כמו חיבור ספרות המספר שוב ושוב). נוסתה: שווה <code class="i">1 + (n-1) % 9</code> למספרים מ־1 עד 99999, ו־0 עבור אפס.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>במספרים: <code class="i">n % 10</code> הספרה האחרונה ו־<code class="i">n / 10</code> הבעיה הקטנה יותר. בחרו את תנאי העצירה לפי <b>הקלט הקטן ביותר</b> (<code class="i">n &lt; 10</code> או <code class="i">n == 0</code>).</li>
+    <li>התבניות: <code class="i">n * Fact(n-1)</code>, <code class="i">m * Power(m, n-1)</code>, <code class="i">1 + CountDigits(n/10)</code>. שימו לב לגלישה של <code class="i">int</code>.</li>
+    <li><b>לפני</b> הקריאה הרקורסיבית = הירידה (בסדר), ו<b>אחריה</b> = החזרה (בסדר הפוך). ואפשר גם שניהם יחד.</li>
+    <li><span class="tag">העשרה</span> <b>זנב:</b> הקריאה היא הדבר האחרון, והתשובה בפרמטר <b>צובר</b> (<code class="i">SumT(n, acc)</code>, <code class="i">RevNum(n, acc)</code>).</li>
+    <li>מהי מטרת הפעולה? עקבו אחר דוגמה קטנה ← נחשו ← בדקו מקרה קצה.</li>
+  </ul>
+</section>
+
+<!-- 34 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">CountEven(int n)</code> שמחזירה כמה ספרות <b>זוגיות</b> יש ב־<code class="i">n</code> (אפס הוא זוגי).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">MinDigit(int n)</code> שמחזירה את הספרה הקטנה ביותר ב־<code class="i">n</code> (השתמשו ב־<code class="i">Math.Min</code>).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">IsPalin(int n)</code> שמחזירה <code class="i">true</code> אם <code class="i">n</code> נקרא אותו דבר מהסוף להתחלה, בעזרת <code class="i">RevNum</code> <span class="tag">העשרה</span>.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו אחר <code class="i">Baz(1203)</code> וכתבו מה מודפס: <code class="i">Write(n % 10 + " "); Baz(n / 10); Write(n % 10 + " ");</code> ותנאי העצירה <code class="i">n == 0</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">PrintBase(int n, int b)</code> שמדפיסה <code class="i">n</code> בבסיס <code class="i">b</code> (עד 9). למשל <code class="i">PrintBase(13, 3)</code>.</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">PowerT(m, n, acc)</code> בצורת זנב, ואז פעולה <code class="i">Power(m, n)</code> שקוראת לה. <span class="tag">העשרה</span></li>
+  </ol>
+  <p class="tiny">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 35 ========== HW SOLUTIONS 1 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 2 == 0)
+        return 1 + CountEven(n / 10);
+    return CountEven(n / 10);
+}
+static int MinDigit(int n)
+{
+    if (n &lt; 10)
+        return n;
+    return Math.Min(n % 10, MinDigit(n / 10));
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsPalin(int n)
+{
+    return RevNum(n, 0) == n;
+}
+static void Baz(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write(n % 10 + " ");
+    Baz(n / 10);
+    Console.Write(n % 10 + " ");
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">תוצאות (נוסו)</b><code class="i">CountEven(4075) = 2 · MinDigit(4975) = 4 · IsPalin(1221) = True</code>. <code class="i">Baz(1203)</code> מדפיסה <b class="en">3 0 2 1 1 2 0 3</b>.</div>
+</section>
+
+<!-- 36 ========== HW SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void PrintBase(int n, int b)
+{
+    if (n &gt; 0)
+    {
+        PrintBase(n / b, b);
+        Console.Write(n % b);
+    }
+}
+    </pre>
+    <pre class="code xxs">
+static int PowerT(int m, int n, int acc)
+{
+    if (n == 0)
+        return acc;
+    return PowerT(m, n - 1, acc * m);
+}
+static int Power(int m, int n)
+{
+    return PowerT(m, n, 1);
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">תוצאות (נוסו)</b><code class="i">PrintBase(13, 3)</code> מדפיסה <b class="en">111</b> (כי 13 = 9 + 3 + 1), ו־<code class="i">PrintBase(13, 2)</code> מדפיסה <b class="en">1101</b>. ו־<code class="i">PowerT(2, 10, 1) = 1024</code> ו־<code class="i">PowerT(3, 4, 1) = 81</code>. הצובר בכפל מתחיל ב־1.</div>
+</section>
+
+</body>
+</html>

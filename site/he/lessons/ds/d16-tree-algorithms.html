@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>אלגוריתמים על עצים: חשיבה רקורסיבית על BinNode</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="16">
+<meta name="lesson:id" content="D16">
+<meta name="lesson:unit" content="ds-5">
+<meta name="lesson:summary" content="NumOfNodes, NumOfLeaves, Exists, סכום, גובה, מקסימום, מסלול ו־RemoveNode, בתבנית הרקורסיה על BinNode, עם מעקב אחר פעולות Foo לא מוכרות ותכנון עצים.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>אלגוריתמים על עצים</h1>
+  <div class="sub">חשיבה רקורסיבית על BinNode: ספירה, סכום, גובה, חיפוש, מסלול ופעולות Foo לא מוכרות</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D16</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>כמה צמתים יש בעץ הזה?</h2>
+  <div class="cols">
+    <div class="center">
+      <div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div>
+    </div>
+    <div>
+      <p>מישהו מכם ספר מהמבט: 7. אבל <b>אין אינדקס</b> <code class="i">i</code> שעוברים בו כמו במערך, ואין <code class="i">GetNext()</code> אחד כמו ברשימה.</p>
+      <p class="fragment">הדרך הקלה ביותר: <b>שאל את שני הבנים שלך!</b> כל צומת אומר: «אני + מה שהבן השמאלי שלי סופר + מה שהבן הימני שלי סופר».</p>
+      <div class="callout fragment"><b class="h">היום</b>הרעיון הזה (<b>סמכו על הרקורסיה</b>) פותר כמעט כל בעיית עצים, והוא לב שאלת העצים בבחינה.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת <span class="term">פעולות רקורסיביות<span class="en">recursive</span></span> על <code class="i">BinNode</code>: <code class="i">NumOfNodes</code>, <code class="i">NumOfLeaves</code> ו־<code class="i">Exists</code>, סכום, גובה, מקסימום, צמתי רמה, מסלול, ומחיקת צומת לפי ערכו <code class="i">RemoveNode</code>.</li>
+    <li class="fragment">שימוש בשני סגנונות הבחינה: בדיקת <code class="i">root == null</code> ובדיקת <code class="i">HasLeft/HasRight</code>, והבנה מתי כל אחד מהם מתאים.</li>
+    <li class="fragment">מעקב אחר פעולה <code class="i">Foo</code> על עץ מצויר מהעלים אל השורש, וכתיבת מה שהיא מחזירה.</li>
+    <li class="fragment">תכנון עץ שגורם לפעולה להחזיר את הערך הגדול או הקטן ביותר האפשרי, והסבר <b>מטרת הפעולה</b>.</li>
+    <li class="fragment">קביעת סיבוכיות זמן הריצה: <code class="i">O(n)</code> או תלויה בגובה.</li>
+  </ul>
+</section>
+
+<!-- 4 SECTION -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>תבנית הפתרון הרקורסיבי על העץ</h2>
+  <p>מקרה בסיס, אחר כך שואלים את שני הבנים, ואחר כך משלבים את התשובות.</p>
+</section>
+
+<!-- 5 TEMPLATE -->
+<section class="slide">
+  <h2>התבנית הכללית ושני סגנונות כתיבה</h2>
+  <pre class="code xs">
+static int F(BinNode&lt;int&gt; root)
+{
+    if (root == null)            // 1. base case: empty tree
+        return BASE;
+    int a = F(root.GetLeft());   // 2. ask the left sub-tree
+    int b = F(root.GetRight());  // 3. ask the right sub-tree
+    return COMBINE(a, b, root.GetValue());   // 4. combine
+}
+</pre>
+  <table class="cmp">
+    <tr><th>סגנון</th><th>הבסיס</th><th>מתי?</th></tr>
+    <tr class="fragment"><td><b>בדיקת <code class="i">null</code></b></td><td><code class="i">if (root == null) return …;</code></td><td>הקצר והבטוח ביותר (עובד על עץ ריק)</td></tr>
+    <tr class="fragment"><td><b>בדיקת <code class="i">HasLeft / HasRight</code></b></td><td>קוראים רק על הבן הקיים</td><td>סגנון הבחינה; העץ <b>אינו ריק</b></td></tr>
+  </table>
+</section>
+
+<!-- 6 COUNT -->
+<section class="slide">
+  <h2>דוגמה 1: מספר הצמתים (NumOfNodes)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1-2|3|4|5-6"
+         data-caps="מחזירה את מספר הצמתים בעץ ששורשו root|העץ הריק: אפס צמתים|מקרה הבסיס של העץ הריק נותן 0|אחרת: אני (1) + צמתי העץ השמאלי + צמתי העץ הימני">
+static int NumOfNodes(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    return 1 + NumOfNodes(root.GetLeft())
+             + NumOfNodes(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div>
+      <div class="out fragment">NumOfNodes(tree) = 7</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 COUNT TRACE -->
+<section class="slide enrich">
+  <h2>מעקב אחר NumOfNodes על עץ קטן <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>מה קורה</th><th>מחזירה</th></tr>
+      <tr><td class="ltr">NumOfNodes(5)</td><td>שואל את שני בניו וממתין</td><td>—</td></tr>
+      <tr><td class="ltr">NumOfNodes(3)</td><td>שני בניו ריקים: <code class="i">1 + 0 + 0</code></td><td class="chg">1</td></tr>
+      <tr><td class="ltr">NumOfNodes(7)</td><td>שני בניו ריקים: <code class="i">1 + 0 + 0</code></td><td class="chg">1</td></tr>
+      <tr><td class="ltr">NumOfNodes(5)</td><td>ממשיך: <code class="i">1 + 1 + 1</code></td><td class="chg">3</td></tr>
+    </table>
+    <div class="center">
+      <div data-tree="5(3,7)" data-tags="5:tree"></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">תבנית המעקב</b>התשובות מחושבות <b>מהעלים אל השורש</b> (הבנים לפני האב). לכן אנחנו קוראים לתבנית הזאת «סופית» (<span class="en">post-order</span> ב־D15).</div>
+</section>
+
+<!-- 8 COUNT HAS -->
+<section class="slide">
+  <h2>סגנון HasLeft / HasRight והשגיאה על העץ הריק</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int NumOfNodes(BinNode&lt;int&gt; root)
+{
+    int c = 1;
+    if (root.HasLeft())
+        c += NumOfNodes(root.GetLeft());
+    if (root.HasRight())
+        c += NumOfNodes(root.GetRight());
+    return c;
+}
+</pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">אותה תוצאה <b class="en">7</b> על העץ שלנו.</li>
+        <li class="fragment">לעולם לא קוראים על <code class="i">null</code>, כי בודקים לפני הירידה.</li>
+        <li class="fragment">אבל הקריאה הראשונה <code class="i">NumOfNodes(null)</code> קורסת:</li>
+      </ul>
+      <div class="out fragment">System.NullReferenceException</div>
+      <p class="small fragment">(ניסינו). בבחינה הניסוח אומר לכם לרוב «עץ <b>שאינו ריק</b>», ולכן הסגנון הזה מותר.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 SUM / COUNT-IF -->
+<section class="slide">
+  <h2>דוגמה 2: סכום וספירת מה שמקיים תנאי</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Sum(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    return root.GetValue()
+         + Sum(root.GetLeft())
+         + Sum(root.GetRight());
+}
+</pre>
+      <p class="small fragment">החלפנו את <code class="i">1</code> ב־<code class="i">root.GetValue()</code>. על העץ שלנו <b class="en">36</b>.</p>
+    </div>
+    <div>
+      <pre class="code xs">
+static int CountEven(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    int c = CountEven(root.GetLeft())
+          + CountEven(root.GetRight());
+    if (root.GetValue() % 2 == 0)
+        c++;
+    return c;
+}
+</pre>
+      <p class="small fragment">«אני» נספר רק אם אני מקיים את התנאי. הצמתים הזוגיים בעץ שלנו: 4, 2 ו־6, ולכן הפלט <b class="en">3</b>.</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">תבנית הספירה עם תנאי</b>אפס לריק; תשובת שמאל + תשובת ימין; ואז <code class="i">+1</code> אם התנאי מתקיים בשורש.</div>
+</section>
+
+<!-- 10 SUM TRACE -->
+<section class="slide enrich">
+  <h2>מעקב אחר Sum מהעלים אל השורש <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>שמאל</th><th>ימין</th><th>מחזירה</th></tr>
+      <tr><td>7</td><td>0</td><td>0</td><td class="chg">7</td></tr>
+      <tr><td>2</td><td>0</td><td>0</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>7</td><td>2</td><td class="chg">13</td></tr>
+      <tr><td>3</td><td>0</td><td>0</td><td class="chg">3</td></tr>
+      <tr><td>9</td><td>3</td><td>0</td><td class="chg">12</td></tr>
+      <tr><td>6</td><td>0</td><td>12</td><td class="chg">18</td></tr>
+      <tr><td>5</td><td>13</td><td>18</td><td class="chg">36</td></tr>
+    </table>
+    <div class="center">
+      <div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div>
+    </div>
+  </div>
+  <div class="small muted">סדר השורות = סדר סיום הקריאות (ניסינו בהדפסה בתוך הפעולה).</div>
+</section>
+
+<!-- 11 LEAVES -->
+<section class="slide">
+  <h2>דוגמה 3: מספר העלים (NumOfLeaves)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3-4|5-6|7"
+         data-caps="העץ הריק: אין עלים|הצומת הזה עצמו עלה (אין בן שמאלי ואין בן ימני): עלה אחד|אחרת: עלי השמאל + עלי הימין">
+static int NumOfLeaves(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return 1;
+    return NumOfLeaves(root.GetLeft())
+         + NumOfLeaves(root.GetRight());
+}
+</pre>
+    <div class="center">
+      <div data-tree="5(4(7,2),6(,9(3,)))" data-hl="7,2,3"></div>
+      <div class="small muted">העלים המוצללים: 3</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">העלה</b>צומת בלי שני בנים. מי שיש לו בן אחד <b>אינו</b> עלה (6 ו־9 כאן), ולכן צריך את המקרה <code class="i">null</code>.</div>
+</section>
+
+<!-- 12 HEIGHT -->
+<section class="slide">
+  <h2>דוגמה 4: הגובה (Height)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3-4|5-6|7"
+         data-caps="גובהו של העץ הריק הוא אפס|שואלים את שני הבנים מה גובהם|ובוחרים בגדול מהם ומוסיפים 1 בשביל הצומת הזה">
+static int Height(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    int hl = Height(root.GetLeft());
+    int hr = Height(root.GetRight());
+    return 1 + Math.Max(hl, hr);
+}
+</pre>
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>hl</th><th>hr</th><th>מחזירה</th></tr>
+      <tr><td>7</td><td>0</td><td>0</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>0</td><td>0</td><td class="chg">1</td></tr>
+      <tr><td>4</td><td>1</td><td>1</td><td class="chg">2</td></tr>
+      <tr><td>3</td><td>0</td><td>0</td><td class="chg">1</td></tr>
+      <tr><td>9</td><td>1</td><td>0</td><td class="chg">2</td></tr>
+      <tr><td>6</td><td>0</td><td>2</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>2</td><td>3</td><td class="chg">4</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment">הגובה <b class="en">4</b> (המסלול <code class="i">5 → 6 → 9 → 3</code>). הסכמה בשיעורים שלנו: גובה = מספר ה<b>צמתים</b> במסלול הארוך ביותר; הריק 0 והעלה 1, והשורש ברמה 0. <b>הבחינה מגדירה מה שצריך בנוסח השאלה: קראו אותו.</b></div>
+</section>
+
+<!-- 13 MAX -->
+<section class="slide">
+  <h2>דוגמה 5: הערך הגדול ביותר (Max)</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="3|4-5|6-7"
+         data-caps="אין ערך התחלתי בטוח מלבד ערך השורש עצמו, ולכן מתחילים ממנו|אם יש בן שמאלי: הגדול מבין m והערך הגדול ביותר בשמאלי|וכך גם בימני">
+static int Max(BinNode&lt;int&gt; root)
+{
+    int m = root.GetValue();
+    if (root.HasLeft())
+        m = Math.Max(m, Max(root.GetLeft()));
+    if (root.HasRight())
+        m = Math.Max(m, Max(root.GetRight()));
+    return m;
+}
+</pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">על העץ שלנו מחזירה <b class="en">9</b> (ניסינו). שימו לב: הגדול אינו השורש.</li>
+        <li class="fragment">כאן סגנון <code class="i">HasLeft/HasRight</code>: <b>אין «גדול ביותר» לעץ הריק</b>, ולכן עדיף לא להגיע אליו.</li>
+        <li class="fragment">סגנון <code class="i">null</code> אפשרי אך דורש ערך בסיס כמו <code class="i">int.MinValue</code>: קשה יותר בבחינה.</li>
+      </ul>
+      <div class="callout warn fragment"><b class="h">שגיאה</b>התחלה ב־<code class="i">m = 0</code> נותנת תוצאה שגויה אם כל הערכים שליליים.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 CONTAINS -->
+<section class="slide">
+  <h2>דוגמה 6: חיפוש (Exists)</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="3-4|5-6|7"
+         data-caps="העץ הריק אינו מכיל שום ערך: false|מצאתי אותו בצומת הזה: true|אחרת: בשמאלי או בימני (האופרטור או)">
+static bool Exists(BinNode&lt;int&gt; root, int x)
+{
+    if (root == null)
+        return false;
+    if (root.GetValue() == x)
+        return true;
+    return Exists(root.GetLeft(), x)
+        || Exists(root.GetRight(), x);
+}
+</pre>
+    <div>
+      <p class="small">על העץ שלנו: <code class="i">Exists(tree, 9)</code> = <b class="en">True</b>, ו־<code class="i">Exists(tree, 8)</code> = <b class="en">False</b>.</p>
+      <ul class="small">
+        <li class="fragment">האופרטור <code class="i">||</code> נעצר ב־<code class="i">true</code> הראשון: לא סורקים את שאר העץ (<b>קיצור מעגל</b>).</li>
+        <li class="fragment">ערך שאינו קיים פירושו ביקור ב<b>כל</b> הצמתים: <code class="i">O(n)</code>.</li>
+        <li class="fragment">העץ כאן רגיל (אינו עץ חיפוש), ולכן אנחנו לא יודעים איפה הערך: מחפשים בשני הצדדים.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EX-A: exercise on the three exam names -->
+<section class="slide exam">
+  <h2>תרגיל: NumOfNodes, NumOfLeaves ו־Exists <span class="lvl l1">קל</span></h2>
+  <p class="small">לעץ <b>לא ריק</b> כתבו בסגנון <code class="i">HasLeft / HasRight</code> (בלי בדיקת <code class="i">null</code>) את הפעולות הבאות <b>בדיוק בשמות האלה</b>, ונסו אותן על עץ דוגמה 1:</p>
+  <ol class="small ltr">
+    <li><code class="i">static int NumOfNodes(BinNode&lt;int&gt; root)</code></li>
+    <li><code class="i">static int NumOfLeaves(BinNode&lt;int&gt; root)</code></li>
+    <li><code class="i">static bool Exists(BinNode&lt;int&gt; root, int x)</code></li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static int NumOfLeaves(BinNode&lt;int&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return 1;
+    int c = 0;
+    if (root.HasLeft()) c += NumOfLeaves(root.GetLeft());
+    if (root.HasRight()) c += NumOfLeaves(root.GetRight());
+    return c;
+}
+</pre><pre class="code xxs">
+static bool Exists(BinNode&lt;int&gt; root, int x)
+{
+    return root.GetValue() == x
+        || (root.HasLeft() &amp;&amp; Exists(root.GetLeft(), x))
+        || (root.HasRight() &amp;&amp; Exists(root.GetRight(), x));
+}
+</pre></div>
+<p class="tiny"><code class="i">NumOfNodes</code> כמו בדוגמה 1 בסגנון <code class="i">HasLeft</code>. התוצאות (נוסו): <code class="i">7, 3, True, False</code>. כולן <code class="i">O(n)</code>.</p>
+</details>
+</section>
+
+<!-- 15 LEVEL -->
+<section class="slide enrich">
+  <h2>דוגמה 7: מספר הצמתים ברמה k <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5-6|7-8"
+         data-caps="אין צמתים בעץ הריק|רמה 0 היא השורש עצמו: צומת אחד|יורדים רמה אחת: רמה k בעץ היא רמה k-1 בשני תת־העצים">
+static int CountLevel(BinNode&lt;int&gt; root, int k)
+{
+    if (root == null)
+        return 0;
+    if (k == 0)
+        return 1;
+    return CountLevel(root.GetLeft(), k - 1)
+         + CountLevel(root.GetRight(), k - 1);
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div></div>
+      <table class="cmp fragment">
+        <tr><th>k</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr><th>המספר</th><td>1</td><td>2</td><td>3</td><td>1</td><td>0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 SECTION -->
+<section class="slide section enrich">
+  <div class="num">2</div>
+  <h2>תבניות שילוב, מסלולים, ושני עצים יחד <span class="tag">העשרה</span></h2>
+</section>
+
+<!-- 17 PATTERN TABLE -->
+<section class="slide enrich">
+  <h2>בחירת ה«שילוב» לפי הבעיה <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הבעיה</th><th>בסיס לריק</th><th>השילוב</th></tr>
+    <tr class="fragment"><td>מספר הצמתים</td><td class="ltr"><code class="i">0</code></td><td class="ltr"><code class="i">1 + a + b</code></td></tr>
+    <tr class="fragment"><td>סה״כ</td><td class="ltr"><code class="i">0</code></td><td class="ltr"><code class="i">value + a + b</code></td></tr>
+    <tr class="fragment"><td>מספר העלים</td><td class="ltr"><code class="i">0</code> (והעלה מחזיר <code class="i">1</code>)</td><td class="ltr"><code class="i">a + b</code></td></tr>
+    <tr class="fragment"><td>הגובה</td><td class="ltr"><code class="i">0</code></td><td class="ltr"><code class="i">1 + Math.Max(a, b)</code></td></tr>
+    <tr class="fragment"><td>חיפוש / «האם קיים?»</td><td class="ltr"><code class="i">false</code></td><td class="ltr"><code class="i">a || b</code></td></tr>
+    <tr class="fragment"><td>«האם כל הצמתים מקיימים?»</td><td class="ltr"><code class="i">true</code></td><td class="ltr"><code class="i">a &amp;&amp; b &amp;&amp; cond</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">שאלו קודם</b>מה מחזיר העץ הריק? ואיך משלבים את תשובות שני הבנים עם השורש?</div>
+</section>
+
+<!-- 18 PATH -->
+<section class="slide enrich">
+  <h2>דוגמה 8: האם יש מסלול מהשורש אל עלה שסכומו s? <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5-6|7-8"
+         data-caps="אין מסלול בעץ ריק|עלה: המסלול מסתיים כאן, והאם נשאר לנו בדיוק s?|אחרת יורדים אחרי ש«לוקחים» את ערך השורש מהסכום הנדרש">
+static bool HasPathSum(BinNode&lt;int&gt; root, int s)
+{
+    if (root == null)
+        return false;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue() == s;
+    return HasPathSum(root.GetLeft(), s - root.GetValue())
+        || HasPathSum(root.GetRight(), s - root.GetValue());
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="5(4(7,2),6(,9(3,)))" data-hl="5,4,7" data-tags="5:tree"></div></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">דוגמאות (ניסינו)</b><code class="i">s = 16</code> ← <b class="en">True</b> (5, 4, 7). ו־<code class="i">s = 9</code> ← <b class="en">False</b> אף ש־<code class="i">5 + 4 = 9</code>: הצומת 4 אינו עלה. הסכומים המלאים הם 16, 11 ו־23.</div>
+</section>
+
+<!-- 19 SAME -->
+<section class="slide enrich">
+  <h2>דוגמה 9: שני עצים יחד: זהים? וסימטריים? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool Same(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return true;
+    if (a == null || b == null) return false;
+    return a.GetValue() == b.GetValue()
+        &amp;&amp; Same(a.GetLeft(), b.GetLeft())
+        &amp;&amp; Same(a.GetRight(), b.GetRight());
+}
+</pre>
+    <pre class="code xxs">
+static bool IsMirror(BinNode&lt;int&gt; a, BinNode&lt;int&gt; b)
+{
+    if (a == null &amp;&amp; b == null) return true;
+    if (a == null || b == null) return false;
+    return a.GetValue() == b.GetValue()
+        &amp;&amp; IsMirror(a.GetLeft(), b.GetRight())
+        &amp;&amp; IsMirror(a.GetRight(), b.GetLeft());
+}
+</pre>
+  </div>
+  <div class="cols">
+    <div class="center"><div data-tree="1(2,3)"></div><div class="small">A</div></div>
+    <div class="center"><div data-tree="1(3,2)"></div><div class="small">B</div></div>
+  </div>
+  <p class="small fragment"><code class="i">Same(A, B)</code> = <b class="en">False</b>, ו־<code class="i">IsMirror(A, B)</code> = <b class="en">True</b>. ההבדל היחיד: משווים שמאל לימין ולהפך.</p>
+</section>
+
+<!-- RM1 SPEC -->
+<section class="slide enrich">
+  <h2>דוגמה 10: RemoveNode: מחיקת צומת לפי ערכו <span class="tag">העשרה</span></h2>
+  <p class="small"><code class="i">static BinNode&lt;int&gt; RemoveNode(BinNode&lt;int&gt; root, int value)</code> מוחקת את הצומת שערכו <code class="i">value</code> ומחזירה את <b>שורש העץ החדש</b> (הוא עשוי להשתנות). הערכים אינם חוזרים, והעץ רגיל (<b>אינו</b> עץ חיפוש).</p>
+  <table class="cmp small">
+    <tr><th>הצומת שנמחק</th><th>מה תופס את מקומו אצל אביו</th></tr>
+    <tr class="fragment"><td><b>עלה</b></td><td><code class="i">null</code></td></tr>
+    <tr class="fragment"><td><b>בן אחד</b></td><td>אותו בן (עם כל תת־העץ שלו)</td></tr>
+    <tr class="fragment"><td><b>שני בנים</b></td><td>הבן השמאלי; ותולים את העץ הימני של הצומת שנמחק כבן ימני של «<b>הצומת הימני הקיצוני</b>» בעץ השמאלי (יורדים ימינה מהבן השמאלי עד צומת בלי בן ימני)</td></tr>
+  </table>
+  <table class="cmp small">
+    <tr class="fragment"><td>עץ ריק</td><td><code class="i">null</code> (אין מה למחוק)</td></tr>
+    <tr class="fragment"><td>הערך אינו קיים</td><td>העץ כמו שהוא (אותו שורש)</td></tr>
+    <tr class="fragment"><td>מחיקת השורש</td><td>שורש חדש (<code class="i">null</code> אם היה צומת בודד)</td></tr>
+  </table>
+</section>
+
+<!-- RM2 LEAF + ONE CHILD -->
+<section class="slide enrich">
+  <h2>RemoveNode: עלה, וצומת עם בן אחד <span class="tag">העשרה</span></h2>
+  <div class="cols c3">
+    <div class="center"><div class="small"><b>לפני</b> (מוחקים 1 או 10)</div><div data-tree="8(3(1,6),10(,14))" data-hl="1,10" data-tags="8:tree"></div></div>
+    <div class="center fragment"><div class="small"><b>מחיקת העלה 1:</b> <code class="i">null</code> במקומו</div><div data-tree="8(3(,6),10(,14))" data-tags="8:tree"></div></div>
+    <div class="center fragment"><div class="small"><b>מחיקת 10:</b> בנו 14 עלה</div><div data-tree="8(3(1,6),14)" data-tags="8:tree"></div></div>
+  </div>
+  <div class="callout small fragment"><b class="h">שימו לב</b>מה שמתחת לבן שעלה עובר איתו כמו שהוא; ואבי הצומת שנמחק הוא זה ששונה הקישור שלו.</div>
+</section>
+
+<!-- RM3 TWO CHILDREN + ROOT -->
+<section class="slide enrich">
+  <h2>RemoveNode: צומת עם שני בנים, ומחיקת השורש <span class="tag">העשרה</span></h2>
+  <div class="cols c3">
+    <div class="center"><div class="small"><b>לפני</b> (מוחקים 3 או את השורש 8)</div><div data-tree="8(3(1,6),10(,14))" data-hl="3,8" data-tags="8:tree"></div></div>
+    <div class="center fragment"><div class="small"><b>מחיקת 3:</b> 1 במקומו, 6 מימינו</div><div data-tree="8(1(,6),10(,14))" data-tags="8:tree"></div></div>
+    <div class="center fragment"><div class="small"><b>מחיקת 8:</b> 3 במקומו, 10 מתחת ל־6</div><div data-tree="3(1,6(,10(,14)))" data-tags="3:tree"></div></div>
+  </div>
+  <div class="callout small fragment"><b class="h">הכלל</b>רק הצומת שנמחק אובד, והגובה עשוי לגדול (כאן מ־3 ל־4).</div>
+</section>
+
+<!-- RM4 CODE -->
+<section class="slide enrich">
+  <h2>RemoveNode: הקוד <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="3-4|5-6|7-8|9"
+         data-caps="עץ ריק או שלא מצאנו את הערך: אין מה לשנות|זה הצומת המבוקש: מחזירים לאביו «את מה שתופס את מקומו»|אחרת מוחקים מהעץ השמאלי ומהימני ומחברים את התוצאה לשורש|השורש עצמו נשאר: מחזירים אותו">
+static BinNode&lt;int&gt; RemoveNode(BinNode&lt;int&gt; root, int value)
+{
+    if (root == null)
+        return null;
+    if (root.GetValue() == value)
+        return Replacement(root);
+    root.SetLeft(RemoveNode(root.GetLeft(), value));
+    root.SetRight(RemoveNode(root.GetRight(), value));
+    return root;
+}
+</pre>
+    <pre class="code xs" data-walk="3|4|5-8|9"
+         data-caps="אין בן שמאלי: הימני תופס את מקומו (והוא null אם זה עלה)|אין בן ימני: השמאלי תופס את מקומו|שני בנים: יורדים ימינה מהבן השמאלי עד הצומת הקיצוני|תולים שם את העץ הימני, והבן השמאלי תופס את מקום הנמחק">
+static BinNode&lt;int&gt; Replacement(BinNode&lt;int&gt; node)
+{
+    if (!node.HasLeft())
+        return node.GetRight();
+    if (!node.HasRight())
+        return node.GetLeft();
+    BinNode&lt;int&gt; p = node.GetLeft();
+    while (p.HasRight())
+        p = p.GetRight();
+    p.SetRight(node.GetRight());
+    return node.GetLeft();
+}
+</pre>
+  </div>
+</section>
+
+<!-- RM5 TRACE -->
+<section class="slide enrich">
+  <h2>מעקב אחר RemoveNode(tree, 3) <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>מה קורה</th><th>מחזירה</th></tr>
+      <tr><td class="ltr">Remove(8)</td><td>8 אינו שווה ל־3: יורדים שמאלה</td><td>—</td></tr>
+      <tr><td class="ltr">Remove(3)</td><td>מצאנו אותו ויש לו שני בנים: הימני הקיצוני בשמאלי הוא 1, ולכן תולים את 6 מימינו</td><td class="chg">1</td></tr>
+      <tr><td class="ltr">Remove(8)</td><td><code class="i">SetLeft(1)</code> ואז יורדים ימינה</td><td>—</td></tr>
+      <tr><td class="ltr">Remove(10)</td><td>שני בניו <code class="i">null</code> ולכן מחזירים <code class="i">null</code></td><td class="chg">10</td></tr>
+      <tr><td class="ltr">Remove(8)</td><td><code class="i">SetRight(10)</code> והשורש נשאר</td><td class="chg">8</td></tr>
+    </table>
+    <div class="center"><div class="small"><b>לפני</b> (מוחקים 3)</div><div data-tree="8(3(1,6),10)" data-hl="3" data-tags="8:tree"></div></div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">שימו לב</b>קריאה ל־<code class="i">RemoveNode(tree, 6);</code> בלי <code class="i">tree =</code> משאירה את <code class="i">tree</code> על השורש הישן אחרי שהקישורים השתנו, וייתכן שצומת יופיע פעמיים (נוסה). תמיד השמו את התוצאה.</div>
+</section>
+
+<!-- RM6 EXERCISE -->
+<section class="slide exam enrich">
+  <h2>תרגיל: RemoveNode <span class="tag">אימון</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">לעץ שלנו <code class="i">tree</code> (ערכיו אינם חוזרים):</p>
+      <ol class="small">
+        <li>ציירו את העץ אחרי כל אחת מהקריאות: <code class="i">RemoveNode(tree, 5)</code>, <code class="i">RemoveNode(tree, 2)</code>, <code class="i">RemoveNode(tree, 9)</code> (כל אחת על העץ המקורי).</li>
+        <li>מחקנו את השורש <code class="i">tree = RemoveNode(tree, 6)</code>: מהו השורש החדש? מה נהיה מתחתיו?</li>
+        <li>מה מחזירה <code class="i">RemoveNode(tree, 8)</code>, ומה מחזירה <code class="i">RemoveNode(null, 8)</code>? ומהי הסיבוכיות של <code class="i">RemoveNode</code> במקרה הגרוע?</li>
+      </ol>
+    </div>
+    <div class="center"><div data-tree="6(2(,5),9(7,4))" data-tags="6:tree"></div></div>
+  </div>
+  <details class="sol"><summary>פתרון (2) ו־(3)</summary>
+    <p class="small">(2) השורש החדש <b>2</b> (הבן השמאלי); הימני הקיצוני בו הוא 5, ולכן העץ <code class="i">9(7,4)</code> נתלה כבן ימני שלו: <code class="i">2(,5(,9(7,4)))</code>. (3) הערך 8 אינו קיים: מחזירה את השורש 6 והעץ כמו שהוא; ו־<code class="i">RemoveNode(null, 8)</code> מחזירה <code class="i">null</code>. הסיבוכיות <code class="i">O(n)</code>: מבקרים בכל צומת פעם אחת, ויורדים ימינה פעם אחת לכל היותר. ציורי (1) בשקף הבא (נוסו כל המקרים).</p>
+  </details>
+</section>
+
+<!-- RM7 EXERCISE SOLUTION -->
+<section class="slide enrich">
+  <h2>פתרון התרגיל (1) <span class="tag">העשרה</span></h2>
+  <div class="cols c3">
+    <div class="center"><div class="small">מחיקת 5 (עלה)</div><div data-tree="6(2,9(7,4))" data-tags="6:tree"></div></div>
+    <div class="center"><div class="small">מחיקת 2 (בנו היחיד 5 עולה)</div><div data-tree="6(5,9(7,4))" data-tags="6:tree"></div></div>
+    <div class="center"><div class="small">מחיקת 9 (7 תופס את מקומו ו־4 מימינו)</div><div data-tree="6(2(,5),7(,4))" data-tags="6:tree"></div></div>
+  </div>
+</section>
+
+<!-- 20 API SUMMARY + COMPLEXITY -->
+<section class="slide enrich">
+  <h2>סיכום הממשק וסיבוכיות זמן הריצה <span class="tag">העשרה</span></h2>
+  <table class="cmp small">
+    <tr><th>הפעולה</th><th>מחזירה</th><th>הסיבוכיות</th></tr>
+    <tr class="fragment"><td class="ltr">GetValue, GetLeft, GetRight, SetLeft, SetRight, HasLeft, HasRight</td><td>ערך או צומת</td><td><code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr">NumOfNodes(root), NumOfLeaves(root), Sum, Height, Max</td><td><code class="i">int</code></td><td><code class="i">O(n)</code>: כל צומת פעם אחת</td></tr>
+    <tr class="fragment"><td class="ltr">Exists(root, x), HasPathSum</td><td><code class="i">bool</code></td><td><code class="i">O(n)</code> במקרה הגרוע, וייתכן שנעצור מוקדם</td></tr>
+    <tr class="fragment"><td class="ltr">RemoveNode(root, value)</td><td>שורש חדש <code class="i">BinNode</code></td><td><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr">CountLevel(root, k)</td><td><code class="i">int</code></td><td><code class="i">O(n)</code> במקרה הגרוע</td></tr>
+    <tr class="fragment"><td class="ltr">Widest</td><td><code class="i">int</code></td><td><code class="i">O(n · h)</code> (CountLevel לכל רמה)</td></tr>
+  </table>
+</section>
+
+<!-- 21 MISTAKES -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בפעולות על עצים <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td>שכחו את מקרה הבסיס <code class="i">root == null</code></td><td><span class="en">NullReferenceException</span> אצל בן שאינו קיים</td></tr>
+    <tr class="fragment"><td>בדיקת עלה ב־<code class="i">HasLeft() || HasRight()</code> (הפוך), או בסעיף אחד בלבד</td><td>טעויות בצמתים בעלי בן אחד: <code class="i">NumOfLeaves</code> לא סופרים אותם או סופרים אותם בטעות</td></tr>
+    <tr class="fragment"><td>קריאה בלי <code class="i">return</code>: <code class="i">Sum(root.GetLeft());</code></td><td>התוצאה אובדת; הפעולה מחזירה ערך שגוי</td></tr>
+    <tr class="fragment"><td>התחלה ב־<code class="i">0</code> ב־Max או בסיס <code class="i">0</code> בחיפוש</td><td>תוצאות שגויות על ערכים שליליים או על העדר</td></tr>
+    <tr class="fragment"><td>ב־<code class="i">HasPathSum</code>: הריק מחזיר <code class="i">s == 0</code> במקום <code class="i">false</code></td><td><code class="i">HasPathSum(tree, 20)</code> הופכת בטעות ל־<b>True</b> (ניסינו): המסלול 5, 6, 9 מסתיים ב־9 והוא אינו עלה</td></tr>
+  </table>
+</section>
+
+<!-- 22 SECTION -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>מעקב אחר פעולות Foo לא מוכרות ותכנון עצים</h2>
+  <p>זה מה שמבקשים בבחינה: מה מוחזר? מהו הערך הגדול ביותר האפשרי? מה הפעולה עושה?</p>
+</section>
+
+<!-- 23 FOO -->
+<section class="slide">
+  <h2>הפעולה What: איך עוקבים אחריה?</h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum">
+static int What(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return 1;
+    if (!t.HasLeft())
+        return What(t.GetRight());
+    if (!t.HasRight())
+        return What(t.GetLeft());
+    return What(t.GetLeft())
+         + What(t.GetRight()) + 1;
+}
+</pre>
+    <ol class="small">
+      <li class="fragment">קראו את התנאים: <b>עלה</b> / <b>בן ימני בלבד</b> / <b>בן שמאלי בלבד</b> / <b>שני בנים</b>.</li>
+      <li class="fragment">כתבו ליד כל צומת <b>איזה מקרה</b> הוא.</li>
+      <li class="fragment">חשבו מהעלים כלפי מעלה, וכתבו את התוצאה ליד כל צומת.</li>
+      <li class="fragment">השורש נותן את התשובה. <b>הציגו את המעקב</b> (טבלה או מספרים על העץ).</li>
+    </ol>
+  </div>
+  <div class="src">בסגנון שאלות המעקב ב־899271 (פעולה פרי עטנו עם ארבעה תנאים; פעולת הבחינה האמיתית Foo בשקפים הבאים).</div>
+</section>
+
+<!-- 24 FOO TRACE -->
+<section class="slide">
+  <h2>מעקב אחר What על עץ A</h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>המקרה</th><th>החישוב</th><th>מחזירה</th></tr>
+      <tr><td>8</td><td>עלה</td><td>—</td><td class="chg">1</td></tr>
+      <tr><td>6</td><td>בן שמאלי בלבד</td><td>What(8)</td><td class="chg">1</td></tr>
+      <tr><td>5</td><td>עלה</td><td>—</td><td class="chg">1</td></tr>
+      <tr><td>7</td><td>עלה</td><td>—</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>שני בנים</td><td class="ltr">1 + 1 + 1</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>בן ימני בלבד</td><td>What(2)</td><td class="chg">3</td></tr>
+      <tr><td>4</td><td>שני בנים</td><td class="ltr">1 + 3 + 1</td><td class="chg">5</td></tr>
+    </table>
+    <div class="center">
+      <div data-tree="4(6(8,),3(,2(5,7)))" data-tags="4:A"></div>
+      <div class="out fragment">What(A) = 5</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 PURPOSE -->
+<section class="slide enrich">
+  <h2>מהי מטרת What? ומאיפה מתחילים לנחש? <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>העץ</th><th>העלים L</th><th>What</th><th><code class="i">2L − 1</code></th></tr>
+    <tr class="fragment"><td>A (7 צמתים)</td><td>3</td><td>5</td><td>5</td></tr>
+    <tr class="fragment"><td>שרשרת (4 צמתים)</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr class="fragment"><td>מלא 7 צמתים <code class="i">1(2(3,4),5(6,7))</code></td><td>4</td><td>7</td><td>7</td></tr>
+    <tr class="fragment"><td>6 צמתים <code class="i">1(2(3,4),5(,6))</code></td><td>3</td><td>5</td><td>5</td></tr>
+  </table>
+  <ul class="small">
+    <li class="fragment"><b>ניחוש:</b> <code class="i">What</code> מחזירה <code class="i">2L − 1</code> כאשר <code class="i">L</code> הוא מספר העלים (בדקנו על אלפיים עצים אקראיים בלי יוצא מן הכלל).</li>
+    <li class="fragment"><b>למה?</b> עלה: 1. בן אחד: מעביר את תשובת בנו. שני בנים: <code class="i">(2·L1−1) + (2·L2−1) + 1 = 2(L1+L2) − 1</code>.</li>
+  </ul>
+</section>
+
+<!-- 27 DESIGN -->
+<section class="slide enrich">
+  <h2>תכנון עץ: הפלט הגדול והקטן ביותר של What ב־6 צמתים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="center"><div data-tree="1(2(3,4),5(,6))"></div><b>הגדול ביותר = 5</b><div class="small">3 עלים וצומת עם בן אחד</div></div>
+    <div>
+      <p class="small"><b>הקטן ביותר = 1:</b> שרשרת של 6 צמתים (עלה אחד), כמו <code class="i">1(2(3(4(5(6,),),),),)</code>.</p>
+      <p class="small fragment"><b>למה 5 הוא הגדול ביותר?</b> הפלט <code class="i">2L − 1</code>. אם מספר הצמתים עם שני בנים <code class="i">L − 1</code> ועם בן אחד <code class="i">u</code> אז מספר הצמתים <code class="i">2L − 1 + u = 6</code>. לכן <code class="i">u</code> אי־זוגי (לפחות 1) ולכן ה־<code class="i">L</code> הגדול ביותר הוא 3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEW:F1 -->
+<!-- F1 FOO Q -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב Foo ותכנון</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+<pre class="code xxs">
+static int Foo(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return 0;
+    if (!t.HasLeft())
+        return Foo(t.GetRight()) + 1;
+    if (!t.HasRight())
+        return Foo(t.GetLeft()) - 1;
+    return Foo(t.GetLeft())
+         + Foo(t.GetRight());
+}
+</pre>
+    <div class="center"><div data-tree="4(2(,3),7(5,6))" data-tags="4:tree"></div>
+    <p class="small"><b>(א)</b> עקבו אחר <code class="i">Foo(tree)</code>. <b>(ב)</b> מהו הפלט הגדול והקטן ביותר לעץ בן 6 צמתים? ציירו אותם. <b>(ג)</b> מה מחשבת <code class="i">Foo</code>?</p></div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2026, שאלה 3: עלה 0, בן ימני בלבד +1, בן שמאלי בלבד −1 (הערכים פרי עטנו)</div>
+</section>
+<!-- /NEW:F1 -->
+
+<!-- NEW:F2 -->
+<!-- F2 FOO SOL -->
+<section class="slide">
+  <h2>פתרון: מעקב אחר <span class="en">Foo</span> ואז משמעותה</h2>
+  <div class="cols">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>המקרה</th><th>החישוב</th><th>מחזירה</th></tr>
+      <tr><td>3</td><td>עלה</td><td>—</td><td class="chg">0</td></tr>
+      <tr><td>2</td><td>בן ימני בלבד</td><td class="ltr">Foo(3) + 1</td><td class="chg">1</td></tr>
+      <tr><td>5</td><td>עלה</td><td>—</td><td class="chg">0</td></tr>
+      <tr><td>6</td><td>עלה</td><td>—</td><td class="chg">0</td></tr>
+      <tr><td>7</td><td>שני בנים</td><td class="ltr">0 + 0</td><td class="chg">0</td></tr>
+      <tr><td>4</td><td>שני בנים</td><td class="ltr">1 + 0</td><td class="chg">1</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(א)</b> <code class="i">Foo(tree)</code> = <b>1</b>.</li>
+      <li class="fragment"><b>(ג)</b> הערכים אינם נכנסים לחישוב לעולם. <code class="i">Foo</code> = (מספר הצמתים שיש להם בן ימני בלבד) − (מספר הצמתים שיש להם בן שמאלי בלבד). כאן 1 − 0 (נוסתה על 8 עצים).</li>
+      <li class="fragment">דוגמה ששני האותות בה מתבטלים: <code class="i">1(2(3,),4(,5))</code> ← <code class="i">−1 + 1 = 0</code>.</li>
+    </ul>
+  </div>
+</section>
+<!-- /NEW:F2 -->
+
+<!-- NEW:F3 -->
+<!-- F3 FOO DESIGN -->
+<section class="slide">
+  <h2>תכנון עצים: הגדול והקטן ביותר של <span class="en">Foo</span> ב־6 צמתים, ו־<span class="en">Goo</span></h2>
+  <div class="cols">
+    <div class="callout ok"><b>הגדול ביותר = +5</b>: שרשרת ימנית <code class="i">1(,2(,3(,4(,5(,6)))))</code></div>
+    <div class="callout"><b>הקטן ביותר = −5</b>: שרשרת שמאלית <code class="i">1(2(3(4(5(6,),),),),)</code></div>
+  </div>
+  <p class="small">לכל צומת בשרשרת חוץ מהאחרון יש בן אחד: <b>5</b> צמתים עם בן ימני בלבד (+5) או עם בן שמאלי בלבד (−5); והטווח האפשרי <code class="i">−5 … +5</code>. <b>Goo</b> (אתגר): מחזירה <code class="i">true</code> אם <code class="i">Foo</code> שווה ל־0 בכל צומת; זה מתקיים כאשר <b>אין צומת עם בן אחד</b> (עץ «מלא»), והיא עובדת ב־<code class="i">return Foo(t) == 0 &amp;&amp; Goo(left) &amp;&amp; Goo(right)</code> עם <code class="i">null</code> ← true (נוסתה).</p>
+</section>
+<!-- /NEW:F3 -->
+
+<!-- NEW:F4 -->
+<!-- F4 SOMETHING Q -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">Something ו־Sod</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+<pre class="code xxs">
+static int Something(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue();
+    if (!t.HasLeft())
+        return t.GetValue() + Something(t.GetRight());
+    if (!t.HasRight())
+        return t.GetValue() + Something(t.GetLeft());
+    int a = Something(t.GetLeft());
+    int b = Something(t.GetRight());
+    if (a &gt; b) return a + t.GetValue();
+    return b + t.GetValue();
+}
+static int Sod(BinNode&lt;int&gt; t)
+{
+    if (t == null) return -101;
+    int a = Sod(t.GetLeft());
+    int b = Sod(t.GetRight());
+    return Math.Max(Something(t), Math.Max(a, b));
+}
+</pre>
+    <div class="center"><div data-tree="3(-8(2,9),5(-6,))" data-tags="3:tree"></div>
+    <p class="small"><b>(א)</b> עקבו אחר <code class="i">Something</code>. <b>(ב)</b> <code class="i">Sod(tree)</code>? <b>(ג)</b> מה מחשבת כל אחת מהן?</p></div>
+  </div>
+</section>
+<!-- /NEW:F4 -->
+
+<!-- NEW:F5 -->
+<!-- F5 SOMETHING SOL -->
+<section class="slide enrich">
+  <h2>פתרון: <span class="en">Something</span> ו־<span class="en">Sod</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>המקרה</th><th>החישוב</th><th>Something</th></tr>
+      <tr><td>2</td><td>עלה</td><td>—</td><td class="chg">2</td></tr>
+      <tr><td>9</td><td>עלה</td><td>—</td><td class="chg">9</td></tr>
+      <tr><td>−8</td><td>שני בנים</td><td class="ltr">−8 + max(2, 9)</td><td class="chg">1</td></tr>
+      <tr><td>−6</td><td>עלה</td><td>—</td><td class="chg">−6</td></tr>
+      <tr><td>5</td><td>בן שמאלי בלבד</td><td class="ltr">5 + (−6)</td><td class="chg">−1</td></tr>
+      <tr><td>3</td><td>שני בנים</td><td class="ltr">3 + max(1, −1)</td><td class="chg">4</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(א)</b> <code class="i">Something(tree)</code> = <b>4</b>.</li>
+      <li class="fragment"><b>(ג)</b> <code class="i">Something</code>: <b>סכום המסלול הגדול ביותר מהצומת אל עלה</b> שתחתיו (המסלול 3, −8, 9 = 4). <code class="i">Sod</code>: הערך הגדול ביותר של <code class="i">Something</code> בין <b>כל</b> הצמתים, כלומר סכום המסלול היורד הגדול ביותר שמסתיים בעלה; לעץ הריק −101.</li>
+      <li class="fragment"><b>(ב)</b> <code class="i">Sod(tree)</code> = <b>9</b> (מהצומת 9 לבדו, גדול מ־4). הסיבוכיות <code class="i">O(n²)</code> במקרה הגרוע כי <code class="i">Sod</code> קוראת ל־<code class="i">Something</code> לכל צומת.</li>
+    </ul>
+  </div>
+</section>
+<!-- /NEW:F5 -->
+
+<!-- 28 EXAM A -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה (1) <span class="tag">כתיבת פעולות</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-l">
+    <p class="small">נתונה פעולה <code class="i">Height(root)</code> שמחזירה את גובה העץ (0 לריק) ומותר להשתמש בה בלי לכתוב אותה. העץ בינארי ויש בו מספרים שלמים.<br>
+    <b>(א)</b> כתבו <code class="i">static int CountLevel(BinNode&lt;int&gt; root, int k)</code> שמחזירה את מספר צמתי הרמה <code class="i">k</code> (השורש ברמה 0).<br>
+    <b>(ב)</b> כתבו <code class="i">static int Widest(BinNode&lt;int&gt; root)</code> שמחזירה את מספר הצמתים הגדול ביותר ברמה אחת. השתמשו ב־(א).<br>
+    <b>(ג)</b> מהי סיבוכיות זמן הריצה של (ב)? נמקו.</p>
+    <div class="center"><div data-tree="5(8(3,),7(6,9))" data-tags="5:root"></div></div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2026, שאלה 3 (כתיבת פעולה תוך שימוש בפעולות נתונות).</div>
+</section>
+
+<!-- 29 EXAM A SOL -->
+<section class="slide">
+  <h2>פתרון השאלה (1)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountLevel(BinNode&lt;int&gt; root, int k)
+{
+    if (root == null)
+        return 0;
+    if (k == 0)
+        return 1;
+    return CountLevel(root.GetLeft(), k - 1)
+         + CountLevel(root.GetRight(), k - 1);
+}
+</pre>
+    <pre class="code xxs">
+static int Widest(BinNode&lt;int&gt; root)
+{
+    int h = Height(root);
+    int best = 0;
+    for (int k = 0; k &lt; h; k++)
+    {
+        int c = CountLevel(root, k);
+        if (c &gt; best)
+            best = c;
+    }
+    return best;
+}
+</pre>
+  </div>
+  <ul class="small">
+    <li class="fragment">לעץ המצויר: מספר הצמתים ברמות <code class="i">0, 1, 2</code> הוא <code class="i">1, 2, 3</code> והגובה 3 (שלוש רמות), ולכן <code class="i">Widest</code> = <b class="en">3</b> (ניסינו).</li>
+    <li class="fragment"><b>(ג)</b> <code class="i">O(n · h)</code>: הלולאה מסתובבת <code class="i">h</code> פעמים, וכל קריאה ל־<code class="i">CountLevel</code> מבקרת עד <code class="i">n</code> צמתים. (ובמקרה הגרוע <code class="i">O(n²)</code> לשרשרת.) והלולאה מתחילה מ־0 ומסתיימת לפני <code class="i">h</code>.</li>
+  </ul>
+</section>
+
+<!-- 30 EXAM B -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה (2) <span class="tag">מסלולים</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">נאמר על עץ בינארי שהוא «<b>k־זוגי</b>» אם בכל מסלול מהשורש אל עלה יש <b>k צמתים בעלי ערך זוגי לכל היותר</b>.</p>
+  <div class="cols wide-l">
+    <p class="small"><b>(א)</b> ציירו עץ בן 5 צמתים שהוא 1־זוגי ואינו 0־זוגי.<br>
+    <b>(ב)</b> כתבו <code class="i">static bool AtMostKEven(BinNode&lt;int&gt; root, int k)</code> שמחזירה <code class="i">true</code> אם העץ k־זוגי (<code class="i">k ≥ 0</code>). העץ הריק הוא k־זוגי.<br>
+    <b>(ג)</b> לעץ המצויר: מה מחזירה <code class="i">AtMostKEven(tree, 1)</code> ? הציגו את המעקב.</p>
+    <div class="center"><div data-tree="5(4(7,2),6(,9(3,)))" data-tags="5:tree"></div></div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2025, שאלה 3 (עץ «k־שמאלי» ופעולה <span class="en">IsLeftK</span>) ברעיון שונה.</div>
+</section>
+
+<!-- 31 EXAM B SOL -->
+<section class="slide enrich">
+  <h2>פתרון השאלה (2) <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3-4|5-6|7|8">
+static bool AtMostKEven(BinNode&lt;int&gt; root, int k)
+{
+    if (root == null)
+        return true;
+    if (root.GetValue() % 2 == 0)
+        k--;
+    if (k &lt; 0)
+        return false;
+    return AtMostKEven(root.GetLeft(), k)
+        &amp;&amp; AtMostKEven(root.GetRight(), k);
+}
+</pre>
+    <div>
+      <table class="trace xs">
+        <tr><th>הצומת</th><th>k לפני ← אחרי</th><th>התוצאה</th></tr>
+        <tr><td>5</td><td>1 → 1</td><td>ממתין</td></tr>
+        <tr><td>4</td><td>1 → 0</td><td>ממתין</td></tr>
+        <tr><td>7</td><td>0 → 0</td><td class="chg">true</td></tr>
+        <tr><td>2</td><td>0 → −1</td><td class="chg">false</td></tr>
+        <tr><td>4</td><td>—</td><td class="chg">false</td></tr>
+        <tr><td>5</td><td>—</td><td class="chg">false</td></tr>
+      </table>
+      <p class="small fragment">(ג) <b class="en">False</b>: במסלול <code class="i">5, 4, 2</code> יש שני צמתים זוגיים. בגלל <code class="i">&amp;&amp;</code> לא מבקרים בצד הימני. (א) למשל <code class="i">3(2(5,7),9)</code>: מסלולים שיש בהם צומת זוגי אחד: 1־זוגי ולא 0־זוגי.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 32 EXAM C -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה (3) <span class="tag">מעקב Mmm ותכנון</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Mmm(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    int a = Mmm(t.GetLeft());
+    int b = Mmm(t.GetRight());
+    if (t.GetValue() &gt; a + b)
+        return t.GetValue();
+    return a + b;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="6(2(1,1),3(,2))" data-tags="6:tree"></div></div>
+      <p class="small"><b>(א)</b> עקבו אחר <code class="i">Mmm(tree)</code> לעץ המצויר, וכתבו את הפלט.<br>
+      <b>(ב)</b> ציירו עץ בן 3 צמתים ש־<code class="i">Mmm</code> מחזירה עבורו את ערך <b>השורש</b>.<br>
+      <b>(ג)</b> מה מחזירה <code class="i">Mmm</code> אם כל הערכים בעץ שווים ל־1?</p>
+    </div>
+  </div>
+  <div class="src">בסגנון שאלות המעקב והתכנון ב־899271 (פעולה פרי עטנו; Something/Sod בשקפים הקודמים).</div>
+</section>
+
+<!-- 33 EXAM C SOL -->
+<section class="slide enrich">
+  <h2>פתרון השאלה (3) <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th>a</th><th>b</th><th>האם הערך &gt; a+b ?</th><th>מחזירה</th></tr>
+      <tr><td>עלה 1 (שמאל)</td><td>0</td><td>0</td><td class="ltr"><code class="i">1 &gt; 0</code> ✓</td><td class="chg">1</td></tr>
+      <tr><td>עלה 1 (ימין)</td><td>0</td><td>0</td><td class="ltr"><code class="i">1 &gt; 0</code> ✓</td><td class="chg">1</td></tr>
+      <tr><td>צומת 2</td><td>1</td><td>1</td><td class="ltr"><code class="i">2 &gt; 2</code> ✗</td><td class="chg">2</td></tr>
+      <tr><td>עלה 2</td><td>0</td><td>0</td><td class="ltr"><code class="i">2 &gt; 0</code> ✓</td><td class="chg">2</td></tr>
+      <tr><td>צומת 3</td><td>0</td><td>2</td><td class="ltr"><code class="i">3 &gt; 2</code> ✓</td><td class="chg">3</td></tr>
+      <tr><td>השורש 6</td><td>2</td><td>3</td><td class="ltr"><code class="i">6 &gt; 5</code> ✓</td><td class="chg">6</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(א)</b> מחזירה <b class="en">6</b>.</li>
+      <li class="fragment"><b>(ב)</b> למשל <code class="i">10(1,2)</code>: <code class="i">1 + 2 = 3 &lt; 10</code> ולכן מחזירה <b class="en">10</b> (ניסינו).</li>
+      <li class="fragment"><b>(ג)</b> מחזירה את <b>מספר העלים</b> (בדקנו על 2000 עצים): העלה 1, וצומת עם בן אחד מעביר את התשובה (<code class="i">1 &gt; a</code> שגוי), וצומת עם שני בנים מסכם.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 33b EXAM D -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה (4) <span class="tag">קריאה לפעולה בתוך הרקורסיה</span> <span class="lvl l4">אתגר</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int Zoo(BinNode&lt;int&gt; t, int x)
+{
+    if (t == null)
+        return 0;
+    if (!Exists(t, x))
+        return 0;
+    int c = Zoo(t.GetLeft(), x)
+          + Zoo(t.GetRight(), x);
+    if (t.GetValue() == x)
+        c++;
+    return c;
+}
+</pre>
+    <div>
+      <div class="center"><div data-tree="4(2(4,3),5(4,2))"></div></div>
+      <p class="tiny"><code class="i">Exists</code> היא הפעולה של דוגמה 6 (נתונה).<br>
+      <b>(א)</b> עקבו אחר <code class="i">Zoo(tree, 4)</code> ואחר כך אחר <code class="i">Zoo(tree, 9)</code>. (9)<br>
+      <b>(ב)</b> מה <code class="i">Zoo</code> עושה? (6)<br>
+      <b>(ג)</b> מהי הסיבוכיות שלה במקרה הגרוע? נמקו. האם שורה <code class="i">Exists</code> הכרחית? (10)</p>
+    </div>
+  </div>
+  <div class="src">בנוסח: שאלון 899271, קיץ 2025 מועד מיוחד, שאלה 3 (<span class="en">Secret</span> קוראת ל־<span class="en">Sod</span> בתוך הקריאה הרקורסיבית).</div>
+</section>
+
+<!-- 33c EXAM D SOL -->
+<section class="slide enrich">
+  <h2>פתרון השאלה (4) <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <table class="trace sm">
+      <tr><th>הצומת</th><th><code class="i">Exists(t, 4)</code></th><th>מחזירה <span class="en">Zoo</span></th></tr>
+      <tr><td>עלה <code class="i">4</code> (בן <code class="i">2</code>)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>עלה <code class="i">3</code></td><td>false</td><td class="chg">0</td></tr>
+      <tr><td>צומת <code class="i">2</code></td><td>true</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>עלה <code class="i">4</code> (בן <code class="i">5</code>)</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>עלה <code class="i">2</code> (בן <code class="i">5</code>)</td><td>false</td><td class="chg">0</td></tr>
+      <tr><td>צומת <code class="i">5</code></td><td>true</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>השורש <code class="i">4</code></td><td>true</td><td class="chg">1 + 1 + 1 = 3</td></tr>
+    </table>
+    <ul class="small">
+      <li class="fragment"><b>(א)</b> <code class="i">Zoo(tree, 4)</code> = <b class="en">3</b>. ו־<code class="i">Zoo(tree, 9)</code> = <b class="en">0</b> מיד (<code class="i">Exists</code> לשורש <code class="i">false</code>).</li>
+      <li class="fragment"><b>(ב)</b> מחזירה <b>את מספר הפעמים ש־</b><code class="i">x</code> מופיע בעץ. דוגמה נוספת: <code class="i">Zoo(tree, 2)</code> = <b class="en">2</b>.</li>
+      <li class="fragment"><b>(ג)</b> בכל צומת <code class="i">Exists</code> מבקרת ב<b>תת־העץ שלו</b>: הסכום = סכום גדלי תת־העצים, כלומר <code class="i">O(n · h)</code>, ובשרשרת <code class="i">O(n²)</code>. השורה אינה הכרחית, ומחיקתה נותנת <code class="i">O(n)</code>.</li>
+    </ul>
+  </div>
+  <div class="callout warn fragment"><b class="h">לקח</b>קריאה לפעולה <code class="i">O(n)</code> בתוך פעולה רקורסיבית: הסיבוכיות הכוללת אינה <code class="i">O(n)</code>. הכפילו את העלות במספר הקריאות.</div>
+</section>
+
+<!-- NEW:F6 -->
+<!-- F6 BANK -->
+<section class="slide exam enrich">
+  <h2>בנק תרגילים (1): צמתים עם בן אחד ומסלולים זוגיים <span class="tag">אימון</span> <span class="tag">העשרה</span></h2>
+  <ol class="small">
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">CountOnlyChild(root)</code>: מספר הצמתים שיש להם <b>בן אחד בדיוק</b>. ואז <code class="i">IsFull(root)</code>: אין צומת עם בן אחד.</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">AllPathsEvenSum(root, acc)</code>: האם סכום כל מסלול מהשורש אל עלה הוא זוגי?</li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static int CountOnlyChild(BinNode&lt;int&gt; t)
+{
+    if (t == null) return 0;
+    int c = CountOnlyChild(t.GetLeft())
+          + CountOnlyChild(t.GetRight());
+    if (t.HasLeft() != t.HasRight()) c++;
+    return c;
+}
+</pre><pre class="code xxs">
+static bool AllPathsEvenSum(BinNode&lt;int&gt; t, int acc)
+{
+    if (t == null) return true;
+    acc += t.GetValue();
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return acc % 2 == 0;
+    return AllPathsEvenSum(t.GetLeft(), acc)
+        &amp;&amp; AllPathsEvenSum(t.GetRight(), acc);
+}
+</pre></div>
+<p class="small">נוסו: <code class="i">IsFull(t) = CountOnlyChild(t) == 0</code>. השנייה כמו <code class="i">PrintAll</code> (פרמטר שמצטבר): <code class="i">2(4(2,4),6)</code> ← true, ו־<code class="i">2(4(1,2),6)</code> ← false. כולן <code class="i">O(n)</code>.</p>
+</details>
+</section>
+<!-- /NEW:F6 -->
+
+<!-- NEW:F7 -->
+<!-- F7 BANK2 -->
+<section class="slide exam enrich">
+  <h2>בנק תרגילים (2): סכום המסלול הגדול ביותר, ומלכודת השלילי <span class="tag">אימון</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כתבו <code class="i">MaxSumOfPath(root)</code>: סכום המסלול הגדול ביותר מהשורש אל <b>עלה</b> (ייתכנו ערכים שליליים).</p>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l"><pre class="code xxs">
+static int MaxSumOfPath(BinNode&lt;int&gt; root)
+{
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue();
+    int best;
+    if (!root.HasLeft())
+        best = MaxSumOfPath(root.GetRight());
+    else if (!root.HasRight())
+        best = MaxSumOfPath(root.GetLeft());
+    else
+        best = Math.Max(MaxSumOfPath(root.GetLeft()),
+                        MaxSumOfPath(root.GetRight()));
+    return root.GetValue() + best;
+}
+</pre><p class="small"><b>המלכודת:</b> גרסת <code class="i">null ← 0</code> עם <code class="i">Math.Max</code> טועה בשליליים כי היא סופרת מסלול שמסתיים בצומת שאינו עלה: על <code class="i">-3(-5,)</code> היא מחזירה −3 במקום −8 (נוסתה). <code class="i">O(n)</code>.</p></div>
+</details>
+</section>
+<!-- /NEW:F7 -->
+
+<!-- 34 QUIZ -->
+<section class="slide">
+  <h2>חידון קצר (1) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">איזה שילוב מתאים לפעולה <code class="i">AllPositive(root)</code> (האם כל הערכים חיוביים)? הבסיס לעץ הריק הוא <code class="i">true</code>.</div>
+    <button class="opt ltr">a + b</button>
+    <button class="opt ltr">a &amp;&amp; b &amp;&amp; root.GetValue() &gt; 0</button>
+    <button class="opt ltr">a || b</button>
+    <div class="why callout ok">אנחנו רוצים «כל הצמתים», ולכן שני הבנים והשורש חייבים כולם לקיים את התנאי: <code class="i">&amp;&amp;</code>. ואילו <code class="i">||</code> מתאים לשאלה «האם קיים?».</div>
+  </div>
+</section>
+
+<!-- 36 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>התבנית:</b> בסיס לריק, שאלה לשני הבנים, שילוב שתי התשובות עם השורש.</li>
+    <li><b>השילוב:</b> <code class="i">1 + a + b</code> (ספירה), <code class="i">value + a + b</code> (סכום), <code class="i">1 + Max(a, b)</code> (גובה), <code class="i">||</code> (קיים), <code class="i">&amp;&amp;</code> (כל).</li>
+    <li><b>שני סגנונות:</b> בדיקת <code class="i">null</code> (בטוח) ובדיקת <code class="i">HasLeft/HasRight</code> (הבחינה, עץ שאינו ריק).</li>
+    <li><b>העלה:</b> צומת בלי שני בנים. בן אחד אינו עלה. המסלול מסתיים בעלה.</li>
+    <li><b>מעקב Foo:</b> קבעו את המקרה לכל צומת, חשבו מהעלים כלפי מעלה, והציגו את המספרים. לתכנון: הבינו את הקשר (למשל <code class="i">2L − 1</code>).</li>
+    <li><b>RemoveNode:</b> עלה ← <code class="i">null</code>; בן אחד ← הבן; שני בנים ← השמאלי ותולים את הימני בצומת הימני הקיצוני שלו. השמו את התוצאה: <code class="i">tree = RemoveNode(tree, v)</code>.</li>
+    <li>הסיבוכיות: <code class="i">O(n)</code> לביקור בכל הצמתים, ועומק המחסנית = הגובה.</li>
+  </ul>
+</section>
+
+<!-- 37 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">CountOdd(root)</code> ו־<code class="i">SumLeaves(root)</code> (סכום ערכי העלים בלבד) ונסו אותן על העץ שלנו.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static bool AllEven(BinNode&lt;int&gt; root)</code> (האם כל הערכים זוגיים?) בסגנון <code class="i">null</code> ובסגנון <code class="i">HasLeft/HasRight</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static int CountFull(BinNode&lt;int&gt; root)</code>: מספר הצמתים שיש להם <b>שני בנים</b> יחד. ומה הקשר שלו למספר העלים?</li>
+    <li><span class="lvl l3">קשה</span> רמת הבחינה: <code class="i">static bool IsBalanced(BinNode&lt;int&gt; root)</code>: בכל צומת גובהי שני בניו שונים באחד לכל היותר. השתמשו ב־<code class="i">Height</code>.</li>
+    <li><span class="lvl l4">אתגר</span> עקבו אחר <code class="i">Foo</code> (או <code class="i">Something</code>) על עץ לבחירתכם, ותכננו עץ בן 5 צמתים שנותן את הפלט הגדול והקטן ביותר. ★</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 38 HW ANSWERS -->
+<section class="slide">
+  <h2>פתרונות מוצעים לשיעורי הבית</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int SumLeaves(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    if (!root.HasLeft() &amp;&amp; !root.HasRight())
+        return root.GetValue();
+    return SumLeaves(root.GetLeft())
+         + SumLeaves(root.GetRight());
+}
+static int CountFull(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    int c = CountFull(root.GetLeft())
+          + CountFull(root.GetRight());
+    if (root.HasLeft() &amp;&amp; root.HasRight())
+        c++;
+    return c;
+}
+</pre>
+    <div>
+      <p class="small">על העץ שלנו: <code class="i">SumLeaves</code> = <b class="en">12</b> (7 + 2 + 3), ו־<code class="i">CountFull</code> = <b class="en">2</b> (הצמתים 5 ו־4).</p>
+      <p class="small fragment">הקשר: מספר העלים = מספר הצמתים עם שני בנים + 1 (כאן 3 = 2 + 1). זה מה שהשתמשנו בו בניתוח של <code class="i">Foo</code>.</p>
+      <pre class="code xxs fragment">
+static bool IsBalanced(BinNode&lt;int&gt; root)
+{
+    if (root == null) return true;
+    int d = Height(root.GetLeft())
+          - Height(root.GetRight());
+    return d &gt;= -1 &amp;&amp; d &lt;= 1
+        &amp;&amp; IsBalanced(root.GetLeft())
+        &amp;&amp; IsBalanced(root.GetRight());
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 39 HW ANSWERS 2 -->
+<section class="slide">
+  <h2>פתרונות מוצעים לשיעורי הבית (המשך)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountOdd(BinNode&lt;int&gt; root)
+{
+    if (root == null)
+        return 0;
+    int c = CountOdd(root.GetLeft())
+          + CountOdd(root.GetRight());
+    if (root.GetValue() % 2 != 0)
+        c++;
+    return c;
+}
+</pre>
+    <pre class="code xxs">
+static bool AllEven(BinNode&lt;int&gt; root)   // null style
+{
+    if (root == null)
+        return true;
+    return root.GetValue() % 2 == 0
+        &amp;&amp; AllEven(root.GetLeft())
+        &amp;&amp; AllEven(root.GetRight());
+}
+static bool AllEven2(BinNode&lt;int&gt; root)  // Has style
+{
+    return root.GetValue() % 2 == 0
+        &amp;&amp; (!root.HasLeft() || AllEven2(root.GetLeft()))
+        &amp;&amp; (!root.HasRight() || AllEven2(root.GetRight()));
+}
+</pre>
+  </div>
+  <ul class="small">
+    <li class="fragment">על העץ שלנו: <code class="i">CountOdd</code> = <b class="en">4</b> (5, 7, 9, 3). <code class="i">AllEven</code> = <b class="en">False</b>, ולעץ <code class="i">2(4,6)</code> = <b class="en">True</b> (בשני הסגנונות).</li>
+    <li class="fragment"><b>★ עץ בן 5 צמתים:</b> הגדול ביותר <b class="en">5</b> כמו <code class="i">1(2,3(4,5))</code> (שלושה עלים וכל הצמתים הפנימיים עם שני בנים: <code class="i">2L − 1 = 5</code>), והקטן ביותר <b class="en">1</b> (שרשרת של 5 צמתים). בדקנו את שניהם.</li>
+  </ul>
+</section>
+
+</body>
+</html>

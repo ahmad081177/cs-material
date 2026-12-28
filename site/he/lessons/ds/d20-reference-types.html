@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>טיפוס ההפניה וטיפוס העצם: המרה בין טיפוסים ו-is</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="20">
+<meta name="lesson:id" content="D20">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="הפניה מטיפוס מחלקת האב עשויה להצביע על עצם ממחלקה יורשת: מה מותר לקרוא לו, המרה משתמעת ומפורשת, שגיאת הידור מול InvalidCastException, האופרטור is, והסקת התרשים ההיררכי משורות שמתהדרות ורצות.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>טיפוס ההפניה וטיפוס העצם</h1>
+  <div class="sub">המרה בין טיפוסים ו-<span class="en">is</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271 · חלק שני</span><span class="pill">שיעור D20</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>חידה: מה מדפיסה התוכנית הזאת?</h2>
+  <pre class="code lnum">
+Vehicle v = new Car("C1", 5);
+Console.WriteLine(v);
+Console.WriteLine(v.GetSeats());
+  </pre>
+  <p class="fragment">שורה 2: ב-D19 ראינו ש-<code class="i">Console.WriteLine(v)</code> קורא ל-<code class="i">ToString()</code> של העצם האמיתי, כלומר <code class="i">Car</code>.</p>
+  <p class="fragment">שורה 3: המהדר דוחה אותה! <code class="i">v</code> מטיפוס <code class="i">Vehicle</code>, ואין ב-<code class="i">Vehicle</code> פעולה <code class="i">GetSeats()</code>.</p>
+  <div class="callout warn fragment"><b class="h">התוצאה</b>התוכנית <b>בכלל לא מתהדרת</b>, ולכן לא מודפס דבר. אם נמחק את שורה 3 יודפס <code class="i">C1 (4 wheels), 5 seats</code>. איך <code class="i">v</code> יכול להיות גם «מכונית» וגם «לא מכונית»? זה נושא השיעור.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הבחנה בין <span class="term">טיפוס ההפניה<span class="en">reference type</span></span> ל<span class="term">טיפוס העצם<span class="en">object type</span></span>, ושרטוט תמונת הזיכרון.</li>
+    <li class="fragment">שיפוט כל שורה: האם היא מתהדרת? האם היא רצה? מה היא מדפיסה או איזו חריגה מתרחשת?</li>
+    <li class="fragment">שימוש ב-<code class="i">is</code> יחד עם המרה מפורשת לטיפול במערך <code class="i">Vehicle[]</code> לפי טיפוס כל עצם.</li>
+    <li class="fragment">הסקת <span class="term">התרשים ההיררכי<span class="en">hierarchy diagram</span></span> האפשרי משורות שמתהדרות ורצות (שאלה 11 ב).</li>
+  </ul>
+  <div class="callout fragment"><b class="h">למה זה חשוב?</b>שאלה 11 ב (כ-8 נקודות) מבוססת על השיעור הזה, וגם שאלות 10 ו-12 משתמשות בו.</div>
+</section>
+
+<!-- 4 ========== CLASSES RECAP ========== -->
+<section class="slide">
+  <h2>תזכורת: המחלקות מ-D18 ו-D19</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    private static int count = 0;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+        count++;
+    }
+    public string GetPlate() { return plate; }
+    public override string ToString() { return plate + " (" + wheels + " wheels)"; }
+}
+    </pre>
+    <pre class="code xs">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public int GetSeats() { return seats; }
+    public override string ToString()
+    {
+        return base.ToString() + ", " + seats + " seats";
+    }
+}
+    </pre>
+  </div>
+  <div class="callout small"><b class="h">וגם</b><code class="i">Truck : Vehicle</code> כמו <code class="i">Car</code>: תכונה <code class="i">double load</code>, <code class="i">base(plate, 6)</code>, <code class="i">GetLoad()</code>, ו-<code class="i">ToString()</code> מחזירה <code class="i">base.ToString() + ", load " + load</code>, למשל <code class="i">T1 (6 wheels), load 10</code>. והמחלקה <code class="i">Garage</code> <b>מכילה</b> <code class="i">Vehicle[] arr</code> ו-<code class="i">int count</code> (<span class="term">הכלה<span class="en">has-a</span></span>, לא ירושה).</div>
+</section>
+
+<!-- 5 ========== REFERENCE TYPE VS OBJECT TYPE ========== -->
+<section class="slide">
+  <h2>הפניה מטיפוס האב מצביעה על עצם יורש</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Car c = new Car("C1", 5);
+Vehicle v1 = c;
+Vehicle v2 = new Truck("T1", 10);
+      </pre>
+      <table class="cmp fragment">
+        <tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th></tr>
+        <tr><td class="ltr"><code class="i">c</code></td><td class="ltr">Car</td><td class="ltr">Car</td></tr>
+        <tr><td class="ltr"><code class="i">v1</code></td><td class="ltr">Vehicle</td><td class="ltr"><b>Car</b></td></tr>
+        <tr><td class="ltr"><code class="i">v2</code></td><td class="ltr">Vehicle</td><td class="ltr"><b>Truck</b></td></tr>
+      </table>
+      <p class="small fragment">כל מכונית היא כלי רכב (<span class="en">is-a</span>), ולכן ההשמה מותרת בלי לכתוב דבר: זו <span class="term">המרה כלפי מעלה<span class="en">upcasting</span></span>. שורה 2 לא יוצרת עצם חדש: נוצרו רק שני עצמים, ולכן ערכו של <code class="i">count</code> הוא 2.</p>
+    </div>
+    <div class="center fragment">
+      <svg viewBox="0 0 470 290" width="470" height="290" role="img" aria-label="memory picture">
+        <defs><marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="10" y="20" width="140" height="46" rx="8"/>
+          <rect x="10" y="86" width="140" height="46" rx="8"/>
+          <rect x="10" y="200" width="140" height="46" rx="8"/>
+          <rect x="270" y="10" width="190" height="130" rx="10" stroke-width="3.5"/>
+          <rect x="270" y="170" width="190" height="110" rx="10" stroke-width="3.5"/>
+          <line x1="150" y1="43" x2="268" y2="55" marker-end="url(#mm)"/>
+          <line x1="150" y1="109" x2="268" y2="100" marker-end="url(#mm)"/>
+          <line x1="150" y1="223" x2="268" y2="225" marker-end="url(#mm)"/>
+        </g>
+        <g fill="currentColor" font-size="19" text-anchor="middle" font-family="monospace">
+          <text x="80" y="50">Car c</text>
+          <text x="80" y="116">Vehicle v1</text>
+          <text x="80" y="230">Vehicle v2</text>
+          <text x="365" y="38" font-weight="bold">Car</text>
+          <text x="365" y="68">plate = C1</text>
+          <text x="365" y="96">wheels = 4</text>
+          <text x="365" y="124">seats = 5</text>
+          <text x="365" y="196" font-weight="bold">Truck</text>
+          <text x="365" y="222">plate = T1</text>
+          <text x="365" y="246">wheels = 6</text>
+          <text x="365" y="270">load = 10</text>
+        </g>
+      </svg>
+      <div class="small muted">שמאל: ההפניות וטיפוסן · ימין: העצמים וטיפוסם האמיתי</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== WHAT CAN WE CALL ========== -->
+<section class="slide">
+  <h2>למה אפשר לקרוא דרך הפניה <span class="en">Vehicle</span>?</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4"
+           data-caps="הפניה מטיפוס Vehicle לעצם Car|GetPlate קיימת ב-Vehicle: מותר|ToString קיימת ב-Vehicle, והעצם הוא Car ולכן רצה הדריסה ב-Car|GetSeats אינה קיימת ב-Vehicle: שגיאת הידור">
+Vehicle v = new Car("C1", 5);
+Console.WriteLine(v.GetPlate());
+Console.WriteLine(v);
+Console.WriteLine(v.GetSeats());   // error
+      </pre>
+      <div class="out fragment">C1
+C1 (4 wheels), 5 seats</div>
+      <div class="out fragment small">שגיאת הידור: אין ב-Vehicle פעולה GetSeats</div>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">המהדר (הידור)</b>מסתכל רק על <b>טיפוס ההפניה</b>: האם יש ב-<code class="i">Vehicle</code> פעולה בשם הזה?</div>
+      <div class="callout ok fragment"><b class="h">הרצה</b>אם הפעולה <span class="term">וירטואלית<span class="en">virtual</span></span> רצה <span class="term">הדריסה<span class="en">override</span></span> ב<b>טיפוס העצם</b> (כמו ב-D19).</div>
+      <p class="small fragment">הפלט למעלה אחרי מחיקת שורה 4 (אחרת כל התוכנית לא מתהדרת).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== DOWNCAST ========== -->
+<section class="slide">
+  <h2>מ-<span class="en">Vehicle</span> ל-<span class="en">Car</span>: המרה מפורשת</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm lnum">
+Vehicle v = new Car("C1", 5);
+Car c1 = v;          // error
+Car c2 = (Car)v;     // OK
+Console.WriteLine(c2.GetSeats());
+Console.WriteLine(((Car)v).GetSeats());
+      </pre>
+      <div class="out fragment small">שגיאת הידור: אי אפשר להמיר Vehicle ל-Car באופן משתמע (חסרה המרה מפורשת)</div>
+      <div class="out fragment">5
+5</div>
+    </div>
+    <div>
+      <p class="small fragment">שורה 2: לא כל כלי רכב הוא מכונית, ולכן המהדר לא מקבל את ההשמה לבדה.</p>
+      <p class="small fragment">שורה 3: כותבים <span class="term">המרה מפורשת<span class="en">casting</span></span> <code class="i">(Car)v</code>: «אני מתחייב שהעצם הוא מכונית». זו <span class="term">המרה כלפי מטה<span class="en">downcasting</span></span>.</p>
+      <p class="small fragment">שורה 5: הסוגריים החיצוניים הכרחיים: קודם ממירים, ואז קוראים.</p>
+      <p class="small muted fragment">הפלט אחרי מחיקת שורה 2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== INVALID CAST ========== -->
+<section class="slide">
+  <h2>ההבטחה שקרית: <span class="en">InvalidCastException</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm lnum">
+Vehicle v = new Truck("T1", 10);
+Car c = (Car)v;          // compiles
+Console.WriteLine(c.GetSeats());
+      </pre>
+      <div class="out fragment small">חריגת זמן ריצה: InvalidCastException (העצם הוא Truck ולא Car)</div>
+    </div>
+    <div>
+      <p class="small fragment"><b>בזמן הידור:</b> <code class="i">Car</code> יורשת מ-<code class="i">Vehicle</code>, ולכן ב-<code class="i">v</code> עשויה להיות מכונית: מתהדר.</p>
+      <p class="small fragment"><b>בזמן ריצה:</b> נבדק טיפוס העצם: משאית ולא מכונית ← <span class="term">חריגה<span class="en">exception</span></span> והתוכנית נעצרת. שורה 3 לא מתבצעת.</p>
+      <div class="callout warn fragment"><b class="h">וגם</b><code class="i">Vehicle v = new Vehicle("V1", 2);</code> ואז <code class="i">(Car)v</code> ← אותה חריגה: כלי רכב רגיל אינו מכונית.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== UNRELATED + DECISION ========== -->
+<section class="slide">
+  <h2>שתי מחלקות בלי יחס ירושה: שגיאת הידור</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+Car c = new Car("C1", 5);
+Truck t = (Truck)c;    // error
+      </pre>
+      <div class="out fragment small">שגיאת הידור: אי אפשר להמיר Car ל-Truck</div>
+      <p class="small fragment"><code class="i">Car</code> ו-<code class="i">Truck</code> הן «אחיות»: הפניה <code class="i">Car</code> לעולם לא יכולה להצביע על משאית, ולכן המהדר דוחה. וכך גם <code class="i">(Garage)c</code>.</p>
+    </div>
+    <table class="cmp small">
+      <tr><th>היחס בין שני הטיפוסים</th><th>הידור</th><th>הרצה</th></tr>
+      <tr class="fragment"><td>כלפי מעלה (<code class="i">Vehicle v = c;</code>)</td><td>✓ בלי המרה</td><td>✓ תמיד</td></tr>
+      <tr class="fragment"><td>כלפי מטה בלי המרה (<code class="i">Car c = v;</code>)</td><td>✗ שגיאת הידור</td><td>—</td></tr>
+      <tr class="fragment"><td>כלפי מטה עם המרה (<code class="i">(Car)v</code>)</td><td>✓</td><td>✓ אם העצם הוא <code class="i">Car</code> (או יורש ממנה), אחרת <span class="en">InvalidCastException</span></td></tr>
+      <tr class="fragment"><td>בלי יחס ירושה (<code class="i">(Truck)c</code>)</td><td>✗ שגיאת הידור</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 10 ========== BIG TABLE ========== -->
+<section class="slide">
+  <h2>מתהדר? רץ? מה קורה?</h2>
+  <pre class="code xs">
+Vehicle v1 = new Car("C1", 5);   Vehicle v2 = new Truck("T1", 10);   Car c1 = new Car("C2", 4);
+  </pre>
+  <p class="small">כל שורה נבדקת לבדה (כאילו שאר השורות בטבלה אינן קיימות). בבחינה: «האם הקוד תקין או אינו תקין? אם אינו תקין, הסבירו מדוע».</p>
+  <table class="trace sm">
+    <tr><th>#</th><th>השורה</th><th>מתהדר?</th><th>רץ?</th><th>פלט / סיבה</th></tr>
+    <tr><td>1</td><td class="ltr"><code class="i">Vehicle v3 = c1;</code></td><td>✓</td><td>✓</td><td>כלפי מעלה</td></tr>
+    <tr><td>2</td><td class="ltr"><code class="i">Car c2 = v1;</code></td><td>✗</td><td>—</td><td>שגיאת הידור: חסרה המרה מפורשת</td></tr>
+    <tr><td>3</td><td class="ltr"><code class="i">Car c3 = (Car)v1;</code></td><td>✓</td><td>✓</td><td>העצם <code class="i">Car</code></td></tr>
+    <tr><td>4</td><td class="ltr"><code class="i">Car c4 = (Car)v2;</code></td><td>✓</td><td>✗</td><td><span class="en">InvalidCastException</span> (העצם <code class="i">Truck</code>)</td></tr>
+    <tr><td>5</td><td class="ltr"><code class="i">Truck t1 = (Truck)c1;</code></td><td>✗</td><td>—</td><td>שגיאת הידור: אין יחס ירושה</td></tr>
+    <tr><td>6</td><td class="ltr"><code class="i">Console.WriteLine(v2);</code></td><td>✓</td><td>✓</td><td class="ltr"><code class="i">T1 (6 wheels), load 10</code></td></tr>
+    <tr><td>7</td><td class="ltr"><code class="i">Console.WriteLine(v1.GetSeats());</code></td><td>✗</td><td>—</td><td>שגיאת הידור: אינה ב-<code class="i">Vehicle</code></td></tr>
+    <tr><td>8</td><td class="ltr"><code class="i">Console.WriteLine(((Car)v1).GetSeats());</code></td><td>✓</td><td>✓</td><td class="ltr"><code class="i">5</code></td></tr>
+  </table>
+</section>
+
+<!-- 11 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <pre class="code sm">
+Vehicle v = new Vehicle("V1", 2);
+Car c = (Car)v;
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה קורה בשורה השנייה?</div>
+    <button class="opt">שגיאת הידור</button>
+    <button class="opt">רצה בהצלחה, ו-<code class="i">c</code> מצביעה על העצם</button>
+    <button class="opt"><span class="en">InvalidCastException</span> בהרצה</button>
+    <div class="why callout ok">מתהדר כי <code class="i">Car</code> יורשת מ-<code class="i">Vehicle</code>. אבל טיפוס העצם הוא <code class="i">Vehicle</code> ולא <code class="i">Car</code>, ולכן נזרקת חריגה בהרצה.</div>
+  </div>
+</section>
+
+<!-- 12 ========== IS ========== -->
+<section class="slide">
+  <h2>האופרטור <span class="en">is</span>: מהו העצם באמת?</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="4|5|6|7"
+           data-caps="העצם Car: נכון|Car יורשת מ-Vehicle: נכון גם כן|העצם Truck ולא Car: לא נכון|null אינו עצם: תמיד לא נכון">
+Vehicle v1 = new Car("C1", 5);
+Vehicle v2 = new Truck("T1", 10);
+Vehicle v3 = null;
+Console.WriteLine(v1 is Car);
+Console.WriteLine(v1 is Vehicle);
+Console.WriteLine(v2 is Car);
+Console.WriteLine(v3 is Vehicle);
+      </pre>
+      <div class="out fragment">True
+True
+False
+False</div>
+    </div>
+    <div>
+      <div class="callout"><b class="h">הכלל</b><code class="i">x is T</code> נכון אם <b>טיפוס העצם</b> הוא <code class="i">T</code> או יורש מ-<code class="i">T</code>. ועבור <code class="i">null</code> תמיד <code class="i">False</code>.</div>
+      <p class="small fragment">הבדיקה בזמן <b>ההרצה</b> ועל העצם, לא על טיפוס ההפניה: <code class="i">v1</code> ו-<code class="i">v2</code> שתיהן <code class="i">Vehicle</code> אבל התשובה שונה.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== IS + CAST PATTERN ========== -->
+<section class="slide">
+  <h2>תבנית «בדוק ואז המר»: <span class="en">is</span> + המרה מפורשת</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm" data-walk="3|5|6|9"
+           data-caps="בודקים קודם: האם העצם הוא מכונית?|עכשיו ההמרה בטוחה: לא תיזרק חריגה|דרך c מגיעים ל-GetSeats|אינו מכונית: משתמשים רק במה שיש ב-Vehicle">
+static void Show(Vehicle v)
+{
+    if (v is Car)
+    {
+        Car c = (Car)v;
+        Console.WriteLine(c.GetPlate() + ": " + c.GetSeats() + " seats");
+    }
+    else
+        Console.WriteLine(v.GetPlate() + ": not a car");
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Show(new Car("C1", 5));
+Show(new Truck("T1", 10));
+      </pre>
+      <div class="out fragment">C1: 5 seats
+T1: not a car</div>
+      <div class="callout ok fragment"><b class="h">זכרו את התבנית</b>בכל פעם שצריך פעולה שקיימת רק במחלקה היורשת: <code class="i">is</code> ואז <code class="i">(Car)</code>. כך כותבים את הפתרון בשאלה 10.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== GARAGE ARRAY ========== -->
+<section class="slide">
+  <h2>מערך <span class="en">Vehicle[]</span> שיש בו עצמים שונים</h2>
+  <div class="center"><div data-array="Car C1,Truck T1,Car C2,Vehicle V1,null,null" data-name="arr" data-size="sm"></div>
+  <div class="small muted">במוסך <code class="i">count = 4</code>: מכונית (5 מושבים), משאית, מכונית (4 מושבים), כלי רכב רגיל.</div></div>
+  <div class="cols wide-r">
+    <pre class="code xs">
+// in class Garage
+public int TotalSeats()
+{
+    int sum = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Car)
+            sum += ((Car)arr[i]).GetSeats();
+    }
+    return sum;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>i</th><th>טיפוס העצם</th><th>is Car</th><th>sum</th></tr>
+      <tr><td>0</td><td class="ltr">Car</td><td>True</td><td class="chg">5</td></tr>
+      <tr><td>1</td><td class="ltr">Truck</td><td>False</td><td>5</td></tr>
+      <tr><td>2</td><td class="ltr">Car</td><td>True</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td class="ltr">Vehicle</td><td>False</td><td>9</td></tr>
+      <tr><td>4</td><td colspan="2">i &lt; count ← false</td><td>מחזירה 9</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 15 ========== EXAM 1 (Q10b style) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">is + המרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">במחלקה <code class="i">Garage</code> שתי התכונות <code class="i">Vehicle[] arr</code> ו-<code class="i">int count</code>.</p>
+      <p class="small">א) כתבו את הפעולה <code class="i">double MaxLoad()</code> שמחזירה את המטען הגדול ביותר בין המשאיות במוסך, או 0 אם אין בו משאית (המטען תמיד חיובי).</p>
+      <p class="small">ב) מה מחזירה הפעולה עבור המוסך בשקופית הקודמת?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+public double MaxLoad()
+{
+    double max = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Truck)
+        {
+            double l = ((Truck)arr[i]).GetLoad();
+            if (l &gt; max)
+                max = l;
+        }
+    }
+    return max;
+}
+      </pre>
+      <p class="small">ב) יש בו משאית אחת <code class="i">T1</code> שמטענה 10 ← מחזירה <b class="en">10</b>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 10 (פעולה במחלקה מכילה שסורקת מערך הפניות מטיפוס האב).</div>
+</section>
+
+<!-- 16 ========== DEDUCTION METHOD ========== -->
+<section class="slide">
+  <h2>הסקת ההיררכיה משורות תקינות: השיטה</h2>
+  <ol>
+    <li class="fragment"><code class="i">X x = new Y();</code> מתהדר ← <code class="i">Y</code> יורשת מ-<code class="i">X</code> (במישרין או בעקיפין). כותבים: <code class="i">Y ⊂ X</code>.</li>
+    <li class="fragment"><code class="i">X x = (X)r;</code> <b>רץ</b> בהצלחה ← <b>העצם</b> ש-<code class="i">r</code> מצביע עליו מטיפוס <code class="i">X</code> או שיורש ממנו. מחפשים איפה העצם נוצר (<code class="i">new ...</code>), לא את טיפוס <code class="i">r</code>.</li>
+    <li class="fragment">ב-<span class="en">C#</span> לכל מחלקה <b>מחלקת אב ישירה אחת</b> בלבד: מכל מלבן יוצא חץ אחד לכל היותר (החץ מהיורשת אל האב).</li>
+    <li class="fragment">בכל תרשים: עוברים על כל יחס <code class="i">Y ⊂ X</code> ועולים בחצים מ-<code class="i">Y</code>. האם מגיעים ל-<code class="i">X</code>? יחס אחד שנכשל ← <b>לא אפשרי</b>, ומציינים את השורה שנכשלת.</li>
+  </ol>
+  <div class="callout fragment"><b class="h">דוגמה</b><code class="i">C c1 = new B();</code> ← <code class="i">B ⊂ C</code>, כלומר <code class="i">B</code> מתחת ל-<code class="i">C</code> בתרשים (לא להפך!).</div>
+</section>
+
+<!-- 17 ========== WORKED EXAMPLE STEP 1 ========== -->
+<section class="slide">
+  <h2>דוגמה פתורה: אילו תרשימים אפשריים?</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+A a1 = new B();
+B b1 = new C();
+A a2 = new D();
+      </pre>
+      <p class="small fragment">היחסים: <code class="i">B ⊂ A</code>, <code class="i">C ⊂ B</code>, <code class="i">D ⊂ A</code>.</p>
+      <ol class="small">
+        <li class="fragment">אפשרי: כל היחסים מתקיימים.</li>
+        <li class="fragment">לא אפשרי: מ-<code class="i">C</code> מגיעים רק ל-<code class="i">A</code>, לא ל-<code class="i">B</code> (שורה 2).</li>
+        <li class="fragment">לא אפשרי: <code class="i">B</code> מעל <code class="i">A</code>, והנדרש הפוך (שורה 1).</li>
+        <li class="fragment">אפשרי: <code class="i">D</code> מגיעה ל-<code class="i">A</code> דרך <code class="i">C</code> ו-<code class="i">B</code>.</li>
+      </ol>
+    </div>
+    <div class="cols">
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 1">
+        <defs><marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w1)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w1)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w1)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="40" y="144">C</text><text x="80" y="234">(1)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 2">
+        <defs><marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w2)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w2)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w2)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">C</text><text x="40" y="144">D</text><text x="80" y="234">(2)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 3">
+        <defs><marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w3)"/><line x1="40" y1="120" x2="80" y2="98" marker-end="url(#w3)"/><line x1="120" y1="120" x2="80" y2="98" marker-end="url(#w3)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">B</text><text x="80" y="88">A</text><text x="40" y="144">C</text><text x="120" y="144">D</text><text x="80" y="234">(3)</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 4">
+        <defs><marker id="w4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w4)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#w4)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#w4)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text><text x="80" y="234">(4)</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== WORKED EXAMPLE STEP 2 ========== -->
+<section class="slide">
+  <h2>דוגמה פתורה (המשך): הוספנו המרה שרצה</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+A a1 = new B();
+B b1 = new C();
+A a2 = new D();
+B b2 = (B)a2;   // runs OK
+      </pre>
+      <p class="small fragment">מתהדר: <code class="i">B</code> יורשת מ-<code class="i">A</code> (טיפוס <code class="i">a2</code>).</p>
+      <p class="small fragment">רץ: כלומר <b>העצם</b> ב-<code class="i">a2</code> הוא <code class="i">B</code> או יורש ממנה. והוא נוצר ב-<code class="i">new D()</code> ← יחס חדש: <code class="i">D ⊂ B</code>.</p>
+      <p class="small fragment">תרשים (1): מ-<code class="i">D</code> מגיעים רק ל-<code class="i">A</code> ← <b>נעשה לא אפשרי</b>.</p>
+      <p class="small fragment">תרשים (4): <code class="i">D</code> ← <code class="i">C</code> ← <code class="i">B</code> ✓ ← <b>נשאר אפשרי</b>. כלומר התשובה משתנה.</p>
+      <div class="callout warn fragment small">אילו שורה 4 הייתה זורקת חריגה, היינו מסיקים את ההפך: <code class="i">D</code> <b>אינה</b> יורשת מ-<code class="i">B</code>.</div>
+    </div>
+    <div class="cols">
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 1">
+        <defs><marker id="w5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+          <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#w5)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#w5)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#w5)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="40" y="144">C</text><text x="80" y="234">(1) ✗</text>
+        </g>
+      </svg>
+      <svg viewBox="0 0 160 240" width="120" height="180" role="img" aria-label="diagram 4">
+        <defs><marker id="w6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+          <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#w6)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#w6)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#w6)"/>
+        </g>
+        <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+          <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text><text x="80" y="234">(4) ✓</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== EXAM 2 (Q11b practice 1) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 2 <span class="tag">הסקת ההיררכיה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">השורות הבאות ב-<code class="i">Main</code> מתהדרות ורצות. א) לכל תרשים: האם הוא אפשרי? נמקו.</p>
+      <pre class="code xs">
+C c1 = new A();
+B b1 = new D();
+C c2 = new B();
+      </pre>
+    </div>
+    <div>
+      <p class="small">ב) נוספה בסוף שורה שגם היא רצה:</p>
+      <pre class="code xs">
+B b2 = (B)c1;
+      </pre>
+      <p class="small">האם התשובה שלכם ב-(א) משתנה? נמקו.</p>
+    </div>
+  </div>
+  <div class="viz">
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 1">
+      <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p1)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p1)"/><line x1="120" y1="120" x2="120" y2="98" marker-end="url(#p1)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="40" y="88">A</text><text x="120" y="88">B</text><text x="120" y="144">D</text><text x="80" y="234">(1)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 2">
+      <defs><marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#p2)"/><line x1="40" y1="120" x2="80" y2="98" marker-end="url(#p2)"/><line x1="120" y1="120" x2="80" y2="98" marker-end="url(#p2)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="80" y="88">B</text><text x="40" y="144">A</text><text x="120" y="144">D</text><text x="80" y="234">(2)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 3">
+      <defs><marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="98" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p3)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p3)"/><line x1="120" y1="120" x2="120" y2="98" marker-end="url(#p3)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">C</text><text x="40" y="88">B</text><text x="120" y="88">D</text><text x="120" y="144">A</text><text x="80" y="234">(3)</text>
+      </g>
+    </svg>
+    <svg viewBox="0 0 160 240" width="100" height="150" role="img" aria-label="diagram 4">
+      <defs><marker id="p4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="18" y="64" width="44" height="34" rx="6"/><rect x="98" y="64" width="44" height="34" rx="6"/><rect x="18" y="120" width="44" height="34" rx="6"/>
+        <line x1="40" y1="64" x2="80" y2="42" marker-end="url(#p4)"/><line x1="120" y1="64" x2="80" y2="42" marker-end="url(#p4)"/><line x1="40" y1="120" x2="40" y2="98" marker-end="url(#p4)"/>
+      </g>
+      <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+        <text x="80" y="32">B</text><text x="40" y="88">C</text><text x="120" y="88">D</text><text x="40" y="144">A</text><text x="80" y="234">(4)</text>
+      </g>
+    </svg>
+  </div>
+  <details class="sol"><summary>פתרון</summary>
+    <p class="small">היחסים: <code class="i">A ⊂ C</code>, <code class="i">D ⊂ B</code>, <code class="i">B ⊂ C</code>. (1) אפשרי. (2) אפשרי (<code class="i">A</code> מגיעה ל-<code class="i">C</code> דרך <code class="i">B</code>). (3) לא אפשרי: <code class="i">D</code> לא מגיעה ל-<code class="i">B</code> (שורה 2). (4) לא אפשרי: <code class="i">B</code> מעל <code class="i">C</code> והנדרש <code class="i">B ⊂ C</code> (שורה 3).</p>
+    <p class="small">ב) כן. העצם ב-<code class="i">c1</code> נוצר ב-<code class="i">new A()</code>, וההמרה הצליחה ← <code class="i">A ⊂ B</code>. ב-(1) <code class="i">A</code> מגיעה רק ל-<code class="i">C</code> ← נעשה לא אפשרי. נשאר רק (2) אפשרי.</p>
+  </details>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 11 ב.</div>
+</section>
+
+<!-- 20 ========== EXAM 3 (Q11b practice 2: draw) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 3 <span class="tag">שרטטו את התרשים</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">בתוכנית ארבע מחלקות בלבד <code class="i">A, B, C, D</code>. השורות הבאות מתהדרות ורצות:</p>
+      <pre class="code xs">
+A a1 = new C();
+A a2 = new D();
+C c1 = new D();
+B b1 = (B)a1;
+      </pre>
+      <p class="small">שרטטו <b>את כל</b> תרשימי ההיררכיה האפשריים, ונמקו מדוע אין אחרים.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">היחסים: <code class="i">C ⊂ A</code>, <code class="i">D ⊂ A</code>, <code class="i">D ⊂ C</code>, ומשורה 4 (העצם ב-<code class="i">a1</code> הוא <code class="i">C</code>): <code class="i">C ⊂ B</code>. למחלקה <code class="i">C</code> אב ישיר אחד, ולכן <code class="i">A</code> ו-<code class="i">B</code> על קו אחד מעליה, ו-<code class="i">D</code> מתחת ל-<code class="i">C</code>. רק שני תרשימים:</p>
+      <div class="viz">
+        <svg viewBox="0 0 160 240" width="90" height="135" role="img" aria-label="solution 1">
+          <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+            <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#s1)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#s1)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#s1)"/>
+          </g>
+          <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+            <text x="80" y="32">A</text><text x="80" y="88">B</text><text x="80" y="144">C</text><text x="80" y="200">D</text>
+          </g>
+        </svg>
+        <svg viewBox="0 0 160 240" width="90" height="135" role="img" aria-label="solution 2">
+          <defs><marker id="s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor" stroke="none"/></marker></defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="58" y="8" width="44" height="34" rx="6"/><rect x="58" y="64" width="44" height="34" rx="6"/><rect x="58" y="120" width="44" height="34" rx="6"/><rect x="58" y="176" width="44" height="34" rx="6"/>
+            <line x1="80" y1="64" x2="80" y2="42" marker-end="url(#s2)"/><line x1="80" y1="120" x2="80" y2="98" marker-end="url(#s2)"/><line x1="80" y1="176" x2="80" y2="154" marker-end="url(#s2)"/>
+          </g>
+          <g fill="currentColor" font-size="20" text-anchor="middle" font-family="monospace">
+            <text x="80" y="32">B</text><text x="80" y="88">A</text><text x="80" y="144">C</text><text x="80" y="200">D</text>
+          </g>
+        </svg>
+      </div>
+      <p class="tiny">בתרשים השני <code class="i">(B)a1</code> היא המרה כלפי מעלה: מתהדרת ורצה תמיד.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 11 ב.</div>
+</section>
+
+<!-- 21 ========== EQUALS (advanced) ========== -->
+<section class="slide">
+  <h2>דריסת <span class="en">Equals(object)</span> <span class="tag">מתקדם</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+// in class Vehicle
+public override bool Equals(object other)
+{
+    if (!(other is Vehicle))
+        return false;
+    Vehicle v = (Vehicle)other;
+    return plate == v.plate;
+}
+      </pre>
+      <p class="small fragment">הפרמטר מטיפוס <code class="i">object</code>: עשוי להגיע כל עצם, ולכן בודקים עם <code class="i">is</code> לפני ההמרה. צורה מקוצרת (הופיעה בבחינה של 2025):</p>
+      <pre class="code xxs fragment">
+return other is Vehicle &amp;&amp; plate == ((Vehicle)other).plate;
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Vehicle a = new Car("C1", 5);
+Car c = new Car("C1", 4);
+Console.WriteLine(a.Equals(c));
+Console.WriteLine(a == c);
+Console.WriteLine(a.Equals("C1"));
+      </pre>
+      <div class="out fragment">True
+False
+False</div>
+      <p class="small fragment"><code class="i">Equals</code> משווה את הלוחית, ו-<code class="i">==</code> משווה בין שתי ההפניות (שני עצמים שונים). המחרוזת <code class="i">"C1"</code> אינה <code class="i">Vehicle</code>. ו-<code class="i">&amp;&amp;</code> לא מבצע את ההמרה אם הבדיקה <code class="i">false</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <table class="cmp small">
+    <tr><th>הטעות</th><th>הנכון</th></tr>
+    <tr class="fragment"><td>«<code class="i">v</code> מטיפוס <code class="i">Vehicle</code>, לכן העצם <code class="i">Vehicle</code>»</td><td>העצם נשאר <code class="i">Car</code>: הדריסה ב-<code class="i">Car</code> היא שרצה.</td></tr>
+    <tr class="fragment"><td><code class="i">v.GetSeats()</code> דרך הפניה <code class="i">Vehicle</code></td><td>שגיאת הידור: כותבים <code class="i">((Car)v).GetSeats()</code> אחרי בדיקת <code class="i">is</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">Car c = v;</code></td><td>שגיאת הידור: נדרש <code class="i">(Car)v</code>.</td></tr>
+    <tr class="fragment"><td>«המרה מפורשת מתהדרת, כלומר היא רצה»</td><td>עלולה להיזרק <span class="en">InvalidCastException</span> בהרצה אם העצם אינו מהטיפוס.</td></tr>
+    <tr class="fragment"><td>המרה בין שתי מחלקות אחיות <code class="i">(Truck)c</code></td><td>שגיאת הידור, ולא חריגה.</td></tr>
+    <tr class="fragment"><td>בהסקה: מסתכלים על טיפוס ההפניה ב-<code class="i">(B)a2</code></td><td>מסתכלים על <b>העצם</b> ב-<code class="i">a2</code> (איפה נוצר?). וקוראים את <code class="i">C c = new B();</code> כ-<code class="i">B ⊂ C</code>.</td></tr>
+  </table>
+</section>
+
+<!-- 23 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>בוחן קצר <span class="lvl l2">בינוני</span></h2>
+  <pre class="code sm">
+Vehicle v = new Car("C1", 5);
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">איזו שורה גורמת ל<b>שגיאת הידור</b>?</div>
+    <button class="opt ltr">Console.WriteLine(v.GetPlate());</button>
+    <button class="opt ltr">Car c = (Car)v;</button>
+    <button class="opt ltr">int s = v.GetSeats();</button>
+    <button class="opt ltr">bool b = v is Truck;</button>
+    <div class="why callout ok"><code class="i">GetSeats</code> אינה ב-<code class="i">Vehicle</code> (טיפוס ההפניה). השאר מתהדר: ההמרה ל-<code class="i">Car</code> מותרת, ו-<code class="i">v is Truck</code> מתהדר ונותן <code class="i">False</code>.</div>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">Vehicle v = new Car(...)</code>: טיפוס ההפניה <code class="i">Vehicle</code>, טיפוס העצם <code class="i">Car</code>.</li>
+    <li><b>המהדר</b> מסתכל על טיפוס ההפניה (מה מותר לקרוא). <b>ההרצה</b> מסתכלת על טיפוס העצם (איזו <code class="i">override</code> רצה, האם ההמרה מצליחה).</li>
+    <li>כלפי מעלה: משתמע. כלפי מטה: <code class="i">(Car)v</code>, ועלולה לזרוק <span class="en">InvalidCastException</span>. בלי יחס ירושה: שגיאת הידור.</li>
+    <li>תבנית «בדוק ואז המר»: <code class="i">if (v is Car) { Car c = (Car)v; ... }</code></li>
+    <li>ההסקה: <code class="i">X x = new Y()</code> ← <code class="i">Y ⊂ X</code>; המרה שהצליחה מלמדת אותנו על העצם; חץ אחד יוצא מכל מחלקה.</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> נתון <code class="i">Vehicle v = new Truck("T2", 8); Car c = new Car("C5", 2);</code>. לכל שורה: מתהדרת? רצה? מה מדפיסה? (א) <code class="i">Truck t = v;</code> (ב) <code class="i">Truck t = (Truck)v;</code> (ג) <code class="i">Car c2 = (Car)v;</code> (ד) <code class="i">Vehicle w = c;</code> (ה) <code class="i">Console.WriteLine(v);</code></li>
+    <li><span class="lvl l1">קל</span> כתבו ב-<code class="i">Garage</code> את הפעולה <code class="i">int CountCars()</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו ב-<code class="i">Garage</code> את הפעולה <code class="i">Car BiggestCar()</code> שמחזירה את המכונית עם מספר המושבים הגדול ביותר, או <code class="i">null</code> אם אין מכונית.</li>
+    <li><span class="lvl l2">בינוני</span> בתרשים <code class="i">B</code> ו-<code class="i">C</code> יורשות מ-<code class="i">A</code>. נתון <code class="i">A a2 = new C();</code>. האם <code class="i">B b = (B)a2;</code> מתהדרת? האם היא רצה?</li>
+    <li><span class="lvl l4">אתגר</span> ★ השורות <code class="i">B b1 = new A(); C c1 = new B(); D d1 = new A();</code> מתהדרות (ארבע מחלקות בלבד). כמה תרשימים אפשריים יש? שרטטו אותם.</li>
+    <li><span class="lvl l3">קשה</span> דרסו את <code class="i">Equals(object other)</code> ב-<code class="i">Car</code>: שתי מכוניות שוות אם הלוחית ומספר המושבים שווים.</li>
+  </ol>
+</section>
+
+<!-- 26 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית</h2>
+  <details class="sol"><summary>הפתרונות</summary>
+    <p class="small"><b>(1)</b> (א) שגיאת הידור: חסרה המרה מפורשת. (ב) ✓ ✓. (ג) מתהדרת, ואז <span class="en">InvalidCastException</span>. (ד) ✓ ✓. (ה) מדפיסה <code class="i">T2 (6 wheels), load 8</code>.
+    <b>(2)</b> כמו <code class="i">TotalSeats</code> עם <code class="i">n++</code> במקום חיבור (למוסך בשיעור: 2).
+    <b>(4)</b> מתהדרת (<code class="i">B</code> יורשת מ-<code class="i">A</code>), אבל העצם <code class="i">C</code> ← <span class="en">InvalidCastException</span>.
+    <b>(5)</b> <code class="i">A ⊂ B</code>, <code class="i">B ⊂ C</code>, <code class="i">A ⊂ D</code>: מעל <code class="i">A</code> קו אחד שיש בו <code class="i">B, C, D</code> ו-<code class="i">B</code> מתחת ל-<code class="i">C</code> ← שלושה: <code class="i">A→B→C→D</code>, <code class="i">A→B→D→C</code>, <code class="i">A→D→B→C</code>.</p>
+    <div class="cols">
+      <pre class="code xxs">
+// (3) in Garage
+public Car BiggestCar()
+{
+    Car best = null;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Car)
+        {
+            Car c = (Car)arr[i];
+            if (best == null || c.GetSeats() &gt; best.GetSeats())
+                best = c;
+        }
+    }
+    return best;
+}
+      </pre>
+      <pre class="code xxs">
+// (6) in Car
+public override bool Equals(object other)
+{
+    if (!(other is Car))
+        return false;
+    Car c = (Car)other;
+    return plate == c.plate &amp;&amp; seats == c.seats;
+}
+      </pre>
+    </div>
+  </details>
+</section>
+
+</body>
+</html>

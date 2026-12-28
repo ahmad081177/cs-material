@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D22 תכנון תרשים היררכי מתוך טקסט</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d22-design-hierarchy.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: תכנון תרשים היררכי מתוך טקסט</h1>
+    <div class="sub">שיעור D22 · שאלון 899271 · פרק שני · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. בכל השאלות: הניחו שקיימות פעולות <code>Get</code>/<code>Set</code> לכל תכונה, ופעולות בונות. בתרשים ההיררכי יש לציין ירושה בחץ (מהמחלקה היורשת אל מחלקת הבסיס), והכלה בקו שמסתיים במעוין ◆ אצל המחלקה המכילה.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">ירושה, הכלה, או תכונה פשוטה? <span class="lvl l1">קל</span> <span class="type">סיווג</span></div>
+  לכל זוג: האם היחס הוא <b>ירושה</b> («הוא סוג של»), או <b>הכלה</b> («יש לו»), או שהשני הוא <b>תכונה פשוטה</b> ולא מחלקה? אם זו ירושה, כתבו את כותרת המחלקה היורשת (למשל <code>class X : Y</code>).
+  <div class="two">
+    <div>(1) מלון – חדר<br>(2) מנתח – רופא<br>(3) מחשב – מסך</div>
+    <div>(4) ברווז – ציפור<br>(5) כיתה – תלמיד<br>(6) תלמיד – ממוצע ציונים</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) הכלה: למלון <b>יש</b> הרבה חדרים ← <code>Room[] rooms</code> + <code>count</code>.
+    (2) ירושה: <code>class Surgeon : Doctor</code>.
+    (3) הכלה: תכונה <code>Screen screen</code> ב-<code>Computer</code> (עצם אחד).
+    (4) ירושה: <code>class Duck : Bird</code>.
+    (5) הכלה: מערך תלמידים + <code>count</code>.
+    (6) תכונה פשוטה: <code>double average</code> ב-<code>Student</code> (ערך אחד מטיפוס ממשי, ללא תכונות משלו, ולכן לא בונים לו מחלקה).
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מוזיאון «המזרח»: מהטקסט לטבלת המחלקות <span class="lvl l1">קל</span> <span class="type">ניתוח טקסט</span></div>
+  במוזיאון «המזרח» יש מערכת ממוחשבת. לכל <b>תערוכה</b> יש קוד (מחרוזת) ושנת יצירה. יש שלושה סוגי תערוכות: <b>ציור</b> ויש לו שם צייר, <b>פסל</b> ויש לו משקל בקילוגרמים (מספר ממשי), ו<b>כתב יד</b> ויש לו מספר עמודים ושפה. ל<b>אולם</b> יש שם, והוא שומר את תערוכותיו במערך עם מונה, והתערוכות רצופות מתחילת המערך. לכל <b>מדריך</b> יש שם, והוא אחראי על אולם אחד.<br>
+  השלימו את הטבלה (השמות באנגלית: <code>Exhibit</code>, <code>Painting</code>, <code>Statue</code>, <code>Manuscript</code>, <code>Hall</code>, <code>Guide</code>):
+  <table class="tr"><tr><th>המחלקה</th><th>יורשת מ- (או כלום)</th><th>התכונות הייחודיות שלה בלבד עם הטיפוסים</th></tr>
+    <tr><td>Exhibit</td><td></td><td></td></tr>
+    <tr><td>Painting</td><td></td><td></td></tr>
+    <tr><td>Statue</td><td></td><td></td></tr>
+    <tr><td>Manuscript</td><td></td><td></td></tr>
+    <tr><td>Hall</td><td></td><td></td></tr>
+    <tr><td>Guide</td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>המחלקה</th><th>יורשת מ-</th><th>התכונות הייחודיות שלה</th></tr>
+      <tr><td>Exhibit</td><td>—</td><td>protected string code; protected int year;</td></tr>
+      <tr><td>Painting</td><td>Exhibit</td><td>private string painter;</td></tr>
+      <tr><td>Statue</td><td>Exhibit</td><td>private double weight;</td></tr>
+      <tr><td>Manuscript</td><td>Exhibit</td><td>private int pages; private string language;</td></tr>
+      <tr><td>Hall</td><td>—</td><td>private string name; private Exhibit[] items; private int count;</td></tr>
+      <tr><td>Guide</td><td>—</td><td>private string name; private Hall hall;</td></tr></table>
+    <span class="note">המחלקות היורשות אינן חוזרות על <code>code</code> ו-<code>year</code>. המדריך אינו סוג של אולם: <b>יש לו</b> אולם (הכלה של עצם אחד). האולם מכיל מערך מטיפוס מחלקת הבסיס <code>Exhibit</code> כי הוא מחזיק את שלושת הסוגים יחד.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">הקוד תקין או לא תקין? הסבירו <span class="lvl l1">קל</span> <span class="type">תקין / לא תקין</span></div>
+  במחלקה <code>Hall</code> משאלה 2, המערך <code>items</code> באורך 10 ו-<code>count = 4</code>, ו-<code>items[0]</code> הוא ציור. לכל שורה (בתוך פעולה ב-<code>Hall</code>): אם הקוד אינו תקין, כתבו אם זו שגיאת הידור או שגיאת זמן ריצה, והסבירו למה.
+<pre>Exhibit x = items[0];
+(a) string p1 = x.GetPainter();
+(b) string p2 = ((Painting)x).GetPainter();
+(c) double w1 = ((Statue)x).GetWeight();
+(d) double w2 = 0;  if (x is Statue) w2 = ((Statue)x).GetWeight();
+(e) Painting p3 = x;
+(f) bool k = items[count] is Painting;</pre>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (a) לא תקין: <b>שגיאת הידור</b>. טיפוס ההפניה <code>Exhibit</code> ואין בו <code>GetPainter()</code> (המהדר אינו יודע שהעצם ציור).<br>
+    (b) תקין: ההמרה המפורשת מצליחה כי העצם ציור.<br>
+    (c) לא תקין: <b>שגיאת זמן ריצה</b> <code>InvalidCastException</code>: עובר הידור, אבל העצם אינו פסל.<br>
+    (d) תקין: <code>x is Statue</code> מחזיר <code>false</code>, ולכן ההמרה אינה מתבצעת, ו-<code>w2</code> נשאר 0.<br>
+    (e) לא תקין: <b>שגיאת הידור</b>. אין המרה מרומזת מ-<code>Exhibit</code> ל-<code>Painting</code>; נדרש <code>(Painting)x</code>.<br>
+    (f) תקין: <code>items[4]</code> שווה ל-<code>null</code>, ו-<code>null is Painting</code> מחזיר <code>false</code> בלי שגיאה. (אבל <code>items[count].GetCode()</code> היה גורם ל-<code>NullReferenceException</code>.)
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">שאלה בסגנון הבחינה: מקלט «הרחמים» לבעלי חיים <span class="lvl l2">בינוני</span> <span class="type">תכנון · רב־סעיפית</span></div>
+  במקלט «הרחמים» יש מערכת ממוחשבת. לכל בעל חיים (<code>Animal</code>) יש שם וגיל בשנים. כלב (<code>Dog</code>) הוא בעל חיים ויש לו גזע (מחרוזת). חתול (<code>Cat</code>) הוא בעל חיים, ואנו יודעים אם הוא חי בתוך הבית בלבד. ארנב (<code>Rabbit</code>) הוא בעל חיים ויש לו אורך אוזן בסנטימטרים (מספר ממשי). המקלט (<code>Shelter</code>) שומר את בעלי החיים שלו במערך, רצוף מתחילתו, עם מונה. לכל מתנדב (<code>Volunteer</code>) יש שם ובעל חיים אחד שהוא מטפל בו.<br>
+  <b>(א)</b> (1) ציירו תרשים היררכי לכל המחלקות. (2) כתבו את כותרות המחלקות ותכונותיהן.<br>
+  <b>(ב)</b> ממשו ב-<code>Shelter</code> את הפעולה <code>int CountIndoorCats()</code> שמחזירה את מספר החתולים שחיים בתוך הבית בלבד.<br>
+  <b>(ג)</b> המערך מסודר לפי סוג: קודם הכלבים, אחר כך החתולים, ואחר כך הארנבים. יש בו כעת <code>D C C R null null</code> (<code>count = 4</code>). לאיזה תא נכנס <b>כלב</b> חדש? ואיך המערך נראה אחרי ההכנסה?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <b>(א)</b>
+    <svg viewBox="0 0 620 230" width="430" height="160" style="direction:ltr;display:block;margin:4px auto">
+      <defs><marker id="d22hA" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1f4e9c"/></marker></defs>
+      <rect x="230" y="15" width="160" height="56" rx="8" fill="#e8eefb" stroke="#1f4e9c" stroke-width="2.5"/>
+      <text x="310" y="49" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Animal</text>
+      <rect x="20" y="160" width="160" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="100" y="194" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Dog</text>
+      <rect x="230" y="160" width="160" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="310" y="194" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Cat</text>
+      <rect x="440" y="160" width="160" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="520" y="194" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Rabbit</text>
+      <line x1="100" y1="160" x2="268" y2="75" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hA)"/>
+      <line x1="310" y1="160" x2="310" y2="75" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hA)"/>
+      <line x1="520" y1="160" x2="352" y2="75" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hA)"/>
+      <rect x="460" y="15" width="150" height="56" rx="8" fill="#fff" stroke="#c98a00" stroke-width="2"/>
+      <text x="535" y="49" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Shelter</text>
+      <polygon points="460,43 446,35 432,43 446,51" fill="#c98a00"/>
+      <line x1="432" y1="43" x2="390" y2="43" stroke="#c98a00" stroke-width="2"/>
+      <rect x="10" y="15" width="150" height="56" rx="8" fill="#fff" stroke="#c98a00" stroke-width="2"/>
+      <text x="85" y="49" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Volunteer</text>
+      <polygon points="160,43 174,35 188,43 174,51" fill="#c98a00"/>
+      <line x1="188" y1="43" x2="230" y2="43" stroke="#c98a00" stroke-width="2"/>
+    </svg>
+    <div class="two">
+<pre>class Animal
+{
+    protected string name;
+    protected int age;
+}
+class Dog : Animal
+{
+    private string breed;
+}
+class Cat : Animal
+{
+    private bool indoor;
+}</pre>
+<pre>class Rabbit : Animal
+{
+    private double earLength;
+}
+class Shelter
+{
+    private Animal[] animals;
+    private int count;
+}
+class Volunteer
+{
+    private string name;
+    private Animal pet;
+}</pre>
+    </div>
+    <b>(ב)</b>
+<pre>public int CountIndoorCats()
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (animals[i] is Cat &amp;&amp; ((Cat)animals[i]).GetIndoor())
+            c++;
+    }
+    return c;
+}</pre>
+    <b>(ג)</b> הכלב החדש נכנס לתא <b>1</b> (התא הראשון שסוגו «אחרי» כלב). מזיזים מהסוף: <code>animals[4] = animals[3]</code> (R), <code>animals[3] = animals[2]</code> (C), <code>animals[2] = animals[1]</code> (C), ואז מניחים את הכלב ב-1: <code>D D C C R null</code>, <code>count = 5</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">פעולות באולם <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  עם המחלקות משאלה 2 (מוזיאון «המזרח»), ממשו במחלקה <code>Hall</code>:<br>
+  (א) <code>Statue Heaviest()</code>: מחזירה את הפסל הכבד ביותר באולם, או <code>null</code> אם אין באולם פסל.<br>
+  (ב) <code>int CountByPainter(string p)</code>: מקבלת שם צייר, ומחזירה את מספר ציוריו באולם.
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>public Statue Heaviest()
+{
+    Statue best = null;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (items[i] is Statue)
+        {
+            Statue s = (Statue)items[i];
+            if (best == null || s.GetWeight() &gt; best.GetWeight())
+                best = s;
+        }
+    }
+    return best;
+}</pre>
+<pre>public int CountByPainter(string p)
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (items[i] is Painting)
+        {
+            Painting pt = (Painting)items[i];
+            if (pt.GetPainter() == p)
+                c++;
+        }
+    }
+    return c;
+}</pre>
+    </div>
+    <span class="note">טעויות נפוצות: לולאה עד <code>items.Length</code> במקום <code>count</code>; קריאה ל-<code>items[i].GetWeight()</code> בלי המרה (שגיאת הידור); התחלה ב-<code>best = (Statue)items[0]</code> (ייתכן שאינו פסל).</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מעקב אחר הכנסה: מחסן «משלוח מהיר» <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  במחסן של חברת משלוחים, לכל חבילה (<code>Parcel</code>) יש קוד ומשקל. הסוגים: משטח (<code>Pallet</code>), קופסה (<code>Box</code>) ומעטפה (<code>Envelope</code>). המחסן (<code>Depot</code>) שומר <code>Parcel[] parcels</code> (אורכו 7) ו-<code>count</code>, מסודרות: קודם המשטחים, אחר כך הקופסאות, ואחר כך המעטפות.
+  <div class="two">
+<pre>private int Rank(Parcel p)
+{
+    if (p is Pallet)
+        return 0;
+    if (p is Box)
+        return 1;
+    return 2;
+}
+public bool Insert(Parcel p)
+{
+    if (count == parcels.Length)
+        return false;
+    int pos = 0;
+    while (pos &lt; count &amp;&amp; Rank(parcels[pos]) &lt;= Rank(p))
+        pos++;
+    for (int i = count; i &gt; pos; i--)
+        parcels[i] = parcels[i - 1];
+    parcels[pos] = p;
+    count++;
+    return true;
+}</pre>
+    <div>
+      המערך כעת: <code>P1 B1 B2 E1 E2 null null</code> (<code>count = 5</code>).<br>
+      (א) קוראים ל-<code>Insert(B3)</code>. השלימו:
+      <table class="tr"><tr><th>השלב</th><th>הערכים</th></tr>
+        <tr><td>pos הסופי</td><td></td></tr>
+        <tr><td>ערכי i בלולאת ההזזה</td><td></td></tr>
+        <tr><td>המערך אחרי ההכנסה</td><td></td></tr>
+        <tr><td>count</td><td></td></tr></table>
+      (ב) אחרי (א) קוראים ל-<code>Insert(P2)</code>: כמה הזזות מתבצעות? ומהו המערך?<br>
+      (ג) אחרי (ב) קוראים ל-<code>Insert(E3)</code>: מה הפעולה מחזירה?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>Rank(B3) = 1</code>. <code>pos</code>: P1 (<code>0 &lt;= 1</code>) ← 1, B1 (<code>1 &lt;= 1</code>) ← 2, B2 ← 3, E1 (<code>2 &gt; 1</code>) עוצרים: <code>pos = 3</code>. ההזזה: <code>i = 5</code> (<code>parcels[5] = E2</code>), <code>i = 4</code> (<code>parcels[4] = E1</code>), ואז <code>i = 3</code>: <code>3 &gt; 3</code> שקר ← עוצרים. ואז <code>parcels[3] = B3</code>. התוצאה: <code>P1 B1 B2 B3 E1 E2 null</code>, <code>count = 6</code>.<br>
+    (ב) <code>Rank(P2) = 0</code>: P1 (<code>0 &lt;= 0</code>) ← <code>pos = 1</code>, B1 (<code>1 &gt; 0</code>) עוצרים. ההזזה מ-<code>i = 6</code> עד <code>i = 2</code>: <b>5 הזזות</b>. התוצאה: <code>P1 P2 B1 B2 B3 E1 E2</code>, <code>count = 7</code>.<br>
+    (ג) <code>count == parcels.Length</code> (7) ← מחזירה <code>false</code> והמערך אינו משתנה.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">טיולי «האופק»: מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מעקב + מטרה</span></div>
+  לכל טיול (<code>Trip</code>) יש יעד ומחיר (מספר שלם). סוגי הטיולים: טיסה (<code>Flight</code>) ויש לה מספר שעות, שיט (<code>Cruise</code>) ויש לו מספר לילות, וסיור (<code>Tour</code>) ויש לו שם המדריך. הסוכנות (<code>Agency</code>) שומרת <code>Trip[] trips</code> (אורכו 7) ו-<code>count</code>.
+  <div class="two">
+<pre>public int Mystery(int limit)
+{
+    int r = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (trips[i] is Cruise)
+        {
+            Cruise c = (Cruise)trips[i];
+            if (c.GetNights() &gt;= limit)
+                r = r + c.GetPrice();
+        }
+    }
+    return r;
+}</pre>
+    <div>
+      תוכן <code>trips</code> (<code>count = 5</code>):<br>
+      <code>[0]</code> Cruise: Rome, 900, 5 לילות<br>
+      <code>[1]</code> Flight: Paris, 400, 3.5 שעות<br>
+      <code>[2]</code> Cruise: Oslo, 1200, 7 לילות<br>
+      <code>[3]</code> Tour: Petra, 150, Sami<br>
+      <code>[4]</code> Cruise: Kos, 500, 3 לילות
+    </div>
+  </div>
+  (א) עקבו אחר ההרצה של <code>Mystery(5)</code>:
+  <table class="tr"><tr><th>i</th><th>is Cruise</th><th>GetNights() &gt;= 5</th><th>r</th></tr>
+    <tr><td>0</td><td></td><td></td><td></td></tr>
+    <tr><td>1</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td></td><td></td><td></td></tr></table>
+  (ב) מה מחזירה <code>Mystery(8)</code>? (ג) הסבירו במשפט אחד מה הפעולה עושה. (ד) למה אפשר לכתוב <code>c.GetPrice()</code> אף ש-<code>GetPrice</code> אינה מוגדרת ב-<code>Cruise</code>? (ה) אילו כתבנו את הלולאה עד <code>trips.Length</code>, האם תתרחש שגיאת זמן ריצה?
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א)
+    <table class="tr"><tr><th>i</th><th>is Cruise</th><th>GetNights() &gt;= 5</th><th>r</th></tr>
+      <tr><td>0</td><td>true</td><td>5: true</td><td>900</td></tr>
+      <tr><td>1</td><td>false</td><td>לא נבדק</td><td>900</td></tr>
+      <tr><td>2</td><td>true</td><td>7: true</td><td>2100</td></tr>
+      <tr><td>3</td><td>false</td><td>לא נבדק</td><td>2100</td></tr>
+      <tr><td>4</td><td>true</td><td>3: false</td><td>2100</td></tr></table>
+    מחזירה <b>2100</b>. (ב) <b>0</b> (אין שיט עם 8 לילות או יותר).
+    (ג) מחזירה את סכום מחירי השיטים שמספר לילותיהם <code>limit</code> לפחות.
+    (ד) <code>GetPrice()</code> מוגדרת במחלקת הבסיס <code>Trip</code>, ו-<code>Cruise</code> יורשת אותה (ירושה).
+    (ה) לא: התאים 5 ו-6 שווים <code>null</code>, ו-<code>null is Cruise</code> מחזיר <code>false</code>, ולכן ההמרה אינה מתבצעת. ובכל זאת נכון לעבור עד <code>count</code>: כל קריאה ישירה כמו <code>trips[i].GetPrice()</code> על תא <code>null</code> גורמת ל-<code>NullReferenceException</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מאפייה «השיבולים»: מערך חדש מסוג אחד <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  לכל מוצר (<code>Product</code>) יש שם ומחיר (ממשי). ללחם (<code>Bread</code>) יש משקל בגרמים, לעוגה (<code>Cake</code>) יש מספר שכבות, ואנו יודעים אם יש בה קצפת, ולביסקוויט (<code>Cookie</code>) יש מספר היחידות באריזה. המאפייה (<code>Bakery</code>) שומרת <code>Product[] products</code> ו-<code>count</code>.<br>
+  (א) כתבו את כותרת המחלקה <code>Cake</code> ותכונותיה.<br>
+  (ב) ממשו ב-<code>Bakery</code> את הפעולה <code>Cake[] CreamCakes()</code>: מחזירה מערך חדש שאורכו <b>בדיוק</b> מספר העוגות שיש בהן קצפת, ובו העוגות האלה באותו סדר שב-<code>products</code>.<br>
+  (ג) ממשו <code>double AvgBreadPrice()</code>: ממוצע מחירי הלחמים, או 0 אם אין במאפייה לחם.
+  <div class="lines" style="--h:216px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>class Cake : Product { private int layers; private bool hasCream; }</code>
+    <div class="two">
+<pre>public Cake[] CreamCakes()
+{
+    int n = 0;
+    for (int i = 0; i &lt; count; i++)
+        if (products[i] is Cake &amp;&amp; ((Cake)products[i]).GetHasCream())
+            n++;
+    Cake[] res = new Cake[n];
+    int k = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (products[i] is Cake &amp;&amp; ((Cake)products[i]).GetHasCream())
+        {
+            res[k] = (Cake)products[i];
+            k++;
+        }
+    }
+    return res;
+}</pre>
+<pre>public double AvgBreadPrice()
+{
+    double sum = 0;
+    int n = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (products[i] is Bread)
+        {
+            sum = sum + products[i].GetPrice();
+            n++;
+        }
+    }
+    if (n == 0)
+        return 0;
+    return sum / n;
+}</pre>
+    </div>
+    <span class="note">(ב) צריך שני מעברים: הראשון כדי לדעת את אורך המערך, והשני למילויו באינדקס נפרד <code>k</code>. <code>res[k] = products[i]</code> בלי המרה היא שגיאת הידור (אין המרה מרומזת מ-<code>Product</code> ל-<code>Cake</code>). (ג) <code>GetPrice()</code> נמצאת במחלקת הבסיס, ולכן אין צורך בהמרה.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הכנסה מסודרת לפי סוג ואז לפי מחיר <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  במאפיית «השיבולים» (שאלה 8) המערך מסודר: קודם הלחמים, אחר כך העוגות, ואחר כך הביסקוויטים; ו<b>בתוך כל סוג</b> המוצרים מסודרים בסדר עולה לפי מחיר. ממשו ב-<code>Bakery</code> את הפעולה <code>bool Insert(Product p)</code> שמכניסה את <code>p</code> תוך שמירה על שני הסדרים, ומחזירה <code>false</code> אם המערך מלא. (מוצר במחיר שווה נכנס אחרי המוצרים מסוגו ובמחירו.)<br>
+  ואז: במערך <code>Bread(6) Bread(9) Cake(40) Cookie(12) null</code>, היכן נכנס <code>Cake(25)</code>? והיכן נכנס <code>Bread(9)</code>?
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>private int Rank(Product p)
+{
+    if (p is Bread)
+        return 0;
+    if (p is Cake)
+        return 1;
+    return 2;
+}
+private bool Before(Product a, Product b)   // should a stay before b?
+{
+    if (Rank(a) != Rank(b))
+        return Rank(a) &lt; Rank(b);
+    return a.GetPrice() &lt;= b.GetPrice();
+}
+public bool Insert(Product p)
+{
+    if (count == products.Length)
+        return false;
+    int pos = 0;
+    while (pos &lt; count &amp;&amp; Before(products[pos], p))
+        pos++;
+    for (int i = count; i &gt; pos; i--)
+        products[i] = products[i - 1];
+    products[pos] = p;
+    count++;
+    return true;
+}</pre>
+    <span class="note"><code>Cake(25)</code>: שני הלחמים לפניה (דרגה קטנה יותר), <code>Cake(40)</code>: אותה דרגה ו-<code>40 &lt;= 25</code> שקר ← <code>pos = 2</code>: <code>B6 B9 C25 C40 K12</code>. <code>Bread(9)</code> (במערך המקורי): <code>B6</code> (<code>6 &lt;= 9</code>) ← 1, <code>B9</code> (<code>9 &lt;= 9</code>) ← 2, <code>Cake</code> דרגה גדולה יותר ← עוצרים: <code>pos = 2</code>, כלומר אחרי <code>B9</code> הקיים. מתאים גם תנאי אחד ארוך בתוך <code>while</code> במקום הפעולה <code>Before</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מרפאת «ההחלמה»: היררכיה בשלוש שכבות ו-is <span class="lvl l4">אתגר</span> <span class="type">שגיאות + תכנון</span></div>
+  לכל עובד (<code>Employee</code>) יש שם ושכר. רופא (<code>Doctor</code>) הוא עובד ויש לו התמחות. מנתח (<code>Surgeon</code>) הוא רופא ויש לו מספר הניתוחים שביצע. אח (<code>Nurse</code>) הוא עובד ויש לו משמרת (קוד: <code>'M'</code> בוקר או <code>'N'</code> לילה). המרפאה (<code>Clinic</code>) שומרת <code>Employee[] staff</code> ו-<code>count</code>, מסודרים: קודם המנתחים, אחר כך הרופאים שאינם מנתחים, ואחר כך האחים.<br>
+  (א) ציירו את התרשים ההיררכי, וכתבו את כותרת <code>Surgeon</code> ותכונותיה.<br>
+  (ב) תלמיד כתב את פעולת הדרגה הבאה. למה היא לא עובדת? מה היא מחזירה למנתח? תקנו אותה.
+<pre>private int Rank(Employee e)
+{
+    if (e is Doctor)
+        return 1;
+    if (e is Surgeon)
+        return 0;
+    return 2;
+}</pre>
+  (ג) ממשו את <code>int CountPlainDoctors()</code> שמחזירה את מספר הרופאים שאינם מנתחים, תוך ניצול סדר המערך כדי לעצור את הלולאה מוקדם.
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א)
+    <svg viewBox="0 0 520 250" width="380" height="183" style="direction:ltr;display:block;margin:4px auto">
+      <defs><marker id="d22hB" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1f4e9c"/></marker></defs>
+      <rect x="180" y="10" width="160" height="50" rx="8" fill="#e8eefb" stroke="#1f4e9c" stroke-width="2.5"/>
+      <text x="260" y="41" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Employee</text>
+      <rect x="60" y="100" width="160" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="140" y="131" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Doctor</text>
+      <rect x="300" y="100" width="160" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="380" y="131" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Nurse</text>
+      <rect x="60" y="190" width="160" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+      <text x="140" y="221" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Surgeon</text>
+      <line x1="140" y1="100" x2="222" y2="64" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hB)"/>
+      <line x1="380" y1="100" x2="298" y2="64" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hB)"/>
+      <line x1="140" y1="190" x2="140" y2="154" stroke="#1f4e9c" stroke-width="2" marker-end="url(#d22hB)"/>
+      <rect x="380" y="10" width="130" height="50" rx="8" fill="#fff" stroke="#c98a00" stroke-width="2"/>
+      <text x="445" y="41" font-size="20" font-family="Consolas,monospace" text-anchor="middle">Clinic</text>
+      <polygon points="380,35 366,27 352,35 366,43" fill="#c98a00"/>
+      <line x1="352" y1="35" x2="340" y2="35" stroke="#c98a00" stroke-width="2"/>
+    </svg>
+    <code>class Surgeon : Doctor { private int operations; }</code> (השם והשכר ב-<code>Employee</code> כ-<code>protected</code>, וההתמחות ב-<code>Doctor</code> כ-<code>protected</code>, כדי ש-<code>Surgeon</code> תגיע אליהן אם תצטרך.)<br>
+    (ב) <code>is</code> מחזיר <code>true</code> לאותו סוג <b>ולכל מחלקה יורשת ממנו</b>. מנתח הוא גם רופא, ולכן <code>e is Doctor</code> נכון לו, והפעולה מחזירה <b>1</b> ולעולם אינה מגיעה לשורה השנייה. התיקון: בודקים קודם את המחלקה הספציפית ביותר:
+<pre>private int Rank(Employee e)
+{
+    if (e is Surgeon)
+        return 0;
+    if (e is Doctor)
+        return 1;
+    return 2;
+}</pre>
+    (ג)
+<pre>public int CountPlainDoctors()
+{
+    int c = 0;
+    int i = 0;
+    while (i &lt; count &amp;&amp; staff[i] is Doctor)
+    {
+        if (!(staff[i] is Surgeon))
+            c++;
+        i++;
+    }
+    return c;
+}</pre>
+    <span class="note">בגלל הסדר, כל הרופאים (מנתחים ואחרים) בתחילת המערך; אח ראשון פירושו שאין רופאים אחריו, ולכן עוצרים. מתאים גם פתרון שעובר על כל המערך עם התנאי <code>staff[i] is Doctor &amp;&amp; !(staff[i] is Surgeon)</code>, אבל הוא אינו מנצל את הסדר.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן שתי שאלות מעקב עם טבלה ריקה (6, 7), שאלת «הקוד תקין או לא תקין?», שאלת «מה הפעולה עושה?», שאלות כתיבה (4, 5, 8, 9, 10), ושתי שאלות רב־סעיפיות בסגנון הבחינה (שאלה 10 בבחינה: 4 ו-10). כל הסיפורים חדשים ואינם מהשקפים של השיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

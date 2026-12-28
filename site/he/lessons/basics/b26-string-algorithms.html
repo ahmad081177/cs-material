@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>אלגוריתמים על מחרוזות ועל מערכי מחרוזות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="26">
+<meta name="lesson:id" content="B26">
+<meta name="lesson:unit" content="basics-9">
+<meta name="lesson:summary" content="מעבר על מחרוזת תו אחר תו, בדיקת סוג התו (אות קטנה/גדולה/ספרה) ו־c - '0', ספירה בתנאי, בניית מחרוזת חדשה (היפוך, סינון, החלפת רישיות), השוואת שתי מחרוזות תא אחר תא, «בול ופגיעה» עם מערך ספירה, פלינדרום בשני אינדקסים, בדיקת כללי תבנית, וטיפול במערך מחרוזות ופעולה שמחזירה string[] חדש, עם שאלות בסגנון בחינה.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>אלגוריתמים על מחרוזות ועל מערכי מחרוזות</h1>
+  <div class="sub">תו אחר תו: בדיקה, ספירה, בנייה, השוואה, ו־<span class="en">string[]</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B26</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>משחק «בול ופגיעה» עם מילים</h2>
+  <p>המילה הסודית <code class="i">"melon"</code>, והשחקן ניחש <code class="i">"lemon"</code>:</p>
+  <div class="cols">
+    <div class="center"><div data-array="m,e,l,o,n" data-name="secret" data-hl="1,3,4"></div></div>
+    <div class="center"><div data-array="l,e,m,o,n" data-name="guess" data-hl="1,3,4"></div></div>
+  </div>
+  <ul>
+    <li class="fragment"><b>בול</b>: תו נכון במקום הנכון ← <b class="en">3</b> (<code class="i">e o n</code>).</li>
+    <li class="fragment"><b>פגיעה</b>: תו שקיים בסוד אבל במקום אחר ← <b class="en">2</b> (<code class="i">l m</code>).</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">היום</b>נכתוב פעולות שמחשבות את זה ועוד. זה בדיוק מה שנדרש בשאלון 899371 קיץ 2026 (שאלה 3).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">מעבר על מחרוזת, בדיקת סוג כל תו (אות קטנה, גדולה, ספרה) וחישוב ערך הספרה באמצעות <code class="i">c - '0'</code>.</li>
+    <li class="fragment">ספירה בתנאי, ובניית מחרוזת חדשה בלולאה (היפוך, סינון, החלפת רישיות).</li>
+    <li class="fragment">השוואת שתי מחרוזות תא אחר תא, וספירת התווים המשותפים עם <span class="term">מערך ספירה<span class="en">counting array</span></span>.</li>
+    <li class="fragment">בדיקת כללים: פלינדרום בשני אינדקסים, תבנית מתחלפת, אותיות עולות.</li>
+    <li class="fragment">כתיבת פעולה שמקבלת <code class="i">string[]</code> ומחזירה <code class="i">string[]</code> חדש בגודל המדויק.</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== LOOP + CHAR RANGES ========== -->
+<section class="slide">
+  <h2>מעבר על המחרוזת ובדיקת סוג התו</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2-4|5-6|7-8|9-10|11-12" data-caps="מחרוזת של 4 תווים|עוברים על האינדקסים 0 עד Length - 1 ולוקחים את התו c|אות קטנה: בין 'a' ל־'z'|אות גדולה: בין 'A' ל־'Z'|ספרה: בין '0' ל־'9'|כל השאר: תו אחר">
+string s = "Ab3!";
+for (int i = 0; i &lt; s.Length; i++)
+{
+    char c = s[i];
+    if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+        Console.WriteLine(c + " lower");
+    else if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')
+        Console.WriteLine(c + " upper");
+    else if (c &gt;= '0' &amp;&amp; c &lt;= '9')
+        Console.WriteLine(c + " digit");
+    else
+        Console.WriteLine(c + " other");
+}
+    </pre>
+    <div class="out fragment">A upper
+b lower
+3 digit
+! other</div>
+  </div>
+  <div class="callout fragment"><b class="h">למה זה עובד?</b>לכל תו יש מספר פנימי, והאותיות <code class="i">a…z</code> עוקבות, וכך גם <code class="i">A…Z</code> ו־<code class="i">0…9</code>. מספיקות שתי השוואות ו־<code class="i">&amp;&amp;</code>.</div>
+</section>
+
+<!-- 5 ========== DIGIT VALUE ========== -->
+<section class="slide">
+  <h2>ערך הספרה: <span class="en">c - '0'</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int SumDigits(string s)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if (c &gt;= '0' &amp;&amp; c &lt;= '9')
+            sum += c - '0';
+    }
+    return sum;
+}
+    </pre>
+    <div>
+      <p class="small">מעקב אחר <code class="i">SumDigits("a1b2c9")</code>:</p>
+      <table class="trace sm">
+        <tr><th>i</th><th>c</th><th>ספרה?</th><th>c - '0'</th><th>sum</th></tr>
+        <tr><td>0</td><td>a</td><td>false</td><td>—</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>true</td><td>1</td><td class="chg">1</td></tr>
+        <tr><td>2</td><td>b</td><td>false</td><td>—</td><td>1</td></tr>
+        <tr><td>3</td><td>2</td><td>true</td><td>2</td><td class="chg">3</td></tr>
+        <tr><td>4</td><td>c</td><td>false</td><td>—</td><td>3</td></tr>
+        <tr><td>5</td><td>9</td><td>true</td><td>9</td><td class="chg">12</td></tr>
+      </table>
+      <div class="out fragment">12</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">למה מחסירים '0'?</b>המספר הפנימי של <code class="i">'7'</code> הוא <code class="i">55</code> ושל <code class="i">'0'</code> הוא <code class="i">48</code>, ולכן <code class="i">'7' - '0' = 7</code>. בלי החיסור נקבל סכום של 55 במקום 7!</div>
+</section>
+
+<!-- 6 ========== COUNT BY CONDITION ========== -->
+<section class="slide">
+  <h2>ספירה בתנאי: שלושה מונים במעבר אחד <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void CountKinds(string s)
+{
+    int up = 0, low = 0, dig = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') up++;
+        else if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') low++;
+        else if (c &gt;= '0' &amp;&amp; c &lt;= '9') dig++;
+    }
+    Console.WriteLine(up + " " + low + " " + dig);
+}
+    </pre>
+    <div>
+      <p class="small"><code class="i">CountKinds("Ab12c!")</code></p>
+      <table class="trace sm">
+        <tr><th>i</th><th>c</th><th>up</th><th>low</th><th>dig</th></tr>
+        <tr><td>0</td><td>A</td><td class="chg">1</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>b</td><td>1</td><td class="chg">1</td><td>0</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>1</td><td class="chg">1</td></tr>
+        <tr><td>3</td><td>2</td><td>1</td><td>1</td><td class="chg">2</td></tr>
+        <tr><td>4</td><td>c</td><td>1</td><td class="chg">2</td><td>2</td></tr>
+        <tr><td>5</td><td>!</td><td>1</td><td>2</td><td>2</td></tr>
+      </table>
+      <div class="out fragment">1 2 2</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">התבנית</b>זו <b>תבנית המונה</b> מהשיעור על לולאות, ורק התנאי חדש. <code class="i">else if</code> מבטיח שכל תו נספר לכל היותר פעם אחת, ו־<code class="i">!</code> אינו נספר לעולם.</div>
+</section>
+
+<!-- 7 ========== BUILD: REVERSE ========== -->
+<section class="slide">
+  <h2>בניית מחרוזת חדשה: היפוך</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="3|4|5|6" data-caps="מתחילים ממחרוזת ריקה (כמו sum = 0)|עוברים מהאינדקס האחרון עד 0|מדביקים את התו בסוף res|מחזירים את המחרוזת החדשה">
+static string Reverse(string s)
+{
+    string res = "";
+    for (int i = s.Length - 1; i &gt;= 0; i--)
+        res = res + s[i];
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">מעקב אחר <code class="i">Reverse("abc")</code>:</p>
+      <table class="trace sm">
+        <tr><th>i</th><th>s[i]</th><th>res</th></tr>
+        <tr><td>2</td><td>c</td><td class="chg">"c"</td></tr>
+        <tr><td>1</td><td>b</td><td class="chg">"cb"</td></tr>
+        <tr><td>0</td><td>a</td><td class="chg">"cba"</td></tr>
+      </table>
+      <div class="out fragment">cba</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">דרך שנייה</b>עוברים מהתחלה ומדביקים ב<b>התחלה</b>: <code class="i">res = s[i] + res;</code> וגם היא נותנת <code class="i">"cba"</code>. ומה התוצאה של <code class="i">Reverse("")</code>? מחרוזת ריקה: הלולאה אינה רצה בכלל.</div>
+  <div class="callout ok fragment"><b class="h">המחרוזת אינה משתנה</b>אי אפשר לכתוב <code class="i">s[i] = 'x'</code>. לכן תמיד בונים מחרוזת <b>חדשה</b>.</div>
+</section>
+
+<!-- 8 ========== BUILD: FILTER + char+char ========== -->
+<section class="slide">
+  <h2>בניית מחרוזת: סינון (משאירים רק אותיות)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static string OnlyLetters(string s)
+{
+    string res = "";
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        if ((c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= 'A' &amp;&amp; c &lt;= 'Z'))
+            res = res + c;
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">OnlyLetters("R2-D2 c3po")</code></p>
+      <div class="out fragment">RDcpo</div>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">⚠ מלכודת: תו + תו = מספר!</b><code class="i">Console.WriteLine('a' + 'b');</code> מדפיסה <code class="i">195</code> (97 + 98), ואילו <code class="i">Console.WriteLine("" + 'a' + 'b');</code> מדפיסה <code class="i">ab</code>. מספיק שאחד האגפים יהיה <code class="i">string</code> כדי ש־<code class="i">+</code> יהיה שרשור.</div>
+</section>
+
+<!-- 9 ========== TOGGLE CASE ========== -->
+<section class="slide">
+  <h2>החלפת רישיות עם <span class="en">Substring</span> ו־<span class="en">ToUpper</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="6|7-8|9-10|11-12" data-caps="לוקחים את התו כמחרוזת של תו אחד|אות קטנה: מוסיפים אותה גדולה|אות גדולה: מוסיפים אותה קטנה|אחרת: כמו שהיא">
+static string Toggle(string s)
+{
+    string res = "";
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        string one = s.Substring(i, 1);
+        if (s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z')
+            res = res + one.ToUpper();
+        else if (s[i] &gt;= 'A' &amp;&amp; s[i] &lt;= 'Z')
+            res = res + one.ToLower();
+        else
+            res = res + one;
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">Toggle("Hi 5!")</code></p>
+      <div class="out fragment">hI 5!</div>
+      <p class="small fragment"><code class="i">Toggle("Hello World")</code></p>
+      <div class="out fragment">hELLO wORLD</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">למה Substring?</b><code class="i">ToUpper()</code> ו־<code class="i">ToLower()</code> הן פעולות על <b>מחרוזת</b> <code class="i">string</code>. לכן ממירים את התו למחרוזת של תו אחד: <code class="i">s.Substring(i, 1)</code>.</div>
+</section>
+
+<!-- 10 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר: בניית מחרוזת <span class="lvl l2">בינוני</span></h2>
+  <pre class="code sm">
+string s = "abcdef";
+string r = "";
+for (int i = 0; i &lt; s.Length; i += 2)
+    r = s[i] + r;
+Console.WriteLine(r);
+  </pre>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה יודפס?</div>
+    <button class="opt ltr">ace</button><button class="opt ltr">eca</button><button class="opt ltr">bdf</button><button class="opt">שגיאת קומפילציה: char + string</button>
+    <div class="why callout ok">האינדקסים 0, 2, 4 ← <code class="i">a c e</code>. כל תו מודבק ב<b>התחלה</b> של <code class="i">r</code>: <code class="i">"a"</code> ← <code class="i">"ca"</code> ← <code class="i">"eca"</code>. ו־<code class="i">char + string</code> מותר, והתוצאה <code class="i">string</code>.</div>
+  </div>
+</section>
+
+<!-- 11 ========== COMPARE POSITION BY POSITION ========== -->
+<section class="slide">
+  <h2>השוואת שתי מחרוזות תא אחר תא: «הבולים»</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int CountSame(string a, string b)
+{
+    int count = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] == b[i])
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <p class="small"><code class="i">CountSame("melon", "lemon")</code></p>
+      <table class="trace sm">
+        <tr><th>i</th><th>a[i]</th><th>b[i]</th><th>שוות?</th><th>count</th></tr>
+        <tr><td>0</td><td>m</td><td>l</td><td>false</td><td>0</td></tr>
+        <tr><td>1</td><td>e</td><td>e</td><td>true</td><td class="chg">1</td></tr>
+        <tr><td>2</td><td>l</td><td>m</td><td>false</td><td>1</td></tr>
+        <tr><td>3</td><td>o</td><td>o</td><td>true</td><td class="chg">2</td></tr>
+        <tr><td>4</td><td>n</td><td>n</td><td>true</td><td class="chg">3</td></tr>
+      </table>
+      <div class="out fragment">3</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מקרה קצה</b>הפעולה מניחה ששני האורכים שווים. <code class="i">CountSame("abc", "ab")</code> מסתיימת ב־<code class="i">IndexOutOfRangeException</code>. אם השאלה אינה מבטיחה זאת: עוברים עד אורך הקצרה.</div>
+</section>
+
+<!-- 12 ========== COMMON CHARS WITH COUNTING ARRAY ========== -->
+<section class="slide">
+  <h2>תווים משותפים: מערך ספירה בגודל 26 <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-4|5-6|7-8|9-11" data-caps="מערך ספירה לכל מחרוזת: תא לכל אות a…z|סופרים את אותיות a: האות c בתא c - 'a'|סופרים את אותיות b באותה דרך|לכל אות לוקחים את הקטן משתי הספירות ומסכמים">
+static int Common(string a, string b)
+{
+    int[] ca = new int[26];
+    int[] cb = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+        ca[a[i] - 'a']++;
+    for (int i = 0; i &lt; b.Length; i++)
+        cb[b[i] - 'a']++;
+    int sum = 0;
+    for (int k = 0; k &lt; 26; k++)
+        sum += Math.Min(ca[k], cb[k]);
+    return sum;
+}
+    </pre>
+    <div>
+      <p class="small">אותיות קטנות בלבד. דוגמה <code class="i">"apple"</code> ו־<code class="i">"plead"</code>:</p>
+      <table class="cmp small">
+        <tr><th>האות</th><th>ca</th><th>cb</th><th>Min</th></tr>
+        <tr class="fragment"><td>a</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr class="fragment"><td>p</td><td>2</td><td>1</td><td>1</td></tr>
+        <tr class="fragment"><td>l, e</td><td>1</td><td>1</td><td>1 + 1</td></tr>
+        <tr class="fragment"><td>d</td><td>0</td><td>1</td><td>0</td></tr>
+      </table>
+      <div class="out fragment">4</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">קשר למערך הספירה</b>האינדקס הוא האות: <code class="i">'a' - 'a' = 0</code>, <code class="i">'z' - 'a' = 25</code>. ו־<code class="i">Common("melon", "lemon")</code> מחזירה <code class="i">5</code>.</div>
+</section>
+
+<!-- 13 ========== BULLS AND HITS ========== -->
+<section class="slide">
+  <h2>מחברים את שתי הפעולות: בול ופגיעה</h2>
+  <pre class="code sm" data-walk="1|2|3|4" data-caps="הסוד והניחוש|בול: אותו תו באותו מקום|פגיעה: משותף אבל לא באותו מקום = המשותף − הבול|מדפיסים">
+string secret = "melon", guess = "lemon";
+int bulls = CountSame(secret, guess);
+int hits = Common(secret, guess) - bulls;
+Console.WriteLine(bulls + " bulls, " + hits + " hits");
+  </pre>
+  <div class="out fragment">3 bulls, 2 hits</div>
+  <p class="fragment">נחשו לפני הגילוי: <code class="i">"apple"</code> מול <code class="i">"plead"</code>, ואחר כך <code class="i">"hello"</code> מול <code class="i">"world"</code>.</p>
+  <div class="out fragment">0 bulls, 4 hits
+1 bulls, 1 hits</div>
+  <div class="callout ok fragment"><b class="h">למה מחסירים?</b>כל בול הוא גם תו משותף, ולכן <code class="i">Common</code> סופרת אותו. מחסירים אותו כדי לא לספור אותו פעמיים. ב־<code class="i">hello/world</code>: המשותף <code class="i">l o</code> (2), והבול <code class="i">l</code> באינדקס 3.</div>
+</section>
+
+<!-- 14 ========== PALINDROME ========== -->
+<section class="slide">
+  <h2>פלינדרום? שני אינדקסים מתקדמים לעבר האמצע</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static bool IsPalindrome(string s)
+{
+    int i = 0, j = s.Length - 1;
+    while (i &lt; j)
+    {
+        if (s[i] != s[j])
+            return false;
+        i++;
+        j--;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <div data-array="l,e,v,e,l" data-name="s" data-tags="0:i,4:j" data-size="sm"></div>
+      <table class="trace sm">
+        <tr><th>s</th><th>i</th><th>j</th><th>s[i]</th><th>s[j]</th><th>התוצאה</th></tr>
+        <tr><td>level</td><td>0</td><td>4</td><td>l</td><td>l</td><td>ממשיכים</td></tr>
+        <tr><td>level</td><td>1</td><td>3</td><td>e</td><td>e</td><td>ממשיכים</td></tr>
+        <tr><td>level</td><td>2</td><td>2</td><td colspan="2">i &lt; j שגוי</td><td class="chg">True</td></tr>
+        <tr><td>abca</td><td>0</td><td>3</td><td>a</td><td>a</td><td>ממשיכים</td></tr>
+        <tr><td>abca</td><td>1</td><td>2</td><td>b</td><td>c</td><td class="chg">False</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הרישיות חשובות</b><code class="i">IsPalindrome("Anna")</code> מחזירה <code class="i">False</code> כי <code class="i">'A' != 'a'</code>. הפתרון: <code class="i">IsPalindrome("Anna".ToLower())</code> מחזירה <code class="i">True</code>.</div>
+</section>
+
+<!-- 15 ========== PATTERN RULES ========== -->
+<section class="slide">
+  <h2>כללי תבנית: מתחלף ועולה <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">זוגי = אות קטנה, אי־זוגי = ספרה:</p>
+      <pre class="code xs">
+static bool IsAlternating(string s)
+{
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        char c = s[i];
+        bool letter = c &gt;= 'a' &amp;&amp; c &lt;= 'z';
+        bool digit = c &gt;= '0' &amp;&amp; c &lt;= '9';
+        if (i % 2 == 0 &amp;&amp; !letter) return false;
+        if (i % 2 == 1 &amp;&amp; !digit) return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment"><code class="i">"a1b2c"</code> ← <code class="i">True</code> · <code class="i">"a1bb2"</code> ← <code class="i">False</code> (אינדקס 3) · <code class="i">"1a"</code> ← <code class="i">False</code></div>
+    </div>
+    <div>
+      <p class="small">כל אות גדולה ממש מקודמתה:</p>
+      <pre class="code xs">
+static bool IsIncreasing(string s)
+{
+    for (int i = 1; i &lt; s.Length; i++)
+    {
+        if (s[i] &lt;= s[i - 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment"><code class="i">"adhz"</code> ← <code class="i">True</code> · <code class="i">"abba"</code> ← <code class="i">False</code> · <code class="i">""</code> ← <code class="i">True</code></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">תבנית «הכול»</b>בהפרה הראשונה של הכלל: <code class="i">return false</code>. רק אחרי הלולאה: <code class="i">return true</code>. (כמו <code class="i">IsSorted</code> במערכים.)</div>
+</section>
+
+<!-- 16 ========== string[]: COUNT + LONGEST ========== -->
+<section class="slide">
+  <h2>מערך מחרוזות: ספירה בתנאי והארוכה ביותר</h2>
+  <div data-array="sun,Moon,sky,Star,galaxy" data-name="words" data-size="sm"></div>
+  <div class="cols">
+    <pre class="code xs">
+static int CountCapital(string[] words)
+{
+    int count = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        char c = words[i][0];
+        if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z')
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <pre class="code xs">
+static string Longest(string[] words)
+{
+    string best = words[0];
+    for (int i = 1; i &lt; words.Length; i++)
+    {
+        if (words[i].Length &gt; best.Length)
+            best = words[i];
+    }
+    return best;
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">2</div>
+    <div class="out fragment">galaxy</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b><code class="i">words[i]</code> היא מחרוזת, ו־<code class="i">words[i][0]</code> הוא התו הראשון בה. <code class="i">&gt;</code> (ולא <code class="i">&gt;=</code>) משאירה את הארוכה <b>הראשונה</b> בשוויון: <code class="i">Star</code> אינה מחליפה את <code class="i">Moon</code>.</div>
+</section>
+
+<!-- 17 ========== RETURN NEW string[] ========== -->
+<section class="slide">
+  <h2>פעולה שמחזירה <span class="en">string[]</span>: סופרים ואז ממלאים <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs" data-walk="3-8|9|10-18|19" data-caps="מעבר 1: כמה מילים מקיימות את התנאי?|מערך חדש בגודל המדויק|מעבר 2: ממלאים, ו־k הוא אינדקס התא הבא ב־res|מחזירים את המערך החדש">
+static string[] WithChar(string[] words, char c)
+{
+    int count = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        if (words[i].IndexOf(c) != -1)
+            count++;
+    }
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        if (words[i].IndexOf(c) != -1)
+        {
+            res[k] = words[i];
+            k++;
+        }
+    }
+    return res;
+}
+    </pre>
+    <div class="center">
+      <p class="small"><code class="i">words</code> מהשקופית הקודמת:</p>
+      <pre class="code xs">
+string[] r = WithChar(words, 'a');
+Console.WriteLine(r.Length);
+foreach (string w in r)
+    Console.WriteLine(w);
+      </pre>
+      <div class="out fragment">2
+Star
+galaxy</div>
+      <div class="small fragment"><code class="i">WithChar(words, 'z').Length</code> ← <code class="i">0</code>: מערך ריק, תקין.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <table class="cmp small">
+    <tr><th>הטעות</th><th>מה קורה? / תיקון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] = 'X';</code></td><td>שגיאת קומפילציה: המחרוזת לקריאה בלבד. בונים מחרוזת חדשה.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (s[i] == "a")</code></td><td>שגיאת קומפילציה: תו מול מחרוזת. הנכון <code class="i">'a'</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">c &gt;= 'a' || c &lt;= 'z'</code></td><td>תמיד נכון! הטווח צריך <code class="i">&amp;&amp;</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (… i &lt;= s.Length …)</code></td><td>עם <code class="i">s = "hi"</code> ו־<code class="i">Console.Write(s[i])</code>: מדפיס <code class="i">hi</code> ואחר כך <code class="i">IndexOutOfRangeException</code>.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">sum += c;</code></td><td>מסכם את המספר הפנימי (55 עבור <code class="i">'7'</code>). הנכון <code class="i">sum += c - '0';</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new string[words.Length]</code></td><td>תאים שלא מולאו <code class="i">null</code>; <code class="i">res[1].Length</code> עליהם ← <code class="i">NullReferenceException</code>. סופרים קודם.</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== EXAM 1: TRACE + PURPOSE ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">מעקב + מטרה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">(א) הציגו מעקב אחר ביצוע <code class="i">Sod("aaabcc")</code>. (ב) מה הפעולה עושה? (ג) מה מחזירה <code class="i">Sod("abc")</code>? ומתי התוצאה קצרה מ־<code class="i">s</code>?</p>
+  <div class="cols">
+    <pre class="code xs">
+static string Sod(string s)
+{
+    string res = "";
+    int i = 0;
+    while (i &lt; s.Length)
+    {
+        char c = s[i];
+        int count = 0;
+        while (i &lt; s.Length &amp;&amp; s[i] == c)
+        {
+            count++;
+            i++;
+        }
+        res = res + c + count;
+    }
+    return res;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>c</th><th>count</th><th>i אחרי הפנימית</th><th>res</th></tr>
+        <tr><td>a</td><td>3</td><td>3</td><td>"a3"</td></tr>
+        <tr><td>b</td><td>1</td><td>4</td><td>"a3b1"</td></tr>
+        <tr><td>c</td><td>2</td><td>6</td><td>"a3b1c2"</td></tr>
+      </table>
+      <div class="small">(א) מחזירה <code class="i">"a3b1c2"</code>. (ב) דוחסת: כל קבוצת תווים עוקבים שווים נכתבת כתו + מספר החזרות. (ג) <code class="i">"a1b1c1"</code> ארוכה מהמקור! קצרה יותר רק עם חזרות ארוכות, למשל עשרה <code class="i">a</code> ← <code class="i">"a10"</code>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371 (ב), 2026, שאלה 6 (כללים על מחרוזות)</div>
+</section>
+
+<!-- 20 ========== EXAM 2: BULLS AND HITS ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתיבה</span> בול ופגיעה עם ספרות <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div class="small">
+      <p>הסוד והניחוש הם מחרוזות של 4 תווים, וכל תו הוא ספרה <code class="i">'0'…'9'</code>. כתבו פעולה <code class="i">Score(secret, guess)</code> שמחזירה <code class="i">bulls * 10 + hits</code>.</p>
+      <p><code class="i">("1234", "1243")</code> ← <code class="i">22</code><br>
+         <code class="i">("5678", "1234")</code> ← <code class="i">0</code><br>
+         <code class="i">("1122", "2211")</code> ← <code class="i">4</code></p>
+      <p class="muted">רמז: מערך ספירה בגודל 10, והאינדקס <code class="i">c - '0'</code>.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+static int Score(string secret, string guess)
+{
+    int bulls = 0;
+    int[] cs = new int[10];
+    int[] cg = new int[10];
+    for (int i = 0; i &lt; secret.Length; i++)
+    {
+        if (secret[i] == guess[i])
+            bulls++;
+        cs[secret[i] - '0']++;
+        cg[guess[i] - '0']++;
+    }
+    int common = 0;
+    for (int d = 0; d &lt; 10; d++)
+        common += Math.Min(cs[d], cg[d]);
+    return bulls * 10 + (common - bulls);
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 3 (השוואת שתי מחרוזות תא אחר תא)</div>
+</section>
+
+<!-- 21 ========== EXAM 3: RETURN string[] ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 3 <span class="tag">כתיבה</span> מערך מחרוזות חדש <span class="lvl l3">קשה</span></h2>
+  <p class="small">קוד תקין: אורכו 4, שתי אותיות גדולות ואחריהן שתי ספרות. ממשו <code class="i">IsValid(s)</code> ואז <code class="i">ValidCodes(codes)</code> שמחזירה מערך חדש עם הקודים התקינים בלבד, בגודל מדויק. דוגמה: <code class="i">{"AB12", "ab12", "XY9", "QR77", "Z1Z1"}</code> ← <code class="i">{"AB12", "QR77"}</code></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static bool IsValid(string s)
+{
+    if (s.Length != 4)
+        return false;
+    for (int i = 0; i &lt; 2; i++)
+        if (s[i] &lt; 'A' || s[i] &gt; 'Z')
+            return false;
+    for (int i = 2; i &lt; 4; i++)
+        if (s[i] &lt; '0' || s[i] &gt; '9')
+            return false;
+    return true;
+}
+      </pre>
+      <pre class="code xxs">
+static string[] ValidCodes(string[] codes)
+{
+    int count = 0;
+    for (int i = 0; i &lt; codes.Length; i++)
+        if (IsValid(codes[i]))
+            count++;
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; codes.Length; i++)
+        if (IsValid(codes[i]))
+        {
+            res[k] = codes[i];
+            k++;
+        }
+    return res;
+}
+      </pre>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371 (ב), 2026, שאלה 4 (פעולה שמחזירה string[]) ובחינות כיתה י׳ (בדיקת טווח תווים)</div>
+</section>
+
+<!-- 22 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>חידון קצר: תו ומספר <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה מדפיסה <code class="i">Console.WriteLine("abc"[1] + 1);</code> ?</div>
+    <button class="opt ltr">b1</button><button class="opt ltr">c</button><button class="opt ltr">99</button><button class="opt">שגיאת קומפילציה</button>
+    <div class="why callout ok"><code class="i">"abc"[1]</code> הוא התו <code class="i">'b'</code> (מספרו 98). תו + מספר שלם = מספר שלם, ולכן מודפס <code class="i">99</code>. אין <code class="i">string</code> בביטוי, ולכן אין שרשור.</div>
+  </div>
+</section>
+
+<!-- 23 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>המעבר: <code class="i">for (int i = 0; i &lt; s.Length; i++)</code> ו־<code class="i">char c = s[i];</code></li>
+    <li>סוג התו לפי טווח: <code class="i">c &gt;= 'a' &amp;&amp; c &lt;= 'z'</code>; ערך הספרה <code class="i">c - '0'</code>; אינדקס האות <code class="i">c - 'a'</code>.</li>
+    <li>מחרוזת חדשה: מתחילים מ־<code class="i">""</code> ומדביקים. להחלפת רישיות: <code class="i">s.Substring(i, 1).ToUpper()</code>. היזהרו מ־<code class="i">'a' + 'b'</code>.</li>
+    <li>שתי מחרוזות: תא אחר תא לבול, מערך ספירה ו־<code class="i">Math.Min</code> למשותף; פלינדרום בשני אינדקסים <code class="i">i</code> ו־<code class="i">j</code>.</li>
+    <li>פעולה שמחזירה <code class="i">string[]</code>: סופרים ← <code class="i">new string[count]</code> ← ממלאים עם האינדקס <code class="i">k</code> ← מחזירים.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <p>דף עבודה: <a href="../../homework/b26-homework.html">b26-homework.html</a> (10 שאלות, הפתרונות מאחורי הכפתור «הצג פתרון»):</p>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> מעקב: ספירת אותיות גדולות וקטנות.</li>
+    <li><span class="lvl l1">קל</span> <code class="i">CountVowels</code>.</li>
+    <li><span class="lvl l1">קל</span> ערכי ביטויים: <code class="i">s[1] - '0'</code>, תו + תו…</li>
+    <li><span class="lvl l2">בינוני</span> מעקב אחר <code class="i">Mix</code>: השוואת שתי מחרוזות תא אחר תא.</li>
+    <li><span class="lvl l2">בינוני</span> מה הפעולה <code class="i">Foo</code> עושה?</li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">TitleCase</code>: אות גדולה בתחילת כל מילה.</li>
+    <li><span class="lvl l2">בינוני</span> ספירת מילים שמתחילות ומסתיימות באותה אות.</li>
+    <li><span class="lvl l3">קשה</span> <code class="i">StrongOnly</code>: מחזירה <code class="i">string[]</code> עם הסיסמאות החזקות.</li>
+    <li><span class="lvl l3">קשה</span> <code class="i">MostCommon</code>: האות השכיחה ביותר (מערך ספירה).</li>
+    <li><span class="lvl l4">אתגר</span> <code class="i">IsRotation</code>: האם מחרוזת היא סיבוב של מחרוזת אחרת?</li>
+  </ol>
+</section>
+
+</body>
+</html>

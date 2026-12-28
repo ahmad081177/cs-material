@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>תור Queue</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="7">
+<meta name="lesson:id" content="D07">
+<meta name="lesson:unit" content="ds-3">
+<meta name="lesson:summary" content="תור Queue: הראשון שנכנס הוא הראשון שיוצא (FIFO). הפעולות Insert ו־Remove ו־Head ו־IsEmpty, חריגה בתור ריק, תחבולת הסיבוב q.Insert(q.Remove()), ומעקב אחר לולאות על תור בסגנון הבחינה וסיבוכיותן.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>התור</h1>
+  <div class="sub"><span class="en">Queue&lt;T&gt;</span>: הראשון שנכנס הוא הראשון שיוצא</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D07</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>עומדים בתור במאפייה</h2>
+  <ul>
+    <li class="fragment">מי שהגיע <b>ראשון</b> מקבל שירות <b>ראשון</b>. והבא החדש עומד ב<b>סוף</b> התור.</li>
+    <li class="fragment">אותו דבר: משימות מדפסת, הודעות ברשת, שיחות במוקד שירות.</li>
+    <li class="fragment">השוו למחסנית (D06): שם מגיעים אל <b>החדש ביותר</b>, וכאן אל <b>הוותיק ביותר</b>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הרעיון</b><span class="term">תור<span class="en">Queue</span></span> מוסיף מקצה אחד (סוף התור) ומוציא מהקצה האחר (הראש). והוא «הוגן»: אף אחד אינו עוקף אחרים.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הסבר כלל <b>FIFO</b> וציור התור (הראש משמאל וסוף התור מימין) אחרי כל פעולה.</li>
+    <li class="fragment">שימוש ב־<code class="i">Insert, Remove, Head, IsEmpty</code> ומעקב אחר תוכן התור.</li>
+    <li class="fragment">הימנעות משגיאה בתור ריק, והבנת «תחבולת הסיבוב» <code class="i">q.Insert(q.Remove())</code>.</li>
+    <li class="fragment">כתיבת פעולות על תור שמשאירות אותו כפי שהוא (גודל, העתקה, האיבר הגדול ביותר, ספירה).</li>
+    <li class="fragment">מעקב אחר פעולה מסתורית על תור (בסגנון הבחינה), וציון מטרתה וסיבוכיותה.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>מהו תור?</h2>
+</section>
+
+<!-- 5 ========== FIFO ========== -->
+<section class="slide">
+  <h2>התור: <span class="en">FIFO</span></h2>
+  <div class="callout"><b class="h">הגדרה</b><span class="term">תור<span class="en">Queue</span></span> הוא אוסף איברים מסודר: מוסיפים ב<b>סוף התור</b> (Tail) ומוציאים וקוראים מה<b>ראש</b> (Head).</div>
+  <div class="center"><div data-queue="5,8,3" data-name="q"></div></div>
+  <ul>
+    <li class="fragment"><b>FIFO</b> = First In, First Out: הראשון שנכנס הוא הראשון שיוצא.</li>
+    <li class="fragment">האיבר 5 נכנס ראשון ולכן הוא בראש, והאיבר 3 נכנס אחרון ולכן הוא בסוף התור.</li>
+    <li class="fragment">בציורי הבחינה: <b>הראש משמאל וסוף התור מימין</b>, כמו שאנו קוראים מספרים.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== API ========== -->
+<section class="slide">
+  <h2>פעולות התור <span class="en">Queue&lt;T&gt;</span></h2>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>מה הפעולה עושה?</th><th>מה היא מחזירה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Queue&lt;int&gt; q = new Queue&lt;int&gt;();</code></td><td>יוצרת תור ריק</td><td>—</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.IsEmpty()</code></td><td>האם התור ריק?</td><td class="ltr"><code class="i">bool</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Insert(v)</code></td><td>מניחה את <code class="i">v</code> ב<b>סוף התור</b></td><td>כלום (<code class="i">void</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Remove()</code></td><td><b>מוציאה</b> את האיבר שבראש ומוחקת אותו</td><td>ערך האיבר</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q.Head()</code></td><td><b>קוראת</b> את האיבר שבראש בלי למחוק אותו</td><td>ערך האיבר</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">השם</b><code class="i">Insert</code> כאן פירושה «הנח בסוף התור» (ולא בכל מקום). ו־<code class="i">Remove</code> פירושה «הוצא את הראש». אין פעולה שקוראת את סוף התור או את הגודל.</div>
+</section>
+
+<!-- 7 ========== FIRST INSERT ========== -->
+<section class="slide">
+  <h2>צעד אחר צעד: היצירה ו־<span class="en">Insert</span></h2>
+  <pre class="code" data-walk="1|2|3|4" data-caps="תור ריק של מספרים שלמים|IsEmpty מחזירה true|Insert(5): 5 הוא הראשון ולכן הוא גם הראש וגם סוף התור|Insert(8): 8 עומד אחרי 5 בסוף התור">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+Console.WriteLine(q.IsEmpty());
+q.Insert(5);
+q.Insert(8);
+  </pre>
+  <div class="cols">
+    <div class="out fragment">True</div>
+    <div class="center fragment"><div data-queue="5,8" data-name="q"></div></div>
+  </div>
+</section>
+
+<!-- 8 ========== INSERT STATES ========== -->
+<section class="slide enrich">
+  <h2><span class="en">Insert</span>: מצב התור אחרי כל הוראה <span class="tag">העשרה</span></h2>
+  <p class="small">התחלנו מתור ריק. עקבו באופן חזותי:</p>
+  <div class="cols c3">
+    <div class="center fragment"><code class="i">q.Insert(5);</code><div data-queue="5" data-name="q"></div></div>
+    <div class="center fragment"><code class="i">q.Insert(8);</code><div data-queue="5,8" data-name="q"></div></div>
+    <div class="center fragment"><code class="i">q.Insert(3);</code><div data-queue="5,8,3" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הערה</b>כל <code class="i">Insert</code> מוסיף בסוף התור. הראש אינו משתנה אלא אם התור היה ריק.</div>
+</section>
+
+<!-- 9 ========== REMOVE STATES ========== -->
+<section class="slide">
+  <h2><span class="en">Remove</span>: מוציאה את האיבר שבראש ומחזירה אותו</h2>
+  <p class="small">מתחילים מהתור <code class="i">5, 8, 3</code> (הראש 5):</p>
+  <div class="cols c3">
+    <div class="center"><code class="i">&nbsp;</code><div data-queue="5,8,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="ltr small"><code class="i">q.Remove()</code> returns <b>5</b></div><div data-queue="8,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="ltr small"><code class="i">q.Remove()</code> returns <b>8</b></div><div data-queue="3" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הסדר נשמר</b>נכנסו 5 ואז 8 ואז 3, ויצאו 5 ואז 8: <b>אותו</b> סדר כניסה (הפוך ממחסנית).</div>
+</section>
+
+<!-- 10 ========== HEAD VS REMOVE ========== -->
+<section class="slide">
+  <h2><span class="en">Head</span> או <span class="en">Remove</span>?</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-2|3|4-5" data-caps="תור: 5 ואז 8 ואז 3 (הראש 5)|Head קוראת 5 בלי למחוק: התור כפי שהיה|Remove מחזירה 5 ומוחקת: 8 הפך לראש">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+q.Insert(5); q.Insert(8); q.Insert(3);
+Console.WriteLine(q.Head());
+Console.WriteLine(q.Remove());
+Console.WriteLine(q.Head());
+    </pre>
+    <div>
+      <div class="out fragment">5
+5
+8</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">ההבדל</b><code class="i">Head()</code> «רק מסתכלת», <code class="i">Remove()</code> «לוקחת». שתי קריאות רצופות ל־<code class="i">Remove()</code> מוציאות שני איברים.</div>
+</section>
+
+<!-- 11 ========== TRACE SEQUENCE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר סדרת הוראות <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+q.Insert(4);
+q.Insert(7);
+int a = q.Remove();
+q.Insert(a * 2);
+q.Insert(q.Head() + 1);
+int b = q.Remove() + q.Remove();
+    </pre>
+    <table class="trace sm">
+      <tr><th>השורה</th><th>התור (הראש ← סוף התור)</th><th>a</th><th>b</th></tr>
+      <tr><td>3</td><td class="ltr">4, 7</td><td>–</td><td>–</td></tr>
+      <tr><td>4</td><td class="ltr">7</td><td class="chg">4</td><td>–</td></tr>
+      <tr><td>5</td><td class="ltr">7, 8</td><td>4</td><td>–</td></tr>
+      <tr><td>6</td><td class="ltr">7, 8, 8</td><td>4</td><td>–</td></tr>
+      <tr><td>7</td><td class="ltr">8</td><td>4</td><td class="chg">15</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב לשורה 6</b><code class="i">q.Head()</code> = 7 ולכן הוספנו 8 (בלי למחוק את הראש). בשורה 7 יצאו 7 ואז 8: הסכום 15, ונשאר השמונה השני.</div>
+</section>
+
+<!-- T1 ========== TRACE BY DRAWING ========== -->
+<section class="slide enrich">
+  <h2>עקבו בציור: שלוש תוכניות קצרות <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ציירו את התור (הראש משמאל) אחרי כל הוראה, <b>בלי להריץ</b>. ואז פתחו את התשובה.</p>
+  <div class="cols c3">
+    <div>
+      <pre class="code xxs">
+Queue&lt;int&gt; a = new Queue&lt;int&gt;();
+Queue&lt;int&gt; b = new Queue&lt;int&gt;();
+a.Insert(20);
+a.Insert(7);
+b.Insert(a.Head());
+a.Insert(a.Remove() * a.Remove());
+if (a.Head() &gt; 100)
+    b.Insert(a.Remove());
+      </pre>
+      <div class="out fragment">a = []   b = [20,140]</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+Queue&lt;int&gt; z = new Queue&lt;int&gt;();
+for (int i = 1; i &lt;= 7; i++)
+    z.Insert(i * 10);
+for (int i = 1; i &lt;= 3; i++)
+    z.Insert(z.Remove());
+Console.WriteLine(z);
+      </pre>
+      <div class="out fragment">[40,50,60,70,10,20,30]</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+Queue&lt;string&gt; s1 = new Queue&lt;string&gt;();
+Queue&lt;string&gt; s2 = new Queue&lt;string&gt;();
+s1.Insert("ab");
+s1.Insert("cd");
+s2.Insert(s1.Remove());
+s1.Insert(s2.Head() + s1.Head());
+s2.Insert(s1.Remove() + "!");
+      </pre>
+      <div class="out fragment">s1 = [abcd]   s2 = [ab,cd!]</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">שלושה הרגלים</b><span class="small">(1) הביטוי <code class="i" dir="ltr">a.Remove() * a.Remove()</code> מתבצע משמאל לימין. (2) הלולאה השנייה מסובבת 3 פעמים בלבד. (3) <code class="i" dir="ltr">Head</code> אינה מוציאה, <code class="i" dir="ltr">Remove</code> מוציאה. (הרצה בפועל של כל התוכניות)</span></div>
+</section>
+
+<!-- 12 ========== EXCEPTION ========== -->
+<section class="slide enrich">
+  <h2>שגיאה: <span class="en">Remove</span> על תור ריק <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3" data-caps="תור ריק|IsEmpty מחזירה true|Remove: אין איבר להוציא!">
+Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+Console.WriteLine(q.IsEmpty());
+Console.WriteLine(q.Remove());
+    </pre>
+    <div class="out fragment">True
+Unhandled exception. System.InvalidOperationException: Queue is empty</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">חריגה בזמן ריצה</b>התוכנית נעצרת. כך גם עם <code class="i">Head()</code> על תור ריק. (נוסח ההודעה תלוי בספרייה.)</div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>לפני כל <code class="i">Remove</code> או <code class="i">Head</code> ודאו שהתור <b>אינו ריק</b>.</div>
+</section>
+
+<!-- 13 ========== GUARD + GENERICS ========== -->
+<section class="slide">
+  <h2>השומר <span class="en">IsEmpty</span> והתבניות הכלליות</h2>
+  <div class="cols">
+    <pre class="code sm">
+if (!q.IsEmpty())
+    Console.WriteLine(q.Head());
+
+while (!q.IsEmpty())
+{
+    q.Remove();
+}
+
+Queue&lt;string&gt; names = new Queue&lt;string&gt;();
+names.Insert("Sara");
+names.Insert("Omar");
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment"><code class="i">while (!q.IsEmpty())</code>: תבנית ריקון התור.</li>
+        <li class="fragment">תור אחד = טיפוס אחד בין <code class="i">&lt; &gt;</code>: <code class="i">Queue&lt;int&gt;</code> או <code class="i">Queue&lt;string&gt;</code>.</li>
+        <li class="fragment">הרצה בפועל: <code class="i">names.Head()</code> ← <code class="i">Sara</code> , ו־<code class="i">names.Remove()</code> ← <code class="i">Sara</code> , ואז <code class="i">names.Head()</code> ← <code class="i">Omar</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>תבניות הבחינה על תור</h2>
+</section>
+
+<!-- 15 ========== PRINT ========== -->
+<section class="slide">
+  <h2>תבנית 1: סריקה על ידי ריקון התור</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2-5|6" data-caps="Print מקבלת תור|כל עוד אינו ריק: מוציאים את הראש ומדפיסים אותו|שורה חדשה">
+static void Print(Queue&lt;int&gt; q)
+{
+    while (!q.IsEmpty())
+    {
+        Console.Write(q.Remove() + " ");
+    }
+    Console.WriteLine();
+}
+    </pre>
+    <div>
+      <p class="small">על תור <code class="i">4, 7, 2, 9</code> (הראש 4):</p>
+      <div class="out fragment">4 7 2 9</div>
+      <p class="small fragment">מודפסת בסדר הכניסה (מהראש לסוף התור). והתור אחר כך <b>ריק</b>!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== SUM TRACE ========== -->
+<section class="slide enrich">
+  <h2>תבנית 2: סכום איברי התור <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Sum(Queue&lt;int&gt; q)
+{
+    int sum = 0;
+    while (!q.IsEmpty())
+        sum += q.Remove();
+    return sum;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>התור לפני</th><th>Remove</th><th>sum</th></tr>
+      <tr><td class="ltr">4, 7, 2, 9</td><td>4</td><td class="chg">4</td></tr>
+      <tr><td class="ltr">7, 2, 9</td><td>7</td><td class="chg">11</td></tr>
+      <tr><td class="ltr">2, 9</td><td>2</td><td class="chg">13</td></tr>
+      <tr><td class="ltr">9</td><td>9</td><td class="chg">22</td></tr>
+      <tr><td>ריק</td><td>–</td><td>22</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">התוצאה</b><code class="i">Sum</code> מחזירה <b class="en">22</b> (הרצה בפועל). כמו במחסנית, אבל כאן הסדר הוא סדר הכניסה, ואחרי הקריאה התור <b>ריק</b>.</div>
+</section>
+
+<!-- 17 ========== ROTATE ========== -->
+<section class="slide">
+  <h2>תחבולת הסיבוב: <span class="en">q.Insert(q.Remove())</span></h2>
+  <pre class="code sm">
+q.Insert(q.Remove());   // move the head to the tail
+  </pre>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small">התחלה</div><div data-queue="1,2,3" data-name="q"></div></div>
+    <div class="center fragment"><div class="small">סיבוב 1</div><div data-queue="2,3,1" data-name="q"></div></div>
+    <div class="center fragment"><div class="small">סיבוב 2</div><div data-queue="3,1,2" data-name="q"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">התועלת</b>עוברים על כל האיברים ואיננו מאבדים אף איבר. אחרי <code class="i">n</code> סיבובים התור חוזר להיות כפי שהיה (הרצה בפועל: אחרי 3 סיבובים <code class="i">1, 2, 3</code>). זו התחבולה החשובה ביותר בשאלות על תור!</div>
+</section>
+
+<!-- 18 ========== TRANSFER PRESERVES ========== -->
+<section class="slide">
+  <h2>העברה בין שני תורים שומרת על הסדר</h2>
+  <p class="small">מעבירים מ־<code class="i">src</code> אל <code class="i">dst</code> בחזרה: <code class="i">dst.Insert(src.Remove())</code></p>
+  <div class="cols c3">
+    <div class="center fragment"><div class="small">התחלה</div><div data-queue="1,2,3" data-name="src"></div></div>
+    <div class="center fragment"><div class="small">אחרי העברת שני איברים</div><div data-queue="3" data-name="src"></div><div data-queue="1,2" data-name="dst"></div></div>
+    <div class="center fragment"><div class="small">הסוף</div><div data-queue="1,2,3" data-name="dst"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">ההבדל ממחסנית (D06)</b>העברה בין שתי מחסניות <b>הופכת</b>, ואילו העברה בין שני תורים משאירה את הסדר. לכן העברה אחת מספיקה לשחזור.</div>
+</section>
+
+<!-- 19 ========== SIZE + COPY ========== -->
+<section class="slide">
+  <h2>דוגמה: גודל התור והעתקתו</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+    </pre>
+    <pre class="code xxs">
+static Queue&lt;int&gt; Copy(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; c = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        t.Insert(x);
+        c.Insert(x);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">תוצאות הרצה</b><code class="i">Size</code> על <code class="i">3, 1, 3, 3, 2</code> ← <b class="en">5</b> והתור כפי שהיה. ו־<code class="i">Copy</code> על <code class="i">6, 2, 9, 4</code> ואז <code class="i">c.Insert(100)</code> נותנת <code class="i">6, 2, 9, 4, 100</code> בעוד שהמקור <code class="i">6, 2, 9, 4</code>.</div>
+</section>
+
+<!-- 20 ========== COUNT/MAX BY ROTATION ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: ספירה והאיבר הגדול ביותר בסיבוב <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int CountVal(Queue&lt;int&gt; q, int v)
+{
+    int n = Size(q);
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x == v) c++;
+        q.Insert(x);
+    }
+    return c;
+}
+    </pre>
+    <pre class="code xs">
+static int Max(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int m = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &gt; m) m = x;
+        q.Insert(x);
+    }
+    return m;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">התבנית</b>קודם יודעים את <code class="i">n</code>, ואז מסובבים <code class="i">n</code> פעמים: כל איבר עובר בראש פעם אחת וכולם חוזרים למקומם. תוצאות הרצה: ספירת 3 ב־<code class="i">3,1,3,3,2</code> ← <b class="en">3</b>, והאיבר הגדול ביותר ב־<code class="i">6,2,9,4</code> ← <b class="en">9</b>.</div>
+</section>
+
+<!-- 21 ========== REFERENCE ========== -->
+<section class="slide enrich">
+  <h2>גם התור מועבר כהפניה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Change(Queue&lt;int&gt; q)
+{
+    q.Insert(99);
+}
+// in Main:
+Queue&lt;int&gt; z = new Queue&lt;int&gt;();
+z.Insert(1); z.Insert(2);
+Change(z);
+    </pre>
+    <div>
+      <div class="center fragment"><div data-queue="1,2,99" data-name="z"></div></div>
+      <p class="small fragment">הרצה בפועל: אחרי <code class="i">Change(z)</code> <code class="i">z</code> מכיל 99.</p>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מסקנה</b>פעולה שמרוקנת את התור שהועבר אליה מרוקנת את תור הקוראת עצמה. שחזרו אותו (בעותק עזר או בסיבוב) אלא אם השאלה אומרת אחרת.</div>
+</section>
+
+<!-- U1 ========== TOOLBOX PRINT ========== -->
+<section class="slide enrich">
+  <h2>כלי תור (1): הדפסה תוך שמירה על התור <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void Print(Queue&lt;int&gt; que)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    while (!que.IsEmpty())
+    {
+        Console.Write(que.Head() + "-&gt;");
+        tmp.Insert(que.Remove());
+    }
+    while (!tmp.IsEmpty())
+        que.Insert(tmp.Remove());
+    Console.WriteLine();
+}
+    </pre>
+    <pre class="code xxs">
+static void PrintReverse(Queue&lt;int&gt; que)
+{
+    Stack&lt;int&gt; s1 = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; s2 = new Stack&lt;int&gt;();
+    while (!que.IsEmpty())
+        s1.Push(que.Remove());
+    while (!s1.IsEmpty())
+    {
+        Console.Write(s1.Top() + "-&gt;");
+        s2.Push(s1.Pop());
+    }
+    while (!s2.IsEmpty())
+        que.Insert(s2.Pop());
+    Console.WriteLine();
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">על התור <code class="i" dir="ltr">4, 7, 2, 9</code> (הרצה בפועל): <code class="i" dir="ltr">Print</code> מדפיסה <code class="i" dir="ltr">4-&gt;7-&gt;2-&gt;9-&gt;</code> ו־<code class="i" dir="ltr">PrintReverse</code> מדפיסה <code class="i" dir="ltr">9-&gt;2-&gt;7-&gt;4-&gt;</code> והתור נשאר כפי שהיה. עם <b>מחסנית אחת</b> התור מתהפך (<code class="i" dir="ltr">9, 2, 7, 4</code>), ולכן הופכים פעמיים.</span></div>
+</section>
+
+<!-- U2 ========== TOOLBOX LAST / REMOVELAST ========== -->
+<section class="slide enrich">
+  <h2>כלי תור (2): האיבר האחרון ומחיקתו <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Last(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int last = -1;
+    while (!q.IsEmpty())
+    {
+        last = q.Remove();
+        tmp.Insert(last);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return last;
+}
+    </pre>
+    <pre class="code xxs">
+static int RemoveLast(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int last = -1;
+    while (!q.IsEmpty())
+    {
+        last = q.Remove();
+        tmp.Insert(last);
+    }
+    while (!tmp.IsEmpty())
+    {
+        int x = tmp.Remove();
+        if (!tmp.IsEmpty()) q.Insert(x);
+    }
+    return last;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">על <code class="i" dir="ltr">4, 7, 2, 9</code>: <code class="i" dir="ltr">Last</code> מחזירה 9 והתור כפי שהוא; <code class="i" dir="ltr">RemoveLast</code> מחזירה 9 והתור הופך <code class="i" dir="ltr">4, 7, 2</code>. תור ריק: שתיהן מחזירות <code class="i" dir="ltr">-1</code> (האיברים אינם שליליים). התחבולה: אם <code class="i" dir="ltr">tmp</code> ריק אחרי <code class="i" dir="ltr">Remove</code> זה האיבר האחרון ולא מחזירים אותו.</span></div>
+</section>
+
+<!-- U3 ========== AVERAGE + PRIMES ========== -->
+<section class="slide enrich">
+  <h2>שמרו על התור: ממוצע הזוגיים ומספר הראשוניים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static double AverageEven(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int sum = 0, count = 0;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x % 2 == 0) { sum += x; count++; }
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    if (count == 0) return 0;
+    return (double)sum / count;
+}
+    </pre>
+    <pre class="code xxs">
+// IsPrime(int n): see B13
+static int CountPrimes(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (IsPrime(x)) c++;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">הרצה בפועל: <code class="i" dir="ltr">AverageEven</code> על <code class="i" dir="ltr">4,7,2,9,6</code> מחזירה <b class="en">4</b>, ועל <code class="i" dir="ltr">3,5</code> (בלי זוגי) מחזירה <b class="en">0</b> במקום חילוק באפס. <code class="i" dir="ltr">CountPrimes</code> על <code class="i" dir="ltr">49,48,7,280,11,1240,15</code> מחזירה <b class="en">2</b>. שתיהן <code class="i" dir="ltr">O(n)</code>.</span></div>
+</section>
+
+<!-- U4 ========== EXISTS + UNIQUE ========== -->
+<section class="slide">
+  <h2>הסרת כפילויות: <span class="en">Unique</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool Exists(Queue&lt;int&gt; q, int v)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool found = false;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x == v) found = true;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return found;
+}
+    </pre>
+    <pre class="code xxs">
+static void Unique(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (!Exists(res, x))
+            res.Insert(x);
+    }
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="center fragment"><div data-queue="1,2,3,2,4,3" data-name="q"></div><div class="tiny">לפני</div></div>
+    <div class="center fragment"><div data-queue="1,2,3,4" data-name="q"></div><div class="tiny">אחרי <code class="i" dir="ltr">Unique</code> (ההופעה הראשונה נשארת) · הסיבוכיות <code class="i" dir="ltr">O(n²)</code></div></div>
+  </div>
+</section>
+
+<!-- U5 ========== SORTED ========== -->
+<section class="slide enrich">
+  <h2>תור ממוין בסדר יורד: הכנסה ובדיקה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void InsertSorted(Queue&lt;int&gt; q, int val)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty() &amp;&amp; val &lt; q.Head())
+        res.Insert(q.Remove());
+    res.Insert(val);
+    while (!q.IsEmpty())
+        res.Insert(q.Remove());
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsDescending(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool ok = true;
+    int prev = int.MaxValue;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &gt;= prev) ok = false;
+        prev = x;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return ok;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><span class="small">הגדול בראש. על <code class="i" dir="ltr">13,8,7,2,0</code>: הכנסת 6 נותנת <code class="i" dir="ltr">13,8,7,6,2,0</code>, והכנסת 14 נותנת <code class="i" dir="ltr">14,13,8,7,2,0</code>. ו־<code class="i" dir="ltr">IsDescending</code> מחזירה <code class="i" dir="ltr">true</code> עבור <code class="i" dir="ltr">13,8,7,2,0</code> ועבור הריק, ו־<code class="i" dir="ltr">false</code> עבור <code class="i" dir="ltr">13,8,8,2</code> (שוויון אסור).</span></div>
+</section>
+
+<!-- 22 ========== SECTION 3 ========== -->
+<section class="slide section enrich">
+  <div class="num">3</div>
+  <h2>מעקב אחר לולאה על תור <span class="tag">העשרה</span></h2>
+</section>
+
+<!-- 23 ========== MMM CODE ========== -->
+<section class="slide">
+  <h2>פעולה מסתורית <span class="en">Mmm</span> (בסגנון הבחינה)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+static int Mmm(Queue&lt;int&gt; q, int z)
+{
+    int num = 0, y = 0;
+    while (q.Head() &gt; 0)
+    {
+        int x = q.Remove();
+        if (x % z == 0) num++;
+        else y = y + x;
+        q.Insert(x);
+    }
+    return num + y;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>שלב 1:</b> עקבו אחר דוגמה קטנה.</li>
+        <li class="fragment"><b>שלב 2:</b> נחשו את המטרה.</li>
+        <li class="fragment"><b>שלב 3:</b> נסו מקרה קצה.</li>
+      </ul>
+      <div class="callout fragment small"><b class="h">שימו לב</b>שורה 9 מחזירה את <code class="i">x</code> לסוף התור: <b>סיבוב</b>. והלולאה נעצרת כשהראש נעשה <b>לא חיובי</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 ========== MMM TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר <span class="en">Mmm</span>: התור <code class="i">3, 4, 6, -1, 5</code> ו־<code class="i">z = 3</code> <span class="tag">העשרה</span></h2>
+  <table class="trace">
+    <tr><th>x</th><th>x % z == 0</th><th>num</th><th>y</th><th>התור אחרי הסיבוב</th><th>Head</th></tr>
+    <tr><td>–</td><td>–</td><td>0</td><td>0</td><td class="ltr">3, 4, 6, -1, 5</td><td>3</td></tr>
+    <tr><td>3</td><td>true</td><td class="chg">1</td><td>0</td><td class="ltr">4, 6, -1, 5, 3</td><td>4</td></tr>
+    <tr><td>4</td><td>false</td><td>1</td><td class="chg">4</td><td class="ltr">6, -1, 5, 3, 4</td><td>6</td></tr>
+    <tr><td>6</td><td>true</td><td class="chg">2</td><td>4</td><td class="ltr">-1, 5, 3, 4, 6</td><td>-1</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">התוצאה</b>התנאי <code class="i">Head() &gt; 0</code> הפך שגוי ולכן הלולאה נגמרת, ומוחזר <code class="i">2 + 4</code> = <b class="en">6</b> (הרצה בפועל).</div>
+</section>
+
+<!-- 25 ========== MMM PURPOSE ========== -->
+<section class="slide enrich">
+  <h2>מטרת <span class="en">Mmm</span>, סיבוכיותה ומקרה מיוחד <span class="tag">העשרה</span></h2>
+  <ul>
+    <li class="fragment"><b>המטרה:</b> עוברים על האיברים <b>החיוביים</b> מהראש עד האיבר הראשון שאינו חיובי. סופרים כפולות של <code class="i">z</code> (<code class="i">num</code>) ומסכמים את מי שאינן כפולות (<code class="i">y</code>) ומחזירים <code class="i">num + y</code>.</li>
+    <li class="fragment"><b>הסיבוכיות:</b> הלולאה רצה לכל היותר <code class="i">n - 1</code> סבבים (כל איבר עובר פעם אחת), והסבב <code class="i">O(1)</code> ← <code class="i">O(n)</code>.</li>
+    <li class="fragment">התור נשאר <b>מסובב</b>: הראש הפך לאיבר הלא חיובי (שונה מהמקור).</li>
+  </ul>
+  <div class="callout bad fragment"><b class="h">ומה אם אין איבר לא חיובי?</b>למשל התור <code class="i">4, 6</code> עם <code class="i">z = 2</code>: תנאי הלולאה לעולם אינו הופך לשגוי ולכן הביצוע חוזר בלי סוף (הרצנו וראינו ש־<code class="i">num</code> גדל כל הזמן). לכן כותבים בשאלה «<b>תנאי מקדים</b>» על הקלט, או משתמשים בפתרון המוכר: <b>תחבולת הסמן</b> (השקופית הבאה).</div>
+</section>
+
+<!-- 25b ========== MARKER TRICK ========== -->
+<section class="slide">
+  <h2>תחבולת הסמן: מכניסים <span class="en">0</span> ומסובבים סבב שלם</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountBig(Queue&lt;int&gt; q, int k)
+{
+    q.Insert(0);            // marker
+    int c = 0;
+    while (q.Head() &gt; 0)
+    {
+        int x = q.Remove();
+        if (x &gt; k) c++;
+        q.Insert(x);
+    }
+    q.Remove();             // remove marker
+    return c;
+}
+    </pre>
+    <div>
+      <p class="tiny">התור <code class="i">5, 2, 8, 3</code> (כולם חיוביים) ו־<code class="i">k = 4</code>:</p>
+      <table class="trace xs">
+        <tr><th>x</th><th>c</th><th>התור אחרי הסיבוב</th></tr>
+        <tr><td>5</td><td class="chg">1</td><td class="ltr">2, 8, 3, 0, 5</td></tr>
+        <tr><td>2</td><td>1</td><td class="ltr">8, 3, 0, 5, 2</td></tr>
+        <tr><td>8</td><td class="chg">2</td><td class="ltr">3, 0, 5, 2, 8</td></tr>
+        <tr><td>3</td><td>2</td><td class="ltr">0, 5, 2, 8, 3</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">הרעיון</b>בלי פעולת גודל: מניחים בסוף התור סמן שאינו שווה לאף איבר (<code class="i">0</code> כי האיברים חיוביים) ומסובבים עד שהוא מגיע לראש. אז האיברים עשו <b>סבב שלם</b> וחזרו בסדרם, ולכן מוחקים אותו. התוצאה <code class="i">2</code> (הרצה בפועל). קיץ 2025: <span class="en">Mmm</span> מתחילה ב־<code class="i">q.Insert(0)</code>.</div>
+</section>
+
+<!-- 26 ========== NESTED ROTATION O(n^2) ========== -->
+<section class="slide enrich">
+  <h2>סיבוב בתוך סיבוב: <span class="en">O(n²)</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static bool HasDup(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    bool f = false;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        for (int j = 0; j &lt; n - 1; j++)
+        {
+            int y = q.Remove();
+            if (y == x) f = true;
+            q.Insert(y);
+        }
+        q.Insert(x);
+    }
+    return f;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">לוקחים את <code class="i">x</code> ומשווים אותו לכל השאר (סיבוב שלם).</li>
+        <li class="fragment">הרצה בפועל: <code class="i">4, 7, 1, 7</code> ← <code class="i">True</code>; <code class="i">4, 7, 1, 8</code> ← <code class="i">False</code>. והתור חוזר להיות כפי שהיה.</li>
+      </ul>
+      <div class="callout warn fragment small"><b class="h">הסיבוכיות</b>לולאת <code class="i">n</code> ובה לולאת <code class="i">n-1</code>, ובכל סבב <code class="i">O(1)</code>: <b><code class="i">O(n²)</code></b>. והגבול של הגודל <code class="i">Size</code> עדיין <code class="i">O(n)</code> ולכן אינו משנה.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 ========== COMPLEXITY ========== -->
+<section class="slide enrich">
+  <h2>סיבוכיות זמן ריצה עם תור <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>הסיבוכיות</th><th>הסיבה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Insert, Remove, Head, IsEmpty</code></td><td class="ltr"><code class="i">O(1)</code></td><td>פועלות בראש או בסוף התור בלבד (מניחים שזמנן קבוע)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Print, Sum, Size, Copy</code></td><td class="ltr"><code class="i">O(n)</code></td><td>כל איבר יוצא פעם אחת (או פעמיים) ומטופל <code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">CountVal, Max</code></td><td class="ltr"><code class="i">O(n)</code></td><td><code class="i">Size</code> ואז <code class="i">n</code> סיבובים: <code class="i">n + n</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">HasDup</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>סיבוב שלם לכל איבר</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">בבחינה</b>כתבו: «הלולאה רצה <code class="i">n</code> פעמים ובכל סבב <code class="i">O(1)</code> (כי <code class="i">Insert</code> ו־<code class="i">Remove</code> קבועות) ← <code class="i">O(n)</code>».</div>
+</section>
+
+<!-- 28 ========== MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות עם תור <span class="tag">העשרה</span></h2>
+  <div class="callout bad fragment"><b class="h">1. <code class="i">Remove</code>/<code class="i">Head</code> על תור ריק</b>חריגה. דוגמה: לולאת <code class="i">for</code> שרצה יותר מהגודל.</div>
+  <div class="callout bad fragment"><b class="h">2. שכחו לשחזר</b>אחרי <code class="i">Size</code> או <code class="i">Count</code> התור צריך לחזור להיות כפי שהיה (סיבוב <b>שלם</b> בדיוק, לא פחות ולא יותר).</div>
+  <div class="callout bad fragment"><b class="h">3. תנאי עצירה שאינו מתקיים</b>כמו <code class="i">while (q.Head() &gt; 0)</code> על תור שכל איבריו חיוביים: לולאה אינסופית.</div>
+  <div class="callout bad fragment"><b class="h">4. בלבול עם המחסנית</b>המחסנית הופכת בהעברה, והתור שומר על הסדר. והראש הוא הראשון שנכנס, לא האחרון שנכנס.</div>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">מעקב אחר לולאה על תור</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">השתמשו ב־<code class="i">Mmm</code> משקופית «פעולה מסתורית <span class="en">Mmm</span>». התור <code class="i">q</code>: <code class="i">5, 2, 7, 10, 0, 4</code> (הראש 5) ו־<code class="i">z = 5</code>. (א) עקבו בטבלה. (ב) מהו הערך המוחזר ומה תוכן התור אחרי הקריאה? (ג) מהי סיבוכיות זמן הריצה של הפעולה? נמקו.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>x</th><th>num</th><th>y</th><th>התור</th></tr>
+        <tr><td>5</td><td>1</td><td>0</td><td class="ltr">2,7,10,0,4,5</td></tr>
+        <tr><td>2</td><td>1</td><td>2</td><td class="ltr">7,10,0,4,5,2</td></tr>
+        <tr><td>7</td><td>1</td><td>9</td><td class="ltr">10,0,4,5,2,7</td></tr>
+        <tr><td>10</td><td>2</td><td>9</td><td class="ltr">0,4,5,2,7,10</td></tr>
+      </table>
+      <p class="small">(ב) מחזירה <b class="en">11</b>, והתור <code class="i">0, 4, 5, 2, 7, 10</code>.</p>
+      <p class="small">(ג) <code class="i">O(n)</code>: כל איבר עובר פעם אחת, והסבב <code class="i">O(1)</code>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2025, שאלה 2 (Mmm, מעקב, מטרה וסיבוכיות)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתבו פעולה + משתמשת בקודמתה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">(א) כתבו <code class="i">Size(Queue&lt;int&gt; q)</code> שמחזירה את מספר האיברים ומשאירה את התור כפי שהוא. (ב) כתבו <code class="i">Avg(Queue&lt;int&gt; q)</code> שמחזירה את <b>ממוצע</b> האיברים (<code class="i">double</code>) בלי לשנות את התור. השתמשו ב־(א). התור אינו ריק.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static double Avg(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int s = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        s += x;
+        q.Insert(x);
+    }
+    return (double)s / n;
+}
+      </pre>
+      <div>
+        <p class="small">מחשבים את <code class="i">n</code> באמצעות <code class="i">Size</code>, ואז מסובבים <code class="i">n</code> פעמים ומסכמים. ההמרה <code class="i">(double)</code> הכרחית כדי שהחילוק לא יהיה שלם.</p>
+        <p class="small">הרצה בפועל: <code class="i">4, 7, 1</code> ← <code class="i">4</code>. הסיבוכיות <code class="i">O(n)</code>.</p>
+      </div>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 1 (סעיף ב משתמש בפעולה שנכתבה בסעיף א)</div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 3 <span class="tag">העשרה</span> <span class="tag">מה הפעולה עושה?</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Queue&lt;int&gt; Goo(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    if (q.IsEmpty()) return r;
+    int m = q.Remove();
+    r.Insert(m);
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &gt; m) { m = x; r.Insert(x); }
+    }
+    return r;
+}
+      </pre>
+      <p class="small">על <code class="i">3, 1, 4, 4, 2, 6, 5</code>: מהו התור המוחזר? מה מצב <code class="i">q</code> אחר כך? מהי מטרת הפעולה?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="center"><div data-queue="3,4,6" data-name="Goo(q)"></div></div>
+      <p class="small"><code class="i">q</code> הפך <b>ריק</b> (הרצה בפועל).</p>
+      <p class="small"><b>המטרה:</b> מחזירה (לפי סדר הופעתם) את האיברים <b>הגדולים מכל מה שלפניהם</b> (שיאים חדשים).</p>
+    </details>
+  </div>
+</section>
+
+<!-- 32 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר (1) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q"><code class="i">Insert(1); Insert(2); Remove(); Insert(3);</code> ואז מה מחזירה <code class="i">Head()</code>?</div>
+    <button class="opt">1</button>
+    <button class="opt">2</button>
+    <button class="opt">3</button>
+    <button class="opt">חריגה</button>
+    <div class="why callout ok">אחרי <code class="i">Remove()</code> יצא <code class="i">1</code> (הוותיק) ונשאר <code class="i">2</code>, ואז נוסף 3 בסוף התור: התור <code class="i">2, 3</code> והראש 2 (הרצה בפועל: 2).</div>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2) <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">תור <code class="i">8, 3, 5</code> (הראש 8). מבצעים <code class="i">x = Remove(); Insert(x + 1); Insert(Remove() * 2);</code> מה תוכן התור (מהראש)?</div>
+    <button class="opt ltr">3, 5, 9, 6</button>
+    <button class="opt ltr">5, 9, 6</button>
+    <button class="opt ltr">3, 5, 9</button>
+    <div class="why callout ok"><code class="i">x = 8</code>; נוסף 9 והתור הפך <code class="i">3, 5, 9</code>; ואז <code class="i">Remove()</code> הוציאה 3, הוכפלה ב־2 ונוסף 6: <code class="i">5, 9, 6</code> (הרצה בפועל).</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>התור <b>FIFO</b>: מוסיפים בסוף התור (<code class="i">Insert</code>) ומוציאים מהראש (<code class="i">Remove</code>) וקוראים את הראש (<code class="i">Head</code>).</li>
+    <li>תור ריק + <code class="i">Remove</code>/<code class="i">Head</code> = חריגה; והתבנית <code class="i">while (!q.IsEmpty())</code>.</li>
+    <li>הסיבוב <code class="i">q.Insert(q.Remove())</code> משאיר את האיברים; אחרי <code class="i">n</code> סיבובים התור חוזר להיות כפי שהיה.</li>
+    <li>העברה בין שני תורים שומרת על הסדר (בניגוד למחסנית).</li>
+    <li>התבניות <code class="i">O(n)</code>, והסיבוב המקונן <code class="i">O(n²)</code>. כתבו תמיד את הנימוק.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">Min(Queue&lt;int&gt; q)</code> שמחזירה את האיבר הקטן ביותר ומשאירה את התור כפי שהוא.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">Evens(Queue&lt;int&gt; q)</code> שמחזירה תור חדש ובו האיברים הזוגיים באותו סדר, והתור המקורי כפי שהוא.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">IsSortedUp(Queue&lt;int&gt; q)</code> (מהראש עד סוף התור אינו יורד) והשאירו את התור כפי שהוא.</li>
+    <li><span class="lvl l3">קשה</span> ★ כתבו <code class="i">Merge(a, b)</code>: שני תורים ממוינים בסדר עולה ← תור חדש ממוין שבו כל האיברים.</li>
+    <li><span class="lvl l3">קשה</span> בתור שבו כל מספר מופיע פעם או פעמיים לכל היותר: כתבו <code class="i">Couples(q)</code> שמחזירה תור חדש ובו המספרים שהופיעו פעמיים (כל מספר פעם אחת), ו־<code class="i">q</code> נשאר כפי שהוא. השתמשו ב־<code class="i">Exists</code> מהשיעור.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">RotateRight(q)</code> שמעבירה את האיבר <b>האחרון</b> לראש (<code class="i">1,2,3,4</code> ← <code class="i">4,1,2,3</code>). מהי סיבוכיותה?</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+  <div class="callout"><b class="h">הפתרונות</b>בשלוש השקופיות הבאות (נסו לפני שאתם מסתכלים).</div>
+</section>
+
+<!-- 36 ========== HW SOL 1 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Min(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    int m = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &lt; m) m = x;
+        q.Insert(x);
+    }
+    return m;
+}
+    </pre>
+    <pre class="code xs">
+static Queue&lt;int&gt; Evens(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    int n = Size(q);
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x % 2 == 0) r.Insert(x);
+        q.Insert(x);
+    }
+    return r;
+}
+    </pre>
+  </div>
+  <p class="small">הרצה בפועל: <code class="i">Min</code> על <code class="i">5,2,8,1,9</code> ← 1. ו־<code class="i">Evens</code> על <code class="i">3,4,7,6,10</code> ← <code class="i">4, 6, 10</code> והמקור כפי שהיה.</p>
+</section>
+
+<!-- 37 ========== HW SOL 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3, 4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsSortedUp(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    bool ok = true;
+    int prev = q.Head();
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (x &lt; prev) ok = false;
+        prev = x;
+        q.Insert(x);
+    }
+    return ok;
+}
+    </pre>
+    <pre class="code xs">
+static Queue&lt;int&gt; Merge(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        if (a.Head() &lt;= b.Head()) r.Insert(a.Remove());
+        else r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty()) r.Insert(a.Remove());
+    while (!b.IsEmpty()) r.Insert(b.Remove());
+    return r;
+}
+    </pre>
+  </div>
+  <p class="small">הרצה בפועל: <code class="i">1,3,3,8</code> ← <code class="i">True</code>; <code class="i">1,5,3</code> ← <code class="i">False</code>; <code class="i">Merge</code> עבור <code class="i">1,4,9</code> ו־<code class="i">2,3,10,11</code> ← <code class="i">1,2,3,4,9,10,11</code>. הסיבוכיות <code class="i">O(n + m)</code>.</p>
+</section>
+
+<!-- HW SOL 3 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (5, 6)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Queue&lt;int&gt; Couples(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        tmp.Insert(x);
+        if (Exists(q, x))
+            res.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}
+    </pre>
+    <pre class="code xxs">
+static void RotateRight(Queue&lt;int&gt; q)
+{
+    if (q.IsEmpty()) return;
+    int n = Size(q);
+    for (int i = 0; i &lt; n - 1; i++)
+        q.Insert(q.Remove());
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li><code class="i">Couples</code>: אחרי הוצאת <code class="i">x</code> שואלים: האם הוא מופיע ב<b>שאר</b> התור? אם כן, זו ההופעה הראשונה מבין שתיים. הרצה על <code class="i">4,8,4,9,8,7</code> נותנת <code class="i">4,8</code> והתור כפי שהוא, ועל <code class="i">1,2,3</code> נותנת תור ריק.</li>
+    <li><code class="i">RotateRight</code>: <code class="i">n-1</code> סיבובים מציבים את האחרון בראש: <code class="i">1,2,3,4</code> ← <code class="i">4,1,2,3</code>. סיבוכיות <code class="i">O(n)</code> (<code class="i">Size</code> + <code class="i">n-1</code> סיבובים).</li>
+  </ul>
+</section>
+
+</body>
+</html>

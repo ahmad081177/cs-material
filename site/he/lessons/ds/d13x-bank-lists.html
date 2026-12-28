@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>בנק תרגילים: רשימות מקושרות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="13">
+<meta name="lesson:id" content="D13X">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="62 תרגילים ממוינים לפי רמה (קל ← אתגר) על החוליה Node ועל רשימות מקושרות: סריקה, הוספה, מחיקה, מיזוג, חיתוך, סידור מחדש של הקישורים, ושאלות בסגנון הבחינה.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- ========== TITLE ========== -->
+<section class="slide title">
+  <h1>בנק תרגילים: רשימות מקושרות</h1>
+  <div class="sub">62 תרגילים ממוינים לפי רמה — מהחוליה Node ועד מיזוג וסידור מחדש של קישורים</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">מתלווה לשיעורים D10–D13</span></div>
+</section>
+
+<section class="slide">
+  <h2>איך משתמשים בבנק הזה?</h2>
+  <ul class="small">
+    <li>כל תרגיל בשקף (או בשני שקפים אם פתרונו ארוך): נוסח, דוגמה עם פלט מ<b>הרצה בפועל</b>, רמז לא חובה, ואז <b>הפתרון</b> תחת «פתרון» (לחצו כדי לפתוח).</li>
+    <li>הדוגמאות נכתבות <code class="i">1&gt;2&gt;3</code> במשמעות שרשרת שערכיה 1 ואז 2 ואז 3, ו-<code class="i">null</code> במשמעות שרשרת ריקה.</li>
+    <li>השקפים מסודרים לפי נושא, ובסוף הבנק יש <b>אינדקס</b> שמקל על בחירת שיעורי בית מתאימים.</li>
+    <li>מספר התרגילים לא משנה: תנו לתלמידים כמה תרגילים בכל פעם; ככל שהם פותרים יותר, כך הם מעמיקים יותר.</li>
+  </ul>
+  <div class="cols c3">
+    <div class="center"><span class="lvl l1">קל</span><div class="small">יישום ישיר של רעיון אחד · <b>12</b> תרגילים</div></div>
+    <div class="center"><span class="lvl l2">בינוני</span><div class="small">שני רעיונות או מעקב של כ-10 צעדים · <b>23</b></div></div>
+    <div class="center"><span class="lvl l3">קשה</span><div class="small">ברמת הבחינה: תכנון ומקרי קצה · <b>19</b></div></div>
+  </div>
+  <div class="center"><div><span class="lvl l4">אתגר</span> <span class="small">חורג מהרגיל בבחינה ודורש תובנה · <b>8</b></span></div></div>
+</section>
+
+<section class="slide">
+  <h2>פעולות מוכנות שמניחים שקיימות</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int Size(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+
+static bool Exists(Node&lt;int&gt; lst, int x)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() == x)
+            return true;
+    return false;
+}
+</pre>
+    <div>
+      <p class="small">משיעור D11 משתמשים ב-<code class="i">Size</code> וב-<code class="i">Exists</code>. ובדוגמאות <code class="i">Print(lst)</code> מדפיסה את ערכי השרשרת מופרדים ב-<code class="i">&gt;</code> (או <code class="i">null</code> לריקה).</p>
+      <div class="callout"><b class="h">כלל הבחינה</b>מותר להשתמש בפעולות <code class="i">Node</code> בלי לכתוב אותן; כל פעולת עזר אחרת חייבים לכתוב (או להשתמש שוב בסעיף קודם).</div>
+      <div class="callout warn"><b class="h">לפני כל פתרון</b>שאלו: מה אם הרשימה ריקה? חוליה אחת? האם ה<b>ראש</b> משתנה?</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>חוליות והפניות</h2>
+  <p class="muted">הפניות, כמה שמות לחוליה אחת, שינוי קישורים ידנית (D10).</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 1: שני שמות לחוליה אחת <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">מה מדפיס הקוד הבא? ולמה <code class="i">a</code> ו-<code class="i">b</code> אינם מדפיסים אותו מספר?</p>
+<pre class="code xs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(5);
+Node&lt;int&gt; b = a;
+b.SetValue(9);
+Node&lt;int&gt; c = new Node&lt;int&gt;(a.GetValue() + 1);
+a = c;
+Console.WriteLine(a.GetValue() + " " + b.GetValue());
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+// run output
+10 9
+</pre>
+<p class="small">אחרי <code class="i">b = a</code> שני השמות מצביעים על חוליה אחת, ולכן שינוי הערך דרך <code class="i">b</code> הפך ל-9 אצל שניהם. אחר כך יצרנו חוליה חדשה בערך 10 והפנינו אליה את <code class="i">a</code>, ו-<code class="i">b</code> נשארה על החוליה הישנה.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 2: דילוג על חוליה <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">מה מדפיס הקוד? ציירו את השרשרת אחרי כל שורה.</p>
+<pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; p = lst.GetNext();
+p.SetValue(p.GetValue() * 10);
+lst.SetNext(p.GetNext());
+Console.WriteLine(lst.GetValue());
+Console.WriteLine(lst.GetNext().GetValue());
+Console.WriteLine(lst.GetNext().HasNext());
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+// run output
+1
+3
+False
+</pre>
+<p class="small"><code class="i">p</code> היא החוליה השנייה; שינינו את ערכה ל-20 ואז הוצאנו אותה מהשרשרת בשורה הרביעית, וכך השרשרת הפכה ל-<code class="i">1&gt;3</code> ולשינוי ל-20 אין השפעה. לחוליה האחרונה (3) אין הבאה.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 3: החלפת שני הערכים הקיצוניים <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">בשרשרת שיש בה <b>שלוש חוליות בדיוק</b> כתבו <code class="i">static void SwapEnds3(Node&lt;int&gt; lst)</code> שמחליפה את ערך הראשונה בערך השלישית ב-<code class="i">SetValue</code> בלבד (אל תשנו את הקישורים).</p>
+<pre class="code xs">
+// run output
+SwapEnds3(1&gt;2&gt;3)  -&gt;  3&gt;2&gt;1
+SwapEnds3(8&gt;0&gt;5)  -&gt;  5&gt;0&gt;8
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void SwapEnds3(Node&lt;int&gt; lst)
+{
+    int t = lst.GetValue();
+    lst.SetValue(lst.GetNext().GetNext().GetValue());
+    lst.GetNext().GetNext().SetValue(t);
+}
+</pre>
+<p class="small">שומרים את ערך הראשונה במשתנה עזר <code class="i">t</code> (כמו בהחלפת שני משתנים), ואז מעתיקים את השלישית לראשונה, ואז <code class="i">t</code> לשלישית. הקישורים לא השתנו. &nbsp; <b>סיבוכיות:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 4: זנב משותף לשתי שרשראות <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small"><code class="i">Print</code> מדפיסה את ערכי השרשרת מופרדים ב-<code class="i">&gt;</code>. מה מדפיס הקוד? (שימו לב: החוליה השנייה של <code class="i">a</code> הפכה לחלק מ-<code class="i">b</code> גם כן.)</p>
+<pre class="code xs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = new Node&lt;int&gt;(9, a.GetNext());
+b.GetNext().SetValue(7);
+a.GetNext().GetNext().SetNext(new Node&lt;int&gt;(4));
+Print(a);
+Print(b);
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+// run output
+1&gt;7&gt;3&gt;4
+9&gt;7&gt;3&gt;4
+</pre>
+<p class="small">החוליה <code class="i">9</code> מופנית אל החוליה השנייה של <code class="i">a</code> עצמה (לא אל עותק שלה). לכן שינוי ערכה ל-7 והוספת 4 בסוף נראים בשתי השרשראות: שתי השרשראות <b>חולקות זנב</b>.</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 5: הוספת חוליה שנייה <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static void InsertSecond(Node&lt;int&gt; lst, int x)</code> שמוסיפה חוליה בערך <code class="i">x</code> מיד אחרי החוליה הראשונה (טענת כניסה: הרשימה אינה ריקה).</p>
+<pre class="code xs">
+// run output
+InsertSecond(1&gt;4, 2)  -&gt;  1&gt;2&gt;4
+InsertSecond(7, 8)  -&gt;  7&gt;8
+</pre>
+<details><summary>רמז</summary><p class="small">איזה סדר של שתי השורות בטוח: «הפנו את החדשה אל השאר» ואז «קשרו את הראשונה לחדשה»?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void InsertSecond(Node&lt;int&gt; lst, int x)
+{
+    lst.SetNext(new Node&lt;int&gt;(x, lst.GetNext()));
+}
+</pre>
+<p class="small">החוליה החדשה נוצרת כשהיא מצביעה מיד על <code class="i">lst.GetNext()</code> (השאר), ורק אז קושרים אליה את <code class="i">lst</code>; אילו קשרנו קודם, השאר היה אובד. עובדת גם על חוליה אחת. &nbsp; <b>סיבוכיות:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 6: החלפת שתי חוליות ראשונות בשינוי קישורים <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SwapFirstTwo(Node&lt;int&gt; lst)</code> שמחליפה את שתי החוליות הראשונות <b>בשינוי קישורים</b> (לא ערכים) ומחזירה את הראש החדש. אם יש פחות משתי חוליות — הרשימה ללא שינוי.</p>
+<pre class="code xs">
+// run output
+SwapFirstTwo(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;3&gt;4
+SwapFirstTwo(5&gt;6)  -&gt;  6&gt;5
+SwapFirstTwo(9)  -&gt;  9
+SwapFirstTwo(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">ציירו: אחרי ההחלפה השנייה היא הראש; מי מצביעה על השלישית?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SwapFirstTwo(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return lst;
+    Node&lt;int&gt; second = lst.GetNext();
+    lst.SetNext(second.GetNext());
+    second.SetNext(lst);
+    return second;
+}
+</pre>
+<p class="small">שומרים את השנייה ב-<code class="i">second</code>. הראשונה מצביעה על השלישית, השנייה על הראשונה, והראש החדש הוא השנייה. בלי חוליות חדשות ובלי העתקת ערכים. &nbsp; <b>סיבוכיות:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 7: האם שתי השרשראות חולקות חוליה? <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static bool Shares(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה <code class="i">true</code> אם קיימת חוליה שמופיעה בשתי השרשראות <b>עצמה</b> (ההשוואה בין הפניות ב-<code class="i">==</code>, לא בין ערכים).</p>
+<pre class="code xs">
+// run output
+Shares(a, b)  // common tail  -&gt;  True
+Shares(a, c)  // same values, other nodes  -&gt;  False
+Shares(a, null)  -&gt;  False
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool Shares(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    for (Node&lt;int&gt; p = a; p != null; p = p.GetNext())
+        for (Node&lt;int&gt; q = b; q != null; q = q.GetNext())
+            if (p == q)
+                return true;
+    return false;
+}
+</pre>
+<p class="small"><code class="i">p == q</code> משווה <b>שתי הפניות</b>: הן שוות אם הצביעו על חוליה אחת בזיכרון. לשרשרת <code class="i">c</code> אותם ערכים אבל חוליות אחרות, ולכן התשובה <code class="i">false</code>. שתי לולאות מקוננות. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n·m)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 8: בניית השרשרת 1 ... n <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; BuildRange(int n)</code> שבונה ומחזירה את השרשרת <code class="i">1&gt;2&gt;...&gt;n</code> (ריקה אם <code class="i">n</code> הוא אפס).</p>
+<pre class="code xs">
+// run output
+BuildRange(5)  -&gt;  1&gt;2&gt;3&gt;4&gt;5
+BuildRange(1)  -&gt;  1
+BuildRange(0)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">ההוספה בהתחלה קלה: התחילו מהגדול.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; BuildRange(int n)
+{
+    Node&lt;int&gt; lst = null;
+    for (int i = n; i &gt;= 1; i--)
+        lst = new Node&lt;int&gt;(i, lst);
+    return lst;
+}
+</pre>
+<p class="small">ההוספה ב<b>התחלת</b> השרשרת <code class="i">O(1)</code>, ולכן בונים מ-<code class="i">n</code> יורדים עד 1 והשרשרת מופיעה ממוינת בסדר עולה. הוספה בסוף הייתה דורשת סריקה מלאה בכל פעם. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>סריקה וחישוב על השרשרת</h2>
+  <p class="muted">סריקה אחת על השרשרת בהפניה נעה, ומקרי הרשימה הריקה והחוליה האחת (D11).</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 9: ספירת הגדולים מ-x <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static int CountGreater(Node&lt;int&gt; lst, int x)</code> שמחזירה את מספר החוליות שערכן <b>גדול</b> מ-<code class="i">x</code>.</p>
+<pre class="code xs">
+// run output
+CountGreater(1&gt;5&gt;2&gt;8&gt;5, 4)  -&gt;  3
+CountGreater(1&gt;2, 9)  -&gt;  0
+CountGreater(null, 0)  -&gt;  0
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountGreater(Node&lt;int&gt; lst, int x)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() &gt; x)
+            c++;
+    return c;
+}
+</pre>
+<p class="small">סריקה אחת בהפניה <code class="i">p</code> מהראש עד <code class="i">null</code>, ומונה שגדל כשהתנאי מתקיים. ברשימה הריקה הלולאה לא רצה ומוחזר 0. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 10: ערך החוליה האחרונה <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static int Last(Node&lt;int&gt; lst)</code> שמחזירה את ערך החוליה האחרונה (טענת כניסה: הרשימה אינה ריקה).</p>
+<pre class="code xs">
+// run output
+Last(4&gt;7&gt;1)  -&gt;  1
+Last(6)  -&gt;  6
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Last(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p.GetValue();
+}
+</pre>
+<p class="small">עוצרים <b>ב</b>חוליה האחרונה (<code class="i">HasNext()</code> היא <code class="i">false</code>) ולא אחריה, וכך קוראים את ערכה בלי יוצא מן הכלל. בחוליה אחת לא זזים בכלל. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 11: המרת השרשרת לטקסט <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static string ToText(Node&lt;int&gt; lst)</code> שמחזירה את הערכים מופרדים בפסיק <b>בלי פסיק מיותר בסוף</b>, וטקסט ריק לרשימה הריקה.</p>
+<pre class="code xs">
+// run output
+ToText(1&gt;2&gt;3)  -&gt;  "1,2,3"
+ToText(4)  -&gt;  "4"
+ToText(null)  -&gt;  ""
+</pre>
+<details><summary>רמז</summary><p class="small">מתי מוסיפים פסיק? רק אם יש חוליה אחרי הנוכחית.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static string ToText(Node&lt;int&gt; lst)
+{
+    string s = "";
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        s = s + p.GetValue();
+        if (p.HasNext())
+            s = s + ",";
+    }
+    return s;
+}
+</pre>
+<p class="small">מוסיפים את הפסיק אחרי הערך רק אם <code class="i">p.HasNext()</code>; כך לא נשאר פסיק אחרי האחרונה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 12: הגדלת כל הערכים <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static void AddToAll(Node&lt;int&gt; lst, int k)</code> שמגדילה ב-<code class="i">k</code> את ערך כל חוליה (משנה את הערכים במקומם).</p>
+<pre class="code xs">
+// run output
+AddToAll(1&gt;2&gt;3, 10)  -&gt;  11&gt;12&gt;13
+AddToAll(null, 5)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void AddToAll(Node&lt;int&gt; lst, int k)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        p.SetValue(p.GetValue() + k);
+}
+</pre>
+<p class="small"><code class="i">SetValue</code> משנה את החוליה עצמה ולכן אין צורך להחזיר דבר; כל מי שמחזיק הפניה לשרשרת רואה את השינוי. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 13: מכפלת הערכים <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static int Product(Node&lt;int&gt; lst)</code> שמחזירה את מכפלת ערכי החוליות. מה היא מחזירה לרשימה הריקה? (חשבו: מהו האיבר הניטרלי של הכפל?)</p>
+<pre class="code xs">
+// run output
+Product(2&gt;3&gt;4)  -&gt;  24
+Product(5)  -&gt;  5
+Product(null)  -&gt;  1
+</pre>
+<details><summary>רמז</summary><p class="small">בסכום מתחילים מ-0; ומאיפה מתחילים בכפל?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Product(Node&lt;int&gt; lst)
+{
+    int prod = 1;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        prod = prod * p.GetValue();
+    return prod;
+}
+</pre>
+<p class="small">מתחילים באיבר הניטרלי של הכפל, שהוא 1 (לא 0, אחרת הכול יהיה 0). לרשימה הריקה מחזירים 1 לפי ההסכמה המתמטית (מכפלה של כלום). &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 14: ערך החוליה השנייה <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static int SecondValue(Node&lt;int&gt; lst)</code> שמחזירה את ערך החוליה השנייה, או <code class="i">-1</code> אם אין ברשימה שתי חוליות. אל תשתמשו בלולאה.</p>
+<pre class="code xs">
+// run output
+SecondValue(7&gt;8&gt;9)  -&gt;  8
+SecondValue(7&gt;8)  -&gt;  8
+SecondValue(7)  -&gt;  -1
+SecondValue(null)  -&gt;  -1
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int SecondValue(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return -1;
+    return lst.GetNext().GetValue();
+}
+</pre>
+<p class="small">בודקים קודם שיש שתי חוליות: <code class="i">lst == null</code> לפני <code class="i">lst.HasNext()</code> (אחרת תהיה חריגה על הריקה). הסדר בתנאי חשוב: הוא מוערך משמאל ונעצר ב-<code class="i">true</code> הראשון. &nbsp; <b>סיבוכיות:</b> <code class="i">O(1)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 15: האם יש ערך שלילי? <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static bool HasNegative(Node&lt;int&gt; lst)</code> שמחזירה <code class="i">true</code> אם קיימת חוליה בעלת ערך שלילי.</p>
+<pre class="code xs">
+// run output
+HasNegative(3&gt;-1&gt;4)  -&gt;  True
+HasNegative(3&gt;0&gt;4)  -&gt;  False
+HasNegative(null)  -&gt;  False
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool HasNegative(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() &lt; 0)
+            return true;
+    return false;
+}
+</pre>
+<p class="small">מחזירים <code class="i">true</code> ברגע שמוצאים שלילי, ו-<code class="i">false</code> רק אחרי שבדקנו את כל החוליות. טעות נפוצה: להניח <code class="i">return false</code> בתוך הלולאה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 16: האם כל הערכים שווים? <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static bool AllEqual(Node&lt;int&gt; lst)</code> שמחזירה <code class="i">true</code> אם כל הערכים שווים (הרשימה הריקה ובעלת החוליה האחת <code class="i">true</code>).</p>
+<pre class="code xs">
+// run output
+AllEqual(4&gt;4&gt;4)  -&gt;  True
+AllEqual(4&gt;4&gt;5)  -&gt;  False
+AllEqual(9)  -&gt;  True
+AllEqual(null)  -&gt;  True
+</pre>
+<details><summary>רמז</summary><p class="small">מספיק להשוות כל חוליה לבאה אחריה. למה?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool AllEqual(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null &amp;&amp; p.HasNext(); p = p.GetNext())
+        if (p.GetValue() != p.GetNext().GetValue())
+            return false;
+    return true;
+}
+</pre>
+<p class="small">אם כל חוליה שווה לבאה אחריה, כל הערכים שווים (תכונת הטרנזיטיביות). עוצרים ב<b>אחרונה</b> כדי לא לקרוא הבאה שאינה קיימת. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 17: ההפרש הגדול ביותר בין שתי חוליות סמוכות <span class="lvl l2">בינוני</span></h2>
+<p class="small">כתבו <code class="i">static int MaxGap(Node&lt;int&gt; lst)</code> שמחזירה את ההפרש המוחלט הגדול ביותר בין ערכי שתי חוליות סמוכות, או <code class="i">-1</code> אם ברשימה פחות משתי חוליות. (אל תשתמשו ב-<code class="i">Math.Abs</code>.)</p>
+<pre class="code xs">
+// run output
+MaxGap(3&gt;10&gt;8&gt;1)  -&gt;  7
+MaxGap(5&gt;5)  -&gt;  0
+MaxGap(4)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 17: ההפרש הגדול בין חוליות סמוכות</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int MaxGap(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return -1;
+    int best = 0;
+    for (Node&lt;int&gt; p = lst; p.HasNext(); p = p.GetNext())
+    {
+        int d = p.GetValue() - p.GetNext().GetValue();
+        if (d &lt; 0)
+            d = -d;
+        if (d &gt; best)
+            best = d;
+    }
+    return best;
+}
+</pre>
+    <div>
+
+<p class="small">הלולאה נעצרת באחרונה (<code class="i">p.HasNext()</code>) כי קוראים <code class="i">p.GetNext()</code>. את ההפרש המוחלט מחשבים ב-<code class="i">if</code>. הזוגות: (3,10)=7, (10,8)=2, (8,1)=7. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 18: ספירת קטעים שווים <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">«קטע» הוא קבוצת חוליות רצופות בעלות אותו ערך. כתבו <code class="i">static int CountRuns(Node&lt;int&gt; lst)</code> שמחזירה את מספר הקטעים. דוגמה: ב-<code class="i">1&gt;1&gt;2&gt;2&gt;2&gt;1</code> יש 3 קטעים.</p>
+<pre class="code xs">
+// run output
+CountRuns(1&gt;1&gt;2&gt;2&gt;2&gt;1)  -&gt;  3
+CountRuns(7)  -&gt;  1
+CountRuns(3&gt;3&gt;3)  -&gt;  1
+CountRuns(null)  -&gt;  0
+</pre>
+<details><summary>רמז</summary><p class="small">כל «שינוי» בין שתי חוליות סמוכות מתחיל קטע חדש.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int CountRuns(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    int runs = 1;
+    for (Node&lt;int&gt; p = lst; p.HasNext(); p = p.GetNext())
+        if (p.GetValue() != p.GetNext().GetValue())
+            runs++;
+    return runs;
+}
+</pre>
+<p class="small">מתחילים בקטע אחד (אם הרשימה אינה ריקה) ומוסיפים אחד בכל פעם שערך חוליה שונה מערך הבאה אחריה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 19: מיקום הערך המקסימלי הראשון <span class="lvl l2">בינוני</span></h2>
+<p class="small">כתבו <code class="i">static int IndexOfMax(Node&lt;int&gt; lst)</code> שמחזירה את מיקום (החל מ-0) החוליה ה<b>ראשונה</b> שנושאת את הערך הגדול ביותר, או <code class="i">-1</code> לרשימה הריקה.</p>
+<pre class="code xs">
+// run output
+IndexOfMax(3&gt;9&gt;2&gt;9)  -&gt;  1
+IndexOfMax(5)  -&gt;  0
+IndexOfMax(null)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 19: מיקום הערך המקסימלי הראשון</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int IndexOfMax(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return -1;
+    int best = lst.GetValue(), bestPos = 0, pos = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        if (p.GetValue() &gt; best)
+        {
+            best = p.GetValue();
+            bestPos = pos;
+        }
+        pos++;
+    }
+    return bestPos;
+}
+</pre>
+    <div>
+
+<p class="small">שומרים את הערך הגדול ביותר ואת מיקומו, ומעדכנים אותם כשמגיע ערך <b>גדול ממש</b> (לא גדול או שווה) כדי שהמיקום הראשון יישמר. המונה <code class="i">pos</code> גדל בכל חוליה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 20: הערך האמצעי במעבר אחד <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static int Middle(Node&lt;int&gt; lst)</code> שמחזירה את ערך החוליה האמצעית (אם המספר זוגי — הראשונה מבין שתי האמצעיות) <b>במעבר אחד ובלי לחשב את האורך</b>, בעזרת שתי הפניות שנעות בשתי מהירויות שונות. (טענת כניסה: לא ריקה.)</p>
+<pre class="code xs">
+// run output
+Middle(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  3
+Middle(1&gt;2&gt;3&gt;4)  -&gt;  2
+Middle(9)  -&gt;  9
+Middle(6&gt;7)  -&gt;  6
+</pre>
+<details><summary>רמז</summary><p class="small">אם אחד עובר פי שניים מהמרחק שעובר השני, איפה האיטי כשהמהיר מסיים?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int Middle(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; slow = lst, fast = lst;
+    while (fast.HasNext() &amp;&amp; fast.GetNext().HasNext())
+    {
+        slow = slow.GetNext();
+        fast = fast.GetNext().GetNext();
+    }
+    return slow.GetValue();
+}
+</pre>
+<p class="small"><code class="i">fast</code> מתקדמת שתי חוליות על כל חוליה של <code class="i">slow</code>; כשה-<code class="i">fast</code> מגיעה לסוף, <code class="i">slow</code> באמצע השרשרת. תנאי הלולאה בודק את <code class="i">HasNext</code> פעמיים כדי שלא נגיע ל-<code class="i">null</code>. &nbsp; <b>סיבוכיות:</b> O(n) — מעבר אחד (חצי מהאורך לאיטי)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 21: החוליה מספר k מהסוף <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static int KthFromEnd(Node&lt;int&gt; lst, int k)</code> שמחזירה את ערך החוליה מספר <code class="i">k</code> מהסוף (<code class="i">k = 1</code> היא האחרונה), במעבר אחד. טענת כניסה: <code class="i">1 ≤ k ≤</code> האורך.</p>
+<pre class="code xs">
+// run output
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 1)  -&gt;  50
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 2)  -&gt;  40
+KthFromEnd(10&gt;20&gt;30&gt;40&gt;50, 5)  -&gt;  10
+</pre>
+<details><summary>רמז</summary><p class="small">דאגו שהפניה אחת תקדים את השנייה ב-k−1 חוליות, ואז הזיזו את שתיהן יחד.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 21: החוליה מספר k מהסוף</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int KthFromEnd(Node&lt;int&gt; lst, int k)
+{
+    Node&lt;int&gt; lead = lst;
+    for (int i = 1; i &lt; k; i++)
+        lead = lead.GetNext();
+    Node&lt;int&gt; p = lst;
+    while (lead.HasNext())
+    {
+        lead = lead.GetNext();
+        p = p.GetNext();
+    }
+    return p.GetValue();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">lead</code> מתקדמת קודם <code class="i">k−1</code> צעדים. אחר כך שתי ההפניות נעות יחד עד ש-<code class="i">lead</code> מגיעה לאחרונה; אז <code class="i">p</code> היא מספר <code class="i">k</code> מהסוף, בלי לחשב את האורך. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 22: ספירת שיאים <span class="lvl l3">קשה</span></h2>
+<p class="small">«שיא» הוא חוליה פנימית (לא הראשונה ולא האחרונה) שערכה גדול <b>ממש</b> מערכי שתי שכנותיה. כתבו <code class="i">static int CountPeaks(Node&lt;int&gt; lst)</code>.</p>
+<pre class="code xs">
+// run output
+CountPeaks(1&gt;5&gt;2&gt;6&gt;6&gt;3&gt;4&gt;1)  -&gt;  2
+CountPeaks(1&gt;2)  -&gt;  0
+CountPeaks(2&gt;9&gt;2)  -&gt;  1
+</pre>
+<details><summary>רמז</summary><p class="small">אתם צריכים שלוש הפניות רצופות: הקודמת, הנוכחית והבאה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 22: ספירת שיאים</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountPeaks(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext() || !lst.GetNext().HasNext())
+        return 0;
+    int c = 0;
+    Node&lt;int&gt; prev = lst, cur = lst.GetNext();
+    while (cur.HasNext())
+    {
+        Node&lt;int&gt; next = cur.GetNext();
+        int v = cur.GetValue();
+        if (v &gt; prev.GetValue() &amp;&amp; v &gt; next.GetValue())
+            c++;
+        prev = cur;
+        cur = next;
+    }
+    return c;
+}
+</pre>
+    <div>
+
+<p class="small">נושאים שלוש הפניות סמוכות <code class="i">prev, cur, next</code> ומקדמים אותן יחד. את הראשונה והאחרונה לא בודקים. בדוגמה השיאים הם 5 ו-4 (השישיות שוות ולכן אף אחת מהן אינה שיא). &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 23: האם השרשרת פלינדרום? <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static bool IsPalindrome(Node&lt;int&gt; lst)</code> שמחזירה <code class="i">true</code> אם קריאת הערכים מימין זהה לקריאתם משמאל (כמו <code class="i">1&gt;2&gt;3&gt;2&gt;1</code>). השתמשו ב<b>מחסנית</b> עזר <code class="i">Stack&lt;int&gt;</code>, ואל תשנו את השרשרת.</p>
+<pre class="code xs">
+// run output
+IsPalindrome(1&gt;2&gt;3&gt;2&gt;1)  -&gt;  True
+IsPalindrome(1&gt;2&gt;2&gt;1)  -&gt;  True
+IsPalindrome(1&gt;2&gt;3)  -&gt;  False
+IsPalindrome(null)  -&gt;  True
+</pre>
+<details><summary>רמז</summary><p class="small">המחסנית הופכת את הסדר: מה שנכנס ראשון יוצא אחרון.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool IsPalindrome(Node&lt;int&gt; lst)
+{
+    Stack&lt;int&gt; st = new Stack&lt;int&gt;();
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        st.Push(p.GetValue());
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() != st.Pop())
+            return false;
+    return true;
+}
+</pre>
+<p class="small">דוחפים את כל הערכים למחסנית, והם יוצאים בסדר הפוך; עוברים על השרשרת ומשווים כל ערך למה שיוצא מהמחסנית. הסיבוכיות <code class="i">O(n)</code> בזמן ו-<code class="i">O(n)</code> במקום עזר. הרשימה הריקה היא פלינדרום. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 24: כמה חוליות בין a ל-b? <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static int CountBetween(Node&lt;int&gt; lst, int a, int b)</code> שמחזירה את מספר החוליות שנמצאות <b>בין</b> החוליה הראשונה בערך <code class="i">a</code> לחוליה הראשונה בערך <code class="i">b</code> <b>שאחריה</b>. מחזירה <code class="i">-1</code> אם שתי החוליות אינן קיימות בסדר הזה.</p>
+<pre class="code xs">
+// run output
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 5, 9)  -&gt;  2
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 9, 3)  -&gt;  -1
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 5, 8)  -&gt;  0
+CountBetween(3&gt;5&gt;8&gt;2&gt;9, 4, 9)  -&gt;  -1
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 24: כמה חוליות בין a ל-b?</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static int CountBetween(Node&lt;int&gt; lst, int a, int b)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue() != a)
+        p = p.GetNext();
+    if (p == null)
+        return -1;
+    int c = 0;
+    p = p.GetNext();
+    while (p != null &amp;&amp; p.GetValue() != b)
+    {
+        c++;
+        p = p.GetNext();
+    }
+    if (p == null)
+        return -1;
+    return c;
+}
+</pre>
+    <div>
+
+<p class="small">שני שלבים באותה הפניה: מחפשים את <code class="i">a</code>, ואז סופרים חוליות עד שמגיעים ל-<code class="i">b</code>. בכל שלב בודקים <code class="i">p != null</code> <b>לפני</b> <code class="i">GetValue</code>. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>הפתרונות הרקורסיביים על השרשרת</h2>
+  <p class="muted">רשימה = חוליה ראשונה + שאר הרשימה (D11). קודם כול מקרה הבסיס.</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 25: הערך הגדול ביותר ברקורסיה <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <b>ברקורסיה</b> (בלי לולאה) <code class="i">static int MaxR(Node&lt;int&gt; lst)</code> שמחזירה את הערך הגדול ביותר. טענת כניסה: הרשימה אינה ריקה.</p>
+<pre class="code xs">
+// run output
+MaxR(4&gt;9&gt;2&gt;7)  -&gt;  9
+MaxR(3)  -&gt;  3
+</pre>
+<details><summary>רמז</summary><p class="small">מקרה הבסיס כאן הוא חוליה אחת (ולא <code class="i">null</code>) כי לרשימה הריקה אין ערך מקסימלי.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int MaxR(Node&lt;int&gt; lst)
+{
+    if (!lst.HasNext())
+        return lst.GetValue();
+    int m = MaxR(lst.GetNext());
+    if (lst.GetValue() &gt; m)
+        return lst.GetValue();
+    return m;
+}
+</pre>
+<p class="small">הערך הגדול ביותר = הגדול מבין ערך הראשונה והערך הגדול ביותר בשאר. מקרה הבסיס: חוליה אחת. עומק הקריאות = האורך. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 26: האם כל הערכים חיוביים? (ברקורסיה) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <b>ברקורסיה</b> <code class="i">static bool AllPositive(Node&lt;int&gt; lst)</code>: <code class="i">true</code> אם כל הערכים גדולים מ-0 (והרשימה הריקה <code class="i">true</code>).</p>
+<pre class="code xs">
+// run output
+AllPositive(3&gt;1&gt;4)  -&gt;  True
+AllPositive(3&gt;0&gt;4)  -&gt;  False
+AllPositive(null)  -&gt;  True
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static bool AllPositive(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return true;
+    if (lst.GetValue() &lt;= 0)
+        return false;
+    return AllPositive(lst.GetNext());
+}
+</pre>
+<p class="small">אם הראשונה נכשלת מחזירים <code class="i">false</code> מיד בלי להסתכל על השאר; אחרת התשובה היא התשובה על השאר. הרשימה הריקה מקיימת «כל הערכים חיוביים» כי אין ערך שסותר זאת. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 27: מעקב אחר פעולה רקורסיבית <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">עקבו אחר הקריאה <code class="i">What(lst)</code> על <code class="i">4&gt;3&gt;6&gt;8&gt;5</code>, כתבו מה היא מחזירה, ואז תארו את <b>מטרת הפעולה</b> במשפט אחד.</p>
+<pre class="code xs">
+static int What(Node&lt;int&gt; p)
+{
+    if (p == null)
+        return 0;
+    if (p.GetValue() % 2 == 0)
+        return 1 + What(p.GetNext());
+    return What(p.GetNext()) - 1;
+}
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+// run output
+What(4&gt;3&gt;6&gt;8&gt;5)  -&gt;  1
+What(1&gt;3)  -&gt;  -2
+What(null)  -&gt;  0
+</pre>
+<p class="small">כל חוליה זוגית מוסיפה 1 וכל חוליה אי־זוגית מפחיתה 1: 4 (+1), 3 (−1), 6 (+1), 8 (+1), 5 (−1) ולכן התוצאה 1. <b>המטרה:</b> מספר החוליות הזוגיות פחות מספר החוליות האי־זוגיות. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 28: העתקת שרשרת (ברקורסיה) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; CopyR(Node&lt;int&gt; lst)</code> שמחזירה שרשרת <b>חדשה</b> עם אותם ערכים (חוליות חדשות לגמרי) בעזרת קריאה רקורסיבית. איך מוודאים שההעתק בלתי תלוי במקור?</p>
+<pre class="code xs">
+// run output
+original after b.SetValue(99)  -&gt;  1&gt;2&gt;3
+copy  -&gt;  99&gt;2&gt;3
+CopyR(null)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; CopyR(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    return new Node&lt;int&gt;(lst.GetValue(), CopyR(lst.GetNext()));
+}
+</pre>
+<p class="small">החוליה החדשה נושאת את ערך הראשונה ומצביעה על <b>העתק</b> השאר. שינינו ערך בהעתק והמקור לא השתנה: הן לא חולקות אף חוליה. (אילו כתבנו <code class="i">Node&lt;int&gt; b = a</code> לא היינו מעתיקים כלום!) &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 29: מחיקת כל המופעים של x (ברקורסיה) <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; RemoveAllR(Node&lt;int&gt; lst, int x)</code> שמוחקת <b>את כל</b> החוליות שערכן <code class="i">x</code> ומחזירה את הראש החדש, ברקורסיה.</p>
+<pre class="code xs">
+// run output
+RemoveAllR(5&gt;1&gt;5&gt;5&gt;2, 5)  -&gt;  1&gt;2
+RemoveAllR(3&gt;3, 3)  -&gt;  null
+RemoveAllR(1&gt;2, 7)  -&gt;  1&gt;2
+RemoveAllR(null, 7)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">קודם נקו את השאר, ואז החליטו אם הראשונה עצמה נשארת.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; RemoveAllR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null)
+        return null;
+    lst.SetNext(RemoveAllR(lst.GetNext(), x));
+    if (lst.GetValue() == x)
+        return lst.GetNext();
+    return lst;
+}
+</pre>
+<p class="small">מתקנים קודם את השאר וקושרים אליו את החוליה הנוכחית; ואם הנוכחית היא זו שצריך למחוק, מחזירים את «השאר אחרי התיקון» במקומה. אין צורך בהפניה «קודמת» ולא במקרה מיוחד לראש. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 30: הוספה לרשימה ממוינת (ברקורסיה) <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">הרשימה ממוינת בסדר עולה. כתבו <code class="i">static Node&lt;int&gt; InsertSortedR(Node&lt;int&gt; lst, int x)</code> שמכניסה את <code class="i">x</code> למקומו ומחזירה את הראש, ברקורסיה.</p>
+<pre class="code xs">
+// run output
+InsertSortedR(2&gt;5&gt;9, 6)  -&gt;  2&gt;5&gt;6&gt;9
+InsertSortedR(2&gt;5&gt;9, 1)  -&gt;  1&gt;2&gt;5&gt;9
+InsertSortedR(2&gt;5&gt;9, 10)  -&gt;  2&gt;5&gt;9&gt;10
+InsertSortedR(null, 4)  -&gt;  4
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; InsertSortedR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null || x &lt;= lst.GetValue())
+        return new Node&lt;int&gt;(x, lst);
+    lst.SetNext(InsertSortedR(lst.GetNext(), x));
+    return lst;
+}
+</pre>
+<p class="small">אם הרשימה ריקה או ש-<code class="i">x</code> קודם לראשונה, החוליה החדשה היא הראש החדש והיא מצביעה על הרשימה. אחרת מכניסים את <code class="i">x</code> לשאר וקושרים מחדש את הראשונה למה שחזר. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 31: הסכום המתחלף <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <b>ברקורסיה</b> <code class="i">static int AltSum(Node&lt;int&gt; lst)</code> שמחזירה <code class="i">v0 − v1 + v2 − v3 ...</code> (הערך הראשון בסימן +). לריקה 0.</p>
+<pre class="code xs">
+// run output
+AltSum(10&gt;4&gt;3&gt;1)  -&gt;  8
+AltSum(7)  -&gt;  7
+AltSum(null)  -&gt;  0
+</pre>
+<details><summary>רמז</summary><p class="small">מה הקשר בין הסכום המתחלף של השאר לסכום המתחלף הנדרש? (הסימנים מתהפכים.)</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static int AltSum(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    return lst.GetValue() - AltSum(lst.GetNext());
+}
+</pre>
+<p class="small">הסכום המתחלף של השאר מתחיל גם הוא בסימן +, אבל ברשימה המלאה הוא מתחיל בסימן −; לכן <code class="i">v0 − AltSum(rest)</code>. 10−(4−(3−(1−0))) = 10−4+3−1 = 8. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 32: היפוך השרשרת ברקורסיה <span class="lvl l4">אתגר</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; ReverseR(Node&lt;int&gt; lst)</code> שהופכת את סדר השרשרת <b>בשינוי הפניות בלבד</b> (בלי ליצור חוליות חדשות) ומחזירה את הראש החדש, בעזרת קריאה רקורסיבית.</p>
+<pre class="code xs">
+// run output
+ReverseR(1&gt;2&gt;3&gt;4)  -&gt;  4&gt;3&gt;2&gt;1
+ReverseR(8&gt;9)  -&gt;  9&gt;8
+ReverseR(5)  -&gt;  5
+ReverseR(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">אחרי היפוך השאר, <code class="i">lst.GetNext()</code> עדיין מצביעה על החוליה האחרונה של השאר ההפוך. למה צריכה להצביע הבאה של האחרונה הזאת?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; ReverseR(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return lst;
+    Node&lt;int&gt; head = ReverseR(lst.GetNext());
+    lst.GetNext().SetNext(lst);
+    lst.SetNext(null);
+    return head;
+}
+</pre>
+<p class="small">הופכים את השאר והראש החדש שלו חוזר (והוא החוליה האחרונה במקור). החוליה <code class="i">lst.GetNext()</code> היא עכשיו <b>זנב</b> השאר ההפוך, ולכן גורמים לה להצביע על <code class="i">lst</code>, ומנתקים את <code class="i">lst.SetNext(null)</code> כי היא הפכה לאחרונה. הראש החדש מועבר הלאה בלי שינוי. &nbsp; <b>סיבוכיות:</b> O(n) בזמן, ועומק הקריאות O(n)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>הוספה ומחיקה</h2>
+  <p class="muted">הוספת חוליה במקום מסוים, ומחיקת חוליות לפי מיקום או לפי תנאי (D11 + D12).</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 33: הוספה אחרי המופע הראשון של ערך <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static void InsertAfterValue(Node&lt;int&gt; lst, int x, int y)</code> שמוסיפה חוליה בערך <code class="i">y</code> אחרי החוליה ה<b>ראשונה</b> שערכה <code class="i">x</code>. אם <code class="i">x</code> אינה קיימת לא קורה דבר. (למה אין צורך להחזיר את הראש?)</p>
+<pre class="code xs">
+// run output
+InsertAfterValue(1&gt;5&gt;2&gt;5, 5, 9)  -&gt;  1&gt;5&gt;9&gt;2&gt;5
+InsertAfterValue(1&gt;2, 2, 3)  -&gt;  1&gt;2&gt;3
+InsertAfterValue(1&gt;2, 7, 3)  -&gt;  1&gt;2
+InsertAfterValue(null, 7, 3)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void InsertAfterValue(Node&lt;int&gt; lst, int x, int y)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue() != x)
+        p = p.GetNext();
+    if (p != null)
+        p.SetNext(new Node&lt;int&gt;(y, p.GetNext()));
+}
+</pre>
+<p class="small">הוספה <b>אחרי</b> חוליה קיימת אף פעם לא משנה את הראש, ולכן הפעולה <code class="i">void</code>. עוצרים ב-<code class="i">x</code> הראשון ואז מוסיפים: החדשה מצביעה על מה שאחרי <code class="i">p</code>, ואז <code class="i">p</code> אליה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 34: הוספה לפני המופע הראשון של ערך <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; InsertBeforeValue(Node&lt;int&gt; lst, int x, int y)</code> שמוסיפה <code class="i">y</code> <b>לפני</b> החוליה הראשונה שערכה <code class="i">x</code> ומחזירה את הראש. אם <code class="i">x</code> אינה קיימת הרשימה נשארת כפי שהיא. שימו לב למקרה של <code class="i">x</code> בראש.</p>
+<pre class="code xs">
+// run output
+InsertBeforeValue(1&gt;2&gt;3, 3, 9)  -&gt;  1&gt;2&gt;9&gt;3
+InsertBeforeValue(1&gt;2&gt;3, 1, 9)  -&gt;  9&gt;1&gt;2&gt;3
+InsertBeforeValue(1&gt;2&gt;3, 8, 9)  -&gt;  1&gt;2&gt;3
+InsertBeforeValue(null, 8, 9)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">כדי להוסיף לפני חוליה צריך לעמוד ב<b>קודמת לה</b>. אז איפה עומדים אם המבוקשת היא הראש?</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 34: הוספה לפני המופע הראשון של ערך</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; InsertBeforeValue(Node&lt;int&gt; lst,
+        int x, int y)
+{
+    if (lst == null)
+        return null;
+    if (lst.GetValue() == x)
+        return new Node&lt;int&gt;(y, lst);
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() != x)
+        p = p.GetNext();
+    if (p.HasNext())
+        p.SetNext(new Node&lt;int&gt;(y, p.GetNext()));
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small">הראש הוא מקרה מיוחד (אין לו קודמת). בשאר עומדים בקודמת <code class="i">p</code> בתנאי <code class="i">p.GetNext().GetValue() != x</code>, ואם לא הגענו לסוף מוסיפים בין <code class="i">p</code> לבאה אחריה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 35: מחיקת החוליה מספר k <span class="lvl l2">בינוני</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; RemoveAt(Node&lt;int&gt; lst, int k)</code> שמוחקת את החוליה במקום <code class="i">k</code> (הספירה מ-0) ומחזירה את הראש. אם <code class="i">k</code> מחוץ לטווח הרשימה נשארת כפי שהיא.</p>
+<pre class="code xs">
+// run output
+RemoveAt(10&gt;20&gt;30&gt;40, 2)  -&gt;  10&gt;20&gt;40
+RemoveAt(10&gt;20&gt;30&gt;40, 0)  -&gt;  20&gt;30&gt;40
+RemoveAt(10&gt;20&gt;30&gt;40, 3)  -&gt;  10&gt;20&gt;30
+RemoveAt(10&gt;20&gt;30&gt;40, 4)  -&gt;  10&gt;20&gt;30&gt;40
+RemoveAt(10, 0)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">עומדים בחוליה מספר <code class="i">k−1</code> ואז מדלגים על זו שאחריה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 35: מחיקת החוליה מספר k</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; RemoveAt(Node&lt;int&gt; lst, int k)
+{
+    if (lst == null || k &lt; 0)
+        return lst;
+    if (k == 0)
+        return lst.GetNext();
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k &amp;&amp; p.HasNext(); i++)
+        p = p.GetNext();
+    if (p.HasNext())
+        p.SetNext(p.GetNext().GetNext());
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">k == 0</code> משנה את הראש. אחרת מתקדמים לחוליה מספר <code class="i">k−1</code> (או עוצרים באחרונה) ומדלגים על הבאה אחריה אם קיימת. אם <code class="i">k</code> גדול מהאורך לא נמחק דבר. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 36: מחיקת החוליה מספר k מהסוף <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">השתמשו ב-<code class="i">Size</code> וב-<code class="i">RemoveAt</code> (מהתרגילים הקודמים) כדי לכתוב <code class="i">static Node&lt;int&gt; RemoveKthFromEnd(Node&lt;int&gt; lst, int k)</code> שמוחקת את החוליה מספר <code class="i">k</code> מהסוף (<code class="i">k = 1</code> היא האחרונה). טענת כניסה: <code class="i">1 ≤ k ≤</code> האורך.</p>
+<pre class="code xs">
+// run output
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 1)  -&gt;  1&gt;2&gt;3&gt;4
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 2)  -&gt;  1&gt;2&gt;3&gt;5
+RemoveKthFromEnd(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  2&gt;3&gt;4&gt;5
+RemoveKthFromEnd(7, 1)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; RemoveKthFromEnd(Node&lt;int&gt; lst, int k)
+{
+    return RemoveAt(lst, Size(lst) - k);
+}
+</pre>
+<p class="small">מיקומה של החוליה מספר <code class="i">k</code> מהסוף מההתחלה הוא <code class="i">n − k</code> כאשר <code class="i">n</code> הוא האורך. שימוש חוזר בפעולות מוכנות מקצר את הפתרון ומפחית טעויות (כפי שמבקשים בסעיף «ב» בבחינה). שני מעברים: <code class="i">O(n)</code>. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 37: מחיקת כפילויות מרשימה ממוינת <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">הרשימה ממוינת בסדר עולה. כתבו <code class="i">static void RemoveDupSorted(Node&lt;int&gt; lst)</code> שמשאירה חוליה אחת מכל ערך (משנה את הרשימה במקומה במעבר אחד).</p>
+<pre class="code xs">
+// run output
+RemoveDupSorted(1&gt;1&gt;2&gt;3&gt;3&gt;3&gt;7)  -&gt;  1&gt;2&gt;3&gt;7
+RemoveDupSorted(4&gt;4&gt;4)  -&gt;  4
+RemoveDupSorted(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">ברשימה ממוינת הכפילויות סמוכות. ומתי לא מתקדמים אחרי המחיקה?</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void RemoveDupSorted(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() == p.GetNext().GetValue())
+            p.SetNext(p.GetNext().GetNext());
+        else
+            p = p.GetNext();
+    }
+}
+</pre>
+<p class="small">הכפילויות סמוכות, ולכן משווים כל חוליה לבאה אחריה: אם שוות מוחקים את הבאה <b>ולא מתקדמים</b> (הבאה החדשה עשויה להיות כפילות גם היא), ואחרת מתקדמים. הראש אף פעם לא משתנה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 38: מחיקת כפילויות מרשימה לא ממוינת <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static void RemoveDuplicates(Node&lt;int&gt; lst)</code> שמשאירה את המופע ה<b>ראשון</b> של כל ערך ומוחקת את שאר המופעים (הרשימה אינה ממוינת, ואין מבנה נתונים עזר). מהי סיבוכיותה?</p>
+<pre class="code xs">
+// run output
+RemoveDuplicates(3&gt;1&gt;3&gt;2&gt;1&gt;3&gt;4)  -&gt;  3&gt;1&gt;2&gt;4
+RemoveDuplicates(5&gt;5&gt;5)  -&gt;  5
+RemoveDuplicates(1&gt;2&gt;3)  -&gt;  1&gt;2&gt;3
+</pre>
+<details><summary>רמז</summary><p class="small">לכל חוליה <code class="i">p</code>: סרקו את מה שאחריה ומחקו כל חוליה השווה לה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 38: מחיקת כפילויות מרשימה לא ממוינת</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void RemoveDuplicates(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        Node&lt;int&gt; q = p;
+        while (q.HasNext())
+        {
+            if (q.GetNext().GetValue() == p.GetValue())
+                q.SetNext(q.GetNext().GetNext());
+            else
+                q = q.GetNext();
+        }
+    }
+}
+</pre>
+    <div>
+
+<p class="small">שתי לולאות מקוננות: לכל <code class="i">p</code> עוברת <code class="i">q</code> על מה שאחריה ומוחקת את השווה ל-<code class="i">p</code> (בלי להתקדם אחרי מחיקה). המופע הראשון נשאר. לולאה בתוך לולאה, ולכן הסיבוכיות ריבועית. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n²)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 39: מחיקת החוליות במקומות האי־זוגיים <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static void DeleteOddPositions(Node&lt;int&gt; lst)</code> שמוחקת את החוליות במקומות 1, 3, 5 ... (הספירה מ-0) ומשאירה את המקומות 0, 2, 4 ...</p>
+<pre class="code xs">
+// run output
+DeleteOddPositions(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  1&gt;3&gt;5
+DeleteOddPositions(1&gt;2&gt;3&gt;4)  -&gt;  1&gt;3
+DeleteOddPositions(9)  -&gt;  9
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void DeleteOddPositions(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        p.SetNext(p.GetNext().GetNext());
+        p = p.GetNext();
+    }
+}
+</pre>
+<p class="small">בכל סבב מדלגים על חוליה (הבאה) ואז מתקדמים לחוליה שאחריה; כך מתקדמים תמיד שני צעדים במקור. התנאי <code class="i">p.HasNext()</code> מבטיח שיש מה לדלג עליו. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 40: שכפול כל חוליה <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static void DuplicateEach(Node&lt;int&gt; lst)</code> שמוסיפה אחרי כל חוליה חוליה חדשה בעלת אותו ערך: <code class="i">1&gt;2</code> הופכת ל-<code class="i">1&gt;1&gt;2&gt;2</code>.</p>
+<pre class="code xs">
+// run output
+DuplicateEach(1&gt;2&gt;3)  -&gt;  1&gt;1&gt;2&gt;2&gt;3&gt;3
+DuplicateEach(7)  -&gt;  7&gt;7
+DuplicateEach(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">אחרי ההוספה התקדמו פעמיים, אחרת תשכפלו את החוליה החדשה לנצח!</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static void DuplicateEach(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        p.SetNext(new Node&lt;int&gt;(p.GetValue(), p.GetNext()));
+        p = p.GetNext().GetNext();
+    }
+}
+</pre>
+<p class="small">אחרי שהוספנו את ההעתק אחרי <code class="i">p</code> קופצים מעל ההעתק לחוליה המקורית הבאה (<code class="i">GetNext().GetNext()</code>). אילו התקדמנו פעם אחת בלבד היינו עומדים על ההעתק ומשכפלים אותו בלי סוף. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 41: חיבור שתי שרשראות <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; Append(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחברת את השרשרת <code class="i">b</code> לסוף <code class="i">a</code> (בלי ליצור חוליות) ומחזירה את הראש. שימו לב אם <code class="i">a</code> ריקה.</p>
+<pre class="code xs">
+// run output
+Append(1&gt;2, 3&gt;4)  -&gt;  1&gt;2&gt;3&gt;4
+Append(null, 3&gt;4)  -&gt;  3&gt;4
+Append(1&gt;2, null)  -&gt;  1&gt;2
+Append(null, null)  -&gt;  null
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; Append(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    if (a == null)
+        return b;
+    Node&lt;int&gt; p = a;
+    while (p.HasNext())
+        p = p.GetNext();
+    p.SetNext(b);
+    return a;
+}
+</pre>
+<p class="small">עומדים בחוליה האחרונה ב-<code class="i">a</code> וגורמים לבאה שלה להיות <code class="i">b</code>. אם <code class="i">a</code> ריקה התוצאה היא <code class="i">b</code> עצמה. אחרי החיבור שתי השרשראות חולקות חוליות (בלי העתקה). &nbsp; <b>סיבוכיות:</b> O(n)  (n = אורך a)</p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 42: פיצול הרשימה לשני חלקים <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SplitAt(Node&lt;int&gt; lst, int k)</code> שמשאירה ב-<code class="i">lst</code> רק את <code class="i">k</code> החוליות הראשונות ומחזירה את ראש <b>השאר</b> (<code class="i">null</code> אם לא נשאר דבר). טענת כניסה: <code class="i">1 ≤ k ≤</code> האורך.</p>
+<pre class="code xs">
+// run output
+SplitAt(1&gt;2&gt;3&gt;4&gt;5, 2): first part  -&gt;  1&gt;2
+   returned rest  -&gt;  3&gt;4&gt;5
+SplitAt(1&gt;2&gt;3, 3): first part  -&gt;  1&gt;2&gt;3
+   returned rest  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">שמרו את השאר לפני ניתוק הקישור, אחרת הוא יאבד.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SplitAt(Node&lt;int&gt; lst, int k)
+{
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k; i++)
+        p = p.GetNext();
+    Node&lt;int&gt; rest = p.GetNext();
+    p.SetNext(null);
+    return rest;
+}
+</pre>
+<p class="small">עומדים בחוליה מספר <code class="i">k</code> (האחרונה שנשארת), שומרים את הבאה שלה ב-<code class="i">rest</code> ואז מנתקים את <code class="i">p.SetNext(null)</code>. סדר שתי השורות חשוב: ניתוק קודם מאבד את השאר. &nbsp; <b>סיבוכיות:</b> <code class="i">O(k)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 43: הפרדת המקומות הזוגיים מהאי־זוגיים <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SplitAlt(Node&lt;int&gt; lst)</code> שמשאירה ב-<code class="i">lst</code> את החוליות במקומות 0, 2, 4 ... ומחזירה את ראש שרשרת החוליות במקומות 1, 3, 5 ... (<b>בשינוי קישורים בלבד</b>, בלי חוליות חדשות, ובמעבר אחד).</p>
+<pre class="code xxs">
+// run output
+SplitAlt(1&gt;2&gt;3&gt;4&gt;5): lst  -&gt;  1&gt;3&gt;5
+   returned  -&gt;  2&gt;4
+SplitAlt(1&gt;2&gt;3&gt;4): lst  -&gt;  1&gt;3
+   returned  -&gt;  2&gt;4
+SplitAlt(7): lst  -&gt;  7
+   returned  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">שתי הפניות: <code class="i">a</code> על האחרונה הזוגית ו-<code class="i">b</code> על האחרונה האי־זוגית. כל אחת מדלגת על האחרת. ואל תשכחו לנתק את זנב הראשונה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 43: הפרדת המקומות הזוגיים מהאי־זוגיים</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; SplitAlt(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext())
+        return null;
+    Node&lt;int&gt; second = lst.GetNext();
+    Node&lt;int&gt; a = lst, b = second;
+    while (b != null &amp;&amp; b.HasNext())
+    {
+        a.SetNext(b.GetNext());
+        a = a.GetNext();
+        b.SetNext(a.GetNext());
+        b = b.GetNext();
+    }
+    a.SetNext(null);
+    return second;
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">a</code> מדלגת על <code class="i">b</code> ומגיעה למקום הזוגי הבא, ואז <code class="i">b</code> מדלגת על <code class="i">a</code> אל האי־זוגי הבא. אחרי הלולאה עשוי להישאר זנב של <code class="i">a</code> שמצביע על אי־זוגית, ולכן מנתקים אותו ב-<code class="i">a.SetNext(null)</code>. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 44: הוספה לרשימה ממוינת (באיטרציה) <span class="lvl l2">בינוני</span></h2>
+<p class="small">הרשימה ממוינת בסדר עולה. כתבו <code class="i">static Node&lt;int&gt; InsertSorted(Node&lt;int&gt; lst, int x)</code> שמכניסה את <code class="i">x</code> למקומו ומחזירה את הראש, בלולאה. (נצטרך אותה בתרגיל הבא.)</p>
+<pre class="code xs">
+// run output
+InsertSorted(2&gt;5&gt;9, 6)  -&gt;  2&gt;5&gt;6&gt;9
+InsertSorted(2&gt;5&gt;9, 1)  -&gt;  1&gt;2&gt;5&gt;9
+InsertSorted(2&gt;5&gt;9, 20)  -&gt;  2&gt;5&gt;9&gt;20
+InsertSorted(null, 4)  -&gt;  4
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 44: הוספה לרשימה ממוינת (באיטרציה)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; InsertSorted(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x);
+    if (lst == null || x &lt;= lst.GetValue())
+    {
+        n.SetNext(lst);
+        return n;
+    }
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext() &amp;&amp; p.GetNext().GetValue() &lt; x)
+        p = p.GetNext();
+    n.SetNext(p.GetNext());
+    p.SetNext(n);
+    return lst;
+}
+</pre>
+    <div>
+
+<p class="small">שלושה מקרים: הוספה בהתחלה (הראש משתנה), או באמצע/בסוף אחרי עצירה בחוליה ה<b>קודמת</b> למקומו. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 45: מיון שרשרת בהוספה <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)</code> שמחזירה שרשרת <b>חדשה</b> עם אותם ערכים ממוינים בסדר עולה, תוך שימוש חוזר ב-<code class="i">InsertSorted</code>. מהי סיבוכיותה במקרה הגרוע?</p>
+<pre class="code xs">
+// run output
+SortList(4&gt;1&gt;3&gt;1&gt;9)  -&gt;  1&gt;1&gt;3&gt;4&gt;9
+   original unchanged  -&gt;  4&gt;1&gt;3&gt;1&gt;9
+SortList(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">התחילו מרשימה ריקה (ממוינת מעצם הגדרתה) והוסיפו את הערכים אחד אחד.</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; SortList(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; sorted = null;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        sorted = InsertSorted(sorted, p.GetValue());
+    return sorted;
+}
+</pre>
+<p class="small">הרשימה החדשה נשארת ממוינת אחרי כל הוספה (שמורת הלולאה). כל הוספה עשויה לעבור על כל הרשימה החדשה ולכן הסיבוכיות במקרה הגרוע <code class="i">O(n²)</code>. המקור לא השתנה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n²)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 46: חיתוך שתי רשימות ממוינות <span class="lvl l3">קשה</span></h2>
+<p class="small"><code class="i">a</code> ו-<code class="i">b</code> ממוינות בסדר עולה וללא כפילויות בתוך כל אחת. כתבו <code class="i">static Node&lt;int&gt; Intersection(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה שרשרת <b>חדשה</b> וממוינת ובה הערכים הנמצאים בשתי הרשימות, במעבר אחד על כל אחת (בלי <code class="i">Exists</code>).</p>
+<pre class="code xs">
+// run output
+Intersection(1&gt;3&gt;5&gt;7&gt;9, 3&gt;4&gt;5&gt;9&gt;11)  -&gt;  3&gt;5&gt;9
+Intersection(1&gt;2, 3&gt;4)  -&gt;  null
+Intersection(null, 3&gt;4)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">כמו במיזוג: התקדמו ברשימה שערכה הנוכחי <b>קטן יותר</b>; ואם שווים — קחו את הערך והתקדמו בשתיהן.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 46: חיתוך שתי רשימות ממוינות</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Intersection(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null &amp;&amp; b != null)
+    {
+        if (a.GetValue() &lt; b.GetValue())
+            a = a.GetNext();
+        else if (b.GetValue() &lt; a.GetValue())
+            b = b.GetNext();
+        else
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(a.GetValue());
+</pre>
+    <pre class="code xxs">
+            if (head == null)
+                head = n;
+            else
+                tail.SetNext(n);
+            tail = n;
+            a = a.GetNext();
+            b = b.GetNext();
+        }
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">מכיוון ששתי הרשימות ממוינות, הערך הקטן אינו יכול להיות בשנייה ולכן מדלגים עליו. בונים את התוצאה בשתי הפניות <code class="i">head</code> ו-<code class="i">tail</code> (הוספה בסוף בלי סריקה). עוצרים כשאחת הרשימות נגמרת. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n+m)</code></p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 47: איחוד שתי רשימות ממוינות <span class="lvl l3">קשה</span></h2>
+<p class="small">באותם תנאים כמו בתרגיל הקודם, כתבו <code class="i">static Node&lt;int&gt; Union(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה שרשרת חדשה וממוינת ובה כל ערך שנמצא באחת מהרשימות <b>פעם אחת</b>.</p>
+<pre class="code xs">
+// run output
+Union(1&gt;3&gt;5&gt;7, 3&gt;4&gt;5&gt;9)  -&gt;  1&gt;3&gt;4&gt;5&gt;7&gt;9
+Union(null, 2&gt;6)  -&gt;  2&gt;6
+Union(2&gt;6, null)  -&gt;  2&gt;6
+Union(null, null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">שלושה מקרים בכל סבב: הקטן ב-<code class="i">a</code>, הקטן ב-<code class="i">b</code>, או ששניהם שווים (מתקדמים בשתיהן).</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 47: איחוד רשימות ממוינות</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Union(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null || b != null)
+    {
+        int v;
+        if (b == null ||
+            (a != null &amp;&amp; a.GetValue() &lt; b.GetValue()))
+        {
+            v = a.GetValue();
+            a = a.GetNext();
+        }
+        else if (a == null || b.GetValue() &lt; a.GetValue())
+        {
+            v = b.GetValue();
+            b = b.GetNext();
+</pre>
+    <pre class="code xxs">
+        }
+        else
+        {
+            v = a.GetValue();
+            a = a.GetNext();
+            b = b.GetNext();
+        }
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">ממשיכים כל עוד אחת הרשימות לא נגמרה. לוקחים מ-<code class="i">a</code> אם <code class="i">b</code> נגמרה או שערכה קטן יותר, ומ-<code class="i">b</code> במקרה ההפוך; אם שווים — לוקחים ערך <b>פעם אחת</b> ומתקדמים בשתיהן. סדר התנאים מונע קריאת <code class="i">null</code>. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n+m)</code></p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 48: ההפרש בין שתי רשימות <span class="lvl l2">בינוני</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; Difference(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה שרשרת <b>חדשה</b> ובה חוליות <code class="i">a</code> שערכן אינו ב-<code class="i">b</code> באותו סדר שלהן ב-<code class="i">a</code> (הרשימות אינן ממוינות). השתמשו ב-<code class="i">Exists</code> המוכנה.</p>
+<pre class="code xs">
+// run output
+Difference(5&gt;1&gt;8&gt;1&gt;4, 1&gt;4&gt;7)  -&gt;  5&gt;8
+Difference(1&gt;2, 1&gt;2)  -&gt;  null
+Difference(3&gt;6, null)  -&gt;  3&gt;6
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 48: ההפרש בין שתי רשימות</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Difference(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    for (Node&lt;int&gt; p = a; p != null; p = p.GetNext())
+    {
+        if (!Exists(b, p.GetValue()))
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(p.GetValue());
+            if (head == null)
+                head = n;
+            else
+                tail.SetNext(n);
+            tail = n;
+        }
+    }
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">לכל חוליה ב-<code class="i">a</code> שואלים <code class="i">Exists(b, v)</code>; אם אינה קיימת מוסיפים העתק ב<b>סוף</b> התוצאה בהפניה <code class="i">tail</code> (כדי לשמור על הסדר). מעבר בתוך מעבר. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n·m)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 49: חיבור שתי רשימות חוליה אחרי חוליה <span class="lvl l2">בינוני</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SumPairs(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה שרשרת <b>חדשה</b> שערך החוליה מספר <code class="i">i</code> בה הוא סכום החוליות מספר <code class="i">i</code> מ-<code class="i">a</code> ומ-<code class="i">b</code>, ואורכה כאורך הקצרה.</p>
+<pre class="code xs">
+// run output
+SumPairs(1&gt;2&gt;3, 10&gt;20)  -&gt;  11&gt;22
+SumPairs(4, 5&gt;6&gt;7)  -&gt;  9
+SumPairs(null, 1&gt;2)  -&gt;  null
+</pre>
+
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 49: חיבור שתי רשימות חוליה אחרי חוליה</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; SumPairs(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    while (a != null &amp;&amp; b != null)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(a.GetValue() + b.GetValue());
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+        a = a.GetNext();
+        b = b.GetNext();
+    }
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">שתי הפניות מתקדמות יחד; עוצרים כשאחת מהן מסיימת. בונים את הפלט בהוספה בסוף (<code class="i">head</code>/<code class="i">tail</code>). &nbsp; <b>סיבוכיות:</b> <code class="i">O(min(n,m))</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 50: האם שרשרת קטנה מופיעה בתוך שרשרת? <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static bool ContainsPattern(Node&lt;int&gt; lst, Node&lt;int&gt; pat)</code> שמחזירה <code class="i">true</code> אם ערכי <code class="i">pat</code> מופיעים באותו סדר וללא הפרעה במקום כלשהו ב-<code class="i">lst</code>. (<code class="i">pat</code> הריקה מופיעה תמיד.)</p>
+<pre class="code xs">
+// run output
+ContainsPattern(1&gt;2&gt;3&gt;2&gt;3&gt;4, 2&gt;3&gt;4)  -&gt;  True
+ContainsPattern(1&gt;2&gt;3&gt;4, 2&gt;4)  -&gt;  False
+ContainsPattern(1&gt;2, 1&gt;2&gt;3)  -&gt;  False
+ContainsPattern(5&gt;6, null)  -&gt;  True
+ContainsPattern(null, null)  -&gt;  True
+</pre>
+<details><summary>רמז</summary><p class="small">נסו כל חוליה ב-<code class="i">lst</code> כהתחלה אפשרית, והשוו בשתי הפניות שנעות יחד.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 50: האם שרשרת קטנה מופיעה בתוך שרשרת?</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static bool ContainsPattern(Node&lt;int&gt; lst, Node&lt;int&gt; pat)
+{
+    for (Node&lt;int&gt; start = lst; start != null; start = start.GetNext())
+    {
+        Node&lt;int&gt; p = start, q = pat;
+        while (p != null &amp;&amp; q != null &amp;&amp; p.GetValue() == q.GetValue())
+        {
+            p = p.GetNext();
+            q = q.GetNext();
+        }
+        if (q == null)
+            return true;
+    }
+    return pat == null;
+}
+</pre>
+    <div>
+
+<p class="small">לכל התחלה <code class="i">start</code> משווים את <code class="i">p</code> (מההתחלה) עם <code class="i">q</code> (מ-<code class="i">pat</code>) כל עוד הן שוות. אם <code class="i">q</code> הגיעה לסוף, כל התבנית התאימה. בדוגמה הראשונה הניסיון הראשון נכשל ב-2&gt;3&gt;2 והשני הצליח. שתי לולאות מקוננות. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n·m)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>סידור מחדש של קישורים (מתקדם)</h2>
+  <p class="muted">תרגילים שדורשים לצייר את הקישורים לפני כל הוראה ואחריה; בלי חוליות חדשות, רק שינוי קישורים.</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 51: סיבוב הרשימה <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; Rotate(Node&lt;int&gt; lst, int k)</code> שמעבירה את <code class="i">k</code> החוליות הראשונות לסוף הרשימה (בשינוי קישורים) ומחזירה את הראש החדש. <code class="i">k ≥ 0</code> ועשוי להיות גדול מהאורך (אז מחשבים <code class="i">k % n</code>).</p>
+<pre class="code xs">
+// run output
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 2)  -&gt;  3&gt;4&gt;5&gt;1&gt;2
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 7)  -&gt;  3&gt;4&gt;5&gt;1&gt;2
+Rotate(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  1&gt;2&gt;3&gt;4&gt;5
+Rotate(null, 3)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">ציירו: החוליה מספר k היא האחרונה בחלק הראשון, הבאה שלה היא הראש החדש, והאחרונה בחלק השני צריכה להצביע על הראש הישן.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 51: סיבוב הרשימה</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Rotate(Node&lt;int&gt; lst, int k)
+{
+    int n = Size(lst);
+    if (n == 0)
+        return null;
+    k = k % n;
+    if (k == 0)
+        return lst;
+    Node&lt;int&gt; p = lst;
+    for (int i = 1; i &lt; k; i++)
+        p = p.GetNext();
+    Node&lt;int&gt; newHead = p.GetNext();
+    p.SetNext(null);
+    Node&lt;int&gt; q = newHead;
+    while (q.HasNext())
+        q = q.GetNext();
+    q.SetNext(lst);
+    return newHead;
+}
+</pre>
+    <div>
+
+<p class="small">מחשבים <code class="i">k % n</code> (סיבוב <code class="i">n</code> פעמים מחזיר את הרשימה כפי שהייתה). מנתקים אחרי החוליה מספר <code class="i">k</code>, ואז מחברים את זנב החלק השני לראש הישן. הראש החדש הוא תחילת החלק השני. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 52: היפוך k החוליות הראשונות <span class="lvl l4">אתגר</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; ReverseFirstK(Node&lt;int&gt; lst, int k)</code> שהופכת את סדר <code class="i">k</code> החוליות הראשונות (בשינוי קישורים ובלולאה) ומחזירה את הראש החדש. שאר החוליות נשארות אחריהן בסדרן. אם <code class="i">k ≤ 1</code> אין שינוי; ואם הוא גדול מהאורך הופכים את כולן.</p>
+<pre class="code xs">
+// run output
+ReverseFirstK(1&gt;2&gt;3&gt;4&gt;5, 3)  -&gt;  3&gt;2&gt;1&gt;4&gt;5
+ReverseFirstK(1&gt;2&gt;3&gt;4&gt;5, 5)  -&gt;  5&gt;4&gt;3&gt;2&gt;1
+ReverseFirstK(1&gt;2&gt;3, 10)  -&gt;  3&gt;2&gt;1
+ReverseFirstK(1&gt;2&gt;3, 1)  -&gt;  1&gt;2&gt;3
+ReverseFirstK(null, 4)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">שלוש הפניות: הקודמת, הנוכחית, הבאה. בכל צעד הפכו את הקישור של הנוכחית ואז התקדמו. ולמה צריכה להצביע החוליה שהייתה ראשונה (והפכה לאחרונה בחלק ההפוך)?</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 52: היפוך k החוליות הראשונות</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; ReverseFirstK(Node&lt;int&gt; lst, int k)
+{
+    if (lst == null || k &lt;= 1)
+        return lst;
+    Node&lt;int&gt; prev = null, cur = lst;
+    for (int i = 0; i &lt; k &amp;&amp; cur != null; i++)
+    {
+        Node&lt;int&gt; nx = cur.GetNext();
+        cur.SetNext(prev);
+        prev = cur;
+        cur = nx;
+    }
+    lst.SetNext(cur);
+    return prev;
+}
+</pre>
+    <div>
+
+<p class="small">בכל סבב: שומרים את הבאה, הופכים את הקישור של הנוכחית שיצביע על הקודמת, ומתקדמים. ביציאה <code class="i">prev</code> היא ראש החלק ההפוך ו-<code class="i">cur</code> החוליה הראשונה שלא הופכה; והחוליה שהייתה ראשונה (<code class="i">lst</code>) הפכה לאחרונה בחלק, ולכן קושרים אותה ל-<code class="i">cur</code>. תנאי <code class="i">k ≤ 1</code> מונע יצירת מעגל סגור (חוליה שמצביעה על עצמה). &nbsp; <b>סיבוכיות:</b> <code class="i">O(k)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 53: חלוקה סביב ערך x <span class="lvl l4">אתגר</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)</code> שמסדרת מחדש את החוליות כך שקודם באות כל החוליות שערכן <b>קטן</b> מ-<code class="i">x</code> ואחר כך השאר, תוך שמירה על הסדר היחסי בכל קבוצה, <b>בשינוי קישורים בלבד</b>. מחזירה את הראש החדש.</p>
+<pre class="code xs">
+// run output
+Partition(5&gt;1&gt;8&gt;3&gt;5&gt;2, 5)  -&gt;  1&gt;3&gt;2&gt;5&gt;8&gt;5
+Partition(1&gt;2&gt;3, 10)  -&gt;  1&gt;2&gt;3
+Partition(7&gt;8, 1)  -&gt;  7&gt;8
+Partition(null, 4)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">בנו שתי רשימות (הקטנה והשאר) עם הפניות ראש וזנב לכל אחת, ואז חברו אותן. אל תשכחו לשמור את הבאה לפני שינוי הקישור.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 53: חלוקה סביב ערך x</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; lh = null, lt = null;   // small values
+    Node&lt;int&gt; gh = null, gt = null;   // the rest
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        Node&lt;int&gt; nx = p.GetNext();
+        p.SetNext(null);
+        if (p.GetValue() &lt; x)
+        {
+            if (lh == null)
+                lh = p;
+            else
+                lt.SetNext(p);
+            lt = p;
+</pre>
+    <pre class="code xxs">
+        }
+        else
+        {
+            if (gh == null)
+                gh = p;
+            else
+                gt.SetNext(p);
+            gt = p;
+        }
+        p = nx;
+    }
+    if (lh == null)
+        return gh;
+    lt.SetNext(gh);
+    return lh;
+}
+</pre>
+  </div>
+
+<p class="small">מעבר אחד: מנתקים כל חוליה (<code class="i">SetNext(null)</code>) ואז מצרפים אותה לזנב הרשימה הקטנה או השאר, ובסוף מחברים את זנב הקטנה לראש השאר (ואם אין קטנה התוצאה היא השאר). &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 54: שילוב שתי רשימות <span class="lvl l4">אתגר</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; Zip(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> ששולבת את החוליות לסירוגין (אחת מ-<code class="i">a</code> ואז אחת מ-<code class="i">b</code> ...) <b>בשינוי קישורים בלבד</b>, ומה שנשאר מהארוכה מצורף בסוף. מחזירה את הראש.</p>
+<pre class="code xs">
+// run output
+Zip(1&gt;2&gt;3, 10&gt;20)  -&gt;  1&gt;10&gt;2&gt;20&gt;3
+Zip(1&gt;2, 10&gt;20&gt;30&gt;40)  -&gt;  1&gt;10&gt;2&gt;20&gt;30&gt;40
+Zip(null, 5&gt;6)  -&gt;  5&gt;6
+Zip(5&gt;6, null)  -&gt;  5&gt;6
+</pre>
+<details><summary>רמז</summary><p class="small">בכל סבב שמרו את שתי הבאות <code class="i">pn</code> ו-<code class="i">qn</code> לפני שינוי קישור כלשהו. ומה אם <code class="i">a</code> נגמרה לפני <code class="i">b</code>?</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 54: שילוב שתי רשימות</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; Zip(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    if (a == null)
+        return b;
+    Node&lt;int&gt; p = a, q = b;
+    while (p != null &amp;&amp; q != null)
+    {
+        Node&lt;int&gt; pn = p.GetNext(), qn = q.GetNext();
+        p.SetNext(q);
+        if (pn != null)
+            q.SetNext(pn);
+        p = pn;
+        q = qn;
+    }
+    return a;
+}
+</pre>
+    <div>
+
+<p class="small">שומרים את הבאות של שתי החוליות הנוכחיות, ואז <code class="i">p</code> מצביעה על <code class="i">q</code> ו-<code class="i">q</code> על הבאה של <code class="i">p</code> (אם קיימת; אחרת <code class="i">q</code> נשארת מקושרת לשאר <code class="i">b</code> והוא העודף). אחר כך מתקדמים בשמורות. &nbsp; <b>סיבוכיות:</b> <code class="i">O(min(n,m))</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 55: החלפת כל שתי חוליות סמוכות <span class="lvl l4">אתגר</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; SwapPairs(Node&lt;int&gt; lst)</code> שמחליפה את מקומות החוליות בזוגות (הראשונה עם השנייה, השלישית עם הרביעית ...) <b>בשינוי קישורים ולא ערכים</b>. אם נשארה חוליה בודדת היא נשארת במקומה. מחזירה את הראש החדש. (השוו לתרגיל <code class="i">Mys</code> שמחליף ערכים.)</p>
+<pre class="code xs">
+// run output
+SwapPairs(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  2&gt;1&gt;4&gt;3&gt;5
+SwapPairs(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;4&gt;3
+SwapPairs(7)  -&gt;  7
+SwapPairs(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">השתמשו ב«חוליית דמה» לפני הראש כדי שלא תצטרכו מקרה מיוחד לראש (כמו ב-D12); ועמדו תמיד בחוליה ש<b>לפני</b> הזוג.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 55: החלפת כל שתי חוליות סמוכות</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Node&lt;int&gt; SwapPairs(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; dummy = new Node&lt;int&gt;(0, lst);
+    Node&lt;int&gt; prev = dummy;
+    while (prev.HasNext() &amp;&amp; prev.GetNext().HasNext())
+    {
+        Node&lt;int&gt; a = prev.GetNext();
+        Node&lt;int&gt; b = a.GetNext();
+        a.SetNext(b.GetNext());
+        b.SetNext(a);
+        prev.SetNext(b);
+        prev = a;
+    }
+    return dummy.GetNext();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">prev</code> עומדת לפני הזוג <code class="i">(a,b)</code>: קושרים את <code class="i">a</code> למה שאחרי <code class="i">b</code>, ו-<code class="i">b</code> ל-<code class="i">a</code>, ו-<code class="i">prev</code> ל-<code class="i">b</code>. אחרי ההחלפה <code class="i">a</code> הופכת למה שלפני הזוג הבא. חוליית הדמה גורמת להחלפת הזוג הראשון להיות כמו כל האחרות. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 56: חוליות «מובילות» <span class="lvl l4">אתגר</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">חוליה «מובילה» היא חוליה שאין אחריה (מימין) חוליה בעלת ערך גדול <b>ממש</b>. כתבו <code class="i">static Node&lt;int&gt; KeepLeaders(Node&lt;int&gt; lst)</code> שמוחקת את כל החוליות שאינן מובילות ומחזירה את הראש. דוגמה: <code class="i">5&gt;3&gt;8&gt;2&gt;4</code> הופכת ל-<code class="i">8&gt;4</code>.</p>
+<pre class="code xs">
+// run output
+KeepLeaders(5&gt;3&gt;8&gt;2&gt;4)  -&gt;  8&gt;4
+KeepLeaders(1&gt;2&gt;3&gt;4)  -&gt;  4
+KeepLeaders(4&gt;3&gt;2&gt;1)  -&gt;  4&gt;3&gt;2&gt;1
+KeepLeaders(6&gt;6&gt;6)  -&gt;  6&gt;6&gt;6
+KeepLeaders(null)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">מה אתם יודעים על ה<b>ראש</b> של השאר אחרי שהשארנו בו את המובילות? (איזה מהם הגדול ביותר?)</p></details>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+static Node&lt;int&gt; KeepLeaders(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    Node&lt;int&gt; rest = KeepLeaders(lst.GetNext());
+    if (rest != null &amp;&amp; lst.GetValue() &lt; rest.GetValue())
+        return rest;
+    lst.SetNext(rest);
+    return lst;
+}
+</pre>
+<p class="small">אחרי עיבוד השאר ערכיו אינם עולים, ולכן ראשו הוא הערך ה<b>גדול</b> ביותר בו. החוליה הנוכחית נמחקת אם היא קטנה מהראש הזה, ואחרת היא מובילה וקושרים אותה לשאר. הפתרון רקורסיבי: ההחלטה מתקבלת בחזרה (מימין לשמאל). &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 57: חיבור שני מספרים השמורים בשתי שרשראות <span class="lvl l4">אתגר</span></h2>
+<p class="small">מספר שלם חיובי נשמר בשרשרת כך ש<b>החוליה הראשונה היא ספרת האחדות</b>, ואחריה העשרות וכן הלאה: המספר 345 הוא <code class="i">5&gt;4&gt;3</code>. כתבו <code class="i">static Node&lt;int&gt; AddNumbers(Node&lt;int&gt; a, Node&lt;int&gt; b)</code> שמחזירה שרשרת חדשה באותה דרך המייצגת את סכום שני המספרים (שימו לב לנשא carry).</p>
+<pre class="code xs">
+// run output
+AddNumbers(5&gt;4&gt;3, 7&gt;6)  // 345 + 67  -&gt;  2&gt;1&gt;4
+AddNumbers(9&gt;9&gt;9, 1)  // 999 + 1  -&gt;  0&gt;0&gt;0&gt;1
+AddNumbers(2, 3)  // 2 + 3  -&gt;  5
+</pre>
+<details><summary>רמז</summary><p class="small">למה נבחר הסדר «אחדות קודם»? כי חיבור ידני מתחיל מהאחדות, והשרשרת נסרקת מההתחלה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 57: חיבור שני מספרים בשרשראות</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static Node&lt;int&gt; AddNumbers(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    Node&lt;int&gt; head = null, tail = null;
+    int carry = 0;
+    while (a != null || b != null || carry &gt; 0)
+    {
+        int s = carry;
+        if (a != null)
+        {
+            s = s + a.GetValue();
+            a = a.GetNext();
+        }
+</pre>
+    <pre class="code xxs">
+        if (b != null)
+        {
+            s = s + b.GetValue();
+            b = b.GetNext();
+        }
+        carry = s / 10;
+        Node&lt;int&gt; n = new Node&lt;int&gt;(s % 10);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    return head;
+}
+</pre>
+  </div>
+
+<p class="small">מחברים ספרה אחרי ספרה עם הנשא: ספרת התוצאה <code class="i">s % 10</code> והנשא <code class="i">s / 10</code>. הלולאה נמשכת כל עוד יש נשא (999 + 1 נותן 4 ספרות). שרשרת קצרה יותר מתעלמים ממנה כשהיא נגמרת. 345 + 67 = 412 ולכן התוצאה <code class="i">2&gt;1&gt;4</code>. &nbsp; <b>סיבוכיות:</b> <code class="i">O(max(n,m))</code></p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 58: בעיית יוספוס (Josephus) <span class="lvl l4">אתגר</span></h2>
+<p class="small"><code class="i">n</code> אנשים עומדים במעגל ממוספרים מ-1 עד <code class="i">n</code>. מתחילים לספור מהראשון, ובכל פעם מוציאים מהמעגל את האדם מספר <code class="i">k</code> בספירה וממשיכים לספור מזה שאחריו, עד שנשאר אדם אחד. כתבו <code class="i">static int Josephus(int n, int k)</code> שמחזירה את מספרו, בעזרת שרשרת חוליות ו-<code class="i">BuildRange</code> ו-<code class="i">Size</code> ו-<code class="i">RemoveAt</code> (מהתרגילים הקודמים).</p>
+<pre class="code xs">
+// run output
+Josephus(7, 3)  -&gt;  4
+Josephus(5, 2)  -&gt;  3
+Josephus(10, 1)  -&gt;  10
+Josephus(41, 3)  -&gt;  31
+</pre>
+<details><summary>רמז</summary><p class="small">השרשרת אינה מעגל, אז איך מדמים סיבוב? בשארית <code class="i">%</code> על הגודל הנוכחי. ואחרי המחיקה המקום עצמו הוא תחילת הספירה הבאה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 58: בעיית יוספוס (Josephus)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int Josephus(int n, int k)
+{
+    Node&lt;int&gt; lst = BuildRange(n);
+    int pos = 0;
+    while (lst.HasNext())
+    {
+        pos = (pos + k - 1) % Size(lst);
+        lst = RemoveAt(lst, pos);
+    }
+    return lst.GetValue();
+}
+</pre>
+    <div>
+
+<p class="small"><code class="i">pos</code> הוא מקומו של מי שמוציאים עכשיו (מ-0): מתקדמים <code class="i">k−1</code> צעדים מההתחלה הנוכחית, ומסתובבים ב-<code class="i">% Size</code>. אחרי מחיקתו מי שאחריו נמצא באותו מקום <code class="i">pos</code>, ולכן הוא תחילת הספירה הבאה. n−1 מחיקות, כל אחת <code class="i">O(n)</code>: בסך הכול <code class="i">O(n²)</code>. (גרסת התור <code class="i">Queue</code> ב-D07 פשוטה יותר.) &nbsp; <b>סיבוכיות:</b> <code class="i">O(n²)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">6</div>
+  <h2>מחסנית ושרשרת</h2>
+  <p class="muted">המרה בין שרשרת למחסנית (D06–D12).</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 59: ממחסנית לשרשרת (תוך שמירה על המחסנית) <span class="lvl l3">קשה</span></h2>
+<p class="small">כתבו <code class="i">static Node&lt;int&gt; ListFromStack(Stack&lt;int&gt; st)</code> שמחזירה שרשרת שמתחילה בפסגת המחסנית ומסתיימת בתחתיתה. בסיום הפעולה המחסנית חייבת לחזור <b>כפי שהייתה</b>.</p>
+<pre class="code xs">
+// run output
+ListFromStack(stack 1,2,3 with 3 on top)  -&gt;  3&gt;2&gt;1
+   Top() afterwards  -&gt;  3
+ListFromStack(empty stack)  -&gt;  null
+</pre>
+<details><summary>רמז</summary><p class="small">ריקון המחסנית הופך את סדרה; איך מחזירים אותה כפי שהייתה? (מחסנית עזר שנייה.)</p></details>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 59: ממחסנית לשרשרת (תוך שמירה על המחסנית)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+static Node&lt;int&gt; ListFromStack(Stack&lt;int&gt; st)
+{
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    Node&lt;int&gt; head = null, tail = null;
+    while (!st.IsEmpty())
+    {
+        int v = st.Pop();
+        tmp.Push(v);
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = n;
+        else
+            tail.SetNext(n);
+        tail = n;
+    }
+    while (!tmp.IsEmpty())
+        st.Push(tmp.Pop());
+    return head;
+}
+</pre>
+    <div>
+
+<p class="small">מרוקנים את המחסנית מהפסגה לתחתית ומוסיפים כל ערך ב<b>סוף</b> השרשרת, ובאותו זמן דוחפים אותו למחסנית עזר. אחר כך מרוקנים את העזר אל המקור, וההיפוך מתהפך וחוזר והמחסנית חוזרת כפי שהייתה. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">7</div>
+  <h2>שאלות בסגנון הבחינה</h2>
+  <p class="muted">שאלות שלמות עם כמה סעיפים, שכל סעיף בהן משתמש שוב בקודם, עם ניתוח סיבוכיות (D11–D12).</p>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 60: מה עושה Mys? <span class="lvl l2">בינוני</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <div class="cols wide-l">
+    <div>
+<p class="small">א. עקבו אחר <code class="i">Mys(lst)</code> על <code class="i">1&gt;2&gt;3&gt;4&gt;5</code> וציירו את השרשרת אחרי כל סבב. ב. מהי <b>מטרת</b> הפעולה? ומהי סיבוכיותה? ג. מה היא עושה על הרשימה הריקה ועל חוליה אחת?</p>
+<pre class="code xs">
+static void Mys(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        int t = p.GetValue();
+        p.SetValue(p.GetNext().GetValue());
+        p.GetNext().SetValue(t);
+        p = p.GetNext().GetNext();
+    }
+}
+</pre>
+
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+// run output
+Mys(1&gt;2&gt;3&gt;4&gt;5)  -&gt;  2&gt;1&gt;4&gt;3&gt;5
+Mys(1&gt;2&gt;3&gt;4)  -&gt;  2&gt;1&gt;4&gt;3
+Mys(9)  -&gt;  9
+Mys(null)  -&gt;  null
+</pre>
+<p class="small"><b>ב.</b> מחליפה את <b>הערכים</b> של כל שתי חוליות סמוכות (הראשונה עם השנייה, השלישית עם הרביעית ...); אם נשארה חוליה בודדת היא נשארת. שני הסבבים: <code class="i">2&gt;1&gt;3&gt;4&gt;5</code> ואז <code class="i">2&gt;1&gt;4&gt;3&gt;5</code>. הסיבוכיות <code class="i">O(n)</code>: כל חוליה נבדקת פעם אחת בערך. <b>ג.</b> על הריקה לא נכנסים ללולאה; ועל חוליה אחת <code class="i">HasNext()</code> שקרי ולכן אין שינוי; ואין חריגה בשני המקרים. &nbsp; <b>סיבוכיות:</b> <code class="i">O(n)</code></p>
+</details>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 61: רשימת השירים הממוינת <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">המחלקה <code class="i">Playlist</code> שומרת את השירים בשרשרת חוליות <b>ממוינת בסדר עולה לפי האורך</b>. א. כתבו <code class="i">AddSorted(Song s)</code> שמכניסה שיר למקומו (אחרי השירים שאורכם שווה לשלו). ב. כתבו <code class="i">MergeFrom(Playlist other)</code> שמכניסה לרשימה הזאת את כל שירי <code class="i">other</code> (שאינה משתנה), <b>תוך שימוש חוזר בסעיף א</b>. ג. כתבו <code class="i">TotalSeconds()</code> שמחזירה את סכום האורכים.</p>
+
+    </div>
+    <div>
+<pre class="code xxs">
+class Song
+{
+    private string title;
+    private int seconds;
+    public Song(string t, int s) { title = t; seconds = s; }
+    public string GetTitle() { return title; }
+    public int GetSeconds() { return seconds; }
+}
+class Playlist
+{
+    private Node&lt;Song&gt; first;
+    public Playlist() { first = null; }
+    // (a) AddSorted  (b) MergeFrom  (c) TotalSeconds
+}
+</pre>
+<pre class="code xs">
+// run output
+a after four AddSorted calls  -&gt;  D:90 B:150 A:200 C:200
+a after a.MergeFrom(b)  -&gt;  D:90 X:100 B:150 A:200 C:200 Y:250
+b unchanged  -&gt;  X:100 Y:250
+a.TotalSeconds()  -&gt;  990
+</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 61: רשימת השירים הממוינת (1/2)</h2>
+<pre class="code xxs">
+public void AddSorted(Song s)
+{
+    Node&lt;Song&gt; n = new Node&lt;Song&gt;(s);
+    int sec = s.GetSeconds();
+    if (first == null || sec &lt; first.GetValue().GetSeconds())
+    {
+        n.SetNext(first);
+        first = n;
+        return;
+    }
+    Node&lt;Song&gt; p = first;
+    while (p.HasNext() &amp;&amp;
+           p.GetNext().GetValue().GetSeconds() &lt;= sec)
+        p = p.GetNext();
+    n.SetNext(p.GetNext());
+    p.SetNext(n);
+}
+</pre>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 61: רשימת השירים הממוינת (2/2)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+public void MergeFrom(Playlist other)
+{
+    for (Node&lt;Song&gt; p = other.first; p != null; p = p.GetNext())
+        AddSorted(p.GetValue());
+}
+
+public int TotalSeconds()
+{
+    int sum = 0;
+    for (Node&lt;Song&gt; p = first; p != null; p = p.GetNext())
+        sum += p.GetValue().GetSeconds();
+    return sum;
+}
+</pre>
+    <div>
+
+<p class="small"><b>א.</b> הוספה בראש אם הרשימה ריקה או שהשיר קצר מהראשון; אחרת עוצרים בשיר האחרון שאורכו <code class="i">≤</code> אורך החדש (ולכן החדש בא <b>אחרי</b> השווה לו). <b>ב.</b> עוברים על <code class="i">other</code> וקוראים ל-<code class="i">AddSorted</code> לכל שיר; העצמים (<code class="i">Song</code>) עצמם עוברים, בלי העתקה, אבל חוליות <code class="i">other</code> לא נפגעות. <b>ג.</b> מעבר וסיכום. הסיבוכיות: א <code class="i">O(n)</code>, ב <code class="i">O(n·m)</code>, ג <code class="i">O(n)</code>. &nbsp; <b>סיבוכיות:</b> א O(n) · ב O(n·m) · ג O(n)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 62: הרכבת והקרונות שלה <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <div class="cols wide-r">
+    <div>
+<p class="small">המחלקה <code class="i">Train</code> שומרת את מטענים של הקרונות בשרשרת חוליות (ראו את המחלקה). א. כתבו <code class="i">Count()</code> שמחזירה את מספר הקרונות. ב. כתבו <code class="i">RemoveOverloaded(int max)</code> שמפרידה כל קרון שמטענו גדול מ-<code class="i">max</code>. ג. כתבו <code class="i">Balanced()</code> שמחזירה <code class="i">true</code> אם מספר הקרונות זוגי וסכום מטעני החצי הראשון שווה לסכום מטעני החצי השני (והרכבת הריקה מאוזנת). השתמשו ב-<code class="i">Count</code> בסעיף ג.</p>
+<details><summary>רמז</summary><p class="small">סעיף ב: מהראש אפשר למחוק כמה קרונות; טפלו בו לפני הלולאה שמוחקת מהאמצע.</p></details>
+    </div>
+    <div>
+<pre class="code xxs">
+class Train
+{
+    private Node&lt;int&gt; head;
+    public Train(Node&lt;int&gt; h) { head = h; }
+    // (a) Count  (b) RemoveOverloaded  (c) Balanced
+}
+</pre>
+<pre class="code xxs">
+// run output
+Count() on 5&gt;3&gt;4&gt;2&gt;6&gt;4  -&gt;  6
+Balanced()  // 5+3+4 vs 2+6+4  -&gt;  True
+after RemoveOverloaded(4)  -&gt;  3&gt;4&gt;2&gt;4
+Balanced()  // 3+4 vs 2+4  -&gt;  False
+Balanced() on 9&gt;9&gt;1 (odd count)  -&gt;  False
+RemoveOverloaded(5) on 8&gt;7  -&gt;  null
+Balanced() on empty train  -&gt;  True
+</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 62: הרכבת והקרונות שלה (1/2)</h2>
+<pre class="code xxs">
+public int Count()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+
+public void RemoveOverloaded(int max)
+{
+    while (head != null &amp;&amp; head.GetValue() &gt; max)
+        head = head.GetNext();
+    Node&lt;int&gt; p = head;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetNext().GetValue() &gt; max)
+            p.SetNext(p.GetNext().GetNext());
+        else
+            p = p.GetNext();
+    }
+}
+</pre>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 62: הרכבת והקרונות שלה (2/2)</h2>
+  <div class="cols wide-l">
+    <pre class="code xxs">
+public bool Balanced()
+{
+    int n = Count();
+    if (n % 2 != 0)
+        return false;
+    int left = 0, total = 0, i = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+    {
+        total += p.GetValue();
+        if (i &lt; n / 2)
+            left += p.GetValue();
+        i++;
+    }
+    return 2 * left == total;
+}
+</pre>
+    <div>
+
+<p class="small"><b>ב.</b> קודם מקדמים את הראש כל עוד מטענו גדול מהגבול (הראש עצמו משתנה), ואז מוחקים מהאמצע בהפניה <code class="i">p</code> בלי להתקדם אחרי מחיקה. <b>ג.</b> מחשבים את <code class="i">n</code> ב-<code class="i">Count()</code>, ואז מסכמים את כל המטענים ב-<code class="i">total</code> ואת <code class="i">n/2</code> הקרונות הראשונים ב-<code class="i">left</code>; איזון פירושו <code class="i">2·left = total</code>. מספר אי־זוגי ← <code class="i">false</code> מיד. &nbsp; <b>סיבוכיות:</b> כל הסעיפים O(n)</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>אינדקס התרגילים (1 מתוך 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>1</td><td>שני שמות לחוליה אחת</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>2</td><td>דילוג על חוליה</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>3</td><td>החלפת שני הערכים הקיצוניים</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>4</td><td>זנב משותף לשתי שרשראות</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>5</td><td>הוספת חוליה שנייה</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>6</td><td>החלפת שתי החוליות הראשונות בשינוי קישורים</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>7</td><td>האם שתי השרשראות חולקות חוליה?</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>8</td><td>בניית השרשרת 1 ... n</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>9</td><td>ספירת הגדולים מ-x</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>10</td><td>ערך החוליה האחרונה</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>11</td><td>המרת השרשרת לטקסט</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>12</td><td>הגדלת כל הערכים</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>13</td><td>מכפלת הערכים</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>14</td><td>ערך החוליה השנייה</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>15</td><td>האם יש ערך שלילי?</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+<tr><td>16</td><td>האם כל הערכים שווים?</td><td><span class="small"><span class="lvl l1">קל</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = בסגנון הבחינה</div>
+</section>
+
+<section class="slide recap">
+  <h2>אינדקס התרגילים (2 מתוך 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>17</td><td>ההפרש הגדול ביותר בין שתי חוליות סמוכות</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>18</td><td>ספירת קטעים שווים</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>19</td><td>מיקום הערך המקסימלי הראשון</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>20</td><td>הערך האמצעי במעבר אחד</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>21</td><td>החוליה מספר k מהסוף</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>22</td><td>ספירת שיאים</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>23</td><td>האם השרשרת פלינדרום?</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>24</td><td>כמה חוליות בין a ל-b?</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>25</td><td>הערך הגדול ביותר ברקורסיה</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>26</td><td>האם כל הערכים חיוביים? (ברקורסיה)</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>27</td><td>מעקב אחר פעולה רקורסיבית</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>28</td><td>העתקת שרשרת (ברקורסיה)</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>29</td><td>מחיקת כל המופעים של x (ברקורסיה)</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>30</td><td>הוספה לרשימה ממוינת (ברקורסיה)</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>31</td><td>הסכום המתחלף</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>32</td><td>היפוך השרשרת ברקורסיה</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = בסגנון הבחינה</div>
+</section>
+
+<section class="slide recap">
+  <h2>אינדקס התרגילים (3 מתוך 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>33</td><td>הוספה אחרי המופע הראשון של ערך</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>34</td><td>הוספה לפני המופע הראשון של ערך</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>35</td><td>מחיקת החוליה מספר k</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>36</td><td>מחיקת החוליה מספר k מהסוף</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>37</td><td>מחיקת כפילויות מרשימה ממוינת</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>38</td><td>מחיקת כפילויות מרשימה לא ממוינת</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>39</td><td>מחיקת החוליות במקומות האי־זוגיים</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>40</td><td>שכפול כל חוליה</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>41</td><td>חיבור שתי שרשראות</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>42</td><td>פיצול הרשימה לשני חלקים</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>43</td><td>הפרדת המקומות הזוגיים מהאי־זוגיים</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>44</td><td>הוספה לרשימה ממוינת (באיטרציה)</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>45</td><td>מיון שרשרת בהוספה</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>46</td><td>חיתוך שתי רשימות ממוינות</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>47</td><td>איחוד שתי רשימות ממוינות</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>48</td><td>ההפרש בין שתי רשימות</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = בסגנון הבחינה</div>
+</section>
+
+<section class="slide recap">
+  <h2>אינדקס התרגילים (4 מתוך 4)</h2>
+  <div class="cols">
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>49</td><td>חיבור שתי רשימות חוליה אחרי חוליה</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>50</td><td>האם שרשרת קטנה מופיעה בתוך שרשרת?</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>51</td><td>סיבוב הרשימה</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>52</td><td>היפוך k החוליות הראשונות</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>53</td><td>חלוקה סביב ערך x</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>54</td><td>שילוב שתי רשימות</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>55</td><td>החלפת כל שתי חוליות סמוכות</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>56</td><td>חוליות «מובילות»</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+</table>
+    <table class="cmp tiny">
+<tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+<tr><td>57</td><td>חיבור שני מספרים השמורים בשתי שרשראות</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>58</td><td>בעיית יוספוס (Josephus)</td><td><span class="small"><span class="lvl l4">אתגר</span></span></td></tr>
+<tr><td>59</td><td>ממחסנית לשרשרת (תוך שמירה על המחסנית)</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>60</td><td>מה עושה Mys? ★</td><td><span class="small"><span class="lvl l2">בינוני</span></span></td></tr>
+<tr><td>61</td><td>רשימת השירים הממוינת ★</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+<tr><td>62</td><td>הרכבת והקרונות שלה ★</td><td><span class="small"><span class="lvl l3">קשה</span></span></td></tr>
+</table>
+  </div>
+  <div class="src">★ = בסגנון הבחינה</div>
+</section>
+
+<section class="slide recap">
+  <h2>הצעות לשיעורי בית מוכנים</h2>
+  <p class="small">הצעות בלבד; אפשר לשלב כל תרגילים מהאינדקס.</p>
+  <ul class="small">
+    <li><b>שיעורי בית ראשונים: חיזוק:</b> <span class="lvl l1">קל</span> תרגיל 1, 9, 13 &nbsp; <span class="lvl l2">בינוני</span> תרגיל 2</li>
+    <li><b>שיעורי בית שניים: העמקה:</b> <span class="lvl l2">בינוני</span> תרגיל 4, 35 &nbsp; <span class="lvl l3">קשה</span> תרגיל 7</li>
+    <li><b>שיעורי בית שלישיים: רמת הבחינה:</b> <span class="lvl l3">קשה</span> תרגיל 20, 43 &nbsp; <span class="lvl l4">אתגר</span> תרגיל 32</li>
+    <li><b>למצטיינים:</b> <span class="lvl l4">אתגר</span> תרגיל 52, 54, 56</li>
+  </ul>
+  <div class="callout"><b class="h">עצה</b>בקשו מהתלמידים לצייר את השרשרת לפני הכתיבה ואחרי כל הוראה, ולבדוק את הפתרון על: רשימה ריקה, חוליה אחת, ומקרה שבו הראש משתנה.</div>
+</section>
+
+</body>
+</html>

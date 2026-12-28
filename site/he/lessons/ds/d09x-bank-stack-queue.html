@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>בנק תרגילים: מחסנית ותור</title>
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="9">
+<meta name="lesson:id" content="D09X">
+<meta name="lesson:unit" content="ds-3">
+<meta name="lesson:summary" content="57 תרגילים ממוינים לפי רמת קושי על מחסנית ותור ועל מימושם במערך, עם פתרונות שנבדקו, לחלוקה כשיעורי בית.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>בנק תרגילים: מחסנית ותור</h1>
+  <div class="sub">57 תרגילים מהקל ועד האתגר, ולכל תרגיל פתרון שנבדק</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D09X</span></div>
+</section>
+
+<section class="slide">
+  <h2>איך משתמשים בבנק הזה?</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>לכל תרגיל <b>תג רמה</b> בכותרת, רמז לא חובה, ופתרון מוסתר תחת «פתרון».</li>
+        <li>בחרו לכל תלמיד שיעורי בית מ<b>רמות שונות</b>: ככל שהרמה עולה, גדלה המיומנות.</li>
+        <li>כל הדוגמאות והתוצאות הן מהרצה בפועל, וכל הפתרונות נבדקו.</li>
+        <li>התרגילים הייחודיים לבחינה מסומנים «בסגנון הבחינה».</li>
+        <li>השתמשו בפתרון רק בפעולות הרשמיות של <span class="en">Unit4</span>.</li>
+      </ul>
+    </div>
+    <div>
+      <table class="trace sm" data-static>
+        <tr><th>התג</th><th>המשמעות</th><th>המספר</th></tr>
+        <tr><td><span class="lvl l1">קל</span></td><td>רעיון אחד ישיר</td><td>8</td></tr>
+        <tr><td><span class="lvl l2">בינוני</span></td><td>שני רעיונות או מעקב של כ-10 צעדים</td><td>24</td></tr>
+        <tr><td><span class="lvl l3">קשה</span></td><td>ברמת הבחינה: תכנון ומקרי קצה</td><td>20</td></tr>
+        <tr><td><span class="lvl l4">אתגר</span></td><td>דורש רעיון שחורג מהבחינה הרגילה</td><td>5</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>כלי עזר שמופיעים בדוגמאות (1)</h2>
+  <p class="small">לדוגמאות בלבד, ואינם חלק מהפתרונות: <code class="i">MkS</code> ו-<code class="i">MkQ</code> בונות מחסנית (המספר האחרון בפסגה) ותור (המספר הראשון בראש). <code class="i">Str</code> מדפיסה את המחסנית <b>מהתחתית אל הפסגה</b> בלי להרוס אותה.</p>
+  <div class="cols wide-r">
+    <pre class="code xxs">
+static Stack&lt;int&gt; MkS(params int[] a)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    foreach (int x in a)
+        s.Push(x);
+    return s;
+}
+static Queue&lt;int&gt; MkQ(params int[] a)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    foreach (int x in a)
+        q.Insert(x);
+    return q;
+}
+</pre>
+    <pre class="code xxs">
+static string Str&lt;T&gt;(Stack&lt;T&gt; s)
+{
+    Stack&lt;T&gt; t = new Stack&lt;T&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    string r = "[";
+    bool first = true;
+    while (!t.IsEmpty())
+    {
+        T x = t.Pop();
+        if (!first) r += ", ";
+        r += x;
+        first = false;
+        s.Push(x);
+    }
+    return r + "]";
+}
+</pre>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>כלי עזר שמופיעים בדוגמאות (2)</h2>
+  <p class="small"><code class="i">Str</code> לתור מדפיסה מהראש ועד סוף התור ומחזירה את התור כפי שהיה (על ידי סיבוב מלא). <code class="i">ArrStr</code> מדפיסה מערך.</p>
+  <div class="cols">
+    <pre class="code xxs">
+static string Str&lt;T&gt;(Queue&lt;T&gt; q)
+{
+    Queue&lt;T&gt; t = new Queue&lt;T&gt;();
+    string r = "[";
+    bool first = true;
+    while (!q.IsEmpty())
+    {
+        T x = q.Remove();
+        if (!first) r += ", ";
+        r += x;
+        first = false;
+        t.Insert(x);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return r + "]";
+}
+</pre>
+    <pre class="code xxs">
+static string ArrStr(int[] a)
+{
+    string r = "[";
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (i &gt; 0) r += ", ";
+        r += a[i];
+    }
+    return r + "]";
+}
+</pre>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>כללי זהב לפני שמתחילים</h2>
+  <ul>
+    <li class="fragment">כל מחסנית או תור <b>מועברים בהפניה</b>: אם רוקנתם אותם, הם רוקנו אצל הקורא. אם השאלה לא ביקשה לשנות אותם, שמרו אותם והחזירו אותם.</li>
+    <li class="fragment">העברת מחסנית למחסנית <b>הופכת</b> את הסדר, והעברת תור לתור <b>שומרת</b> עליו.</li>
+    <li class="fragment">חשבו תמיד גם על מחסנית או תור <b>ריקים</b> ובעלי איבר אחד.</li>
+    <li class="fragment">לספירה ולגודל: אין פעולת גודל, לכן חשבו אותו במונה במהלך ההעברה.</li>
+    <li class="fragment">ציינו את הסיבוכיות: כמה פעמים מועבר כל איבר?</li>
+  </ul>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>מחסנית: שמירת התוכן והזזת איברים</h2>
+  <p class="muted">תרגילים בסגנון «רוקנו ואז החזירו», מחסנית עזר, והיישומים הקלאסיים של מחסנית (סוגריים, סימון פוסטפיקס, עמודים יורדים).</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 1: ספירת איברים גדולים מערך <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">static int CountAbove(Stack&lt;int&gt; s, int x)</code> שמחזירה את מספר האיברים במחסנית הגדולים מ-<code class="i">x</code>. המחסנית חייבת להישאר <b>כפי שהייתה</b> בסוף הפעולה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(4, 9, 2, 7, 5);
+Console.WriteLine(CountAbove(s, 4));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">3
+[4, 9, 2, 7, 5]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 1: ספירת איברים גדולים מערך <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int CountAbove(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int cnt = 0;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (v &gt; x) cnt++;
+        t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return cnt;
+}
+</pre><p class="small">מרוקנים את המחסנית למחסנית עזר <code class="i">t</code> תוך כדי ספירה, ואז מחזירים את האיברים. העברה פעמיים מחזירה את הסדר המקורי. הסיבוכיות: <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 2: החלפת שני האיברים העליונים <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void SwapTop(Stack&lt;int&gt; s)</code> שמחליפה את מקומם של שני האיברים העליונים במחסנית (מניחים שיש בה לפחות שני איברים). שאר האיברים לא משתנים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+SwapTop(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 2, 4, 3]</div><details class="sol"><summary>רמז</summary><p class="small">מספיק להוציא שני איברים ולהכניס אותם בסדר הפוך: אין צורך במחסנית עזר.</p></details></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void SwapTop(Stack&lt;int&gt; s)
+{
+    int a = s.Pop();   // old top
+    int b = s.Pop();   // second
+    s.Push(a);
+    s.Push(b);         // b is the new top
+}
+</pre><p class="small">שומרים את שני האיברים בשני משתנים ומחזירים אותם: מי שיצא ראשון נכנס ראשון ולכן הוא נהיה מתחת לשני. <code class="i">O(1)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 3: האיבר השני מהפסגה <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static int SecondTop(Stack&lt;int&gt; s)</code> שמחזירה את ערך האיבר השני מהפסגה בלי לשנות את המחסנית (מניחים שיש בה לפחות שני איברים).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(6, 8, 3);
+Console.WriteLine(SecondTop(s));
+Console.WriteLine(Str(s));
+</pre><div class="out">8
+[6, 8, 3]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int SecondTop(Stack&lt;int&gt; s)
+{
+    int a = s.Pop();
+    int b = s.Top();   // read only
+    s.Push(a);
+    return b;
+}
+</pre><p class="small">מוציאים זמנית את האיבר העליון, קוראים את האיבר הבא ב-<code class="i">Top</code> (בלי להוציא אותו), ואז מחזירים את הראשון. <code class="i">O(1)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 4: מחיקת k האיברים העליונים <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">static int PopK(Stack&lt;int&gt; s, int k)</code> שמוחקת מהפסגה עד <code class="i">k</code> איברים (ונעצרת אם המחסנית התרוקנה) ומחזירה את <b>מספר האיברים שנמחקו בפועל</b>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+Console.WriteLine(PopK(s, 2));
+Console.WriteLine(Str(s));
+Console.WriteLine(PopK(s, 5));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">2
+[1]
+1
+[]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">הלולאה צריכה שני תנאים יחד: עוד לא מחקנו <code class="i">k</code>, והמחסנית אינה ריקה.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 4: מחיקת k האיברים העליונים <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xs">
+static int PopK(Stack&lt;int&gt; s, int k)
+{
+    int removed = 0;
+    while (removed &lt; k &amp;&amp; !s.IsEmpty())
+    {
+        s.Pop();
+        removed++;
+    }
+    return removed;
+}
+</pre></div><div><p class="small">התנאי המורכב מונע <code class="i">Pop</code> על מחסנית ריקה. מקרה הקצה: <code class="i">k</code> גדול מגודל המחסנית.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 5: מיקום המופע הראשון של ערך מהפסגה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static int PosFromTop(Stack&lt;int&gt; s, int x)</code> שמחזירה את מיקום המופע ה<b>ראשון</b> של הערך <code class="i">x</code> בספירה מהפסגה (הפסגה = מיקום 1), או <code class="i">-1</code> אם אינו מופיע. המחסנית נשארת כפי שהייתה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(5, 3, 8, 3, 1);
+Console.WriteLine(PosFromTop(s, 3));
+Console.WriteLine(PosFromTop(s, 9));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">2
+-1
+[5, 3, 8, 3, 1]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">אל תיעצרו במופע הראשון: צריך לרוקן את כל המחסנית כדי להחזיר אותה. השתמשו במשתנה ששומר רק את המיקום הראשון.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 5: מופע ראשון של ערך מהפסגה <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int PosFromTop(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int pos = -1;
+    int i = 0;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        i++;
+        t.Push(v);
+        if (v == x &amp;&amp; pos == -1)
+            pos = i;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return pos;
+}
+</pre><p class="small">סופרים מיקום תוך כדי הוצאה ושומרים רק את הראשון (התנאי <code class="i">pos == -1</code>). אחר כך מחזירים את המחסנית. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 6: האם המחסנית ממוינת מהפסגה? <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static bool IsAscFromTop(Stack&lt;int&gt; s)</code> שמחזירה <code class="i">true</code> אם כל איבר <b>קטן או שווה</b> לאיבר שמתחתיו (הפסגה היא הקטנה ביותר). מחסנית ריקה או בעלת איבר אחד נחשבת ממוינת. המחסנית נשארת כפי שהייתה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(IsAscFromTop(MkS(9, 7, 7, 2)));
+Console.WriteLine(IsAscFromTop(MkS(9, 3, 7)));
+Console.WriteLine(IsAscFromTop(MkS()));
+</pre></div><div><div class="out">True
+False
+True</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 6: האם המחסנית ממוינת מהפסגה? <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static bool IsAscFromTop(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    bool ok = true;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        t.Push(v);
+        if (!s.IsEmpty() &amp;&amp; v &gt; s.Top())
+            ok = false;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return ok;
+}
+</pre><p class="small">משווים כל איבר לבא אחריו (<code class="i">Top</code> אחרי <code class="i">Pop</code>) ולא נעצרים בהפרה הראשונה, כדי להחזיר את המחסנית. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 7: האיבר התחתון במחסנית <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static int Bottom(Stack&lt;int&gt; s)</code> שמחזירה את ערך האיבר שב<b>תחתית</b> המחסנית (לא ריקה) בלי לשנות את המחסנית.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(4, 6, 1, 9);
+Console.WriteLine(Bottom(s));
+Console.WriteLine(Str(s));
+</pre><div class="out">4
+[4, 6, 1, 9]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int Bottom(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int last = 0;
+    while (!s.IsEmpty())
+    {
+        last = s.Pop();
+        t.Push(last);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return last;
+}
+</pre><p class="small">האיבר האחרון שיוצא הוא איבר התחתית, ולכן שומרים כל מה שיוצא ב-<code class="i">last</code>. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 8: הכנסת איבר לתחתית <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void PutAtBottom(Stack&lt;int&gt; s, int x)</code> שמניחה את הערך <code class="i">x</code> ב<b>תחתית</b> המחסנית ומשאירה את שאר האיברים בסדרם.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+PutAtBottom(s, 9);
+Console.WriteLine(Str(s));
+</pre><div class="out">[9, 1, 2, 3]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void PutAtBottom(Stack&lt;int&gt; s, int x)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    s.Push(x);
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">ההעברה הראשונה הופכת את המחסנית, מכניסים <code class="i">x</code> למחסנית הריקה והוא נהיה התחתית, ואז ההעברה השנייה מחזירה את הסדר מעליו. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 9: מהתחתית לפסגה <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void BottomToTop(Stack&lt;int&gt; s)</code> שמעבירה את האיבר התחתון לפסגה, ושאר האיברים נשארים בסדרם היחסי (מחסנית לא ריקה).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+BottomToTop(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[2, 3, 4, 1]</div><details class="sol"><summary>רמז</summary><p class="small">אחרי העברת המחסנית למחסנית עזר, היכן נמצא בה איבר התחתית המקורי?</p></details></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void BottomToTop(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    int b = t.Pop();       // the old bottom
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    s.Push(b);
+}
+</pre><p class="small">במחסנית העזר התחתית המקורית נמצאת ב<b>פסגה</b>, ולכן מוציאים אותה ושומרים אותה, מחזירים את השאר, ואז מכניסים אותה אחרונה מעל כולם. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 10: הכפלת כל איבר <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void DoubleEach(Stack&lt;int&gt; s)</code> שגורמת לכל איבר להופיע פעמיים ברציפות תוך שמירה על הסדר. דוגמה: התחתית <code class="i">1,2</code> ואז הפסגה <code class="i">3</code> ← <code class="i">1,1,2,2,3,3</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+DoubleEach(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 1, 2, 2, 3, 3]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void DoubleEach(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+        t.Push(s.Pop());
+    while (!t.IsEmpty())
+    {
+        int v = t.Pop();
+        s.Push(v);
+        s.Push(v);
+    }
+}
+</pre><p class="small">אחרי ההיפוך מחזירים את האיברים מהתחתית המקורית לכיוון הפסגה ומכניסים כל איבר פעמיים. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 11: הנחת מחסנית על מחסנית <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static void Append(Stack&lt;int&gt; s, Stack&lt;int&gt; t)</code> שמניחה את איברי <code class="i">t</code> מעל איברי <code class="i">s</code> <b>בסדרם</b> (פסגת <code class="i">t</code> הופכת לפסגת <code class="i">s</code>). המחסנית <code class="i">t</code> חייבת להישאר כפי שהייתה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2);
+Stack&lt;int&gt; t = MkS(7, 8, 9);
+Append(s, t);
+Console.WriteLine(Str(s));
+Console.WriteLine(Str(t));
+</pre></div><div><div class="out">[1, 2, 7, 8, 9]
+[7, 8, 9]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">העברה אחת בין שתי מחסניות הופכת את הסדר. לאן מכניסים את האיבר כדי שיחזור גם ל-<code class="i">t</code> וגם ל-<code class="i">s</code>?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 11: הנחת מחסנית על מחסנית <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xxs">
+static void Append(Stack&lt;int&gt; s, Stack&lt;int&gt; t)
+{
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    while (!t.IsEmpty())
+        tmp.Push(t.Pop());
+    while (!tmp.IsEmpty())
+    {
+        int v = tmp.Pop();
+        s.Push(v);
+        t.Push(v);
+    }
+}
+</pre></div><div><p class="small">מחסנית העזר מחזיקה את <code class="i">t</code> הפוכה, ולכן כל איבר שיוצא ממנה מוכנס ל-<code class="i">s</code> (כדי שיצטבר בסדר הנכון) וגם ל-<code class="i">t</code> (כדי לשחזר אותה). <code class="i">O(m)</code> כאשר <code class="i">m</code> הוא גודל <code class="i">t</code>.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 12: מחיקת שליליים תוך שמירה על הסדר <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void RemoveNeg(Stack&lt;int&gt; s)</code> שמוחקת את האיברים השליליים ומשאירה את השאר באותו סדר.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(3, -1, 4, -5, 9);
+RemoveNeg(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[3, 4, 9]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void RemoveNeg(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (v &gt;= 0)
+            t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">מעבירים רק את הלא שליליים ל-<code class="i">t</code> ואז מחזירים אותם (היפוך פעמיים = אותו סדר). <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 13: הסרת כפילויות סמוכות <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void Squash(Stack&lt;int&gt; s)</code> שמשאירה איבר אחד מכל קבוצה של איברים סמוכים שווים. דוגמה: התחתית <code class="i">1,1,2,2,2,1</code> ← <code class="i">1,2,1</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 1, 2, 2, 2, 1);
+Squash(s);
+Console.WriteLine(Str(s));
+</pre><div class="out">[1, 2, 1]</div><details class="sol"><summary>רמז</summary><p class="small">השוו את האיבר היוצא לפסגת מחסנית העזר לפני שמכניסים אותו.</p></details></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void Squash(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        if (t.IsEmpty() || t.Top() != v)
+            t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+}
+</pre><p class="small">מחסנית העזר מחזיקה את «האחרון שקיבלנו»; מכניסים את האיבר רק אם הוא שונה מפסגתה. כפילות לא סמוכה (אחרון <code class="i">1</code>) נשארת. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 14: מקלדת ומקש מחיקה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">המחרוזת <code class="i">typed</code> מייצגת את מה שמשתמש הקליד: התו <code class="i">#</code> משמעו «מקש מחיקה» ומוחק את התו הקודם אם קיים. כתבו <code class="i">static string Typed(string typed)</code> שמחזירה את המחרוזת הסופית. דוגמה: <code class="i">"abc##d"</code> ← <code class="i">"ad"</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Typed("ab#c"));
+Console.WriteLine(Typed("abc##d"));
+Console.WriteLine("[" + Typed("###") + "]");
+</pre></div><div><div class="out">ac
+ad
+[]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 14: מקלדת ומקש מחיקה <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static string Typed(string typed)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    for (int i = 0; i &lt; typed.Length; i++)
+    {
+        string ch = typed.Substring(i, 1);
+        if (ch != "#")
+            s.Push(ch);
+        else if (!s.IsEmpty())
+            s.Pop();
+    }
+    string res = "";
+    while (!s.IsEmpty())
+        res = s.Pop() + res;     // top is the last letter
+    return res;
+}
+</pre><p class="small">המחסנית דומה למה שנכתב עד עכשיו; המחיקה היא <code class="i">Pop</code> (בזהירות אם היא ריקה). בונים את המחרוזת מהפסגה אחורה בהוספת התו ב<b>תחילת</b> התוצאה. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 15: מחיקת תאומים סמוכים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static string Twins(string str)</code> שמוחקת שוב ושוב כל שני תווים <b>סמוכים ושווים</b> עד שאין עוד כאלה. דוגמה: <code class="i">"abbaca"</code> ← <code class="i">"ca"</code> (מחקנו <code class="i">bb</code> ונהיה <code class="i">aaca</code> ואז <code class="i">aa</code>).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Twins("abbaca"));
+Console.WriteLine(Twins("azxxzy"));
+Console.WriteLine("[" + Twins("aabb") + "]");
+</pre></div><div><div class="out">ca
+ay
+[]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">מחיקת זוג עשויה ליצור זוג חדש. המחסנית תמיד יודעת מהו «התו האחרון שנשאר».</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 15: מחיקת תאומים סמוכים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static string Twins(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (!s.IsEmpty() &amp;&amp; s.Top() == ch)
+            s.Pop();
+        else
+            s.Push(ch);
+    }
+    string res = "";
+    while (!s.IsEmpty())
+        res = s.Pop() + res;
+    return res;
+}
+</pre><p class="small">כל תו חדש מושווה לפסגת המחסנית: אם שווים — נעלמים יחד, ואחרת הוא נכנס. מחיקת הזוג חושפת תו ישן שיכול לפגוש את הבא. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 16: חניון עם כניסה אחת <span class="lvl l2">בינוני</span></h2>
+  <p class="small">רחוב סגור ובו מכוניות ממוספרות במחסנית (הפסגה הכי קרובה ליציאה). כתבו <code class="i">static int Depart(Stack&lt;int&gt; street, int id)</code> שמוציאה את המכונית <code class="i">id</code> מהרחוב: המכוניות שלפניה זזות זמנית ואז חוזרות <b>באותו סדר</b>. מחזירה את מספר המכוניות שנאלצו לזוז, או <code class="i">-1</code> אם המכונית אינה קיימת (והרחוב ללא שינוי).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; st = MkS(11, 12, 13, 14);
+Console.WriteLine(Depart(st, 12));
+Console.WriteLine(Str(st));
+Console.WriteLine(Depart(st, 99));
+Console.WriteLine(Str(st));
+</pre></div><div><div class="out">2
+[11, 13, 14]
+-1
+[11, 13, 14]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 16: חניון עם כניסה אחת <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int Depart(Stack&lt;int&gt; street, int id)
+{
+    Stack&lt;int&gt; side = new Stack&lt;int&gt;();
+    int moved = 0;
+    while (!street.IsEmpty() &amp;&amp; street.Top() != id)
+    {
+        side.Push(street.Pop());
+        moved++;
+    }
+    if (!street.IsEmpty())
+        street.Pop();                 // the car leaves
+    else
+        moved = -1;                   // not found
+    while (!side.IsEmpty())
+        street.Push(side.Pop());
+    return moved;
+}
+</pre><p class="small">מחסנית הצד מחזיקה את אלה שהוזזו, והחזרתן שומרת על סדרן. אם הרחוב התרוקן, המכונית אינה קיימת. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 17: האם שתי המחסניות זהות? <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">כתבו <code class="i">static bool SameStack(Stack&lt;int&gt; a, Stack&lt;int&gt; b)</code> שמחזירה <code class="i">true</code> אם לשתי המחסניות אותם איברים באותו סדר. <b>שתי המחסניות</b> חייבות להישאר כפי שהיו. שימו לב למחסניות בגדלים שונים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SameStack(MkS(1, 2, 3), MkS(1, 2, 3)));
+Console.WriteLine(SameStack(MkS(1, 2, 3), MkS(1, 5, 3)));
+Console.WriteLine(SameStack(MkS(1, 2), MkS(0, 1, 2)));
+Stack&lt;int&gt; p = MkS(4, 4);
+Stack&lt;int&gt; q = MkS(4);
+SameStack(p, q);
+Console.WriteLine(Str(p) + " " + Str(q));
+</pre></div><div><div class="out">True
+False
+False
+[4, 4] [4]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">אל תיעצרו בהבדל הראשון לפני שהחזרתם את שתי המחסניות. ומה אם אחת מהן נגמרה לפני השנייה?</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 17: האם שתי המחסניות זהות? <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static bool SameStack(Stack&lt;int&gt; a, Stack&lt;int&gt; b)
+{
+    Stack&lt;int&gt; ta = new Stack&lt;int&gt;();
+    Stack&lt;int&gt; tb = new Stack&lt;int&gt;();
+    bool same = true;
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        int x = a.Pop();
+        int y = b.Pop();
+        ta.Push(x);
+        tb.Push(y);
+</pre><pre class="code xxs">
+        if (x != y)
+            same = false;
+    }
+    if (!a.IsEmpty() || !b.IsEmpty())
+        same = false;          // different sizes
+    while (!ta.IsEmpty())
+        a.Push(ta.Pop());
+    while (!tb.IsEmpty())
+        b.Push(tb.Pop());
+    return same;
+}
+</pre></div><p class="small">מוציאים משתי המחסניות יחד ומשווים. אחרי הלולאה, אם נשאר משהו באחת מהן — הגדלים שונים. מחזירים את <b>שתי</b> המחסניות ממחסניות העזר שלהן. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 18: מיון מחסנית במחסנית עזר אחת <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static void SortStack(Stack&lt;int&gt; s)</code> שממיינת את המחסנית כך ש<b>הפסגה תהיה הקטנה ביותר</b> (והתחתית הגדולה ביותר), תוך שימוש במחסנית עזר אחת בלבד ובמשתנים רגילים, בלי מערכים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(5, 1, 4, 2, 8, 3);
+SortStack(s);
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">[8, 5, 4, 3, 2, 1]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">שמרו במחסנית העזר איברים ממוינים. כשיוצא איבר חדש, החזירו זמנית למחסנית המקורית את מה שצריך להיות מעליו.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 18: מיון מחסנית במחסנית עזר אחת <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static void SortStack(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();   // t: largest on top
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        while (!t.IsEmpty() &amp;&amp; t.Top() &gt; v)
+            s.Push(t.Pop());           // make room for v
+        t.Push(v);
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());               // smallest ends on top
+}
+</pre><p class="small">מחסנית העזר נשארת תמיד ממוינת (הגדול בפסגה). האיבר החדש מזיז זמנית אל <code class="i">s</code> את הגדולים ממנו ואז נכנס, והמוזזים חוזרים אחר כך. ההעברה האחרונה הופכת, ולכן הפסגה היא הקטנה ביותר. הסיבוכיות <code class="i">O(n²)</code> במקרה הגרוע.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 19: הערך השני בגודלו במחסנית <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static int SecondMax(Stack&lt;int&gt; s)</code> שמחזירה את <b>הערך הגדול ביותר שקטן ממש מהגדול</b> (ערכים כפולים לא נספרים פעמיים). מניחים שיש במחסנית לפחות שני ערכים שונים. המחסנית נשארת כפי שהייתה, ובמעבר אחד עליה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SecondMax(MkS(4, 9, 9, 2, 7)));
+Console.WriteLine(SecondMax(MkS(5, 5, 3)));
+Console.WriteLine(SecondMax(MkS(1, 2)));
+</pre></div><div><div class="out">7
+3
+1</div></div></div><details class="sol"><summary>רמז</summary><p class="small">שמרו שני משתנים: הגדול והשני. מה עושים כשהערך החדש שווה לגדול?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 19: הערך השני בגודלו במחסנית <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static int SecondMax(Stack&lt;int&gt; s)
+{
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    int m1 = int.MinValue;
+    int m2 = int.MinValue;
+    while (!s.IsEmpty())
+    {
+        int v = s.Pop();
+        t.Push(v);
+</pre><pre class="code xxs">
+        if (v &gt; m1)
+        {
+            m2 = m1;
+            m1 = v;
+        }
+        else if (v &lt; m1 &amp;&amp; v &gt; m2)
+            m2 = v;
+    }
+    while (!t.IsEmpty())
+        s.Push(t.Pop());
+    return m2;
+}
+</pre></div><p class="small">המקרה העדין: <code class="i">v == m1</code> לא משנה דבר (לא מורידים את הגדול למקום השני). כשערך עולה על הגדול, הגדול הישן נהיה השני. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 20: חישוב ביטוי בסימון פוסטפיקס <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">הביטוי שמור במערך מספרים: מספר שאינו שלילי הוא אופרנד, ו-<code class="i">-1</code> משמעו <code class="i">+</code>, ו-<code class="i">-2</code> משמעו <code class="i">-</code>, ו-<code class="i">-3</code> משמעו <code class="i">*</code>. קוראים משמאל: אופרנד נכנס למחסנית, ואופרטור מוציא שני איברים <code class="i">b</code> ואז <code class="i">a</code> ומכניס <code class="i">a op b</code>. כתבו <code class="i">static int EvalPostfix(int[] t)</code> שמחזירה את ערך הביטוי.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(EvalPostfix(new int[] { 8, 3, -2 }));
+Console.WriteLine(EvalPostfix(new int[] { 3, 4, -1, 2, -3 }));
+int[] big = { 5, 1, 2, -1, 4, -3, -1, 3, -2 };
+Console.WriteLine(EvalPostfix(big));
+</pre></div><div><div class="out">5
+14
+14</div></div></div><details class="sol"><summary>רמז</summary><p class="small">דוגמה: <code class="i">{8, 3, -2}</code> משמעה <code class="i">8 - 3</code>. שימו לב: מי שיוצא ראשון הוא האופרנד הימני.</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 20: חישוב ביטוי בסימון פוסטפיקס <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-r"><pre class="code xxs">
+static int EvalPostfix(int[] t)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; t.Length; i++)
+    {
+        if (t[i] &gt;= 0)
+            s.Push(t[i]);
+        else
+        {
+</pre><pre class="code xxs">
+            int b = s.Pop();
+            int a = s.Pop();
+            if (t[i] == -1) s.Push(a + b);
+            else if (t[i] == -2) s.Push(a - b);
+            else s.Push(a * b);
+        }
+    }
+    return s.Pop();
+}
+</pre></div><p class="small">המחסנית שומרת את התוצאות החלקיות. בביטוי תקין נשאר בסוף ערך אחד, והוא התשובה. הסדר <code class="i">a - b</code> חשוב: <code class="i">b</code> יוצא ראשון. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 21: מספר הסוגריים המינימלי שיש להוסיף לאיזון <span class="lvl l3">קשה</span></h2>
+  <p class="small">מחרוזת שמכילה רק סוגריים <code class="i">(</code> ו-<code class="i">)</code>. כתבו <code class="i">static int MinFix(string str)</code> שמחזירה את <b>המספר הקטן ביותר</b> של סוגריים שיש להוסיף (בכל מקום) כדי שהמחרוזת תהיה מאוזנת.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(MinFix("(()))("));
+Console.WriteLine(MinFix("((("));
+Console.WriteLine(MinFix("()()"));
+Console.WriteLine(MinFix(""));
+</pre></div><div><div class="out">2
+3
+0
+0</div></div></div><details class="sol"><summary>רמז</summary><p class="small">כל <code class="i">)</code> שלא מוצא <code class="i">(</code> שמחכה לו צריך סוגר שיתווסף. וכל <code class="i">(</code> שנשאר בסוף צריך גם הוא סוגר.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 21: מספר הסוגריים המינימלי שיש להוסיף לאיזון <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static int MinFix(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    int add = 0;
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (ch == "(")
+            s.Push(ch);
+        else if (s.IsEmpty())
+            add++;             // a lonely ")"
+        else
+            s.Pop();
+    }
+</pre><pre class="code xxs">
+    while (!s.IsEmpty())
+    {
+        s.Pop();
+        add++;                 // an unmatched "("
+    }
+    return add;
+}
+</pre></div><p class="small">סופרים את החסר משני הצדדים: <code class="i">)</code> עודף בסריקת המחרוזת, ו-<code class="i">(</code> עודף שנשאר במחסנית. הסכום הוא התשובה. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 22: היפוך מה שבין סוגריים מקוננים <span class="lvl l3">קשה</span></h2>
+  <p class="small">מחרוזת עם אותיות וסוגריים מאוזנים. כתבו <code class="i">static string RevParens(string str)</code> שהופכת את האותיות בתוך כל זוג סוגריים, מבפנים החוצה, ומוחקת את הסוגריים. דוגמה: <code class="i">"a(bc)d"</code> ← <code class="i">"acbd"</code>, ו-<code class="i">"(ab(cd))"</code> ← <code class="i">"cdba"</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(RevParens("a(bc)d"));
+Console.WriteLine(RevParens("(ab(cd))"));
+Console.WriteLine(RevParens("x(y(z)w)"));
+</pre></div><div><div class="out">acbd
+cdba
+xwzy</div></div></div><details class="sol"><summary>רמז</summary><p class="small">ב-<code class="i">(</code> שמרו במחסנית את מה שכתבתם עד עכשיו והתחילו מחרוזת חדשה. ב-<code class="i">)</code> הפכו את המחרוזת הנוכחית והדביקו אותה למה שבפסגה.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 22: היפוך מה שבין סוגריים מקוננים <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static string Rev(string x)
+{
+    string r = "";
+    for (int i = 0; i &lt; x.Length; i++)
+        r = x.Substring(i, 1) + r;
+    return r;
+}
+static string RevParens(string str)
+{
+    Stack&lt;string&gt; s = new Stack&lt;string&gt;();
+    string cur = "";
+</pre><pre class="code xxs">
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        string ch = str.Substring(i, 1);
+        if (ch == "(")
+        {
+            s.Push(cur);
+            cur = "";
+        }
+        else if (ch == ")")
+            cur = s.Pop() + Rev(cur);
+        else
+            cur = cur + ch;
+    }
+    return cur;
+}
+</pre></div><p class="small">המחסנית שומרת את הטקסט החיצוני בכל פתיחה; בסגירה הפנימי ההפוך מוצמד אליו. <code class="i">O(n²)</code> במקרה הגרוע.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 23: מחסנית שמכירה את הקטן ביותר <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">תכננו מחלקה <code class="i">MinStack</code> עם הפעולות <code class="i">Push(v)</code>, <code class="i">Pop()</code>, <code class="i">Min()</code> ו-<code class="i">IsEmpty()</code> כך ש-<code class="i">Min()</code> מחזירה את האיבר הקטן ביותר כרגע בזמן <code class="i">O(1)</code> (בלי לסרוק את המחסנית). מותר להשתמש בשתי מחסניות פנימיות.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+MinStack m = new MinStack();
+m.Push(5); m.Push(3); m.Push(3); m.Push(8);
+Console.WriteLine(m.Min());
+m.Pop(); m.Pop();
+Console.WriteLine(m.Min());
+m.Pop();
+Console.WriteLine(m.Min());
+</pre></div><div><div class="out">3
+3
+5</div></div></div><details class="sol"><summary>רמז</summary><p class="small">המחסנית השנייה שומרת «יומן מינימום»: מתי הקטן ביותר משתנה? ומה אם הוא חוזר?</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 23: מחסנית שיודעת מיד מהו האיבר הקטן ביותר <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+class MinStack
+{
+    private Stack&lt;int&gt; data = new Stack&lt;int&gt;();
+    private Stack&lt;int&gt; mins = new Stack&lt;int&gt;();
+    public bool IsEmpty() { return data.IsEmpty(); }
+    public void Push(int v)
+    {
+        data.Push(v);
+        if (mins.IsEmpty() || v &lt;= mins.Top())
+            mins.Push(v);
+    }
+</pre><pre class="code xxs">
+    public int Pop()
+    {
+        int v = data.Pop();
+        if (v == mins.Top())
+            mins.Pop();
+        return v;
+    }
+    public int Min() { return mins.Top(); }
+}
+</pre></div><p class="small">מכניסים ל-<code class="i">mins</code> כל ערך <b>קטן או שווה</b> לקטן ביותר הנוכחי (השוויון חשוב כשיש כפילויות: אחרת נאבד את הקטן ביותר ב-<code class="i">Pop</code> הראשון). בהוצאה: אם האיבר הוא הקטן ביותר, מוציאים אותו גם מ-<code class="i">mins</code>. כל הפעולות <code class="i">O(1)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 24: האם זהו סדר הוצאה אפשרי? <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">המספרים <code class="i">1,2,...,n</code> נכנסים בסדר הזה למחסנית, ואפשר להוציא בכל רגע. המערך <code class="i">order</code> מתאר סדר הוצאה מוצע (תמורה של <code class="i">1..n</code>). כתבו <code class="i">static bool CanPop(int n, int[] order)</code> שקובעת אם הסדר אפשרי. דוגמה: <code class="i">n=5</code> ו-<code class="i">{4,5,3,2,1}</code> אפשרי, <code class="i">{4,3,5,1,2}</code> לא אפשרי.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(CanPop(5, new int[] { 4, 5, 3, 2, 1 }));
+Console.WriteLine(CanPop(5, new int[] { 4, 3, 5, 1, 2 }));
+Console.WriteLine(CanPop(3, new int[] { 1, 2, 3 }));
+Console.WriteLine(CanPop(3, new int[] { 3, 1, 2 }));
+</pre></div><div><div class="out">True
+False
+True
+False</div></div></div><details class="sol"><summary>רמז</summary><p class="small">דמו את מה שקורה: כדי להוציא את המספר המבוקש, הכניסו את המספרים הבאים עד שהוא מגיע לפסגה. אם הוא לא מגיע, הסדר בלתי אפשרי.</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 24: האם זה סדר הוצאה אפשרי? <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static bool CanPop(int n, int[] order)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    int next = 1;                     // next number to push
+    for (int i = 0; i &lt; order.Length; i++)
+    {
+        while ((s.IsEmpty() || s.Top() != order[i]) &amp;&amp; next &lt;= n)
+        {
+            s.Push(next);
+            next++;
+        }
+        if (s.IsEmpty() || s.Top() != order[i])
+            return false;             // buried under others
+        s.Pop();
+    }
+    return true;
+}
+</pre><p class="small">מכניסים רק מה שנחוץ כדי שהמספר המבוקש יופיע בפסגה; אם נשאר אחר בפסגה אחרי ההכנסה, הוא קבור. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 25: הקטע המאוזן הארוך ביותר <span class="lvl l4">אתגר</span></h2>
+  <p class="small">מחרוזת עם <code class="i">(</code> ו-<code class="i">)</code> בלבד. כתבו <code class="i">static int LongestBalanced(string str)</code> שמחזירה את אורך <b>הקטע הרציף המאוזן הארוך ביותר</b>. דוגמה: <code class="i">")()())"</code> ← <code class="i">4</code>. נדרש פתרון במעבר אחד על המחרוזת.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(LongestBalanced(")()())"));
+Console.WriteLine(LongestBalanced("(()"));
+Console.WriteLine(LongestBalanced("()(()"));
+Console.WriteLine(LongestBalanced(""));
+</pre></div><div><div class="out">4
+2
+2
+0</div></div></div><details class="sol"><summary>רמז</summary><p class="small">שמרו במחסנית <b>אינדקסים</b> (מקומות) ולא סוגריים. הניחו בהתחלה <code class="i">-1</code> כאיבר «זקיף» שמייצג את המקום האחרון שאי אפשר להתחיל ממנו.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 25: הקטע המאוזן הארוך ביותר <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static int LongestBalanced(string str)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    s.Push(-1);
+    int best = 0;
+</pre><pre class="code xxs">
+    for (int i = 0; i &lt; str.Length; i++)
+    {
+        if (str.Substring(i, 1) == "(")
+            s.Push(i);
+        else
+        {
+            s.Pop();
+            if (s.IsEmpty())
+                s.Push(i);
+            else if (i - s.Top() &gt; best)
+                best = i - s.Top();
+        }
+    }
+    return best;
+}
+</pre></div><p class="small">פסגת המחסנית היא תמיד «המקום שלפני תחילת הקטע המאוזן הנוכחי». ב-<code class="i">)</code> מוציאים «פתח» ומודדים את המרחק לפסגה החדשה. אם המחסנית התרוקנה, זה <code class="i">)</code> עודף, והוא נהיה האיבר החדש. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 26: בעוד כמה ימים יהיה חם יותר? <span class="lvl l4">אתגר</span></h2>
+  <p class="small">מערך <code class="i">t</code> עם טמפרטורות של ימים רצופים. כתבו <code class="i">static int[] Days(int[] t)</code> שמחזירה מערך <code class="i">res</code> שבו <code class="i">res[i]</code> = מספר הימים שמחכים אחרי היום <code class="i">i</code> עד שיבוא יום <b>חם</b> ממנו (או <code class="i">0</code> אם לא יבוא). נדרשת סיבוכיות טובה מ-<code class="i">O(n²)</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+int[] t = { 73, 74, 75, 71, 69, 72, 76, 73 };
+Console.WriteLine(ArrStr(Days(t)));
+</pre></div><div><div class="out">[1, 1, 4, 2, 1, 1, 0, 0]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">המחסנית שומרת אינדקסים של הימים שעוד לא מצאנו להם יום חם יותר. מתי מכריעים לגבי פסגת המחסנית?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 26: בעוד כמה ימים יהיה חם יותר? <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int[] Days(int[] t)
+{
+    int[] res = new int[t.Length];
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();   // indexes waiting for a warmer day
+    for (int i = 0; i &lt; t.Length; i++)
+    {
+        while (!s.IsEmpty() &amp;&amp; t[s.Top()] &lt; t[i])
+        {
+            int j = s.Pop();
+            res[j] = i - j;
+        }
+        s.Push(i);
+    }
+    return res;
+}
+</pre><p class="small">המחסנית נשארת יורדת בחום מהתחתית לפסגה. כל יום חדש מכריע לגבי כל הימים הקרים יותר שבפסגת המחסנית. כל אינדקס נכנס פעם אחת ויוצא פעם אחת ← <code class="i">O(n)</code> אף על פי שיש לולאה בתוך לולאה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 27: התנגשות אסטרואידים <span class="lvl l4">אתגר</span></h2>
+  <p class="small">מערך של מספרים שלמים שאינם אפס: הערך המוחלט הוא הגודל, והסימן הכיוון (חיובי ← ימינה, שלילי ← שמאלה), כולם באותה מהירות. כששני אסטרואידים נפגשים (חיובי ואז שלילי) הקטן מתפוצץ, ואם שווים — שניהם מתפוצצים. כתבו <code class="i">static Stack&lt;int&gt; Asteroids(int[] a)</code> שמחזירה את מה שנשאר (התחתית = הקיצוני שמאלה).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Asteroids(new int[] { 5, 10, -5 })));
+Console.WriteLine(Str(Asteroids(new int[] { 8, -8 })));
+Console.WriteLine(Str(Asteroids(new int[] { 10, 2, -5 })));
+Console.WriteLine(Str(Asteroids(new int[] { -2, -1, 1, 2 })));
+</pre></div><div><div class="out">[5, 10]
+[]
+[10]
+[-2, -1, 1, 2]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">ההתנגשות מתרחשת רק כשהפסגה חיובית והבא שלילי. האסטרואיד הבא עשוי להרוס כמה אסטרואידים רצופים.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 27: התנגשות אסטרואידים <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-r"><pre class="code xxs">
+static Stack&lt;int&gt; Asteroids(int[] a)
+{
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        bool alive = true;
+        int x = a[i];
+</pre><pre class="code xxs">
+        while (alive &amp;&amp; x &lt; 0 &amp;&amp; !s.IsEmpty() &amp;&amp; s.Top() &gt; 0)
+        {
+            if (s.Top() &lt; -x)
+                s.Pop();
+            else
+            {
+                if (s.Top() == -x)
+                    s.Pop();
+                alive = false;
+            }
+        }
+        if (alive)
+            s.Push(x);
+    }
+    return s;
+}
+</pre></div><p class="small">המחסנית נושאת את האסטרואידים שנותרו. האסטרואיד השלילי הבא נלחם שוב ושוב בפסגת המחסנית שפונה ימינה עד שהוא מתפוצץ או שלא נשאר יריב. כל אסטרואיד נכנס ויוצא פעם אחת ← <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>תור: סיבוב וסימולציה</h2>
+  <p class="muted">התור כתור אמיתי: סיבוב, מחיקה והכנסה במיקום, סימולציה של תזמון ותורים, ומיון בעזרת תורים.</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 28: ספירת איברים בטווח <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">static int CountInRange(Queue&lt;int&gt; q, int lo, int hi)</code> שמחזירה את מספר האיברים <code class="i">x</code> שמקיימים <code class="i">lo &lt;= x &lt;= hi</code>. התור נשאר כפי שהיה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(5, 12, 7, 20, 9);
+Console.WriteLine(CountInRange(q, 6, 12));
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">3
+[5, 12, 7, 20, 9]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 28: ספירת איברים בטווח <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int CountInRange(Queue&lt;int&gt; q, int lo, int hi)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int cnt = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (v &gt;= lo &amp;&amp; v &lt;= hi)
+            cnt++;
+        t.Insert(v);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return cnt;
+}
+</pre><p class="small">בתור, העברה מתור לתור <b>שומרת</b> על הסדר, ולכן צריך העברה אחת כדי להחזיר את התור (בניגוד למחסנית). <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 29: סיבוב התור k פעמים <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r"><div><p class="small">כתבו <code class="i">static void RotateLeft(Queue&lt;int&gt; q, int k)</code> שמעבירה את <code class="i">k</code> האיברים הראשונים מהראש לסוף התור באותו סדר (מניחים ש-<code class="i">k</code> אינו עולה על גודל התור). דוגמה: <code class="i">1,2,3,4,5</code> ו-<code class="i">k=2</code> ← <code class="i">3,4,5,1,2</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5);
+RotateLeft(q, 2);
+Console.WriteLine(Str(q));
+</pre><div class="out">[3, 4, 5, 1, 2]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static void RotateLeft(Queue&lt;int&gt; q, int k)
+{
+    for (int i = 0; i &lt; k; i++)
+        q.Insert(q.Remove());
+}
+</pre><p class="small">«טריק הסיבוב» מהשיעור: <code class="i">q.Insert(q.Remove())</code> מעבירה את איבר הראש לסוף התור. חוזרים עליה <code class="i">k</code> פעמים. <code class="i">O(k)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 30: האם התור עולה ממש? <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">static bool IsIncreasing(Queue&lt;int&gt; q)</code> שמחזירה <code class="i">true</code> אם כל איבר <b>גדול ממש</b> מהאיבר שלפניו. תור ריק ותור בעל איבר אחד נחשבים עולים. התור נשאר כפי שהיה.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(IsIncreasing(MkQ(2, 5, 9)));
+Console.WriteLine(IsIncreasing(MkQ(2, 5, 5, 9)));
+Console.WriteLine(IsIncreasing(MkQ()));
+</pre></div><div><div class="out">True
+False
+True</div></div></div><details class="sol"><summary>רמז</summary><p class="small">שמרו את האיבר הקודם במשתנה. מה מניחים במשתנה לפני קריאת האיבר הראשון?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 30: האם התור עולה ממש? <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static bool IsIncreasing(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    bool ok = true;
+    bool first = true;
+    int prev = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (!first &amp;&amp; v &lt;= prev)
+            ok = false;
+        prev = v;
+        first = false;
+        t.Insert(v);
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return ok;
+}
+</pre></div><p class="small">המשתנה <code class="i">first</code> נמנע מהשוואת האיבר הראשון לערך מדומה. מרוקנים את כל התור גם אם הופיעה הפרה מוקדם, כדי שנוכל להחזיר אותו. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 31: מיזוג שני תורים לסירוגין <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">static Queue&lt;int&gt; Interleave(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code> שמחזירה תור חדש: איבר מ-<code class="i">a</code> ואז איבר מ-<code class="i">b</code> וכן הלאה, ומה שנשאר מהתור הארוך יותר מצורף בסוף. (מותר לרוקן את <code class="i">a</code> ואת <code class="i">b</code>.)</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; a = MkQ(1, 2, 3);
+Queue&lt;int&gt; b = MkQ(10, 20, 30, 40, 50);
+Console.WriteLine(Str(Interleave(a, b)));
+</pre></div><div><div class="out">[1, 10, 2, 20, 3, 30, 40, 50]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 31: מיזוג שני תורים לסירוגין <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static Queue&lt;int&gt; Interleave(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        r.Insert(a.Remove());
+        r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty())
+        r.Insert(a.Remove());
+    while (!b.IsEmpty())
+        r.Insert(b.Remove());
+    return r;
+}
+</pre><p class="small">לולאה לסירוגין כל עוד שני התורים אינם ריקים, ואז שתי לולאות לצירוף השאר (רק אחת מהן פועלת). <code class="i">O(n+m)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 32: החלפת ראש התור וסופו <span class="lvl l2">בינוני</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">כתבו <code class="i">static void SwapEnds(Queue&lt;int&gt; q)</code> שמחליפה בין האיבר ה<b>ראשון</b> לאיבר ה<b>אחרון</b> בתור ומשאירה את האיברים שבאמצע בסדרם (התור אינו ריק). שימו לב לתור בעל איבר אחד.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4);
+SwapEnds(q);
+Console.WriteLine(Str(q));
+Queue&lt;int&gt; p = MkQ(7);
+SwapEnds(p);
+Console.WriteLine(Str(p));
+</pre></div><div><div class="out">[4, 2, 3, 1]
+[7]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">הוציאו את הראשון ושמרו אותו. אחר כך הוציאו את השאר אחד אחד ושימו לב: איך יודעים שהאיבר היוצא הוא האחרון?</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 32: החלפת ראש התור וסופו <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static void SwapEnds(Queue&lt;int&gt; q)
+{
+    int first = q.Remove();
+    if (q.IsEmpty())
+    {
+        q.Insert(first);
+        return;
+    }
+    Queue&lt;int&gt; mid = new Queue&lt;int&gt;();
+    int last = 0;
+</pre><pre class="code xxs">
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (q.IsEmpty())
+            last = v;
+        else
+            mid.Insert(v);
+    }
+    q.Insert(last);
+    while (!mid.IsEmpty())
+        q.Insert(mid.Remove());
+    q.Insert(first);
+}
+</pre></div><p class="small">יודעים שהאיבר הוא האחרון כשהתור נהיה ריק אחרי הוצאתו. מקרה הקצה: תור בעל איבר אחד (בלעדיו היינו מכניסים את האיבר פעמיים). <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 33: מחיקת האיבר במיקום מסוים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static int RemoveAt(Queue&lt;int&gt; q, int i)</code> שמוחקת את האיבר שנמצא במיקום <code class="i">i</code> (הספירה מ-<code class="i">0</code> בראש) ומחזירה את ערכו. מניחים ש-<code class="i">i</code> מיקום חוקי. שאר האיברים בסדרם.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(10, 20, 30, 40);
+Console.WriteLine(RemoveAt(q, 2));
+Console.WriteLine(Str(q));
+Console.WriteLine(RemoveAt(q, 0));
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">30
+[10, 20, 40]
+10
+[20, 40]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 33: מחיקת האיבר במיקום מסוים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static int RemoveAt(Queue&lt;int&gt; q, int i)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int removed = 0;
+    int pos = 0;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (pos == i)
+            removed = v;
+        else
+            t.Insert(v);
+        pos++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return removed;
+}
+</pre></div><p class="small">המונה <code class="i">pos</code> אומר לנו איפה אנחנו; מעבירים את כל האיברים ל-<code class="i">t</code> חוץ מהאיבר המבוקש. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 34: הכנסת איבר במיקום מסוים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static void InsertAt(Queue&lt;int&gt; q, int i, int x)</code> שמכניסה את <code class="i">x</code> כך שמיקומו יהיה <code class="i">i</code> (מ-<code class="i">0</code>), כאשר <code class="i">0 &lt;= i &lt;= n</code> ו-<code class="i">n</code> הוא גודל התור. המקרה <code class="i">i = n</code> משמעו הכנסה בסוף התור.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3);
+InsertAt(q, 1, 9);
+Console.WriteLine(Str(q));
+InsertAt(q, 4, 7);
+Console.WriteLine(Str(q));
+InsertAt(q, 0, 5);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 9, 2, 3]
+[1, 9, 2, 3, 7]
+[5, 1, 9, 2, 3, 7]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">את המקרה <code class="i">i = n</code> לא פוגשת לולאה שעוברת על האיברים; הוא דורש טיפול אחרי הלולאה.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 34: הכנסת איבר במיקום מסוים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static void InsertAt(Queue&lt;int&gt; q, int i, int x)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int pos = 0;
+    bool done = false;
+    while (!q.IsEmpty())
+    {
+        if (pos == i)
+        {
+            t.Insert(x);
+            done = true;
+        }
+</pre><pre class="code xxs">
+        t.Insert(q.Remove());
+        pos++;
+    }
+    if (!done)
+        t.Insert(x);
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+}
+</pre></div><p class="small">מכניסים את <code class="i">x</code> ברגע שמגיעים למיקום <code class="i">i</code> לפני העברת אותו איבר. אם לא הגענו (הכנסה בסוף התור) מכניסים אותו אחרי הלולאה. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 35: השליליים קודם (סדר יציב) <span class="lvl l2">בינוני</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">כתבו <code class="i">static void NegFirst(Queue&lt;int&gt; q)</code> שמסדרת מחדש את התור עצמו כך ש<b>השליליים באים קודם ואחריהם הלא שליליים</b>, ובתוך כל קבוצה נשמר הסדר המקורי. דוגמה: <code class="i">4,-1,-7,3,0,-2</code> ← <code class="i">-1,-7,-2,4,3,0</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(4, -1, -7, 3, 0, -2);
+NegFirst(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[-1, -7, -2, 4, 3, 0]</div></div></div>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 35: השליליים קודם (סדר יציב) <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static void NegFirst(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; neg = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; rest = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+        if (v &lt; 0)
+            neg.Insert(v);
+        else
+            rest.Insert(v);
+    }
+    while (!neg.IsEmpty())
+        q.Insert(neg.Remove());
+    while (!rest.IsEmpty())
+        q.Insert(rest.Remove());
+}
+</pre><p class="small">התור שומר על הסדר מטבעו, ולכן מספיק לחלק את האיברים לשני תורים ואז לאחד. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 36: מעגל יוספוס <span class="lvl l2">בינוני</span></h2>
+  <p class="small"><code class="i">n</code> אנשים ממוספרים <code class="i">1..n</code> עומדים במעגל. מתחילים מאדם 1 וסופרים <code class="i">k</code> אנשים; האדם שהספירה נופלת עליו יוצא מהמעגל והספירה מתחילה מהבא אחריו, וכן הלאה עד שנשאר אדם אחד. כתבו <code class="i">static int Josephus(int n, int k)</code> שמחזירה את מספר הניצול.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Josephus(7, 3));
+Console.WriteLine(Josephus(5, 2));
+Console.WriteLine(Josephus(10, 1));
+Console.WriteLine(Josephus(1, 4));
+</pre></div><div><div class="out">4
+3
+10
+1</div></div></div><details class="sol"><summary>רמז</summary><p class="small">התור מייצג את המעגל: מוציאים <code class="i">k-1</code> אנשים מהראש ומחזירים אותם לסוף התור, ואז מוחקים את האדם הבא.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 36: מעגל יוספוס <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static int Josephus(int n, int k)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    for (int i = 1; i &lt;= n; i++)
+        q.Insert(i);
+    int left = n;
+    while (left &gt; 1)
+    {
+        for (int j = 1; j &lt; k; j++)
+            q.Insert(q.Remove());   // survives this round
+        q.Remove();                 // the k-th leaves
+        left--;
+    }
+    return q.Head();
+}
+</pre><p class="small">כל סבב: <code class="i">k-1</code> סיבובים ואז מחיקה. <code class="i">left</code> סופר את הנותרים כי התור לא אומר לנו מה גודלו. הסיבוכיות <code class="i">O(n·k)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 37: סכום k הקריאות האחרונות <span class="lvl l2">בינוני</span></h2>
+  <p class="small">תכננו מחלקה <code class="i">Window</code> עם פעולה בונה <code class="i">Window(int k)</code> ופעולה <code class="i">int Add(int v)</code> שמוסיפה קריאה חדשה ומחזירה את סכום <b>k הקריאות האחרונות</b> (או את כל הקריאות אם יש פחות מ-<code class="i">k</code>). השתמשו בתור פנימי.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Window w = new Window(3);
+Console.WriteLine(w.Add(4));
+Console.WriteLine(w.Add(5));
+Console.WriteLine(w.Add(1));
+Console.WriteLine(w.Add(7));
+Console.WriteLine(w.Add(2));
+</pre></div><div><div class="out">4
+9
+10
+13
+10</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 37: סכום k הקריאות האחרונות <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+class Window
+{
+    private Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    private int k;
+    private int count;
+    private int sum;                 // their sum
+    public Window(int k) { this.k = k; }
+    public int Add(int v)
+    {
+        q.Insert(v);
+</pre><pre class="code xxs">
+        sum += v;
+        count++;
+        if (count &gt; k)
+        {
+            sum -= q.Remove();
+            count--;
+        }
+        return sum;
+    }
+}
+</pre></div><p class="small">התור מחזיק את הקריאות האחרונות; הוותיקה ביותר בראש. מעדכנים את הסכום ב-<code class="i">O(1)</code> במקום לחבר מחדש <code class="i">k</code> ערכים.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 38: דחיסת תור באורכי חזרה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static Queue&lt;int&gt; Encode(Queue&lt;int&gt; q)</code> שמחזירה תור חדש שבו, לכל קבוצה של איברים סמוכים שווים, הערך ואחריו מספר החזרות שלו. דוגמה: <code class="i">5,5,5,2,2,5</code> ← <code class="i">5,3,2,2,5,1</code>. (מותר לרוקן את <code class="i">q</code>.)</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Encode(MkQ(5, 5, 5, 2, 2, 5))));
+Console.WriteLine(Str(Encode(MkQ(8))));
+Console.WriteLine(Str(Encode(MkQ())));
+</pre></div><div><div class="out">[5, 3, 2, 2, 5, 1]
+[8, 1]
+[]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">אל תשכחו את הקבוצה האחרונה אחרי סיום הלולאה, ואת התור הריק.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 38: דחיסת תור באורכי חזרה <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static Queue&lt;int&gt; Encode(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    if (q.IsEmpty())
+        return r;
+    int cur = q.Remove();
+    int cnt = 1;
+    while (!q.IsEmpty())
+    {
+        int v = q.Remove();
+</pre><pre class="code xxs">
+        if (v == cur)
+            cnt++;
+        else
+        {
+            r.Insert(cur);
+            r.Insert(cnt);
+            cur = v;
+            cnt = 1;
+        }
+    }
+    r.Insert(cur);
+    r.Insert(cnt);
+    return r;
+}
+</pre></div><p class="small">שומרים את הערך הנוכחי ואת המונה שלו ומוציאים את הקבוצה כשהערך משתנה. את הקבוצה האחרונה לא מסיים שינוי ערך, ולכן מוציאים אותה אחרי הלולאה. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 39: פריסת הדחיסה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">התור <code class="i">e</code> מכיל זוגות (ערך, מספר חזרות) כמו בתרגיל הקודם. כתבו <code class="i">static Queue&lt;int&gt; Decode(Queue&lt;int&gt; e)</code> שמחזירה את התור המקורי. דוגמה: <code class="i">5,3,2,2,5,1</code> ← <code class="i">5,5,5,2,2,5</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Decode(MkQ(5, 3, 2, 2, 5, 1))));
+Console.WriteLine(Str(Decode(Encode(MkQ(1, 1, 7, 7, 7, 1)))));
+</pre></div><div><div class="out">[5, 5, 5, 2, 2, 5]
+[1, 1, 7, 7, 7, 1]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 39: פריסת הדחיסה <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xxs">
+static Queue&lt;int&gt; Decode(Queue&lt;int&gt; e)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!e.IsEmpty())
+    {
+        int v = e.Remove();
+        int cnt = e.Remove();
+        for (int i = 0; i &lt; cnt; i++)
+            r.Insert(v);
+    }
+    return r;
+}
+</pre></div><div><p class="small">קוראים שני איברים בכל סבב: הערך ואז מספר החזרות. פריסת מה ש-<code class="i">Encode</code> דחסה מחזירה את המקור. <code class="i">O(n)</code> כאשר <code class="i">n</code> הוא גודל הפלט.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 40: תזמון Round Robin <span class="lvl l3">קשה</span></h2>
+  <p class="small">תור <code class="i">burst</code> ובו הזמן שנותר לכל משימה (משימה מספר 1 בראש וכן הלאה). המעבד נותן לכל משימה עד <code class="i">qt</code> יחידות זמן: אם הסתיימה היא יוצאת, ואחרת חוזרת לסוף התור עם הזמן שנותר. כתבו <code class="i">static Queue&lt;int&gt; Finish(Queue&lt;int&gt; burst, int qt)</code> שמחזירה תור של מספרי משימות <b>לפי סדר סיומן</b>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(Finish(MkQ(5, 2, 7, 3), 3)));
+Console.WriteLine(Str(Finish(MkQ(4, 4, 4), 4)));
+</pre></div><div><div class="out">[2, 4, 1, 3]
+[1, 2, 3]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">צריך תור מקביל למספרים. שניהם מסתובבים יחד.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 40: תזמון Round Robin <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static Queue&lt;int&gt; Finish(Queue&lt;int&gt; burst, int qt)
+{
+    Queue&lt;int&gt; ids = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; rem = new Queue&lt;int&gt;();
+    int n = 0;
+    while (!burst.IsEmpty())
+    {
+        n++;
+        ids.Insert(n);
+        rem.Insert(burst.Remove());
+    }
+    Queue&lt;int&gt; order = new Queue&lt;int&gt;();
+</pre><pre class="code xxs">
+    while (!rem.IsEmpty())
+    {
+        int id = ids.Remove();
+        int r = rem.Remove();
+        if (r &gt; qt)
+        {
+            ids.Insert(id);
+            rem.Insert(r - qt);
+        }
+        else
+            order.Insert(id);        // finished
+    }
+    return order;
+}
+</pre></div><p class="small">שני תורים מקבילים: המספרים והזמנים. משימה שמסתיימת בתוך המנה שלה נכנסת לתור התוצאה. המשימה הארוכה ביותר מסתיימת מאוחר לפי מספר הסבבים שלה. <code class="i">O(S/qt + n)</code> כאשר <code class="i">S</code> הוא סכום הזמנים.</p></details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 41: הזמן הדרוש לקניית כרטיסים <span class="lvl l3">קשה</span> <span class="tag">בסגנון הבחינה</span></h2>
+  <p class="small">בתור לכרטיסים, איבר התור הוא מספר הכרטיסים שכל אדם רוצה. בכל שנייה האדם הראשון קונה כרטיס אחד; אם הוא עדיין רוצה עוד הוא חוזר לסוף התור, ואחרת הוא עוזב. כתבו <code class="i">static int TicketTime(Queue&lt;int&gt; q, int k)</code> שמחזירה את השנייה שבה האדם שנמצא במיקום <code class="i">k</code> (מ-0) מסיים את הקנייה. מותר לרוקן את <code class="i">q</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(TicketTime(MkQ(2, 3, 2), 2));
+Console.WriteLine(TicketTime(MkQ(5, 1, 1, 1), 0));
+Console.WriteLine(TicketTime(MkQ(1), 0));
+</pre></div><div><div class="out">6
+8
+1</div></div></div><details class="sol"><summary>רמז</summary><p class="small">עקבו אחר מיקום האדם <code class="i">k</code>: בכל פעם המיקום שלו קטן, וכשהוא חוזר לסוף התור מיקומו הופך למיקום האחרון.</p></details>
+  <div class="src">בסגנון הבחינה: פעולה או מחלקה עם מקרי קצה וסיבוכיות. רעיון קלאסי, טקסט ומספרים מקוריים.</div>
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 41: הזמן הדרוש לקניית כרטיסים <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static int TicketTime(Queue&lt;int&gt; q, int k)
+{
+    int n = 0;
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        n++;
+    }
+    int time = 0;
+    while (true)
+    {
+        int need = t.Remove() - 1;
+</pre><pre class="code xxs">
+        time++;
+        if (need &gt; 0)
+            t.Insert(need);
+        else
+            n--;
+        if (k == 0 &amp;&amp; need == 0)
+            return time;
+        if (k == 0)
+            k = n - 1;
+        else
+            k--;
+    }
+}
+</pre></div><p class="small">מיקום האדם <code class="i">k</code> קטן בכל יציאה מהראש, ואם הוא חוזר לסוף התור מיקומו <code class="i">n-1</code>. <code class="i">O(S)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 42: יצירת מספרים בינאריים בעזרת תור <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static Queue&lt;string&gt; BinNums(int n)</code> שמחזירה תור ובו <code class="i">n</code> המספרים הטבעיים הראשונים כתובים בבסיס בינארי: <code class="i">1,10,11,100,...</code>. אסור לחשב את ההמרה בחילוק; השתמשו בתור עזר ובצירוף <code class="i">"0"</code> או <code class="i">"1"</code> למחרוזת.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(BinNums(8)));
+</pre></div><div><div class="out">[1, 10, 11, 100, 101, 110, 111, 1000]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">כל מספר בינארי מוליד שני מספרים: הוא עצמו עם <code class="i">0</code> והוא עצמו עם <code class="i">1</code> בסופו. כך מקבלים את הספירה בסדר עולה.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 42: מספרים בינאריים בעזרת תור <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static Queue&lt;string&gt; BinNums(int n)
+{
+    Queue&lt;string&gt; res = new Queue&lt;string&gt;();
+    Queue&lt;string&gt; work = new Queue&lt;string&gt;();
+    work.Insert("1");
+    for (int i = 0; i &lt; n; i++)
+    {
+        string s = work.Remove();
+        res.Insert(s);
+        work.Insert(s + "0");
+        work.Insert(s + "1");
+    }
+    return res;
+}
+</pre><p class="small">תור העבודה שומר על הסדר העולה: כל מספר מייצר את שני ילדיו <code class="i">s0</code> ו-<code class="i">s1</code>, והם גדולים מכל מה שבתור כרגע. <code class="i">O(n)</code> פעולה על מחרוזות.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 43: המספר הראשון שלא חזר בזרם <span class="lvl l3">קשה</span></h2>
+  <p class="small">קריאות של מספרים מ-<code class="i">0</code> עד <code class="i">9</code> מגיעות זו אחר זו. תכננו מחלקה <code class="i">Stream</code> עם שתי פעולות: <code class="i">Add(v)</code> ו-<code class="i">First()</code> שמחזירה את המספר הוותיק ביותר שהופיע <b>פעם אחת בלבד</b> עד כה, או <code class="i">-1</code> אם אין. השתמשו בתור ובמערך מונים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stream s = new Stream();
+int[] a = { 3, 5, 3, 7, 5, 7, 9 };
+for (int i = 0; i &lt; a.Length; i++)
+{
+    s.Add(a[i]);
+    Console.Write(s.First() + " ");
+}
+Console.WriteLine();
+</pre></div><div><div class="out">3 3 5 5 7 -1 9 </div></div></div><details class="sol"><summary>רמז</summary><p class="small">אל תמחקו מהתור מיד כשיש חזרה. השאירו זאת לרגע השאלה על <code class="i">First()</code>.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 43: המספר הראשון שלא חזר בזרם <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-r"><pre class="code xxs">
+class Stream
+{
+    private int[] cnt = new int[10];
+    private Queue&lt;int&gt; cand = new Queue&lt;int&gt;();
+    public void Add(int v)
+    {
+        cnt[v]++;
+        if (cnt[v] == 1)
+            cand.Insert(v);
+    }
+</pre><pre class="code xxs">
+    public int First()
+    {
+        while (!cand.IsEmpty() &amp;&amp; cnt[cand.Head()] &gt; 1)
+            cand.Remove();
+        if (cand.IsEmpty())
+            return -1;
+        return cand.Head();
+    }
+}
+</pre></div><p class="small">התור מחזיק את המועמדים לפי סדר הופעתם. בשאלה נפטרים מראש התור כל עוד הוא כבר חזר. כל איבר נכנס פעם אחת ויוצא פעם אחת ← <code class="i">O(1)</code> בממוצע לכל פעולה.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 44: מיון תור בהוצאת הקטן ביותר <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static void SortQ(Queue&lt;int&gt; q)</code> שממיינת את התור בסדר עולה (הקטן בראש) בלי מערכים ובלי מחסניות, כשייתכנו ערכים כפולים. הרעיון המוצע: הוצאת הקטן ביותר שוב ושוב.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(5, 2, 8, 2, 9, 1);
+SortQ(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 2, 2, 5, 8, 9]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">בכל סבב: עברו על כל האיברים כדי למצוא את הקטן ביותר, ואז החזירו את האיברים לתור תוך <b>דילוג על עותק אחד בלבד</b> של הקטן ביותר.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 44: מיון תור בהוצאת הקטן ביותר <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static void SortQ(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+        int min = q.Head();
+        while (!q.IsEmpty())
+        {
+            int v = q.Remove();
+            if (v &lt; min)
+                min = v;
+            t.Insert(v);
+        }
+</pre><pre class="code xxs">
+        bool skipped = false;
+        while (!t.IsEmpty())
+        {
+            int v = t.Remove();
+            if (v == min &amp;&amp; !skipped)
+                skipped = true;
+            else
+                q.Insert(v);
+        }
+        res.Insert(min);
+    }
+    while (!res.IsEmpty())
+        q.Insert(res.Remove());
+}
+</pre></div><p class="small">טעות נפוצה: מחיקת כל העותקים של הקטן ביותר בבת אחת (והכפילויות אובדות) או הוספת כולם. הדגל <code class="i">skipped</code> מבטיח עותק אחד בכל סבב. <code class="i">O(n²)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 45: האם בשני התורים אותם איברים? <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static bool SameMultiset(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code> שמחזירה <code class="i">true</code> אם בשני התורים <b>אותם איברים באותו מספר חזרות</b> (בכל סדר). מותר לרוקן את שני התורים. דוגמה: <code class="i">1,2,2,3</code> ו-<code class="i">2,3,1,2</code> ← <code class="i">true</code>; <code class="i">1,2,2</code> ו-<code class="i">1,1,2</code> ← <code class="i">false</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(SameMultiset(MkQ(1, 2, 2, 3), MkQ(2, 3, 1, 2)));
+Console.WriteLine(SameMultiset(MkQ(1, 2, 2), MkQ(1, 1, 2)));
+Console.WriteLine(SameMultiset(MkQ(1, 2), MkQ(1, 2, 3)));
+</pre></div><div><div class="out">True
+False
+False</div></div></div><details class="sol"><summary>רמז</summary><p class="small">לכל איבר מ-<code class="i">a</code> חפשו <b>עותק אחד</b> שלו ב-<code class="i">b</code> ומחקו אותו. בסוף לא אמור להישאר דבר ב-<code class="i">b</code>.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 45: האם בשני התורים אותם איברים? <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static bool SameMultiset(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    while (!a.IsEmpty())
+    {
+        int x = a.Remove();
+        bool found = false;
+        Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+        while (!b.IsEmpty())
+        {
+            int y = b.Remove();
+</pre><pre class="code xxs">
+            if (y == x &amp;&amp; !found)
+                found = true;
+            else
+                t.Insert(y);
+        }
+        while (!t.IsEmpty())
+            b.Insert(t.Remove());
+        if (!found)
+            return false;
+    }
+    return b.IsEmpty();
+}
+</pre></div><p class="small">הבדיקה האחרונה <code class="i">b.IsEmpty()</code> תופסת את המצב ש-<code class="i">b</code> ארוך יותר. הסיבוכיות <code class="i">O(n²)</code>: לכל איבר מ-<code class="i">a</code> סריקה של <code class="i">b</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 46: שילוב שני חצאי התור <span class="lvl l3">קשה</span></h2>
+  <p class="small">תור שגודלו זוגי. כתבו <code class="i">static void Shuffle(Queue&lt;int&gt; q)</code> שממזגת את החצי הראשון שלו עם החצי השני לסירוגין. דוגמה: <code class="i">1,2,3,4,5,6</code> ← <code class="i">1,4,2,5,3,6</code>. בלי מערכים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5, 6);
+Shuffle(q);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[1, 4, 2, 5, 3, 6]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">חשבו קודם את הגודל בהעברת התור לתור עזר. ואז הפרידו את החצי הראשון לתור נפרד.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 46: שילוב שני חצאי התור <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-r"><pre class="code xxs">
+static void Shuffle(Queue&lt;int&gt; q)
+{
+    int n = 0;
+    Queue&lt;int&gt; all = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        all.Insert(q.Remove());
+        n++;
+    }
+</pre><pre class="code xxs">
+    Queue&lt;int&gt; first = new Queue&lt;int&gt;();
+    for (int i = 0; i &lt; n / 2; i++)
+        first.Insert(all.Remove());  // first half
+    while (!first.IsEmpty())
+    {
+        q.Insert(first.Remove());
+        q.Insert(all.Remove());
+    }
+}
+</pre></div><p class="small">מחלקים את התור לשני חצאים (אחרי שיודעים את הגודל) ואז שולפים איבר מכל חצי לסירוגין. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 47: מיון מיזוג על תורים <span class="lvl l4">אתגר</span></h2>
+  <p class="small">כתבו <code class="i">static Queue&lt;int&gt; MergeSortQ(Queue&lt;int&gt; q)</code> רקורסיבית שמחזירה תור ממוין בסדר עולה: חלקו את האיברים לסירוגין לשני תורים, מיינו כל אחד ברקורסיה, ואז מזגו (את פעולת המיזוג כתבו בעצמכם). מהי הסיבוכיות?</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Console.WriteLine(Str(MergeSortQ(MkQ(6, 1, 9, 3, 7, 2, 8))));
+Console.WriteLine(Str(MergeSortQ(MkQ(4))));
+</pre></div><div><div class="out">[1, 2, 3, 6, 7, 8, 9]
+[4]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">מהו מקרה הבסיס? ואיך יודעים שהחלוקה אינה יוצרת תור ריק שמסתובב בלי סוף?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 47: מיון מיזוג על תורים <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols"><pre class="code xxs">
+static Queue&lt;int&gt; MergeQ(Queue&lt;int&gt; a, Queue&lt;int&gt; b)
+{
+    Queue&lt;int&gt; r = new Queue&lt;int&gt;();
+    while (!a.IsEmpty() &amp;&amp; !b.IsEmpty())
+    {
+        if (a.Head() &lt;= b.Head())
+            r.Insert(a.Remove());
+        else
+            r.Insert(b.Remove());
+    }
+    while (!a.IsEmpty())
+        r.Insert(a.Remove());
+    while (!b.IsEmpty())
+        r.Insert(b.Remove());
+    return r;
+}
+</pre><pre class="code xxs">
+static Queue&lt;int&gt; MergeSortQ(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; a = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; b = new Queue&lt;int&gt;();
+    bool toA = true;
+    while (!q.IsEmpty())
+    {
+        if (toA)
+            a.Insert(q.Remove());
+        else
+            b.Insert(q.Remove());
+        toA = !toA;
+    }
+    if (b.IsEmpty())
+        return a;
+    return MergeQ(MergeSortQ(a), MergeSortQ(b));
+}
+</pre></div><p class="small">הבסיס: <code class="i">b</code> ריק פירושו תור בעל איבר אחד או ריק. כל רמה עוברת על <code class="i">n</code> איברים ומספר הרמות <code class="i">log n</code> ← <code class="i">O(n log n)</code>.</p></details>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>מחסנית ותור יחד ותכנונים משתי מחסניות</h2>
+  <p class="muted">העברה בין שני המבנים, תכנונים שדורשים יותר ממחסנית אחת, ורקורסיה על מחסניות.</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 48: היפוך k האיברים הראשונים בתור <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static void ReverseFirstK(Queue&lt;int&gt; q, int k)</code> שהופכת את סדר <code class="i">k</code> האיברים הראשונים בתור ומשאירה את השאר כמו שהוא. דוגמה: <code class="i">1,2,3,4,5</code> ו-<code class="i">k=3</code> ← <code class="i">3,2,1,4,5</code>. (<code class="i">0 &lt;= k &lt;= n</code>)</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Queue&lt;int&gt; q = MkQ(1, 2, 3, 4, 5);
+ReverseFirstK(q, 3);
+Console.WriteLine(Str(q));
+</pre></div><div><div class="out">[3, 2, 1, 4, 5]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">המחסנית הופכת. אחרי היפוך הראשונים הם יהיו בסוף התור: איך מחזירים אחר כך את השאר לסוף התור?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 48: היפוך k האיברים הראשונים בתור <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static void ReverseFirstK(Queue&lt;int&gt; q, int k)
+{
+    int n = 0;
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        n++;
+    }
+</pre><pre class="code xxs">
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    Stack&lt;int&gt; s = new Stack&lt;int&gt;();
+    for (int i = 0; i &lt; k; i++)
+        s.Push(q.Remove());
+    while (!s.IsEmpty())
+        q.Insert(s.Pop());
+    for (int i = 0; i &lt; n - k; i++)
+        q.Insert(q.Remove());
+}
+</pre></div><p class="small">המחסנית הופכת את הגוש הראשון, אבל הוא יוצא לסוף התור. לכן מסובבים את שאר <code class="i">n-k</code> האיברים כדי שיחזרו מאחוריו: הגוש ההפוך נהיה בראש. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 49: האם התור הוא קריאת המחסנית מהפסגה? <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static bool Matches(Stack&lt;int&gt; s, Queue&lt;int&gt; q)</code> שמחזירה <code class="i">true</code> אם לתור אותם איברים שמופיעים בהוצאת המחסנית מהפסגה אל התחתית (הראש מקביל לפסגה). המחסנית והתור נשארים כפי שהיו.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3);
+Console.WriteLine(Matches(s, MkQ(3, 2, 1)));
+Console.WriteLine(Matches(s, MkQ(1, 2, 3)));
+Console.WriteLine(Matches(s, MkQ(3, 2)));
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">True
+False
+False
+[1, 2, 3]</div></div></div>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 49: האם התור הוא קריאת המחסנית מהפסגה? <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+static bool Matches(Stack&lt;int&gt; s, Queue&lt;int&gt; q)
+{
+    Stack&lt;int&gt; ts = new Stack&lt;int&gt;();
+    Queue&lt;int&gt; tq = new Queue&lt;int&gt;();
+    bool ok = true;
+    while (!s.IsEmpty() &amp;&amp; !q.IsEmpty())
+    {
+        int x = s.Pop();
+        int y = q.Remove();
+        ts.Push(x);
+        tq.Insert(y);
+</pre><pre class="code xxs">
+        if (x != y)
+            ok = false;
+    }
+    if (!s.IsEmpty() || !q.IsEmpty())
+        ok = false;
+    while (!ts.IsEmpty())
+        s.Push(ts.Pop());
+    while (!tq.IsEmpty())
+        q.Insert(tq.Remove());
+    return ok;
+}
+</pre></div><p class="small">כמו <code class="i">SameStack</code> אבל עם שני סוגים: לכל מבנה העזר שלו. שחזור המחסנית בהיפוך כפול מחזיר אותה, ושחזור התור בהעברה אחת. <code class="i">O(n)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 50: חלוקת קלפים לערימות <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r"><div><p class="small">תור <code class="i">deck</code> ובו קלפים. כתבו <code class="i">static Stack&lt;int&gt;[] Deal(Queue&lt;int&gt; deck, int k)</code> שמחלקת את הקלפים ל-<code class="i">k</code> ערימות (מחסניות) אחת אחרי השנייה לסירוגין: הקלף הראשון לערימה 0, השני לערימה 1, ... ואז חוזרים לערימה 0.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+Stack&lt;int&gt;[] p = Deal(MkQ(1, 2, 3, 4, 5, 6, 7), 3);
+for (int i = 0; i &lt; 3; i++)
+    Console.WriteLine(i + ": " + Str(p[i]));
+</pre><div class="out">0: [1, 4, 7]
+1: [2, 5]
+2: [3, 6]</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+static Stack&lt;int&gt;[] Deal(Queue&lt;int&gt; deck, int k)
+{
+    Stack&lt;int&gt;[] piles = new Stack&lt;int&gt;[k];
+    for (int i = 0; i &lt; k; i++)
+        piles[i] = new Stack&lt;int&gt;();
+    int turn = 0;
+    while (!deck.IsEmpty())
+    {
+        piles[turn].Push(deck.Remove());
+        turn = (turn + 1) % k;
+    }
+    return piles;
+}
+</pre><p class="small">מערך מחסניות: צריך ליצור כל מחסנית ב-<code class="i">new</code> (המערך מתחיל ב-<code class="i">null</code>). המונה <code class="i">turn</code> מסתובב בשארית <code class="i">%</code>. <code class="i">O(n + k)</code>.</p></details></div></div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 51: היסטוריית דפדפן: אחורה וקדימה <span class="lvl l3">קשה</span></h2>
+  <p class="small">תכננו מחלקה <code class="i">Browser</code>: פעולה בונה שמקבלת את דף הבית, <code class="i">Visit(p)</code> עוברת לדף חדש (ומבטלת כל «קדימה» אפשרי), <code class="i">Back()</code> ו-<code class="i">Forward()</code> (לא עושות דבר אם אין לאן), ו-<code class="i">Current()</code>. השתמשו בשתי מחסניות.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Browser b = new Browser("home");
+b.Visit("news"); b.Visit("sport");
+b.Back(); b.Back();
+string r = b.Current() + " ";
+b.Forward(); r += b.Current() + " ";
+b.Visit("shop"); b.Forward();
+r += b.Current() + " ";
+b.Back(); b.Back(); b.Back();
+Console.WriteLine(r + b.Current());
+</pre></div><div><div class="out">home news shop home</div></div></div><details class="sol"><summary>רמז</summary><p class="small">מחסנית אחת לדפים שאפשר לחזור אליהם ואחרת לדפים שאפשר להתקדם אליהם. מה קורה למחסנית הקדימה בביקור בדף חדש?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 51: היסטוריית דפדפן: אחורה וקדימה <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+class Browser
+{
+    private Stack&lt;string&gt; back = new Stack&lt;string&gt;();
+    private Stack&lt;string&gt; fwd = new Stack&lt;string&gt;();
+    private string cur;
+    public Browser(string home) { cur = home; }
+    public string Current() { return cur; }
+    public void Visit(string p)
+    {
+        back.Push(cur);
+        cur = p;
+        while (!fwd.IsEmpty())
+            fwd.Pop();
+    }
+</pre><pre class="code xxs">
+    public void Back()
+    {
+        if (back.IsEmpty()) return;
+        fwd.Push(cur);
+        cur = back.Pop();
+    }
+    public void Forward()
+    {
+        if (fwd.IsEmpty()) return;
+        back.Push(cur);
+        cur = fwd.Pop();
+    }
+}
+</pre></div><p class="small">הדף הנוכחי אינו באף מחסנית. מעבר ביניהן שומר היסטוריה; דף חדש מרוקן את הקדימה. הכול <code class="i">O(1)</code> חוץ מ-<code class="i">Visit</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 52: סיבוב מחסנית בעזרת תור <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">static void RotateStack(Stack&lt;int&gt; s, int k)</code> שמעבירה <code class="i">k</code> פעמים את האיבר העליון לתחתית. דוגמה: התחתית <code class="i">1,2,3,4</code> (הפסגה 4) ו-<code class="i">k=1</code> ← התחתית <code class="i">4,1,2,3</code>. השתמשו בתור (ובמחסנית עזר אם צריך).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; s = MkS(1, 2, 3, 4);
+RotateStack(s, 1);
+Console.WriteLine(Str(s));
+RotateStack(s, 2);
+Console.WriteLine(Str(s));
+</pre></div><div><div class="out">[4, 1, 2, 3]
+[2, 3, 4, 1]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">העבירו את המחסנית לתור: הראשון שנכנס לתור הוא הפסגה. הסיבוב בתור עושה את הנדרש. הבעיה עכשיו: איך מחזירים את התור למחסנית באותו כיוון?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 52: סיבוב מחסנית בעזרת תור <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+static void RotateStack(Stack&lt;int&gt; s, int k)
+{
+    Queue&lt;int&gt; q = new Queue&lt;int&gt;();
+    while (!s.IsEmpty())
+        q.Insert(s.Pop());           // head = old top
+    for (int i = 0; i &lt; k; i++)
+        q.Insert(q.Remove());        // top goes to the back
+    Stack&lt;int&gt; t = new Stack&lt;int&gt;();
+    while (!q.IsEmpty())
+        t.Push(q.Remove());          // reversed
+    while (!t.IsEmpty())
+        s.Push(t.Pop());             // reversed back: head on top
+}
+</pre><p class="small">מחסנית ← תור הופך (הפסגה בראש), הסיבוב מוריד את האיברים העליונים ל«תחתית», ואז תור ← מחסנית ← מחסנית הופך פעמיים כדי שהראש יחזור לפסגה. שלושה מבנים יחד ו-<code class="i">O(n + k)</code>.</p></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 53: מגדלי הנוי בשלוש מחסניות <span class="lvl l3">קשה</span></h2>
+  <p class="small">שלוש מחסניות <code class="i">a, b, c</code> מייצגות שלושה עמודים; ב-<code class="i">a</code> דיסקים בגדלים <code class="i">n,...,2,1</code> (הגדול בתחתית). כתבו <code class="i">static int Hanoi(int n, Stack&lt;int&gt; a, Stack&lt;int&gt; b, Stack&lt;int&gt; c)</code> רקורסיבית שמעבירה את <code class="i">n</code> הדיסקים העליונים מ-<code class="i">a</code> אל <code class="i">c</code> (בעזרת <code class="i">b</code>), דיסק אחד בכל מהלך, ואסור להניח גדול על קטן. מחזירה את מספר המהלכים.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+Stack&lt;int&gt; a = MkS(3, 2, 1);
+Stack&lt;int&gt; b = new Stack&lt;int&gt;();
+Stack&lt;int&gt; c = new Stack&lt;int&gt;();
+Console.WriteLine(Hanoi(3, a, b, c));
+Console.WriteLine(Str(a) + Str(b) + Str(c));
+</pre></div><div><div class="out">7
+[][][3, 2, 1]</div></div></div><details class="sol"><summary>רמז</summary><p class="small">כמה מהלכים נדרשים להעברת מגדל של שני דיסקים? של שלושה? רואים תבנית?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 53: מגדלי הנוי בשלוש מחסניות <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xs">
+static int Hanoi(int n, Stack&lt;int&gt; a, Stack&lt;int&gt; b, Stack&lt;int&gt; c)
+{
+    if (n == 0)
+        return 0;
+    int moves = Hanoi(n - 1, a, c, b);   // park n-1 on b
+    c.Push(a.Pop());                     // move the biggest
+    moves++;
+    moves += Hanoi(n - 1, b, a, c);      // bring n-1 over it
+    return moves;
+}
+</pre></div><div><p class="small">הפתרון נכון כי הדיסק הגדול ביותר מועבר תמיד כשהעמוד היעד פנוי מדיסקים קטנים ממנו. אחרי ההרצה: <code class="i">a</code> ו-<code class="i">b</code> ריקות, ובמחסנית <code class="i">c</code> יש <code class="i">3,2,1</code>. מספר המהלכים <code class="i">T(n) = 2T(n-1) + 1 = 2ⁿ - 1</code> ← סיבוכיות מעריכית.</p></div></div></details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>מימושים: איך בונים מחסנית ותור?</h2>
+  <p class="muted">הוספת פעולות למחלקות שנבנו במערך, ותכנונים חכמים (אחרי שיעור D09). תרגילי המימוש בשרשרת חוליות נמצאים בשיעור D13.</p>
+</section>
+<section class="slide">
+  <h2>המחלקה הבסיסית: מחסנית במערך</h2>
+  <p class="small">תרגילי החלק הזה מוסיפים פעולות למחלקה הזאת (ראו את המחלקה <code class="i">ArrStack</code> בתרגיל).</p>
+  <pre class="code xs">
+class ArrStack
+{
+    private int[] a;
+    private int n;                       // number of elements
+    public ArrStack(int cap) { a = new int[cap]; n = 0; }
+    public bool IsEmpty() { return n == 0; }
+    public bool IsFull() { return n == a.Length; }
+    public void Push(int v) { a[n] = v; n++; }
+    public int Pop() { n--; return a[n]; }
+    public int Top() { return a[n - 1]; }
+    // ... exercise members go here
+}
+</pre>
+</section>
+
+
+<section class="slide">
+  <h2>תרגיל 54: היפוך מחסנית שנבנתה במערך <span class="lvl l2">בינוני</span></h2>
+  <p class="small">הוסיפו ל-<code class="i">ArrStack</code> פעולה <code class="i">public void Reverse()</code> שהופכת את סדר האיברים <b>בתוך המערך עצמו</b> (בלי מחסנית או מערך נוסף).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+ArrStack s = new ArrStack(6);
+for (int i = 1; i &lt;= 4; i++)
+    s.Push(i * 10);
+s.Reverse();
+string r = "";
+while (!s.IsEmpty())
+    r += s.Pop() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">10 20 30 40 </div></div></div><details class="sol"><summary>רמז</summary><p class="small">האיברים החיים הם <code class="i">a[0..n-1]</code>. החליפו את הראשון באחרון, את השני בלפני האחרון, ... עד האמצע.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 54: היפוך מחסנית שנבנתה במערך <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xs">
+public void Reverse()
+{
+    for (int i = 0; i &lt; n / 2; i++)
+    {
+        int tmp = a[i];
+        a[i] = a[n - 1 - i];
+        a[n - 1 - i] = tmp;
+    }
+}
+</pre></div><div><p class="small">ההחלפה בקצוות מתקדמת לאמצע; עוצרים ב-<code class="i">n/2</code> (האיבר האמצעי במספר אי־זוגי נשאר במקומו). <code class="i">O(n)</code> ובלי זיכרון נוסף.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 55: שתי מחסניות במערך אחד <span class="lvl l3">קשה</span></h2>
+  <p class="small">תכננו מחלקה <code class="i">TwoStacks</code> ששומרת <b>שתי מחסניות</b> A ו-B במערך אחד שאורכו <code class="i">cap</code>: פעולות <code class="i">PushA, PushB, PopA, PopB</code> ו-<code class="i">IsFull()</code>. המערך כולו חייב להיות מנוצל (למשל <code class="i">cap</code> איברים ב-A בלבד או מפוזרים בכל צורה).</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+TwoStacks t = new TwoStacks(5);
+t.PushA(1); t.PushA(2); t.PushA(3);
+t.PushB(9); t.PushB(8);
+Console.WriteLine(t.IsFull());
+Console.WriteLine(t.PopA() + " " + t.PopB() + " " + t.PopB());
+Console.WriteLine(t.IsFull());
+</pre></div><div><div class="out">True
+3 8 9
+False</div></div></div><details class="sol"><summary>רמז</summary><p class="small">אל תחלקו את המערך לשני חצאים קבועים. A גדלה משמאל ו-B מימין.</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 55: שתי מחסניות במערך אחד <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xxs">
+class TwoStacks
+{
+    private int[] a;
+    private int na;                      // A uses a[0..na-1]
+    private int nb;                      // B uses the last nb cells
+    public TwoStacks(int cap) { a = new int[cap]; }
+    public bool IsFull() { return na + nb == a.Length; }
+    public void PushA(int v) { a[na] = v; na++; }
+    public void PushB(int v) { nb++; a[a.Length - nb] = v; }
+    public int PopA() { na--; return a[na]; }
+    public int PopB() { int v = a[a.Length - nb]; nb--; return v; }
+}
+</pre></div><div><p class="small">שתי המחסניות גדלות בשני כיוונים מנוגדים ולכן הן מתנגשות רק כשכל המערך מלא: <code class="i">na + nb == cap</code>. (בשימוש צריך לבדוק <code class="i">IsFull()</code> לפני כל <code class="i">Push</code>.) כל הפעולות <code class="i">O(1)</code>.</p></div></div></details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 56: מחסנית שנבנתה משני תורים <span class="lvl l3">קשה</span></h2>
+  <p class="small">תכננו מחלקה <code class="i">QStack</code> עם הפעולות <code class="i">Push, Pop, Top, IsEmpty</code> של מחסנית, תוך שימוש ב<b>שני תורים</b> בלבד (בלי מחסנית או מערך). זמן <code class="i">Push</code> לא משנה, אבל הפכו את <code class="i">Pop</code> ואת <code class="i">Top</code> ל-<code class="i">O(1)</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+QStack s = new QStack();
+s.Push(1); s.Push(2); s.Push(3);
+Console.WriteLine(s.Pop() + " " + s.Pop());
+s.Push(7);
+Console.WriteLine(s.Top());
+Console.WriteLine(s.Pop() + " " + s.Pop() + " " + s.IsEmpty());
+</pre></div><div><div class="out">3 2
+7
+7 1 True</div></div></div><details class="sol"><summary>רמז</summary><p class="small">דאגו שהאיבר החדש יהיה ראש התור. איך מניחים אותו לפני כולם?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 56: מחסנית שנבנתה משני תורים <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+class QStack
+{
+    private Queue&lt;int&gt; q1 = new Queue&lt;int&gt;();  // head = top
+    public bool IsEmpty() { return q1.IsEmpty(); }
+    public int Top() { return q1.Head(); }
+    public int Pop() { return q1.Remove(); }
+    public void Push(int v)
+    {
+        Queue&lt;int&gt; q2 = new Queue&lt;int&gt;();
+        q2.Insert(v);                        // new top first
+        while (!q1.IsEmpty())
+            q2.Insert(q1.Remove());          // then the old ones
+        q1 = q2;
+    }
+}
+</pre><p class="small">משאירים תמיד את <b>הראש כפסגת המחסנית</b>. <code class="i">Push</code> מעביר את כל האיברים אחרי האיבר החדש: <code class="i">O(n)</code>, והשאר <code class="i">O(1)</code>. (אפשר להפוך את <code class="i">Push</code> למהירה ואת <code class="i">Pop</code> לאיטית; אי אפשר ששתיהן יהיו מהירות ברעיון הזה.)</p></details>
+</section>
+
+
+
+
+<section class="slide">
+  <h2>תרגיל 57: תור מעגלי בלי מונה <span class="lvl l4">אתגר</span></h2>
+  <p class="small">כתבו מחלקה <code class="i">CircQ</code> לתור מספרים במערך שאורכו <code class="i">len</code> עם שני שדות: <code class="i">head</code> (מיקום הראש) ו-<code class="i">tail</code> (התא הפנוי הראשון), <b>בלי שדה לספירה</b>. השאירו תמיד תא פנוי כדי להבחין בין ריק למלא. כתבו <code class="i">Insert, Remove, IsEmpty, IsFull, Count</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+CircQ q = new CircQ(5);
+for (int i = 1; i &lt;= 4; i++)
+    q.Insert(i);
+Console.WriteLine(q.IsFull() + " " + q.Count());
+q.Remove(); q.Remove();
+q.Insert(5); q.Insert(6);
+Console.WriteLine(q.IsFull() + " " + q.Count());
+Console.WriteLine(q.Remove() + " " + q.Remove());
+</pre></div><div><div class="out">True 4
+True 4
+3 4</div></div></div><details class="sol"><summary>רמז</summary><p class="small">איזה תנאי אומר שהתור ריק? ומה מבדיל את התור המלא ממנו אם לא משאירים תא פנוי?</p></details>
+  
+</section>
+<section class="slide">
+  <h2>פתרון תרגיל 57: תור מעגלי בלי מונה <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><pre class="code xxs">
+class CircQ
+{
+    private int[] a;
+    private int head;
+    private int tail;
+    public CircQ(int len) { a = new int[len]; }
+    public bool IsEmpty() { return head == tail; }
+    public bool IsFull() { return (tail + 1) % a.Length == head; }
+    public int Count() { return (tail - head + a.Length) % a.Length; }
+</pre><pre class="code xxs">
+    public void Insert(int v)
+    {
+        a[tail] = v;
+        tail = (tail + 1) % a.Length;
+    }
+    public int Remove()
+    {
+        int v = a[head];
+        head = (head + 1) % a.Length;
+        return v;
+    }
+}
+</pre></div><p class="small">אילו התמלאו כל התאים, <code class="i">head</code> ו-<code class="i">tail</code> היו שווים כמו בתור ריק, ולא היינו יודעים מה ההבדל. לכן המערך מכיל רק <code class="i">len-1</code> איברים, והמספר <code class="i">(tail - head + len) % len</code> (מוסיפים <code class="i">len</code> כדי למנוע תוצאה שלילית). כל הפעולות <code class="i">O(1)</code>.</p></details>
+</section>
+
+<section class="slide recap">
+  <h2>אינדקס התרגילים (1)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>1</td><td>ספירת איברים גדולים מערך</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>2</td><td>החלפת שני האיברים העליונים</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>3</td><td>האיבר השני מהפסגה</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>4</td><td>מחיקת k האיברים העליונים</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>5</td><td>מיקום המופע הראשון של ערך מהפסגה</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>6</td><td>האם המחסנית ממוינת מהפסגה?</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>7</td><td>האיבר התחתון במחסנית</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>8</td><td>הכנסת איבר לתחתית</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>9</td><td>מהתחתית לפסגה</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>10</td><td>הכפלת כל איבר</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>11</td><td>הנחת מחסנית על מחסנית</td><td><span class="lvl l2">בינוני</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>12</td><td>מחיקת השליליים תוך שמירה על הסדר</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>13</td><td>הסרת כפילויות סמוכות</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>14</td><td>מקלדת ומקש מחיקה</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>15</td><td>מחיקת תאומים סמוכים</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>16</td><td>חניון עם כניסה אחת</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>17</td><td>האם שתי המחסניות זהות?</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>18</td><td>מיון מחסנית במחסנית עזר אחת</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>19</td><td>הערך השני בגודלו במחסנית</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>20</td><td>חישוב ביטוי בסימון פוסטפיקס</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>21</td><td>מספר הסוגריים המינימלי שיש להוסיף לאיזון</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>22</td><td>היפוך מה שבין סוגריים מקוננים</td><td><span class="lvl l3">קשה</span></td></tr>
+    </table>
+  </div>
+</section>
+<section class="slide recap">
+  <h2>אינדקס התרגילים (2)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>23</td><td>מחסנית שיודעת מיד מהו האיבר הקטן ביותר</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>24</td><td>האם זהו סדר הוצאה אפשרי?</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>25</td><td>הקטע המאוזן הארוך ביותר</td><td><span class="lvl l4">אתגר</span></td></tr>
+      <tr><td>26</td><td>בעוד כמה ימים יהיה חם יותר?</td><td><span class="lvl l4">אתגר</span></td></tr>
+      <tr><td>27</td><td>התנגשות אסטרואידים</td><td><span class="lvl l4">אתגר</span></td></tr>
+      <tr><td>28</td><td>ספירת איברים בטווח</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>29</td><td>סיבוב התור k פעמים</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>30</td><td>האם התור עולה ממש?</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>31</td><td>מיזוג שני תורים לסירוגין</td><td><span class="lvl l1">קל</span></td></tr>
+      <tr><td>32</td><td>החלפת ראש התור וסופו</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>33</td><td>מחיקת האיבר במיקום מסוים</td><td><span class="lvl l2">בינוני</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>34</td><td>הכנסת איבר במיקום מסוים</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>35</td><td>השליליים קודם (סדר יציב)</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>36</td><td>מעגל יוספוס</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>37</td><td>סכום k הקריאות האחרונות</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>38</td><td>דחיסת תור באורכי חזרה</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>39</td><td>פריסת הדחיסה</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>40</td><td>תזמון Round Robin</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>41</td><td>הזמן הדרוש לקניית כרטיסים</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>42</td><td>יצירת מספרים בינאריים בעזרת תור</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>43</td><td>המספר הראשון שלא חזר בזרם</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>44</td><td>מיון תור בהוצאת הקטן ביותר</td><td><span class="lvl l3">קשה</span></td></tr>
+    </table>
+  </div>
+</section>
+<section class="slide recap">
+  <h2>אינדקס התרגילים (3)</h2>
+  <div class="cols">
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>45</td><td>האם בשני התורים אותם איברים?</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>46</td><td>שילוב שני חצאי התור</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>47</td><td>מיון מיזוג על תורים</td><td><span class="lvl l4">אתגר</span></td></tr>
+      <tr><td>48</td><td>היפוך k האיברים הראשונים בתור</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>49</td><td>האם התור הוא קריאת המחסנית מהפסגה?</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>50</td><td>חלוקת קלפים לערימות</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>51</td><td>היסטוריית דפדפן: אחורה וקדימה</td><td><span class="lvl l3">קשה</span></td></tr>
+    </table>
+    <table class="trace xs" data-static>
+      <tr><th>#</th><th>התרגיל</th><th>הרמה</th></tr>
+      <tr><td>52</td><td>סיבוב מחסנית בעזרת תור</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>53</td><td>מגדלי הנוי בשלוש מחסניות</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>54</td><td>היפוך מחסנית שנבנתה במערך</td><td><span class="lvl l2">בינוני</span></td></tr>
+      <tr><td>55</td><td>שתי מחסניות במערך אחד</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>56</td><td>מחסנית שנבנתה משני תורים</td><td><span class="lvl l3">קשה</span></td></tr>
+      <tr><td>57</td><td>תור מעגלי בלי מונה</td><td><span class="lvl l4">אתגר</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li class="fragment">57 תרגילים: 8 קלים, 24 בינוניים, 20 קשים, 5 אתגרים.</li>
+    <li class="fragment">כלל החלוקה המומלץ: <b>אחד קל ואחד בינוני לכולם</b>, וקשה או אתגר למי שרוצה.</li>
+    <li class="fragment">כל התרגילים הקשים מתרגלים את אותם רעיונות: <b>מבנה עזר, שמירת המקור, מקרי קצה</b>.</li>
+  </ul>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>בחינת דמה 1 — פרק שני: תכנות מונחה עצמים (שאלון 899271)</title>
+<!--
+  Mock exam, paper 899271, Chapter 2, OOP track (questions 10-12, answer 2 of 3, 25 points each).
+  Format and script copied from site/homework/b07-homework.html.
+  Student view: solutions hidden behind «إظهار الحل»; printing hides them completely.
+  Teacher view: add ?teacher to the URL -> all solutions open and they are printed (answer key).
+  Self-check: tools/verify/mock/moop-1.cs ; compile-error claims: tools/verify/must-fail/moop1-*.cs
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+  /* mock-exam additions */
+  ol.qs{counter-reset:q 9}
+  ol.qs>li{break-inside:auto}
+  .cover{border:2px solid var(--brand);border-radius:10px;padding:10px 16px;margin:0 0 16px;background:#f7f9fd}
+  .cover h2{margin:0 0 6px;font-size:18px;color:var(--brand)}
+  .cover ul{margin:4px 0;padding-inline-start:20px}
+  .part{margin:10px 0 4px}
+  .part>b:first-child{color:var(--brand)}
+  .pts{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;vertical-align:middle}
+  table.key{border-collapse:collapse;font-size:13px;margin:6px 0}
+  table.key th,table.key td{border:1px solid #9aa3b2;padding:2px 8px;text-align:right;vertical-align:top}
+  table.key th{background:#f2f4f8}
+  h4{margin:10px 0 2px;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מפיקה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>בחינת דמה 1 — פרק שני: תכנות מונחה עצמים (שאלון 899271)</h1>
+    <div class="sub">מסלול תכנות מונחה עצמים (בשפת C#) · שאלות 10–12 · זמן: שעה ו־45 דקות בקירוב · 50 נקודות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+
+<div class="cover">
+  <h2>הוראות</h2>
+  <ul>
+    <li><b>ענו על שתי שאלות מהשאלות 10–12.</b> לכל שאלה 25 נקודות (סה״כ 50 נקודות).</li>
+    <li>הזמן המומלץ: שעה ו־45 דקות בקירוב (כ־50 דקות לכל שאלה, וכמה דקות לבדיקה).</li>
+    <li>כתבו את כל התוכניות בשפת C#. לא תורדנה נקודות אם כתבתם אות גדולה במקום אות קטנה או להפך.</li>
+    <li>בכל שאלה שנדרש בה פלט: אם הקוד אינו תקין, ציינו זאת והסבירו למה.</li>
+    <li>השאלות בשאלון זה מנוסחות בלשון רבים, ובכל זאת על כל תלמידה ותלמיד לענות עליהן באופן אישי.</li>
+  </ul>
+</div>
+
+<ol class="qs">
+
+<!-- ===================================================== Q10 ===================================================== -->
+<li>
+  <div class="qh">מנורות: פעולות בונות, ToString ותרשים היררכי <span class="pts">25 נקודות</span> <span class="type">פעולות בונות + פלט</span></div>
+  לפניכם כותרות של שתי המחלקות <code>Lamp</code> (מנורה) ו־<code>SmartLamp</code> (מנורה חכמה), ותכונותיהן:
+<pre>public class Lamp
+{
+    private int watt;
+    protected int hours;
+    ****
+}
+
+public class SmartLamp : Lamp
+{
+    private int level;
+    ****
+}</pre>
+  <span class="note">הערה: שימו לב – <b>אין</b> פעולות Get ו־Set במחלקות.</span><br>
+  לפניכם המחלקה <code>Tester</code> שמכילה פעולה ראשית:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        Lamp[] arr = new Lamp[6];
+        arr[0] = new Lamp();
+        arr[1] = new Lamp(60);
+        arr[2] = new Lamp(arr[1]);
+        arr[3] = new SmartLamp(4);
+        arr[4] = new SmartLamp(arr[0]);
+        arr[5] = new SmartLamp(arr[2]);
+    }
+}</pre>
+
+  <div class="part"><b>א.</b> <span class="pts">10 נקודות</span> לפניכם תרשים העצמים שנוצרו בעקבות הרצת קטע הקוד.
+    כתבו במחלקות <code>Lamp</code> ו־<code>SmartLamp</code> את הפעולות הבונות הדרושות כדי לקבל את העצמים שבתרשים.
+    ציינו, לגבי כל אחד מהעצמים שבתרשים, את הפעולה הבונה שיצרה אותו.<br>
+    <span class="note">הערה: אל תוסיפו בסעיף זה פעולות שאינן בונות.</span></div>
+  <table class="tr">
+    <tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><th>Lamp</th><th>Lamp</th><th>Lamp</th><th>SmartLamp</th><th>SmartLamp</th><th>SmartLamp</th></tr>
+    <tr><td>watt = 40<br>hours = 0</td><td>watt = 60<br>hours = 0</td><td>watt = 60<br>hours = 0</td><td>watt = 10<br>hours = 0<br>level = 4</td><td>watt = 40<br>hours = 0<br>level = 1</td><td>watt = 60<br>hours = 0<br>level = 1</td></tr>
+  </table>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">9 נקודות</span> נתון קטע קוד תקין (נכתב אחרי ההוראות ב־<code>Main</code>) והפלט שהתקבל בעקבות הרצתו.
+    ממשו את הפעולות <code>ToString</code> ו־<code>Use</code> ו־<code>Dim</code> במחלקות המתאימות לפי עקרונות התכנות מונחה העצמים,
+    כך שיתקבל הפלט שלפניכם (ממשו רק את הפעולות ההכרחיות).</div>
+  <div class="two">
+<pre>Console.WriteLine(arr[1]);     //1
+arr[1].Use(5);                 //2
+Console.WriteLine(arr[1]);     //3
+Console.WriteLine(arr[3]);     //4
+((SmartLamp)arr[3]).Dim();     //5
+((SmartLamp)arr[4]).Dim();     //6
+Console.WriteLine(arr[3]);     //7</pre>
+<pre>Lamp 60W 0h                    //1
+                               //2 (אין פלט)
+Lamp 60W 5h                    //3
+Lamp 10W 0h level 4            //4
+level 3                        //5
+level 1                        //6
+Lamp 10W 0h level 3            //7</pre>
+  </div>
+  בנוסף, כל אחת משתי ההוראות הבאות <b>אינה תקינה</b> ומפיקה שגיאת הידור:
+<pre>arr[3].Dim();
+Lamp x = new SmartLamp();</pre>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ג.</b> <span class="pts">6 נקודות</span> נתונות ארבע מחלקות <code>W</code>, <code>X</code>, <code>Y</code>, <code>Z</code> (לכל אחת מהן פעולה בונה בלי פרמטרים).
+    ההוראות הבאות תקינות, ואין שגיאה כשמריצים אותן:</div>
+<pre>X x1 = new Z();
+W w1 = new X();
+Y y1 = new Z();</pre>
+  לפניכם ארבעה תרשימים היררכיים (החץ מציין הורשה: מהמחלקה היורשת אל המחלקה שממנה היא יורשת):
+  <div class="two">
+<pre>(1)  Z → Y → X → W
+
+(2)  Z → X → Y → W</pre>
+<pre>(3)        W
+         ↗   ↖
+        X     Y
+        ↑
+        Z
+
+(4)  Z → X → W → Y</pre>
+  </div>
+  (1) אילו תרשימים אפשריים ואילו אינם אפשריים? נמקו לגבי כל תרשים שאינו אפשרי.<br>
+  (2) אחרי ההוראות שלמעלה נוספה ההוראה <code>Y y2 = (Y)w1;</code> שגם היא תקינה ואין שגיאה כשמריצים אותה. אילו תרשימים נשארו אפשריים? נמקו.
+  <div class="lines" style="--h:108px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א. הפעולות הבונות</h4>
+<pre>public class Lamp
+{
+    private int watt;
+    protected int hours;
+
+    public Lamp()                    // arr[0]
+    {
+        this.watt = 40;
+        this.hours = 0;
+    }
+    public Lamp(int watt)            // arr[1]
+    {
+        this.watt = watt;
+        this.hours = 0;
+    }
+    public Lamp(Lamp other)          // arr[2]
+    {
+        this.watt = other.watt;
+        this.hours = other.hours;
+    }
+}
+
+public class SmartLamp : Lamp
+{
+    private int level;
+
+    public SmartLamp(int level) : base(10)        // arr[3]
+    {
+        this.level = level;
+    }
+    public SmartLamp(Lamp other) : base(other)    // arr[4], arr[5]
+    {
+        this.level = 1;
+    }
+}</pre>
+    <span class="note">התכונה <code>watt</code> פרטית (private) ב־<code>Lamp</code>, ולכן אי אפשר לכתוב <code>this.watt = 10</code> ב־<code>SmartLamp</code> (שגיאת הידור):
+    מעבירים את הערך לפעולה הבונה של מחלקת הבסיס באמצעות <code>: base(10)</code> או <code>: base(other)</code>.
+    בתוך <code>Lamp(Lamp other)</code> מותר לגשת ל־<code>other.watt</code> כי אנחנו בתוך המחלקה <code>Lamp</code> עצמה.
+    כל פתרון אחר שמפיק את אותו תרשים מתקבל (למשל <code>Lamp() : this(40)</code>).</span>
+
+    <h4>ב. הפעולות</h4>
+<pre>// במחלקה Lamp
+public override string ToString()
+{
+    return "Lamp " + this.watt + "W " + this.hours + "h";
+}
+public void Use(int h)
+{
+    this.hours = this.hours + h;
+}
+
+// במחלקה SmartLamp
+public override string ToString()
+{
+    return base.ToString() + " level " + this.level;
+}
+public void Dim()
+{
+    if (this.level &gt; 1)
+        this.level--;
+    Console.WriteLine("level " + this.level);
+}</pre>
+    <ul>
+      <li><code>Console.WriteLine(arr[3])</code> קורא ל־<code>ToString()</code> לפי <b>טיפוס העצם</b> (SmartLamp), ולכן מתווסף <code>level 4</code>.
+        <code>base.ToString()</code> מונע שכפול קוד ומאפשר לקרוא את <code>watt</code> הפרטית.</li>
+      <li>שורה //6: רמה 1 אינה יורדת, ולכן <code>Dim</code> בודקת את <code>level &gt; 1</code>.</li>
+      <li><code>arr[3].Dim();</code> אינה תקינה: טיפוס ההפניה הוא <code>Lamp</code>, ואין בו <code>Dim</code>. לכן <code>Dim</code> צריכה להיות רק ב־<code>SmartLamp</code> (ולא ב־<code>Lamp</code>).</li>
+      <li><code>Lamp x = new SmartLamp();</code> אינה תקינה: אין ב־<code>SmartLamp</code> פעולה בונה בלי פרמטרים. לכן אסור להוסיף <code>SmartLamp()</code>.</li>
+      <li><code>Use</code> נכתבת ב־<code>Lamp</code> (שורה //2 קוראת לה בהפניה מטיפוס <code>Lamp</code>).</li>
+    </ul>
+
+    <h4>ג. התרשימים</h4>
+    (1) ההוראות אומרות: Z יורשת מ־X, ו־X יורשת מ־W, ו־Z יורשת מ־Y.
+    <ul>
+      <li>(1) אפשרי: Z → Y → X → W, וכל שלוש ההוראות הן המרה כלפי מעלה.</li>
+      <li>(2) אפשרי: Z → X → Y → W.</li>
+      <li>(3) <b>לא אפשרי</b>: Z אינה מטיפוס Y (הן בשני ענפים שונים), ולכן <code>Y y1 = new Z();</code> היא שגיאת הידור.</li>
+      <li>(4) אפשרי: Z → X → W → Y, ולכן Z מטיפוס Y.</li>
+    </ul>
+    (2) העצם ש־<code>w1</code> מצביע עליו הוא מטיפוס <b>X</b>. ההמרה <code>(Y)w1</code> מצליחה בזמן ריצה רק אם X מטיפוס Y.
+    ב־(1) המחלקה Y מתחת ל־X, ולכן עצם X אינו Y ומתקבלת <code>InvalidCastException</code> ← תרשים (1) נפסל.
+    נשארים אפשריים: <b>(2) ו־(4)</b> (גם ב־(4) זו המרה כלפי מעלה).
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (10)</td><td>כל פעולה בונה נכונה 1.5 × 5 = 7.5 · שימוש ב־<code>: base(...)</code> ב־SmartLamp ואי־גישה ישירה ל־watt 1.5 · קישור העצמים לפעולות הבונות 1</td></tr>
+      <tr><td>ב (9)</td><td>ToString ב־Lamp 2 · ToString ב־SmartLamp עם <code>override</code> ו־<code>base.ToString()</code> 2.5 · Use ב־Lamp 1.5 · Dim ב־SmartLamp בלבד עם המינימום 1 · 3 (מורידים 2 אם Dim הוצבה ב־Lamp או שנוספה SmartLamp())</td></tr>
+      <tr><td>ג (6)</td><td>(1) לכל תרשים 1 (לתרשים שאינו אפשרי עם נימוק) = 4 · (2) התשובה (2) ו־(4) עם נימוק 2</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q11 ===================================================== -->
+<li>
+  <div class="qh">חברת משלוחי חבילות: תכנון היררכיה <span class="pts">25 נקודות</span> <span class="type">תכנון</span></div>
+  חברת משלוחים בנתה מערכת לניהול חבילות במחסן שלה, ובה המחלקות האלה:
+  <code>Parcel</code>, <code>ExpressParcel</code>, <code>ColdParcel</code>, <code>BulkyParcel</code>, <code>Depot</code>.<br>
+  לפניכם פירוט התכונות של המחלקות:
+  <div class="two">
+    <div>
+      ✸ <b>Parcel</b> – חבילה. תכונות המחלקה:
+      <ul>
+        <li><code>code</code> – קוד החבילה, מטיפוס שלם</li>
+        <li><code>weight</code> – המשקל בקילוגרמים, מטיפוס ממשי</li>
+        <li><code>price</code> – מחיר המשלוח, מטיפוס שלם</li>
+      </ul>
+      ✸ <b>ExpressParcel</b> – חבילה מהירה. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>weight</code>, <code>price</code> (כמו ב־Parcel)</li>
+        <li><code>hours</code> – משך המשלוח המרבי בשעות, מטיפוס שלם</li>
+      </ul>
+      ✸ <b>BulkyParcel</b> – חבילה גדולת נפח. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>weight</code>, <code>price</code> (כמו ב־Parcel)</li>
+        <li><code>volume</code> – הנפח בליטרים, מטיפוס שלם</li>
+      </ul>
+    </div>
+    <div>
+      ✸ <b>ColdParcel</b> – חבילה מקוררת. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>weight</code>, <code>price</code> (כמו ב־Parcel)</li>
+        <li><code>hours</code> – משך המשלוח המרבי בשעות, מטיפוס שלם</li>
+        <li><code>maxTemp</code> – הטמפרטורה הגבוהה ביותר המותרת, מטיפוס שלם</li>
+        <li><code>hasIce</code> – האם יש בחבילה קרח יבש, מטיפוס בוליאני</li>
+      </ul>
+      ✸ <b>Depot</b> – מחסן. תכונות המחלקה:
+      <ul>
+        <li><code>parcels</code> – מערך חבילות מטיפוס <code>Parcel</code> בגודל 500</li>
+        <li><code>count</code> – כמות החבילות במערך</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="part"><b>א.</b> (1) <span class="pts">3 נקודות</span> שרטטו תרשים היררכי שמתאר את הקשר בין מחלקות המערכת.
+    יש לציין הורשה באמצעות חץ, והכלה בדרך אחרת (למשל קו עם המעוין ◇ אצל המחלקה המכילה).</div>
+  <div class="part">(2) <span class="pts">6 נקודות</span> כתבו את כותרות המחלקות ותכונותיהן לפי עקרונות התכנות מונחה העצמים.
+    הניחו שפעולות Get ו־Set קיימות לכל תכונות המחלקות, ואין צורך לממש אותן.</div>
+  <div class="part">(3) <span class="pts">4 נקודות</span> נתונה כותרת הפעולה הבונה של המחלקה <code>ExpressParcel</code> (אין צורך לממש אותה):
+<pre>public ExpressParcel(int code, double weight, int price, int hours)</pre>
+    ממשו את הפעולה הבונה של המחלקה <code>ColdParcel</code>. ערך <code>hasIce</code> הוא <code>true</code> אם <code>maxTemp</code> קטן מ־0, ואחרת <code>false</code>.
+<pre>public ColdParcel(int code, double weight, int price, int hours, int maxTemp)</pre></div>
+  <div class="lines" style="--h:189px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">7 נקודות</span> במחלקה <code>Depot</code> החבילות נשמרות מתחילת המערך ברצף, אבל ייתכן שהמערך אינו מלא עד הסוף.
+    כתבו פעולה פנימית במחלקה <code>Depot</code>:
+<pre>public double AvgExpressPrice(int h)</pre>
+    הפעולה מחזירה את ממוצע מחירי המשלוח של כל החבילות המהירות (ובהן החבילות המקוררות) שמשך המשלוח המרבי שלהן <b>אינו עולה</b> על <code>h</code> שעות.
+    אם אין חבילה כזו, הפעולה מחזירה 0.</div>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ג.</b> <span class="pts">5 נקודות</span> המחסן שומר את <b>כל החבילות המקוררות בתחילת המערך</b> (לפני כל החבילות האחרות), כי הן נטענות ראשונות.
+    כתבו פעולה פנימית במחלקה <code>Depot</code>:
+<pre>public bool Add(Parcel p)</pre>
+    אם המערך מלא הפעולה מחזירה <code>false</code> בלי שינוי. אחרת היא מכניסה את <code>p</code> כך שהתנאי יישאר נכון, מעדכנת את <code>count</code>, ומחזירה <code>true</code>.
+    (סדר החבילות בתוך כל קבוצה אינו חשוב.)<br>
+    <span class="note">דוגמה: אחרי הכנסת החבילות לפי הסדר: Parcel(1), ExpressParcel(2), ColdParcel(3), BulkyParcel(4), ColdParcel(5), ExpressParcel(6)
+    (המספר = הקוד) הקודים במערך יכולים להיות: 3, 5, 1, 2, 4, 6.</span></div>
+  <div class="lines" style="--h:162px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א (1). התרשים ההיררכי</h4>
+<pre>                 Parcel  ◇───────── Depot      (הכלה: Depot מכיל מערך Parcel)
+               ↗        ↖
+   ExpressParcel        BulkyParcel
+         ↑
+     ColdParcel</pre>
+    <span class="note">ColdParcel יורשת מ־ExpressParcel (כי יש לה את כל תכונותיה וגם hours), ולא מ־Parcel ישירות. Depot אינה חבילה: היא <b>מכילה</b> חבילות (הכלה, לא הורשה).</span>
+
+    <h4>א (2). כותרות המחלקות ותכונותיהן</h4>
+<pre>public class Parcel
+{
+    protected int code;
+    protected double weight;
+    protected int price;
+}
+public class ExpressParcel : Parcel
+{
+    protected int hours;
+}
+public class ColdParcel : ExpressParcel
+{
+    private int maxTemp;
+    private bool hasIce;
+}
+public class BulkyParcel : Parcel
+{
+    private int volume;
+}
+public class Depot
+{
+    private Parcel[] parcels;   // new Parcel[500] בפעולה הבונה
+    private int count;
+}</pre>
+    <span class="note">תכונות מורשות אינן נכתבות שוב במחלקה היורשת. מתקבל <code>private</code> במקום <code>protected</code> במחלקות הבסיס (כי פעולות Get קיימות).</span>
+
+    <h4>א (3). הפעולה הבונה</h4>
+<pre>public ColdParcel(int code, double weight, int price, int hours, int maxTemp)
+    : base(code, weight, price, hours)
+{
+    this.maxTemp = maxTemp;
+    this.hasIce = maxTemp &lt; 0;
+}</pre>
+
+    <h4>ב. AvgExpressPrice</h4>
+<pre>public double AvgExpressPrice(int h)
+{
+    int sum = 0;
+    int n = 0;
+    for (int i = 0; i &lt; this.count; i++)
+    {
+        if (this.parcels[i] is ExpressParcel)
+        {
+            ExpressParcel e = (ExpressParcel)this.parcels[i];
+            if (e.GetHours() &lt;= h)
+            {
+                sum = sum + e.GetPrice();
+                n++;
+            }
+        }
+    }
+    if (n == 0)
+        return 0;
+    return (double)sum / n;
+}</pre>
+    <span class="note"><code>is ExpressParcel</code> נכון גם לעצם מטיפוס <code>ColdParcel</code>, ולכן החבילות המקוררות נספרות בלי תנאי נוסף.
+    ההמרה <code>(ExpressParcel)</code> הכרחית כי <code>GetHours()</code> אינה קיימת ב־<code>Parcel</code>.
+    דוגמה: עבור החבילות בדוגמה (מחירים: 1←30, 2←50 (24 שעות), 3←80 (12), 4←120, 5←40 (48), 6←70 (6)): <code>AvgExpressPrice(12)</code> = (80+70)/2 = 75,
+    ו־<code>AvgExpressPrice(48)</code> = (80+40+50+70)/4 = 60, ו־<code>AvgExpressPrice(5)</code> = 0.</span>
+
+    <h4>ג. Add</h4>
+<pre>public bool Add(Parcel p)
+{
+    if (this.count == this.parcels.Length)
+        return false;
+    if (p is ColdParcel)
+    {
+        int pos = 0;                                   // התא הראשון אחרי המקוררות
+        while (pos &lt; this.count &amp;&amp; this.parcels[pos] is ColdParcel)
+            pos++;
+        for (int i = this.count; i &gt; pos; i--)          // הזזה ימינה
+            this.parcels[i] = this.parcels[i - 1];
+        this.parcels[pos] = p;
+    }
+    else
+    {
+        this.parcels[this.count] = p;
+    }
+    this.count++;
+    return true;
+}</pre>
+    <span class="note">פתרון אחר מקובל: במקום הזזה מעבירים את החבילה שנמצאת ב־<code>parcels[pos]</code> אל <code>parcels[count]</code> ומציבים <code>p</code> ב־<code>pos</code> (הסדר בתוך הקבוצה אינו חשוב).
+    עם ההזזה מקבלים בדוגמה את הקודים 3, 5, 1, 2, 4, 6.</span>
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (1) (3)</td><td>ColdParcel ← ExpressParcel ← Parcel ו־BulkyParcel ← Parcel 2 · הכלה Depot–Parcel בסימון שונה 1</td></tr>
+      <tr><td>א (2) (6)</td><td>כותרות נכונות עם <code>:</code> 2 · תכונות בלי לחזור על המורש 2 · טיפוסים והרשאות גישה (private/protected) 1 · Depot עם מערך Parcel ו־count 1</td></tr>
+      <tr><td>א (3) (4)</td><td><code>: base(code, weight, price, hours)</code> 2 · maxTemp 1 · hasIce לפי התנאי 1</td></tr>
+      <tr><td>ב (7)</td><td>מעבר על <code>count</code> תאים בלבד 1 · <code>is ExpressParcel</code> 2 · המרה + GetHours 2 · סכום/מספר וחילוק ממשי 1 · מקרה שאין ← 0 1</td></tr>
+      <tr><td>ג (5)</td><td>מערך מלא ← false 1 · מציאת מקום ההכנסה לחבילה מקוררת 1.5 · הזזה/העברה נכונה בלי לאבד חבילה 1.5 · לא מקוררת בסוף + count++ ו־true 1</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q12 ===================================================== -->
+<li>
+  <div class="qh">מעקב: המחלקות K, L, M, N <span class="pts">25 נקודות</span> <span class="type">מעקב</span></div>
+  לפניכם המחלקות <code>K</code>, <code>L</code>, <code>M</code>, <code>N</code>:
+  <div class="two">
+<pre>public class K
+{
+    public int num;
+    protected static int count = 0;
+    public K()
+    {
+        count++;
+        this.num = count * 10;
+        Console.WriteLine("K() num=" + this.num);
+    }
+    public K(int n)
+    {
+        count++;
+        this.num = n;
+        Console.WriteLine("K(int) num=" + this.num);
+    }
+    public virtual int Get()
+    {
+        return this.num;
+    }
+    public int Act(K other)
+    {
+        return this.Get() + other.Get();
+    }
+    public virtual int Act(int k)
+    {
+        return this.num * k;
+    }
+}</pre>
+<pre>public class L : K
+{
+    public L() : base(3)
+    {
+        this.num = this.num + count;
+        Console.WriteLine("L() num=" + this.num);
+    }
+    public L(int n) : base()
+    {
+        this.num = this.num + n;
+    }
+    public override int Get()
+    {
+        return this.num + 1;
+    }
+    public int Act(L other)
+    {
+        return other.num - this.num;
+    }
+}
+--------------------------------------
+public class M : L
+{
+    public M() : base(5)
+    {
+        Console.WriteLine("M() num=" + this.num);
+    }
+    public override int Act(int k)
+    {
+        return base.Act(k) + 1;
+    }
+    public int Twice()
+    {
+        return this.Get() * 2;
+    }
+}
+--------------------------------------
+public class N : K
+{
+    public N() : base(7)
+    {
+    }
+    public override int Get()
+    {
+        return -this.num;
+    }
+}</pre>
+  </div>
+  נתונה המחלקה <code>Tester</code>:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        K k1 = new K();
+        K k2 = new L();
+        L l1 = new M();
+        K k3 = new N();
+        K k4 = new M();
+        L l2 = new L(4);
+        // ***
+    }
+}</pre>
+  <div class="part"><b>א.</b> <span class="pts">10 נקודות</span> הציגו את העצמים שנוצרו בפעולה <code>Main</code> (טיפוס העצם, טיפוס ההפניה וערכי התכונות), וכתבו את הפלט של הפעולה.
+    מה ערך <code>count</code> בסוף <code>Main</code>?</div>
+  <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>num</th></tr>
+    <tr><td>k1</td><td></td><td></td><td></td></tr><tr><td>k2</td><td></td><td></td><td></td></tr><tr><td>l1</td><td></td><td></td><td></td></tr>
+    <tr><td>k3</td><td></td><td></td><td></td></tr><tr><td>k4</td><td></td><td></td><td></td></tr><tr><td>l2</td><td></td><td></td><td></td></tr></table>
+  <div class="lines" style="--h:135px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">15 נקודות</span> הציבו כל אחת מההוראות 1–10 הבאות בפעולה <code>Main</code> במקום שצוין למעלה במקום <code>// ***</code>.
+    כתבו במחברת את מספר ההוראה, וציינו אם הקוד המתקבל תקין או לא תקין. אם הקוד תקין – כתבו את הפלט. אם הקוד אינו תקין, הסבירו למה
+    (שגיאת הידור או שגיאה בזמן ריצה).<br>
+    <span class="note">שימו לב: אין קשר בין ההוראות הבאות. ההוראות אינן תלויות זו בזו.</span></div>
+<pre>1.  Console.WriteLine(k2.Get());
+2.  Console.WriteLine(k3.Act(k2));
+3.  Console.WriteLine(l1.Act(l2));
+4.  Console.WriteLine(k4.Act(l2));
+5.  Console.WriteLine(k4.Act(2));
+6.  Console.WriteLine(l1.Act(3));
+7.  Console.WriteLine(k2.Twice());
+8.  Console.WriteLine(((L)k4).Act((L)k2));
+9.  Console.WriteLine(((M)k2).Twice());
+10. N n1 = k3;</pre>
+  <div class="lines" style="--h:216px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א. מעקב אחר יצירת העצמים</h4>
+    <ul>
+      <li><code>new K()</code>: count=1, num=10.</li>
+      <li><code>new L()</code>: <code>base(3)</code> ← K(int): count=2, num=3. ואז גוף L(): num = 3 + count = 5.</li>
+      <li><code>new M()</code>: <code>base(5)</code> ← L(int) ← <code>base()</code> ← K(): count=3, num=30. L(int): num = 35. ואז גוף M() מדפיס.</li>
+      <li><code>new N()</code>: K(int 7): count=4, num=7.</li>
+      <li><code>new M()</code>: K(): count=5, num=50 ← L(int): 55 ← M() מדפיס.</li>
+      <li><code>new L(4)</code>: K(): count=6, num=60 ← L(int): 64 (L(int) אינה מדפיסה).</li>
+    </ul>
+    <div class="two">
+      <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>num</th></tr>
+        <tr><td>k1</td><td>K</td><td>K</td><td>10</td></tr><tr><td>k2</td><td>K</td><td>L</td><td>5</td></tr><tr><td>l1</td><td>L</td><td>M</td><td>35</td></tr>
+        <tr><td>k3</td><td>K</td><td>N</td><td>7</td></tr><tr><td>k4</td><td>K</td><td>M</td><td>55</td></tr><tr><td>l2</td><td>L</td><td>L</td><td>64</td></tr></table>
+<pre>K() num=10
+K(int) num=3
+L() num=5
+K() num=30
+M() num=35
+K(int) num=7
+K() num=50
+M() num=55
+K() num=60</pre>
+    </div>
+    ערך <code>count</code> בסוף: <b>6</b> (תכונה <code>static</code> אחת משותפת; כל עצם עובר בדיוק פעולה בונה אחת של K).
+
+    <h4>ב. ההוראות 1–10</h4>
+    <span class="note">הכלל: (1) בהידור בוחרים את הפעולה לפי <b>טיפוס ההפניה</b> וטיפוסי ההפניה של הפרמטרים; אם במחלקה של טיפוס ההפניה עצמה יש פעולה מתאימה (שאינה override), לא מסתכלים על פעולות מחלקת הבסיס.
+    (2) בזמן ריצה: אם הפעולה שנבחרה <code>virtual</code> מתבצעת הגרסה שלה לפי <b>טיפוס העצם</b>.</span>
+    <table class="key">
+      <tr><th>#</th><th>תקין?</th><th>פלט / הסבר</th></tr>
+      <tr><td>1</td><td>תקין</td><td><b>6</b> — Get וירטואלית, העצם L ← L.Get: 5+1.</td></tr>
+      <tr><td>2</td><td>תקין</td><td><b>-1</b> — ב־K נבחרת Act(K) (אינה virtual). <code>this.Get()</code> של העצם N = -7, ו־<code>other.Get()</code> של העצם L = 6.</td></tr>
+      <tr><td>3</td><td>תקין</td><td><b>29</b> — טיפוס ההפניה L, ויש בו Act(L) מתאימה ← נבחרת: other.num − this.num = 64 − 35.</td></tr>
+      <tr><td>4</td><td>תקין</td><td><b>121</b> — טיפוס ההפניה K: מכיר רק את Act(K) ואת Act(int) ← Act(K): M.Get (מורשת מ־L) = 56, ו־l2.Get = 65. (Act(L) אינה מוכרת דרך K.)</td></tr>
+      <tr><td>5</td><td>תקין</td><td><b>111</b> — Act(int) וירטואלית, העצם M ← M.Act: <code>base.Act(2)</code> = 55·2 = 110, ואז +1.</td></tr>
+      <tr><td>6</td><td>תקין</td><td><b>106</b> — ב־L יש Act(L) אבל היא אינה מתאימה ל־int, ולכן עולים ל־K ← Act(int) וירטואלית ← M.Act: 35·3 + 1.</td></tr>
+      <tr><td>7</td><td>לא תקין</td><td>שגיאת הידור: טיפוס ההפניה K ואין בו את הפעולה Twice (היא קיימת רק ב־M).</td></tr>
+      <tr><td>8</td><td>תקין</td><td><b>-50</b> — שתי ההמרות מצליחות (העצם M הוא L, והעצם L הוא L). טיפוס ההפניה L ← Act(L): 5 − 55.</td></tr>
+      <tr><td>9</td><td>לא תקין</td><td>עובר הידור, אבל בזמן ריצה מתקבלת שגיאה <code>InvalidCastException</code>: העצם ש־k2 מצביע עליו מטיפוס L ולא M.</td></tr>
+      <tr><td>10</td><td>לא תקין</td><td>שגיאת הידור: אין המרה אוטומטית מ־K (מחלקת הבסיס) ל־N; נדרשת המרה מפורשת <code>(N)k3</code>.</td></tr>
+    </table>
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (10)</td><td>טבלת העצמים: 6 שורות × 0.5 לטיפוסי ההפניה/העצם + 6 × 0.5 לערכי num = 6 · הפלט המלא לפי הסדר 3 · count = 6 · 1</td></tr>
+      <tr><td>ב (15)</td><td>1.5 לכל הוראה: תקין/לא תקין 0.5 + הפלט הנכון או ההסבר הנכון 1. בהוראה 9 צריך לציין שזו שגיאה בזמן ריצה (ולא שגיאת הידור).</td></tr>
+    </table>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום: שאלה 10 — פעולות בונות מתרשים עצמים, ToString ופלט, הסקת תרשים היררכי · שאלה 11 — תכנון היררכיה (הורשה והכלה), פעולה בונה, is והמרה, מערך ממוין לפי טיפוס · שאלה 12 — מעקב: static, פעולות בונות מקושרות, העמסה ודריסה, המרות מפורשות.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

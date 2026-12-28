@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B18 מערך ספירה</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b18-index-arrays.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מערך ספירה (מערך אינדקסים)</h1>
+    <div class="sub">שיעור B18 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מערך הספירה אחרי כל סבב <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int[] d = {2, 0, 2, 3, 2, 0};
+int[] cnt = new int[4];
+for (int i = 0; i &lt; d.Length; i++)
+    cnt[d[i]]++;</pre>
+    <div>
+      (א) השלימו:
+      <table class="tr"><tr><th>i</th><th>d[i]</th><th>cnt אחרי הסבב</th></tr>
+        <tr><td>–</td><td>–</td><td>0 0 0 0</td></tr><tr><td>0</td><td></td><td></td></tr><tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr><tr><td>5</td><td></td><td></td></tr></table>
+      (ב) מה סכום איברי <code>cnt</code> בסוף? למה?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>d[i]</th><th>cnt</th></tr>
+      <tr><td>0</td><td>2</td><td>0 0 1 0</td></tr><tr><td>1</td><td>0</td><td>1 0 1 0</td></tr><tr><td>2</td><td>2</td><td>1 0 2 0</td></tr><tr><td>3</td><td>3</td><td>1 0 2 1</td></tr><tr><td>4</td><td>2</td><td>1 0 3 1</td></tr><tr><td>5</td><td>0</td><td>2 0 3 1</td></tr></table>
+    (ב) <b>6</b> = <code>d.Length</code>: כל סבב מגדיל תא אחד באחד.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">הגודל והאינדקס <span class="lvl l1">קל</span> <span class="type">תכנון</span></div>
+  לכל סוג נתונים כתבו: גודל מערך הספירה <code>cnt</code>, וההוראה שסופרת את הערך <code>x</code>:<br>
+  (א) יום בחודש: 1 עד 31.<br>
+  (ב) טמפרטורה: מ־10- עד 40.<br>
+  (ג) אות גדולה באנגלית: מ־<code>'A'</code> עד <code>'Z'</code>.<br>
+  (ד) ספרת האחדות של מספר שלם אי־שלילי <code>x</code>.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>new int[32]</code> ו־<code>cnt[x]++</code> (תא 0 אינו בשימוש), או <code>new int[31]</code> ו־<code>cnt[x - 1]++</code>.<br>
+    (ב) <code>40 - (-10) + 1 = 51</code>: <code>new int[51]</code> ו־<code>cnt[x + 10]++</code>.<br>
+    (ג) <code>new int[26]</code> ו־<code>cnt[x - 'A']++</code>.<br>
+    (ד) <code>new int[10]</code> ו־<code>cnt[x % 10]++</code>.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מהספירה אל הנתונים <span class="lvl l1">קל</span> <span class="type">מעקב לאחור</span></div>
+  אחרי הספירה קיבלנו <code>cnt = {0, 2, 0, 1, 3}</code> (הערכים מ־0 עד 4).<br>
+  (א) כמה איברים יש במערך המקורי? (ב) כתבו מערך מקורי אפשרי. (ג) מהו הערך השכיח ביותר? (ד) אילו ערכים לא הופיעו?
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>0 + 2 + 0 + 1 + 3 = 6</code>. (ב) לדוגמה <code>{1, 1, 3, 4, 4, 4}</code> (כל סדר של האיברים האלה נכון). (ג) <b>4</b> (האינדקס, לא <code>cnt[4] = 3</code>). (ד) 0 ו־2.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">אותיות במספר אי־זוגי <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>int[] f = new int[26];
+for (int i = 0; i &lt; s.Length; i++)
+    f[s[i] - 'a']++;
+int odd = 0;
+for (int v = 0; v &lt; 26; v++)
+    if (f[v] % 2 == 1)
+        odd++;
+Console.WriteLine(odd);</pre>
+    <div>
+      (א) השלימו (<code>s</code> מחרוזת באותיות קטנות):
+      <table class="tr"><tr><th>s</th><th>התאים שאינם אפס ב־f</th><th>מה שהודפס</th></tr>
+        <tr><td>"level"</td><td style="min-width:120px"></td><td></td></tr><tr><td>"banana"</td><td></td><td></td></tr><tr><td>"abba"</td><td></td><td></td></tr></table>
+      (ב) אם הודפס 0 או 1, מה אפשר ליצור מאותיות המחרוזת?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>s</th><th>f</th><th>מה שהודפס</th></tr>
+      <tr><td>"level"</td><td>e:2, l:2, v:1</td><td>1</td></tr><tr><td>"banana"</td><td>a:3, b:1, n:2</td><td>2</td></tr><tr><td>"abba"</td><td>a:2, b:2</td><td>0</td></tr></table>
+    (ב) אפשר לסדר את האותיות ליצירת <b>מחרוזת פלינדרום</b> (נקראת אותו דבר משני הצדדים): כל אות צריכה «בת זוג», חוץ מאות אחת באמצע.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static bool Mmm(int[] a, int[] b)   // values 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; a.Length; i++)
+        cnt[a[i]]++;
+    for (int i = 0; i &lt; b.Length; i++)
+        if (cnt[b[i]] == 0)
+            return false;
+    return true;
+}</pre>
+    <div>(א) <code>Mmm({1, 4, 4, 7}, {4, 7, 7})</code>?<br>(ב) <code>Mmm({1, 4, 7}, {4, 5})</code>?<br>(ג) <code>Mmm({2, 2}, {})</code> (המערך <code>b</code> ריק)?<br>(ד) מהי מטרת הפעולה?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>True</code>: 4 ו־7 קיימים ב־<code>a</code>. (ב) <code>False</code>: <code>cnt[5] == 0</code>. (ג) <code>True</code>: הלולאה השנייה לא פועלת.
+    (ד) מחזירה <code>true</code> אם <b>כל ערך ב־<code>b</code> קיים ב־<code>a</code></b> (מספר החזרות לא משנה).
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">ציונים לפי עשרות <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  (א) כתבו <code>static int[] CountByTens(int[] marks)</code> (הציונים מ־0 עד 100) המחזירה מערך של 11 תאים: תא <code>k</code> סופר את הציונים מ־<code>10k</code> עד <code>10k + 9</code>, ותא 10 סופר את הציון 100.<br>
+  (ב) כתבו קטע קוד שמדפיס שורה לכל תא שאינו אפס בצורה <code>80-89: 2</code> (ותא 10 בצורה <code>100: 1</code>). מה יודפס עבור המערך <code>{95, 87, 100, 90, 42, 88}</code>?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int[] CountByTens(int[] marks)
+{
+    int[] cnt = new int[11];
+    for (int i = 0; i &lt; marks.Length; i++)
+        cnt[marks[i] / 10]++;
+    return cnt;
+}
+// (b)
+int[] c = CountByTens(marks);
+for (int k = 0; k &lt; 10; k++)
+    if (c[k] &gt; 0)
+        Console.WriteLine((k * 10) + "-" + (k * 10 + 9) + ": " + c[k]);
+if (c[10] &gt; 0)
+    Console.WriteLine("100: " + c[10]);</pre>
+    הפלט:
+<pre>40-49: 1
+80-89: 2
+90-99: 2
+100: 1</pre>
+    <span class="note">האינדקס כאן הוא <code>marks[i] / 10</code> (חילוק שלמים): 87 ו־88 בתא 8, ו־100 בתא 10.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// most common letter (lowercase only)
+static char MostCommon(string s)
+{
+    int[] f = new int[25];
+    for (int i = 0; i &lt; s.Length; i++)
+        f[s[i] - 'a'] = 1;
+    int best = 0;
+    for (int i = 1; i &lt; 26; i++)
+        if (f[i] &gt; f[best])
+            best = i;
+    return f[best];
+}</pre>
+    <div>בפעולה שלוש שגיאות: שגיאת הידור, שגיאת זמן ריצה ושגיאה לוגית. מצאו אותן ותקנו.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) הידור: <code>f[best]</code> מספר שלם והפעולה מחזירה <code>char</code>, והנדרש הוא התו ולא מספר ההופעות שלו: <code>return (char)('a' + best);</code><br>
+    (2) זמן ריצה: יש רק 25 תאים (0..24), והלולאה השנייה מגיעה עד <code>f[25]</code> (וכך גם התו <code>'z'</code>): <code>new int[26]</code>.<br>
+    (3) לוגית: <code>= 1</code> כותב מעל הספירה: <code>f[s[i] - 'a']++</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">אותיות משותפות <span class="lvl l3">קשה</span> <span class="type">כתיבה (שני סעיפים)</span></div>
+  המילים <code>a</code> ו־<code>b</code> מורכבות מאותיות קטנות באנגלית.<br>
+  (א) כתבו <code>static string CommonLetters(string a, string b)</code> המחזירה מחרוזת ובה כל אות המופיעה בשתי המילים, <b>פעם אחת</b> ובסדר אלפביתי. למשל <code>("banana", "cabin") ← "abn"</code> ו־<code>("cat", "dog") ← ""</code>.<br>
+  (ב) כתבו <code>static int CommonCount(string a, string b)</code> המחזירה את מספר האותיות המשותפות <b>עם חזרות</b> (לכל אות לוקחים את מספר ההופעות הקטן יותר בין שתי המילים). מה היא מחזירה עבור <code>("school", "cool")</code>?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static string CommonLetters(string a, string b)
+{
+    int[] fa = new int[26];
+    int[] fb = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+        fa[a[i] - 'a']++;
+    for (int i = 0; i &lt; b.Length; i++)
+        fb[b[i] - 'a']++;
+    string res = "";
+    for (int v = 0; v &lt; 26; v++)
+        if (fa[v] &gt; 0 &amp;&amp; fb[v] &gt; 0)
+            res += (char)('a' + v);
+    return res;
+}
+static int CommonCount(string a, string b)
+{
+    int[] fa = new int[26];
+    int[] fb = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+        fa[a[i] - 'a']++;
+    for (int i = 0; i &lt; b.Length; i++)
+        fb[b[i] - 'a']++;
+    int total = 0;
+    for (int v = 0; v &lt; 26; v++)
+        total += Math.Min(fa[v], fb[v]);
+    return total;
+}</pre>
+    <span class="note"><code>CommonCount("school", "cool") = 4</code>: c (1), l (1), o (2). והאותיות המשותפות <code>CommonLetters ← "clo"</code>. מעבר על <code>v</code> מ־0 עד 25 נותן את הסדר האלפביתי אוטומטית.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">עקבו ואז מצאו קלט <span class="lvl l3">קשה</span> <span class="type">מעקב לאחור</span></div>
+  <div class="two">
+<pre>static int What(int[] arr)   // values 0..5
+{
+    int[] cnt = new int[6];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        cnt[arr[i]]++;
+        if (cnt[arr[i]] == 2)
+            k++;
+    }
+    return k;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>What({3, 1, 3, 3, 0, 1})</code>:
+      <table class="tr"><tr><th>i</th><th>arr[i]</th><th>cnt[arr[i]]</th><th>k</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td></tr><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  (ב) מהי מטרת הפעולה? (ג) כתבו מערך של 6 איברים שהפעולה מחזירה עבורו 3. האם היא יכולה להחזיר 4 עבור מערך של 6 איברים?
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>arr[i]</th><th>cnt[arr[i]]</th><th>k</th></tr>
+      <tr><td>0</td><td>3</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>2</td><td>3</td><td>2</td><td>1</td></tr><tr><td>3</td><td>3</td><td>3</td><td>1</td></tr><tr><td>4</td><td>0</td><td>1</td><td>1</td></tr><tr><td>5</td><td>1</td><td>2</td><td>2</td></tr></table>
+    מחזירה <b>2</b>. (ב) מספר הערכים <b>השונים</b> שמופיעים לפחות פעמיים (כל ערך נספר פעם אחת, בהופעתו השנייה).
+    (ג) לדוגמה <code>{1, 1, 2, 2, 3, 3}</code>. 4 אינו אפשרי: כל ערך צריך לפחות שני איברים, ו־4 ערכים דורשים 8 איברים.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">יצירת מחרוזת פלינדרום <span class="lvl l4">אתגר</span> <span class="type">כתיבה (שני סעיפים)</span></div>
+  המחרוזת <code>s</code> מורכבת מאותיות קטנות באנגלית.<br>
+  (א) כתבו <code>static string SortLetters(string s)</code> המחזירה את אותיות המחרוזת ממוינות לפי סדר אלפביתי בעזרת מערך ספירה: <code>"banana" ← "aaabnn"</code>.<br>
+  (ב) כתבו <code>static string MakePalindrome(string s)</code> המחזירה מחרוזת פלינדרום המורכבת מ<b>כל</b> אותיות <code>s</code>: החצי השמאלי בסדר אלפביתי, אחר כך האות שמספר ההופעות שלה אי־זוגי (אם קיימת), ואחר כך החצי השמאלי בסדר הפוך. אם הדבר בלתי אפשרי היא מחזירה <code>""</code> (ראו שאלה 4).
+  <br><span class="note">דוגמאות: <code>"aabbc" ← "abcba"</code> · <code>"level" ← "elvle"</code> · <code>"banana" ← ""</code></span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static string SortLetters(string s)
+{
+    int[] f = new int[26];
+    for (int i = 0; i &lt; s.Length; i++)
+        f[s[i] - 'a']++;
+    string res = "";
+    for (int v = 0; v &lt; 26; v++)
+        for (int k = 0; k &lt; f[v]; k++)
+            res += (char)('a' + v);
+    return res;
+}
+static string MakePalindrome(string s)
+{
+    int[] f = new int[26];
+    for (int i = 0; i &lt; s.Length; i++)
+        f[s[i] - 'a']++;
+    int odd = 0;
+    string middle = "";
+    for (int v = 0; v &lt; 26; v++)
+    {
+        if (f[v] % 2 == 1)
+        {
+            odd++;
+            middle = "" + (char)('a' + v);
+        }
+    }
+    if (odd &gt; 1)
+        return "";
+    string left = "";
+    for (int v = 0; v &lt; 26; v++)
+        for (int k = 0; k &lt; f[v] / 2; k++)
+            left += (char)('a' + v);
+    string right = "";
+    for (int i = left.Length - 1; i &gt;= 0; i--)
+        right += left[i];
+    return left + middle + right;
+}</pre>
+    <span class="note">לכל אות מציבים חצי ממספר ההופעות שלה בצד שמאל (<code>f[v] / 2</code>), והחצי השני בצד ימין בסדר הפוך. בדיקה נוספת: <code>"racecar" ← "acrerca"</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב (1, 4, 9), שאלה של «מהי מטרת הפעולה», שאלת שגיאות, ושתי שאלות «מצאו קלט» (3, 9). כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

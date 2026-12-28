@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D09 מימוש מחסנית ותור באמצעות מערך</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d09-stack-queue-arrays.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מימוש מחסנית ותור באמצעות מערך</h1>
+    <div class="sub">שיעור D09 · שאלון 899271 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. בשאלות המעקב כתבו את המערך <code>data</code> <b>כולו</b> (הערכים ה״מחוקים״ נשארים בו).</p>
+
+<p class="note">שתי המחלקות מהשיעור (לתזכורת):</p>
+<div class="two">
+<pre>class ArrayStack
+{
+    private int[] data;
+    private int count;
+    public ArrayStack(int capacity)
+    {
+        data = new int[capacity];
+        count = 0;
+    }
+    public bool IsEmpty()
+    {
+        return count == 0;
+    }
+    public void Push(int v)
+    {
+        data[count] = v;
+        count++;
+    }
+    public int Top()
+    {
+        return data[count - 1];
+    }
+    public int Pop()
+    {
+        count--;
+        return data[count];
+    }
+}</pre>
+<pre>class ArrayQueue   // circular
+{
+    private int[] data;
+    private int head, size;
+    public ArrayQueue(int capacity)
+    {
+        data = new int[capacity];
+    }
+    public bool IsEmpty()
+    {
+        return size == 0;
+    }
+    public void Insert(int v)
+    {
+        data[(head + size) % data.Length] = v;
+        size++;
+    }
+    public int Head()
+    {
+        return data[head];
+    }
+    public int Remove()
+    {
+        int v = data[head];
+        head = (head + 1) % data.Length;
+        size--;
+        return v;
+    }
+}</pre>
+</div>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">עקבו אחר ההרצה של <code>ArrayStack</code> <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>ArrayStack s = new ArrayStack(4);
+s.Push(6);                      // 2
+s.Push(2);                      // 3
+s.Push(s.Top() * 4);            // 4
+int a = s.Pop();                // 5
+s.Push(a - 3);                  // 6
+s.Push(1);                      // 7
+int b = s.Pop() + s.Pop();      // 8</pre>
+    <table class="tr"><tr><th>השורה</th><th>data</th><th>count</th></tr>
+      <tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr><tr><td>7</td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td></tr><tr><td>a, b</td><td colspan="2"></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>השורה</th><th>data</th><th>count</th></tr>
+      <tr><td>2</td><td>[6,0,0,0]</td><td>1</td></tr><tr><td>3</td><td>[6,2,0,0]</td><td>2</td></tr><tr><td>4</td><td>[6,2,8,0]</td><td>3</td></tr>
+      <tr><td>5</td><td>[6,2,8,0]</td><td>2</td></tr><tr><td>6</td><td>[6,2,5,0]</td><td>3</td></tr><tr><td>7</td><td>[6,2,5,1]</td><td>4</td></tr>
+      <tr><td>8</td><td>[6,2,5,1]</td><td>2</td></tr><tr><td>a, b</td><td colspan="2">a = 8, b = 1 + 5 = 6</td></tr></table>
+    <span class="note">בשורה 5 נשאר 8 במערך אבל הוא יצא מהמחסנית, ואז שורה 6 כתבה עליו. בסוף המחסנית היא «מהתחתית: 6, 2» והערכים 5 ו-1 מחוצה לה.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מה באמת נמצא במחסנית? <span class="lvl l1">קל</span> <span class="type">מהי מטרת הפעולה</span></div>
+  <div class="two">
+<pre>// inside ArrayStack (stack not empty)
+public int What()
+{
+    int c = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (data[i] &gt; data[count - 1])
+            c++;
+    }
+    return c;
+}</pre>
+    <div>
+      במחסנית שקיבולה 5: <code>data = [7,1,4,9,0]</code> ו-<code>count = 3</code>.<br>
+      (א) כמה איברים יש במחסנית? מהו הראש? האם 9 נמצא במחסנית?<br>
+      (ב) מה מחזירה <code>What()</code>?<br>
+      (ג) מהי מטרת הפעולה? ומהי סיבוכיות הזמן שלה?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) 3 איברים: «מהתחתית: 7, 1, 4», הראש <code>4</code> (<code>data[count-1]</code>). המספר 9 <b>אינו</b> במחסנית: תא 3 נמצא מחוץ ל-<code>count</code>.
+    (ב) משווים את 7, 1, 4 לראש 4: רק 7 גדול ממנו ← <code>1</code>.
+    (ג) מחזירה את מספר איברי המחסנית הגדולים מהראש, בלי לשנות את המחסנית. <code>O(n)</code> (לולאה על <code>count</code> תאים).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">סכום המחסנית מבפנים <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  הוסיפו ל-<code>ArrayStack</code> את הפעולה <code>public int Sum()</code> המחזירה את סכום איברי המחסנית בלי לשנות אותה. מה היא מחזירה על המחסנית משאלה 2? ולמה הפתרון שעובר עד <code>data.Length</code> שגוי?
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public int Sum()
+{
+    int s = 0;
+    for (int i = 0; i &lt; count; i++)
+        s += data[i];
+    return s;
+}</pre>
+    <span class="note">על <code>[7,1,4,9,0]</code> עם <code>count = 3</code> ← <code>12</code>. מעבר עד <code>data.Length</code> מחזיר 21 כי הוא מחבר את 9 שיצא מהמחסנית. בתוך המחלקה אין צורך ב-<code>Pop</code>: קוראים את המערך ישירות. הסיבוכיות <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">תור מעגלי בקיבולת 4 <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  מתחילים ב-<code>ArrayQueue q = new ArrayQueue(4);</code> ואז מבצעים את הפעולות לפי הסדר. השלימו את הטבלה, ואז כתבו בסוף את תוכן התור (ראש ← סוף התור), ואיזה תא ב-<code>data</code> אינו בתור.
+  <table class="tr"><tr><th>הפעולה</th><th>data</th><th>head</th><th>size</th></tr>
+    <tr><td>Insert(3)</td><td></td><td></td><td></td></tr><tr><td>Insert(8)</td><td></td><td></td><td></td></tr><tr><td>Insert(5)</td><td></td><td></td><td></td></tr>
+    <tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Insert(9)</td><td></td><td></td><td></td></tr>
+    <tr><td>Insert(4)</td><td></td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Insert(7)</td><td></td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הפעולה</th><th>data</th><th>head</th><th>size</th></tr>
+      <tr><td>Insert(3)</td><td>[3,0,0,0]</td><td>0</td><td>1</td></tr><tr><td>Insert(8)</td><td>[3,8,0,0]</td><td>0</td><td>2</td></tr><tr><td>Insert(5)</td><td>[3,8,5,0]</td><td>0</td><td>3</td></tr>
+      <tr><td>Remove() → 3</td><td>[3,8,5,0]</td><td>1</td><td>2</td></tr><tr><td>Remove() → 8</td><td>[3,8,5,0]</td><td>2</td><td>1</td></tr><tr><td>Insert(9)</td><td>[3,8,5,9]</td><td>2</td><td>2</td></tr>
+      <tr><td>Insert(4)</td><td>[4,8,5,9]</td><td>2</td><td>3</td></tr><tr><td>Remove() → 5</td><td>[4,8,5,9]</td><td>3</td><td>2</td></tr><tr><td>Insert(7)</td><td>[4,7,5,9]</td><td>3</td><td>3</td></tr></table>
+    <span class="note"><code>Insert(4)</code>: <code>(2 + 2) % 4 = 0</code>. <code>Insert(7)</code>: <code>(3 + 2) % 4 = 1</code>. התור בסוף «ראש ← 9, 4, 7 ← סוף התור» (תאים 3, 0, 1). תא 2 (הערך 5) אינו בתור.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">שתי פעולות חדשות בתור המעגלי <span class="lvl l2">בינוני</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  הוסיפו ל-<code>ArrayQueue</code>:<br>
+  (א) <code>public int ElementAt(int k)</code> שמחזירה את האיבר במקום <code>k</code> מהראש (<code>k = 0</code> הוא הראש, ו-<code>0 ≤ k &lt; size</code>) בלי לולאה.<br>
+  (ב) <code>public void Print()</code> שמדפיסה את איברי התור מהראש עד סוף התור בלי לשנות אותו.<br>
+  (ג) מהי הסיבוכיות של כל אחת מהן? ומה הן נותנות על התור בסוף שאלה 4 (<code>ElementAt(2)</code> ו-<code>Print()</code>)?
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public int ElementAt(int k)
+{
+    return data[(head + k) % data.Length];
+}
+public void Print()
+{
+    for (int i = 0; i &lt; size; i++)
+        Console.Write(data[(head + i) % data.Length] + " ");
+    Console.WriteLine();
+}</pre>
+    <span class="note">(ג) <code>ElementAt</code>: <code>O(1)</code> (חישוב אינדקס בלבד). <code>Print</code>: <code>O(n)</code>. על <code>data = [4,7,5,9]</code>, <code>head = 3</code>, <code>size = 3</code>: <code>ElementAt(2)</code> = <code>data[(3+2)%4]</code> = <code>data[1]</code> = 7, ו-<code>Print()</code> מדפיסה <code>9 4 7</code>. לא עוברים מ-0 ישירות ל-<code>size</code>: האיבר הראשון ב-<code>head</code> ולא ב-0.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">התור הנאיבי: כמה הזזות? <span class="lvl l2">בינוני</span> <span class="type">מעקב + סיבוכיות</span></div>
+  <div class="two">
+<pre>class SimpleQueue
+{
+    private int[] data;
+    private int size;
+    public SimpleQueue(int capacity)
+    {
+        data = new int[capacity];
+    }
+    public void Insert(int v)
+    {
+        data[size] = v;
+        size++;
+    }
+    public int Remove()
+    {
+        int v = data[0];
+        for (int i = 1; i &lt; size; i++)
+            data[i - 1] = data[i];
+        size--;
+        return v;
+    }
+}</pre>
+    <div>
+      קיבולת 4. (א) השלימו:
+      <table class="tr"><tr><th>הפעולה</th><th>data</th><th>size</th></tr>
+        <tr><td>Insert(7)</td><td></td><td></td></tr><tr><td>Insert(2)</td><td></td><td></td></tr><tr><td>Insert(9)</td><td></td><td></td></tr>
+        <tr><td>Remove()</td><td></td><td></td></tr><tr><td>Insert(4)</td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td></tr></table>
+      (ב) כמה הוראות <code>data[i - 1] = data[i]</code> בוצעו בכל הטבלה?<br>
+      (ג) הכנסנו 5 איברים ואז הוצאנו את כולם. כמה הזזות היו? ומהי הסיבוכיות של <code>Remove</code>? ומהי הסיבוכיות של הוצאת n איברים?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הפעולה</th><th>data</th><th>size</th></tr>
+      <tr><td>Insert(7)</td><td>[7,0,0,0]</td><td>1</td></tr><tr><td>Insert(2)</td><td>[7,2,0,0]</td><td>2</td></tr><tr><td>Insert(9)</td><td>[7,2,9,0]</td><td>3</td></tr>
+      <tr><td>Remove() → 7</td><td>[2,9,9,0]</td><td>2</td></tr><tr><td>Insert(4)</td><td>[2,9,4,0]</td><td>3</td></tr><tr><td>Remove() → 2</td><td>[9,4,4,0]</td><td>2</td></tr></table>
+    (ב) כל <code>Remove</code> עם <code>size = 3</code> מזיזה פעמיים ← סך הכול <b>4</b>. התור בסוף «9, 4».<br>
+    (ג) <code>4 + 3 + 2 + 1 + 0 = 10</code> הזזות. <code>Remove</code> אחת <code>O(n)</code>, והוצאת n איברים: <code>(n-1) + … + 1 + 0 = n(n-1)/2</code> ← <code>O(n²)</code>. בתור מעגלי כל <code>Remove</code> <code>O(1)</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את שתי השגיאות <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// buggy version inside ArrayStack
+public void Push(int v)
+{
+    count++;
+    data[count] = v;
+}
+public int Pop()
+{
+    int v = data[count - 1];
+    return v;
+}
+// Top() as in the lesson</pre>
+    <div>
+      (א) מה מדפיס הקטע הבא עם הגרסה הזו (קיבולת 3)? ומה היה צריך להדפיס?
+<pre>ArrayStack s = new ArrayStack(3);
+s.Push(5);
+s.Push(6);
+Console.WriteLine(s.Top());
+Console.WriteLine(s.Pop());
+Console.WriteLine(s.Pop());</pre>
+      (ב) תקנו את שתי הפעולות. (ג) מה קורה עם הגרסה השגויה ב-<code>Push</code> שלישי?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) אחרי <code>Push(5)</code>: <code>count = 1</code> ו-<code>data[1] = 5</code> (תא 0 אינו בשימוש). אחרי <code>Push(6)</code>: <code>count = 2</code> ו-<code>data[2] = 6</code>. <code>Top()</code> קוראת <code>data[1]</code> = 5, ו-<code>Pop</code> אינה מקטינה את <code>count</code> ולכן מחזירה 5 פעמיים. מודפס: <code>5 5 5</code> (כל מספר בשורה), והמצופה <code>6 6 5</code>.<br>
+    (ב) <code>Push</code>: <code>data[count] = v; count++;</code> (קודם כותבים ואז מגדילים). <code>Pop</code>: <code>count--; return data[count];</code> (קודם מקטינים ואז קוראים).<br>
+    (ג) <code>count = 3</code> ואז <code>data[3]</code> ← <code>IndexOutOfRangeException</code> אף שבמחסנית יש רק שני איברים.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">תור דו־צדדי <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  הוסיפו ל-<code>ArrayQueue</code> (המעגלי) שתי פעולות בסיבוכיות <code>O(1)</code>:<br>
+  (א) <code>public void InsertFirst(int v)</code> שמכניסה <code>v</code> <b>לפני הראש</b> כך שהוא הופך לראש החדש (הניחו שהתור אינו מלא).<br>
+  (ב) <code>public int RemoveLast()</code> שמוחקת את איבר <b>סוף התור</b> ומחזירה אותו (התור אינו ריק).<br>
+  (ג) נסו אותן על התור בסוף שאלה 4 (<code>[4,7,5,9]</code>, <code>head = 3</code>, <code>size = 3</code>): <code>InsertFirst(1)</code> ואז <code>RemoveLast()</code>. כתבו <code>data</code>, <code>head</code> ו-<code>size</code> אחרי כל פעולה.
+  <span class="note">שימו לב: ב-C# התוצאה <code>-1 % 4</code> היא <code>-1</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public void InsertFirst(int v)
+{
+    head = (head - 1 + data.Length) % data.Length;
+    data[head] = v;
+    size++;
+}
+public int RemoveLast()
+{
+    int v = data[(head + size - 1) % data.Length];
+    size--;
+    return v;
+}</pre>
+    <span class="note">מוסיפים <code>data.Length</code> כדי שהאינדקס לא יהיה שלילי כאשר <code>head = 0</code>. (ג) <code>InsertFirst(1)</code>: <code>head = (3 - 1 + 4) % 4 = 2</code>, <code>data = [4,7,1,9]</code>, <code>size = 4</code>, והתור «1, 9, 4, 7». <code>RemoveLast()</code>: האינדקס <code>(2 + 4 - 1) % 4 = 1</code> ← מחזירה 7, <code>size = 3</code>, <code>head = 2</code>, ו-<code>data</code> אינו משתנה; התור «1, 9, 4».</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">שתי המחלקות יחד <span class="lvl l3">קשה</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>ArrayQueue q = new ArrayQueue(3);
+ArrayStack s = new ArrayStack(3);
+q.Insert(4);
+q.Insert(6);
+q.Insert(8);
+s.Push(q.Remove());         // A
+q.Insert(s.Top() + 1);      // B
+s.Push(q.Remove());         // C
+s.Push(q.Remove());         // D
+q.Insert(s.Pop());          // E
+Console.WriteLine(q.Head() + s.Top());</pre>
+    <table class="tr"><tr><th></th><th>q.data</th><th>head</th><th>size</th><th>s.data</th><th>count</th></tr>
+      <tr><td>A</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>B</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>C</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>D</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>E</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  </div>
+  כתבו גם את תוכן התור והמחסנית בסוף, ואת הפלט.
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th></th><th>q.data</th><th>head</th><th>size</th><th>s.data</th><th>count</th></tr>
+      <tr><td>A</td><td>[4,6,8]</td><td>1</td><td>2</td><td>[4,0,0]</td><td>1</td></tr>
+      <tr><td>B</td><td>[5,6,8]</td><td>1</td><td>3</td><td>[4,0,0]</td><td>1</td></tr>
+      <tr><td>C</td><td>[5,6,8]</td><td>2</td><td>2</td><td>[4,6,0]</td><td>2</td></tr>
+      <tr><td>D</td><td>[5,6,8]</td><td>0</td><td>1</td><td>[4,6,8]</td><td>3</td></tr>
+      <tr><td>E</td><td>[5,8,8]</td><td>0</td><td>2</td><td>[4,6,8]</td><td>2</td></tr></table>
+    <span class="note">B: <code>(1 + 2) % 3 = 0</code> ולכן נכתב 5 בתא 0. D: <code>head = (2 + 1) % 3 = 0</code>. E: <code>Pop</code> מחזירה 8 ומקטינה <code>count</code>, ואז נכתב 8 בתא <code>(0 + 1) % 3 = 1</code>. בסוף: התור «5, 8», והמחסנית «מהתחתית: 4, 6 (הראש 6)». הפלט <code>5 + 6 = 11</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">תור מעגלי שגדל כשהוא מתמלא <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  שנו את <code>Insert</code> ב-<code>ArrayQueue</code> כך שאם התור מלא יווצר מערך בגודל כפול, האיברים יועתקו אליו, ואז יוכנס <code>v</code>.<br>
+  (א) כתבו את הפעולה. (ב) למה העתקה פשוטה <code>bigger[i] = data[i]</code> (עם השארת <code>head</code>) שגויה? הסבירו על <code>data = [7,2,9]</code>, <code>head = 1</code>, <code>size = 3</code> ואז <code>Insert(4)</code>. (ג) מהי הסיבוכיות של <code>Insert</code> במקרה הגרוע?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public void Insert(int v)
+{
+    if (size == data.Length)
+    {
+        int[] bigger = new int[data.Length * 2];
+        for (int i = 0; i &lt; size; i++)
+            bigger[i] = data[(head + i) % data.Length];
+        data = bigger;
+        head = 0;
+    }
+    data[(head + size) % data.Length] = v;
+    size++;
+}</pre>
+    <span class="note">מעתיקים <b>לפי סדר התור</b> (מהראש) לתאים 0, 1, 2… וקובעים <code>head = 0</code>. בדוגמה (התור «2, 9, 7»): <code>bigger = [2,9,7,0,0,0]</code> ואז 4 בתא 3 ← <code>[2,9,7,4,0,0]</code>, והתור «2, 9, 7, 4». (ב) העתקה פשוטה נותנת <code>[7,2,9,0,0,0]</code> עם <code>head = 1</code>, ולכן נכתב 4 בתא <code>(1 + 3) % 6 = 4</code> והתור הופך ל-«2, 9, 0, 4»: 7 אבד ונכנס ערך 0 זר. (ג) <code>O(n)</code> בהעתקה, אחרת <code>O(1)</code>.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 4 שאלות מעקב, שאלת «מהי מטרת הפעולה», שאלת שגיאות ושאלות סיבוכיות. כל השאלות חדשות ואינן מהשקפים של השיעור או מהמאגר.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

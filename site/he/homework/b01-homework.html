@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B01 אלגוריתמים והתוכנית הראשונה</title>
+<!--
+  Homework sheet format. Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b01-intro.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: אלגוריתמים והתוכנית הראשונה</h1>
+    <div class="sub">שיעור B01 · שאלון 899371 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מה יודפס? <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Console.WriteLine("Total:");
+Console.WriteLine(12 - 5);
+// Console.WriteLine(100);
+Console.WriteLine("12 - 5");
+Console.WriteLine();
+Console.WriteLine(2 + 3 * 4);</pre>
+    <div>כתבו את הפלט שורה אחר שורה (ואם מופיעה שורה ריקה כתבו «שורה ריקה»).<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>Total:
+7
+12 - 5
+
+14</pre>
+    <span class="note">השורה השלישית היא הערה ולכן לא מתבצעת. <code>"12 - 5"</code> מדפיס טקסט כמו שהוא. <code>WriteLine()</code> בלי כלום מדפיס שורה ריקה. וב־<code>2 + 3 * 4</code> הכפל קודם: <code>2 + 12 = 14</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">אבני הבניין של האלגוריתם <span class="lvl l1">קל</span> <span class="type">מושגים</span></div>
+  אלגוריתם «חציית כביש»:
+  <ol style="margin:4px 0">
+    <li>עמדו על המדרכה.</li>
+    <li>הסתכלו ימינה ואז שמאלה.</li>
+    <li>אם יש מכונית קרובה: המתינו מעט וחזרו לשלב 2.</li>
+    <li>חצו את הכביש.</li>
+  </ol>
+  (א) איזה שלב מכיל <b>תנאי</b>? (ב) אילו שלבים עשויים <b>לחזור על עצמם</b>? (ג) מדוע אסור להחליף את סדר שלבים 2 ו־4?
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) שלב 3 («אם יש מכונית קרובה…»). (ב) שלבים 2 ו־3: חוזרים על עצמם כל עוד יש מכונית קרובה (חזרה). (ג) כי הסדר הוא חלק מהאלגוריתם: אילו חצינו לפני שהסתכלנו, השלבים היו מאבדים את משמעותם (וזה היה מסוכן). שלבים 1 ו־4 הם דוגמה ל<b>רצף</b>.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">תוכנית שלמה <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו תוכנית שלמה (עם <code>using</code>, המחלקה והפעולה <code>Main</code>) שמדפיסה בדיוק:
+  <pre>3 * 7 = 21
+
+Done</pre>
+  <span class="note">תנאי: את המספר 21 <b>המחשב</b> צריך לחשב, ולא אתם לכתוב אותו בעצמכם בתוך מרכאות.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.Write("3 * 7 = ");
+        Console.WriteLine(3 * 7);
+        Console.WriteLine();
+        Console.WriteLine("Done");
+    }
+}</pre>
+    <span class="note"><code>Write</code> לא יורד שורה, ולכן הפלט 21 מודפס לצד הטקסט. ואז <code>WriteLine()</code> מדפיס את השורה הריקה.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">טבלת מעקב לאלגוריתם <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+    <ol style="margin:0">
+      <li>קבעו <code>n</code> = 20 ו־<code>count</code> = 0.</li>
+      <li>הפחיתו 6 מ־<code>n</code>.</li>
+      <li>הגדילו את <code>count</code> ב־1.</li>
+      <li>אם <code>n</code> גדול מ־0 חזרו לשלב 2.</li>
+      <li>הדפיסו <code>n</code> ואז <code>count</code>.</li>
+    </ol>
+    <div>
+      השלימו את הטבלה (שורה לכל סבב), ואז כתבו מה יודפס:
+      <table class="tr"><tr><th>סבב</th><th>n</th><th>count</th><th>חוזרים?</th></tr>
+        <tr><td>1</td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <div class="lines" style="--h:28px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>סבב</th><th>n</th><th>count</th><th>חוזרים?</th></tr>
+      <tr><td>1</td><td>14</td><td>1</td><td>כן</td></tr>
+      <tr><td>2</td><td>8</td><td>2</td><td>כן</td></tr>
+      <tr><td>3</td><td>2</td><td>3</td><td>כן</td></tr>
+      <tr><td>4</td><td>-4</td><td>4</td><td>לא: עצירה</td></tr></table>
+    יודפס <code>-4</code> ואז <code>4</code>. <span class="note">שימו לב: הבדיקה מתבצעת <b>אחרי</b> החיסור, ולכן <code>n</code> מגיע לערך שלילי לפני העצירה.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה האלגוריתם עושה? <span class="lvl l2">בינוני</span> <span class="type">מהי מטרת הקוד</span></div>
+  <div class="two">
+    <ol style="margin:0">
+      <li>קראו מספר שלם חיובי <code>n</code>, וקבעו <code>s</code> = 0.</li>
+      <li>הוסיפו את <code>n</code> ל־<code>s</code>.</li>
+      <li>הפחיתו את <code>n</code> ב־1.</li>
+      <li>אם <code>n</code> גדול מ־0 חזרו לשלב 2.</li>
+      <li>הדפיסו <code>s</code>.</li>
+    </ol>
+    <div>(א) מה יודפס אם נקרא <code>n = 4</code>? (עקבו אחר הערכים של <code>n</code> ו־<code>s</code>.)<br>(ב) ואם נקרא <code>n = 1</code>?<br>(ג) מהי מטרת האלגוריתם במשפט אחד?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>s</code>: 4 ← 7 ← 9 ← 10, ו־<code>n</code>: 3 ← 2 ← 1 ← 0 (עצירה). יודפס <code>10</code>. (ב) <code>s = 1</code> ואז <code>n = 0</code> ולכן יודפס <code>1</code>.
+    (ג) מחשב את <b>סכום המספרים מ־1 עד n</b> (4 + 3 + 2 + 1 = 10).
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו אותן <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  בתוכנית הבאה יש <b>ארבע</b> שגיאות תחביר (שגיאות קומפילציה). כתבו לכל שגיאה היכן היא וכיצד מתקנים אותה.
+<pre>using System;
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Price list);
+        Console.Writeline(4 * 5);
+        Console.WriteLine(10 + 2)
+    }</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    1) <code>"Price list</code>: חסרות המרכאות השניות ← <code>"Price list"</code>.
+    2) <code>Writeline</code> עם האות <code>l</code> קטנה ← <code>WriteLine</code> (C# רגישה לאותיות גדולות וקטנות).
+    3) חסר <code>;</code> בסוף <code>Console.WriteLine(10 + 2)</code>.
+    4) חסרה <code>}</code> האחרונה שסוגרת את המחלקה <code>Program</code>.
+    <br><span class="note">כולן שגיאות תחביר: המהדר דוחה את התוכנית ולא מריץ אותה עד שנתקן את כולן.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מה סוג השגיאה? <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  בכל מקרה: האם זו שגיאת <b>תחביר</b>, שגיאת <b>זמן ריצה</b> או שגיאה <b>לוגית</b>? ומהו התיקון?<br>
+  (א) נדרש להדפיס היקף של ריבוע באורך צלע 6, וכתבנו: <code>Console.WriteLine(6 * 6);</code><br>
+  (ב) <code>Console.WriteLine(7 * 3;</code><br>
+  (ג) נדרש להדפיס <code>Good morning</code>, וכתבנו: <code>Console.WriteLine("Good mornin");</code><br>
+  (ד) מה מופיע על המסך כשמריצים את הקטע הבא? ומה סוג השגיאה?
+<pre>int zero = 0;
+Console.WriteLine("Start");
+Console.WriteLine(8 / zero);
+Console.WriteLine("End");</pre>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) לוגית: מדפיסה 36 (השטח) במקום ההיקף 24. התיקון <code>Console.WriteLine(4 * 6);</code>.
+    (ב) תחביר: חסר הסוגר <code>)</code> ← <code>Console.WriteLine(7 * 3);</code>.
+    (ג) לוגית: התוכנית עובדת אבל הטקסט המודפס שגוי ← <code>"Good morning"</code>.
+    (ד) זמן ריצה: מודפס קודם <code>Start</code>, ואז התוכנית נעצרת בחילוק באפס (<code>DivideByZeroException</code>), ו־<code>End</code> <b>לא מודפס לעולם</b>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">אלגוריתם במילים: המספר הגדול ביותר <span class="lvl l3">קשה</span> <span class="type">כתיבה + מעקב</span></div>
+  כתבו במילים (בשלבים ממוספרים) אלגוריתם שקורא מספרים בזה אחר זה עד שנקרא מספר <b>שלילי</b>, ואז מדפיס את המספר <b>הגדול ביותר</b> שנקרא (בלי השלילי). הניחו שהמספר הראשון אינו שלילי.
+  אחר כך עקבו אחר האלגוריתם שלכם עבור הקלטים: <code>5</code> ואז <code>9</code> ואז <code>3</code> ואז <code>-1</code>.
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <ol style="margin:4px 0">
+      <li>קראו מספר ושמרו אותו ב־<code>max</code>.</li>
+      <li>קראו מספר <code>x</code>.</li>
+      <li>אם <code>x</code> שלילי עברו לשלב 6.</li>
+      <li>אם <code>x</code> גדול מ־<code>max</code> קבעו <code>max</code> = <code>x</code>.</li>
+      <li>חזרו לצעד 2.</li>
+      <li>הדפיסו <code>max</code>.</li>
+    </ol>
+    המעקב: <code>max = 5</code> ← <code>x = 9</code> גדול יותר ולכן <code>max = 9</code> ← <code>x = 3</code> ללא שינוי ← <code>x = -1</code> עצירה. יודפס <code>9</code>.
+    <span class="note">יש בו את שלוש אבני הבניין: רצף, תנאי (שלבים 3 ו־4), וחזרה (שלבים 2–5).</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">Write או WriteLine? <span class="lvl l3">קשה</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Console.Write("1 + 1 = ");
+Console.WriteLine(1 + 1);
+Console.Write("x");
+Console.Write("y");
+Console.WriteLine();
+Console.WriteLine();
+Console.Write(10 - 2 * 3);
+Console.WriteLine("z");
+// Console.WriteLine("w");
+Console.Write("end");</pre>
+    <div>(א) כתבו בדיוק מה מופיע על המסך.<br>(ב) כמה שורות יש בפלט? והאם יש ביניהן שורה ריקה?<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>1 + 1 = 2
+xy
+
+4z
+end</pre>
+    (ב) חמש שורות, והשורה השלישית ריקה. <span class="note">ה־<code>WriteLine()</code> הראשון מסיים את השורה <code>xy</code>, והשני מדפיס שורה ריקה שלמה. <code>10 - 2 * 3 = 4</code> מודפס עם <code>Write</code> ולכן <code>z</code> נדבק אליו. שורה <code>w</code> היא הערה.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">חילוק באמצעות חיסור בלבד <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  רובוט יודע רק לחסר, להגדיל מונה ב־1 ולהשוות בין שני מספרים. כתבו במילים אלגוריתם שקורא שני מספרים חיוביים <code>a</code> ו־<code>b</code> ומדפיס את <b>המנה</b> של <code>a</code> ב־<code>b</code> ואת <b>השארית</b>.
+  עקבו אחריו עבור <code>a = 17, b = 5</code>, ואז עבור <code>a = 4, b = 9</code>.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <ol style="margin:4px 0">
+      <li>קראו את <code>a</code> ואת <code>b</code>, וקבעו <code>q</code> = 0.</li>
+      <li>אם <code>a</code> קטן מ־<code>b</code> עברו לשלב 5.</li>
+      <li>הפחיתו את <code>b</code> מ־<code>a</code>, והגדילו את <code>q</code> ב־1.</li>
+      <li>חזרו לצעד 2.</li>
+      <li>הדפיסו <code>q</code> (המנה) ואז <code>a</code> (השארית).</li>
+    </ol>
+    17 ו־5: <code>a</code> = 17 ← 12 ← 7 ← 2, ו־<code>q</code> = 0 ← 1 ← 2 ← 3. יודפס <code>3</code> ואז <code>2</code> (כי 17 = 3 × 5 + 2).
+    4 ו־9: התנאי מתקיים כבר מההתחלה, ולכן יודפס <code>0</code> ואז <code>4</code>.
+    <span class="note">שימו לב: הבדיקה מתבצעת <b>לפני</b> החיסור, אחרת היינו מחסרים פעם אחת יותר מדי ומקבלים שארית שלילית.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מתוכן 3 שאלות מעקב, שאלה על «מהי מטרת הקוד», ושתי שאלות שגיאות. כל השאלות חדשות ואינן מהשקופיות של השיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

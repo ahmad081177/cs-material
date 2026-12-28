@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D23 מהמחלקה היורשת אל מחלקת הבסיס</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d23-reverse-engineering.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מהמחלקה היורשת אל מחלקת הבסיס</h1>
+    <div class="sub">שיעור D23 · שאלון 899271 · פרק שני · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. בשאלות «כתבו מה צריך להיות במחלקת הבסיס»: מספיקה כותרת הפעולה עם <code>{...}</code>, ואל תכתבו תכונות או פעולות שהמחלקה היורשת אינה זקוקה להן.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מה חייב להיות ב-Device? <span class="lvl l1">קל</span> <span class="type">היסק</span></div>
+  <div class="two">
+<pre>public class Lamp : Device
+{
+    private int watts;
+    public Lamp(string brand, int watts) : base(brand)
+    {
+        this.watts = watts;
+    }
+    public override string Info()
+    {
+        return base.Info() + " " + watts + "W in " + room;
+    }
+}</pre>
+    <div>המחלקה <code>Lamp</code> תקינה. כתבו את התכונות (עם מגדירי הגישה) ואת כותרות הפעולות שחייבות להיות ב-<code>Device</code>. האם <code>Device</code> צריכה פעולה בונה בלי פרמטרים? נמקו.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public class Device
+{
+    protected string room;
+    public Device(string brand) {...}
+    public virtual string Info() {...}
+}</pre>
+    <code>base(brand)</code> ו-<code>brand</code> מחרוזת ← <code>Device(string)</code>. <code>override</code> + <code>base.Info()</code> ← <code>public virtual string Info()</code>. <code>room</code> משמשת בשמה ולא הוגדרה ב-<code>Lamp</code> ← <code>protected</code> (הטיפוס אינו מוגדר לגמרי כי היא מוצמדת למחרוזת; <code>string</code> הוא בחירה טבעית). אין צורך ב-<code>Device()</code>: הפעולה הבונה היחידה ב-<code>Lamp</code> קוראת במפורש ל-<code>base(brand)</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מעקב: מונה static ושרשרת this / base <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>public class Seed
+{
+    private static int planted = 0;
+    protected int size;
+    public Seed() : this(1)
+    {
+    }
+    public Seed(int size)
+    {
+        this.size = size;
+        planted++;
+    }
+    public override string ToString()
+    {
+        return "seed#" + planted + " size " + size;
+    }
+}
+public class Bulb : Seed
+{
+    private string color;
+    public Bulb(string color) : base(5)
+    {
+        this.color = color;
+    }
+    public Bulb() : this("white")
+    {
+    }
+    public override string ToString()
+    {
+        return base.ToString() + " " + color;
+    }
+}</pre>
+    <div>
+<pre>Seed a = new Seed();
+Console.WriteLine(a);
+Seed b = new Bulb("red");
+Console.WriteLine(b);
+Seed c = new Bulb();
+Console.WriteLine(c);
+Seed d = new Seed(3);
+Console.WriteLine(d);
+Console.WriteLine(a);</pre>
+      <table class="tr"><tr><th>הפקודה</th><th>שרשרת הפעולות הבונות</th><th>planted</th><th>מה שהודפס</th></tr>
+        <tr><td>new Seed()</td><td></td><td></td><td></td></tr>
+        <tr><td>new Bulb("red")</td><td></td><td></td><td></td></tr>
+        <tr><td>new Bulb()</td><td></td><td></td><td></td></tr>
+        <tr><td>new Seed(3)</td><td></td><td></td><td></td></tr>
+        <tr><td>WriteLine(a)</td><td>—</td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הפקודה</th><th>שרשרת הפעולות הבונות</th><th>planted</th><th>מה שהודפס</th></tr>
+      <tr><td>new Seed()</td><td>Seed() → Seed(1)</td><td>1</td><td>seed#1 size 1</td></tr>
+      <tr><td>new Bulb("red")</td><td>Bulb("red") → Seed(5)</td><td>2</td><td>seed#2 size 5 red</td></tr>
+      <tr><td>new Bulb()</td><td>Bulb() → Bulb("white") → Seed(5)</td><td>3</td><td>seed#3 size 5 white</td></tr>
+      <tr><td>new Seed(3)</td><td>Seed(3)</td><td>4</td><td>seed#4 size 3</td></tr>
+      <tr><td>WriteLine(a)</td><td>—</td><td>4</td><td>seed#4 size 1</td></tr></table>
+    <span class="note">השורה האחרונה: <code>planted</code> היא תכונה <code>static</code>, כלומר עותק אחד משותף לכל העצמים, ולכן מופיע 4 ולא 1. וכל עצם מגדיל את המונה פעם אחת כי כל השרשראות מסתיימות ב-<code>Seed(int)</code> בלבד.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">הקוד תקין או לא תקין? הסבירו <span class="lvl l1">קל</span> <span class="type">תקין / לא תקין</span></div>
+  <div class="two">
+<pre>public class Account
+{
+    private double balance;
+    protected string owner;
+    private static int opened = 0;
+    public Account(string owner) {...}
+    public double GetBalance() {...}
+    public virtual string Describe() {...}
+}</pre>
+    <div>כל סעיף הוא חלק ממחלקה <code>Saving : Account</code>. האם הקוד תקין? אם לא, הסבירו למה (שגיאת הידור).</div>
+  </div>
+<pre>(a) public Saving(string o) : base(o) { }
+(b) public Saving() { }
+(c) public double Twice() { return balance * 2; }
+(d) public double Twice() { return GetBalance() * 2; }
+(e) public override string Describe() { return "S " + owner; }
+(f) public override double GetBalance() { return 0; }
+(g) public void Count() { Account.opened++; }</pre>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (a) תקין. (b) לא תקין: בלי <code>: base(...)</code> נקראת <code>Account()</code> באופן מרומז, והיא אינה קיימת ← שגיאת הידור. (c) לא תקין: <code>balance</code> היא תכונה <code>private</code> ב-<code>Account</code>, קיימת בעצם אבל אסור להשתמש בשמה במחלקה היורשת. (d) תקין: הפעולה <code>public</code>. (e) תקין: <code>Describe</code> וירטואלית, ו-<code>owner</code> <code>protected</code>. (f) לא תקין: <code>GetBalance()</code> אינה <code>virtual</code>, ולכן אי אפשר לדרוס אותה ב-<code>override</code>. (g) לא תקין: <code>opened</code> <code>private</code> (העובדה שהיא <code>static</code> אינה משנה את מגדיר הגישה).
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">שאלה בסגנון הבחינה: כתבו את המחלקה RRR <span class="lvl l2">בינוני</span> <span class="type">היסק</span></div>
+  <div class="two">
+<pre>public class SSS : RRR
+{
+    private char grade;
+    public SSS(char g, int n) : base(n, n * 1.5)
+    {
+        this.grade = g;
+    }
+    public SSS(char g) : this(g, 0)
+    {
+    }
+    public override bool Pass(int bar)
+    {
+        return base.Pass(bar) || grade == 'A';
+    }
+    public string Label()
+    {
+        if (RRR.Rounds() &gt; points)
+            return "low";
+        return Title(grade);
+    }
+}</pre>
+    <div>המחלקה <code>SSS</code> יורשת מ-<code>RRR</code>. כתבו ב-<code>RRR</code> את התכונות עם מגדירי הגישה, ואת כותרות הפעולות הדרושות כדי שהקוד ב-<code>SSS</code> יהיה תקין. אין צורך לממש את הפעולות.</div>
+  </div>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public class RRR
+{
+    protected int points;
+    public RRR(int a, double b) {...}
+    public virtual bool Pass(int bar) {...}
+    public static int Rounds() {...}
+    public string Title(char c) {...}
+}</pre>
+    <code>base(n, n * 1.5)</code>: <code>int</code> ואז <code>double</code> ← <code>RRR(int, double)</code>. <code>SSS(char)</code> מתחילה ב-<code>this(g, 0)</code> שקוראת ל-<code>base(...)</code> ← <b>אין צורך</b> ב-<code>RRR()</code>. <code>override bool Pass(int)</code> ← <code>public virtual bool Pass(int bar)</code>. <code>RRR.Rounds()</code> בשם המחלקה ← <code>static</code>, ומושווה למספר ← <code>int</code>. <code>points</code> בשם ← <code>protected</code> מספרית. <code>Title(grade)</code> מוחזרת מפעולה <code>string</code> ← <code>public string Title(char c)</code>.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">שאלה בסגנון הבחינה: פעולות בונות ו-ToString לפי פלט נתון <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו את הפעולות הבונות בשתי המחלקות, ואת הפעולה <code>ToString</code> ב-<code>SoloLesson</code>, כך שהפלט הכתוב בהערות יודפס. אל תוסיפו פעולות אחרות.
+  <div class="two">
+<pre>public class Lesson
+{
+    private static int booked = 0;
+    protected int minutes;
+    public Lesson() ... {...}
+    public Lesson(int minutes) ... {...}
+    public override string ToString()
+    {
+        return booked + ") " + minutes + "min";
+    }
+}
+public class SoloLesson : Lesson
+{
+    private string teacher;
+    public SoloLesson(int minutes, string teacher) ... {...}
+    public SoloLesson(string teacher) ... {...}
+    public override string ToString() {...}
+}</pre>
+<pre>Lesson x1 = new Lesson(60);
+Console.WriteLine(x1);  // 1) 60min
+Lesson x2 = new SoloLesson("Rana");
+Console.WriteLine(x2);  // 2) 45min with Rana
+Lesson x3 = new Lesson();
+Console.WriteLine(x3);  // 3) 45min
+Lesson x4 = new SoloLesson(90, "Adam");
+Console.WriteLine(x4);  // 4) 90min with Adam
+Console.WriteLine(x2);  // 4) 45min with Rana</pre>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>// in Lesson
+public Lesson() : this(45)
+{
+}
+public Lesson(int minutes)
+{
+    this.minutes = minutes;
+    booked++;
+}</pre>
+<pre>// in SoloLesson
+public SoloLesson(int minutes, string teacher) : base(minutes)
+{
+    this.teacher = teacher;
+}
+public SoloLesson(string teacher) : this(45, teacher)
+{
+}
+public override string ToString()
+{
+    return base.ToString() + " with " + teacher;
+}</pre>
+    </div>
+    <span class="note">כל עצם הגדיל את המונה באחד ← ההגדלה ב-<code>Lesson(int)</code> שבה מסתיימות כל השרשראות. 45 הוא ערך ברירת מחדל (הופיע ולא העברנו אותו). מתאים גם <code>SoloLesson(string teacher) : base()</code> עם <code>this.teacher = teacher;</code>. <code>booked</code> היא תכונה <code>private</code>, ולכן <code>base.ToString()</code> היא שמדפיסה אותה. שימו לב לרווח ב-<code>" with "</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מעקב: באיזה סדר מתבצעות הפעולות הבונות? <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>public class Top
+{
+    public Top() : this(0)
+    {
+        Console.WriteLine("Top()");
+    }
+    public Top(int k)
+    {
+        Console.WriteLine("Top(" + k + ")");
+    }
+}
+public class Mid : Top
+{
+    public Mid()
+    {
+        Console.WriteLine("Mid()");
+    }
+    public Mid(int k) : base(k * 2)
+    {
+        Console.WriteLine("Mid(" + k + ")");
+    }
+}
+public class Low : Mid
+{
+    public Low() : base(3)
+    {
+        Console.WriteLine("Low()");
+    }
+    public Low(int k) : this()
+    {
+        Console.WriteLine("Low(" + k + ")");
+    }
+}</pre>
+    <div>
+      מה מודפס בביצוע כל שורה (כל שורה לבדה)?
+<pre>Mid m1 = new Mid();        // 1
+Low w1 = new Low();        // 2
+Low w2 = new Low(7);       // 3
+Top t1 = new Mid(5);       // 4</pre>
+      <table class="tr"><tr><th>השורה</th><th>הפלט (לפי הסדר)</th></tr>
+        <tr><td>1</td><td style="min-width:220px"></td></tr>
+        <tr><td>2</td><td></td></tr>
+        <tr><td>3</td><td></td></tr>
+        <tr><td>4</td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>השורה</th><th>הפלט (לפי הסדר)</th></tr>
+      <tr><td>1</td><td>Top(0) · Top() · Mid()</td></tr>
+      <tr><td>2</td><td>Top(6) · Mid(3) · Low()</td></tr>
+      <tr><td>3</td><td>Top(6) · Mid(3) · Low() · Low(7)</td></tr>
+      <tr><td>4</td><td>Top(10) · Mid(5)</td></tr></table>
+    <span class="note">שורה 1: <code>Mid()</code> בלי <code>base</code> ← <code>base()</code> באופן מרומז ← <code>Top()</code> ← <code>this(0)</code>: גוף <code>Top(0)</code> קודם, ואז גוף <code>Top()</code>, ואז גוף <code>Mid()</code>. הכלל: עוקבים אחר השרשרת כלפי מעלה, ואז הגופים מתבצעים מלמעלה למטה. שורה 3: <code>this()</code> ← <code>Low()</code> במלואה, ואז גוף <code>Low(7)</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">תקנו תשובה של תלמיד <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  תלמיד כתב את המחלקה <code>Gadget</code> כדי שהקוד ב-<code>Drone</code> יהיה תקין. מצאו בתשובתו <b>חמש</b> שגיאות ותקנו אותן. האם יש בתשובתו משהו מיותר?
+  <div class="two">
+<pre>public class Drone : Gadget
+{
+    public Drone(double speed) : base("drone", speed)
+    {
+    }
+    public override int Range(int h)
+    {
+        return base.Range(h) + battery;
+    }
+    public bool CanFly()
+    {
+        return Gadget.windLimit &gt; 20 &amp;&amp; Check();
+    }
+}</pre>
+<pre>// student's answer
+public class Gadget
+{
+    private int battery;
+    protected int windLimit;
+    public Gadget() {...}
+    public Gadget(double speed, string kind) {...}
+    public int Range(int h) {...}
+    public int Check() {...}
+}</pre>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) <code>private int battery</code> ← <code>protected int battery</code> (משמשת בשמה ב-<code>Drone</code>).<br>
+    (2) <code>protected int windLimit</code> ← <code>protected static int windLimit</code> (משמשת כ-<code>Gadget.windLimit</code>).<br>
+    (3) <code>Gadget(double speed, string kind)</code> ← <code>Gadget(string kind, double speed)</code>: <code>base("drone", speed)</code> מעביר מחרוזת ואז מספר, והסדר חשוב.<br>
+    (4) <code>public int Range(int h)</code> ← <code>public virtual int Range(int h)</code> (בשביל <code>override</code>).<br>
+    (5) <code>public int Check()</code> ← <code>public bool Check()</code>: משמשת עם <code>&amp;&amp;</code>.<br>
+    מיותר: <code>Gadget()</code> אינה נחוצה (הפעולה הבונה היחידה ב-<code>Drone</code> קוראת במפורש ל-<code>base(...)</code>). זו אינה שגיאת הידור, אבל בבחינה לא כותבים מה שהמחלקה היורשת אינה זקוקה לו.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מלון: שני מונים, ומונה שלא תמיד גדל <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו את הפעולות הבונות בשתי המחלקות, ואת <code>ToString</code> ב-<code>Suite</code>, כך שהפלט בהערות יודפס. אל תוסיפו פעולות, ואל תשנו את הנתון.
+  <div class="two">
+<pre>public class Room
+{
+    private static int total = 0;
+    protected int beds;
+    public Room() ... {...}
+    public Room(int beds) ... {...}
+    public override string ToString()
+    {
+        return "[" + total + "] beds=" + beds;
+    }
+}
+public class Suite : Room
+{
+    private static int suites = 0;
+    private bool view;
+    public Suite(int beds, bool view) ... {...}
+    public Suite(bool view) ... {...}
+    public override string ToString() {...}
+}</pre>
+<pre>Room r1 = new Room();
+Console.WriteLine(r1);
+// [1] beds=2
+Room r2 = new Room(4);
+Console.WriteLine(r2);
+// [1] beds=4
+Room r3 = new Suite(3, true);
+Console.WriteLine(r3);
+// [2] beds=3 suite 1 view=True
+Room r4 = new Suite(false);
+Console.WriteLine(r4);
+// [2] beds=2 suite 2 view=False
+Console.WriteLine(r2);
+// [2] beds=4</pre>
+  </div>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הפקודה</th><th>מה אפשר ללמוד מהפלט?</th><th>ההחלטה</th><th>total</th><th>suites</th></tr>
+      <tr><td>new Room()</td><td>גדל, beds=2 ברירת מחדל</td><td>Room() מגדילה את total</td><td>1</td><td>0</td></tr>
+      <tr><td>new Room(4)</td><td>לא גדל</td><td>Room(int) אינה מגדילה</td><td>1</td><td>0</td></tr>
+      <tr><td>new Suite(3, true)</td><td>total גדל ו-beds=3</td><td>base() ואז beds = 3</td><td>2</td><td>1</td></tr>
+      <tr><td>new Suite(false)</td><td>total לא גדל, beds=2</td><td>base(2), ולא this(2, view)</td><td>2</td><td>2</td></tr></table>
+    <div class="two">
+<pre>// in Room
+public Room() : this(2)
+{
+    total++;
+}
+public Room(int beds)
+{
+    this.beds = beds;
+}</pre>
+<pre>// in Suite
+public Suite(int beds, bool view) : base()
+{
+    this.beds = beds;
+    this.view = view;
+    suites++;
+}
+public Suite(bool view) : base(2)
+{
+    this.view = view;
+    suites++;
+}
+public override string ToString()
+{
+    return base.ToString() + " suite " + suites + " view=" + view;
+}</pre>
+    </div>
+    <span class="note">הרעיון הקשה: <code>Suite(3, true)</code> חייבת להגדיל את <code>total</code>, והפעולה היחידה שמגדילה אותו היא <code>Room()</code> (ששמה 2). לכן קוראים ל-<code>base()</code> ואז משנים את <code>beds</code> ל-3, וזה מותר כי <code>beds</code> <code>protected</code>. ואי אפשר ש-<code>Suite(bool)</code> תהיה <code>: this(2, view)</code>: אז <code>total</code> יגדל ל-3. <code>suites</code> <code>private</code> ב-<code>Suite</code> עצמה, ולכן מגדילים אותו בשתי הפעולות. <code>bool</code> מודפס <code>True</code>/<code>False</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">שלוש שכבות: מ-CCC אל AAA <span class="lvl l3">קשה</span> <span class="type">היסק · רב־סעיפית</span></div>
+  <div class="two">
+<pre>public class BBB : AAA
+{
+    protected double rate;
+    public BBB(int x) : base(x, "b")
+    {
+        rate = 1;
+    }
+}
+public class CCC : BBB
+{
+    public CCC() : base(4)
+    {
+    }
+    public override int Score()
+    {
+        return base.Score() + id + (int)rate;
+    }
+    public string Show()
+    {
+        string t = Tag(AAA.prefix.Length);
+        if (Extra(rate))
+            return t;
+        return "";
+    }
+}</pre>
+    <div>
+      המחלקה <code>BBB</code> נתונה <b>במלואה</b> ואסור לשנות אותה.<br>
+      (א) כתבו ב-<code>AAA</code> את התכונות עם מגדירי הגישה, ואת כותרות הפעולות הדרושות כדי שהקוד ב-<code>BBB</code> וב-<code>CCC</code> יהיה תקין.<br>
+      (ב) למה <code>Score()</code> חייבת להיות דווקא ב-<code>AAA</code>, אף ש-<code>CCC</code> יורשת ישירות מ-<code>BBB</code>?<br>
+      (ג) הוספנו ל-<code>BBB</code> את הפעולה הבונה <code>public BBB() { rate = 0; }</code>. מה צריך להוסיף ל-<code>AAA</code>?<br>
+      (ד) אילו <code>rate</code> ב-<code>BBB</code> הייתה תכונה <code>private</code>, האם הקוד ב-<code>CCC</code> היה נשאר תקין?
+    </div>
+  </div>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א)
+<pre>public class AAA
+{
+    protected int id;
+    protected static string prefix;
+    public AAA(int a, string s) {...}
+    public virtual int Score() {...}
+    public string Tag(int n) {...}
+    public bool Extra(double r) {...}
+}</pre>
+    <code>base(x, "b")</code> ב-<code>BBB</code> ← <code>AAA(int, string)</code>. <code>id</code> בשם ← <code>protected</code>, ומחוברת בפעולה <code>int</code> ← <code>int</code>. <code>AAA.prefix.Length</code> ← תכונה <code>static</code> מטיפוס <code>string</code>. <code>Tag(...)</code> מקבל מספר ומושם ב-<code>string</code>. <code>Extra(rate)</code> בתוך <code>if</code> ← <code>bool</code>, ומקבל <code>double</code>.<br>
+    (ב) <code>override</code> צריך פעולה <code>virtual Score()</code> באחת המחלקות העליונות, ו-<code>base.Score()</code> צריך גרסה שקיימת מעל <code>CCC</code>. מכיוון ש-<code>BBB</code> נתונה במלואה ואין בה <code>Score()</code>, הן חייבות להיות ב-<code>AAA</code>, ו-<code>BBB</code> יורשת אותן.<br>
+    (ג) <code>BBB()</code> בלי <code>base(...)</code> קוראת ל-<code>AAA()</code> באופן מרומז ← מוסיפים <code>public AAA() {...}</code>.<br>
+    (ד) לא: <code>rate</code> משמשת בשמה ב-<code>CCC</code> ← שגיאת הידור; לכן היא <code>protected</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מטבעות: מונה שקופץ פעמיים <span class="lvl l4">אתגר</span> <span class="type">כתיבה + נימוק</span></div>
+  <div class="two">
+<pre>public class Coin
+{
+    private static int minted = 0;
+    protected int worth;
+    public Coin() ... {...}
+    public Coin(int worth) ... {...}
+    public override string ToString()
+    {
+        return minted + ":" + worth;
+    }
+}
+public class Gold : Coin
+{
+    public Gold() ... {...}
+    public Gold(int worth) ... {...}
+    public override string ToString()
+    {
+        return "G" + base.ToString();
+    }
+}</pre>
+    <div>
+<pre>Coin c1 = new Coin(5);
+Console.WriteLine(c1);   // 1:5
+Coin c2 = new Coin();
+Console.WriteLine(c2);   // 3:1
+Coin c3 = new Gold(7);
+Console.WriteLine(c3);   // G4:7
+Coin c4 = new Gold();
+Console.WriteLine(c4);   // G6:1</pre>
+      (א) כתבו את ארבע הפעולות הבונות (אל תוסיפו פעולות ותכונות).<br>
+      (ב) מה מדפיסה אחר כך <code>Console.WriteLine(c1);</code>?<br>
+      (ג) תלמיד טוען שאפשר להשלים את הקוד בשורה <code>Coin c5 = new Gold(3);</code> שמדפיסה <code>G6:3</code>. האם זה אפשרי ב<b>כל</b> פתרון נכון של סעיף (א) (בלי משפטי תנאי בתוך הפעולות הבונות)? נמקו.
+    </div>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א)
+    <div class="two">
+<pre>// in Coin
+public Coin() : this(1)
+{
+    minted++;
+}
+public Coin(int worth)
+{
+    this.worth = worth;
+    minted++;
+}</pre>
+<pre>// in Gold
+public Gold() : base()
+{
+}
+public Gold(int worth) : base(worth)
+{
+}</pre>
+    </div>
+    <span class="note">השורה הראשונה: <code>Coin(int)</code> מגדילה את המונה ב-1. השורה השנייה: המונה קפץ מ-1 ל-3, כלומר שתי הגדלות לעצם אחד: <code>Coin()</code> קוראת ל-<code>this(1)</code> (הגדלה) ואז מגדילה פעם שנייה בגופה. <code>Gold(7)</code> הגדיל ב-1 ← <code>base(worth)</code>. <code>Gold()</code> הגדיל ב-2 ו-<code>worth = 1</code> ← <code>base()</code> (ואילו <code>this(1)</code> הייתה עוברת רק דרך <code>Coin(1)</code> ומגדילה ב-1: <code>G5:1</code>).</span><br>
+    (ב) <code>6:5</code> (המונה משותף).<br>
+    (ג) <b>לא אפשרי</b>. משורה 1, <code>Coin(int)</code> חייבת להגדיל את המונה ב-1 בדיוק, ומשורה 2, <code>Coin()</code> מגדילה אותו ב-2. כל עצם <code>Gold</code> עובר בהכרח באחת משתי הפעולות הבונות ב-<code>Coin</code> (הפעולה הבונה של הבסיס מתבצעת תמיד), ו-<code>minted</code> <code>private</code> ולכן <code>Gold</code> אינה יכולה לשנות אותו. לכן <code>new Gold(3)</code> מעלה את המונה ל-7 לפחות, ואי אפשר שיישאר 6. (בפתרון שלנו מודפס <code>G7:3</code>.)
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן שתי שאלות מעקב עם טבלה ריקה (2, 6), שאלת «הקוד תקין או לא תקין?», שאלת שגיאות, 3 שאלות כתיבה בסגנון שאלה 11 א, ו-3 שאלות היסק בסגנון שאלה 11 ג (מהן שאלה רב־סעיפית). כל השאלות חדשות ואינן מהשקפים של השיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B17 אלגוריתמים על מערכים</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b17-array-algorithms.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: אלגוריתמים על מערכים</h1>
+    <div class="sub">שיעור B17 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טבלת מעקב: מונה שעולה ויורד <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(int[] arr, int x)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt;= x)
+            c++;
+        else
+            c--;
+    }
+    return c;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Foo({5, 2, 8, 3, 6}, 5)</code>:
+      <table class="tr"><tr><th>i</th><th>arr[i]</th><th>arr[i] &gt;= x</th><th>c</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td></tr><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr></table>
+      (ב) מתי הפעולה מחזירה 0?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>arr[i]</th><th>arr[i] &gt;= x</th><th>c</th></tr>
+      <tr><td>0</td><td>5</td><td>true</td><td>1</td></tr><tr><td>1</td><td>2</td><td>false</td><td>0</td></tr><tr><td>2</td><td>8</td><td>true</td><td>1</td></tr><tr><td>3</td><td>3</td><td>false</td><td>0</td></tr><tr><td>4</td><td>6</td><td>true</td><td>1</td></tr></table>
+    מחזירה <b>1</b>. (ב) כאשר מספר האיברים ש־<code>&gt;= x</code> שווה למספר האיברים הקטנים מ־<code>x</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">המספר הזוגי הראשון <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה <code>static int IndexOfFirstEven(int[] arr)</code> המחזירה את האינדקס של האיבר הזוגי הראשון במערך, או <code>-1</code> אם אין כזה.
+  <br><span class="note">דוגמאות: <code>{7, 3, 10, 4} ← 2</code> · <code>{1, 5} ← -1</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int IndexOfFirstEven(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 == 0)
+            return i;
+    }
+    return -1;
+}</pre>
+    <span class="note"><code>return -1</code> אחרי הלולאה, לא בתוכה. אנחנו צריכים <code>for</code> (ולא <code>foreach</code>) כי מחזירים את האינדקס.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מילים שמתחילות באות <span class="lvl l1">קל</span> <span class="type">כתיבה · string[]</span></div>
+  כתבו פעולה <code>static int CountStartsWith(string[] words, char c)</code> המחזירה כמה מילים במערך מתחילות בתו <code>c</code> (המילים אינן ריקות). מה היא מחזירה עבור המערכים <code>{"apple", "kiwi", "avocado", "fig", "Apricot"}</code> ו־<code>'a'</code>?
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int CountStartsWith(string[] words, char c)
+{
+    int count = 0;
+    foreach (string w in words)
+    {
+        if (w[0] == c)
+            count++;
+    }
+    return count;
+}</pre>
+    <span class="note">מחזירה <b>2</b> (<code>apple</code> ו־<code>avocado</code>): <code>'A'</code> ו־<code>'a'</code> הם שני תווים שונים.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">המערך אחרי כל סבב <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static void Mmm(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length / 2; i++)
+    {
+        int j = arr.Length - 1 - i;
+        if (arr[i] &gt; arr[j])
+        {
+            int t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+        }
+    }
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Mmm(arr)</code> עבור המערך <code>{9, 3, 5, 1, 4, 2}</code>:
+      <table class="tr"><tr><th>i</th><th>j</th><th>arr[i] &gt; arr[j]</th><th>arr אחרי הסבב</th></tr>
+        <tr><td></td><td></td><td></td><td style="min-width:120px"></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מה הפעולה עושה לכל זוג איברים?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>j</th><th>arr[i] &gt; arr[j]</th><th>arr אחרי הסבב</th></tr>
+      <tr><td>0</td><td>5</td><td>9 &gt; 2 true</td><td>2 3 5 1 4 9</td></tr>
+      <tr><td>1</td><td>4</td><td>3 &gt; 4 false</td><td>2 3 5 1 4 9</td></tr>
+      <tr><td>2</td><td>3</td><td>5 &gt; 1 true</td><td>2 3 1 5 4 9</td></tr></table>
+    (ב) בכל זוג «מקביל» (הראשון עם האחרון, השני עם הלפני אחרון…) מציבים את הקטן בחצי השמאלי ואת הגדול בחצי הימני.
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int Foo(int[] arr)
+{
+    int idx = -1;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 != 0)
+        {
+            if (idx == -1 || arr[i] &gt; arr[idx])
+                idx = i;
+        }
+    }
+    return idx;
+}</pre>
+    <div>(א) מה מחזירה <code>Foo({4, 7, 2, 9, 9, 6})</code>?<br>(ב) <code>Foo({2, 4})</code>?<br>(ג) מהי מטרת הפעולה?<br>(ד) למה <code>idx == -1</code> חייב להופיע ראשון בתנאי, לפני <code>||</code>?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>i = 1</code>: 7 אי־זוגי ו־<code>idx == -1</code> ← <code>idx = 1</code>. <code>i = 3</code>: <code>9 &gt; 7</code> ← <code>idx = 3</code>. <code>i = 4</code>: <code>9 &gt; 9</code> שגוי. מחזירה <b>3</b>. (ב) אין אי־זוגי: <b>-1</b>.
+    (ג) מחזירה את <b>האינדקס של המספר האי־זוגי הגדול ביותר</b> (המופע הראשון שלו), או <code>-1</code> אם אין מספר אי־זוגי.
+    (ד) אם <code>idx == -1</code> נכון, הצד השני לא מחושב, ולכן לא מגיעים ל־<code>arr[-1]</code> שגורם לשגיאת זמן ריצה.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מעל הממוצע <span class="lvl l2">בינוני</span> <span class="type">כתיבה · מערך חדש</span></div>
+  כתבו פעולה <code>static int[] AboveAverage(int[] arr)</code> (המערך אינו ריק) המחזירה מערך <b>חדש</b> ובו האיברים הגדולים ממש מממוצע המערך, בסדרם המקורי. אל תשנו את <code>arr</code>.
+  <br><span class="note">דוגמה: <code>{4, 9, 2, 7, 5}</code> (הממוצע 5.4) <code>← {9, 7}</code> · ו־<code>{6, 6, 6} ←</code> מערך בגודל 0.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int[] AboveAverage(int[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        sum += arr[i];
+    int count = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] * arr.Length &gt; sum)
+            count++;
+    int[] res = new int[count];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] * arr.Length &gt; sum)
+        {
+            res[k] = arr[i];
+            k++;
+        }
+    }
+    return res;
+}</pre>
+    <span class="note"><code>arr[i] &gt; sum / Length</code> בלי שברים נכתב <code>arr[i] * Length &gt; sum</code> (נמנעים מחילוק שלמים). שלושה שלבים: סכום, ספירה לצורך הגודל, מילוי.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את השגיאה ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות · char[]</span></div>
+  <div class="two">
+<pre>// (a) are the letters in alphabetical order?
+static bool IsSortedLetters(char[] letters)
+{
+    for (int i = 0; i &lt; letters.Length; i++)
+        if (letters[i] &gt; letters[i + 1])
+            return false;
+    return true;
+}</pre>
+<pre>// (b) are all elements positive?
+static bool AllPositive(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; 0)
+            return true;
+        else
+            return false;
+    }
+    return true;
+}</pre>
+  </div>
+  (א) מה קורה ב־<code>IsSortedLetters({'a', 'c', 'f'})</code>? ולמה השגיאה לא מופיעה ב־<code>{'d', 'b'}</code>? (ב) מה מחזירה <code>AllPositive({5, -1, 3})</code>? תקנו את שתי הפעולות.
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) ב־<code>i = 2</code> קוראים <code>letters[3]</code>: <code>IndexOutOfRangeException</code>. ב־<code>{'d', 'b'}</code> מחזירים <code>false</code> ב־<code>i = 0</code> לפני שמגיעים לקצה. התיקון: <code>i &lt; letters.Length - 1</code>.<br>
+    (ב) מחזירה <code>True</code> אחרי בדיקת האיבר הראשון בלבד (הנכון <code>False</code>). התיקון: בתוך הלולאה <code>if (arr[i] &lt;= 0) return false;</code> בלבד, ו־<code>return true</code> אחרי הלולאה.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">שמות וציונים <span class="lvl l3">קשה</span> <span class="type">כתיבה (3 פעולות) · string[]</span></div>
+  המערכים <code>names</code> (מטיפוס <code>string[]</code>) ו־<code>scores</code> (מטיפוס <code>int[]</code>) מקבילים: הציון של התלמיד <code>names[i]</code> הוא <code>scores[i]</code>.<br>
+  (א) כתבו <code>static int IndexOfName(string[] names, string name)</code> המחזירה את האינדקס של השם או <code>-1</code>.<br>
+  (ב) כתבו <code>static int ScoreOf(string[] names, int[] scores, string name)</code> המחזירה את הציון של התלמיד או <code>-1</code> אם אינו קיים. השתמשו ב־(א).<br>
+  (ג) כתבו <code>static string[] Passed(string[] names, int[] scores, int limit)</code> המחזירה מערך חדש עם שמות של מי שהציון שלו <code>limit</code> ומעלה.
+  <br><span class="note">דוגמה: <code>names = {"Sara", "Omar", "Lina", "Yousef"}</code>, <code>scores = {82, 55, 91, 60}</code>.</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int IndexOfName(string[] names, string name)
+{
+    for (int i = 0; i &lt; names.Length; i++)
+        if (names[i] == name)
+            return i;
+    return -1;
+}
+static int ScoreOf(string[] names, int[] scores, string name)
+{
+    int i = IndexOfName(names, name);
+    if (i == -1)
+        return -1;
+    return scores[i];
+}
+static string[] Passed(string[] names, int[] scores, int limit)
+{
+    int count = 0;
+    for (int i = 0; i &lt; scores.Length; i++)
+        if (scores[i] &gt;= limit)
+            count++;
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; scores.Length; i++)
+    {
+        if (scores[i] &gt;= limit)
+        {
+            res[k] = names[i];
+            k++;
+        }
+    }
+    return res;
+}</pre>
+    <span class="note">בדוגמה: <code>ScoreOf(…, "Lina") ← 91</code> · <code>ScoreOf(…, "Ahmad") ← -1</code> · <code>Passed(…, 60) ← {"Sara", "Lina", "Yousef"}</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">העברה קדימה <span class="lvl l3">קשה</span> <span class="type">מעקב + כיוון ההזזה</span></div>
+  <div class="two">
+<pre>static void Mmm(int[] arr, int k)
+{
+    int t = arr[k];
+    for (int i = k; i &gt; 0; i--)
+        arr[i] = arr[i - 1];
+    arr[0] = t;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Mmm(arr, 3)</code> עבור המערך <code>{5, 8, 1, 6, 3}</code>:
+      <table class="tr"><tr><th>השלב</th><th>arr</th></tr>
+        <tr><td>t = arr[3]</td><td style="min-width:120px"></td></tr><tr><td>i = 3</td><td></td></tr><tr><td>i = 2</td><td></td></tr><tr><td>i = 1</td><td></td></tr><tr><td>arr[0] = t</td><td></td></tr></table>
+    </div>
+  </div>
+  (ב) מהי מטרת הפעולה? (ג) שינינו את הלולאה ל־<code>for (int i = 1; i &lt;= k; i++) arr[i] = arr[i - 1];</code>. מה יהיה המערך עצמו אחרי הקריאה <code>Mmm(arr, 3)</code>?
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>השלב</th><th>arr</th></tr>
+      <tr><td>t = 6</td><td>5 8 1 6 3</td></tr><tr><td>i = 3</td><td>5 8 1 1 3</td></tr><tr><td>i = 2</td><td>5 8 8 1 3</td></tr><tr><td>i = 1</td><td>5 5 8 1 3</td></tr><tr><td>arr[0] = t</td><td>6 5 8 1 3</td></tr></table>
+    (ב) מעבירה את האיבר שבאינדקס <code>k</code> לתחילת המערך, ומזיזה את האיברים שלפניו תא אחד ימינה (סדרם אינו משתנה).
+    (ג) <code>6 5 5 5 3</code>: סריקה קדימה מעתיקה את <code>arr[0]</code> לכל התאים עד <code>k</code>. הזזה ימינה מחייבת סריקה מהסוף.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מיזוג שני מערכים ממוינים <span class="lvl l4">אתגר</span> <span class="type">כתיבה · שלושה אינדקסים</span></div>
+  המערכים <code>a</code> ו־<code>b</code> ממוינים בסדר עולה. כתבו <code>static int[] Merge(int[] a, int[] b)</code> המחזירה מערך חדש ממוין בסדר עולה ובו כל איברי שני המערכים. אל תשתמשו בשום מיון: סרקו את שני המערכים יחד פעם אחת.
+  <br><span class="note">דוגמה: <code>Merge({1, 4, 9}, {2, 3, 10, 12}) ← {1, 2, 3, 4, 9, 10, 12}</code></span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int[] Merge(int[] a, int[] b)
+{
+    int[] res = new int[a.Length + b.Length];
+    int i = 0, j = 0, k = 0;
+    while (i &lt; a.Length &amp;&amp; j &lt; b.Length)
+    {
+        if (a[i] &lt;= b[j])
+        {
+            res[k] = a[i];
+            i++;
+        }
+        else
+        {
+            res[k] = b[j];
+            j++;
+        }
+        k++;
+    }
+    while (i &lt; a.Length)
+    {
+        res[k] = a[i];
+        i++;
+        k++;
+    }
+    while (j &lt; b.Length)
+    {
+        res[k] = b[j];
+        j++;
+        k++;
+    }
+    return res;
+}</pre>
+    <span class="note">בכל שלב לוקחים את הקטן מבין שני האיברים הנוכחיים. כשאחד המערכים מסתיים מעתיקים את שנשאר מהאחר (רק אחת משתי הלולאות האחרונות פועלת בפועל). בדוגמה: 1, 2, 3, 4, 9 ואז השאר 10, 12.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב (1, 4, 9), שאלה של «מהי מטרת הפעולה», שאלת שגיאות, ומערכי <code>string[]</code> ו־<code>char[]</code> (3, 7, 8). כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

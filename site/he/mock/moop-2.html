@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>בחינת דמה 2 — פרק שני: תכנות מונחה עצמים (שאלון 899271)</title>
+<!--
+  Mock exam, paper 899271, Chapter 2, OOP track (questions 10-12, answer 2 of 3, 25 points each).
+  Format and script copied from site/homework/b07-homework.html.
+  Student view: solutions hidden behind «إظهار الحل»; printing hides them completely.
+  Teacher view: add ?teacher to the URL -> all solutions open and they are printed (answer key).
+  Self-check: tools/verify/mock/moop-2.cs ; compile-error claims: tools/verify/must-fail/moop2-*.cs
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+  /* mock-exam additions */
+  ol.qs{counter-reset:q 9}
+  ol.qs>li{break-inside:auto}
+  .cover{border:2px solid var(--brand);border-radius:10px;padding:10px 16px;margin:0 0 16px;background:#f7f9fd}
+  .cover h2{margin:0 0 6px;font-size:18px;color:var(--brand)}
+  .cover ul{margin:4px 0;padding-inline-start:20px}
+  .part{margin:10px 0 4px}
+  .part>b:first-child{color:var(--brand)}
+  .pts{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;vertical-align:middle}
+  table.key{border-collapse:collapse;font-size:13px;margin:6px 0}
+  table.key th,table.key td{border:1px solid #9aa3b2;padding:2px 8px;text-align:right;vertical-align:top}
+  table.key th{background:#f2f4f8}
+  h4{margin:10px 0 2px;color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מפיקה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>בחינת דמה 2 — פרק שני: תכנות מונחה עצמים (שאלון 899271)</h1>
+    <div class="sub">מסלול תכנות מונחה עצמים (בשפת C#) · שאלות 10–12 · זמן: שעה ו־45 דקות בקירוב · 50 נקודות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+
+<div class="cover">
+  <h2>הוראות</h2>
+  <ul>
+    <li><b>ענו על שתי שאלות מהשאלות 10–12.</b> לכל שאלה 25 נקודות (סה״כ 50 נקודות).</li>
+    <li>הזמן המומלץ: שעה ו־45 דקות בקירוב (כ־50 דקות לכל שאלה, וכמה דקות לבדיקה).</li>
+    <li>כתבו את כל התוכניות בשפת C#. לא תורדנה נקודות אם כתבתם אות גדולה במקום אות קטנה או להפך.</li>
+    <li>בכל שאלה שנדרש בה פלט: אם הקוד אינו תקין, ציינו זאת והסבירו למה.</li>
+    <li>השאלות בשאלון זה מנוסחות בלשון רבים, ובכל זאת על כל תלמידה ותלמיד לענות עליהן באופן אישי.</li>
+  </ul>
+</div>
+
+<ol class="qs">
+
+<!-- ===================================================== Q10 ===================================================== -->
+<li>
+  <div class="qh">אוסף מטבעות: פעולות בונות, static ומחלקת בסיס חסרה <span class="pts">25 נקודות</span> <span class="type">פעולות בונות + פלט</span></div>
+  לפניכם כותרות של שתי המחלקות <code>Coin</code> (מטבע) ו־<code>RareCoin</code> (מטבע נדיר), ותכונותיהן:
+<pre>public class Coin
+{
+    private static int made = 0;
+    protected int id;
+    private int year;
+    protected int value;
+    ****
+}
+
+public class RareCoin : Coin
+{
+    private int copies;
+    ****
+}</pre>
+  <span class="note">הערה: שימו לב – <b>אין</b> פעולות Get ו־Set במחלקות. התכונה <code>id</code> היא מספר סידורי שכל עצם מטיפוס Coin (או ממחלקה יורשת) מקבל כשהוא נוצר:
+  העצם הראשון מקבל 1, השני 2, וכן הלאה. לספירה משתמשים בתכונה <code>made</code>.</span><br>
+  לפניכם המחלקה <code>Tester</code> שמכילה פעולה ראשית:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        Coin[] c = new Coin[6];
+        c[0] = new Coin(1990);
+        c[1] = new Coin(2005, 10);
+        c[2] = new RareCoin(1948);
+        c[3] = new Coin(c[1]);
+        c[4] = new RareCoin(1967, 50);
+        c[5] = new RareCoin(c[2]);
+    }
+}</pre>
+
+  <div class="part"><b>א.</b> <span class="pts">9 נקודות</span> לפניכם תרשים העצמים שנוצרו בעקבות הרצת קטע הקוד.
+    כתבו במחלקות <code>Coin</code> ו־<code>RareCoin</code> את הפעולות הבונות הדרושות כדי לקבל את העצמים שבתרשים.
+    ציינו, לגבי כל אחד מהעצמים, את הפעולה הבונה שיצרה אותו.
+    <span class="note">הערה: אל תוסיפו בסעיף זה פעולות שאינן בונות. מומלץ להשתמש ב־<code>this(...)</code> כדי למנוע שכפול קוד.</span></div>
+  <table class="tr">
+    <tr><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><th>Coin</th><th>Coin</th><th>RareCoin</th><th>Coin</th><th>RareCoin</th><th>RareCoin</th></tr>
+    <tr><td>id = 1<br>year = 1990<br>value = 1</td><td>id = 2<br>year = 2005<br>value = 10</td><td>id = 3<br>year = 1948<br>value = 100<br>copies = 500</td>
+        <td>id = 4<br>year = 2005<br>value = 10</td><td>id = 5<br>year = 1967<br>value = 50<br>copies = 500</td><td>id = 6<br>year = 1948<br>value = 200<br>copies = 1</td></tr>
+  </table>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">8 נקודות</span> נתון קטע קוד תקין (נכתב אחרי ההוראות ב־<code>Main</code>) והפלט שהתקבל בעקבות הרצתו.
+    ממשו את הפעולות <code>ToString</code> ו־<code>Worth</code> ו־<code>Sell</code> במחלקות המתאימות לפי עקרונות התכנות מונחה העצמים,
+    כך שיתקבל הפלט שלפניכם (ממשו רק את הפעולות ההכרחיות).</div>
+  <div class="two">
+<pre>Console.WriteLine(c[0]);           //1
+Console.WriteLine(c[2]);           //2
+Console.WriteLine(c[1].Worth());   //3
+Console.WriteLine(c[4].Worth());   //4
+((RareCoin)c[4]).Sell();           //5
+((RareCoin)c[5]).Sell();           //6
+Console.WriteLine(c[5]);           //7</pre>
+<pre>#1 1990 (1)                        //1
+#3 1948 (100) rare x500            //2
+10                                 //3
+150                                //4
+left 499                           //5
+left 0                             //6
+#6 1948 (200) rare x0              //7</pre>
+  </div>
+  בנוסף, כל אחת משתי ההוראות הבאות <b>אינה תקינה</b> ומפיקה שגיאת הידור:
+<pre>c[4].Sell();
+Coin x = new Coin();</pre>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ג.</b> <span class="pts">8 נקודות</span> לפניכם המחלקה <code>Speaker</code> (רמקול) שיורשת מהמחלקה <code>Device</code> (מכשיר). המחלקה <code>Device</code> חסרה.</div>
+<pre>public class Speaker : Device
+{
+    private int volume;
+    public Speaker(string name, int volume) : base(name)
+    {
+        this.volume = volume;
+        this.battery = 100;
+        made++;
+    }
+    public override string Info()
+    {
+        return base.Info() + ", volume " + this.volume;
+    }
+    public int Play(int minutes)
+    {
+        this.battery = this.battery - Usage(minutes);
+        return this.battery;
+    }
+}</pre>
+  בהרצת קטע הקוד הבא (במחלקה אחרת) מתקבל הפלט שכתוב בהערות:
+<pre>Speaker sp = new Speaker("Mini", 7);
+Console.WriteLine(sp.Info());          // Mini [100%], volume 7
+Console.WriteLine(sp.Play(10));        // 80
+Device d = sp;
+Console.WriteLine(d.Info());           // Mini [80%], volume 7
+Console.WriteLine(Device.GetMade());   // 1</pre>
+  כתבו את המחלקה <code>Device</code> במלואה: הכותרת, התכונות עם הרשאות הגישה המתאימות לפי עקרונות התכנות מונחה העצמים, הפעולה הבונה,
+  וכל פעולה הדרושה כדי שהמחלקה <code>Speaker</code> תעבור הידור ויתקבל הפלט שלמעלה בדיוק. (כל דקת הפעלה צורכת 2% מהסוללה.)
+  <div class="lines" style="--h:189px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א. הפעולות הבונות</h4>
+<pre>public class Coin
+{
+    private static int made = 0;
+    protected int id;
+    private int year;
+    protected int value;
+
+    public Coin(int year) : this(year, 1)                      // c[0]
+    {
+    }
+    public Coin(int year, int value)                           // c[1]
+    {
+        made++;
+        this.id = made;
+        this.year = year;
+        this.value = value;
+    }
+    public Coin(Coin other) : this(other.year, other.value)    // c[3]
+    {
+    }
+}
+
+public class RareCoin : Coin
+{
+    private int copies;
+
+    public RareCoin(int year) : base(year, 100)                // c[2]
+    {
+        this.copies = 500;
+    }
+    public RareCoin(int year, int value) : base(year, value)   // c[4]
+    {
+        this.copies = 500;
+    }
+    public RareCoin(Coin other) : base(other)                  // c[5]
+    {
+        this.value = this.value * 2;
+        this.copies = 1;
+    }
+}</pre>
+    <ul class="note">
+      <li><code>made++</code> נכתב בפעולה בונה אחת בלבד (Coin(int, int)), וכל שאר הפעולות מגיעות אליה באמצעות <code>this(...)</code> או <code>base(...)</code>,
+        ולכן כל עצם מגדיל את המונה פעם אחת בדיוק. (אילו כתבנו <code>made++</code> גם ב־Coin(int) יחד עם <code>this(year, 1)</code> המונה היה גדל פעמיים.)</li>
+      <li>הפעולה הבונה המעתיקה <code>Coin(Coin other)</code> נותנת מספר <b>חדש</b> (c[3] קיבל id = 4) ואינה מעתיקה את id.</li>
+      <li><code>year</code> פרטית ב־Coin, ולכן RareCoin מעבירה אותה באמצעות <code>base(...)</code>; <code>value</code> מוגנת (protected) ולכן אפשר לשנות אותה ב־RareCoin.</li>
+      <li>מתקבל כל פתרון שמפיק את התרשים (למשל <code>value + 100</code> במקום <code>value * 2</code> ב־c[5]).</li>
+    </ul>
+
+    <h4>ב. הפעולות</h4>
+<pre>// במחלקה Coin
+public override string ToString()
+{
+    return "#" + this.id + " " + this.year + " (" + this.value + ")";
+}
+public virtual int Worth()
+{
+    return this.value;
+}
+
+// במחלקה RareCoin
+public override string ToString()
+{
+    return base.ToString() + " rare x" + this.copies;
+}
+public override int Worth()
+{
+    return this.value * 3;
+}
+public void Sell()
+{
+    this.copies--;
+    Console.WriteLine("left " + this.copies);
+}</pre>
+    <ul class="note">
+      <li>שורה //4: <code>c[4]</code> היא הפניה מטיפוס Coin לעצם RareCoin, והפלט 150 (ולא 50), ולכן <code>Worth</code> צריכה להיות <code>virtual</code> ב־Coin ו־<code>override</code> ב־RareCoin.</li>
+      <li><code>c[4].Sell();</code> אינה תקינה ← <code>Sell</code> רק ב־RareCoin (ולא ב־Coin).</li>
+      <li><code>Coin x = new Coin();</code> אינה תקינה ← אסור להוסיף ב־Coin פעולה בונה בלי פרמטרים.</li>
+    </ul>
+
+    <h4>ג. המחלקה Device</h4>
+<pre>public class Device
+{
+    private string name;
+    protected int battery;
+    protected static int made = 0;
+
+    public Device(string name)
+    {
+        this.name = name;
+        this.battery = 0;
+    }
+    public virtual string Info()
+    {
+        return this.name + " [" + this.battery + "%]";
+    }
+    protected int Usage(int minutes)
+    {
+        return minutes * 2;
+    }
+    public static int GetMade()
+    {
+        return made;
+    }
+}</pre>
+    <ul class="note">
+      <li><code>battery</code> מוגנת (protected) כי Speaker קוראת אותה ומשנה אותה; <code>name</code> אינה בשימוש ב־Speaker ולכן היא פרטית (private).</li>
+      <li><code>made</code> בשימוש ב־Speaker בלי עצם ונקראת באמצעות <code>Device.GetMade()</code> ← התכונה <code>static</code> מוגנת, ו־<code>GetMade</code> היא פעולה <code>public static</code>.</li>
+      <li>הפעולה הבונה <code>Device(string)</code> <b>אינה</b> מגדילה את <code>made</code> (אחרת היה מודפס 2 במקום 1).</li>
+      <li><code>Info</code> צריכה להיות <code>virtual</code> (כי Speaker כותבת את <code>override</code>), ו־<code>d.Info()</code> מבצעת את הגרסה של Speaker לפי טיפוס העצם.</li>
+      <li><code>Usage</code> מחזירה int ומקבלת int; מספיק <code>protected</code> (מתקבל <code>public</code>).</li>
+    </ul>
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (9)</td><td>שש פעולות בונות × 1 = 6 · id סידורי: made++ פעם אחת לכל עצם 2 · קישור העצמים לפעולות 1</td></tr>
+      <tr><td>ב (8)</td><td>ToString בשתי המחלקות (עם base.ToString()) 3 · Worth: virtual/override וערך נכון 3 · Sell ב־RareCoin בלבד 2</td></tr>
+      <tr><td>ג (8)</td><td>כותרת המחלקה + name/battery עם הרשאות נכונות 2 · made מוגנת static + GetMade static 2 · הפעולה הבונה (בלי made++) 1 · Info וירטואלית בצורה הנכונה 2 · Usage 1</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q11 ===================================================== -->
+<li>
+  <div class="qh">מאפייה: תכנון היררכיה <span class="pts">25 נקודות</span> <span class="type">תכנון</span></div>
+  מאפייה בנתה מערכת לניהול הזמנות של לקוחות, ובה המחלקות האלה:
+  <code>Product</code>, <code>Bread</code>, <code>Cake</code>, <code>BirthdayCake</code>, <code>CookieBox</code>, <code>Order</code>.<br>
+  לפניכם פירוט התכונות של המחלקות:
+  <div class="two">
+    <div>
+      ✸ <b>Product</b> – מוצר. תכונות המחלקה:
+      <ul>
+        <li><code>code</code> – קוד המוצר, מטיפוס שלם</li>
+        <li><code>price</code> – המחיר, מטיפוס שלם</li>
+      </ul>
+      ✸ <b>Bread</b> – לחם. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>price</code> (כמו ב־Product)</li>
+        <li><code>weight</code> – המשקל בקילוגרמים, מטיפוס ממשי</li>
+      </ul>
+      ✸ <b>CookieBox</b> – קופסת עוגיות. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>price</code> (כמו ב־Product)</li>
+        <li><code>pieces</code> – מספר החתיכות, מטיפוס שלם</li>
+      </ul>
+    </div>
+    <div>
+      ✸ <b>Cake</b> – עוגה. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>price</code> (כמו ב־Product)</li>
+        <li><code>layers</code> – מספר השכבות, מטיפוס שלם</li>
+        <li><code>hasCream</code> – האם יש בה קרם, מטיפוס בוליאני</li>
+      </ul>
+      ✸ <b>BirthdayCake</b> – עוגת יום הולדת. תכונות המחלקה:
+      <ul>
+        <li><code>code</code>, <code>price</code>, <code>layers</code>, <code>hasCream</code> (כמו ב־Cake)</li>
+        <li><code>name</code> – השם הכתוב על העוגה, מטיפוס מחרוזת</li>
+        <li><code>candles</code> – מספר הנרות, מטיפוס שלם</li>
+      </ul>
+      ✸ <b>Order</b> – הזמנה. תכונות המחלקה:
+      <ul>
+        <li><code>products</code> – מערך מטיפוס <code>Product</code> בגודל 50</li>
+        <li><code>count</code> – כמות המוצרים במערך</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="part"><b>א.</b> (1) <span class="pts">3 נקודות</span> שרטטו תרשים היררכי שמתאר את הקשר בין מחלקות המערכת.
+    יש לציין הורשה באמצעות חץ, והכלה בדרך אחרת.</div>
+  <div class="part">(2) <span class="pts">6 נקודות</span> כתבו את כותרות המחלקות ותכונותיהן לפי עקרונות התכנות מונחה העצמים.
+    הניחו שפעולות Get ו־Set קיימות לכל תכונות המחלקות, ואין צורך לממש אותן.</div>
+  <div class="part">(3) <span class="pts">4 נקודות</span> נתונה כותרת הפעולה הבונה של המחלקה <code>Cake</code> (אין צורך לממש אותה):
+<pre>public Cake(int code, int price, int layers, bool hasCream)</pre>
+    ממשו את הפעולה הבונה של המחלקה <code>BirthdayCake</code>. בכל עוגת יום הולדת יש קרם, ומספר הנרות בהתחלה הוא 0.
+<pre>public BirthdayCake(int code, int price, int layers, string name)</pre></div>
+  <div class="lines" style="--h:189px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">6 נקודות</span> במחלקה <code>Order</code> המוצרים נשמרים מתחילת המערך ברצף, אבל ייתכן שהמערך אינו מלא עד הסוף.
+    הניחו שבמחלקה <code>Order</code> יש פעולה <code>Add(Product p)</code> שמוסיפה מוצר לסוף המערך, ואין צורך לממש אותה.<br>
+    כתבו פעולה פנימית במחלקה <code>Order</code>:
+<pre>public BirthdayCake MostCandles()</pre>
+    הפעולה מחזירה הפניה לעוגת יום ההולדת שיש בה הכי הרבה נרות בהזמנה (אם יש כמה עוגות כאלה, מוחזרת הראשונה מביניהן).
+    אם אין בהזמנה אף עוגת יום הולדת, הפעולה מחזירה <code>null</code>.</div>
+  <div class="lines" style="--h:162px"></div>
+
+  <div class="part"><b>ג.</b> <span class="pts">6 נקודות</span> כתבו פעולה פנימית במחלקה <code>Order</code>:
+<pre>public int RemoveLightBreads(double minWeight)</pre>
+    הפעולה מוחקת מההזמנה כל לחם שמשקלו קטן מ־<code>minWeight</code>, ומחזירה את מספר המוצרים שנמחקו.
+    אחרי המחיקה המוצרים האחרים צריכים להישאר מתחילת המערך ברצף, <b>באותו סדר שלהם</b>, ו־<code>count</code> צריך להתעדכן.<br>
+    <span class="note">דוגמה: בהזמנה (לפי הסדר): Bread(1, 0.5 ק״ג), BirthdayCake(2, 7 נרות), Cake(3), Bread(4, 1.0 ק״ג), BirthdayCake(5, 9 נרות), CookieBox(6), Bread(7, 0.4 ק״ג)
+    (המספר = הקוד). <code>MostCandles()</code> מחזירה את העוגה בעלת הקוד 5. <code>RemoveLightBreads(0.75)</code> מחזירה 2, ונשארים הקודים 2, 3, 4, 5, 6 ו־count = 5.</span></div>
+  <div class="lines" style="--h:162px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א (1). התרשים ההיררכי</h4>
+<pre>                  Product  ◇────────── Order      (הכלה: Order מכילה מערך Product)
+              ↗      ↑      ↖
+         Bread      Cake     CookieBox
+                     ↑
+               BirthdayCake</pre>
+
+    <h4>א (2). כותרות המחלקות ותכונותיהן</h4>
+<pre>public class Product
+{
+    protected int code;
+    protected int price;
+}
+public class Bread : Product
+{
+    private double weight;
+}
+public class Cake : Product
+{
+    protected int layers;
+    protected bool hasCream;
+}
+public class BirthdayCake : Cake
+{
+    private string name;
+    private int candles;
+}
+public class CookieBox : Product
+{
+    private int pieces;
+}
+public class Order
+{
+    private Product[] products;   // new Product[50]
+    private int count;
+}</pre>
+
+    <h4>א (3). הפעולה הבונה</h4>
+<pre>public BirthdayCake(int code, int price, int layers, string name)
+    : base(code, price, layers, true)
+{
+    this.name = name;
+    this.candles = 0;
+}</pre>
+
+    <h4>ב. MostCandles</h4>
+<pre>public BirthdayCake MostCandles()
+{
+    BirthdayCake best = null;
+    for (int i = 0; i &lt; this.count; i++)
+    {
+        if (this.products[i] is BirthdayCake)
+        {
+            BirthdayCake b = (BirthdayCake)this.products[i];
+            if (best == null || b.GetCandles() &gt; best.GetCandles())
+                best = b;
+        }
+    }
+    return best;
+}</pre>
+    <span class="note">ההשוואה <code>&gt;</code> (ולא <code>&gt;=</code>) שומרת את העוגה הראשונה בשוויון. אי אפשר להתחיל ב־<code>products[0]</code> כי ייתכן שהוא אינו עוגת יום הולדת.</span>
+
+    <h4>ג. RemoveLightBreads</h4>
+<pre>public int RemoveLightBreads(double minWeight)
+{
+    int j = 0;                 // המקום הבא למוצר שנשאר
+    int removed = 0;
+    for (int i = 0; i &lt; this.count; i++)
+    {
+        if (this.products[i] is Bread &amp;&amp; ((Bread)this.products[i]).GetWeight() &lt; minWeight)
+        {
+            removed++;
+        }
+        else
+        {
+            this.products[j] = this.products[i];
+            j++;
+        }
+    }
+    for (int i = j; i &lt; this.count; i++)
+        this.products[i] = null;
+    this.count = j;
+    return removed;
+}</pre>
+    <span class="note">בזכות <code>&amp;&amp;</code> ההמרה <code>(Bread)</code> מתבצעת רק אם המוצר הוא לחם. מתקבל גם פתרון עם הזזה שמאלה בכל מחיקה (תוך שימת לב לא לדלג על התא הבא).</span>
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (1) (3)</td><td>BirthdayCake ← Cake ← Product, Bread ו־CookieBox ← Product 2 · הכלה Order–Product 1</td></tr>
+      <tr><td>א (2) (6)</td><td>כותרות נכונות 2 · תכונות בלי לחזור על המורש 2 · טיפוסים והרשאות גישה 1 · Order 1</td></tr>
+      <tr><td>א (3) (4)</td><td><code>: base(code, price, layers, true)</code> 2 · name 1 · candles = 0 1</td></tr>
+      <tr><td>ב (6)</td><td>מעבר על count תאים 1 · is + המרה 2 · מציאת הגדולה ביותר (הראשונה בשוויון) 2 · null אם אין 1</td></tr>
+      <tr><td>ג (6)</td><td>תנאי הלחם הקל עם המרה בטוחה 2 · דחיסת המערך תוך שמירת הסדר 2 · עדכון count 1 · החזרת המספר 1</td></tr>
+    </table>
+  </details>
+</li>
+
+<!-- ===================================================== Q12 ===================================================== -->
+<li>
+  <div class="qh">מעקב: המחלקות R, S, T, U <span class="pts">25 נקודות</span> <span class="type">מעקב</span></div>
+  לפניכם המחלקות <code>R</code>, <code>S</code>, <code>T</code>, <code>U</code>:
+  <div class="two">
+<pre>public class R
+{
+    protected int val;
+    private static int total = 0;
+    public R(int v)
+    {
+        this.val = v;
+        total = total + v;
+        Console.WriteLine("R " + total);
+    }
+    public int GetVal()
+    {
+        return this.val;
+    }
+    public virtual int Calc(int k)
+    {
+        return this.val + k;
+    }
+    public virtual string Who(S s)
+    {
+        return "R-S";
+    }
+    public override string ToString()
+    {
+        return "R" + this.val;
+    }
+}
+--------------------------------------
+public class U : R
+{
+    public U() : base(10)
+    {
+        Console.WriteLine("U " + this.Calc(1));
+    }
+    public override int Calc(int k)
+    {
+        return this.val - k;
+    }
+}</pre>
+<pre>public class S : R
+{
+    public S(int v) : base(v * 2)
+    {
+    }
+    public string Who(R r)
+    {
+        return "S-R";
+    }
+    public override string Who(S s)
+    {
+        return "S-S";
+    }
+    public override int Calc(int k)
+    {
+        return base.Calc(k) * 2;
+    }
+}
+--------------------------------------
+public class T : S
+{
+    public T() : base(3)
+    {
+        this.val = this.val + 1;
+    }
+    public override string ToString()
+    {
+        return "T" + base.ToString();
+    }
+    public override string Who(S s)
+    {
+        return "T-S";
+    }
+}</pre>
+  </div>
+  נתונה המחלקה <code>Tester</code>:
+<pre>public class Tester
+{
+    public static void Main(string[] args)
+    {
+        R r1 = new R(4);
+        R r2 = new S(1);
+        S s1 = new T();
+        R r3 = new T();
+        R r4 = new U();
+        S s2 = new S(5);
+        // ***
+    }
+}</pre>
+  <div class="part"><b>א.</b> <span class="pts">10 נקודות</span> הציגו את העצמים שנוצרו בפעולה <code>Main</code> (טיפוס העצם, טיפוס ההפניה וערכי התכונות), וכתבו את הפלט של הפעולה.</div>
+  <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>val</th></tr>
+    <tr><td>r1</td><td></td><td></td><td></td></tr><tr><td>r2</td><td></td><td></td><td></td></tr><tr><td>s1</td><td></td><td></td><td></td></tr>
+    <tr><td>r3</td><td></td><td></td><td></td></tr><tr><td>r4</td><td></td><td></td><td></td></tr><tr><td>s2</td><td></td><td></td><td></td></tr></table>
+  <div class="lines" style="--h:135px"></div>
+
+  <div class="part"><b>ב.</b> <span class="pts">15 נקודות</span> הציבו כל אחת מההוראות 1–10 הבאות בפעולה <code>Main</code> במקום שצוין למעלה במקום <code>// ***</code>.
+    כתבו במחברת את מספר ההוראה, וציינו אם הקוד המתקבל תקין או לא תקין. אם הקוד תקין – כתבו את הפלט. אם הקוד אינו תקין, הסבירו למה
+    (שגיאת הידור או שגיאה בזמן ריצה).<br>
+    <span class="note">שימו לב: אין קשר בין ההוראות הבאות. ההוראות אינן תלויות זו בזו.</span></div>
+<pre>1.  Console.WriteLine(r1);
+2.  Console.WriteLine(s1);
+3.  Console.WriteLine(r2.Calc(3));
+4.  Console.WriteLine(r3.Calc(1));
+5.  Console.WriteLine(s2.Who(s1));
+6.  Console.WriteLine(r3.Who(s2));
+7.  Console.WriteLine(r2.Who(r1));
+8.  Console.WriteLine(((S)r3).Who((S)r2));
+9.  Console.WriteLine(((S)r4).Calc(2));
+10. U u1 = (U)s1;</pre>
+  <div class="lines" style="--h:216px"></div>
+
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <h4>א. מעקב אחר יצירת העצמים</h4>
+    <ul>
+      <li><code>new R(4)</code>: val=4, total=4.</li>
+      <li><code>new S(1)</code>: <code>base(2)</code>: val=2, total=6.</li>
+      <li><code>new T()</code>: <code>base(3)</code> ← S(3) ← <code>base(6)</code>: val=6, total=12; ואז גוף T(): val=7.</li>
+      <li><code>new T()</code>: total=18, val=7.</li>
+      <li><code>new U()</code>: <code>base(10)</code>: val=10, total=28; ואז <code>this.Calc(1)</code> וירטואלית ← U.Calc: 10 − 1 = 9.</li>
+      <li><code>new S(5)</code>: <code>base(10)</code>: val=10, total=38.</li>
+    </ul>
+    <div class="two">
+      <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>val</th></tr>
+        <tr><td>r1</td><td>R</td><td>R</td><td>4</td></tr><tr><td>r2</td><td>R</td><td>S</td><td>2</td></tr><tr><td>s1</td><td>S</td><td>T</td><td>7</td></tr>
+        <tr><td>r3</td><td>R</td><td>T</td><td>7</td></tr><tr><td>r4</td><td>R</td><td>U</td><td>10</td></tr><tr><td>s2</td><td>S</td><td>S</td><td>10</td></tr></table>
+<pre>R 4
+R 6
+R 12
+R 18
+R 28
+U 9
+R 38</pre>
+    </div>
+    <span class="note">total היא תכונה <code>static</code> אחת משותפת לכל העצמים, ולכן כל שורה «R …» מדפיסה את הסכום המצטבר.</span>
+
+    <h4>ב. ההוראות 1–10</h4>
+    <span class="note">הכלל: (1) בהידור בוחרים את הפעולה לפי <b>טיפוס ההפניה</b> וטיפוסי ההפניה של הפרמטרים; אם במחלקה של טיפוס ההפניה עצמה יש פעולה מוצהרת בה (שאינה override) ומתאימה, לא מסתכלים על פעולות מחלקת הבסיס
+    (ופעולת override נחשבת שייכת למחלקה שהצהירה על <code>virtual</code>). (2) בזמן ריצה: אם הפעולה שנבחרה <code>virtual</code> מתבצעת הגרסה שלה לפי <b>טיפוס העצם</b>.</span>
+    <table class="key">
+      <tr><th>#</th><th>תקין?</th><th>פלט / הסבר</th></tr>
+      <tr><td>1</td><td>תקין</td><td><b>R4</b> — ToString של העצם R.</td></tr>
+      <tr><td>2</td><td>תקין</td><td><b>TR7</b> — ToString של העצם T: <code>"T" + base.ToString()</code>; S אינה דורסת את ToString, ולכן base היא הגרסה של R: "R7".</td></tr>
+      <tr><td>3</td><td>תקין</td><td><b>10</b> — Calc וירטואלית, העצם S ← S.Calc: (2 + 3) · 2.</td></tr>
+      <tr><td>4</td><td>תקין</td><td><b>16</b> — העצם T, ואין בו Calc חדשה ← הגרסה של S: (7 + 1) · 2.</td></tr>
+      <tr><td>5</td><td>תקין</td><td><b>S-R</b> — טיפוס ההפניה S, ויש בה הפעולה המוצהרת Who(R) המתאימה (s1 מטיפוס S הוא גם R) ← נבחרת, ולא מסתכלים על Who(S) (ששייכת ל־R). Who(R) אינה virtual.</td></tr>
+      <tr><td>6</td><td>תקין</td><td><b>T-S</b> — טיפוס ההפניה R מכיר רק את Who(S) הוירטואלית; העצם T ← T.Who(S).</td></tr>
+      <tr><td>7</td><td>לא תקין</td><td>שגיאת הידור: ב־R יש רק Who(S), והפרמטר r1 מטיפוס R אינו מומר אוטומטית ל־S.</td></tr>
+      <tr><td>8</td><td>תקין</td><td><b>S-R</b> — שתי ההמרות מצליחות (העצם T הוא S, והעצם S הוא S). טיפוס ההפניה S ← Who(R) המוצהרת ב־S, אף על פי שבעצם T יש T.Who(S).</td></tr>
+      <tr><td>9</td><td>לא תקין</td><td>עובר הידור (S יורשת מ־R), אבל בזמן ריצה מתקבלת שגיאה <code>InvalidCastException</code>: העצם ש־r4 מצביע עליו מטיפוס U ולא S.</td></tr>
+      <tr><td>10</td><td>לא תקין</td><td>שגיאת הידור: U ו־S הן מחלקות בשני ענפים שונים (אין ביניהן יחס הורשה), ולכן אי אפשר להמיר מ־S ל־U.</td></tr>
+    </table>
+
+    <h4>מפתח הערכה (25)</h4>
+    <table class="key">
+      <tr><th>סעיף</th><th>חלוקת הנקודות</th></tr>
+      <tr><td>א (10)</td><td>טבלת העצמים: 6 שורות × 0.5 לטיפוסי ההפניה/העצם + 6 × 0.5 לערכי val = 6 · הפלט המלא לפי הסדר (ובו "U 9") 4</td></tr>
+      <tr><td>ב (15)</td><td>1.5 לכל הוראה: תקין/לא תקין 0.5 + הפלט הנכון או ההסבר הנכון 1. בהוראה 9 צריך לציין שזו שגיאה בזמן ריצה; בהוראה 10 שזו שגיאת הידור.</td></tr>
+    </table>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום: שאלה 10 — פעולות בונות עם this(...) ומונה static, ToString ופעולה וירטואלית, כתיבת מחלקת בסיס חסרה ממחלקה יורשת · שאלה 11 — תכנון היררכיה (הורשה והכלה), פעולה בונה, is והמרה, מחיקה ממערך תוך שמירת הסדר · שאלה 12 — מעקב: static, פעולה וירטואלית בתוך פעולה בונה, base.ToString(), העמסה ודריסה, המרות מפורשות.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>יישום: מחסנית ותור בשרשרת חוליות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="13">
+<meta name="lesson:id" content="D13">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="יישום על שרשרת החוליות: מימוש המחסנית (top) והתור (head ו-tail) בעזרת חוליות, מעקב אחריהם, שגיאות של תור ריק, והשוואת כל המימושים למערך ולחוליות מבחינת יעילות.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>יישום: מחסנית ותור בשרשרת חוליות</h1>
+  <div class="sub">אחרי שלמדנו את החוליה <span class="en">Node</span>: מימוש חדש למחסנית ולתור בלי הגבלת קיבולת</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D13</span></div>
+</section>
+
+<section class="slide">
+  <h2>חזרנו למחסנית ולתור... למה?</h2>
+  <div class="flow">
+    <div class="st">מחסנית ותור במערך<small>D09</small></div><div class="ar">←</div>
+    <div class="st">שרשרת החוליות <span class="en">Node</span><small>D10–D12</small></div><div class="ar">←</div>
+    <div class="st cur">מחברים את השניים<small>D13: היום</small></div>
+  </div>
+  <p class="fragment">ב-D09 כתבנו את המחסנית והתור <b>במערך</b> וראינו את מגבלותיו. מאז למדנו כלי חדש: <b>שרשרת החוליות</b>. היום מיישמים את מה שלמדנו: <b>אותו ממשק</b>, והמימוש בעזרת חוליות.</p>
+  <div class="callout fragment"><b class="h">ובבחינה</b>לעיתים קרובות נותנים מחלקה שהתכונה שלה היא שרשרת חוליות (<code class="i">head</code>, לפעמים <code class="i">tail</code>), ומבקשים לכתוב בה פעולה, כמו הפעולה <code class="i">Remove(n, pr)</code> בבחינת קיץ 2025. השיעור הזה הוא אימון ישיר בכך.</div>
+</section>
+
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">מימוש <span class="term">מחסנית<span class="en">Stack</span></span> בעזרת שרשרת חוליות: הפסגה = ראש השרשרת <code class="i">top</code>.</li>
+    <li class="fragment">מימוש <span class="term">תור<span class="en">Queue</span></span> בעזרת שרשרת חוליות עם שתי הפניות <code class="i">head</code> ו-<code class="i">tail</code>, כולל המקרה של תור ריק.</li>
+    <li class="fragment">מעקב אחר השרשרת אחרי כל פעולה וציורה, כמו בבחינה.</li>
+    <li class="fragment">השוואת <b>כל</b> המימושים (מערך מול חוליות) מבחינת יעילות, וכתיבת פעולות נוספות על מחלקה נתונה.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>תזכורת מ-D09: הממשק, המימוש ומגבלות המערך</h2>
+  <div class="flow">
+    <div class="st">התוכנית שלנו<small>קוראת ל-Push / Pop</small></div><div class="ar">←</div>
+    <div class="st cur">הממשק<small>Interface: שמות הפעולות ומה הן עושות</small></div><div class="ar">←</div>
+    <div class="st">המימוש<small>Implementation: מערך? חוליות?</small></div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><b>הממשק</b> קבוע: <code class="i">IsEmpty / Push / Pop / Top</code> למחסנית, ו-<code class="i">IsEmpty / Insert / Remove / Head</code> לתור. <b>המימוש</b> משתנה בלי שהתוכנית תבחין בכך.</li>
+    <li class="fragment">מחסנית במערך: <code class="i">data</code> ו-<code class="i">count</code>, כל הפעולות <b class="en">O(1)</b>, אבל <b>הקיבולת קבועה</b>: כשהמערך מתמלא יש חריגה, או שיוצרים מערך גדול יותר ומעתיקים את כל האיברים בסיבוכיות <b class="en">O(n)</b> באותה פעם.</li>
+    <li class="fragment">תור במערך: ההזזה הנאיבית <b class="en">O(n)</b> לכל <code class="i">Remove</code>; התור המעגלי <b class="en">O(1)</b> אבל עדיין מוגבל בקיבולת.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">השאלה</b>האם אפשר מבנה שגדל איבר אחר איבר, בלי קיבולת, בלי העתקה ובלי הזזה? כן: שרשרת החוליות.</div>
+</section>
+
+<section class="slide">
+  <h2>תזכורת: החוליה <span class="en">Node&lt;T&gt;</span></h2>
+  <div class="cols">
+    <div>
+      <table class="cmp small">
+        <tr><th>הפעולה</th><th>מה עושים</th></tr>
+        <tr><td class="ltr">new Node&lt;int&gt;(v)</td><td>חוליה שערכה <code class="i">v</code> והבאה אחריה <code class="i">null</code></td></tr>
+        <tr><td class="ltr">new Node&lt;int&gt;(v, nxt)</td><td>חוליה שערכה <code class="i">v</code> והבאה אחריה <code class="i">nxt</code></td></tr>
+        <tr><td class="ltr">GetValue()</td><td>ערך החוליה</td></tr>
+        <tr><td class="ltr">GetNext() / SetNext(n)</td><td>קריאה / שינוי של ההפניה לחוליה הבאה</td></tr>
+        <tr><td class="ltr">HasNext()</td><td>האם יש חוליה באה?</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="small muted ltr">Node&lt;int&gt; lst = new Node&lt;int&gt;(4);</div>
+      <div data-list="4" data-name="lst"></div>
+      <div class="small muted ltr fragment">lst = new Node&lt;int&gt;(7, lst);</div>
+      <div data-list="7>4" data-name="lst" data-hl="0" class="fragment"></div>
+      <p class="small fragment">ההוספה <b>בתחילת</b> השרשרת היא שורה אחת וללא סריקה: <b class="en">O(1)</b>. זה הרעיון שעליו נבנה את המחסנית.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>המחסנית באמצעות שרשרת חוליות</h2>
+</section>
+
+<section class="slide">
+  <h2>הרעיון: הפסגה = ראש השרשרת</h2>
+  <p class="small">אין צורך בקיבולת מוגדרת: כל איבר חדש הוא חוליה חדשה. התכונה היחידה <code class="i">top</code> (הפניה לחוליה העליונה).<code class="i">Push(9)</code> מוסיפה חוליה <b>בהתחלה</b>:</p>
+  <div class="small muted">לפני</div>
+  <div data-list="1>7>4" data-name="top"></div>
+  <div class="small muted fragment ltr">top = new Node&lt;int&gt;(9, top);</div>
+  <div data-list="9>1>7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">למה ההתחלה?</b>הוספה בהתחלה בלי סריקה: <b class="en">O(1)</b>. הוספה בסוף דורשת סריקה של כל השרשרת: <b class="en">O(n)</b>.</div>
+</section>
+
+<section class="slide">
+  <h2>המחלקה <span class="en">ListStack</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="3|4|5|6|7-12" data-caps="תכונה אחת: הפניה לחוליה העליונה (null = ריקה)|המחסנית ריקה אם אין חוליה|חוליה חדשה מצביעה על הישנה והופכת לפסגה|הפסגה: ערך החוליה הראשונה|שומרים את הערך, עוברים לחוליה הבאה ומחזירים את מה ששמרנו">
+class ListStack
+{
+    private Node&lt;int&gt; top;
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+    public int Top() { return top.GetValue(); }
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout warn"><b class="h">לא משנים את הסדר ב-<code class="i">Pop</code></b>אילו כתבנו קודם <code class="i">top = top.GetNext()</code>, הערך שרוצים להחזיר היה אובד.</div>
+      <p class="small fragment">מה קורה ל-<code class="i">top == null</code> ב-<code class="i">Top()</code>? <code class="i">NullReferenceException</code> (המחסנית ריקה). וגם המחסנית המוכנה אינה מרשה <code class="i">Top</code> על מחסנית ריקה, ולכן תמיד מניחים שבדקנו <code class="i">IsEmpty()</code> לפניה.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מעקב: <span class="en">ListStack</span></h2>
+  <div class="small muted ltr">Push(4)  Push(7)  Push(1)</div>
+  <div data-list="1>7>4" data-name="top" data-hl="0"></div>
+  <div class="small muted fragment ltr">Pop()  ⇒  returns 1</div>
+  <div data-list="7>4" data-name="top" data-hl="0" class="fragment"></div>
+  <div class="small muted fragment ltr">Push(9)</div>
+  <div data-list="9>7>4" data-name="top" data-hl="0" class="fragment"></div>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>התור באמצעות שרשרת חוליות</h2>
+</section>
+
+<section class="slide">
+  <h2>התור צריך שתי הפניות: <span class="en">head</span> ו-<span class="en">tail</span></h2>
+  <div data-list="5>8>2" data-name="head" data-tags="0:head,2:tail"></div>
+  <ul>
+    <li class="fragment"><code class="i">Remove</code> מההתחלה: <code class="i">head = head.GetNext()</code> — קל.</li>
+    <li class="fragment"><code class="i">Insert</code> ב<b>סוף</b>: אילו שמרנו רק את <code class="i">head</code> היינו נאלצים לסרוק את השרשרת בכל פעם: <b class="en">O(n)</b>.</li>
+    <li class="fragment">לכן שומרים גם את <code class="i">tail</code> = הפניה ל<b>חוליה האחרונה</b>: <code class="i">tail.SetNext(n); tail = n;</code> וההוספה הופכת ל-<b class="en">O(1)</b>.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>המחלקה <span class="en">ListQueue</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs lnum" data-walk="3|4|5-9|10|11-17">
+class ListQueue
+{
+    private Node&lt;int&gt; head, tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (head == null) { head = n; tail = n; }
+        else { tail.SetNext(n); tail = n; }
+    }
+    public int Head() { return head.GetValue(); }
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">שלושה מצבים</b>ריק ← יש בו חוליה אחת ← יש בו כמה חוליות. ודאו שכל פעולה עובדת בשלושתם.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>מעקב: <span class="en">ListQueue</span></h2>
+  <table class="trace sm">
+    <tr><th>הפעולה</th><th>השרשרת מ-head</th><th>tail</th><th>מחזירה</th></tr>
+    <tr><td class="ltr">(new)</td><td class="ltr">null</td><td class="ltr">null</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(5)</td><td class="ltr chg">5</td><td class="chg">5</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(8)</td><td class="ltr">5 → 8</td><td class="chg">8</td><td>–</td></tr>
+    <tr><td class="ltr">Insert(2)</td><td class="ltr">5 → 8 → 2</td><td class="chg">2</td><td>–</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">8 → 2</td><td>2</td><td class="ltr">5</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">2</td><td>2</td><td class="ltr">8</td></tr>
+    <tr><td class="ltr">Remove()</td><td class="ltr chg">null</td><td class="chg ltr">null</td><td class="ltr">2</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">שימו לב לשורה האחרונה</b>אחרי הוצאת החוליה האחרונה התקבל <code class="i">head == null</code>, וצריך שגם <code class="i">tail == null</code> יתקבל.</div>
+</section>
+
+<section class="slide">
+  <h2>טעות נפוצה: שכחו את <span class="en">tail = null</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// Insert tests "tail == null"
+// Remove forgot tail = null
+b.Insert(1);
+b.Remove();
+b.Insert(2);
+Console.WriteLine(b.IsEmpty());
+    </pre>
+    <div>
+      <div class="out fragment">True</div>
+      <p class="small fragment">הכנסנו 2 ובכל זאת כתוב שהתור ריק! כי <code class="i">tail</code> המשיכה להצביע על החוליה הישנה שנמחקה, קישרנו את 2 אליה ו-<code class="i">head</code> נשארה שווה ל-<code class="i">null</code>.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>בכל פעם שהתור הופך לריק: <code class="i">head</code> ו-<code class="i">tail</code> שתיהן <code class="i">null</code>. (הטעות נבדקה בפועל: התוצאה <code class="i">True</code>.)</div>
+</section>
+
+<section class="slide">
+  <h2>השוואת כל המימושים מבחינת יעילות</h2>
+  <table class="cmp small">
+    <tr><th>המימוש</th><th class="ltr">Push / Insert</th><th class="ltr">Pop / Remove</th><th>הערה</th></tr>
+    <tr class="fragment"><td>מחסנית במערך (D09)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>קיבולת מוגבלת, או העתקת <code class="i">O(n)</code> בהגדלה</td></tr>
+    <tr class="fragment"><td>מחסנית בחוליות</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>בלי קיבולת, וכל איבר דורש הפניה נוספת</td></tr>
+    <tr class="fragment"><td>תור נאיבי במערך (D09)</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td><td>הזזת כל האיברים</td></tr>
+    <tr class="fragment"><td>תור מעגלי במערך (D09)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>קיבולת קבועה</td></tr>
+    <tr class="fragment"><td>תור משתי מחסניות (D09)</td><td class="ltr">O(1)</td><td>המקרה הגרוע <code class="i">O(n)</code></td><td>תלוי ב-<span class="en">Stack</span> המוכנה</td></tr>
+    <tr class="fragment"><td>תור בחוליות (עם <span class="en">head</span> בלבד)</td><td class="ltr">O(n)</td><td class="ltr">O(1)</td><td>סריקת השרשרת כדי להגיע לסופה</td></tr>
+    <tr class="fragment"><td>תור בחוליות (עם <span class="en">head, tail</span>)</td><td class="ltr">O(1)</td><td class="ltr">O(1)</td><td>בלי קיבולת; שימו לב למצב הריק</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">כלל הבחינה</b>הפעולות המוכנות <code class="i">Stack</code> ו-<code class="i">Queue</code> הן כולן <b class="en">O(1)</b>; חשבו את הסיבוכיות לפי מספר הקריאות להן.</div>
+</section>
+
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה <span class="tag">כתיבה</span> שרשרת החוליות <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ב-<code class="i">ListQueue</code> (שקף 12) הוסיפו: <b>א.</b> <code class="i">public int Size()</code> שמחזירה את מספר האיברים. <b>ב.</b> <code class="i">public void Clear()</code> שמרוקנת את התור. <b>ג.</b> מהי הסיבוכיות של כל אחת? ואיך הופכים את <code class="i">Size</code> לסיבוכיות <b class="en">O(1)</b>?</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear()
+{
+    head = null;
+    tail = null;
+}
+      </pre>
+      <div class="small"><code class="i">Size</code>: <b class="en">O(n)</b> (סריקת כל החוליות). <code class="i">Clear</code>: <b class="en">O(1)</b> — רק מנתקים את הקישור והמערכת דואגת לשאר. כדי להפוך את <code class="i">Size</code> לסיבוכיות <b class="en">O(1)</b> מוסיפים תכונה <code class="i">count</code> שגדלה ב-<code class="i">Insert</code> וקטנה ב-<code class="i">Remove</code> ומתאפסת ב-<code class="i">Clear</code>.</div>
+    </div>
+  </details>
+</section>
+
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה <span class="tag">כתיבה</span> הכנסה בראש התור <span class="lvl l2">בינוני</span></h2>
+  <p class="small">לקוח בעל עדיפות נכנס ב<b>ראש</b> התור. הוסיפו ל-<code class="i">ListQueue</code> פעולה <code class="i">public void InsertFirst(int v)</code>. שימו לב למצב של תור ריק. מהי סיבוכיותה?</p>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+ListQueue q = new ListQueue();
+q.Insert(5); q.Insert(8);
+q.InsertFirst(1);
+q.Insert(2);
+// Remove all and print:
+      </pre>
+      <div class="out">1 5 8 2 </div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+public void InsertFirst(int v)
+{
+    head = new Node&lt;int&gt;(v, head);
+    if (tail == null)
+        tail = head;
+}
+      </pre>
+      <div class="small">חוליה חדשה מצביעה על הראש הישן והופכת לראש: <b class="en">O(1)</b>. בתור ריק החוליה החדשה היא גם הראשונה וגם האחרונה, ולכן מעדכנים את <code class="i">tail</code>. אילו שכחנו זאת, <code class="i">Insert</code> הבאה הייתה קוראת ל-<code class="i">tail.SetNext</code> על <code class="i">null</code>: <code class="i">NullReferenceException</code> (נבדק).</div>
+    </details>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">למה צריך את <code class="i">tail</code> בתור שנבנה בשרשרת חוליות?</div>
+    <button class="opt">כדי להאיץ את <code class="i">Remove</code></button>
+    <button class="opt">כדי להפוך את <code class="i">Insert</code> לסיבוכיות <code class="i">O(1)</code> בלי לסרוק את השרשרת</button>
+    <button class="opt">כי <code class="i">head</code> לבדה אינה מספיקה לאחסון הערכים</button>
+    <div class="why callout ok"><code class="i">Remove</code> עובדת על <code class="i">head</code> גם כך. ההוספה בסוף היא שדורשת גישה מיידית לחוליה האחרונה.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>בוחן מהיר: איזה מימוש איטי יותר? <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">באיזה מימוש <code class="i">Insert</code> בסיבוכיות <code class="i">O(n)</code>?</div>
+    <button class="opt">תור מעגלי במערך</button>
+    <button class="opt">תור בשרשרת חוליות ששומרים בו רק <code class="i">head</code></button>
+    <button class="opt">תור בשרשרת חוליות ששומרים בו את <code class="i">head</code> ו-<code class="i">tail</code></button>
+    <div class="why callout ok">בלי <code class="i">tail</code> סורקים את כל השרשרת כדי להגיע לחוליה האחרונה. התור המעגלי מחשב את המצביע ישירות, ועם <code class="i">tail</code> מוסיפים מיד.</div>
+  </div>
+</section>
+
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>אותו ממשק, מימוש חדש: אין הגבלת קיבולת; כל איבר הוא חוליה חדשה.</li>
+    <li>מחסנית בחוליות: <code class="i">top</code> = ראש השרשרת. <code class="i">Push</code> ו-<code class="i">Pop</code> בהתחלה <b class="en">O(1)</b>. ב-<code class="i">Pop</code> שומרים את הערך לפני ההתקדמות.</li>
+    <li>תור בחוליות: <code class="i">head</code> להוצאה ו-<code class="i">tail</code> להכנסה, שתיהן <b class="en">O(1)</b>. כשהתור ריק <code class="i">head</code> ו-<code class="i">tail</code> שתיהן <code class="i">null</code>.</li>
+    <li>בדקו כל פעולה בשלושה מצבים: ריק, חוליה אחת, כמה חוליות.</li>
+    <li>מערך או חוליות? שניהם <b class="en">O(1)</b> במימוש טוב; ההבדל: קיבולת המערך לעומת הפניה נוספת לכל איבר.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> הוסיפו <code class="i">Size()</code> ו-<code class="i">Clear()</code> ל-<code class="i">ListStack</code>. מהי הסיבוכיות של כל אחת?</li>
+    <li><span class="lvl l1">קל</span> הוסיפו <code class="i">Sum()</code> ל-<code class="i">ListQueue</code>: סכום האיברים בלי לשנות את התור.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">Bottom()</code> ב-<code class="i">ListStack</code> שמחזירה את האיבר התחתון בלי למחוק דבר. מהי סיבוכיותה? השוו ל-<code class="i">ArrayStack</code> מ-D09.</li>
+    <li><span class="lvl l2">בינוני</span> ב-<code class="i">ListQueue</code> מה קורה אם שוכחים את השורה <code class="i">tail = n;</code> בענף <code class="i">else</code> של <code class="i">Insert</code>? ציירו את השרשרת אחרי שלוש הוספות.</li>
+    <li><span class="lvl l2">בינוני</span> אילו שמנו את פסגת <code class="i">ListStack</code> ב<b>סוף</b> השרשרת (ולא בתחילתה), מהי הסיבוכיות של <code class="i">Push</code> ושל <code class="i">Pop</code>? נמקו.</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<section class="slide">
+  <h2>פתרון שיעורי הבית (סעיפים 1 ו-3)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// ListStack
+public int Size()
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = top; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+public void Clear() { top = null; }
+    </pre>
+    <pre class="code xs">
+// ListStack
+public int Bottom()
+{
+    Node&lt;int&gt; p = top;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p.GetValue();
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">הערות</b><code class="i">Size</code> ו-<code class="i">Bottom</code> סורקות את השרשרת: <b class="en">O(n)</b>. <code class="i">Clear</code>: <b class="en">O(1)</b>, רק מנתקים את הקישור. ב-<code class="i">ArrayStack</code> (D09) <code class="i">Size</code> הייתה <code class="i">count</code> ו-<code class="i">Bottom</code> הייתה <code class="i">data[0]</code>: שתיהן <b class="en">O(1)</b>.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון שיעורי הבית (סעיפים 2, 4 ו-5)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// ListQueue
+public int Sum()
+{
+    int s = 0;
+    for (Node&lt;int&gt; p = head; p != null; p = p.GetNext())
+        s += p.GetValue();
+    return s;
+}
+    </pre>
+    <ul class="small">
+      <li><b>2.</b> סורקים מ-<code class="i">head</code> בלי לשנות אף הפניה: <b class="en">O(n)</b>. על התור <code class="i">1, 5, 8, 2</code> מחזירה <code class="i">16</code> (נבדק).</li>
+      <li class="fragment"><b>4.</b> בלי <code class="i">tail = n;</code> ב-<code class="i">else</code> נשארת <code class="i">tail</code> על החוליה הראשונה, וכל חוליה חדשה מקושרת אליה והאמצעית אובדת. אחרי 1, 2 ו-3 נשארת השרשרת <code class="i">1 → 3</code> (נבדק).</li>
+    </ul>
+  </div>
+  <p class="small fragment"><b>5.</b> <code class="i">Push</code> צריכה גישה לחוליה האחרונה: סריקה <b class="en">O(n)</b>. ו-<code class="i">Pop</code> חייבת להגיע לחוליה <b>שלפני</b> האחרונה כדי לנתק את הקישור, ואפשר לדעת אותה רק בסריקה מההתחלה: <b class="en">O(n)</b>.</p>
+  <div class="callout ok fragment small"><b class="h">הלקח</b>בוחרים את מקום הפסגה במקום שהעבודה בו זולה: ב<b>תחילת</b> השרשרת מוסיפים ומוחקים בלי סריקה.</div>
+</section>
+<section class="slide section enrich">
+  <div class="num">3</div>
+  <h2>תרגילים נוספים <span class="tag">העשרה</span></h2>
+  <p class="muted">הוספת פעולות למחסנית ולתור שנבנו בשרשרת חוליות, עם פתרונות שנבדקו.</p>
+</section>
+
+<section class="slide enrich">
+  <h2>המחלקה הבסיסית: מחסנית בשרשרת חוליות <span class="tag">העשרה</span></h2>
+  <p class="small">התרגילים הנוספים מוסיפים פעולות למחלקה הזאת (ראו את המחלקה <code class="i">ListStack</code> בתרגיל).</p>
+  <div class="cols"><pre class="code xxs">
+class ListStack
+{
+    private Node&lt;int&gt; top;               // head of the chain
+    public bool IsEmpty() { return top == null; }
+    public void Push(int v) { top = new Node&lt;int&gt;(v, top); }
+</pre><pre class="code xxs">
+    public int Pop()
+    {
+        int v = top.GetValue();
+        top = top.GetNext();
+        return v;
+    }
+    public int Top() { return top.GetValue(); }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+
+<section class="slide enrich">
+  <h2>המחלקה הבסיסית: תור בשרשרת חוליות <span class="tag">העשרה</span></h2>
+  <p class="small">התרגילים הנוספים מוסיפים פעולות למחלקה הזאת (ראו את המחלקה <code class="i">ListQueue</code> בתרגיל).</p>
+  <div class="cols"><pre class="code xxs">
+class ListQueue
+{
+    private Node&lt;int&gt; head;
+    private Node&lt;int&gt; tail;
+    public bool IsEmpty() { return head == null; }
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; nd = new Node&lt;int&gt;(v);
+        if (head == null)
+            head = nd;
+        else
+            tail.SetNext(nd);
+        tail = nd;
+    }
+</pre><pre class="code xxs">
+    public int Remove()
+    {
+        int v = head.GetValue();
+        head = head.GetNext();
+        if (head == null)
+            tail = null;
+        return v;
+    }
+    // ... exercise members go here
+}
+</pre></div>
+</section>
+
+<section class="slide enrich">
+  <h2>תרגיל 1: חיפוש במחסנית של שרשרת חוליות <span class="lvl l1">קל</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r"><div><p class="small">הוסיפו ל-<code class="i">ListStack</code> פעולה <code class="i">public bool Contains(int x)</code> שמחזירה אם הערך <code class="i">x</code> קיים, בלי לשנות את המחסנית.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(4); s.Push(9); s.Push(2);
+Console.WriteLine(s.Contains(9));
+Console.WriteLine(s.Contains(5));
+Console.WriteLine(s.Top());
+</pre><div class="out">True
+False
+2</div></div><div><details class="sol"><summary>פתרון</summary><pre class="code xs">
+public bool Contains(int x)
+{
+    Node&lt;int&gt; p = top;
+    while (p != null)
+    {
+        if (p.GetValue() == x)
+            return true;
+        p = p.GetNext();
+    }
+    return false;
+}
+</pre><p class="small">במחלקה הזאת ניגשים לאיברים <b>ישירות</b> דרך השרשרת, ולכן אין צורך במחסנית עזר כמו בשימוש ב-<code class="i">Stack</code> המוכנה. <code class="i">O(n)</code>.</p></details></div></div>
+</section>
+
+<section class="slide enrich">
+  <h2>תרגיל 2: היפוך מחסנית של שרשרת בקישור מחדש <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">הוסיפו ל-<code class="i">ListStack</code> פעולה <code class="i">public void Reverse()</code> שהופכת את סדר האיברים <b>על ידי שינוי הפניות next בלבד</b>: בלי ליצור חוליות חדשות ובלי מחסנית עזר.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListStack s = new ListStack();
+s.Push(1); s.Push(2); s.Push(3);
+s.Reverse();
+string r = "";
+while (!s.IsEmpty())
+    r += s.Pop() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">1 2 3 </div></div></div><details class="sol"><summary>רמז</summary><p class="small">שלוש הפניות: הקודמת, הנוכחית והבאה. לפני ששונים את <code class="i">next</code> של הנוכחית שמרו את הבאה, אחרת שאר השרשרת יאבד.</p></details>
+  
+</section>
+
+<section class="slide enrich">
+  <h2>פתרון תרגיל 2: היפוך מחסנית של שרשרת בקישור מחדש <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+public void Reverse()
+{
+    Node&lt;int&gt; prev = null;
+    Node&lt;int&gt; cur = top;
+    while (cur != null)
+    {
+        Node&lt;int&gt; nxt = cur.GetNext();   // save the rest
+        cur.SetNext(prev);               // flip the link
+        prev = cur;
+        cur = nxt;
+    }
+    top = prev;
+}
+</pre><p class="small">בכל סבב הופכים קישור אחד. בסוף: <code class="i">prev</code> היא החוליה האחרונה שהפכה לראש החדש. <code class="i">O(n)</code> ובלי זיכרון נוסף.</p></details>
+</section>
+
+<section class="slide enrich">
+  <h2>תרגיל 3: מחיקת סוף התור שנבנה בשרשרת <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">הוסיפו ל-<code class="i">ListQueue</code> פעולה <code class="i">public int RemoveLast()</code> שמוחקת את האיבר ה<b>אחרון</b> בתור (סוף התור) ומחזירה את ערכו (התור אינו ריק). אל תשכחו לעדכן את <code class="i">tail</code>.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue q = new ListQueue();
+q.Insert(1); q.Insert(2); q.Insert(3);
+Console.WriteLine(q.RemoveLast());
+q.Insert(8);
+Console.WriteLine(q.Remove() + " " + q.Remove() + " " + q.Remove());
+Console.WriteLine(q.IsEmpty());
+</pre></div><div><div class="out">3
+1 2 8
+True</div></div></div><details class="sol"><summary>רמז</summary><p class="small">החוליה האחרונה לא יודעת מי קודמת לה. חפשו את החוליה שלפניה. ומהם המקרים המיוחדים?</p></details>
+  
+</section>
+
+<section class="slide enrich">
+  <h2>פתרון תרגיל 3: מחיקת סוף תור בשרשרת <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <details class="sol"><summary>פתרון</summary><pre class="code xxs">
+public int RemoveLast()
+{
+    int v = tail.GetValue();
+    if (head == tail)               // single node
+    {
+        head = null;
+        tail = null;
+        return v;
+    }
+    Node&lt;int&gt; p = head;
+    while (p.GetNext() != tail)
+        p = p.GetNext();            // p is just before the tail
+    p.SetNext(null);
+    tail = p;
+    return v;
+}
+</pre><p class="small">אין קישור אחורה בשרשרת פשוטה, ולכן סורקים מ-<code class="i">head</code>: <code class="i">O(n)</code> (ו-<code class="i">Insert</code> ו-<code class="i">Remove</code> הן <code class="i">O(1)</code>). בחוליה יחידה מרוקנים את <code class="i">head</code> ואת <code class="i">tail</code>.</p></details>
+</section>
+
+<section class="slide enrich">
+  <h2>תרגיל 4: הדבקת שני תורים בזמן קבוע <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">הוסיפו ל-<code class="i">ListQueue</code> פעולה <code class="i">public void Append(ListQueue other)</code> שמצרפת את איברי <code class="i">other</code> לסוף התור הנוכחי <b>בזמן O(1)</b> (בלי לעבור על האיברים). אחר כך <code class="i">other</code> נחשב ריק.</p><div class="muted tiny">דוגמה (מהרצה אמיתית)</div><div class="cols wide-l"><div><pre class="code xxs">
+ListQueue a = new ListQueue();
+a.Insert(1); a.Insert(2);
+ListQueue b = new ListQueue();
+b.Insert(7); b.Insert(8);
+a.Append(b);
+string r = b.IsEmpty() + ": ";
+while (!a.IsEmpty())
+    r += a.Remove() + " ";
+Console.WriteLine(r);
+</pre></div><div><div class="out">True: 1 2 7 8 </div></div></div><details class="sol"><summary>רמז</summary><p class="small">מה אם אחד משני התורים ריק?</p></details>
+  
+</section>
+
+<section class="slide enrich">
+  <h2>פתרון תרגיל 4: הדבקת שני תורים בזמן קבוע <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <details class="sol"><summary>פתרון</summary><div class="cols wide-l"><div><pre class="code xxs">
+public void Append(ListQueue other)
+{
+    if (other.head == null)
+        return;                     // nothing to add
+    if (head == null)
+        head = other.head;
+    else
+        tail.SetNext(other.head);   // chain them
+    tail = other.tail;
+    other.head = null;
+    other.tail = null;
+}
+</pre></div><div><p class="small">הודות ל-<code class="i">tail</code> מקשרים את סוף התור הראשון לראש השני ישירות. אחרי הקישור מרוקנים את <code class="i">other</code> כדי ששני התורים לא ישתפו את אותן חוליות. המקרים: <code class="i">other</code> ריק (אין מה לעשות) או שהתור הנוכחי ריק (יורש את הראש). <code class="i">O(1)</code>.</p></div></div></details>
+</section>
+
+</body>
+</html>

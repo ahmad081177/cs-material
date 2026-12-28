@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D07 תור</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/ds/d07-queue.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: תור <code>Queue&lt;T&gt;</code></h1>
+    <div class="sub">שיעור D07 · שאלון 899271 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. מציירים את התור כך: «ראש ← 4, 7, 2 ← סוף התור». אין פעולת גודל ב־<code>Queue&lt;T&gt;</code>: כל פעולת עזר תכתבו בעצמכם.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">עקבו אחר התור שורה אחר שורה <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Queue&lt;int&gt; q = new Queue&lt;int&gt;();   // 1
+q.Insert(6);                          // 2
+q.Insert(1);                          // 3
+q.Insert(q.Head() + 3);               // 4
+int a = q.Remove();                   // 5
+q.Insert(a - q.Remove());             // 6
+q.Insert(q.Head());                   // 7
+Console.WriteLine(q.Head() + a);      // 8</pre>
+    <table class="tr"><tr><th>השורה</th><th>התור (הראש ← סוף התור)</th><th>a</th></tr>
+      <tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr><tr><td>7</td><td></td><td></td></tr>
+      <tr><td>מה שהודפס</td><td colspan="2"></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>השורה</th><th>התור (הראש ← סוף התור)</th><th>a</th></tr>
+      <tr><td>2</td><td>6</td><td>–</td></tr><tr><td>3</td><td>6, 1</td><td>–</td></tr><tr><td>4</td><td>6, 1, 9</td><td>–</td></tr>
+      <tr><td>5</td><td>1, 9</td><td>6</td></tr><tr><td>6</td><td>9, 5</td><td>6</td></tr><tr><td>7</td><td>9, 5, 9</td><td>6</td></tr>
+      <tr><td>מה שהודפס</td><td colspan="2">15</td></tr></table>
+    <span class="note">שורה 4: <code>Head()</code> קוראת 6 בלי להוציא, ולכן מוסיפים 9. שורה 6: <code>Remove()</code> מוציאה 1, ו־<code>6 - 1 = 5</code> נכנס לסוף התור. שורה 8: <code>9 + 6 = 15</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh"><code>Head</code> או <code>Remove</code>? <span class="lvl l1">קל</span> <span class="type">הבנה</span></div>
+  בכל סעיף התור מתחיל מחדש. כתבו מה מודפס (או «חריגה») ומה תוכן התור אחרי הביצוע.
+  <div class="two">
+    <div>(א) התור «ראש ← 3, 8 ← סוף התור»:<br><code>Console.WriteLine(q.Remove() + q.Remove());</code><br>(ב) התור «ראש ← 3, 8 ← סוף התור»:<br><code>Console.WriteLine(q.Head() + q.Head());</code></div>
+    <div>(ג) התור «ראש ← 3 ← סוף התור»:<br><code>q.Remove(); Console.WriteLine(q.Head());</code><br>(ד) התור «ראש ← 3, 8 ← סוף התור»:<br><code>q.Insert(q.Remove()); Console.WriteLine(q.Head());</code></div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>11</code> והתור ריק (שני האיברים יצאו). (ב) <code>6</code> והתור כמות שהוא «3, 8» (<code>Head</code> אינה מוחקת). (ג) <b>חריגה</b> בזמן ריצה: אחרי <code>Remove</code> התור נהיה ריק, ו־<code>Head</code> על תור ריק זורקת חריגה. (ד) <code>8</code> והתור «8, 3» (סיבוב אחד).
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">האם כל האיברים חיוביים? <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו את <code>static bool AllPositive(Queue&lt;int&gt; q)</code> שמחזירה <code>true</code> אם כל איברי התור גדולים מ־0 (תור ריק: <code>true</code>). התור חייב להישאר <b>כפי שהיה</b> אחרי הקריאה.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool AllPositive(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    bool ok = true;
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        if (x &lt;= 0)
+            ok = false;
+        tmp.Insert(x);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return ok;
+}</pre>
+    <span class="note">לא כותבים <code>return false</code> בתוך הלולאה הראשונה, אחרת התור נשאר חסר (חלק ממנו ב־<code>tmp</code>). בדיקה: «4, 2, 9» ← <code>true</code>; «4, 0, 9» ← <code>false</code>; והתור בשני המקרים חוזר כפי שהיה.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">תור הזמנות <code>Queue&lt;Order&gt;</code> <span class="lvl l2">בינוני</span> <span class="type">כתיבה · עצמים</span></div>
+  <div class="two">
+<pre>class Order
+{
+    private string name;
+    private int amount;
+    public Order(string name, int amount)
+    {
+        this.name = name;
+        this.amount = amount;
+    }
+    public string GetName()
+    {
+        return name;
+    }
+    public int GetAmount()
+    {
+        return amount;
+    }
+}</pre>
+    <div>
+      במסעדה שומרים את ההזמנות בתור <code>Queue&lt;Order&gt;</code> לפי סדר הגעתן (הסכום בשקלים).<br>
+      (א) כתבו <code>static int TotalAmount(Queue&lt;Order&gt; q)</code> שמחזירה את סכום כל ההזמנות, והתור נשאר כפי שהוא.<br>
+      (ב) כתבו <code>static Queue&lt;Order&gt; BigOrders(Queue&lt;Order&gt; q, int min)</code> שמחזירה תור חדש ובו ההזמנות שסכומן <code>min</code> ומעלה, באותו סדר, והתור המקורי נשאר כפי שהוא.<br>
+      <span class="note">דוגמה: «ראש ← (Sara,120), (Omar,40), (Lina,300), (Adam,75) ← סוף התור».</span>
+    </div>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>static int TotalAmount(Queue&lt;Order&gt; q)
+{
+    Queue&lt;Order&gt; tmp = new Queue&lt;Order&gt;();
+    int sum = 0;
+    while (!q.IsEmpty())
+    {
+        Order o = q.Remove();
+        sum += o.GetAmount();
+        tmp.Insert(o);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return sum;
+}</pre>
+<pre>static Queue&lt;Order&gt; BigOrders(Queue&lt;Order&gt; q, int min)
+{
+    Queue&lt;Order&gt; res = new Queue&lt;Order&gt;();
+    Queue&lt;Order&gt; tmp = new Queue&lt;Order&gt;();
+    while (!q.IsEmpty())
+    {
+        Order o = q.Remove();
+        if (o.GetAmount() &gt;= min)
+            res.Insert(o);
+        tmp.Insert(o);
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}</pre>
+    </div>
+    <span class="note">על הדוגמה: (א) ← <code>535</code>. (ב) עם <code>min = 100</code> ← «Sara, Lina». התכונות פרטיות, ולכן קוראים את הסכום רק באמצעות <code>o.GetAmount()</code> (ולא <code>o.amount</code>). שני התורים מחזיקים הפניות אל <b>אותם עצמים</b>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">הפעולה המסתורית <code>What</code> <span class="lvl l2">בינוני</span> <span class="type">מעקב + מטרת הפעולה</span></div>
+  <div class="two">
+<pre>// q: all items are positive
+static int What(Queue&lt;int&gt; q)
+{
+    q.Insert(-1);
+    int s = 0;
+    while (q.Head() != -1)
+    {
+        int x = q.Remove();
+        if (x % 2 == 0)
+            q.Insert(x);
+        else
+            s += x;
+    }
+    q.Remove();
+    return s;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>What(q)</code> על «ראש ← 5, 8, 3, 6, 7 ← סוף התור».
+      <table class="tr"><tr><th>x</th><th>s</th><th>התור אחרי הסבב</th></tr>
+        <tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></table>
+      (ב) מהו הערך המוחזר? ומה תוכן התור אחרי הקריאה?<br>(ג) מהי מטרת הפעולה? ולמה מכניסים <code>-1</code> בהתחלה?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>x</th><th>s</th><th>התור אחרי הסבב</th></tr>
+      <tr><td>–</td><td>0</td><td>5, 8, 3, 6, 7, -1</td></tr>
+      <tr><td>5</td><td>5</td><td>8, 3, 6, 7, -1</td></tr>
+      <tr><td>8</td><td>5</td><td>3, 6, 7, -1, 8</td></tr>
+      <tr><td>3</td><td>8</td><td>6, 7, -1, 8</td></tr>
+      <tr><td>6</td><td>8</td><td>7, -1, 8, 6</td></tr>
+      <tr><td>7</td><td>15</td><td>-1, 8, 6</td></tr></table>
+    (ב) מחזירה <code>15</code>, והתור אחרי מחיקת הסמן: «8, 6». (ג) <b>מוחקת מהתור את האיברים האי־זוגיים</b> (ומשאירה את הזוגיים בסדרם) <b>ומחזירה את סכום האי־זוגיים</b>. המספר <code>-1</code> הוא סמן ואינו שווה לאף איבר (האיברים חיוביים), ולכן הגעתו לראש פירושה שעברנו על כל האיברים פעם אחת בדיוק.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">תור ההפרשים <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו את <code>static Queue&lt;int&gt; Diffs(Queue&lt;int&gt; q)</code> שמחזירה תור חדש ובו ההפרש בין כל איבר לאיבר <b>שלפניו</b> (הבא פחות הקודם). התור המקורי נשאר כפי שהוא. עבור תור עם איבר אחד או ריק היא מחזירה תור ריק.
+  <br><span class="note">דוגמה: «ראש ← 4, 9, 7, 7, 10 ← סוף התור» ← «5, -2, 0, 3».</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static Queue&lt;int&gt; Diffs(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; res = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; tmp = new Queue&lt;int&gt;();
+    if (q.IsEmpty())
+        return res;
+    int prev = q.Remove();
+    tmp.Insert(prev);
+    while (!q.IsEmpty())
+    {
+        int x = q.Remove();
+        res.Insert(x - prev);
+        tmp.Insert(x);
+        prev = x;
+    }
+    while (!tmp.IsEmpty())
+        q.Insert(tmp.Remove());
+    return res;
+}</pre>
+    <span class="note">שומרים את «הקודם» ב־<code>prev</code> כי התור אינו מאפשר לחזור אחורה. בדיקת הריקנות לפני ה־<code>Remove</code> הראשון מונעת חריגה. מעקב אחר הדוגמה: 9-4=5, 7-9=-2, 7-7=0, 10-7=3.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">כמה פעמים מחשבים את הגודל? <span class="lvl l2">בינוני</span> <span class="type">סיבוכיות</span></div>
+  <div class="two">
+<pre>static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}</pre>
+<pre>static int Mmm(Queue&lt;int&gt; q)
+{
+    int c = 0;
+    for (int i = 0; i &lt; Size(q); i++)
+    {
+        int x = q.Remove();
+        if (x &gt; 0)
+            c++;
+        q.Insert(x);
+    }
+    return c;
+}</pre>
+  </div>
+  (א) מה מחזירה <code>Mmm</code> על «ראש ← 3, -1, 4 ← סוף התור»? והאם התור משתנה?<br>
+  (ב) מהי סיבוכיות זמן הריצה של <code>Mmm</code>? נמקו.<br>
+  (ג) שנו שורה אחת (או הוסיפו שורה) כך ש־<code>Mmm</code> תהיה בסיבוכיות <code>O(n)</code>.
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) מחזירה <code>2</code> (מספר האיברים החיוביים). התור חוזר כפי שהיה: <code>Size</code> מחזירה אותו, והסיבוב עובר בדיוק 3 פעמים כי הגודל אינו משתנה.<br>
+    (ב) תנאי הלולאה <code>i &lt; Size(q)</code> מחושב <b>בכל סבב</b> (n+1 פעמים), וכל קריאה ל־<code>Size</code> עולה <code>O(n)</code>. לכן <code>(n+1)·n</code> ← <code>O(n²)</code>.<br>
+    (ג) מחשבים את הגודל פעם אחת לפני הלולאה: <code>int n = Size(q);</code> ואז <code>for (int i = 0; i &lt; n; i++)</code>. הסיבוכיות <code>O(n) + O(n) = O(n)</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">האם התור הוא סיבוב של תור אחר? <span class="lvl l3">קשה</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  התור <code>b</code> הוא «סיבוב» של התור <code>a</code> אם אפשר לקבל אותו מ־<code>a</code> על ידי העברת איברים מהראש לסוף התור (למשל «1, 2, 3, 4» ו־«3, 4, 1, 2»). כתבו <code>static bool IsRotation(Queue&lt;int&gt; a, Queue&lt;int&gt; b)</code>. שני התורים אינם ריקים, וחייבים להישאר כפי שהיו. כתבו כל פעולת עזר שאתם צריכים, ואז ציינו את הסיבוכיות.
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>static int Size(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; t = new Queue&lt;int&gt;();
+    int c = 0;
+    while (!q.IsEmpty())
+    {
+        t.Insert(q.Remove());
+        c++;
+    }
+    while (!t.IsEmpty())
+        q.Insert(t.Remove());
+    return c;
+}
+
+// compares a and b (both of size n),
+// rotates each one a full round
+static bool SameOrder(Queue&lt;int&gt; a,
+                      Queue&lt;int&gt; b, int n)
+{
+    bool same = true;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = a.Remove();
+        int y = b.Remove();
+        if (x != y)
+            same = false;
+        a.Insert(x);
+        b.Insert(y);
+    }
+    return same;
+}</pre>
+<pre>static bool IsRotation(Queue&lt;int&gt; a,
+                       Queue&lt;int&gt; b)
+{
+    int n = Size(a);
+    if (Size(b) != n)
+        return false;
+    bool found = false;
+    for (int r = 0; r &lt; n; r++)
+    {
+        if (SameOrder(a, b, n))
+            found = true;
+        a.Insert(a.Remove());
+    }
+    return found;
+}</pre>
+    </div>
+    <span class="note">מנסים את כל הסיבובים האפשריים של <code>a</code> (n סיבובים) ומשווים כל פעם ל־<code>b</code>. אחרי n סיבובים <code>a</code> חוזר כפי שהיה, ו־<code>SameOrder</code> מחזירה את שני התורים כי היא מסובבת כל אחד מהם סיבוב מלא (ולכן לא יוצאים ממנה מוקדם). מעקב: «1,2,3,4» מול «3,4,1,2»: שווים אחרי שני סיבובים. הסיבוכיות: n פעמים × <code>SameOrder</code> בעלות <code>O(n)</code> ← <code>O(n²)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הפעולה <code>Sod</code> ושני תורי עזר <span class="lvl l3">קשה</span> <span class="type">מעקב + מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static void Sod(Queue&lt;int&gt; q)
+{
+    Queue&lt;int&gt; odd = new Queue&lt;int&gt;();
+    Queue&lt;int&gt; even = new Queue&lt;int&gt;();
+    int i = 0;
+    while (!q.IsEmpty())
+    {
+        if (i % 2 == 0)
+            even.Insert(q.Remove());
+        else
+            odd.Insert(q.Remove());
+        i++;
+    }
+    while (!odd.IsEmpty())
+        q.Insert(odd.Remove());
+    while (!even.IsEmpty())
+        q.Insert(even.Remove());
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Sod(q)</code> על «ראש ← 10, 20, 30, 40, 50 ← סוף התור»: כתבו את <code>even</code> ו־<code>odd</code> אחרי הלולאה הראשונה, ואת התור <code>q</code> בסוף.
+      <table class="tr"><tr><th>even</th><th>odd</th><th>q בסוף</th></tr><tr><td></td><td></td><td></td></tr></table>
+      (ב) מהי מטרת הפעולה?<br>
+      (ג) קוראים ל־<code>Sod(q)</code> פעם שנייה על התור שהתקבל. מה תוכן התור?<br>
+      (ד) מהי סיבוכיות הפעולה?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>even</code> = «10, 30, 50» (המקומות 0, 2, 4), <code>odd</code> = «20, 40», ו־<code>q</code> = «20, 40, 10, 30, 50».<br>
+    (ב) מעבירה לתחילת התור את האיברים שנמצאים במקומות <b>האי־זוגיים</b> (1, 3, …) בסדרם, ואחריהם את האיברים שנמצאים במקומות <b>הזוגיים</b> (0, 2, …) בסדרם.<br>
+    (ג) על «20, 40, 10, 30, 50»: המקומות הזוגיים «20, 10, 50» והאי־זוגיים «40, 30» ← «40, 30, 20, 10, 50».<br>
+    (ד) <code>O(n)</code>: כל איבר מועבר פעמיים (אל תור עזר ואז אל <code>q</code>), וכל העברה <code>O(1)</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">תור פלינדרום בלי מחסנית <span class="lvl l4">אתגר</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  כתבו את <code>static bool IsPalindrome(Queue&lt;int&gt; q)</code> שמחזירה <code>true</code> אם התור נקרא מהראש לסוף התור כפי שהוא נקרא מסוף התור לראש (כמו «1, 2, 3, 2, 1» או «4, 4»). מותר להשתמש ב<b>תורים בלבד</b> (בלי מחסנית ובלי מערך), והתור חייב להישאר כפי שהיה. מהי הסיבוכיות?
+  <span class="note">רמז: כתבו פעולה <code>At(q, k, n)</code> שמחזירה את האיבר במקום <code>k</code> באמצעות סיבוב מלא.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>// Size(q): as in question 8
+static int At(Queue&lt;int&gt; q, int k, int n)
+{
+    int v = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        int x = q.Remove();
+        if (i == k)
+            v = x;
+        q.Insert(x);
+    }
+    return v;
+}</pre>
+<pre>static bool IsPalindrome(Queue&lt;int&gt; q)
+{
+    int n = Size(q);
+    for (int i = 0; i &lt; n / 2; i++)
+    {
+        if (At(q, i, n) != At(q, n - 1 - i, n))
+            return false;
+    }
+    return true;
+}</pre>
+    </div>
+    <span class="note">משווים את המקום <code>i</code> למקום <code>n-1-i</code>. כל <code>At</code> מסובבת סיבוב מלא והתור חוזר כפי שהיה, ולכן <code>return false</code> כאן בטוח. בדיקה: «1,2,3,2,1» ← <code>true</code>, «1,2,2,1» ← <code>true</code>, «1,2,3» ← <code>false</code> (1 ≠ 3), ריק ← <code>true</code>. הסיבוכיות: <code>n/2</code> סבבים, בכל אחד שתי קריאות ל־<code>At</code> בעלות <code>O(n)</code> ← <code>O(n²)</code>. (עם מחסנית אפשר <code>O(n)</code>: בשיעור הבא.)</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב, שתי שאלות «מהי מטרת הפעולה», שאלת תור עצמים <code>Queue&lt;Order&gt;</code>, ו־4 שאלות שמשאירות את התור המקורי כפי שהוא, ושאלות סיבוכיות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור ולא מהמאגר.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

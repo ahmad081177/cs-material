@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B21 פעולות בונות</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b21-classes-2-constructors.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מחלקות II — פעולות בונות</h1>
+    <div class="sub">שיעור B21 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">אילו שורות עוברות הידור? <span class="lvl l1">קל</span> <span class="type">כללים</span></div>
+  <div class="two">
+<pre>class Song
+{
+    private string title;
+    private int seconds;
+    public Song()
+    {
+        title = "none";
+        seconds = 0;
+    }
+    public Song(string title, int seconds)
+    {
+        this.title = title;
+        this.seconds = seconds;
+    }
+}</pre>
+    <div>לכל שורה ב־<code>Main</code> כתבו: האם היא עוברת הידור או לא? ולמה?<br>
+      (א) <code>Song s1 = new Song();</code><br>
+      (ב) <code>Song s2 = new Song("Hey", 210);</code><br>
+      (ג) <code>Song s3 = new Song(210, "Hey");</code><br>
+      (ד) <code>Song s4 = new Song("Hey");</code><br>
+      (ה) <code>s2.Song("Bye", 180);</code><br>
+      (ו) אילו הוספנו בתוך המחלקה <code>public void Song(int s) { seconds = s; }</code>, האם זו פעולה בונה?</div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) כן: הפעולה הבונה ברירת המחדל. (ב) כן: מחרוזת ואז מספר שלם. (ג) לא: סדר הטיפוסים שגוי (מספר ואז מחרוזת). (ד) לא: אין פעולה בונה עם פרמטר אחד (שגיאת הידור). (ה) לא: אי אפשר לקרוא לפעולה בונה על עצם קיים, היא פועלת רק עם <code>new</code>.
+    (ו) לא: לפעולה בונה <b>אין טיפוס מוחזר</b> (ואפילו לא <code>void</code>). כתיבת <code>void</code> עם שם המחלקה היא שגיאת הידור.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">הפיצה <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>class Pizza
+{
+    private int slices;
+    private int price;
+    public Pizza() : this(8)
+    {
+        price = price + 5;
+    }
+    public Pizza(int slices)
+    {
+        this.slices = slices;
+        price = slices * 6;
+    }
+    public Pizza(Pizza other)
+    {
+        slices = other.slices;
+        price = other.price;
+    }
+    // GetSlices(), GetPrice() ...
+}</pre>
+    <div>
+<pre>Pizza a = new Pizza();
+Pizza b = new Pizza(4);
+Pizza c = new Pizza(a);</pre>
+      השלימו את ערכי התכונות אחרי שלוש השורות:
+      <table class="tr"><tr><th>העצם</th><th>slices</th><th>price</th></tr>
+        <tr><td>a</td><td></td><td></td></tr><tr><td>b</td><td></td><td></td></tr><tr><td>c</td><td></td><td></td></tr></table>
+      ומה ידפיס <code>Console.WriteLine(a == c);</code>?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>העצם</th><th>slices</th><th>price</th></tr>
+      <tr><td>a</td><td>8</td><td>53</td></tr><tr><td>b</td><td>4</td><td>24</td></tr><tr><td>c</td><td>8</td><td>53</td></tr></table>
+    <code>a</code>: מתבצעת קודם <code>Pizza(8)</code> (8 משולשים, 48), ואז גוף ברירת המחדל (+5 = 53). <code>a == c</code> ← <code>False</code>: הבונה המעתיקה יצרה עצם <b>חדש</b> עם אותם ערכים.
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">החבילה <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  למחלקה <code>Parcel</code> (חבילה) יש התכונות הפרטיות: <code>weight</code> (מספר ממשי), <code>city</code> (מחרוזת), <code>express</code> (בוליאני). כתבו:<br>
+  (א) פעולה בונה <code>Parcel(double weight, string city)</code>: החבילה אינה מהירה (<code>express</code> שגוי).<br>
+  (ב) פעולה בונה ברירת מחדל שקוראת ל־(א) באמצעות <code>this(...)</code>: משקל 1 ועיר <code>"Haifa"</code>.<br>
+  (ג) פעולה בונה מעתיקה.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public Parcel(double weight, string city)
+{
+    this.weight = weight;
+    this.city = city;
+    express = false;
+}
+public Parcel() : this(1, "Haifa")
+{
+}
+public Parcel(Parcel other)
+{
+    weight = other.weight;
+    city = other.city;
+    express = other.express;
+}</pre>
+    <span class="note">בבונה המעתיקה מעתיקים את <b>כל</b> התכונות, ובתוך המחלקה מותר לגשת ישירות ל־<code>other.weight</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">העתקה או השמה? <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>class Jar
+{
+    private int coins;
+    public Jar(int coins) { this.coins = coins; }
+    public Jar(Jar other) { coins = other.coins; }
+    public void Add(int n) { coins = coins + n; }
+    public int GetCoins() { return coins; }
+}
+// in Main:
+1  Jar j1 = new Jar(10);
+2  Jar j2 = new Jar(j1);
+3  Jar j3 = j1;
+4  j1.Add(5);
+5  j2.Add(j3.GetCoins());
+6  j3 = new Jar(j2);
+7  j3.Add(1);
+8  Console.WriteLine(j1.GetCoins() + " "
+       + j2.GetCoins() + " " + j3.GetCoins());
+9  Console.WriteLine((j1 == j3) + " " + (j2 == j3));</pre>
+    <div>
+      <table class="tr"><tr><th>השורה</th><th>j1</th><th>j2</th><th>j3</th></tr>
+        <tr><td>1–3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr>
+        <tr><td>7</td><td></td><td></td><td></td></tr></table>
+      כתבו בכל תא את הערך של <code>coins</code> של העצם שהמשתנה מצביע עליו. ואז: מה יודפס בשורות 8 ו־9? וכמה עצמים נוצרו?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>השורה</th><th>j1</th><th>j2</th><th>j3</th></tr>
+      <tr><td>1–3</td><td>10</td><td>10</td><td>10 (עצם j1)</td></tr><tr><td>4</td><td>15</td><td>10</td><td>15</td></tr>
+      <tr><td>5</td><td>15</td><td>25</td><td>15</td></tr><tr><td>6</td><td>15</td><td>25</td><td>25 (עצם חדש)</td></tr>
+      <tr><td>7</td><td>15</td><td>25</td><td>26</td></tr></table>
+<pre>15 25 26
+False False</pre>
+    <span class="note">שלושה עצמים. עד שורה 6 <code>j3</code> היה הפניה שנייה לעצם <code>j1</code>, ואחריה הוא מצביע על עותק חדש של <code>j2</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה עושות שתי הפעולות? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>class Num
+{
+    private int n;
+    public Num(int n) { this.n = n; }
+    public int GetN() { return n; }
+    public Num Mmm()
+    {
+        int r = 0;
+        int t = n;
+        while (t &gt; 0)
+        {
+            r = r * 10 + t % 10;
+            t = t / 10;
+        }
+        return new Num(r);
+    }
+    public bool Sod()
+    {
+        return n == Mmm().GetN();
+    }
+}</pre>
+    <div>(א) מה יודפס?
+<pre>Num a = new Num(1230);
+Num b = a.Mmm();
+Console.WriteLine(a.GetN() + " " + b.GetN());
+Console.WriteLine(new Num(1221).Sod());
+Console.WriteLine(a.Sod());</pre>
+      (ב) מהי מטרת <code>Mmm</code>? ומהי מטרת <code>Sod</code>?<br>(ג) האם <code>Mmm</code> שינתה את העצם שהיא הופעלה עליו?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>1230 321
+True
+False</pre>
+    (ב) <code>Mmm</code> מחזירה <b>עצם חדש</b> שבו המספר בספרות הפוכות (האפס בסוף 1230 נעלם). <code>Sod</code> מחזירה <code>true</code> אם המספר <b>פלינדרום</b> (נקרא אותו דבר משני הצדדים).
+    (ג) לא: היא פועלת על משתנה מקומי <code>t</code> ויוצרת עצם חדש, ולכן <code>n</code> נשאר כפי שהוא.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>class Plant
+{
+    private string name;
+    private int height;
+    public void Plant(string name)
+    {
+        this.name = name;
+        height = 1;
+    }
+    public Plant(string name, int height)
+    {
+        name = name;
+        this.height = height;
+    }
+    public Plant(Plant other)
+    {
+        name = other.name;
+    }
+    public int GetHeight() { return height; }
+}
+// in Main:
+Plant p = new Plant();
+Plant q = new Plant("Mint", 5);</pre>
+    <div>בקוד יש <b>ארבע</b> שגיאות (שגיאות הידור ושגיאות לוגיות). מצאו אותן, סווגו ותקנו.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) <code>public void Plant(string name)</code>: הידור, לפעולה הבונה אין טיפוס מוחזר. מוחקים את <code>void</code>.
+    (2) <code>name = name;</code>: לוגית, הפרמטר מסתיר את התכונה ולכן השם נשאר <code>null</code>. הנכון <code>this.name = name;</code>.
+    (3) הבונה המעתיקה אינה מעתיקה את <code>height</code>: לוגית (עותק חלקי, הגובה 0). מוסיפים <code>height = other.height;</code>.
+    (4) <code>new Plant()</code>: הידור, אין פעולה בונה בלי פרמטרים (כתבנו פעולות בונות אחרות ולכן הנסתרת נעלמה). כותבים <code>new Plant("Mint")</code> או מוסיפים <code>public Plant()</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">שובר ההנחה <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  למחלקה <code>Coupon</code> יש התכונות הפרטיות: <code>code</code> (מחרוזת), <code>percent</code> (אחוז ההנחה, מספר שלם), <code>uses</code> (כמה פעמים אפשר להשתמש בו).<br>
+  (א) פעולה בונה <code>Coupon(string code, int percent, int uses)</code>: אם האחוז אינו בין 0 ל־50 (כולל) הוא נהיה 0.<br>
+  (ב) פעולה בונה <code>Coupon(string code, int percent)</code> לשימוש אחד, הקוראת ל־(א) באמצעות <code>this(...)</code>.<br>
+  (ג) <code>double Apply(double price)</code>: אם נותרו שימושים, מפחיתה שימוש אחד ומחזירה את המחיר אחרי ההנחה, ואחרת מחזירה את המחיר כמו שהוא.<br>
+  (ד) מה ידפיסו השורות הבאות?
+<pre>Coupon c = new Coupon("SALE", 20, 2);
+Console.WriteLine(c.Apply(100));
+Console.WriteLine(c.Apply(50));
+Console.WriteLine(c.Apply(30));
+Coupon d = new Coupon("BIG", 70);
+Console.WriteLine(d.Apply(100));</pre>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public Coupon(string code, int percent, int uses)
+{
+    this.code = code;
+    if (percent &gt;= 0 &amp;&amp; percent &lt;= 50)
+        this.percent = percent;
+    else
+        this.percent = 0;
+    this.uses = uses;
+}
+public Coupon(string code, int percent) : this(code, percent, 1)
+{
+}
+public double Apply(double price)
+{
+    if (uses &lt;= 0)
+        return price;
+    uses--;
+    return price * (100 - percent) / 100;
+}</pre>
+    (ד) יודפס: <code>80</code>, <code>40</code>, <code>30</code> (השימושים נגמרו), <code>100</code> (האחוז 70 אינו תקין ולכן נהיה 0).
+    <span class="note">בדיקת האחוז נעשית במקום אחד (א), והפעולה (ב) נהנית ממנה באמצעות <code>this(...)</code>.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">שרשרת של שלוש פעולות בונות <span class="lvl l3">קשה</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>class Frame
+{
+    private int w;
+    private int h;
+    public Frame() : this(2)
+    {
+        Console.WriteLine("A " + w + " " + h);
+        h = h + 1;
+    }
+    public Frame(int w) : this(w, w * 3)
+    {
+        Console.WriteLine("B " + w + " " + h);
+        this.w = this.w + 10;
+    }
+    public Frame(int w, int h)
+    {
+        this.w = w;
+        this.h = h;
+        Console.WriteLine("C " + w + " " + h);
+    }
+    // GetW(), GetH() ...
+}</pre>
+    <div>לכל שורה כתבו מה יודפס, ואת הערכים של <code>w</code> ו־<code>h</code> בעצם אחרי יצירתו:<br>
+      (א) <code>Frame f1 = new Frame();</code><br>
+      (ב) <code>Frame f2 = new Frame(5);</code><br>
+      (ג) <code>Frame f3 = new Frame(4, 1);</code><br>
+      <span class="note">שימו לב: בתוך <code>Frame(int w)</code> השם <code>w</code> לבדו הוא הפרמטר, ו־<code>h</code> היא התכונה.</span>
+    </div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>Frame()</code> ← <code>Frame(2)</code> ← <code>Frame(2, 6)</code>, והגופים מתבצעים מהאחרון אל הראשון:
+<pre>C 2 6
+B 2 6
+A 12 6</pre>
+    אחרי היצירה: <code>w = 12</code>, <code>h = 7</code>. (ב־B מדפיסים את פרמטר 2, ואז התכונה <code>w</code> נהיית 12. וב־A מדפיסים את שתי התכונות 12 ו־6 ואז <code>h</code> נהיה שבע.)<br>
+    (ב) <code>C 5 15</code> ואז <code>B 5 15</code>. אחרי היצירה: <code>w = 15</code>, <code>h = 15</code>.<br>
+    (ג) <code>C 4 1</code> בלבד. אחרי היצירה: <code>w = 4</code>, <code>h = 1</code>.
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">חיית המחמד כברירת מחדל <span class="lvl l3">קשה</span> <span class="type">תכנון מחלקה</span></div>
+  לחיית מחמד במשחק יש שם, דרגת <b>רעב</b> ודרגת <b>אושר</b>, כל אחת תמיד בין 0 ל־10 (ערך קטן מ־0 נהיה 0, וגדול מ־10 נהיה 10).<br>
+  (א) כתבו את המחלקה <code>Pet</code> עם פעולה <code>private int Clamp(int v)</code> המחזירה את הערך אחרי הגבלתו לטווח 0..10.<br>
+  (ב) פעולה בונה <code>Pet(string name, int hunger, int happiness)</code> המשתמשת ב־<code>Clamp</code>, פעולה בונה <code>Pet(string name)</code> עם רעב 5 ואושר 5 (באמצעות <code>this(...)</code>), ופעולה בונה מעתיקה.<br>
+  (ג) <code>Feed()</code>: הרעב קטן ב־3. <code>Play()</code>: האושר גדל ב־2 והרעב גדל ב־1. <code>IsHappy()</code>: אושר 7 ומעלה <b>וגם</b> רעב 3 ומטה.<br>
+  (ד) מה יודפס?
+<pre>Pet p = new Pet("Max", 12, -4);
+p.Feed(); p.Feed(); p.Play();
+Console.WriteLine(p.IsHappy());
+Pet q = new Pet("Lulu");
+q.Feed(); q.Play();
+Pet c = new Pet(q);
+c.Play();
+Console.WriteLine(q.IsHappy() + " " + c.IsHappy());</pre>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>class Pet
+{
+    private string name;
+    private int hunger;
+    private int happiness;
+    private int Clamp(int v)
+    {
+        if (v &lt; 0) return 0;
+        if (v &gt; 10) return 10;
+        return v;
+    }
+    public Pet(string name, int hunger, int happiness)
+    {
+        this.name = name;
+        this.hunger = Clamp(hunger);
+        this.happiness = Clamp(happiness);
+    }
+    public Pet(string name) : this(name, 5, 5)
+    {
+    }
+    public Pet(Pet other)
+    {
+        name = other.name;
+        hunger = other.hunger;
+        happiness = other.happiness;
+    }
+    public void Feed() { hunger = Clamp(hunger - 3); }
+    public void Play()
+    {
+        happiness = Clamp(happiness + 2);
+        hunger = Clamp(hunger + 1);
+    }
+    public bool IsHappy()
+    {
+        return happiness &gt;= 7 &amp;&amp; hunger &lt;= 3;
+    }
+}</pre>
+    (ד) <code>p</code>: מתחיל ברעב 10 ואושר 0 ← Feed: 7 ← Feed: 4 ← Play: אושר 2, רעב 5 ← <code>False</code>.
+    <code>q</code>: 5, 5 ← Feed: רעב 2 ← Play: אושר 7, רעב 3. <code>c</code> עותק שלו ואז Play: אושר 9, רעב 4. יודפס:
+<pre>False
+True False</pre>
+    <span class="note">כלל הטווח כתוב במקום אחד (<code>Clamp</code>), והעותק עצמאי: <code>c.Play()</code> לא שינה את <code>q</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מספרי גרסאות <span class="lvl l4">אתגר</span> <span class="type">תכנון מחלקה</span></div>
+  לכל גרסת תוכנה יש שלושה מספרים: <code>major.minor.patch</code> (למשל 2.4.9).<br>
+  (א) כתבו את המחלקה <code>AppVersion</code>: פעולה בונה עם שלושה פרמטרים, פעולה בונה ברירת מחדל לגרסה 1.0.0 (באמצעות <code>this(...)</code>), בונה מעתיקה, ו־<code>Print()</code> המדפיסה כמו <code>2.4.9</code>.<br>
+  (ב) <code>AppVersion Next(string part)</code> מחזירה גרסה <b>חדשה</b>: <code>"major"</code> מגדילה את הראשון ומאפסת את שני האחרים, <code>"minor"</code> מגדילה את האמצעי ומאפסת את האחרון, ובכל מקרה אחר מגדילה את האחרון.<br>
+  (ג) <code>bool IsNewer(AppVersion other)</code>: האם הגרסה הזו חדשה יותר מ־<code>other</code>?<br>
+  (ד) <code>v</code> היא 2.4.9, ו־<code>w = v.Next("minor")</code>, ו־<code>u = v.Next("patch")</code>. מהם <code>w</code> ו־<code>u</code>? מה מחזירות <code>w.IsNewer(u)</code> ו־<code>v.IsNewer(u)</code>? למה אי אפשר להשוות את שתי הגרסאות כשני מספרים ממשיים 2.49 ו־2.410?
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>class AppVersion
+{
+    private int major;
+    private int minor;
+    private int patch;
+    public AppVersion(int major, int minor, int patch)
+    {
+        this.major = major;
+        this.minor = minor;
+        this.patch = patch;
+    }
+    public AppVersion() : this(1, 0, 0)
+    {
+    }
+    public AppVersion(AppVersion other)
+    {
+        major = other.major;
+        minor = other.minor;
+        patch = other.patch;
+    }
+    public void Print()
+    {
+        Console.WriteLine(major + "." + minor + "." + patch);
+    }
+    public AppVersion Next(string part)
+    {
+        if (part == "major") return new AppVersion(major + 1, 0, 0);
+        if (part == "minor") return new AppVersion(major, minor + 1, 0);
+        return new AppVersion(major, minor, patch + 1);
+    }
+    public bool IsNewer(AppVersion other)
+    {
+        if (major != other.major) return major &gt; other.major;
+        if (minor != other.minor) return minor &gt; other.minor;
+        return patch &gt; other.patch;
+    }
+}</pre>
+    (ד) <code>w</code> = 2.5.0, <code>u</code> = 2.4.10. <code>w.IsNewer(u)</code> ← <code>True</code> (5 &gt; 4 באמצעי). <code>v.IsNewer(u)</code> ← <code>False</code> (9 &lt; 10 באחרון).
+    כשני מספרים ממשיים נראה ש־2.49 גדול מ־2.410, וזה שגוי: כל חלק הוא מספר בפני עצמו ומשווים משמאל חלק אחר חלק.
+    <span class="note"><code>Next</code> אינה משנה את <code>v</code>, אלא יוצרת עצם חדש באמצעות הפעולה הבונה.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב (מצב העצמים וסדר הפעולות הבונות), שאלה של «מהי מטרת הפעולה», ושאלת שגיאות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

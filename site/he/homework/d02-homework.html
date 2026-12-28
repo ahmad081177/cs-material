@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D02 רקורסיה (2)</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/ds/d02-recursion-2.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: רקורסיה (2): ספרות, חזקות ולפני/אחרי הקריאה</h1>
+    <div class="sub">שיעור D02 · שאלון 899271 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טבלת מעקב על ספרות <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 2 == 1)
+        return n % 10 + Foo(n / 10);
+    return Foo(n / 10);
+}</pre>
+    <div>
+      עקבו אחר <code>Foo(5274)</code>:
+      <table class="tr"><tr><th>הקריאה</th><th>n % 10</th><th>מחזירה</th></tr>
+        <tr><td>Foo(5274)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      מהי מטרת הפעולה?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>n % 10</th><th>מחזירה</th></tr>
+      <tr><td>Foo(5274)</td><td>4 (זוגי)</td><td>Foo(527) = 12</td></tr>
+      <tr><td>Foo(527)</td><td>7 (אי־זוגי)</td><td>7 + Foo(52) = 7 + 5 = 12</td></tr>
+      <tr><td>Foo(52)</td><td>2 (זוגי)</td><td>Foo(5) = 5</td></tr>
+      <tr><td>Foo(5)</td><td>5 (אי־זוגי)</td><td>5 + Foo(0) = 5</td></tr>
+      <tr><td>Foo(0)</td><td>–</td><td>0</td></tr></table>
+    מחזירה <b>12</b>: <b>סכום הספרות האי־זוגיות</b> במספר. <span class="note">הזוגיות של <code>n</code> היא הזוגיות של הספרה האחרונה שלו, ולכן <code>n % 2</code> בודק את הספרה <code>n % 10</code>.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">לפני הקריאה או אחריה? <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static void A(int n)
+{
+    if (n &gt; 0)
+    {
+        Console.Write(n + " ");
+        A(n - 2);
+    }
+}
+static void B(int n)
+{
+    if (n &gt; 0)
+    {
+        B(n - 2);
+        Console.Write(n + " ");
+    }
+}</pre>
+    <table class="tr"><tr><th>הקריאה</th><th>מה שהודפס</th></tr><tr><td>A(7)</td><td></td></tr><tr><td>B(7)</td><td></td></tr><tr><td>A(6)</td><td></td></tr><tr><td>B(6)</td><td></td></tr></table>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <code>A(7)</code> ← <code>7 5 3 1</code> · <code>B(7)</code> ← <code>1 3 5 7</code> · <code>A(6)</code> ← <code>6 4 2</code> · <code>B(6)</code> ← <code>2 4 6</code>.
+    <span class="note">הדפסה <b>לפני</b> הקריאה מתרחשת בזמן הירידה (לפי הסדר), ו<b>אחריה</b> בזמן החזרה (בסדר הפוך).</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">עצרת כפולה <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  עצרת כפולה: <code>n!! = n · (n-2) · (n-4) · …</code> עד 2 או 1, ומגדירים <code>0!! = 1!! = 1</code>. כתבו פעולה רקורסיבית <code>static int DoubleFact(int n)</code> (<code>n &gt;= 0</code>).
+  <br><span class="note">דוגמאות: <code>7!! = 7·5·3·1 = 105</code> · <code>6!! = 6·4·2 = 48</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int DoubleFact(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return n * DoubleFact(n - 2);
+}</pre>
+    <span class="note">התנאי <code>n &lt;= 1</code> (ולא <code>n == 1</code>) כי המספרים הזוגיים יורדים עד 0. בדיקה: <code>DoubleFact(0) = 1</code> · <code>DoubleFact(5) = 15</code> · <code>DoubleFact(6) = 48</code> · <code>DoubleFact(7) = 105</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">הדפסה לפני ואחרי עם ערך מוחזר <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Goo(int n)
+{
+    if (n &lt; 10)
+    {
+        Console.Write(n + " ");
+        return n;
+    }
+    Console.Write(n % 10 + " ");
+    int r = Goo(n / 10);
+    Console.Write(r + " ");
+    return r + n % 10;
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Goo(352)</code>:
+      <table class="tr"><tr><th>הקריאה</th><th>מדפיס לפני</th><th>r</th><th>מדפיס אחרי</th><th>מחזירה</th></tr>
+        <tr><td>Goo(352)</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מה מודפס בסך הכול? ומהו הערך המוחזר ומה משמעותו?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>מדפיס לפני</th><th>r</th><th>מדפיס אחרי</th><th>מחזירה</th></tr>
+      <tr><td>Goo(352)</td><td>2</td><td>Goo(35) = 8</td><td>8</td><td>8 + 2 = 10</td></tr>
+      <tr><td>Goo(35)</td><td>5</td><td>Goo(3) = 3</td><td>3</td><td>3 + 5 = 8</td></tr>
+      <tr><td>Goo(3)</td><td>3</td><td>–</td><td>–</td><td>3</td></tr></table>
+    (ב) יודפס <code>2 5 3 3 8</code> ומוחזר <b>10</b> = <b>סכום ספרות</b> המספר.
+    <span class="note">שימו לב: <code>Goo(3)</code> מדפיסה פעם אחת בלבד (תנאי העצירה), ואין לה «אחרי».</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מהי מטרת הפעולה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int What(int n, int d)
+{
+    if (n == 0)
+        return 0;
+    if (n % 10 == d)
+        return What(n / 10, d);
+    return What(n / 10, d) * 10 + n % 10;
+}</pre>
+    <div>(א) עקבו אחר <code>What(30515, 5)</code> וכתבו מה היא מחזירה.<br>(ב) מה מחזירות <code>What(777, 7)</code> ו־<code>What(1234, 9)</code>?<br>(ג) מהי מטרת הפעולה?</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>n % 10 == 5</th><th>מחזירה</th></tr>
+      <tr><td>What(30515, 5)</td><td>true</td><td>What(3051, 5) = 301</td></tr>
+      <tr><td>What(3051, 5)</td><td>false</td><td>30 * 10 + 1 = 301</td></tr>
+      <tr><td>What(305, 5)</td><td>true</td><td>What(30, 5) = 30</td></tr>
+      <tr><td>What(30, 5)</td><td>false</td><td>3 * 10 + 0 = 30</td></tr>
+      <tr><td>What(3, 5)</td><td>false</td><td>0 * 10 + 3 = 3</td></tr>
+      <tr><td>What(0, 5)</td><td>–</td><td>0</td></tr></table>
+    (א) <b>301</b>. (ב) <code>What(777, 7) = 0</code> ו־<code>What(1234, 9) = 1234</code>.
+    (ג) מחזירה את המספר אחרי <b>מחיקת כל מופע של הספרה <code>d</code></b> ממנו, כשסדר שאר הספרות נשמר.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את שתי השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// should print the digits of n
+// from left to right: 4072 -&gt; 4-0-7-2
+static void Show(int n)
+{
+    Console.Write(n % 10 + "-");
+    Show(n / 10);
+}</pre>
+    <div>(א) מה הפעולה מדפיסה בפועל ב־<code>Show(352)</code>?<br>(ב) ציינו את שתי השגיאות.<br>(ג) כתבו את הפעולה מתוקנת (בלי <code>-</code> מיותרת בשני הצדדים).</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>2-5-3-0-0-0-…</code> ללא סוף ואז גלישת מחסנית. (ב) (1) אין תנאי עצירה: <code>0 / 10 = 0</code> ולכן הפעולה אינה מסתיימת. (2) הדפסה <b>לפני</b> הקריאה מדפיסה מימין לשמאל; צריך הדפסה <b>אחרי</b> הקריאה.
+<pre>static void Show(int n)
+{
+    if (n &lt; 10)
+    {
+        Console.Write(n);
+        return;
+    }
+    Show(n / 10);
+    Console.Write("-" + n % 10);
+}</pre>
+    <span class="note"><code>Show(4072)</code> ← <code>4-0-7-2</code> · <code>Show(8)</code> ← <code>8</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">האם כל הספרות שוות? <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static bool AllSame(int n)</code> (<code>n &gt;= 0</code>) שמחזירה <code>true</code> אם כל ספרות <code>n</code> שוות.
+  <br><span class="note">דוגמאות: <code>777 ← true</code> · <code>5 ← true</code> · <code>7787 ← false</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool AllSame(int n)
+{
+    if (n &lt; 10)
+        return true;
+    if (n % 10 != n / 10 % 10)
+        return false;
+    return AllSame(n / 10);
+}</pre>
+    <span class="note">משווים את הספרה האחרונה לזו שלפניה, ואז ממשיכים עם המספר בלי ספרתו האחרונה. <code>7787</code>: <code>7 != 8</code> ← <code>false</code> מהקריאה הראשונה.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">הדפסת חזקות בסדר עולה <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static int PrintPowers(int b, int n)</code> (<code>n &gt;= 0</code>) שמדפיסה <code>b<sup>0</sup>, b<sup>1</sup>, …, b<sup>n</sup></code> בסדר <b>עולה</b> ומחזירה <code>b<sup>n</sup></code>. אל תשתמשו ב־<code>Math.Pow</code>, בלולאה או בפעולת עזר.
+  <br><span class="note">דוגמה: <code>PrintPowers(3, 4)</code> מדפיסה <code>1 3 9 27 81</code> ומחזירה 81.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int PrintPowers(int b, int n)
+{
+    if (n == 0)
+    {
+        Console.Write("1 ");
+        return 1;
+    }
+    int p = b * PrintPowers(b, n - 1);
+    Console.Write(p + " ");
+    return p;
+}</pre>
+    <span class="note">הרעיון: הקריאה מחזירה <code>b<sup>n-1</sup></code> אחרי שהדפיסה את כל החזקות הקטנות יותר, ולכן מכפילים ב־<code>b</code> ומדפיסים <b>אחרי</b> הקריאה. מעקב אחר <code>PrintPowers(3, 4)</code>: החזרה מדפיסה 1, 3, 9, 27, 81 בסדר הזה.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הדפסה עם שני תנאים: לפני ואחרי <span class="lvl l3">קשה</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>static void Mmm(int n)
+{
+    if (n == 0)
+        return;
+    if (n % 2 == 0)
+        Console.Write(n % 10 + " ");
+    Mmm(n / 10);
+    if (n % 2 == 1)
+        Console.Write(n % 10 + " ");
+}</pre>
+    <div>
+      (א) עקבו אחר <code>Mmm(43652)</code>:
+      <table class="tr"><tr><th>הקריאה</th><th>מדפיס לפני</th><th>מדפיס אחרי</th></tr>
+        <tr><td>Mmm(43652)</td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr></table>
+      (ב) מה מודפס בסך הכול? (ג) תארו מה הפעולה מדפיסה.
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>מדפיס לפני</th><th>מדפיס אחרי</th></tr>
+      <tr><td>Mmm(43652)</td><td>2</td><td>–</td></tr>
+      <tr><td>Mmm(4365)</td><td>–</td><td>5</td></tr>
+      <tr><td>Mmm(436)</td><td>6</td><td>–</td></tr>
+      <tr><td>Mmm(43)</td><td>–</td><td>3</td></tr>
+      <tr><td>Mmm(4)</td><td>4</td><td>–</td></tr></table>
+    (ב) הירידה מדפיסה <code>2 6 4</code> ואז החזרה (מלמטה) מדפיסה <code>3 5</code>: המודפס <code>2 6 4 3 5</code>.
+    (ג) מדפיסה את <b>הספרות הזוגיות מימין לשמאל</b>, ואז את <b>הספרות האי־זוגיות משמאל לימין</b>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">מבינארי לעשרוני <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  המספר <code>n</code> כתוב בספרות 0 ו־1 בלבד ומייצג מספר בבסיס בינארי (למשל <code>1101</code> מייצג 13).
+  (א) כתבו פעולה רקורסיבית <code>static int BinToDec(int n)</code> שמחזירה את ערכו העשרוני.
+  (ב) כתבו גרסה <b>זנבית</b> <code>static int BinT(int n, int acc, int p)</code> עם צובר, וכתבו איך קוראים לה. עקבו אחר <code>1101</code> בגרסה הזנבית.
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int BinToDec(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + 2 * BinToDec(n / 10);
+}
+
+static int BinT(int n, int acc, int p)
+{
+    if (n == 0)
+        return acc;
+    return BinT(n / 10, acc + n % 10 * p, p * 2);
+}
+// call: BinT(n, 0, 1)</pre>
+    <span class="note">(א) <code>BinToDec(1) = 1</code> ← <code>BinToDec(11) = 1 + 2·1 = 3</code> ← <code>BinToDec(110) = 0 + 2·3 = 6</code> ← <code>BinToDec(1101) = 1 + 2·6 = 13</code>. ו־<code>BinToDec(10010) = 18</code>.
+    (ב) <code>BinT(1101,0,1) → BinT(110,1,2) → BinT(11,1,4) → BinT(1,5,8) → BinT(0,13,16) = 13</code>. <code>p</code> הוא ערך המקום הנוכחי (1, 2, 4, …).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 4 שאלות מעקב, ו־3 שאלות «מהי מטרת הפעולה», ושאלת שגיאות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

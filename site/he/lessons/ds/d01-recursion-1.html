@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>רקורסיה (Recursion) I: הרעיון והמעקב</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="1">
+<meta name="lesson:id" content="D01">
+<meta name="lesson:unit" content="ds-1">
+<meta name="lesson:summary" content="רקורסיה I: פעולה שקוראת לעצמה, תנאי עצירה וצעד רקורסיבי, מחסנית הקריאות, ומעקב אחר f(n) ← f(n-1) בטבלה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>רקורסיה (1)</h1>
+  <div class="sub">פעולה שקוראת לעצמה <span class="en">(Recursion)</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D01</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>כמה אנשים עומדים לפניכם בתור?</h2>
+  <p class="small">אתם בתור ארוך ואינכם רואים את תחילתו. מה עושים?</p>
+  <ol class="small">
+    <li class="fragment">שואלים את מי שלפניכם: «כמה אנשים עומדים לפניך?»</li>
+    <li class="fragment">גם הוא אינו יודע, ולכן שואל את מי שלפניו, וכך הלאה …</li>
+    <li class="fragment">הראשון בתור עונה מיד: «<b>אפס</b>».</li>
+    <li class="fragment">כל אדם מחזיר את התשובה למי שמאחוריו אחרי ש<b>הוסיף 1</b> (את עצמו).</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">זו הרקורסיה</b>פותרים את הבעיה בעזרת <b>אותה בעיה בגודל קטן יותר</b>, עד שמגיעים למקרה פשוט שאת תשובתו יודעים מיד.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הסבר מהי <span class="term">פעולה רקורסיבית<span class="en">recursive method</span></span> ומה מרכיב אותה: <b>תנאי עצירה</b> ו<b>צעד רקורסיבי</b>.</li>
+    <li class="fragment">ציור <b>מחסנית הקריאות</b> (call stack) של רקורסיה, והבנת «הירידה» ו«החזרה».</li>
+    <li class="fragment">מעקב אחר פעולה רקורסיבית בטבלה בצורת <code class="i">f(n) → f(n-1)</code> וקביעת מה היא מחזירה או מדפיסה.</li>
+    <li class="fragment">כתיבת פעולות רקורסיביות פשוטות, וגילוי טעויות נפוצות (למשל היעדר תנאי עצירה).</li>
+  </ul>
+  <div class="callout fragment small"><b class="h">למה זה חשוב?</b>מעקב רקורסיבי הוא שאלה חוזרת בפרק הראשון בשאלון 899271, והוא הבסיס לרשימות ולעצים בהמשך.</div>
+</section>
+
+<!-- 4 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>מהי רקורסיה?</h2>
+</section>
+
+<!-- 5 ========== DEFINITION ========== -->
+<section class="slide">
+  <h2>פעולה שקוראת לעצמה</h2>
+  <p class="small">החידוש לעומת B13: הפעולה קוראת <b>לעצמה</b> עם קלט <b>קטן יותר</b>.</p>
+  <div class="cols">
+    <div class="callout ok fragment"><b class="h">1) תנאי עצירה <span class="en">(base case)</span></b>המקרה הפשוט שתשובתו ידועה בלי רקורסיה. <code class="i">return</code> ישירות.</div>
+    <div class="callout fragment"><b class="h">2) צעד רקורסיבי <span class="en">(recursive step)</span></b>קוראים לפעולה עם בעיה <b>קטנה יותר</b> (קרובה לתנאי העצירה) ובונים ממנה את התשובה.</div>
+  </div>
+  <pre class="code xs fragment">
+static int F(int n)
+{
+    if (/* simple case */)
+        return /* known answer */;       // 1) base case
+    return ... F(n - 1) ...;             // 2) recursive step
+}
+  </pre>
+  <div class="callout warn fragment small"><b class="h">כלל זהב</b>כתבו את תנאי העצירה <b>קודם</b>, בלעדיו הפעולה אינה מסתיימת.</div>
+</section>
+
+<!-- 6 ========== COUNTDOWN ========== -->
+<section class="slide">
+  <h2>הדוגמה הראשונה: ספירה לאחור</h2>
+  <div class="cols">
+    <pre class="code sm lnum" data-walk="1-4|5-6|7|8"
+         data-caps="תנאי עצירה: אם הגענו ל־0 מדפיסים Go! ויוצאים|אחרת מדפיסים n ...|... ואז קוראים לאותה פעולה עם n-1 (בעיה קטנה יותר)|למשל Countdown(3) מדפיסה 3 ואז קוראת ל־Countdown(2) ...">
+static void Countdown(int n)
+{
+    if (n == 0)
+    {
+        Console.WriteLine("Go!");
+        return;
+    }
+    Console.WriteLine(n);
+    Countdown(n - 1);
+}
+    </pre>
+    <div>
+      <p class="small">ב־<code class="i">Main</code>: <code class="i">Countdown(3);</code></p>
+      <div class="out fragment">3
+2
+1
+Go!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== COUNTDOWN TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר <span class="en">Countdown(3)</span> בצורת <span class="en">f(n) → f(n-1)</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static void Countdown(int n)
+{
+    if (n == 0)
+    {
+        Console.WriteLine("Go!");
+        return;
+    }
+    Console.WriteLine(n);
+    Countdown(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>פעולה</th></tr>
+      <tr><td>Countdown(3)</td><td>false</td><td class="chg"><span dir="rtl">מדפיס 3 ← <span class="en">Countdown(2)</span></span></td></tr>
+      <tr><td>Countdown(2)</td><td>false</td><td class="chg"><span dir="rtl">מדפיס 2 ← <span class="en">Countdown(1)</span></span></td></tr>
+      <tr><td>Countdown(1)</td><td>false</td><td class="chg"><span dir="rtl">מדפיס 1 ← <span class="en">Countdown(0)</span></span></td></tr>
+      <tr><td>Countdown(0)</td><td>true</td><td class="chg"><span dir="rtl">מדפיס <span class="en">Go</span>! ואז <span class="en">return</span></span></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>כל שורה בטבלה היא <b>קריאה חדשה</b> עם <code class="i">n</code> משלה. אחרי <code class="i">Countdown(0)</code> חוזרים לקריאות הקודמות, ואין בהן דבר שמתבצע אחרי הקריאה הרקורסיבית, ולכן הן מסתיימות בשקט. <b>בבחינה: חובה להציג מעקב אחר ביצוע הפעולה</b> (טבלה כזו).</div>
+</section>
+
+<!-- 7b ========== COUNTDOWN CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Countdown(3)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> שיורדת אל הבאה. כתום: <b>חזרה</b> שעולה אל הקוראת.</p>
+  <div class="cflow">
+    <div class="cn fragment">Countdown(3)<small>n = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Countdown(2)<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Countdown(1)<small>n = 1</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Countdown(0)<small>n = 0 (Go!)</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 8 ========== CALL STACK ========== -->
+<section class="slide">
+  <h2>מחסנית הקריאות <span class="en">(Call Stack)</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small">כל קריאה מקבלת <b>מסגרת</b> (frame) ובה הפרמטרים והמשתנים המקומיים שלה. הקריאה החדשה מונחת <b>מעל</b> הקודמת. זו בדיוק <span class="term">מחסנית<span class="en">Stack</span></span>: האחרון שנכנס הוא הראשון שיוצא.</p>
+      <p class="small fragment">כשמגיעים לתנאי העצירה מתחילה <b>היציאה</b>: כל מסגרת מוסרת אחרי שהיא מסתיימת, והמסגרת שמתחתיה ממשיכה.</p>
+      <div class="callout warn fragment small"><b class="h">היזהרו</b>המסגרות עצמאיות: <code class="i">n</code> ב־<code class="i">Countdown(2)</code> אינו <code class="i">n</code> ב־<code class="i">Countdown(3)</code>.</div>
+    </div>
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">Countdown(3) &nbsp; n = 3</div>
+        <div class="frame fragment">Countdown(2) &nbsp; n = 2</div>
+        <div class="frame fragment">Countdown(1) &nbsp; n = 1</div>
+        <div class="frame cur fragment">Countdown(0) &nbsp; n = 0</div>
+      </div>
+      <div class="muted small">החדשה ביותר למעלה</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>פעולה רקורסיבית שמחזירה ערך</h2>
+</section>
+
+<!-- 10 ========== SUM IDEA ========== -->
+<section class="slide">
+  <h2>סכום המספרים מ־1 עד <span class="en">n</span></h2>
+  <p class="small">חושבים כך: <code class="i">Sum(4) = 4 + 3 + 2 + 1</code>. שימו לב ש־<code class="i">3 + 2 + 1</code> הוא בדיוק <code class="i">Sum(3)</code>:</p>
+  <div class="center">
+    <div class="callout fragment"><code class="i">Sum(4) = 4 + Sum(3)</code> &nbsp;&nbsp; <code class="i">Sum(3) = 3 + Sum(2)</code> &nbsp;&nbsp; … &nbsp;&nbsp; <code class="i">Sum(0) = 0</code></div>
+  </div>
+  <div class="cols">
+    <pre class="code sm fragment">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><b>תנאי עצירה:</b> <code class="i">n == 0</code> ← הסכום של «כלום» הוא 0.</li>
+        <li class="fragment"><b>הצעד:</b> <code class="i">n + Sum(n-1)</code> (הבעיה קטנה באחד).</li>
+        <li class="fragment">התוצאה: <code class="i">Sum(4)=10</code> ו־<code class="i">Sum(10)=55</code> (נוסו).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cflow">
+    <div class="cn fragment">Sum(4)<small>n = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(3)<small>n = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(2)<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(1)<small>n = 1</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Sum(0)<small>return 0</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 6</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 3</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 1</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 11 ========== SUM CALL STACK DOWN ========== -->
+<section class="slide enrich">
+  <h2>הירידה ב־<span class="en">Sum(3)</span>: הקריאות מצטברות <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+      <p class="small fragment">אי אפשר לחשב את <code class="i">3 + Sum(2)</code> לפני שיודעים את <code class="i">Sum(2)</code>. לכן המסגרת <b>תלויה</b> וממתינה לתשובה.</p>
+    </div>
+    <div class="center">
+      <div class="callstack">
+        <div class="frame fragment">Sum(3) = 3 + Sum(2) ?</div>
+        <div class="frame fragment">Sum(2) = 2 + Sum(1) ?</div>
+        <div class="frame fragment">Sum(1) = 1 + Sum(0) ?</div>
+        <div class="frame cur fragment">Sum(0) = 0 ✓</div>
+      </div>
+      <div class="muted small">כאן הירידה נעצרת</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== SUM CALL STACK UP ========== -->
+<section class="slide">
+  <h2>ב־<span class="en">Sum(4)</span>: ירידה ואחר כך חזרה עם הערכים</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small">יורדים עד לתנאי הבסיס ואז <b>חוזרים</b> ומחשבים מלמטה למעלה. הערך המוחזר מכל קריאה משמש את הקוראת לה.</p>
+      <div class="callout ok fragment small"><b class="h">התוצאה</b><code class="i">Sum(4) = 10</code></div>
+    </div>
+    <table class="trace sm">
+      <tr><th>השלב</th><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+      <tr><td>ירידה</td><td>Sum(4)</td><td>false</td><td>4 + Sum(3) …</td></tr>
+      <tr><td>ירידה</td><td>Sum(3)</td><td>false</td><td>3 + Sum(2) …</td></tr>
+      <tr><td>ירידה</td><td>Sum(2)</td><td>false</td><td>2 + Sum(1) …</td></tr>
+      <tr><td>ירידה</td><td>Sum(1)</td><td>false</td><td>1 + Sum(0) …</td></tr>
+      <tr><td>בסיס</td><td>Sum(0)</td><td>true</td><td class="chg">0</td></tr>
+      <tr><td>חזרה</td><td>Sum(1)</td><td>–</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>חזרה</td><td>Sum(2)</td><td>–</td><td class="chg">2 + 1 = 3</td></tr>
+      <tr><td>חזרה</td><td>Sum(3)</td><td>–</td><td class="chg">3 + 3 = 6</td></tr>
+      <tr><td>חזרה</td><td>Sum(4)</td><td>–</td><td class="chg">4 + 6 = 10</td></tr>
+    </table>
+  </div>
+  <div class="cflow">
+    <div class="cn fragment">Sum(4)<small>n = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(3)<small>n = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(2)<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Sum(1)<small>n = 1</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Sum(0)<small>return 0</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 6</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 3</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 1</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 13 ========== REAL RUN ========== -->
+<section class="slide enrich">
+  <h2>רואים בפועל: הדפסה בתחילת כל קריאה ובסופה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Sum(int n)
+{
+    Console.WriteLine("Sum(" + n + ") start");
+    int r;
+    if (n == 0)
+        r = 0;
+    else
+        r = n + Sum(n - 1);
+    Console.WriteLine("Sum(" + n + ") returns " + r);
+    return r;
+}
+    </pre>
+    <div>
+      <p class="small">הפלט של <code class="i">Sum(3)</code> (עם הזחה להצגת העומק):</p>
+      <div class="out fragment">Sum(3) start
+  Sum(2) start
+    Sum(1) start
+      Sum(0) start
+      Sum(0) returns 0
+    Sum(1) returns 1
+  Sum(2) returns 3
+Sum(3) returns 6</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">הצורה «המדורגת»</b>הקריאות מתחילות בסדר 3, 2, 1, 0 ומסתיימות בסדר ההפוך 0, 1, 2, 3. זה מה שנקרא מחסנית (מה שהתחיל אחרון מסתיים ראשון).</div>
+</section>
+
+<!-- 14 ========== RECIPE ========== -->
+<section class="slide">
+  <h2>מתכון לכתיבת פעולה רקורסיבית</h2>
+  <ol>
+    <li class="fragment"><b>מהו המקרה הפשוט ביותר?</b> (<code class="i">n == 0</code>, או מספר בן ספרה אחת …) וכתבו את תשובתו ← תנאי העצירה.</li>
+    <li class="fragment"><b>איך מקטינים את הבעיה?</b> (<code class="i">n - 1</code>, <code class="i">n / 10</code> …) ← הקריאה הרקורסיבית.</li>
+    <li class="fragment"><b>«סמכו» על הקריאה:</b> הניחו ש־<code class="i">F(n-1)</code> נותנת את התשובה הנכונה לבעיה הקטנה יותר. אל תעקבו אחריה בראש.</li>
+    <li class="fragment"><b>איך בונים את תשובת </b><code class="i">F(n)</code> <b>מתשובת</b> <code class="i">F(n-1)</code>? (מוסיפים <code class="i">n</code>, או כופלים, או מדפיסים …)</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">דוגמה</b>תשובת <code class="i">Sum(n-1)</code> היא הסכום 1 … n-1. כדי לקבל את הסכום 1 … n מוסיפים רק <code class="i">n</code>: <code class="i">n + Sum(n-1)</code>.</div>
+</section>
+
+<!-- 15 ========== ITERATIVE VS RECURSIVE ========== -->
+<section class="slide enrich">
+  <h2>הפתרון בלולאה והפתרון הרקורסיבי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div class="muted small">לולאה (B09)</div>
+      <pre class="code sm">
+static int SumLoop(int n)
+{
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        s += i;
+    return s;
+}
+      </pre>
+    </div>
+    <div>
+      <div class="muted small">רקורסיבי</div>
+      <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+      </pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">אותה תוצאה</b><code class="i">SumLoop(10) = Sum(10) = 55</code>. הלולאה מחשבת את <code class="i">s</code> בסבבים, והפתרון הרקורסיבי מחזיר את הבעיה לעצמה. כל פתרון רקורסיבי אפשר לכתוב בלולאה, אבל הבחינה דורשת במפורש פתרון רקורסיבי, והוא פשוט הרבה יותר ברשימות ובעצים.</div>
+</section>
+
+<!-- 16 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>דוגמאות נוספות ברמת קושי עולה</h2>
+</section>
+
+<!-- 17 ========== STARS ========== -->
+<section class="slide">
+  <h2>דוגמה: הדפסת <span class="en">n</span> כוכביות (הפעולה <span class="en">void</span>)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Stars(int n)
+{
+    if (n == 0)
+        return;
+    Console.Write("*");
+    Stars(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>מדפיס</th></tr>
+      <tr><td>Stars(3)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(2)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(1)</td><td>false</td><td class="chg">*</td></tr>
+      <tr><td>Stars(0)</td><td>true</td><td>כלום</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הפלט</b><code class="i">Stars(5)</code> מדפיסה <b class="en">*****</b>. כאן הפעולה <code class="i">void</code>: אינה מחזירה ערך. ה«עבודה» היא ההדפסה, ותנאי העצירה <code class="i">return;</code> ריק.</div>
+</section>
+
+<!-- 17b ========== STARS CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Stars(3)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> שיורדת אל הבאה. כתום: <b>חזרה</b> שעולה. <b>פעולת void</b> אינה מחזירה ערך, ולכן החזרה היא בלי ערך.</p>
+  <div class="cflow">
+    <div class="cn fragment">Stars(3)<small>מדפיס *</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Stars(2)<small>מדפיס *</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Stars(1)<small>מדפיס *</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Stars(0)<small>כלום</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">חוזר</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 18 ========== MUL ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: כפל בחיבור חוזר <span class="tag">העשרה</span></h2>
+  <p class="small"><code class="i">a × b = a + a + … + a</code> (<code class="i">b</code> פעמים) כלומר <code class="i">a × b = a + a × (b-1)</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int Mul(int a, int b)
+{
+    if (b == 0)
+        return 0;
+    return a + Mul(a, b - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>b == 0</th><th>מחזירה</th></tr>
+      <tr><td>Mul(3, 4)</td><td>false</td><td>3 + Mul(3, 3)</td></tr>
+      <tr><td>Mul(3, 3)</td><td>false</td><td>3 + Mul(3, 2)</td></tr>
+      <tr><td>Mul(3, 2)</td><td>false</td><td>3 + Mul(3, 1)</td></tr>
+      <tr><td>Mul(3, 1)</td><td>false</td><td>3 + Mul(3, 0)</td></tr>
+      <tr><td>Mul(3, 0)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">החזרה</b><code class="i">Mul(3,1) = 3</code> ← <code class="i">Mul(3,2) = 6</code> ← <code class="i">Mul(3,3) = 9</code> ← <code class="i">Mul(3,4) = 12</code>. ומקרי הקצה: <code class="i">Mul(5,0) = 0</code> ו־<code class="i">Mul(7,1) = 7</code>. שימו לב ש־<code class="i">a</code> אינו משתנה, ומה שקטן הוא <code class="i">b</code>.</div>
+</section>
+
+<!-- 18b ========== MUL CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Mul(3, 4)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> שיורדת אל הבאה. כתום: <b>חזרה</b> שעולה עם הערך המוחזר.</p>
+  <div class="cflow">
+    <div class="cn fragment">Mul(3, 4)<small>b = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Mul(3, 3)<small>b = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Mul(3, 2)<small>b = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Mul(3, 1)<small>b = 1</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Mul(3, 0)<small>b = 0</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 9</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 6</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 3</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 19 ========== SUMEVEN ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: שני צעדים רקורסיביים עם תנאי <span class="tag">העשרה</span></h2>
+  <p class="small"><code class="i">SumEven(n)</code>: סכום המספרים הזוגיים מ־1 עד <code class="i">n</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int SumEven(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 2 == 0)
+        return n + SumEven(n - 2);
+    return SumEven(n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n &lt;= 0</th><th>זוגי?</th><th>מחזירה</th></tr>
+      <tr><td>SumEven(7)</td><td>false</td><td>לא</td><td>SumEven(6)</td></tr>
+      <tr><td>SumEven(6)</td><td>false</td><td>כן</td><td>6 + SumEven(4)</td></tr>
+      <tr><td>SumEven(4)</td><td>false</td><td>כן</td><td>4 + SumEven(2)</td></tr>
+      <tr><td>SumEven(2)</td><td>false</td><td>כן</td><td>2 + SumEven(0)</td></tr>
+      <tr><td>SumEven(0)</td><td>true</td><td>–</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">התוצאה</b><code class="i">SumEven(7) = 6 + 4 + 2 = 12</code>. פעולה אחת יכולה להכיל כמה תנאים וכמה <code class="i">return</code>, ובכל מסלול הקריאה מקרבת אותנו לתנאי העצירה. (נוסו: <code class="i">SumEven(10) = 30</code>, ו־<code class="i">SumEven(1) = 0</code>.)</div>
+</section>
+
+<!-- 19b ========== SUMEVEN CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">SumEven(7)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> יורדת. כתום: <b>חזרה</b> עולה עם הערך. שימו לב ש־<code class="i">SumEven(7)</code> יורדת אל <code class="i">SumEven(6)</code> בלי להוסיף דבר (המספר אי־זוגי).</p>
+  <div class="cflow">
+    <div class="cn fragment">SumEven(7)<small>n = 7</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumEven(6)<small>n = 6</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumEven(4)<small>n = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumEven(2)<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">SumEven(0)<small>n ≤ 0</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 12</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 6</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 2</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 20 ========== FOO TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר פעולה «מסתורית» <span class="en">Foo</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Foo(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return Foo(n - 1) + 2;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n &lt;= 1</th><th>מחזירה</th></tr>
+      <tr><td>Foo(4)</td><td>false</td><td>Foo(3) + 2</td></tr>
+      <tr><td>Foo(3)</td><td>false</td><td>Foo(2) + 2</td></tr>
+      <tr><td>Foo(2)</td><td>false</td><td>Foo(1) + 2</td></tr>
+      <tr><td>Foo(1)</td><td>true</td><td class="chg">1</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">מלמטה למעלה</b><code class="i">Foo(1) = 1</code> ← <code class="i">Foo(2) = 3</code> ← <code class="i">Foo(3) = 5</code> ← <code class="i">Foo(4) = 7</code>. נסו לנבא: <code class="i">Foo(5)</code> ? <span class="fragment">= <b class="en">9</b> (נוסה), ולכן התבנית <code class="i">Foo(n) = 2n - 1</code> לכל <code class="i">n ≥ 1</code>.</span></div>
+</section>
+
+<!-- 20b ========== FOO CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Foo(4)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> יורדת. כתום: <b>חזרה</b> עולה. כל חזרה מוסיפה <code class="i">2</code> למה שהקריאה שמתחתיה החזירה.</p>
+  <div class="cflow">
+    <div class="cn fragment">Foo(4)<small>n = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Foo(3)<small>n = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Foo(2)<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Foo(1)<small>n ≤ 1 ← 1</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 5</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 3</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 1</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 21 ========== MMM ========== -->
+<section class="slide">
+  <h2>מה <span class="en">Mmm</span> עושה? (מטרת הפעולה)</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Mmm(int a, int b)
+{
+    if (a &lt; b)
+        return 0;
+    return 1 + Mmm(a - b, b);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>a &lt; b</th><th>מחזירה</th></tr>
+      <tr><td>Mmm(17, 5)</td><td>false</td><td>1 + Mmm(12, 5)</td></tr>
+      <tr><td>Mmm(12, 5)</td><td>false</td><td>1 + Mmm(7, 5)</td></tr>
+      <tr><td>Mmm(7, 5)</td><td>false</td><td>1 + Mmm(2, 5)</td></tr>
+      <tr><td>Mmm(2, 5)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="fragment small"><code class="i">Mmm(17, 5) = 3</code>. ו־<code class="i">Mmm(20, 5) = 4</code> ו־<code class="i">Mmm(3, 5) = 0</code> ו־<code class="i">Mmm(9, 3) = 3</code> (נוסו).</div>
+  <div class="callout ok fragment small"><b class="h">המטרה</b>מחסרים את <code class="i">b</code> מ־<code class="i">a</code> וסופרים כמה פעמים אפשר: כלומר מנת החילוק השלמה <code class="i">a / b</code>. (עבור שני מספרים חיוביים.) דרך החשיבה: <b>עקבו אחר דוגמה קטנה, נחשו את המטרה, בדקו מקרה קצה.</b></div>
+</section>
+
+<!-- 20c ========== MMM CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Mmm(17, 5)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> יורדת ומחסרת <code class="i">b</code> מ־<code class="i">a</code>. כתום: <b>חזרה</b> עולה. כל חזרה מוסיפה <code class="i">1</code>.</p>
+  <div class="cflow">
+    <div class="cn fragment">Mmm(17, 5)<small>a = 17</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Mmm(12, 5)<small>a = 12</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Mmm(7, 5)<small>a = 7</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Mmm(2, 5)<small>a &lt; b</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 2</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 1</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 21b ========== SUMRANGE ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: שני פרמטרים וטווח מצטמצם <span class="en">SumRange</span> <span class="tag">העשרה</span></h2>
+  <p class="small"><code class="i">SumRange(a, b)</code>: סכום המספרים השלמים מ־<code class="i">a</code> עד <code class="i">b</code>. כאן <b>מה שמשתנה הוא <code class="i">a</code></b> והטווח מצטמצם עד <code class="i">a &gt; b</code>.</p>
+  <div class="cols">
+    <pre class="code sm">
+static int SumRange(int a, int b)
+{
+    if (a &gt; b)
+        return 0;
+    return a + SumRange(a + 1, b);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>a &gt; b</th><th>מחזירה</th></tr>
+      <tr><td>SumRange(3, 6)</td><td>false</td><td>3 + SumRange(4, 6)</td></tr>
+      <tr><td>SumRange(4, 6)</td><td>false</td><td>4 + SumRange(5, 6)</td></tr>
+      <tr><td>SumRange(5, 6)</td><td>false</td><td>5 + SumRange(6, 6)</td></tr>
+      <tr><td>SumRange(6, 6)</td><td>false</td><td>6 + SumRange(7, 6)</td></tr>
+      <tr><td>SumRange(7, 6)</td><td>true</td><td class="chg">0</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">החזרה (נוסתה)</b><code class="i">6 ← 11 ← 15 ← 18</code> ולכן <code class="i">SumRange(3, 6) = 18</code>. מקרי הקצה: <code class="i">SumRange(5, 5) = 5</code> (מספר אחד), ו־<code class="i">SumRange(6, 3) = 0</code> (טווח ריק).</div>
+</section>
+
+<!-- 21b2 ========== SUMRANGE CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">SumRange(3, 6)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> יורדת ו־<code class="i">a</code> גדל. כתום: <b>חזרה</b> עולה עם הסכום החלקי.</p>
+  <div class="cflow">
+    <div class="cn fragment">SumRange(3, 6)<small>a = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumRange(4, 6)<small>a = 4</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumRange(5, 6)<small>a = 5</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">SumRange(6, 6)<small>a = 6</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">SumRange(7, 6)<small>a &gt; b</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 15</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 11</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 6</span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment">מחזיר 0</span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 21c ========== REPEAT ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: פעולה שמחזירה מחרוזת <span class="en">Repeat</span> <span class="tag">העשרה</span></h2>
+  <p class="small">רקורסיה אינה רק למספרים: <code class="i">Repeat(s, n)</code> מחזירה את המחרוזת <code class="i">s</code> כשהיא חוזרת <code class="i">n</code> פעמים.</p>
+  <div class="cols">
+    <pre class="code sm">
+static string Repeat(string s, int n)
+{
+    if (n == 0)
+        return "";
+    return s + Repeat(s, n - 1);
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+      <tr><td>Repeat("ab", 3)</td><td>false</td><td>"ab" + Repeat("ab", 2)</td></tr>
+      <tr><td>Repeat("ab", 2)</td><td>false</td><td>"ab" + Repeat("ab", 1)</td></tr>
+      <tr><td>Repeat("ab", 1)</td><td>false</td><td>"ab" + Repeat("ab", 0)</td></tr>
+      <tr><td>Repeat("ab", 0)</td><td>true</td><td class="chg">"" (מחרוזת ריקה)</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">החזרה (נוסתה)</b><code class="i">"" ← "ab" ← "abab" ← "ababab"</code>. תנאי העצירה מחזיר את «האיבר הניטרלי» (המחרוזת הריקה למחרוזות, <code class="i">0</code> לחיבור, <code class="i">1</code> לכפל). ו־<code class="i">Repeat("-", 5)</code> מחזירה <code class="i">-----</code>.</div>
+</section>
+
+<!-- 21c2 ========== REPEAT CALL FLOW ========== -->
+<section class="slide enrich">
+  <h2>תרשים הקריאות של <span class="en">Repeat("ab", 3)</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כחול: <b>קריאה</b> יורדת ו־<code class="i">n</code> קטן. כתום: <b>חזרה</b> עולה עם המחרוזת המוחזרת.</p>
+  <div class="cflow">
+    <div class="cn fragment">Repeat<small>n = 3</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Repeat<small>n = 2</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn fragment">Repeat<small>n = 1</small></div>
+    <div class="cg"><span class="fw fragment">קורא</span></div>
+    <div class="cn cur fragment">Repeat<small>n = 0</small></div>
+  </div>
+  <div class="cflow">
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment"><span class="ltr">"abab"</span></span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment"><span class="ltr">"ab"</span></span></div>
+    <div class="cn gh"></div><div class="cg"><span class="bw fragment"><span class="ltr">""</span></span></div>
+    <div class="cn gh"></div>
+  </div>
+</section>
+
+<!-- 22 ========== SECTION ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>טעויות נפוצות</h2>
+</section>
+
+<!-- 23 ========== NO BASE ========== -->
+<section class="slide">
+  <h2>שגיאה 1: היעדר תנאי עצירה מספיק</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n - 1);
+}
+// Main:  Sum(-3)
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">Sum(-3)</code> קוראת ל־<code class="i">Sum(-4)</code> ואז ל־<code class="i">Sum(-5)</code> … ולכן לעולם לא מגיעים ל־0!</li>
+        <li class="fragment">כל קריאה מקבלת מסגרת חדשה במחסנית. הזיכרון מוגבל ולכן הוא מתמלא.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout bad fragment small"><b class="h">התוצאה</b>התוכנית מסתיימת בשגיאת זמן ריצה: <code class="i">StackOverflowException</code> (גלישת מחסנית). אי אפשר לתפוס אותה, והתוכנית נעצרת. <b>התיקון:</b> תנאי חזק יותר, <code class="i">if (n &lt;= 0) return 0;</code> או בדיקה שהקלט תקין.</div>
+</section>
+
+<!-- 24 ========== NOT APPROACHING ========== -->
+<section class="slide">
+  <h2>שגיאה 2: הקריאה אינה מתקרבת לתנאי העצירה</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return n + Sum(n + 1);   // BUG
+}
+    </pre>
+    <div class="callout bad fragment small"><b class="h">למה?</b><code class="i">Sum(3)</code> ← <code class="i">Sum(4)</code> ← <code class="i">Sum(5)</code> … מתרחק מ־0 ולכן אינו נעצר. <b>שאלת הבדיקה:</b> האם הפרמטר החדש קרוב יותר לתנאי העצירה מהישן?</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">רשימת בדיקה לפני רקורסיה</b>(1) תנאי העצירה קיים והוא הדבר <b>הראשון</b> שנבדק. (2) כל קריאה רקורסיבית מקטינה את הבעיה. (3) כל הקלטים האפשריים מגיעים בסוף לתנאי העצירה.</div>
+</section>
+
+<!-- 25 ========== FORGETTING RETURN ========== -->
+<section class="slide">
+  <h2>שגיאה 3: שכחו להשתמש בתוצאת הקריאה</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sum(int n)
+{
+    if (n == 0)
+        return 0;
+    return Sum(n - 1);       // forgot n +
+}
+    </pre>
+    <div>
+      <p class="small fragment">כל הקריאות מתבצעות ותמיד מחזירות <b>0</b>: <code class="i">Sum(4)</code> מחזירה <b class="en">0</b> (נוסתה). אין שגיאת הידור, אבל התוצאה שגויה!</p>
+    </div>
+  </div>
+  <div class="cols">
+    <pre class="code sm fragment">
+static int Bad(int n)
+{
+    if (n == 0)
+        return 0;
+    n + Bad(n - 1);          // no return
+}
+    </pre>
+    <div class="out fragment">error CS0201: Only assignment, call, increment, decrement, await, and new object expressions can be used as a statement
+error CS0161: 'Program.Bad(int)': not all code paths return a value</div>
+  </div>
+</section>
+
+<!-- 25b ========== BUG HUNT ========== -->
+<section class="slide enrich">
+  <h2>גלו: איזו קריאה מסתיימת? <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">לכל פעולה יש קריאה אחת. שאלו: האם הקלט מגיע לתנאי העצירה? (נוסו המקרים שמסתיימים.)</p>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>הקריאה</th><th>המסקנה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 1) return 1; return n + F(n-1);</code></td><td class="ltr"><code class="i">F(0)</code></td><td>לא מסתיימת: מתרחקת מ־1 לכיוון השלילי</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n &lt;= 0) return 0; return n + F(n+1);</code></td><td class="ltr"><code class="i">F(3)</code></td><td>לא מסתיימת: מתרחקת מ־0 (<code class="i">n+1</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n &lt;= 0) return 0; return n + F(n-1);</code></td><td class="ltr"><code class="i">F(-5)</code></td><td>מסתיימת מיד ומחזירה 0</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 0) return 0; return n + F(n-2);</code></td><td class="ltr"><code class="i">F(5)</code></td><td>לא מסתיימת: קופצת מעל 0 (מ־1 אל <code class="i">-1</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (n == 0) return 0; return n + F(n-2);</code></td><td class="ltr"><code class="i">F(4)</code></td><td>מסתיימת: <code class="i">4 + 2 + 0 = 6</code></td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">לקח</b>התנאי <code class="i">n == 0</code> דורש שהערכים אכן יעברו דרך אפס. כשהערך משתנה בקפיצות גדולות מ־1 השתמשו ב־<code class="i">&lt;=</code>.</div>
+</section>
+
+<!-- 26 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר (1) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מהו ערך <code class="i">Foo(4)</code> עבור הפעולה <code class="i">Foo</code> שבשקופית 20 ?</div>
+    <button class="opt ltr">5</button><button class="opt ltr">6</button><button class="opt ltr">7</button><button class="opt ltr">8</button>
+    <div class="why callout ok">Foo(1)=1, Foo(2)=3, Foo(3)=5, Foo(4)=7.</div>
+  </div>
+</section>
+
+<!-- 27 ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2) <span class="tag">העשרה</span> <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">כמה כוכביות מדפיסה <code class="i">Stars(0)</code> ? וכמה קריאות (כולל הראשונה) מתבצעות ב־<code class="i">Stars(4)</code> ?</div>
+    <button class="opt">0 כוכביות ו־4 קריאות</button><button class="opt">0 כוכביות ו־5 קריאות</button><button class="opt">4 כוכביות ו־5 קריאות</button>
+    <div class="why callout ok"><code class="i">Stars(0)</code> יוצאת מיד בלי הדפסה. ו־<code class="i">Stars(4)</code> קוראת ל־4, 3, 2, 1, 0 כלומר <b>5</b> קריאות ומדפיסה 4 כוכביות. תמיד <code class="i">n + 1</code> קריאות.</div>
+  </div>
+</section>
+
+<!-- 28 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">עקבו</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Goo(int n)
+{
+    if (n == 0)
+        return 0;
+    return Goo(n - 1) + n * n;
+}
+      </pre>
+      <p class="small">(א) עקבו אחר <code class="i">Goo(4)</code> בטבלת <code class="i">f(n) → f(n-1)</code> וכתבו מה היא מחזירה. (ב) מהי מטרת הפעולה?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>הקריאה</th><th>n == 0</th><th>מחזירה</th></tr>
+        <tr><td>Goo(4)</td><td>false</td><td>Goo(3) + 16 = 14 + 16 = 30</td></tr>
+        <tr><td>Goo(3)</td><td>false</td><td>Goo(2) + 9 = 5 + 9 = 14</td></tr>
+        <tr><td>Goo(2)</td><td>false</td><td>Goo(1) + 4 = 1 + 4 = 5</td></tr>
+        <tr><td>Goo(1)</td><td>false</td><td>Goo(0) + 1 = 0 + 1 = 1</td></tr>
+        <tr><td>Goo(0)</td><td>true</td><td>0</td></tr>
+      </table>
+      <p class="small">(א) מחזירה <b class="en">30</b>. (ב) סכום ריבועי המספרים מ־1 עד <code class="i">n</code>: <code class="i">1+4+9+16 = 30</code>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, השנים <code class="i">2024</code> עד <code class="i">2026</code>, שאלות מעקב אחר פעולה רקורסיבית (<span class="en">what / Foo / Sod</span>) ואז «מהי מטרת הפעולה?»</div>
+</section>
+
+<!-- 29 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתבו פעולה רקורסיבית</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">(א) כתבו פעולה רקורסיבית <code class="i">SumOdd(int n)</code> שמחזירה את סכום המספרים האי־זוגיים מ־1 עד <code class="i">n</code> (<code class="i">n</code> חיובי). (ב) כתבו פעולה <code class="i">PrintRange(int a, int b)</code> שמדפיסה את המספרים מ־<code class="i">a</code> עד <code class="i">b</code> בסדר עולה. אין להשתמש בלולאות.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static int SumOdd(int n)
+{
+    if (n &lt;= 0)
+        return 0;
+    if (n % 2 == 1)
+        return n + SumOdd(n - 2);
+    return SumOdd(n - 1);
+}
+      </pre>
+      <pre class="code xs">
+static void PrintRange(int a, int b)
+{
+    if (a &gt; b)
+        return;
+    Console.Write(a + " ");
+    PrintRange(a + 1, b);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: SumOdd(7) = 16, SumOdd(8) = 16, SumOdd(1) = 1, SumOdd(0) = 0; PrintRange(3, 7) prints "3 4 5 6 7", PrintRange(5, 4) prints nothing</div>
+  </details>
+</section>
+
+<!-- 30 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 3 <span class="tag">מטרת הפעולה</span> <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static int Hoo(int n)
+{
+    if (n &lt;= 0)
+        return 5;
+    return Hoo(n - 1) * 2;
+}
+      </pre>
+      <p class="small">(א) מה מחזירות <code class="i">Hoo(0)</code> ו־<code class="i">Hoo(1)</code> ו־<code class="i">Hoo(3)</code>? (ב) כתבו את הנוסחה הכללית של <code class="i">Hoo(n)</code>. (ג) האם <code class="i">Hoo(-2)</code> מסתיימת? נמקו.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <code class="i">Hoo(0) = 5</code> ואז <code class="i">Hoo(1) = 5·2 = 10</code> ו־<code class="i">Hoo(2) = 20</code> ו־<code class="i">Hoo(3) = 40</code>.</p>
+      <p class="small">(ב) <code class="i">Hoo(n) = 5 × 2<sup>n</sup></code> עבור המספרים <code class="i">n ≥ 0</code>.</p>
+      <p class="small">(ג) כן: התנאי <code class="i">n &lt;= 0</code> כולל גם שליליים, ולכן מחזירה <b class="en">5</b> מיד. אילו היה התנאי <code class="i">n == 0</code> היא לא הייתה מסתיימת (שגיאה 1).</p>
+    </details>
+  </div>
+</section>
+
+<!-- 30b ========== EXAM BRIDGE ========== -->
+<section class="slide enrich">
+  <h2>מה הבחינה שואלת על רקורסיה? <span class="tag">העשרה</span></h2>
+  <p class="small">בשאלוני 899271 לשנים <code class="i">2024</code> עד <code class="i">2026</code> הפעולות הרקורסיביות מופיעות לרוב על <b>רשימות</b> (החוליה <span class="en">Node</span>) ועל <b>עצים</b> (<span class="en">BinNode</span>), והמיומנות היא אותה מיומנות שלמדנו כאן:</p>
+  <ol class="small">
+    <li class="fragment"><b>מעקב</b> אחר פעולה <span class="en">what / Foo / Sod</span> על קלט מצויר ואז כתיבת מה שהיא מחזירה «תוך הצגת המעקב».</li>
+    <li class="fragment"><b>מהי מטרת הפעולה?</b> במשפט אחד, כולל מקרה קצה.</li>
+    <li class="fragment"><b>סיבוכיות:</b> כמה קריאות? ומהי העבודה בכל קריאה? (שיעור D04)</li>
+    <li class="fragment"><b>תכנון:</b> «תנו קלט שגורם לפעולה להחזיר את הערך הגדול ביותר / הקטן ביותר האפשרי».</li>
+    <li class="fragment"><b>כתיבה:</b> פעולה רקורסיבית לבעיה חדשה, תוך שימוש בסעיף קודם.</li>
+  </ol>
+  <div class="callout ok fragment small"><b class="h">התוכנית</b>D01–D03: נשלוט ברעיון על מספרים ומערכים. אחר כך נחיל אותו על רשימות (D10–D13) ועצים (D14–D16).</div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>פעולה רקורסיבית = פעולה שקוראת לעצמה עם בעיה <b>קטנה יותר</b>. היא מורכבת מ<b>תנאי עצירה</b> (נכתב קודם) ומ<b>צעד רקורסיבי</b>.</li>
+    <li>כל קריאה מקבלת <b>מסגרת</b> במחסנית הקריאות: יורדים עד תנאי העצירה ואז חוזרים, והערכים מחושבים בזמן החזרה.</li>
+    <li>המעקב: טבלת <code class="i">f(n) → f(n-1)</code> עם שורה לכל קריאה, ואז מחשבים את הערכים מלמטה למעלה.</li>
+    <li>סמכו על הקריאה הקטנה יותר, וחשבו איך בונים את תשובת <code class="i">F(n)</code> מתשובת <code class="i">F(n-1)</code>.</li>
+    <li>שגיאות: אין תנאי עצירה (גלישת מחסנית), אין התקרבות אליו, שכחו להשתמש בתוצאת הקריאה.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> עקבו אחר <code class="i">Sum(5)</code> ו־<code class="i">Mul(4, 3)</code> בטבלאות <code class="i">f(n) → f(n-1)</code> ואז אשרו בהרצה.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">Halves(int n)</code> שמחזירה כמה פעמים אפשר לחלק את <code class="i">n</code> ב־2 (חילוק שלם) עד שמגיעים ל־1 או פחות.</li>
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">Pow2(int n)</code> שמחזירה <code class="i">2<sup>n</sup></code> בלי להשתמש ב־<code class="i">Math.Pow</code> או בלולאה.</li>
+    <li><span class="lvl l2">בינוני</span> מהי מטרת <code class="i">Mmm(a, b)</code> משקופית 21? ומה קורה אילו קראו ל־<code class="i">Mmm(5, 0)</code>?</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">Tri(int n)</code> שמדפיסה <i>n</i> שורות: בראשונה <i>n</i> כוכביות, בשנייה <i>n-1</i> … ובאחרונה כוכבית אחת (השתמשו ב־<code class="i">Stars</code>).</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">CountDown2(int n)</code> שמדפיסה <code class="i">n, n-2, n-4 …</code> עד 0 או 1 (השתמשו בתנאי עצירה אחד מתאים).</li>
+  </ol>
+  <p class="tiny">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 33 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Halves(int n)
+{
+    if (n &lt;= 1)
+        return 0;
+    return 1 + Halves(n / 2);
+}
+static int Pow2(int n)
+{
+    if (n == 0)
+        return 1;
+    return 2 * Pow2(n - 1);
+}
+    </pre>
+    <pre class="code xxs">
+static void Tri(int n)
+{
+    if (n == 0)
+        return;
+    Stars(n);
+    Console.WriteLine();
+    Tri(n - 1);
+}
+static void CountDown2(int n)
+{
+    if (n &lt;= 0) { if (n == 0) Console.Write(0); return; }
+    Console.Write(n + " ");
+    CountDown2(n - 2);
+}
+    </pre>
+  </div>
+  <div class="callout ok tiny"><b class="h">תוצאות (נוסו)</b><code class="i">Sum(5)=15 · Mul(4,3)=12 · Halves(20)=4 · Halves(1000)=9 · Pow2(10)=1024</code>. <code class="i">Mmm(a,b)</code> = מנת החילוק השלמה <code class="i">a / b</code>. ו־<code class="i">Mmm(5,0)</code> אינה מסתיימת (<code class="i">a</code> קבוע) ← גלישת מחסנית.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B22 מחלקות מורכבות</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b22-complex-classes.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מחלקות מורכבות</h1>
+    <div class="sub">שיעור B22 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.<br>
+בשאלות 1–6 משתמשים במחלקה <code>Fruit</code>: שתי תכונות פרטיות <code>name</code> (מחרוזת) ו־<code>grams</code> (מספר שלם), פעולה בונה <code>Fruit(string name, int grams)</code>, והפעולות <code>GetName()</code> ו־<code>GetGrams()</code> ו־<code>SetGrams(int g)</code>.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">תאים ריקים <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Fruit[] box = new Fruit[3];
+box[0] = new Fruit("apple", 150);
+box[2] = new Fruit("kiwi", 70);
+Console.WriteLine(box.Length);
+Console.WriteLine(box[1] == null);
+int sum = 0;
+for (int i = 0; i &lt; box.Length; i++)
+    if (box[i] != null)
+        sum = sum + box[i].GetGrams();
+Console.WriteLine(sum);</pre>
+    <div>(א) מה יודפס?<br>(ב) כמה עצמים מהמחלקה <code>Fruit</code> נוצרו?<br>(ג) מה יקרה אם נמחק את השורה <code>if (box[i] != null)</code>?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>3
+True
+220</pre>
+    (ב) שני עצמים בלבד: <code>new Fruit[3]</code> יוצרת שלושה תאים (הפניות) ולא עצמים.
+    (ג) ב־<code>i = 1</code> קוראים ל־<code>GetGrams()</code> על <code>null</code> ← שגיאת זמן ריצה <code>NullReferenceException</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">שני תאים ועצם אחד <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Fruit f = new Fruit("fig", 40);
+Fruit[] a = new Fruit[2];
+a[0] = f;
+a[1] = f;
+a[1].SetGrams(90);
+f = new Fruit("date", 10);
+Console.WriteLine(a[0].GetName() + " "
+    + a[0].GetGrams());
+Console.WriteLine(f.GetGrams());
+Console.WriteLine(a[0] == a[1]);</pre>
+    <div>(א) מה יודפס?<br>(ב) ציירו את המערך, העצמים וההפניות אחרי השורה השישית.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>fig 90
+10
+True</pre>
+    <span class="note">שני התאים מצביעים על אותו עצם תאנה, ולכן שינוי המשקל דרך <code>a[1]</code> הופיע ב־<code>a[0]</code>. לעומת זאת <code>f = new Fruit(...)</code> משנה רק את המשתנה <code>f</code>, ואינו נוגע במערך.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">סכום משקלים של סוג אחד <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה חיצונית <code>static int TotalOf(Fruit[] arr, string name)</code> המחזירה את סכום המשקלים של כל הפירות ששמם <code>name</code> (אין תאי <code>null</code>).
+  <br><span class="note">דוגמה: <code>{apple 150, kiwi 70, apple 130}</code> ו־<code>"apple"</code> ← 280, ו־<code>"pear"</code> ← 0</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int TotalOf(Fruit[] arr, string name)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetName() == name)
+            sum = sum + arr[i].GetGrams();
+    return sum;
+}</pre>
+    <span class="note">הפעולה נמצאת מחוץ למחלקה, ולכן קוראים את התכונות רק באמצעות <code>GetName()</code> ו־<code>GetGrams()</code>.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">הסל <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>class Basket
+{
+    private Fruit[] items;
+    private int count;
+    private int maxGrams;
+    public Basket(int size, int maxGrams)
+    {
+        items = new Fruit[size];
+        count = 0;
+        this.maxGrams = maxGrams;
+    }
+    public int Weight()
+    {
+        int w = 0;
+        for (int i = 0; i &lt; count; i++)
+            w = w + items[i].GetGrams();
+        return w;
+    }
+    public bool Add(Fruit f)
+    {
+        if (count == items.Length) return false;
+        if (Weight() + f.GetGrams() &gt; maxGrams)
+            return false;
+        items[count] = f;
+        count++;
+        return true;
+    }
+}</pre>
+    <div>יצרנו <code>Basket b = new Basket(3, 400);</code> ואז הוספנו לפי הסדר. השלימו את הטבלה:
+      <table class="tr"><tr><th>הקריאה</th><th>count לפני</th><th>Weight() לפני</th><th>מחזירה</th><th>count אחרי</th></tr>
+        <tr><td>apple 150</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>melon 300</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>kiwi 70</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>pear 180</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>fig 40</td><td></td><td></td><td></td><td></td></tr></table>
+      למה הלולאה ב־<code>Weight</code> רצה עד <code>count</code> ולא עד <code>items.Length</code>?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>count לפני</th><th>Weight() לפני</th><th>מחזירה</th><th>count אחרי</th></tr>
+      <tr><td>apple 150</td><td>0</td><td>0</td><td>True</td><td>1</td></tr>
+      <tr><td>melon 300</td><td>1</td><td>150</td><td>False (450 &gt; 400)</td><td>1</td></tr>
+      <tr><td>kiwi 70</td><td>1</td><td>150</td><td>True</td><td>2</td></tr>
+      <tr><td>pear 180</td><td>2</td><td>220</td><td>True (400 אינו גדול מ־400)</td><td>3</td></tr>
+      <tr><td>fig 40</td><td>3</td><td>400</td><td>False (מלא)</td><td>3</td></tr></table>
+    <span class="note">התאים אחרי <code>count</code> מחזיקים <code>null</code>, וקריאה ל־<code>GetGrams()</code> עליהם זורקת <code>NullReferenceException</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static int Mmm(Fruit[] arr)
+{
+    int k = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i].GetGrams() &lt; arr[k].GetGrams())
+            k = i;
+    Fruit t = arr[0];
+    arr[0] = arr[k];
+    arr[k] = t;
+    return k;
+}</pre>
+    <div>המערך <code>arr</code>:<br><code>{pear 180, kiwi 70, apple 150, fig 40}</code><br>(א) מה מחזירה <code>Mmm(arr)</code>? ומה סדר הפירות ב־<code>arr</code> אחרי הקריאה?<br>(ב) מהי מטרת הפעולה?<br>(ג) מה קורה אם הפרי הקל ביותר כבר נמצא בתא 0?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>k</code>: 0 ← 1 (70 &lt; 180) ← נשאר 1 (150 אינו קטן מ־70) ← 3 (40 &lt; 70). מחזירה <b>3</b>, והסדר אחרי כן: <code>fig 40, kiwi 70, apple 150, pear 180</code>.
+    (ב) מחפשת את הפרי <b>הקל ביותר</b>, מעבירה אותו לתא 0 על ידי החלפת שני העצמים, ומחזירה את מקומו המקורי.
+    (ג) <code>k</code> נשאר 0, ולכן מחליפה את התא עם עצמו (אין שינוי) ומחזירה 0.
+    <span class="note">מחליפים הפניות (העצמים כולם) בעזרת משתנה עזר מטיפוס <code>Fruit</code>.</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את השגיאות ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>class Fridge
+{
+    private Fruit[] shelf;
+    private int count;
+    public Fridge(int n)
+    {
+        Fruit[] shelf = new Fruit[n];
+        count = 0;
+    }
+    public void Put(Fruit f)
+    {
+        shelf[count] = f;
+        count++;
+    }
+    public int Total()
+    {
+        int s = 0;
+        for (int i = 0; i &lt; shelf.Length; i++)
+            s = s + shelf[i].grams;
+        return s;
+    }
+}</pre>
+    <div>במחלקה <b>ארבע</b> שגיאות. לכל שגיאה: מה סוגה (הידור / זמן ריצה), מתי היא מתגלה, ואיך מתקנים אותה?</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (1) <code>Fruit[] shelf = new Fruit[n];</code> בפעולה הבונה מגדיר <b>משתנה מקומי</b> חדש, ולכן התכונה <code>shelf</code> = <code>null</code>, והראשון <code>Put</code> זורק <code>NullReferenceException</code>. הנכון: <code>shelf = new Fruit[n];</code>.
+    (2) <code>Put</code> אינה בודקת אם המערך מלא: אחרי <code>n</code> הוספות כותבים מחוץ למערך (שגיאת זמן ריצה). מוסיפים <code>if (count == shelf.Length) return;</code> (או מחזירים <code>bool</code>).
+    (3) הלולאה עד <code>shelf.Length</code>: אם המקרר לא התמלא מגיעים לתא <code>null</code> (זמן ריצה). הנכון <code>i &lt; count</code>.
+    (4) <code>shelf[i].grams</code>: שגיאת הידור, התכונה פרטית למחלקה <code>Fruit</code>. הנכון <code>shelf[i].GetGrams()</code>.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">ארון התרופות (מחלקה שיש בה עצם) <span class="lvl l2">בינוני</span> <span class="type">בסגנון הפרק השני</span></div>
+  בארון התרופות בבית רוצים לדעת אילו תרופות פג תוקפן כדי להיפטר מהן. כל התאריכים באותה שנה.<br>
+  המחלקה <code>Date</code>: שתי תכונות <code>day</code> ו־<code>month</code> (מספרים שלמים), פעולה בונה <code>Date(int day, int month)</code>, ו־<code>Get</code> לכל תכונה.<br>
+  המחלקה <code>Medicine</code>: <code>name</code> (מחרוזת), <code>expiry</code> (מטיפוס <code>Date</code>, תאריך התפוגה), <code>quantity</code> (מספר האריזות), עם <code>Get</code> לכל תכונה.<br>
+  (א) <span class="note">(8 נקודות)</span> כתבו במחלקה <code>Date</code> את הפעולה <code>bool IsBefore(Date other)</code>: האם התאריך הזה לפני <code>other</code>?<br>
+  (ב) <span class="note">(8 נקודות)</span> כתבו במחלקה <code>Medicine</code> את הפעולה <code>bool IsExpired(Date today)</code>: תרופה פג תוקפה אם תאריך התפוגה שלה <b>לפני</b> היום. השתמשו ב־(א).<br>
+  (ג) <span class="note">(14 נקודות)</span> כתבו פעולה חיצונית <code>static int UnitsToThrow(Medicine[] arr, Date today)</code> המחזירה את סכום האריזות שיש להיפטר מהן. השתמשו ב־(ב).
+  <br><span class="note">דוגמה: היום 15/3. התרופות: A (10/3, 4 אריזות), B (15/3, שתי אריזות), C (1/2, 5 אריזות), D (20/6, אריזה אחת) ← 9</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>// (a) inside class Date
+public bool IsBefore(Date other)
+{
+    if (month != other.month)
+        return month &lt; other.month;
+    return day &lt; other.day;
+}
+
+// (b) inside class Medicine
+public bool IsExpired(Date today)
+{
+    return expiry.IsBefore(today);
+}
+
+// (c) outside the classes
+static int UnitsToThrow(Medicine[] arr, Date today)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].IsExpired(today))
+            sum = sum + arr[i].GetQuantity();
+    return sum;
+}</pre>
+    <span class="note">בדוגמה: A ו־C פג תוקפן (4 + 5 = 9). B פג היום עצמו, ולכן אינו «לפני» היום. ב־(ב) עוברים דרך ההפניה <code>expiry</code> אל פעולת העצם הפנימי. וב־(א) בתוך המחלקה מותר להשתמש ב־<code>other.month</code>.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מרוץ ריצה (מחלקה שיש בה מערך) <span class="lvl l3">קשה</span> <span class="type">בסגנון הפרק השני</span></div>
+  במרוץ בית ספרי רושמים את הרצים ואז מכריזים על הדירוג.<br>
+  המחלקה <code>Runner</code>: <code>name</code> (מחרוזת) ו־<code>time</code> (הזמן בשניות), פעולה בונה <code>Runner(string name, int time)</code>, ו־<code>GetName()</code> ו־<code>GetTime()</code>.<br>
+  המחלקה <code>Race</code>: מערך <code>Runner[] runners</code> ומונה <code>count</code>.<br>
+  (א) <span class="note">(5 נקודות)</span> פעולה בונה <code>Race(int max)</code>.<br>
+  (ב) <span class="note">(5 נקודות)</span> <code>bool Add(Runner r)</code>: מוסיפה את הרץ אם יש מקום, ומחזירה אם הוא נוסף.<br>
+  (ג) <span class="note">(12 נקודות)</span> <code>void SortByTime()</code>: ממיינת את הרצים הרשומים בסדר עולה לפי הזמן במיון בועות.<br>
+  (ד) <span class="note">(8 נקודות)</span> <code>Runner GetPlace(int place)</code>: אחרי המיון, מחזירה את בעל המקום <code>place</code> (1 = הראשון), או <code>null</code> אם אין מקום כזה.
+  <br><span class="note">דוגמה: הוספנו Lina 300, Omar 280, Sara 310, Yousef 295 אל <code>new Race(5)</code> ואז מיינו: <code>GetPlace(2)</code> ← Yousef, <code>GetPlace(5)</code> ← <code>null</code></span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public Race(int max)
+{
+    runners = new Runner[max];
+    count = 0;
+}
+public bool Add(Runner r)
+{
+    if (count == runners.Length)
+        return false;
+    runners[count] = r;
+    count++;
+    return true;
+}
+public void SortByTime()
+{
+    for (int i = 0; i &lt; count - 1; i++)
+        for (int j = 0; j &lt; count - 1 - i; j++)
+            if (runners[j].GetTime() &gt; runners[j + 1].GetTime())
+            {
+                Runner t = runners[j];
+                runners[j] = runners[j + 1];
+                runners[j + 1] = t;
+            }
+}
+public Runner GetPlace(int place)
+{
+    if (place &lt; 1 || place &gt; count)
+        return null;
+    return runners[place - 1];
+}</pre>
+    <span class="note">ב־(ג) משתמשים ב־<code>count</code> במקום <code>Length</code> בשני התנאים (אחרת נגיע ל־<code>null</code>), ומחליפים את העצמים כולם. אחרי המיון בדוגמה: Omar 280, Yousef 295, Lina 300, Sara 310. ב־(ד) מקום 1 נמצא בתא 0.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הכתובת המשותפת <span class="lvl l3">קשה</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>class Address
+{
+    private string city;
+    private int number;
+    public Address(string city, int number)
+    { this.city = city; this.number = number; }
+    public Address(Address other)
+    { city = other.city; number = other.number; }
+    public string GetCity() { return city; }
+    public int GetNumber() { return number; }
+    public void SetCity(string c) { city = c; }
+    public void SetNumber(int n) { number = n; }
+}
+class Person
+{
+    private string name;
+    private Address home;
+    public Person(string name, Address home)
+    { this.name = name; this.home = home; }
+    public Person(Person other)
+    { name = other.name; home = new Address(other.home); }
+    public Address GetHome() { return home; }
+}</pre>
+    <div>
+<pre>Address ad = new Address("Haifa", 5);
+Person p1 = new Person("Sami", ad);
+Person p2 = new Person("Rami", ad);
+Person p3 = new Person(p1);
+ad.SetNumber(9);
+p3.GetHome().SetCity("Akko");
+p2.GetHome().SetCity("Nazareth");
+Console.WriteLine(p1.GetHome().GetCity()
+    + " " + p1.GetHome().GetNumber());
+Console.WriteLine(p2.GetHome().GetCity()
+    + " " + p2.GetHome().GetNumber());
+Console.WriteLine(p3.GetHome().GetCity()
+    + " " + p3.GetHome().GetNumber());</pre>
+      (א) מה יודפס?<br>(ב) כמה עצמים מהמחלקה <code>Address</code> יש בסוף?<br>(ג) איזו משתי הפעולות הבונות ב־<code>Person</code> מעתיקה העתקה עמוקה?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>Nazareth 9
+Nazareth 9
+Akko 5</pre>
+    (ב) <b>שניים</b>: <code>ad</code> (משותף בין <code>ad</code> ו־<code>p1</code> ו־<code>p2</code>), והעותק שהבונה המעתיקה יצרה עבור <code>p3</code> (נוצר ובו Haifa 5 לפני <code>SetNumber(9)</code>).
+    (ג) הבונה המעתיקה <code>Person(Person other)</code> עמוקה (<code>new Address(...)</code>). לעומת זאת <code>Person(string, Address)</code> שומרת את אותה הפניה, ולכן כל שינוי ב־<code>ad</code> מופיע ב־<code>p1</code> וב־<code>p2</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">לוח המובילים <span class="lvl l4">אתגר</span> <span class="type">בסגנון הפרק השני</span></div>
+  המחלקה <code>Player</code>: <code>name</code> ו־<code>score</code>, פעולה בונה <code>Player(string name, int score)</code> ו־<code>GetScore()</code>.<br>
+  המחלקה <code>Leaderboard</code> שומרת רק את השחקנים הטובים ביותר: מערך <code>Player[] top</code> (קיבולתו 1 לפחות) ומונה <code>count</code>, והמערך <b>ממוין תמיד</b> בסדר יורד לפי הנקודות.<br>
+  כתבו <code>bool Add(Player p)</code>: מכניסה את השחקן במקומו הנכון (בהזזת החלשים ממנו תא אחד ימינה). אם הלוח מלא: אם הוא אינו טוב מהאחרון היא מחזירה <code>false</code>, ואחרת האחרון יוצא מהלוח ו־<code>p</code> נכנס. בשוויון החדש ממוקם אחרי הוותיק.<br>
+  ואז כתבו את תוכן לוח בקיבולת 3 אחרי הוספת: A 50, B 70, C 60, D 40, E 65 (ומה מחזירה כל הוספה?).
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public bool Add(Player p)
+{
+    if (count == top.Length)
+    {
+        if (p.GetScore() &lt;= top[count - 1].GetScore())
+            return false;
+        count--;          // the last one leaves the board
+    }
+    int i = count - 1;
+    while (i &gt;= 0 &amp;&amp; top[i].GetScore() &lt; p.GetScore())
+    {
+        top[i + 1] = top[i];
+        i--;
+    }
+    top[i + 1] = p;
+    count++;
+    return true;
+}</pre>
+    <table class="tr"><tr><th>ההוספה</th><th>מחזירה</th><th>הלוח אחרי כן</th></tr>
+      <tr><td>A 50</td><td>True</td><td>A50</td></tr>
+      <tr><td>B 70</td><td>True</td><td>B70 A50</td></tr>
+      <tr><td>C 60</td><td>True</td><td>B70 C60 A50</td></tr>
+      <tr><td>D 40</td><td>False</td><td>B70 C60 A50</td></tr>
+      <tr><td>E 65</td><td>True</td><td>B70 E65 C60</td></tr></table>
+    <span class="note">כשהלוח מלא מקטינים את <code>count</code> וכך האחרון נדרס. ואז עוברים מהסוף להתחלה ומזיזים כל שחקן חלש מ־<code>p</code> תא אחד ימינה. סדר התנאי חשוב: <code>i &gt;= 0</code> קודם.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 4 שאלות מעקב (מצב העצמים ומה שמודפס), שאלה של «מהי מטרת הפעולה», שאלת שגיאות, ו־3 שאלות בסגנון הפרק השני בשאלון 899371. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

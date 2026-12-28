@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>רשימה מקושרת I</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="11">
+<meta name="lesson:id" content="D11">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="רשימה מקושרת (שרשרת חוליות): סריקה, אורך, סכום, חיפוש, החוליה האחרונה, גרסאות רקורסיביות, הוספה בהתחלה, בסוף ואחרי חוליה, ומחיקה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <h1>רשימה מקושרת I</h1>
+  <div class="sub">סריקה, חיפוש, הוספה ומחיקה בשרשרת חוליות <span class="en">Node&lt;T&gt;</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D11</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>כמה חוליות יש בשרשרת?</h2>
+  <div class="center"><div data-list="4>8>2>6" data-name="lst"></div></div>
+  <ul>
+    <li class="fragment">אין <code class="i">Length</code> (ואין <code class="i">Size</code>) ואין <code class="i">lst[i]</code> (D10); יש לנו רק את ההפניה הראשונה ואת <code class="i">GetNext()</code>.</li>
+    <li class="fragment">לכן, כדי לדעת את האורך: עוברים על החוליות אחת אחת וסופרים.</li>
+    <li class="fragment">וגם לחישוב סכום, לחיפוש, ולמציאת החוליה האחרונה... הכול באותה הליכה.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>למדו את <b>תבנית הסריקה</b> פעם אחת, ופתרו בעזרתה את רוב שאלות הרשימות בבחינה.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">סריקה של <span class="term">רשימה מקושרת<span class="en">linked list</span></span> בלולאה וברקורסיה, וכתיבת: אורך, סכום, חיפוש, מקסימום, האחרונה.</li>
+    <li class="fragment">הוספת חוליה בהתחלה, בסוף ואחרי חוליה מסוימת, והבנה מדוע מחזירים את הראש.</li>
+    <li class="fragment">מחיקת הראשונה, האחרונה וחוליה עם ערך מסוים, כולל מקרי קצה (רשימה ריקה, חוליה אחת).</li>
+    <li class="fragment">ציור ההפניות צעד אחר צעד, מעקב אחר פעולה לא מוכרת וקביעת הסיבוכיות.</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 -->
+<section class="slide enrich">
+  <h2>תזכורת מ-D10 וכללי השיעור <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>החוליה: <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+        <li>הרשימה מוגדרת בעזרת הפניה ל<b>ראשונה</b> בין חוליותיה, והיא מסתיימת ב-<code class="i">null</code>.</li>
+        <li class="fragment">הרשימה ה<b>ריקה</b>: <code class="i">lst == null</code>.</li>
+      </ul>
+    </div>
+    <div class="center fragment"><div data-list="" data-name="lst"></div><div class="small">רשימה ריקה</div></div>
+  </div>
+  <div class="callout fragment"><b class="h">מוסכמה</b>אומרים «רשימה מקושרת» (או «שרשרת חוליות»), וכותבים פעולות חיצוניות שמקבלות <code class="i">Node&lt;int&gt; lst</code> (ההפניה הראשונה) ולעיתים קרובות <b>מחזירות</b> את ההפניה הראשונה החדשה. כל הדוגמאות מהטיפוס <code class="i">int</code>.</div>
+</section>
+
+<!-- NEW:N1 -->
+<!-- N1 NODE-UTILS MAP -->
+<section class="slide enrich">
+  <h2>מפת הפעולות המוכנות (<span class="en">Node-Utils</span>) ושמותיהן <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>קבוצה</th><th>פעולות</th><th>הסיבוכיות</th></tr>
+    <tr class="fragment"><td>סריקה וקריאה</td><td class="ltr"><code class="i">Print, Size, Sum, Count, Exists, Max, MaxNode, IsSorted, ElementAt, Search, Index, Last</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td>הוספה</td><td class="ltr"><code class="i">AddFirst</code> (<code class="i">O(1)</code>), <code class="i">AddLast</code>, <code class="i">InsertInOrder</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td>מחיקה</td><td class="ltr"><code class="i">RemoveFirst</code> (<code class="i">O(1)</code>), <code class="i">RemoveLast</code>, <code class="i">Remove</code>, <code class="i">RemoveAll</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td>בנייה והעתקה</td><td class="ltr"><code class="i">ToNode</code> (= <code class="i">FromArray</code>), <code class="i">GetChainOfOdds</code>, <code class="i">Reverse</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">השמות</b><code class="i">Size</code> = <code class="i">Length</code>, <code class="i">Exists</code> = <code class="i">Contains</code> = <code class="i">IsExist</code>, <code class="i">Search</code> = <code class="i">GetPos</code>, <code class="i">Last</code> = <code class="i">GetLastPos</code>, <code class="i">ElementAt</code> = <code class="i">Get</code>. ומשתנה העזר: <code class="i">pos</code> אצל המורה, <code class="i">p</code> אצלנו (שניהם נכונים).</div>
+</section>
+<!-- /NEW:N1 -->
+
+<!-- 5 -->
+<section class="slide section"><div class="num">1</div><h2>סריקת הרשימה</h2></section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>תבנית הסריקה והדפסת החוליות</h2>
+  <pre class="code xs" data-walk="1|2|3-4|5|2" data-caps="מעתיקים את ההפניה הראשונה ל-p (לא מזיזים את lst עצמה!)|כל עוד p מצביעה על חוליה קיימת|מטפלים בחוליה הנוכחית (כאן: מדפיסים את ערכה)|מתקדמים לחוליה הבאה|כאשר p == null הרשימה נגמרה">
+Node&lt;int&gt; p = lst;
+while (p != null)
+{
+    Console.Write(p.GetValue() + " ");
+    p = p.GetNext();
+}
+  </pre>
+  <div class="out fragment">4 8 2 6 </div>
+  <div class="callout ok fragment small"><b class="h">תבנית הסריקה</b> (1) <code class="i">p = lst</code> (2) <code class="i">while (p != null)</code> (3) טפלו ב-<code class="i">p</code> (4) <code class="i">p = p.GetNext()</code>. (נבדקה על <code class="i">4&gt;8&gt;2&gt;6</code>)</div>
+</section>
+
+<!-- 7 -->
+<section class="slide enrich">
+  <h2>מצב <code class="i">p</code> בכל סבב <span class="tag">העשרה</span></h2>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">p = lst ← מדפיס 4</div><div data-list="4>8>2>6" data-name="lst" data-tags="0:p"></div></div>
+    <div class="center fragment"><div class="small">← מדפיס 8</div><div data-list="4>8>2>6" data-name="lst" data-tags="1:p"></div></div>
+  </div>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">← מדפיס 2</div><div data-list="4>8>2>6" data-name="lst" data-tags="2:p"></div></div>
+    <div class="center fragment"><div class="small">← מדפיס 6</div><div data-list="4>8>2>6" data-name="lst" data-tags="3:p"></div></div>
+  </div>
+  <div class="center fragment ltr"><div class="small">p == null ← הלולאה מסתיימת</div><div data-list="4>8>2>6" data-name="lst" data-tags="4:p"></div></div>
+</section>
+
+<!-- 8 -->
+<section class="slide enrich">
+  <h2>מקרי קצה: ריקה וחוליה אחת <span class="tag">העשרה</span></h2>
+  <div class="cols ltr">
+    <div class="center"><div data-list="" data-name="lst" data-tags="0:p"></div><div class="small">ריקה: <code class="i">p == null</code> מההתחלה ← אין סבב, אין שגיאה</div></div>
+    <div class="center fragment"><div data-list="9" data-name="lst" data-tags="0:p"></div><div class="small">חוליה אחת: סבב אחד ואז <code class="i">p == null</code></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">שימו לב</b>תבנית הסריקה עם <code class="i">p != null</code> <b>בטוחה</b> על רשימה ריקה. אבל אם נתחיל ב-<code class="i">lst.GetValue()</code> ניפול ל-<code class="i">NullReferenceException</code>. שאלו תמיד: מה אם הרשימה ריקה?</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2>אורך: <span class="en">Size</span> (aka Length) (מונה)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Size(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        c++;
+        p = p.GetNext();
+    }
+    return c;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>p (ערך החוליה)</th><th>p != null</th><th>c</th></tr>
+      <tr><td>4</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>8</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>6</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>null</td><td>false</td><td>4</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">מחזירה 4 על <code class="i">4&gt;8&gt;2&gt;6</code> ו-0 על הרשימה הריקה (נבדק). זו «תבנית המונה» שהכרנו ב-B11 וב-B17 על מערכים.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>סכום: <span class="en">Sum</span> (צובר)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Sum(Node&lt;int&gt; lst)
+{
+    int s = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        s += p.GetValue();
+        p = p.GetNext();
+    }
+    return s;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>p</th><th>s</th></tr>
+      <tr><td>4</td><td class="chg">4</td></tr>
+      <tr><td>8</td><td class="chg">12</td></tr>
+      <tr><td>2</td><td class="chg">14</td></tr>
+      <tr><td>6</td><td class="chg">20</td></tr>
+      <tr><td>null</td><td>20</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">מחזירה 20, ועל הרשימה הריקה 0 (נבדק). הוסיפו תנאי <code class="i">if</code> לפני <code class="i">s += ...</code> כדי לחשב «סכום המספרים הזוגיים» ודומיו.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2>חיפוש: <span class="en">Exists</span> (aka Contains)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static bool Exists(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() == x) return true;
+        p = p.GetNext();
+    }
+    return false;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>x</th><th>p</th><th>הערך == x</th></tr>
+      <tr><td>2</td><td>4</td><td>false</td></tr>
+      <tr><td>2</td><td>8</td><td>false</td></tr>
+      <tr><td>2</td><td>2</td><td class="chg">true ← מחזירה true</td></tr>
+      <tr><td>5</td><td>4, 8, 2, 6</td><td>כולן false</td></tr>
+      <tr><td>5</td><td>null</td><td class="chg">מחזירה false</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">למה <code class="i">return false</code> אחרי הלולאה?</b>אי אפשר לומר «לא קיים» לפני שבדקנו את <b>כל</b> החוליות (חיפוש לינארי, כמו ב-B17). נבדק: <code class="i">Exists(lst, 2)</code> ← <code class="i">True</code>, <code class="i">Exists(lst, 5)</code> ← <code class="i">False</code>.</div>
+</section>
+
+<!-- 12 -->
+<section class="slide enrich">
+  <h2>ספירת מופעים של ערך, וערך מקסימלי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int CountOf(Node&lt;int&gt; lst, int x)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        if (p.GetValue() == x) c++;
+    return c;
+}
+    </pre>
+    <pre class="code xs fragment">
+static int Max(Node&lt;int&gt; lst)
+{
+    int m = lst.GetValue();
+    Node&lt;int&gt; p = lst.GetNext();
+    while (p != null)
+    {
+        if (p.GetValue() &gt; m) m = p.GetValue();
+        p = p.GetNext();
+    }
+    return m;
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment small"><b class="h">נבדק</b><code class="i">CountOf(3&gt;5&gt;3&gt;3, 3)</code> ← 3; <code class="i">Max(4&gt;8&gt;2&gt;6)</code> ← 8. מכיוון ש-<code class="i">Max</code> מתחילה ב-<code class="i">lst.GetValue()</code>, היא מניחה רשימה <b>לא ריקה</b> (טענת כניסה); על <code class="i">null</code> היא זורקת <code class="i">NullReferenceException</code>.</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <h2>החוליה האחרונה: עוצרים לפני <code class="i">null</code></h2>
+  <pre class="code sm">
+static Node&lt;int&gt; Last(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext())
+        p = p.GetNext();
+    return p;
+}
+  </pre>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small"><code class="i">while (p != null)</code> ← מסתיימת על null</div><div data-list="4>8>2>6" data-name="lst" data-tags="4:p"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">while (p.HasNext())</code> ← מסתיימת על האחרונה</div><div data-list="4>8>2>6" data-name="lst" data-tags="3:p"></div></div>
+  </div>
+  <p class="small fragment">מחזירה את החוליה עם הערך 6 (<code class="i">Last(lst).GetValue()</code> ← 6, נבדק). מניחה רשימה לא ריקה: על <code class="i">null</code> קורסת.</p>
+</section>
+
+<!-- 14 -->
+<section class="slide enrich">
+  <h2>החוליה מספר <code class="i">k</code> (מונה צעדים) <span class="tag">העשרה</span></h2>
+  <pre class="code xxs" data-walk="3|4|5" data-caps="מתחילים מהראשונה|מתקדמים k פעמים|החוליה מספר k (הספירה מ-0 כמו במערכים)">
+static int Get(Node&lt;int&gt; lst, int k)
+{
+    Node&lt;int&gt; p = lst;
+    for (int i = 0; i &lt; k; i++) p = p.GetNext();
+    return p.GetValue();
+}
+  </pre>
+  <div class="callout ok fragment small"><b class="h">נבדק</b><code class="i">Get(4&gt;8&gt;2&gt;6, 2)</code> ← <code class="i">2</code> (בתנאי <code class="i">0 ≤ k &lt; האורך</code>).</div>
+  <div class="callout bad fragment small"><b class="h">חריגה מהגבולות</b><code class="i">Get(lst, 9)</code> הולכת עד <code class="i">null</code> ואז קוראת ל-<code class="i">GetNext()</code> עליו ← <code class="i">NullReferenceException</code> (נבדק). העלות שלה <code class="i">O(k)</code> ולא <code class="i">O(1)</code> כמו במערך.</div>
+</section>
+
+<!-- NEW:N2 -->
+<!-- N2 MAXNODE SEARCH INDEX -->
+<section class="slide enrich">
+  <h2>להחזיר <b>חוליה</b> ולא ערך: <span class="en">MaxNode, Search, Index</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+<div><pre class="code xxs">
+static Node&lt;int&gt; MaxNode(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; max = lst;
+    for (Node&lt;int&gt; pos = lst; pos != null; pos = pos.GetNext())
+        if (pos.GetValue() &gt; max.GetValue())
+            max = pos;
+    return max;
+}
+</pre><pre class="code xxs fragment">
+static Node&lt;int&gt; Search(Node&lt;int&gt; lst, int num)
+{
+    Node&lt;int&gt; pos = lst;
+    while (pos != null &amp;&amp; pos.GetValue() != num)
+        pos = pos.GetNext();
+    return pos;
+}
+</pre></div><pre class="code xxs fragment">
+static int Index(Node&lt;int&gt; lst, int num)
+{
+    Node&lt;int&gt; pos = lst;
+    int i = 0;
+    while (pos != null &amp;&amp; pos.GetValue() != num)
+    {
+        pos = pos.GetNext();
+        i++;
+    }
+    if (pos == null)
+        return -1;
+    return i;
+}
+</pre>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">MaxNode</code> מחזירה <b>הפניה</b> לחוליה הגדולה: <code class="i">MaxNode(lst).SetValue(0)</code> על <code class="i">4&gt;8&gt;2&gt;8&gt;6</code> נותנת <code class="i">4&gt;0&gt;2&gt;8&gt;6</code> (הראשונה בשוויון).</li>
+    <li class="fragment"><code class="i">Search(4&gt;8&gt;2&gt;6, 5)</code> ← <code class="i">null</code>. <code class="i">Index</code>: <code class="i">6</code> ← 3, <code class="i">4</code> ← 0, <code class="i">9</code> ← <code class="i">-1</code>. כולן <code class="i">O(n)</code>.</li>
+  </ul>
+</section>
+<!-- /NEW:N2 -->
+
+<!-- 15 -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בסריקה <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה / הנכון</th></tr>
+    <tr class="fragment"><td>שכחו <code class="i">p = p.GetNext()</code></td><td>לולאה אינסופית (תמיד אותה חוליה)</td></tr>
+    <tr class="fragment"><td>הזזה באמצעות <code class="i">lst = lst.GetNext()</code></td><td>מאבדים את תחילת הרשימה. השתמשו ב-<code class="i">p</code> שהועתקה מ-<code class="i">lst</code></td></tr>
+    <tr class="fragment"><td><code class="i">while (p.GetNext() != null)</code> וטיפול ב-<code class="i">p</code> בגוף הלולאה</td><td>מתעלמת מהחוליה האחרונה (נעצרת לפני שטיפלה בה)</td></tr>
+    <tr class="fragment"><td><code class="i">p.GetNext().GetValue()</code> בלי לבדוק <code class="i">HasNext()</code></td><td><code class="i">NullReferenceException</code> בחוליה האחרונה</td></tr>
+    <tr class="fragment"><td>שכחו את הריקה: <code class="i">lst.GetValue()</code> קודם</td><td>קריסה על <code class="i">null</code>. בדקו <code class="i">lst == null</code></td></tr>
+    <tr class="fragment"><td>השוואת <code class="i">p == x</code> (חוליה עם מספר)</td><td>לא עובר הידור; השוו <code class="i">p.GetValue() == x</code></td></tr>
+  </table>
+</section>
+
+<!-- 16 -->
+<section class="slide section"><div class="num">2</div><h2>סריקה רקורסיבית (Recursive)</h2></section>
+
+<!-- 17 -->
+<section class="slide">
+  <h2>רשימה = חוליה ראשונה + <b>רשימה</b> קטנה יותר</h2>
+  <div class="cols ltr">
+    <div class="center"><div data-list="4>8>2>6" data-name="lst" data-hl="0"></div></div>
+    <div class="center fragment"><div data-list="8>2>6" data-name="lst.GetNext()"></div></div>
+  </div>
+  <ul>
+    <li class="fragment">מה שאחרי הראשונה הוא גם <b>רשימה</b>: <code class="i">lst.GetNext()</code>. לכן מטילים את הטיפול בשאר על הקריאה הרקורסיבית (כמו ב-D01–D03).</li>
+    <li class="fragment"><b>תנאי עצירה:</b> <code class="i">lst == null</code> (הרשימה הריקה) ← התשובה ידועה מיד.</li>
+    <li class="fragment"><b>הצעד:</b> התשובה = (מה שעושים לחוליה הראשונה) יחד עם (התשובה על השאר).</li>
+  </ul>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <h2><span class="en">Size</span> ברקורסיה</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int SizeR(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    return 1 + SizeR(lst.GetNext());
+}
+    </pre>
+    <table class="trace xs">
+      <tr><th>הקריאה (ערכי הרשימה)</th><th>lst == null</th><th>מחזירה</th></tr>
+      <tr><td>4&gt;8&gt;2&gt;6</td><td>false</td><td>1 + (…)</td></tr>
+      <tr><td>8&gt;2&gt;6</td><td>false</td><td>1 + (…)</td></tr>
+      <tr><td>2&gt;6</td><td>false</td><td>1 + (…)</td></tr>
+      <tr><td>6</td><td>false</td><td>1 + (…)</td></tr>
+      <tr><td>null</td><td>true</td><td class="chg">0</td></tr>
+      <tr><td>6</td><td>—</td><td class="chg">1 + 0 = 1</td></tr>
+      <tr><td>2&gt;6</td><td>—</td><td class="chg">1 + 1 = 2</td></tr>
+      <tr><td>8&gt;2&gt;6</td><td>—</td><td class="chg">1 + 2 = 3</td></tr>
+      <tr><td>4&gt;8&gt;2&gt;6</td><td>—</td><td class="chg">1 + 3 = 4</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">התוצאה 4 (נבדק). חמש השורות הראשונות: «הירידה»; ארבע האחרונות: «העלייה» (החזרת התוצאות).</p>
+</section>
+
+<!-- 19 -->
+<section class="slide enrich">
+  <h2>סכום וחיפוש ברקורסיה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int SumR(Node&lt;int&gt; lst)
+{
+    if (lst == null) return 0;
+    return lst.GetValue() + SumR(lst.GetNext());
+}
+    </pre>
+    <pre class="code xs">
+static bool ExistsR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null) return false;
+    if (lst.GetValue() == x) return true;
+    return ExistsR(lst.GetNext(), x);
+}
+    </pre>
+  </div>
+  <div class="callout ok fragment"><b class="h">נבדק</b>על <code class="i">4&gt;8&gt;2&gt;6</code>: <code class="i">SumR</code> ← 20, <code class="i">ExistsR(lst, 8)</code> ← <code class="i">True</code>, <code class="i">ExistsR(lst, 9)</code> ← <code class="i">False</code>. אותן תוצאות כמו בגרסאות האיטרטיביות.</div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>תנאי העצירה השני ב-<code class="i">ExistsR</code> (מצאנו את הערך) קוטע את הקריאות מוקדם, כמו <code class="i">return true</code> בתוך לולאה.</div>
+</section>
+
+<!-- 20 -->
+<section class="slide enrich">
+  <h2>הלוך וחזור: הדפסה קדימה ואחורה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static void PrintR(Node&lt;int&gt; lst)
+{
+    if (lst == null) return;
+    Console.Write(lst.GetValue() + " ");
+    PrintR(lst.GetNext());
+}
+    </pre>
+    <pre class="code xs">
+static void PrintRev(Node&lt;int&gt; lst)
+{
+    if (lst == null) return;
+    PrintRev(lst.GetNext());
+    Console.Write(lst.GetValue() + " ");
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">4 8 2 6 </div>
+    <div class="out fragment">6 2 8 4 </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">הדפסה לפני הקריאה או אחריה?</b>לפניה ← בזמן ה<b>הלוך</b> (הסדר הרגיל), ואחריה ← בזמן ה<b>חזור</b> (הסדר ההפוך, כמו ב-D02). קוראים את הרשימה בסדר הפוך בלי לבנות שום דבר נוסף, כי מחסנית הקריאות היא שזוכרת.</div>
+</section>
+
+<!-- 21 -->
+<section class="slide section"><div class="num">3</div><h2>ההוספה</h2></section>
+
+<!-- 22 -->
+<section class="slide">
+  <h2>הוספה בהתחלה: <span class="en">AddFirst</span></h2>
+  <pre class="code sm">
+static Node&lt;int&gt; AddFirst(Node&lt;int&gt; lst, int x)
+{
+    return new Node&lt;int&gt;(x, lst);
+}
+  </pre>
+  <div class="cols c3 ltr">
+    <div class="center"><div class="small">לפני (x = 1)</div><div data-list="5>7" data-name="lst"></div></div>
+    <div class="center fragment"><div class="small">החדשה מצביעה על הראש הישן</div><div data-list="1>5>7" data-name="new" data-hl="0"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">lst = AddFirst(lst, 1)</code></div><div data-list="1>5>7" data-name="lst" data-hl="0"></div></div>
+  </div>
+  <p class="small fragment">עובדת גם על הריקה: <code class="i">AddFirst(null, 1)</code> ← <code class="i">1</code> (נבדק). סיבוכיות <code class="i">O(1)</code>: אין סריקה.</p>
+</section>
+
+<!-- 23 -->
+<section class="slide">
+  <h2>מלכודת: למה מחזירים את הראש?</h2>
+  <div class="cols">
+    <pre class="code xs">
+static void AddFirstBad(Node&lt;int&gt; lst, int x)
+{
+    lst = new Node&lt;int&gt;(x, lst);
+}
+// Main: a is 5&gt;7
+AddFirstBad(a, 1);
+    </pre>
+    <div class="center">
+      <div class="out fragment">bad 5&gt;7</div>
+      <div class="out fragment">good 1&gt;5&gt;7</div>
+    </div>
+  </div>
+  <div class="callout bad fragment small"><b class="h">הסיבה</b>הפרמטר <code class="i">lst</code> הוא <b>עותק</b> של ההפניה (העברה לפי ערך, B13). ההשמה <code class="i">lst = ...</code> משנה רק את העותק, ו-<code class="i">a</code> ממשיכה להצביע על 5. הנכון: להחזיר את הראש ולכתוב <code class="i">a = AddFirst(a, 1);</code> (נבדק).</div>
+  <div class="callout fragment small"><b class="h">כלל</b>פעולה שעשויה לשנות את ה<b>ראש</b> (הוספה/מחיקה בהתחלה, רשימה ריקה) ← מחזירה <code class="i">Node&lt;int&gt;</code>. שינוי חוליות <i>בתוך</i> הרשימה נראה בחוץ גם בלי החזרה.</div>
+</section>
+
+<!-- 24 -->
+<section class="slide">
+  <h2>הוספה בסוף: <span class="en">AddLast</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs" data-walk="3|4|5-6|7|8" data-caps="החוליה החדשה (הבאה = null)|אם הרשימה ריקה, החדשה היא הראש|אחר כך הולכים לאחרונה|מקשרים את האחרונה לחדשה|מחזירים את הראש (לא השתנה)">
+static Node&lt;int&gt; AddLast(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x);
+    if (lst == null) return n;
+    Node&lt;int&gt; p = lst;
+    while (p.HasNext()) p = p.GetNext();
+    p.SetNext(n);
+    return lst;
+}
+    </pre>
+    <div class="center ltr">
+      <div class="small">x = 4</div>
+      <div data-list="1>2>3" data-name="lst" data-tags="2:p"></div>
+      <div class="fragment"><div data-list="1>2>3>4" data-name="lst" data-tags="2:p" data-hl="3"></div></div>
+    </div>
+  </div>
+  <p class="small fragment">נבדק: <code class="i">1&gt;2&gt;3&gt;4</code>; ועל הריקה <code class="i">AddLast(null, 9)</code> ← <code class="i">9</code>. סיבוכיות <code class="i">O(n)</code> בגלל ההליכה לאחרונה.</p>
+</section>
+
+<!-- 25 -->
+<section class="slide enrich">
+  <h2>הוספה אחרי חוליה: <span class="en">InsertAfter</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static void InsertAfter(Node&lt;int&gt; p, int x)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(x, p.GetNext());
+    p.SetNext(n);
+}
+    </pre>
+    <div class="callout warn small"><b class="h">הסדר</b>החוליה החדשה שומרת קודם את מה שאחרי <code class="i">p</code> (בפעולה הבונה), ורק אז מקשרים את <code class="i">p</code> אליה. אם נהפוך את הסדר, שאר הרשימה יאבד (D10).</div>
+  </div>
+  <div class="cols c3 ltr">
+    <div class="center"><div class="small">p על 2, x = 3</div><div data-list="1>2>4" data-name="lst" data-tags="1:p"></div></div>
+    <div class="center fragment"><div class="small">החדשה מצביעה על 4</div><div data-list="3>4" data-name="n"></div></div>
+    <div class="center fragment"><div class="small">p מצביעה על החדשה</div><div data-list="1>2>3>4" data-name="lst" data-tags="1:p" data-hl="2"></div></div>
+  </div>
+  <p class="small fragment">נבדק: <code class="i">1&gt;2&gt;3&gt;4</code>, והוספת 9 אחרי האחרונה נותנת <code class="i">1&gt;2&gt;3&gt;4&gt;9</code>. הראש לא משתנה ← <code class="i">void</code>, והסיבוכיות <code class="i">O(1)</code> אחרי ההגעה ל-<code class="i">p</code>.</p>
+</section>
+
+<!-- 26 -->
+<section class="slide enrich">
+  <h2>בניית רשימה ממערך <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs" data-walk="3|4-5|6-11|12" data-caps="מערך ריק ← רשימה ריקה|החוליה הראשונה + last מצביעה על החוליה האחרונה|לכל איבר: חוליה חדשה שמקשרים לאחרונה ואז מזיזים את last|מחזירים את הראש">
+static Node&lt;int&gt; FromArray(int[] a)
+{
+    if (a.Length == 0) return null;
+    Node&lt;int&gt; lst = new Node&lt;int&gt;(a[0]);
+    Node&lt;int&gt; last = lst;
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(a[i]);
+        last.SetNext(n);
+        last = n;
+    }
+    return lst;
+}
+    </pre>
+    <div class="center ltr">
+      <div class="small">a = {6, 1, 9}</div>
+      <div data-list="6>1>9" data-name="lst" data-tags="2:last"></div>
+    </div>
+  </div>
+  <p class="small fragment">נבדק: <code class="i">6&gt;1&gt;9</code>, ועל מערך ריק מחזירה את הרשימה הריקה. הקיום של <code class="i">last</code> מונע הליכה מההתחלה בכל סבב: <code class="i">O(n)</code> במקום <code class="i">O(n²)</code> אילו השתמשנו ב-<code class="i">AddLast</code> בכל סבב.</p>
+</section>
+
+<!-- NEW:N3 -->
+<!-- N3 FILTER CHAIN -->
+<section class="slide enrich">
+  <h2>סינון לשרשרת חדשה: <span class="en">GetChainOfOdds</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+<pre class="code xxs">
+static Node&lt;int&gt; GetChainOfOdds(Node&lt;int&gt; chain)
+{
+    Node&lt;int&gt; odds = null, last = null;
+    for (Node&lt;int&gt; pos = chain; pos != null; pos = pos.GetNext())
+        if (pos.GetValue() % 2 != 0)
+        {
+            Node&lt;int&gt; n = new Node&lt;int&gt;(pos.GetValue());
+            if (odds == null) odds = n;
+            else last.SetNext(n);
+            last = n;
+        }
+    return odds;
+}
+</pre>
+    <table class="trace xs">
+      <tr><th>pos</th><th>אי־זוגי?</th><th>odds</th><th>last</th></tr>
+      <tr><td>4</td><td>false</td><td>null</td><td>null</td></tr>
+      <tr><td>7</td><td>true</td><td class="chg">7</td><td class="chg">7</td></tr>
+      <tr><td>2</td><td>false</td><td>7</td><td>7</td></tr>
+      <tr><td>9</td><td>true</td><td class="chg">7&gt;9</td><td class="chg">9</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">7&gt;9&gt;5</td><td class="chg">5</td></tr>
+    </table>
+  </div>
+  <ul class="small">
+    <li class="fragment">המעקב על <code class="i">4&gt;7&gt;2&gt;9&gt;5</code> (נבדק): הפלט <code class="i">7&gt;9&gt;5</code> והמקור <b>לא השתנה</b>; ועל <code class="i">2&gt;4</code> או על הריקה מחזירה <code class="i">null</code>.</li>
+    <li class="fragment"><code class="i">odds</code> הראש ו-<code class="i">last</code> החוליה האחרונה: לא הולכים מההתחלה בכל פעם ← <code class="i">O(n)</code>. החוליה הראשונה היא מקרה פרטי (<code class="i">odds == null</code>), וב-D12 נפטרים ממנו בעזרת חוליית הדמה.</li>
+  </ul>
+</section>
+<!-- /NEW:N3 -->
+
+<!-- 27 -->
+<section class="slide section"><div class="num">4</div><h2>המחיקה</h2></section>
+
+<!-- 28 -->
+<section class="slide">
+  <h2>מחיקת הראשונה והאחרונה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Node&lt;int&gt; RemoveFirst(Node&lt;int&gt; lst)
+{
+    if (lst == null) return null;
+    return lst.GetNext();
+}
+      </pre>
+      <div class="ltr"><div data-list="1>2>3" data-name="lst"></div></div>
+      <div class="ltr fragment"><div data-list="2>3" data-name="lst"></div></div>
+    </div>
+    <div>
+      <pre class="code xs">
+static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)
+{
+    if (lst == null || !lst.HasNext()) return null;
+    Node&lt;int&gt; p = lst;
+    while (p.GetNext().HasNext()) p = p.GetNext();
+    p.SetNext(null);
+    return lst;
+}
+      </pre>
+      <div class="ltr fragment"><div data-list="1>2>3" data-name="lst" data-tags="1:p"></div></div>
+      <div class="ltr fragment"><div data-list="1>2" data-name="lst" data-tags="1:p"></div></div>
+    </div>
+  </div>
+  <p class="small fragment">(נבדק) <code class="i">RemoveFirst</code> ← <code class="i">2&gt;3</code>, ועל חוליה אחת או הריקה ← ריקה. <code class="i">RemoveLast</code> ← <code class="i">1&gt;2</code>, ועל חוליה אחת או הריקה ← ריקה. עומדים ב<b>לפני האחרונה</b>.</p>
+</section>
+
+<!-- 29 -->
+<section class="slide enrich">
+  <h2>מחיקת חוליה עם ערך: צריך את «הקודמת» <span class="tag">העשרה</span></h2>
+  <p class="small">כדי למחוק את החוליה <code class="i">p</code> צריך לשנות את ההפניה של החוליה <b>שלפניה</b>, ואין דרך לחזור אחורה! לכן שומרים משתנה שני <code class="i">prev</code> שנמצא צעד אחד מאחורי <code class="i">p</code>.</p>
+  <div class="cols ltr">
+    <div class="center"><div class="small">מחיקת 7</div><div data-list="3>5>7>9" data-name="lst" data-tags="0:prev,1:p"></div></div>
+    <div class="center fragment"><div class="small">p לא מצאה 7 ← שתיהן מתקדמות</div><div data-list="3>5>7>9" data-name="lst" data-tags="1:prev,2:p"></div></div>
+  </div>
+  <div class="center fragment ltr"><div class="small"><code class="i">prev.SetNext(p.GetNext())</code></div><div data-list="3>5>9" data-name="lst" data-tags="1:prev"></div></div>
+  <div class="callout ok fragment small"><b class="h">שימו לב</b>החוליה 7 כבר לא מקושרת לרשימה. המקרה המיוחד: אם החוליה שנמחקת היא ה<b>ראשונה</b> אין לה קודמת, ולכן מחזירים <code class="i">lst.GetNext()</code>.</div>
+</section>
+
+<!-- 30 -->
+<section class="slide">
+  <h2><span class="en">Remove</span>: מחיקת המופע הראשון של ערך</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static Node&lt;int&gt; Remove(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null) return null;
+    if (lst.GetValue() == x) return lst.GetNext();
+    Node&lt;int&gt; prev = lst;
+    Node&lt;int&gt; p = lst.GetNext();
+    while (p != null &amp;&amp; p.GetValue() != x)
+    {
+        prev = p;
+        p = p.GetNext();
+    }
+    if (p != null) prev.SetNext(p.GetNext());
+    return lst;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>x = 7</th><th>prev</th><th>p</th></tr>
+      <tr><td>לפני החוליה</td><td>3</td><td>5</td></tr>
+      <tr><td>אחרי סבב</td><td class="chg">5</td><td class="chg">7</td></tr>
+      <tr><td>p == x</td><td colspan="2">יוצאת, ואז מקשרים את 5 לבאה אחרי 7 (כלומר 9)</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">התוצאה (נבדק): <code class="i">3&gt;5&gt;9</code>. שימו לב לסדר תנאי הלולאה: <code class="i">p != null</code> <b>קודם</b>, אחרת ניפול ל-<code class="i">NullReferenceException</code> ב-<code class="i">p.GetValue()</code>.</p>
+</section>
+
+<!-- 31 -->
+<section class="slide enrich">
+  <h2>בדיקת <span class="en">Remove</span> על כל המקרים <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הרשימה, x</th><th>המקרה</th><th>התוצאה (נבדק)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3&gt;5&gt;7</code>, 3</td><td>הראשונה</td><td class="ltr"><code class="i">5&gt;7</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3&gt;5&gt;7</code>, 7</td><td>האחרונה</td><td class="ltr"><code class="i">3&gt;5</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3&gt;5&gt;7</code>, 4</td><td>לא קיים</td><td class="ltr"><code class="i">3&gt;5&gt;7</code> (בלי שינוי)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3</code>, 3</td><td>חוליה אחת</td><td>ריקה (<code class="i">null</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">null</code>, 3</td><td>ריקה</td><td>ריקה (<code class="i">null</code>)</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">כלל בחינה</b>בדקו תמיד את הפתרון שלכם על: הראשונה, האחרונה, לא קיים, חוליה אחת, ריקה. אלה המקרים שבהם תשובות נופלות.</div>
+</section>
+
+<!-- 32 API -->
+<section class="slide enrich">
+  <h2>סיכום הממשק: ששת הפעולות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הפעולה (סטטית)</th><th>מחזירה</th><th>הסיבוכיות</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Size(lst)</code> (= Length)</td><td class="ltr"><code class="i">int</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Exists(lst, x)</code></td><td class="ltr"><code class="i">bool</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">AddFirst(lst, x)</code></td><td class="ltr"><code class="i">Node&lt;int&gt;</code></td><td class="ltr"><code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">AddLast(lst, x)</code></td><td class="ltr"><code class="i">Node&lt;int&gt;</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">RemoveFirst(lst)</code></td><td class="ltr"><code class="i">Node&lt;int&gt;</code></td><td class="ltr"><code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">RemoveLast(lst)</code></td><td class="ltr"><code class="i">Node&lt;int&gt;</code></td><td class="ltr"><code class="i">O(n)</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">הערות</b>הרקורסיביות: אותו <code class="i">O(n)</code> עם <code class="i">n</code> מסגרות. התרגילים: שקפים 36, 37 ו-38 כאן, והשלושה הנותרים ב-D12.</div>
+</section>
+
+<!-- EX 1 SIZE -->
+<section class="slide exam enrich">
+  <h2>תרגיל 1: <span class="en">Size</span> <span class="tag">העשרה</span> <span class="tag">תרגיל</span> <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><b>נדרש:</b> <code class="i">static int Size(Node&lt;int&gt; lst)</code> שמחזירה את מספר החוליות. כתבו אותה בלולאה ואחר כך ברקורסיה. מה היא מחזירה על הריקה ועל חוליה אחת?</p>
+    </div>
+    <div class="center ltr"><div data-list="4>8>2>6" data-name="lst"></div><div class="small"><code class="i">Size(lst)</code> = 4</div></div>
+  </div>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+<pre class="code xxs">
+static int Size(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+        c++;
+    return c;
+}
+</pre><pre class="code xxs">
+static int SizeR(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return 0;
+    return 1 + SizeR(lst.GetNext());
+}
+</pre>
+    </div>
+    <table class="trace xs" data-static>
+      <tr><th>p</th><th>4</th><th>8</th><th>2</th><th>6</th><th>null</th></tr>
+      <tr><td>c אחרי הסבב</td><td>1</td><td>2</td><td>3</td><td>4</td><td class="chg">מחזירה 4</td></tr>
+    </table>
+    <p class="small">נבדקו: <code class="i">Size(4&gt;8&gt;2&gt;6)</code> ← <code class="i">4</code>, <code class="i">Size(9)</code> ← <code class="i">1</code>, <code class="i">Size(null)</code> ← <code class="i">0</code>. סיבוכיות <code class="i">O(n)</code>.</p>
+  </details>
+</section>
+
+<!-- EX 2 EXISTS -->
+<section class="slide exam enrich">
+  <h2>תרגיל 2: <span class="en">Exists</span> <span class="tag">העשרה</span> <span class="tag">תרגיל</span> <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><b>נדרש:</b> <code class="i">static bool Exists(Node&lt;int&gt; lst, int x)</code> שמחזירה <code class="i">true</code> אם קיימת חוליה שערכה <code class="i">x</code>. כתבו אותה באופן איטרטיבי וברקורסיה, ובדקו את הריקה.</p>
+    </div>
+    <div class="center ltr"><div data-list="4>8>2>6" data-name="lst" data-hl="2"></div></div>
+  </div>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+<pre class="code xxs">
+static bool Exists(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.GetValue() != x)
+        p = p.GetNext();
+    return p != null;
+}
+</pre><pre class="code xxs">
+static bool ExistsR(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null)
+        return false;
+    return lst.GetValue() == x
+        || ExistsR(lst.GetNext(), x);
+}
+</pre>
+    </div>
+    <table class="trace xs" data-static>
+      <tr><th>Exists(lst, 2)</th><th>4</th><th>8</th><th>2</th></tr>
+      <tr><td>p.GetValue() != 2</td><td>true</td><td>true</td><td class="chg">false ← True</td></tr>
+    </table>
+    <p class="small">נבדקו: <code class="i">Exists(lst, 6)</code> ← <code class="i">True</code>, <code class="i">Exists(lst, 5)</code> ← <code class="i">False</code>, <code class="i">Exists(null, 5)</code> ← <code class="i">False</code>. המקרה הגרוע <code class="i">O(n)</code>.</p>
+  </details>
+</section>
+
+<!-- EX 3 ADDFIRST -->
+<section class="slide exam enrich">
+  <h2>תרגיל 3: <span class="en">AddFirst</span> <span class="tag">העשרה</span> <span class="tag">תרגיל</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><b>נדרש:</b> <code class="i">static Node&lt;int&gt; AddFirst(Node&lt;int&gt; lst, int x)</code> שמוסיפה חוליה עם הערך <code class="i">x</code> בתחילת השרשרת ומחזירה את הראש החדש. האם היא עובדת על הריקה? ולמה מחזירים?</p>
+    </div>
+    <div class="center ltr"><div data-list="5>7" data-name="lst"></div><div data-list="1>5>7" data-name="lst" data-hl="0"></div></div>
+  </div>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+<pre class="code xs">
+static Node&lt;int&gt; AddFirst(Node&lt;int&gt; lst, int x)
+{
+    return new Node&lt;int&gt;(x, lst);
+}
+</pre>
+    <table class="trace xs" data-static>
+      <tr><th>המקרה</th><th>lst לפני</th><th>מחזירה</th></tr>
+      <tr><td>רגילה (x = 1)</td><td>5&gt;7</td><td class="chg">1&gt;5&gt;7</td></tr>
+      <tr><td>ריקה</td><td>null</td><td class="chg">1</td></tr>
+      <tr><td>חוליה אחת</td><td>9</td><td class="chg">1&gt;9</td></tr>
+    </table>
+    </div>
+    <p class="small">נבדק. <code class="i">O(1)</code>: אין סריקה. ההחזרה הכרחית כי הראש השתנה: <code class="i">lst = AddFirst(lst, 1)</code> (ראו «מלכודת: למה מחזירים את הראש?»).</p>
+  </details>
+</section>
+
+<!-- 33 -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">איזו לולאה גורמת ל-<code class="i">p</code> לעמוד על <b>החוליה האחרונה</b> (רשימה לא ריקה)?</div>
+    <button class="opt ltr">while (p != null)</button>
+    <button class="opt ltr">while (p.HasNext())</button>
+    <button class="opt ltr">while (p.GetNext().GetNext() != null)</button>
+    <div class="why callout ok">הראשונה מסתיימת על <code class="i">null</code>, והשלישית עומדת חוליה לפני האחרונה (וקורסת על רשימה בת חוליה אחת). <code class="i">p.HasNext()</code> שגויה רק בחוליה האחרונה.</div>
+  </div>
+</section>
+
+<!-- NEW:N4 -->
+<!-- N4 EX BANK -->
+<section class="slide enrich">
+  <h2>שני תרגולים: שני מצביעים על שרשרת אחת או שתיים <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l2">בינוני</span></h2>
+  <ol class="small">
+    <li><code class="i">HasDuplicates(lst)</code>: האם יש בשרשרת ערך שחוזר? (שני מצביעים מקוננים)</li>
+    <li class="fragment"><code class="i">Equal(a, b)</code>: האם שתי השרשראות שוות (ערכים, סדר ואורך)?</li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static bool HasDuplicates(Node&lt;int&gt; lst)
+{
+    for (Node&lt;int&gt; a = lst; a != null; a = a.GetNext())
+        for (Node&lt;int&gt; b = a.GetNext();
+             b != null; b = b.GetNext())
+            if (a.GetValue() == b.GetValue())
+                return true;
+    return false;
+}
+</pre><pre class="code xxs">
+static bool Equal(Node&lt;int&gt; a, Node&lt;int&gt; b)
+{
+    while (a != null &amp;&amp; b != null
+           &amp;&amp; a.GetValue() == b.GetValue())
+    {
+        a = a.GetNext();
+        b = b.GetNext();
+    }
+    return a == null &amp;&amp; b == null;
+}
+</pre></div>
+<p class="small">נבדק: <code class="i">HasDuplicates</code> ← true על <code class="i">3&gt;5&gt;7&gt;5</code> ו-false על <code class="i">3&gt;5&gt;7</code> ועל הריקה; סיבוכיותה <code class="i">O(n²)</code>. ו-<code class="i">Equal</code> ← true על שתי שרשראות <code class="i">1&gt;2&gt;3</code>, ו-false עם <code class="i">1&gt;2</code> או <code class="i">1&gt;9&gt;3</code>; סיבוכיותה <code class="i">O(n)</code>.</p>
+</details>
+</section>
+<!-- /NEW:N4 -->
+
+<!-- 34 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">א) עקבו אחר <code class="i">Mmm(lst)</code> על <code class="i">3&gt;5&gt;2&gt;8&gt;8&gt;1</code> בטבלה. ב) מהי מטרת הפעולה? ג) מהי סיבוכיותה?</p>
+  <div class="cols">
+    <pre class="code xs">
+static int Mmm(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() &lt; p.GetNext().GetValue())
+            c++;
+        p = p.GetNext();
+    }
+    return c;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>p</th><th>הבאה</th><th>p &lt; הבאה</th><th>c</th></tr>
+        <tr><td>3</td><td>5</td><td>true</td><td>1</td></tr>
+        <tr><td>5</td><td>2</td><td>false</td><td>1</td></tr>
+        <tr><td>2</td><td>8</td><td>true</td><td>2</td></tr>
+        <tr><td>8</td><td>8</td><td>false</td><td>2</td></tr>
+        <tr><td>8</td><td>1</td><td>false</td><td>2</td></tr>
+        <tr><td>1</td><td colspan="3">אין הבאה ← יוצאת. מחזירה <b>2</b></td></tr>
+      </table>
+      <p class="small">ב) סופרת את הזוגות הסמוכים שהשני בהם <b>גדול ממש</b> מהראשון («העליות»). ג) <code class="i">O(n)</code>: סריקה אחת.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, שאלת מעקב אחר פעולה על רשימה (התוצאה נבדקה)</div>
+</section>
+
+<!-- 35 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">static bool IsSorted(Node&lt;int&gt; lst)</code> שמחזירה <code class="i">true</code> אם הערכים לא יורדים מההתחלה ועד הסוף (הרשימה הריקה והרשימה בת חוליה אחת נחשבות ממוינות). אחר כך: מהי סיבוכיותה?</p>
+  <div class="cols">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static bool IsSorted(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        if (p.GetValue() &gt; p.GetNext().GetValue())
+            return false;
+        p = p.GetNext();
+    }
+    return true;
+}
+      </pre>
+    </details>
+    <div class="callout small"><b class="h">דרך החשיבה</b>משווים כל חוליה לבאה אחריה; זוג אחד שמפר מספיק ל-<code class="i">false</code>, ואומרים <code class="i">true</code> רק אחרי שבדקנו את כל הזוגות. התנאי <code class="i">p.HasNext()</code> מגן עלינו מ-<code class="i">null</code>. הסיבוכיות <code class="i">O(n)</code>. נבדק: <code class="i">1&gt;3&gt;3&gt;7</code> ← True, <code class="i">1&gt;4&gt;2</code> ← False, והבודדת והריקה ← True.</div>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, שאלות סריקה של רשימה בהשוואת סמוכים</div>
+</section>
+
+<!-- 36 EXAM 3 -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון הבחינה <span class="tag">העשרה</span> <span class="tag">(א)(ב)</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">א) כתבו <code class="i">static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)</code> שמוחקת את החוליה האחרונה ומחזירה את הראש. ב) בעזרת (א) כתבו <code class="i">RemoveLastK(Node&lt;int&gt; lst, int k)</code> שמוחקת את <code class="i">k</code> החוליות האחרונות (או את כולן אם יש פחות). ג) מהי סיבוכיות (ב)?</p>
+  <div class="cols">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+// (a): see slide 28
+static Node&lt;int&gt; RemoveLastK(Node&lt;int&gt; lst, int k)
+{
+    for (int i = 0; i &lt; k; i++)
+        lst = RemoveLast(lst);
+    return lst;
+}
+      </pre>
+    </details>
+    <div class="callout small"><b class="h">הערות</b>(א) שקף 31, עם מקרי הקצה. (ב) <code class="i">RemoveLast(null)</code> מחזירה <code class="i">null</code> ולכן אין שגיאה כאשר <code class="i">k</code> גדול מהאורך. (ג) כל קריאה <code class="i">O(n)</code> וחוזרת <code class="i">k</code> פעמים ← <code class="i">O(k·n)</code>. נבדק: <code class="i">1&gt;2&gt;3&gt;4&gt;5</code> ו-k = 2 ← <code class="i">1&gt;2&gt;3</code>; ו-<code class="i">1&gt;2</code> ו-k = 5 ← ריקה.</div>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2025, שאלה 1 (שימוש חוזר בפעולה מסעיף א)</div>
+</section>
+
+<!-- NEW:N5 -->
+<!-- N5 OBJECT CHAIN -->
+<section class="slide exam enrich">
+  <h2>שרשרת עצמים (בסגנון חומר המורה) <span class="tag">העשרה</span> <span class="tag">שאלה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">למחלקה <code class="i">Student</code> יש את הפעולות <code class="i">GetName, GetGender, GetGrades</code> (מערך <code class="i">int</code>). כתבו (א) <code class="i">static double Avg(Student s)</code>. (ב) <code class="i">static Student FindMax(Node&lt;Student&gt; lst)</code> שמחזירה את בעל הממוצע הגבוה ביותר (<code class="i">null</code> עבור הריקה). (ג) מהי סיבוכיותה אם לכל תלמיד יש <code class="i">m</code> ציונים?</p>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+static double Avg(Student s)
+{
+    int[] g = s.GetGrades();
+    double sum = 0;
+    for (int i = 0; i &lt; g.Length; i++)
+        sum += g[i];
+    return sum / g.Length;
+}
+</pre><pre class="code xxs">
+static Student FindMax(Node&lt;Student&gt; lst)
+{
+    if (lst == null) return null;
+    Student best = lst.GetValue();
+    for (Node&lt;Student&gt; pos = lst.GetNext();
+         pos != null; pos = pos.GetNext())
+        if (Avg(pos.GetValue()) &gt; Avg(best))
+            best = pos.GetValue();
+    return best;
+}
+</pre></div>
+<p class="small">הערך בחוליה הוא <b>עצם</b>: <code class="i">pos.GetValue()</code> ואז פעולת המחלקה. (ג) <code class="i">O(n·m)</code> (ו-<code class="i">O(n)</code> אם <code class="i">m</code> קבוע). נבדק על 4 תלמידים: הממוצעים שלהם 90, 88.33, 96.67 ו-60, ולכן מוחזר בעל 96.67.</p>
+</details>
+</section>
+<!-- /NEW:N5 -->
+
+<!-- 37 -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>תבנית הסריקה:</b> <code class="i">p = lst; while (p != null) { … p = p.GetNext(); }</code> ועליה: אורך, סכום, חיפוש, ספירה, מקסימום.</li>
+    <li>לאחרונה: <code class="i">while (p.HasNext())</code> (רשימה לא ריקה). לקודמת: משתנה <code class="i">prev</code>.</li>
+    <li>ברקורסיה: תנאי העצירה <code class="i">lst == null</code>, והצעד מטפל בראשונה וקורא ל-<code class="i">lst.GetNext()</code>.</li>
+    <li>פעולה שעשויה לשנות את הראש ← <b>מחזירה</b> את הראש החדש (<code class="i">lst = AddFirst(lst, x)</code>).</li>
+    <li>ההוספה: <code class="i">new Node(x, מה שאחרי)</code> ואז <code class="i">SetNext</code>. המחיקה: <code class="i">prev.SetNext(p.GetNext())</code>. בדקו את מקרי הקצה.</li>
+  </ul>
+</section>
+
+<!-- 38 -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">static int CountEven(Node&lt;int&gt; lst)</code> (איטרטיבית ואז ברקורסיה).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static double Average(Node&lt;int&gt; lst)</code> ושימו לב לרשימה הריקה.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">static int Min(Node&lt;int&gt; lst)</code> ו-<code class="i">static int IndexOf(Node&lt;int&gt; lst, int x)</code> (או <code class="i">-1</code>).</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">static Node&lt;int&gt; AddAt(Node&lt;int&gt; lst, int k, int x)</code> שמכניסה <code class="i">x</code> במקום <code class="i">k</code> (<code class="i">k = 0</code> ← ההתחלה).</li>
+    <li><span class="lvl l2">בינוני</span> עקבו אחר <code class="i">Remove(lst, 5)</code> על <code class="i">5&gt;5&gt;1</code>. האם היא מוחקת את כל ה-5? שנו את הפעולה כך שתמחק את <b>כל</b> המופעים (הכנה ל-D12, שם נמחק גם «n המופעים הראשונים»).</li>
+    <li><span class="lvl l4">אתגר</span> ★ כתבו <code class="i">static Node&lt;int&gt; Reverse(Node&lt;int&gt; lst)</code> שהופכת את הרשימה על ידי שינוי ההפניות בלבד <span class="tag">מתקדם</span></li>
+  </ol>
+</section>
+
+<!-- 39 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (מקוצר)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(Node&lt;int&gt; lst)
+{
+    if (lst == null) return 0;
+    int r = CountEven(lst.GetNext());
+    if (lst.GetValue() % 2 == 0) r++;
+    return r;
+}
+static Node&lt;int&gt; AddAt(Node&lt;int&gt; lst, int k, int x)
+{
+    if (k == 0) return new Node&lt;int&gt;(x, lst);
+    Node&lt;int&gt; p = lst;
+    for (int i = 0; i &lt; k - 1; i++) p = p.GetNext();
+    p.SetNext(new Node&lt;int&gt;(x, p.GetNext()));
+    return lst;
+}
+    </pre>
+    <pre class="code xxs">
+static Node&lt;int&gt; Reverse(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; prev = null;
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        Node&lt;int&gt; next = p.GetNext();
+        p.SetNext(prev);
+        prev = p;
+        p = next;
+    }
+    return prev;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">הערה</b>ב-<code class="i">Reverse</code> שומרים את <code class="i">next</code> לפני <code class="i">SetNext</code>. <code class="i">Remove(lst, 5)</code> על <code class="i">5&gt;5&gt;1</code> ← <code class="i">5&gt;1</code> (הראשונה בלבד).</div>
+</section>
+
+<!-- 40 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2, 3 ו-5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+static double Average(Node&lt;int&gt; lst)
+{
+    if (lst == null) return 0;
+    int s = 0, c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        s += p.GetValue();
+        c++;
+    }
+    return (double)s / c;
+}
+    </pre>
+    <pre class="code xxs">
+static int IndexOf(Node&lt;int&gt; lst, int x)
+{
+    int i = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        if (p.GetValue() == x) return i;
+        i++;
+    }
+    return -1;
+}
+    </pre>
+  </div>
+  <ul class="small">
+    <li><b>2.</b> <code class="i">Average(4&gt;8&gt;2&gt;6)</code> נותנת 5, ו-<code class="i">Average(1&gt;2)</code> נותנת 1.5 (ההמרה <code class="i">(double)</code> מונעת חילוק שלם), והריקה 0 (נבדק).</li>
+    <li><b>3.</b> <code class="i">IndexOf(4&gt;8&gt;2&gt;6, 2)</code> נותנת 2, והערך 5 נותן <code class="i">-1</code>. <code class="i">Min</code> כמו <code class="i">Max</code> (השקף «ספירת מופעים של ערך, וערך מקסימלי») עם התנאי <code class="i">&lt;</code>, ונותנת 2 (נבדק).</li>
+    <li><b>5.</b> על <code class="i">5&gt;5&gt;1</code> מוחקת רק את <code class="i">Remove</code> הראשונה ולכן נשארת <code class="i">5&gt;1</code>. ולמחיקת הכול: חוליית ראש ואז <code class="i">prev</code> כמו ב-D12, ונשארת <code class="i">1</code> (נבדק).</li>
+  </ul>
+</section>
+
+</body>
+</html>

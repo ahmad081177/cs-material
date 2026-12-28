@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מעקב אחר פולימורפיזם: העמסה או דריסה?</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="21">
+<meta name="lesson:id" content="D21">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="מעקב אחר שאלות פולימורפיזם: הבחנה בין העמסה לדריסה, הפעלת נוהל שני השלבים (זמן הידור ואז זמן ריצה) על כל שורה, ההשפעה של המרה מפורשת ושל הכלל המיוחד של C#, וטבלת העצמים, עם שתי שאלות בחינה מלאות.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- NOTE: examples traced by hand (no compiler in the authoring session). Compile with tools/verify/run.ps1 before teaching. -->
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מעקב אחר פולימורפיזם</h1>
+  <div class="sub">העמסה או דריסה? נוהל שני השלבים לכל שורה</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271 · חלק שני</span><span class="pill">שיעור D21</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>חידה: אותו עצם, אותו פרמטר, שני פלטים שונים!</h2>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class X
+{
+    public int Val(int k)
+    {
+        return k + 1;
+    }
+    public virtual int Val(X o)
+    {
+        return 10;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class Y : X
+{
+    public int Val(Y o)
+    {
+        return 30;
+    }
+    public override int Val(X o)
+    {
+        return 20;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+X xy = new Y();
+Y y  = new Y();
+Console.WriteLine(xy.Val(y));
+Console.WriteLine(((Y)xy).Val(y));
+      </pre>
+      <div class="out fragment">20
+30</div>
+    </div>
+  </div>
+  <p class="fragment">בשתי השורות: העצם מטיפוס <span class="en">Y</span> והפרמטר הוא <code class="i">y</code>. ההבדל היחיד הוא <b>טיפוס ההפניה</b>. היום נלמד למה, ונבנה נוהל קבוע שפותר כל שורה בשאלה 12.</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הבחנה בין <span class="term">העמסה<span class="en">overload</span></span> ל<span class="term">דריסה<span class="en">override</span></span> בקוד נתון.</li>
+    <li class="fragment">הפעלת <b>נוהל שני השלבים</b> על כל קריאה: זמן הידור (איזו פעולה?) ואז זמן ריצה (איזו <span class="en">override</span>?).</li>
+    <li class="fragment">קביעת ההשפעה של <span class="term">המרה מפורשת<span class="en">casting</span></span> בתוך הקריאה, והפעלת הכלל המיוחד של <span class="en">C#</span> לפעולות שהוצהרו במחלקת ההפניה.</li>
+    <li class="fragment">בניית <b>טבלת העצמים</b> (טיפוס העצם, טיפוס ההפניה, ערך <code class="i">num</code>) וכתיבת הפלט של כל שורת הדפסה, כמו בשאלה 12.</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== OVERLOAD VS OVERRIDE ========== -->
+<section class="slide">
+  <h2>העמסה או דריסה?</h2>
+  <table class="trace sm" data-static>
+    <tr><th></th><th>העמסה <span class="en">overload</span></th><th>דריסה <span class="en">override</span></th></tr>
+    <tr><td>השם</td><td>אותו שם</td><td>אותו שם</td></tr>
+    <tr><td>פרמטרים</td><td><b>שונים</b> (במספר או בטיפוסים)</td><td><b>אותה חתימה בדיוק</b> (signature)</td></tr>
+    <tr><td>איפה?</td><td>באותה מחלקה או במחלקה יורשת</td><td>במחלקה יורשת בלבד</td></tr>
+    <tr><td>מילים מיוחדות</td><td>כלום</td><td><code class="i">virtual</code> באב ו-<code class="i">override</code> ביורשת</td></tr>
+    <tr><td>מי בוחר?</td><td><b>המהדר</b>, לפי טיפוס ההפניה וטיפוסי הפרמטרים</td><td><b>זמן הריצה</b>, לפי טיפוס העצם</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">בחידה</b><code class="i">Val(int)</code>, <code class="i">Val(X)</code> ו-<code class="i">Val(Y)</code> = שלוש פעולות שונות (העמסה). ואילו <code class="i">Val(X)</code> ב-<span class="en">Y</span> היא <b>דריסה</b> של <code class="i">Val(X)</code> ב-<span class="en">X</span>: גרסה אחרת של אותה פעולה.</div>
+</section>
+
+<!-- 5 ========== METHOD TABLE ========== -->
+<section class="slide">
+  <h2>שלב 0: טבלת הפעולות</h2>
+  <p class="small">לפני כל שורה כותבים לכל מחלקה את פעולותיה: החתימה, סוגה, ומה היא מחזירה.</p>
+  <div class="cols">
+    <table class="trace sm" data-static>
+      <tr><th>המחלקה</th><th>הפעולה</th><th>סוגה</th><th>מחזירה</th></tr>
+      <tr><td>X</td><td class="ltr">Val(int k)</td><td>רגילה</td><td class="ltr">k + 1</td></tr>
+      <tr><td>X</td><td class="ltr">Val(X o)</td><td>virtual</td><td>10</td></tr>
+      <tr><td>Y</td><td class="ltr">Val(Y o)</td><td>חדשה ב-Y</td><td>30</td></tr>
+      <tr><td>Y</td><td class="ltr">Val(X o)</td><td>override</td><td>20</td></tr>
+    </table>
+    <div>
+      <ul class="small">
+        <li class="fragment">הפניה מטיפוס <span class="en">X</span> «רואה» רק: <code class="i">Val(int)</code> ו-<code class="i">Val(X)</code>.</li>
+        <li class="fragment">הפניה מטיפוס <span class="en">Y</span> רואה קודם את מה ש<b>הוצהר</b> ב-<span class="en">Y</span>: <code class="i">Val(Y)</code>, ואם זה לא מתאים היא עולה ל-<span class="en">X</span>.</li>
+        <li class="fragment"><code class="i">override</code> אינה פעולה חדשה: היא «שייכת» למחלקה שהצהירה על <code class="i">virtual</code> (כאן <span class="en">X</span>), ואינה נחשבת מפעולות <span class="en">Y</span> בעת הבחירה.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== TWO-STAGE RULE ========== -->
+<section class="slide">
+  <h2>הכלל: כל קריאה עוברת שני שלבים</h2>
+  <div class="flow">
+    <div class="st">הקריאה<small class="ltr">t.M(arg)</small></div><div class="ar">←</div>
+    <div class="st cur fragment">שלב 1: זמן הידור<small>איזו פעולה?</small></div><div class="ar fragment">←</div>
+    <div class="st cur fragment">שלב 2: זמן ריצה<small>איזו גרסה מתבצעת?</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">הפלט</div>
+  </div>
+  <div class="callout fragment"><b class="h">שלב 1: זמן הידור</b>טיפוס ההפניה וטיפוסי הפרמטרים קובעים איזו פעולה. המהדר אינו מכיר את העצם האמיתי; הוא מכיר רק את הטיפוסים שנכתבו בהגדרה (ואחרי המרה מפורשת).</div>
+  <div class="callout ok fragment"><b class="h">שלב 2: זמן ריצה</b>אם הפעולה שנבחרה <span class="en">virtual</span> טיפוס העצם קובע איזו <span class="en">override</span> תתבצע. אם היא לא <span class="en">virtual</span> היא מתבצעת כפי שנבחרה, ואין מסתכלים על טיפוס העצם.</div>
+</section>
+
+<!-- 7 ========== PROCEDURE CARD ========== -->
+<section class="slide recap">
+  <h2>כרטיס הנוהל: נוהל שני השלבים</h2>
+  <ol class="small">
+    <li class="fragment"><b>הכנה:</b> טבלת פעולות (רגילה / <span class="en">virtual</span> / <span class="en">override</span> / חדשה) + טבלת עצמים (טיפוס העצם, טיפוס ההפניה, <code class="i">num</code>).</li>
+    <li class="fragment"><b>שלב 1 (זמן הידור):</b> כתבו את טיפוס ההפניה של היעד ואת טיפוס כל פרמטר <b>כפי שהוא כתוב</b> (המרה מפורשת משנה את הטיפוס).</li>
+    <li class="fragment">התחילו ממחלקת ההפניה: האם יש בה פעולה <b>שהוצהרה</b> (לא <span class="en">override</span>) שמקבלת את הפרמטרים? כן ← בוחרים רק ממנה. לא ← עולים אל האב, וכן הלאה.</li>
+    <li class="fragment">אם מתאימות כמה פעולות באותה מחלקה: הקרובה ביותר מנצחת (טיפוס מדויק עדיף על טיפוס אב). שום דבר לא מתאים ← <b>שגיאת הידור</b>.</li>
+    <li class="fragment"><b>שלב 2 (זמן ריצה):</b> האם הפעולה <span class="en">virtual</span>? לכו אל <b>טיפוס העצם</b> ועלו ממנו עד ה-<span class="en">override</span> הראשון (או עד המקור). אינה <span class="en">virtual</span>? בצעו אותה כפי שהיא.</li>
+    <li class="fragment"><b>חשבו:</b> <code class="i">this</code> = העצם שהקריאה בוצעה עליו, <code class="i">other</code> = עצם הפרמטר, בערכי טבלת העצמים.</li>
+  </ol>
+  <p class="small muted fragment">בבחינה נקרא המעקב <b>«מעקב»</b>: «יש להציג מעקב». הנוהל הזה, כתוב שורה אחר שורה, הוא המעקב הנדרש.</p>
+</section>
+
+<!-- 8 ========== TRACE X/Y ========== -->
+<section class="slide">
+  <h2>מפעילים את הנוהל: שורה אחר שורה</h2>
+  <p class="small"><code class="i">X x = new X();  X xy = new Y();  Y y = new Y();</code> (הפעולות בטבלת שלב 0)</p>
+  <table class="trace sm">
+    <tr><th>הקריאה</th><th>שלב 1: הפניה · פרמטר ← הפעולה</th><th>virtual?</th><th>שלב 2: טיפוס העצם ← מתבצעת</th><th>הפלט</th></tr>
+    <tr><td class="ltr">x.Val(5)</td><td>X · int ← <span class="ltr">X.Val(int)</span></td><td>לא</td><td>כפי שנבחרה</td><td class="chg">6</td></tr>
+    <tr><td class="ltr">x.Val(y)</td><td>X · Y ← <span class="ltr">X.Val(X)</span></td><td>כן</td><td>X ← גרסת X</td><td class="chg">10</td></tr>
+    <tr><td class="ltr">xy.Val(y)</td><td>X · Y ← <span class="ltr">X.Val(X)</span> (X אינה מכירה את <span class="ltr">Val(Y)</span>)</td><td>כן</td><td>Y ← override ב-Y</td><td class="chg">20</td></tr>
+    <tr><td class="ltr">y.Val(y)</td><td>Y · Y ← <span class="ltr">Y.Val(Y)</span> (הוצהרה ב-Y)</td><td>לא</td><td>כפי שנבחרה</td><td class="chg">30</td></tr>
+    <tr><td class="ltr">y.Val(xy)</td><td>Y · X ← <span class="ltr">Val(Y)</span> לא מקבלת X ← עולים: <span class="ltr">X.Val(X)</span></td><td>כן</td><td>Y ← override ב-Y</td><td class="chg">20</td></tr>
+    <tr><td class="ltr">y.Val(5)</td><td>Y · int ← אין דבר ב-Y ← <span class="ltr">X.Val(int)</span></td><td>לא</td><td>כפי שנבחרה</td><td class="chg">6</td></tr>
+  </table>
+  <div class="callout ok fragment small"><b class="h">פתרון החידה</b><code class="i">xy.Val(y)</code>: ההפניה <span class="en">X</span> ולכן הפעולה <code class="i">Val(X)</code> (20). <code class="i">((Y)xy).Val(y)</code>: ההפניה הפכה ל-<span class="en">Y</span> ולכן הפעולה <code class="i">Val(Y)</code> (30).</div>
+</section>
+
+<!-- 9 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>בוחן קצר 1 <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">עם המחלקות <span class="en">X</span> ו-<span class="en">Y</span>, ו-<code class="i">X x = new X();</code>, מה מדפיס <code class="i">Console.WriteLine(x.Val(new Y()));</code> ?</div>
+    <button class="opt">30</button>
+    <button class="opt">10</button>
+    <button class="opt">20</button>
+    <button class="opt">שגיאת הידור</button>
+    <div class="why callout ok">שלב 1: ההפניה <span class="en">X</span> והפרמטר <span class="en">Y</span> ← <code class="i">X.Val(X)</code> (כי <span class="en">Y</span> מומר ל-<span class="en">X</span>). שלב 2: הפעולה <span class="en">virtual</span> והעצם מטיפוס <span class="en">X</span> ← גרסת <span class="en">X</span> ← <b>10</b>. טיפוס ה<b>פרמטר</b> האמיתי אינו משנה את הבחירה.</div>
+  </div>
+</section>
+
+<!-- 10 ========== C# RULE ========== -->
+<section class="slide">
+  <h2>כלל <span class="en">C#</span>: מחלקת ההפניה קודם <span class="tag">זה שונה מ-Java</span></h2>
+  <div class="cols c3">
+    <pre class="code xs">
+public class P
+{
+    public int Who(Q q)
+    {
+        return 1;
+    }
+}
+    </pre>
+    <pre class="code xs">
+public class Q : P
+{
+    public int Who(P p)
+    {
+        return 2;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Q q  = new Q();
+P pq = q;
+Console.WriteLine(q.Who(q));
+Console.WriteLine(pq.Who(q));
+      </pre>
+      <div class="out fragment">2
+1</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h"><code class="i">q.Who(q)</code> ← 2</b>ההפניה <span class="en">Q</span>. ב-<span class="en">Q</span> יש פעולה שהוצהרה ומקבלת את הפרמטר: <code class="i">Who(P)</code> (כי <span class="en">Q</span> מומר ל-<span class="en">P</span>). לכן <b>לא מסתכלים</b> בכלל על פעולות <span class="en">P</span>, אף על פי ש-<code class="i">Who(Q)</code> מתאימה בדיוק!</div>
+  <div class="callout fragment small"><b class="h"><code class="i">pq.Who(q)</code> ← 1</b>ההפניה <span class="en">P</span>: המועמדת היחידה <code class="i">P.Who(Q)</code>.</div>
+  <div class="callout bad fragment small"><b class="h">זה שונה מ-Java</b>ב-<span class="en">Java</span> המהדר אוסף את הפעולות של כל המחלקות ובוחר את הקרובה ביותר, ולכן <code class="i">q.who(q)</code> מדפיס שם 1. אנחנו כותבים ב-<span class="en">C#</span>: מחלקת ההפניה קודם.</div>
+</section>
+
+<!-- 11 ========== OVERRIDE BELONGS TO BASE ========== -->
+<section class="slide">
+  <h2>וגם אם יש ב-<span class="en">Q</span> גרסת <span class="en">override</span> מדויקת</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code xxs">
+public class P
+{
+    public virtual int Who(Q q)
+    {
+        return 1;
+    }
+}
+public class Q : P
+{
+    public int Who(P p)
+    {
+        return 2;
+    }
+    public override int Who(Q q)
+    {
+        return 3;
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <p class="small"><code class="i">Q q = new Q();  P pq = q;</code></p>
+      <table class="trace sm">
+        <tr><th>הקריאה</th><th>שלב 1</th><th>שלב 2</th><th>הפלט</th></tr>
+        <tr><td class="ltr">q.Who(q)</td><td>Q · Q ← המוצהרת ב-Q: <span class="ltr">Who(P)</span> מקבלת ← <span class="ltr">Q.Who(P)</span></td><td>אינה virtual</td><td class="chg">2</td></tr>
+        <tr><td class="ltr">pq.Who(q)</td><td>P · Q ← <span class="ltr">P.Who(Q)</span></td><td>virtual, העצם Q ← override</td><td class="chg">3</td></tr>
+        <tr><td class="ltr">((P)q).Who(q)</td><td>P · Q ← <span class="ltr">P.Who(Q)</span></td><td>virtual, העצם Q ← override</td><td class="chg">3</td></tr>
+      </table>
+      <div class="callout warn fragment small"><b class="h">למה 2 בשורה הראשונה?</b><code class="i">override Who(Q)</code> נחשבת מפעולות <span class="en">P</span> (שהצהירה על <span class="en">virtual</span>), ואילו <code class="i">Who(P)</code> הוצהרה ב-<span class="en">Q</span> עצמה, ולכן היא מנצחת.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>בוחן קצר 2 <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">עם המחלקות <span class="en">P</span> ו-<span class="en">Q</span> מהשקופית הקודמת (עם <span class="en">virtual</span> ו-<span class="en">override</span>), מה מדפיס <code class="i">Console.WriteLine(pq.Who((Q)pq));</code> ?</div>
+    <button class="opt">1</button>
+    <button class="opt">2</button>
+    <button class="opt">3</button>
+    <button class="opt">שגיאת הידור</button>
+    <div class="why callout ok">שלב 1: ההפניה <span class="en">P</span>, והפרמטר אחרי ההמרה מטיפוס <span class="en">Q</span> ← <code class="i">P.Who(Q)</code>. שלב 2: <span class="en">virtual</span> והעצם מטיפוס <span class="en">Q</span> ← גרסת <span class="en">override</span> ← <b>3</b>. בלי ההמרה (<code class="i">pq.Who(pq)</code>) הייתה שגיאת הידור: ל-<span class="en">P</span> אין פעולה שמקבלת <span class="en">P</span>.</div>
+  </div>
+</section>
+
+<!-- 13 ========== CASTS INSIDE CALLS ========== -->
+<section class="slide">
+  <h2>המרה מפורשת בתוך הקריאה</h2>
+  <p class="small">המרה מפורשת <b>אינה משנה את העצם</b>; היא משנה רק את הטיפוס ש«רואה» המהדר, כלומר משפיעה רק על <b>שלב 1</b>. (המחלקות <span class="en">X</span> ו-<span class="en">Y</span> מתחילת השיעור.)</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+X xy = new Y();
+Y y  = new Y();
+X x  = new X();
+Console.WriteLine(y.Val(xy));        // A
+Console.WriteLine(y.Val((Y)xy));     // B
+Console.WriteLine(((Y)xy).Val(xy));  // C
+Console.WriteLine(y.Val((Y)x));      // D
+    </pre>
+    <ul class="small">
+      <li class="fragment"><b>A:</b> הפרמטר מטיפוס <span class="en">X</span> ← <code class="i">X.Val(X)</code> ← העצם <span class="en">Y</span> ← <b>20</b>.</li>
+      <li class="fragment"><b>B:</b> הפרמטר הפך ל-<span class="en">Y</span> ← <code class="i">Y.Val(Y)</code> ← <b>30</b>.</li>
+      <li class="fragment"><b>C:</b> המרה של <b>היעד</b>: ההפניה <span class="en">Y</span>, הפרמטר <span class="en">X</span> ← <code class="i">Val(Y)</code> לא מקבלת ← <code class="i">X.Val(X)</code> ← <b>20</b>.</li>
+      <li class="fragment"><b>D:</b> מתהדרת, אבל העצם מטיפוס <span class="en">X</span> ולא <span class="en">Y</span> ← <b><span class="en">InvalidCastException</span></b> בזמן ריצה (לא מודפס דבר).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 ========== CONSTRUCTORS + OBJECT TABLE ========== -->
+<section class="slide">
+  <h2>טבלת העצמים: פעולה בונה שקוראת לפעולה</h2>
+  <div class="cols">
+    <pre class="code xs">
+public class M
+{
+    public int num;
+    public M(int n) { this.num = Twice(n); }
+    public int Twice(int k) { return k * 2; }
+}
+public class N : M
+{
+    public N(int n) : base(n + 1)
+    {
+        this.num = this.num + Twice(1);
+    }
+}
+
+M m  = new M(3);
+M mn = new N(3);
+N n2 = new N(0);
+    </pre>
+    <div>
+      <table class="trace sm">
+        <tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>המימוש</th><th>num</th></tr>
+        <tr><td>m</td><td>M</td><td>M</td><td class="ltr">Twice(3) = 6</td><td class="chg">6</td></tr>
+        <tr><td>mn</td><td>M</td><td>N</td><td class="ltr">M(4): 8 → 8 + 2</td><td class="chg">10</td></tr>
+        <tr><td>n2</td><td>N</td><td>N</td><td class="ltr">M(1): 2 → 2 + 2</td><td class="chg">4</td></tr>
+      </table>
+      <ul class="small">
+        <li class="fragment">הפעולה הבונה של האב מתבצעת <b>ראשונה</b> (<code class="i">base(n + 1)</code>), ואז גוף היורשת.</li>
+        <li class="fragment">גם הקריאה בתוך הפעולה הבונה עוברת שני שלבים: <code class="i">Twice(int)</code> אינה <span class="en">virtual</span> ולכן היא מתבצעת כפי שהיא.</li>
+        <li class="fragment">אילו הייתה <span class="en">virtual</span> היה מתבצע <span class="en">override</span> של טיפוס העצם האמיתי, גם בתוך הפעולה הבונה של האב.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות בשאלה 12</h2>
+  <div class="callout bad fragment small"><b class="h">1. בחירת הפעולה לפי טיפוס העצם</b><code class="i">X xy = new Y();  xy.Val(y)</code> ← «העצם <span class="en">Y</span> ויש לו <code class="i">Val(Y)</code> ולכן הפלט 30». שגוי! ההפניה <span class="en">X</span> אינה מכירה את <code class="i">Val(Y)</code>: שלב 1 בוחר <code class="i">X.Val(X)</code>, והעצם מתערב רק בשלב 2 ← <b>20</b>.</div>
+  <div class="callout bad fragment small"><b class="h">2. שכחו שהמרה מפורשת משנה את הטיפוס</b><code class="i">y.Val(xy)</code> ← 20, אבל <code class="i">y.Val((Y)xy)</code> ← 30. כל המרה בתוך השורה משנה את טיפוס ההפניה או הפרמטר בשלב 1. ובכיוון ההפוך: ההמרה אינה משנה את העצם, ולכן אינה משנה את שלב 2.</div>
+  <div class="callout bad fragment small"><b class="h">3. «שליחת» פעולה שאינה virtual אל טיפוס העצם</b><code class="i">q.Who(q)</code> (עם <span class="en">override</span>) ← «העצם <span class="en">Q</span> ויש לו <code class="i">override Who(Q)</code> ולכן הפלט 3». שגוי! שלב 1 בחר <code class="i">Q.Who(P)</code>, והיא אינה <span class="en">virtual</span>, ולכן היא מתבצעת כפי שהיא ← <b>2</b>. שלב 2 פועל רק אם הפעולה שנבחרה <span class="en">virtual</span>.</div>
+</section>
+
+<!-- 16 ========== EXAM 1: CLASSES ========== -->
+<section class="slide exam">
+  <h2>שאלה 1 בסגנון הבחינה <span class="tag">בגרות</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">נתונות המחלקות <span class="en">A</span>, <span class="en">B</span>, <span class="en">C</span>. התחילו בטבלת הפעולות (שלב 0).</p>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class A
+{
+    public int num;
+    public A() { this.num = 3; }
+    public A(int num) { this.num = num; }
+    public int Calc(int x)
+    {
+        return x + this.num;
+    }
+    public virtual int Calc(A other)
+    {
+        return this.num * other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class B : A
+{
+    public B(int n) : base(n)
+    {
+        this.num = Calc(n);
+    }
+    public override int Calc(A other)
+    {
+        return this.num - other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class C : B
+{
+    public C(int k) : base(k)
+    {
+        this.num = this.num + 10;
+    }
+    public int Calc(B other)
+    {
+        return this.num + 100;
+    }
+}
+    </pre>
+  </div>
+  <details class="sol"><summary>פתרון: טבלת הפעולות</summary>
+    <code class="i">A.Calc(int)</code> רגילה ← <code class="i">x + num</code> · <code class="i">A.Calc(A)</code> <span class="en">virtual</span> ← <code class="i">num * o.num</code> · <code class="i">B.Calc(A)</code> <span class="en">override</span> ← <code class="i">num - o.num</code> · <code class="i">C.Calc(B)</code> חדשה ב-<span class="en">C</span> (אינה <span class="en">virtual</span>) ← <code class="i">num + 100</code>.
+  </details>
+  <div class="src">ניסוח חדש בסגנון: שאלון 899271, קיץ 2026, שאלה 12.</div>
+</section>
+
+<!-- 17 ========== EXAM 1: (a) OBJECT TABLE ========== -->
+<section class="slide exam">
+  <h2>שאלה 1 (א): טבלת העצמים</h2>
+  <div class="cols">
+    <div>
+      <p class="small">נתון קטע הקוד הבא, שרץ בלי שגיאות. הציגו את העצמים שנוצרו: טיפוס העצם, טיפוס ההפניה וערכי התכונות (כאן <code class="i">num</code>).</p>
+      <pre class="code sm">
+A a  = new A();
+A ab = new B(2);
+B b  = new B(5);
+A ac = new C(1);
+C c  = new C(3);
+      </pre>
+      <div class="callout small"><b class="h">רמז</b>ב-<code class="i">B(int n)</code> הקריאה <code class="i">Calc(n)</code>: טיפוס <code class="i">this</code> הוא <span class="en">B</span> והפרמטר <span class="en">int</span>.</div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>ההפניה</th><th>טיפוס העצם</th><th>טיפוס ההפניה</th><th>num</th></tr>
+        <tr><td>a</td><td>A</td><td>A</td><td>3</td></tr>
+        <tr><td>ab</td><td>B</td><td>A</td><td>4</td></tr>
+        <tr><td>b</td><td>B</td><td>B</td><td>10</td></tr>
+        <tr><td>ac</td><td>C</td><td>A</td><td>12</td></tr>
+        <tr><td>c</td><td>C</td><td>C</td><td>16</td></tr>
+      </table>
+      <p class="small"><code class="i">Calc(n)</code> ב-<span class="en">B</span>: אין פעולה שהוצהרה ב-<span class="en">B</span> (רק <span class="en">override</span>) ← <code class="i">A.Calc(int)</code> ← <code class="i">n + num = 2n</code>.<br>
+      <code class="i">new C(1)</code>: <code class="i">A(1)</code> ← 1, גוף <span class="en">B</span> ← <code class="i">1 + 1 = 2</code>, גוף <span class="en">C</span> ← <code class="i">2 + 10 = 12</code>. וכך גם <code class="i">new C(3)</code>: 3 ← 6 ← 16.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 18 ========== EXAM 1: (b) LINES 1-4 ========== -->
+<section class="slide exam">
+  <h2>שאלה 1 (ב): מה מדפיסה כל שורה? (1–4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(a.Calc(4));     // 1
+Console.WriteLine(a.Calc(b));     // 2
+Console.WriteLine(ab.Calc(a));    // 3
+Console.WriteLine(b.Calc(ac));    // 4
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>ההפניה</th><th>a</th><th>ab</th><th>b</th><th>ac</th><th>c</th></tr>
+        <tr><td>טיפוס ההפניה</td><td>A</td><td>A</td><td>B</td><td>A</td><td>C</td></tr>
+        <tr><td>טיפוס העצם</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>3</td><td>4</td><td>10</td><td>12</td><td>16</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <ol class="small">
+        <li><b>ש1:</b> הפניה <span class="en">A</span>, פרמטר <span class="en">int</span> ← <code class="i">A.Calc(int)</code>. <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">4 + 3</code> = <b>7</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">A</span>, פרמטר <span class="en">B</span> ← <code class="i">A.Calc(A)</code>. <b>ש2:</b> <span class="en">virtual</span>, העצם <span class="en">A</span> ← גרסת <span class="en">A</span>: <code class="i">3 * 10</code> = <b>30</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">A</span>, פרמטר <span class="en">A</span> ← <code class="i">A.Calc(A)</code>. <b>ש2:</b> העצם <span class="en">B</span> ← <span class="en">override</span> ב-<span class="en">B</span>: <code class="i">4 - 3</code> = <b>1</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">B</span> (אין בה פעולה שהוצהרה) ← עולים: פרמטר <span class="en">A</span> ← <code class="i">A.Calc(A)</code>. <b>ש2:</b> העצם <span class="en">B</span> ← <code class="i">10 - 12</code> = <b><code class="i">-2</code></b></li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 19 ========== EXAM 1: (b) LINES 5-8 ========== -->
+<section class="slide exam">
+  <h2>שאלה 1 (ב): המשך (5–8) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(ac.Calc(c));        // 5
+Console.WriteLine(c.Calc(ab));        // 6
+Console.WriteLine(c.Calc((B)ab));     // 7
+Console.WriteLine(((C)ac).Calc(b));   // 8
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>ההפניה</th><th>a</th><th>ab</th><th>b</th><th>ac</th><th>c</th></tr>
+        <tr><td>טיפוס ההפניה</td><td>A</td><td>A</td><td>B</td><td>A</td><td>C</td></tr>
+        <tr><td>טיפוס העצם</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>3</td><td>4</td><td>10</td><td>12</td><td>16</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <ol class="small" start="5">
+        <li><b>ש1:</b> הפניה <span class="en">A</span>: אינה רואה את <code class="i">C.Calc(B)</code>; פרמטר <span class="en">C</span> ← <code class="i">A.Calc(A)</code>. <b>ש2:</b> העצם <span class="en">C</span>, אין <span class="en">override</span> ב-<span class="en">C</span> ← עולים ל-<span class="en">B</span>: <code class="i">12 - 16</code> = <b><code class="i">-4</code></b></li>
+        <li><b>ש1:</b> הפניה <span class="en">C</span>, פרמטר <span class="en">A</span> ← <code class="i">C.Calc(B)</code> לא מקבלת <span class="en">A</span> ← עולים: <code class="i">A.Calc(A)</code>. <b>ש2:</b> העצם <span class="en">C</span> ← גרסת <span class="en">B</span>: <code class="i">16 - 4</code> = <b>12</b></li>
+        <li><b>ש1:</b> אחרי ההמרה הפרמטר <span class="en">B</span> ← <code class="i">C.Calc(B)</code> הוצהרה ב-<span class="en">C</span> ומקבלת. <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">16 + 100</code> = <b>116</b></li>
+        <li><b>ש1:</b> היעד אחרי ההמרה <span class="en">C</span>, פרמטר <span class="en">B</span> ← <code class="i">C.Calc(B)</code>. <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">12 + 100</code> = <b>112</b></li>
+      </ol>
+      <p class="small">השוו בין 6 ל-7: ההמרה לבדה שינתה את הפעולה שנבחרה.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 20 ========== EXAM 2: CLASSES ========== -->
+<section class="slide exam">
+  <h2>שאלה 2 בסגנון הבחינה <span class="tag">בגרות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">נתונות המחלקות <span class="en">A</span>, <span class="en">B</span>, <span class="en">C</span> (מחלקות חדשות, שאינן מחלקות שאלה 1).</p>
+  <div class="cols c3">
+    <pre class="code xxs">
+public class A
+{
+    public int num;
+    public A(int num) { this.num = num; }
+    public virtual int Go(B other)
+    {
+        return this.num + other.num;
+    }
+    public int Go(int k)
+    {
+        return this.num * k;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class B : A
+{
+    public B(int n) : base(n * 2) { }
+    public int Go(A other)
+    {
+        return other.num - this.num;
+    }
+    public override int Go(B other)
+    {
+        return this.num * 10 + other.num;
+    }
+}
+    </pre>
+    <pre class="code xxs">
+public class C : B
+{
+    public C(int n) : base(n)
+    {
+        this.num = Go(n) + 1;
+    }
+    public override int Go(B other)
+    {
+        return this.num;
+    }
+}
+    </pre>
+  </div>
+  <details class="sol"><summary>פתרון: טבלת הפעולות</summary>
+    <code class="i">A.Go(B)</code> <span class="en">virtual</span> ← <code class="i">num + o.num</code> · <code class="i">A.Go(int)</code> רגילה ← <code class="i">num * k</code> · <code class="i">B.Go(A)</code> <b>חדשה ב-<span class="en">B</span></b> (אינה <span class="en">virtual</span>) ← <code class="i">o.num - num</code> · <code class="i">B.Go(B)</code> <span class="en">override</span> ← <code class="i">num * 10 + o.num</code> · <code class="i">C.Go(B)</code> <span class="en">override</span> ← <code class="i">num</code>.
+  </details>
+  <div class="src">ניסוח חדש בסגנון: שאלון 899271, קיץ 2026, שאלה 12.</div>
+</section>
+
+<!-- 21 ========== EXAM 2: (a) OBJECT TABLE ========== -->
+<section class="slide exam">
+  <h2>שאלה 2 (א): טבלת העצמים</h2>
+  <div class="cols">
+    <div>
+      <p class="small">הציגו את העצמים שנוצרו: טיפוס העצם, טיפוס ההפניה וערכי התכונות (כאן <code class="i">num</code>).</p>
+      <pre class="code sm">
+A a  = new A(5);
+B b  = new B(3);
+A ab = new B(1);
+B bc = new C(1);
+C c  = new C(2);
+      </pre>
+      <div class="callout small"><b class="h">רמז</b>ב-<code class="i">C(int n)</code> הקריאה <code class="i">Go(n)</code> עוברת את שלב 1: איזו פעולה מקבלת <span class="en">int</span>?</div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>ההפניה</th><th>טיפוס העצם</th><th>טיפוס ההפניה</th><th>num</th></tr>
+        <tr><td>a</td><td>A</td><td>A</td><td>5</td></tr>
+        <tr><td>b</td><td>B</td><td>B</td><td>6</td></tr>
+        <tr><td>ab</td><td>B</td><td>A</td><td>2</td></tr>
+        <tr><td>bc</td><td>C</td><td>B</td><td>3</td></tr>
+        <tr><td>c</td><td>C</td><td>C</td><td>9</td></tr>
+      </table>
+      <p class="small"><code class="i">Go(n)</code> ב-<span class="en">C</span>: <code class="i">B.Go(A)</code> לא מקבלת <span class="en">int</span> ← <code class="i">A.Go(int)</code> (אינה <span class="en">virtual</span>).<br>
+      <code class="i">new C(1)</code>: <code class="i">A(2)</code> ← 2, ואז <code class="i">Go(1) + 1 = 2 * 1 + 1</code> = 3. <code class="i">new C(2)</code>: <code class="i">A(4)</code> ← 4, ואז <code class="i">4 * 2 + 1</code> = 9.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 22 ========== EXAM 2: (b) LINES 1-4 ========== -->
+<section class="slide exam">
+  <h2>שאלה 2 (ב): מה מדפיסה כל שורה? (1–4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(a.Go(b));         // 1
+Console.WriteLine(b.Go(c));         // 2
+Console.WriteLine(ab.Go(b));        // 3
+Console.WriteLine(ab.Go((B)ab));    // 4
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>ההפניה</th><th>a</th><th>b</th><th>ab</th><th>bc</th><th>c</th></tr>
+        <tr><td>טיפוס ההפניה</td><td>A</td><td>B</td><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td>טיפוס העצם</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>5</td><td>6</td><td>2</td><td>3</td><td>9</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <ol class="small">
+        <li><b>ש1:</b> הפניה <span class="en">A</span>, פרמטר <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>ש2:</b> <span class="en">virtual</span>, העצם <span class="en">A</span> ← <code class="i">5 + 6</code> = <b>11</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">B</span>: יש בה <code class="i">Go(A)</code> שהוצהרה ומקבלת <span class="en">C</span> ← <code class="i">B.Go(A)</code> (כלל <span class="en">C#</span>: לא מסתכלים על <code class="i">Go(B)</code> כי היא שייכת ל-<span class="en">A</span>). <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">9 - 6</code> = <b>3</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">A</span>, פרמטר <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>ש2:</b> העצם <span class="en">B</span> ← <span class="en">override</span> ב-<span class="en">B</span>: <code class="i">2 * 10 + 6</code> = <b>26</b></li>
+        <li><b>ש1:</b> אחרי ההמרה הפרמטר <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>ש2:</b> העצם <span class="en">B</span> ← <code class="i">2 * 10 + 2</code> = <b>22</b>. (בלי ההמרה: שגיאת הידור.)</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 2: (b) LINES 5-8 ========== -->
+<section class="slide exam">
+  <h2>שאלה 2 (ב): המשך (5–8) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(((B)ab).Go(b));   // 5
+Console.WriteLine(bc.Go(c));        // 6
+Console.WriteLine(bc.Go(4));        // 7
+Console.WriteLine(((A)c).Go(bc));   // 8
+      </pre>
+      <table class="trace xs" data-static>
+        <tr><th>ההפניה</th><th>a</th><th>b</th><th>ab</th><th>bc</th><th>c</th></tr>
+        <tr><td>טיפוס ההפניה</td><td>A</td><td>B</td><td>A</td><td>B</td><td>C</td></tr>
+        <tr><td>טיפוס העצם</td><td>A</td><td>B</td><td>B</td><td>C</td><td>C</td></tr>
+        <tr><td>num</td><td>5</td><td>6</td><td>2</td><td>3</td><td>9</td></tr>
+      </table>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <ol class="small" start="5">
+        <li><b>ש1:</b> היעד אחרי ההמרה <span class="en">B</span> ← <code class="i">B.Go(A)</code> הוצהרה ב-<span class="en">B</span> ומקבלת <span class="en">B</span>. <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">6 - 2</code> = <b>4</b> (השוו לשורה 3: אותם עצמים!)</li>
+        <li><b>ש1:</b> הפניה <span class="en">B</span> ← <code class="i">B.Go(A)</code>. <b>ש2:</b> אינה <span class="en">virtual</span>, ולכן לא משנה שהעצם <span class="en">C</span> ← <code class="i">9 - 3</code> = <b>6</b></li>
+        <li><b>ש1:</b> הפניה <span class="en">B</span>, פרמטר <span class="en">int</span>: <code class="i">Go(A)</code> לא מקבלת ← עולים: <code class="i">A.Go(int)</code>. <b>ש2:</b> אינה <span class="en">virtual</span> ← <code class="i">3 * 4</code> = <b>12</b></li>
+        <li><b>ש1:</b> היעד אחרי ההמרה <span class="en">A</span>, פרמטר <span class="en">B</span> ← <code class="i">A.Go(B)</code>. <b>ש2:</b> <span class="en">virtual</span>, העצם <span class="en">C</span> ← <span class="en">override</span> ב-<span class="en">C</span>: <code class="i">num</code> = <b>9</b></li>
+      </ol>
+      <p class="small">שורה 8: ההמרה ל-<span class="en">A</span> שינתה רק את שלב 1; העצם נשאר <span class="en">C</span>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>העמסה</b> = אותו שם ופרמטרים שונים (נבחרת בידי המהדר). <b>דריסה</b> = אותה חתימה עם <code class="i">virtual</code>/<code class="i">override</code> (נבחרת בזמן ריצה).</li>
+    <li><b>שלב 1 (זמן הידור):</b> טיפוס ההפניה וטיפוסי הפרמטרים קובעים איזו פעולה. <b>שלב 2 (זמן ריצה):</b> אם <span class="en">virtual</span> טיפוס העצם קובע איזו <span class="en">override</span>.</li>
+    <li>כלל <span class="en">C#</span>: מתחילים בפעולות <b>שהוצהרו</b> במחלקת ההפניה; <span class="en">override</span> נחשבת למחלקה שהצהירה על <span class="en">virtual</span>. זה שונה מ-<span class="en">Java</span>.</li>
+    <li>המרה מפורשת משנה את הטיפוס רק בשלב 1, ואינה משנה את העצם.</li>
+    <li>בבחינה: טבלת פעולות + טבלת עצמים, ואז כל שורה בשני שלבים כתובים.</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <div class="cols">
+    <ol class="small">
+      <li><span class="lvl l1">קל</span> עם המחלקות <span class="en">X</span>/<span class="en">Y</span>: מה מדפיסות <code class="i">x.Val(xy)</code>, <code class="i">xy.Val(5)</code>, <code class="i">((Y)xy).Val(xy)</code>?</li>
+      <li><span class="lvl l2">בינוני</span> עם המחלקות <span class="en">P</span>/<span class="en">Q</span> (עם <span class="en">override</span>): <code class="i">q.Who(pq)</code>, <code class="i">pq.Who(pq)</code>, <code class="i">((P)q).Who((Q)pq)</code>.</li>
+      <li><span class="lvl l2">בינוני</span> שאלה 1: <code class="i">b.Calc(7)</code>, <code class="i">ab.Calc(ab)</code>, <code class="i">c.Calc(c)</code>, והוסיפו לטבלת העצמים <code class="i">B t = new C(5);</code></li>
+      <li><span class="lvl l3">קשה</span> שאלה 2: <code class="i">c.Go(b)</code>, <code class="i">c.Go(2)</code>, <code class="i">a.Go(ab)</code>, <code class="i">a.Go((B)ab)</code>.</li>
+      <li><span class="lvl l4">אתגר</span> בשאלה 2 מוחקים את הפעולה <code class="i">Go(A)</code> מ-<span class="en">B</span>. מה מדפיסות שורות 2, 5 ו-6 עכשיו? נמקו. ★</li>
+    </ol>
+    <details class="sol"><summary>הפתרונות</summary>
+      <ol class="small">
+        <li>10 (<code class="i">X.Val(X)</code>, העצם <span class="en">X</span>) · 6 · 20 (<code class="i">Val(Y)</code> לא מקבלת <span class="en">X</span> ← <code class="i">X.Val(X)</code>, העצם <span class="en">Y</span>)</li>
+        <li>2 (<code class="i">Q.Who(P)</code>) · שגיאת הידור (<span class="en">P</span> מכירה רק <code class="i">Who(Q)</code>) · 3</li>
+        <li>17 (<code class="i">A.Calc(int)</code>: <code class="i">7 + 10</code>) · 0 (<code class="i">4 - 4</code>) · 116 (<code class="i">C.Calc(B)</code>) · <code class="i">t</code>: עצם <span class="en">C</span>, הפניה <span class="en">B</span>, <code class="i">num</code> = 20</li>
+        <li><code class="i">-3</code> (<code class="i">B.Go(A)</code>: <code class="i">6 - 9</code>) · 18 (<code class="i">A.Go(int)</code>) · שגיאת הידור · 7 (<code class="i">5 + 2</code>)</li>
+        <li>נשארת <code class="i">A.Go(B)</code> לבדה ולכן פועל שלב 2: שורה 2 ← 69 (<code class="i">6 * 10 + 9</code>), שורה 5 ← 26 (<code class="i">2 * 10 + 6</code>), שורה 6 ← 3 (<span class="en">override</span> ב-<span class="en">C</span>).</li>
+      </ol>
+    </details>
+  </div>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+</body>
+</html>

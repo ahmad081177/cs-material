@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B06 פעולות מתמטיות ו־Random</title>
+<!--
+  Homework sheet format. Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b06-math-random.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: פעולות מתמטיות ו־<code>Random</code></h1>
+    <div class="sub">שיעור B06 · שאלון 899371 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מה יודפס? <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>Console.WriteLine(Math.Max(-4, -9));
+Console.WriteLine(Math.Abs(6 - 15));
+Console.WriteLine(Math.Pow(3, 3));
+Console.WriteLine(Math.Sqrt(81) + 1);
+Console.WriteLine(Math.Min(2.5, 4));
+Console.WriteLine((int)Math.Sqrt(30));</pre>
+    <div>כתבו מה כל שורה מדפיסה.<div class="lines" style="--h:135px"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>-4
+9
+27
+10
+2.5
+5</pre>
+    <span class="note">הגדול מבין -4 ו־-9 הוא -4. <code>Pow</code> ו־<code>Sqrt</code> מחזירות <code>double</code> אבל 27.0 ו־10.0 מודפסים בלי שבר. <code>Math.Sqrt(30)</code> הוא בערך 5.48, וההמרה <code>(int)</code> מוחקת את החלק השברי: 5.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">עיגול או חיתוך? <span class="lvl l1">קל</span> <span class="type">ביטויים</span></div>
+  <table class="tr"><tr><th>הביטוי</th><th>הערך</th><th>הביטוי</th><th>הערך</th></tr>
+    <tr><td><code>Math.Round(6.5)</code></td><td></td><td><code>(int)7.9</code></td><td></td></tr>
+    <tr><td><code>Math.Round(7.5)</code></td><td></td><td><code>(int)(-7.9)</code></td><td></td></tr>
+    <tr><td><code>Math.Round(-1.7)</code></td><td></td><td><code>Math.Round(3.14159 * 100) / 100</code></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הביטוי</th><th>הערך</th><th>הביטוי</th><th>הערך</th></tr>
+      <tr><td><code>Math.Round(6.5)</code></td><td>6</td><td><code>(int)7.9</code></td><td>7</td></tr>
+      <tr><td><code>Math.Round(7.5)</code></td><td>8</td><td><code>(int)(-7.9)</code></td><td>-7</td></tr>
+      <tr><td><code>Math.Round(-1.7)</code></td><td>-2</td><td><code>Math.Round(3.14159 * 100) / 100</code></td><td>3.14</td></tr></table>
+    <span class="note">שבר <b>בדיוק</b> .5 מעוגל למספר <b>הזוגי</b>: 6.5 ← 6 ו־7.5 ← 8. לעומת זאת <code>(int)</code> חותך לכיוון האפס: 7.9 ← 7 ו־-7.9 ← -7. האחרון: 314.159 ← 314 ← 3.14.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">כתבו את הביטוי האקראי <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  המשתנה <code>rnd</code> הוא מטיפוס <code>Random</code>. כתבו ביטוי שנותן:
+  (א) מספר חודש מ־1 עד 12. (ב) כפולה של 10 מ־0 עד 100. (ג) מספר שלם מ־-3 עד 3. (ד) אות אקראית מתוך אותיות התנועה <code>a e i o u</code> (רמז: המחרוזת <code>"aeiou"</code>).
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>rnd.Next(1, 13)</code>. (ב) <code>rnd.Next(11) * 10</code> (0..10 ואז הכפל). (ג) <code>rnd.Next(-3, 4)</code>. (ד) <code>"aeiou"[rnd.Next(5)]</code> (אינדקס אקראי מ־0 עד 4).
+    <span class="note">זכרו: הגבול העליון ב־<code>Next</code> אינו נכלל לעולם.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">טבלת מעקב <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>double a = 3, b = 8;
+double c = Math.Pow(b - a, 2);
+int d = (int)Math.Sqrt(c);
+double e = Math.Round(c / 10);
+int f = (int)Math.Max(c, d * 6);
+Console.WriteLine(c + " " + d);
+Console.WriteLine(e + f);
+Console.WriteLine(Math.Abs(a - b) + Math.Min(d, f));</pre>
+    <div>
+      <table class="tr"><tr><th>c</th><th>d</th><th>e</th><th>f</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr></table>
+      הפלט:<div class="lines" style="--h:81px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>c</th><th>d</th><th>e</th><th>f</th></tr>
+      <tr><td>25</td><td>5</td><td>2</td><td>30</td></tr></table>
+<pre>25 5
+32
+10</pre>
+    <span class="note"><code>5² = 25</code>, <code>√25 = 5</code>. <code>25 / 10 = 2.5</code> ו־<code>Math.Round(2.5) = 2</code> (לזוגי!). <code>Max(25, 30) = 30</code>. השורה השנייה <code>2 + 30</code>. השלישית <code>|3 - 8| + Min(5, 30) = 5 + 5</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הקוד עושה? <span class="lvl l2">בינוני</span> <span class="type">מהי מטרת הקוד</span></div>
+  <div class="two">
+<pre>double g = double.Parse(Console.ReadLine());
+double r = Math.Round(g * 2) / 2;
+Console.WriteLine(r);</pre>
+    <div>(א) מה יודפס עבור הקלט <code>3.3</code>? ועבור הקלט <code>8.9</code>?<br>(ב) מהי מטרת הקוד במשפט אחד?<br>(ג) מה יודפס עבור הקלט <code>5.25</code>? מדוע זה עלול להפתיע אותנו?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) 3.3: <code>6.6</code> ← 7 ← <code>3.5</code>. 8.9: <code>17.8</code> ← 18 ← <code>9</code>.
+    (ב) מעגל את המספר ל<b>חצי הקרוב</b> (המכפלה הקרובה ביותר של 0.5).
+    (ג) <code>10.5</code> ← <code>Math.Round(10.5) = 10</code> (עיגול לזוגי) ← <code>5</code>, אף על פי שהמרחק ל־5 ול־5.5 שווה.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">חיסכון בבנק <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו תוכנית שקוראת את הסכום שהופקד (<code>double</code>), את אחוז הריבית השנתית (<code>int</code>), ואת מספר השנים (<code>int</code>). הנוסחה: הסכום בסוף = הסכום × (1 + האחוז/100)<sup>השנים</sup>.
+  הדפיסו את הסכום בסוף, ואז את הרווח (ההפרש), שניהם מעוגלים לשתי ספרות אחרי הנקודה העשרונית.
+  דוגמה: <code>1000</code> ו־<code>5</code> ו־<code>2</code> ← <code>1102.5</code> ואז <code>102.5</code>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>double p = double.Parse(Console.ReadLine());
+int rate = int.Parse(Console.ReadLine());
+int years = int.Parse(Console.ReadLine());
+double total = p * Math.Pow(1 + rate / 100.0, years);
+Console.WriteLine(Math.Round(total * 100) / 100);
+Console.WriteLine(Math.Round((total - p) * 100) / 100);</pre>
+    <span class="note">מלכודת: <code>rate / 100</code> הוא חילוק שלמים שנותן 0, ולכן הכסף אף פעם לא גדל. לכן <code>100.0</code>. החישוב: <code>1.05² = 1.1025</code>. (מקובל גם <code>Math.Round(total, 2)</code>.)</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מצאו את השגיאה ותקנו <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  לכל שורה: מהי השגיאה ומה סוגה, ומהו התיקון? (<code>rnd</code> מטיפוס <code>Random</code>, ו־<code>x</code> ו־<code>a</code> ו־<code>b</code> מטיפוס <code>double</code>.)<br>
+  (א) מספר אקראי מ־1 עד 100: <code>int n = rnd.Next(100);</code><br>
+  (ב) <code>int m = Math.Max(3.5, 2);</code><br>
+  (ג) עיגול <code>x</code> לשתי ספרות: <code>double y = Math.Round(x * 100 / 100);</code><br>
+  (ד) היתר במשולש ישר זווית שניצביו <code>a</code> ו־<code>b</code>: <code>double c = Math.Sqrt(a * a) + Math.Sqrt(b * b);</code><br>
+  (ה) מספר ממשי אקראי מ־1 עד פחות מ־10: <code>double r = rnd.NextDouble(1, 10);</code>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) לוגית: נותן 0..99. ← <code>rnd.Next(1, 101)</code>.
+    (ב) תחביר (שגיאת קומפילציה): התוצאה <code>double</code> (3.5) לא נכנסת ל־<code>int</code>. ← <code>double m = Math.Max(3.5, 2);</code>.
+    (ג) לוגית: החילוק ב־100 נמצא בתוך הסוגריים, ולכן <code>x</code> מעגל למספר שלם. ← <code>Math.Round(x * 100) / 100</code>.
+    (ד) לוגית: <code>√(a²) + √(b²) = a + b</code> (עבור 6 ו־8 נותן 14 במקום 10). ← <code>Math.Sqrt(a * a + b * b)</code>.
+    (ה) תחביר: <code>NextDouble</code> בלי פרמטרים. ← <code>rnd.NextDouble() * 9 + 1</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">שלושה ציונים אקראיים <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו תוכנית שמגרילה שלושה ציונים שלמים אקראיים מ־55 עד 100 (כולל) ומדפיסה: את שלושת הציונים, את הציון הגבוה ביותר, את הציון הנמוך ביותר, את הממוצע מעוגל לספרה עשרונית אחת, ואת הממוצע <b>אחרי הסרת הציון הנמוך ביותר</b>. (בלי תנאים.)
+  <br><span class="note">דוגמה לפלט אפשרי: <code>72 95 60</code> ← גבוה 95, נמוך 60, ממוצע 75.7, ממוצע בלי הנמוך 83.5</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>Random rnd = new Random();
+int g1 = rnd.Next(55, 101);
+int g2 = rnd.Next(55, 101);
+int g3 = rnd.Next(55, 101);
+int best = Math.Max(Math.Max(g1, g2), g3);
+int worst = Math.Min(Math.Min(g1, g2), g3);
+int sum = g1 + g2 + g3;
+double avg = Math.Round(sum / 3.0 * 10) / 10;
+double avg2 = (sum - worst) / 2.0;
+Console.WriteLine(g1 + " " + g2 + " " + g3);
+Console.WriteLine("Best: " + best + ", Worst: " + worst);
+Console.WriteLine("Average: " + avg);
+Console.WriteLine("Without worst: " + avg2);</pre>
+    <span class="note">בדוגמה: <code>sum = 227</code>, <code>227 / 3.0 = 75.666…</code> ← 75.7; ו־<code>(227 - 60) / 2.0 = 83.5</code>. הסרת הנמוך = חיסורו מהסכום ואז חילוק ב־2.0 (ולא ב־2).</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הערכים האפשריים <span class="lvl l3">קשה</span> <span class="type">מעקב לאחור</span></div>
+  <div class="two">
+<pre>Random rnd = new Random();
+int a = rnd.Next(2, 6);
+int b = rnd.Next(3) * 2;
+int c = Math.Abs(a - b);
+Console.WriteLine(a + " " + b + " " + c);</pre>
+    <div>(א) מהם הערכים האפשריים של <code>a</code>? ושל <code>b</code>?<br>(ב) מהו הערך הקטן ביותר והגדול ביותר האפשריים של <code>c</code>? ומתי?<br>(ג) איזו משתי השורות אפשרית: <code>3 4 1</code> או <code>5 2 4</code>?<br>(ד) כמה שורות שונות יכולות להיות מודפסות?</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>a</code>: 2, 3, 4, 5. <code>b</code>: 0, 2, 4.
+    (ב) הקטן ביותר 0 (כאשר <code>a = b</code>: 2 ו־2 או 4 ו־4), והגדול ביותר 5 (כאשר <code>a = 5, b = 0</code>).
+    (ג) <code>3 4 1</code> אפשרית (<code>|3 - 4| = 1</code>). <code>5 2 4</code> לא אפשרית כי <code>|5 - 2| = 3</code>.
+    (ד) <code>c</code> נקבע מתוך <code>a</code> ו־<code>b</code>, ולכן מספר השורות <code>4 × 3 = 12</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">קובייה לא הוגנת <span class="lvl l4">אתגר</span> <span class="type">הסתברות</span></div>
+  (א) מהם הערכים האפשריים של <code>Math.Min(rnd.Next(1, 9), 6)</code>? ומה ההסתברות של כל ערך?<br>
+  (ב) כתבו ביטוי בשורה אחת (בלי תנאים) שנותן קובייה מ־1 עד 6, שבה ההסתברות לקבל 1 גדולה פי שלושה מההסתברות של כל אחד מהערכים 2..6.
+  <span class="note">רמז: חשבו על <code>Math.Max</code>.</span>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>rnd.Next(1, 9)</code> נותן 1..8 בהסתברות שווה (הסתברות <code>1/8</code> לכל ערך). הערכים 6 ו־7 ו־8 הופכים ל־6. כלומר הערכים 1..6: לכל אחד מ־1..5 הסתברות <code>1/8</code>, ולערך 6 הסתברות <code>3/8</code>.
+    (ב) <code>Math.Max(rnd.Next(-1, 7), 1)</code>: <code>Next(-1, 7)</code> נותן שמונה ערכים -1..6, והערכים -1 ו־0 ו־1 הופכים ל־1. לכן ההסתברות של 1 היא <code>3/8</code> ולכל אחד מ־2..6 הסתברות <code>1/8</code>.
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מתוכן 3 שאלות מעקב וטבלת ביטויים, שאלה על «מהי מטרת הקוד», שאלת שגיאות, ושאלה על ערכים אפשריים. כל השאלות חדשות ואינן מהשקופיות של השיעור, ואינן דורשות תנאים.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D05 פיבונאצ'י ואקרמן</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/ds/d05-fibonacci-ackermann.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: פיבונאצ'י ואקרמן (קריאה כפולה ומקוננת)</h1>
+    <div class="sub">שיעור D05 · שאלון 899271 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טבלת ערכים מלמטה למעלה <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(int n)
+{
+    if (n &lt;= 1)
+        return 2;
+    return Foo(n - 1) + Foo(n - 2) + 1;
+}</pre>
+    <div>
+      השלימו את הטבלה (חשבו מהקטן לגדול):
+      <table class="tr"><tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        <tr><td>Foo(n)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+      <tr><td>Foo(n)</td><td>2</td><td>2</td><td>2+2+1 = 5</td><td>5+2+1 = 8</td><td>8+5+1 = 14</td><td>14+8+1 = 23</td></tr></table>
+    <span class="note">במקום לצייר את העץ כולו: כל ערך נבנה משני הערכים הקודמים בטבלה (כמו פיבונאצ'י).</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">עץ הקריאות <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Goo(int n)
+{
+    if (n &lt;= 0)
+        return 1;
+    return Goo(n - 1) + Goo(n - 3);
+}</pre>
+    <div>(א) ציירו את עץ הקריאות של <code>Goo(4)</code> (הקריאה השמאלית קודם).<br>(ב) כמה קריאות מתרחשות בסך הכול? וכמה מהן תנאי עצירה (עלים)?<br>(ג) כמה פעמים מחושב <code>Goo(1)</code>?<br>(ד) מהו הערך של <code>Goo(4)</code>?</div>
+  </div>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>Goo(4)
+├── Goo(3)
+│   ├── Goo(2)
+│   │   ├── Goo(1)
+│   │   │   ├── Goo(0)
+│   │   │   └── Goo(-2)
+│   │   └── Goo(-1)
+│   └── Goo(0)
+└── Goo(1)
+    ├── Goo(0)
+    └── Goo(-2)</pre>
+    (ב) <b>11</b> קריאות, מהן <b>6</b> עלים. (ג) פעמיים. (ד) כל עלה מחזיר 1, ולכן הערך = מספר העלים = <b>6</b>.
+    <span class="note">מלמטה: <code>Goo(1) = 2</code>, <code>Goo(2) = 3</code>, <code>Goo(3) = 4</code>, <code>Goo(4) = Goo(3) + Goo(1) = 6</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מספרי פל <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  מספרי פל (Pell): <code>P(0) = 0</code>, <code>P(1) = 1</code>, ו־<code>P(n) = 2·P(n-1) + P(n-2)</code>. כתבו פעולה רקורסיבית <code>static int Pell(int n)</code> (<code>n &gt;= 0</code>), ואז חשבו את <code>Pell(5)</code> בטבלת ערכים.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Pell(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    return 2 * Pell(n - 1) + Pell(n - 2);
+}</pre>
+    <span class="note">הערכים: <code>0, 1, 2, 5, 12, 29, 70</code> ← <code>Pell(5) = 2·12 + 5 = 29</code>. תנאי אחד <code>n &lt;= 1</code> מכסה את שני המקרים 0 ו־1.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">אותה מטרה במחיר שונה <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה + סיבוכיות</span></div>
+  <div class="two">
+<pre>static int What(int n)
+{
+    if (n == 0)
+        return 1;
+    return 3 * What(n - 1);
+}
+static int Mmm(int n)
+{
+    if (n == 0)
+        return 1;
+    return Mmm(n - 1) + Mmm(n - 1) + Mmm(n - 1);
+}</pre>
+    <div>(א) מה כל אחת מהן מחזירה עבור <code>n = 3</code>? מהי מטרתן?<br>(ב) כמה קריאות מתרחשות ב־<code>What(3)</code>? וב־<code>Mmm(3)</code>?<br>(ג) מהי סיבוכיות זמן הריצה של כל אחת מהן? נמקו.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) שתיהן מחזירות <b>27</b>: מחשבות את <code>3<sup>n</sup></code>.
+    (ב) <code>What(3)</code>: <b>4</b> קריאות (<code>n + 1</code>). <code>Mmm(3)</code>: <code>1 + 3 + 9 + 27 = </code><b>40</b> (כל קריאה פותחת שלוש).
+    (ג) <code>What</code>: <code>n + 1</code> קריאות וכל אחת <code>O(1)</code> ← <code>O(n)</code>. <code>Mmm</code>: מספר הקריאות מוכפל בערך פי 3 עם כל הגדלה של <code>n</code> ← סיבוכיות <b>אקספוננציאלית</b> (כ־<code>3<sup>n</sup></code>).
+    <span class="note">הסיבה: <code>Mmm</code> מחשבת את <b>אותו</b> הערך <code>Mmm(n-1)</code> שלוש פעמים במקום לחשב אותו פעם אחת ולהכפיל ב־3.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מעקב אחר <code>Ack(1, 3)</code> <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Ack(int m, int n)
+{
+    if (m == 0)
+        return n + 1;
+    if (n == 0)
+        return Ack(m - 1, 1);
+    return Ack(m - 1, Ack(m, n - 1));
+}</pre>
+    <div>
+      (א) השלימו את הטבלה לפי סדר התרחשות הקריאות, וכתבו את הערך של <code>Ack(1, 3)</code>.
+      <table class="tr"><tr><th>#</th><th>הקריאה</th><th>הופך ל / מחזיר</th></tr>
+        <tr><td>1</td><td>Ack(1, 3)</td><td></td></tr>
+        <tr><td>2</td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td></tr>
+        <tr><td>5</td><td></td><td></td></tr>
+        <tr><td>6</td><td></td><td></td></tr>
+        <tr><td>7</td><td></td><td></td></tr>
+        <tr><td>8</td><td></td><td></td></tr></table>
+      (ב) מהו המספר המרבי של קריאות פתוחות בו־זמנית במחסנית הקריאות?<br>(ג) נחשו נוסחה למספר הקריאות של <code>Ack(1, n)</code>.
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>#</th><th>הקריאה</th><th>הופך ל / מחזיר</th></tr>
+      <tr><td>1</td><td>Ack(1, 3)</td><td>Ack(0, Ack(1, 2))</td></tr>
+      <tr><td>2</td><td>Ack(1, 2)</td><td>Ack(0, Ack(1, 1))</td></tr>
+      <tr><td>3</td><td>Ack(1, 1)</td><td>Ack(0, Ack(1, 0))</td></tr>
+      <tr><td>4</td><td>Ack(1, 0)</td><td>Ack(0, 1)</td></tr>
+      <tr><td>5</td><td>Ack(0, 1)</td><td>2 ← Ack(1,0) = 2</td></tr>
+      <tr><td>6</td><td>Ack(0, 2)</td><td>3 ← Ack(1,1) = 3</td></tr>
+      <tr><td>7</td><td>Ack(0, 3)</td><td>4 ← Ack(1,2) = 4</td></tr>
+      <tr><td>8</td><td>Ack(0, 4)</td><td>5 ← Ack(1,3) = 5</td></tr></table>
+    (א) <code>Ack(1, 3) = 5</code> (מתאים ל־<code>Ack(1, n) = n + 2</code>). (ב) <b>5</b>: <code>Ack(1,3), Ack(1,2), Ack(1,1), Ack(1,0), Ack(0,1)</code>. (ג) עבור <code>n = 0, 1, 2, 3</code>: 2, 4, 6, 8 ← <code>2n + 2</code>.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">מצאו את השגיאה: סדרה עם שלושה איברים קודמים <span class="lvl l2">בינוני</span> <span class="type">שגיאות</span></div>
+  <div class="two">
+<pre>// T(0) = 0, T(1) = 0, T(2) = 1
+// T(n) = T(n-1) + T(n-2) + T(n-3)
+static int Trib(int n)
+{
+    if (n == 2)
+        return 1;
+    if (n == 0)
+        return 0;
+    return Trib(n - 1) + Trib(n - 2) + Trib(n - 3);
+}</pre>
+    <div>(א) עבור אילו ערכי <code>n &gt;= 0</code> הפעולה מסתיימת? מה קורה ב־<code>Trib(3)</code>?<br>(ב) תקנו את הפעולה.<br>(ג) חשבו את <code>Trib(6)</code> בטבלת ערכים.</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) מסתיימת רק ב־<code>Trib(0)</code> ו־<code>Trib(2)</code>. <code>Trib(3)</code> קוראת ל־<code>Trib(1)</code>, ו־<code>Trib(1)</code> אינו תנאי עצירה ולכן קוראת ל־<code>Trib(-1)</code>, ואז <code>Trib(-2)</code> … לנצח: גלישת מחסנית.
+<pre>static int Trib(int n)
+{
+    if (n &lt;= 1)
+        return 0;
+    if (n == 2)
+        return 1;
+    return Trib(n - 1) + Trib(n - 2) + Trib(n - 3);
+}</pre>
+    (ג) <code>0, 0, 1, 1, 2, 4, 7</code> ← <code>Trib(6) = 4 + 2 + 1 = 7</code>.
+    <span class="note">כלל: עם קריאה ל־<code>n-3</code> צריך תנאי עצירה המכסים <b>שלושה</b> ערכים רצופים, והטוב יותר <code>&lt;=</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">סכום מספרי פיבונאצ'י <span class="lvl l2">בינוני</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  הפעולה <code>Fib(n)</code> כמו בשיעור (<code>Fib(0) = 0</code>, <code>Fib(1) = 1</code>).
+  (א) כתבו פעולה רקורסיבית <code>static int SumFib(int n)</code> (<code>n &gt;= 0</code>) שמחזירה <code>Fib(0) + Fib(1) + … + Fib(n)</code> ומשתמשת ב־<code>Fib</code>.
+  (ב) חשבו את <code>SumFib(5)</code>, והשוו אותו ל־<code>Fib(7)</code>. מה אתם מבחינים?
+  (ג) האם <code>SumFib</code> מהירה? נמקו באמצעות הסיבוכיות.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int SumFib(int n)
+{
+    if (n == 0)
+        return 0;
+    return Fib(n) + SumFib(n - 1);
+}</pre>
+    (ב) <code>0 + 1 + 1 + 2 + 3 + 5 = 12</code>, ו־<code>Fib(7) = 13</code>: <code>SumFib(n) = Fib(n + 2) - 1</code>.
+    (ג) לא: <code>SumFib</code> עצמה מבצעת <code>n + 1</code> קריאות בלבד, אבל כל קריאה מחשבת <code>Fib(n)</code> הרקורסיבית בעלת הסיבוכיות <b>האקספוננציאלית</b>, ולכן הסך הכול אקספוננציאלי. עם <code>IterFib</code> (לולאת <code>O(n)</code>) זה נהיה <code>O(n²)</code>, ועם הנוסחה <code>Fib(n+2) - 1</code> ו־<code>IterFib</code> זה נהיה <code>O(n)</code>.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">קרובת אקרמן <span class="lvl l3">קשה</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Sod(int m, int n)
+{
+    if (m == 0)
+        return n * 2;
+    if (n == 0)
+        return 1;
+    return Sod(m - 1, Sod(m, n - 1));
+}</pre>
+    <div>(א) חשבו <code>Sod(1, 0)</code>, <code>Sod(1, 1)</code>, <code>Sod(1, 2)</code>, <code>Sod(1, 3)</code>. נחשו נוסחה ל־<code>Sod(1, n)</code>.<br>(ב) עקבו אחר <code>Sod(2, 2)</code> וכתבו את ערכה.<br>(ג) כתבו את כל הקריאות לפי סדר התרחשותן ב־<code>Sod(2, 2)</code>. כמה הן?<br>(ד) השתמשו במה שלמעלה כדי לחשב את <code>Sod(2, 3)</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>Sod(1,0) = 1</code> · <code>Sod(1,1) = Sod(0, 1) = 2</code> · <code>Sod(1,2) = Sod(0, 2) = 4</code> · <code>Sod(1,3) = Sod(0, 4) = 8</code> ← <code>Sod(1, n) = 2<sup>n</sup></code>.
+    (ב) <code>Sod(2,0) = 1</code> ← <code>Sod(2,1) = Sod(1, Sod(2,0)) = Sod(1,1) = 2</code> ← <code>Sod(2,2) = Sod(1, Sod(2,1)) = Sod(1,2) = </code><b>4</b>.
+    (ג) <code>Sod(2,2), Sod(2,1), Sod(2,0), Sod(1,1), Sod(1,0), Sod(0,1), Sod(1,2), Sod(1,1), Sod(1,0), Sod(0,1), Sod(0,2)</code>: <b>11</b> קריאות.
+    (ד) <code>Sod(2,3) = Sod(1, Sod(2,2)) = Sod(1, 4) = 2<sup>4</sup> = 16</code>.
+    <span class="note">כמו באקרמן: הקריאה הפנימית <code>Sod(m, n-1)</code> מחושבת קודם, ואחר כך משתמשים בתוצאה שלה כארגומנט.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">סדר סיום הקריאות <span class="lvl l3">קשה</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>static int Hoo(int n)
+{
+    if (n &lt;= 1)
+    {
+        Console.Write(n + " ");
+        return n;
+    }
+    int r = Hoo(n - 2) + Hoo(n - 1);
+    Console.Write(r + " ");
+    return r;
+}</pre>
+    <div>(א) מה יודפס ב־<code>Hoo(4)</code>? ומה היא מחזירה? (שימו לב: <code>Hoo(n - 2)</code> מחושבת קודם.)<br>(ב) מהי מטרת הפעולה (הערך המוחזר)? ומה מייצג כל מספר מודפס?<br>(ג) כמה מספרים מודפסים ב־<code>Hoo(5)</code>? וכמה מהם 0? ומהו המספר האחרון שמודפס?</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>Hoo(2)</code> מדפיסה <code>0 1 1</code>; ואז <code>Hoo(3)</code> = <code>Hoo(1)</code> ואז <code>Hoo(2)</code> ולכן מדפיסה <code>1 0 1 1 2</code>; ואז <code>Hoo(4)</code> מדפיסה <code>3</code>.
+    המודפס: <code>0 1 1 1 0 1 1 2 3</code>, ומחזירה <b>3</b>.
+    (ב) מחזירה <code>Fib(n)</code>. כל מספר מודפס הוא ערכה של קריאה אחת <b>ברגע סיומה</b>, ולכן מספר המודפסים = מספר הקריאות (9 ב־<code>Hoo(4)</code>).
+    (ג) 15 מספרים (מספר הקריאות של <code>Fib(5)</code>), מהם 3 אפסים (עלי <code>n = 0</code>), והאחרון <code>5</code> (השורש מסתיים אחרון).
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">ספירת קריאות אקרמן בפעולה רקורסיבית <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה רקורסיבית <code>static int Calls(int m, int n)</code> שמחזירה את מספר הקריאות ש־<code>Ack(m, n)</code> מבצע (כולל הראשונה), <b>בלי</b> משתנה גלובלי ובלי לשנות את <code>Ack</code>. מותר לכם לקרוא ל־<code>Ack</code> עצמה בתוך <code>Calls</code>.
+  בדקו: <code>Calls(1, 3)</code> חייבת להיות שווה למספר הקריאות בשאלה 5, ו־<code>Calls(2, 2) = 27</code> (מהשיעור).
+  <span class="note">רמז: כתבו «מספר הקריאות» לכל אחד משלושת המקרים ב־<code>Ack</code>: הקריאה הזו (1) + מה שכל קריאה פנימית מבצעת.</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Calls(int m, int n)
+{
+    if (m == 0)
+        return 1;
+    if (n == 0)
+        return 1 + Calls(m - 1, 1);
+    return 1 + Calls(m, n - 1) + Calls(m - 1, Ack(m, n - 1));
+}</pre>
+    <span class="note">במקרה השלישי מתרחשות שתי קריאות: הפנימית <code>Ack(m, n-1)</code>, ואז החיצונית עם אותו ארגומנט <code>Ack(m, n-1)</code>, ולכן צריך את ערכה.
+    בדיקה: <code>Calls(1,0) = 1 + 1 = 2</code> · <code>Calls(1,1) = 1 + 2 + 1 = 4</code> · <code>Calls(1,2) = 6</code> · <code>Calls(1,3) = 1 + 6 + 1 = 8</code> ✓.
+    <code>Calls(2,0) = 1 + Calls(1,1) = 5</code> · <code>Calls(2,1) = 1 + 5 + Calls(1,3) = 14</code> · <code>Calls(2,2) = 1 + 14 + Calls(1,5) = 1 + 14 + 12 = 27</code> ✓ (כי <code>Ack(2,1) = 5</code> ו־<code>Calls(1,n) = 2n + 2</code>).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 5 שאלות מעקב, שתי שאלות «מהי מטרת הפעולה», שאלת שגיאות, ושאלות ספירת קריאות וסיבוכיות. כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D13 מחסנית ותור באמצעות שרשרת חוליות</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d13-stack-queue-nodes.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: מחסנית ותור באמצעות שרשרת חוליות</h1>
+    <div class="sub">שיעור D13 · שאלון 899271 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. שתי המחלקות מהשיעור: <code>ListStack</code> (התכונה <code>top</code>) ו-<code>ListQueue</code> (התכונות <code>head</code> ו-<code>tail</code>), והערכים מטיפוס <code>int</code>.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מעקב אחר ListQueue <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  מתחילים בתור ריק <code>ListQueue q = new ListQueue();</code>. השלימו את הטבלה אחרי כל פעולה.
+  <table class="tr"><tr><th>הפעולה</th><th>השרשרת מ-head</th><th>tail</th><th>מחזירה</th></tr>
+    <tr><td>Insert(6)</td><td></td><td></td><td></td></tr><tr><td>Insert(2)</td><td></td><td></td><td></td></tr>
+    <tr><td>Remove()</td><td></td><td></td><td></td></tr><tr><td>Remove()</td><td></td><td></td><td></td></tr>
+    <tr><td>Insert(9)</td><td></td><td></td><td></td></tr><tr><td>Insert(4)</td><td></td><td></td><td></td></tr>
+    <tr><td>Remove()</td><td></td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הפעולה</th><th>השרשרת מ-head</th><th>tail</th><th>מחזירה</th></tr>
+      <tr><td>Insert(6)</td><td>6</td><td>6</td><td>–</td></tr><tr><td>Insert(2)</td><td>6 → 2</td><td>2</td><td>–</td></tr>
+      <tr><td>Remove()</td><td>2</td><td>2</td><td>6</td></tr><tr><td>Remove()</td><td>null</td><td>null</td><td>2</td></tr>
+      <tr><td>Insert(9)</td><td>9</td><td>9</td><td>–</td></tr><tr><td>Insert(4)</td><td>9 → 4</td><td>4</td><td>–</td></tr>
+      <tr><td>Remove()</td><td>4</td><td>4</td><td>9</td></tr></table>
+    <span class="note">השורה הרביעית היא החשובה: אחרי הוצאת האיבר האחרון <code>head</code> ו-<code>tail</code> שתיהן <code>null</code>, ולכן <code>Insert(9)</code> אחריה פועלת כמו בתור חדש.</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">האיבר השני מהראש <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  (א) הוסיפו ל-<code>ListStack</code> את הפעולה <code>public int SecondTop()</code> שמחזירה את ערך האיבר השני מהראש בלי לשנות את המחסנית (במחסנית שני איברים לפחות). מהי הסיבוכיות שלה?
+  <br>(ב) כתבו פעולה חיצונית <code>static int SecondTop(Stack&lt;int&gt; st)</code> שעושה את אותו הדבר למחסנית קיימת, תוך שימוש ב-<code>Push</code> ו-<code>Pop</code> ו-<code>Top</code> בלבד. המחסנית חייבת לחזור להיות כמו שהייתה.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>// (a) inside ListStack
+public int SecondTop()
+{
+    return top.GetNext().GetValue();
+}
+
+// (b) outside, built-in Stack
+static int SecondTop(Stack&lt;int&gt; st)
+{
+    int first = st.Pop();
+    int second = st.Top();
+    st.Push(first);
+    return second;
+}</pre>
+    <span class="note">בתוך המחלקה ניגשים לשרשרת ישירות. מחוצה לה איננו רואים את השרשרת, ולכן מוציאים ומחזירים. שתיהן <code>O(1)</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">סוף התור, ואיבר אחד? <span class="lvl l1">קל</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  הוסיפו ל-<code>ListQueue</code>: (א) <code>public int LastValue()</code> שמחזירה את ערך האיבר האחרון בתור (לא ריק). (ב) <code>public bool HasOne()</code> שמחזירה <code>true</code> אם בתור איבר אחד בדיוק. (ג) מהי הסיבוכיות של כל אחת מהן? ומה הייתה הסיבוכיות של (א) אילו לא הייתה התכונה <code>tail</code>?
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public int LastValue()
+{
+    return tail.GetValue();
+}
+
+public bool HasOne()
+{
+    return head != null &amp;&amp; head == tail;
+}</pre>
+    <span class="note">(ג) שתיהן <code>O(1)</code>. בלי <code>tail</code> עוברים מ-<code>head</code> עד החוליה האחרונה: <code>O(n)</code>. ב-<code>HasOne</code> משווים בין <b>שתי ההפניות</b> (אותה חוליה), והתנאי <code>head != null</code> מונע מהתור הריק (שבו <code>null == null</code>) להיחשב לתור בעל איבר אחד.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">מה Mys עושה? <span class="lvl l2">בינוני</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>// inside ListStack
+public int Mys(int x)
+{
+    int c = 0;
+    while (top != null &amp;&amp; top.GetValue() != x)
+    {
+        top = top.GetNext();
+        c++;
+    }
+    return c;
+}</pre>
+    <div>
+      המחסנית (מהראש): <code>top → 4 → 9 → 7 → 2 → null</code>. הרצנו <code>Mys(7)</code> ואז <code>Mys(5)</code>.
+      <table class="tr"><tr><th>הקריאה</th><th>מחזירה</th><th>השרשרת מ-top אחריו</th></tr><tr><td>Mys(7)</td><td></td><td></td></tr><tr><td>Mys(5)</td><td></td><td></td></tr></table>
+      (ב) מהי מטרת הפעולה? (ג) מהי הסיבוכיות שלה?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הקריאה</th><th>מחזירה</th><th>השרשרת מ-top אחריו</th></tr>
+      <tr><td>Mys(7)</td><td>2</td><td>7 → 2</td></tr><tr><td>Mys(5)</td><td>2</td><td>null (ריקה)</td></tr></table>
+    (ב) מוציאה מהמחסנית את כל האיברים שנמצאים <b>מעל</b> המופע הראשון של <code>x</code> (ו-<code>x</code> עצמו נשאר בראש), ומחזירה את מספר האיברים שהוצאו. אם <code>x</code> לא קיים היא מרוקנת את כל המחסנית.
+    (ג) <code>O(n)</code> במקרה הגרוע (כשאין <code>x</code>).
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">תור מסודר (תור עדיפויות) <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  ב-<code>ListQueue</code> השרשרת מסודרת בסדר עולה מ-<code>head</code> עד <code>tail</code>. כתבו <code>public void InsertSorted(int v)</code> שמכניסה את <code>v</code> למקומו כך שהשרשרת נשארת מסודרת (ערך שווה נכנס <b>אחרי</b> הערכים השווים לו). אל תשכחו לעדכן את <code>head</code> ו-<code>tail</code> בעת הצורך. מהי הסיבוכיות שלה?
+  <br><span class="note">דוגמאות על <code>2 → 5 → 9</code>: הכנסת 7 ← <code>2 → 5 → 7 → 9</code> · הכנסת 12 ← <code>tail</code> הופך ל-12 · הכנסת 1 ← <code>head</code> הופך ל-1.</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public void InsertSorted(int v)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+    if (head == null)
+    {
+        head = n;
+        tail = n;
+    }
+    else if (v &lt; head.GetValue())
+    {
+        n.SetNext(head);
+        head = n;
+    }
+    else
+    {
+        Node&lt;int&gt; p = head;
+        while (p.HasNext() &amp;&amp; p.GetNext().GetValue() &lt;= v)
+            p = p.GetNext();
+        n.SetNext(p.GetNext());
+        p.SetNext(n);
+        if (p == tail)
+            tail = n;
+    }
+}</pre>
+    <span class="note">שלושה מקרים: תור ריק, הכנסה לפני הראש, הכנסה אחרי <code>p</code>. אם <code>p</code> היא החוליה האחרונה, החדשה הופכת לאחרונה ומעדכנים את <code>tail</code>. התנאי <code>&lt;=</code> מכניס ערך שווה אחרי השווים. הסיבוכיות <code>O(n)</code> (בעוד ש-<code>Remove</code> נשארת <code>O(1)</code>).</span>
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">כמה פעמים x מופיע? בתוך המחלקה ומחוצה לה <span class="lvl l2">בינוני</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  (א) הוסיפו ל-<code>ListStack</code> את הפעולה <code>public int CountOf(int x)</code> בלי לשנות את המחסנית.
+  <br>(ב) כתבו פעולה חיצונית <code>static int CountOf(Stack&lt;int&gt; st, int x)</code> למחסנית קיימת, כך שהמחסנית תחזור להיות כמו שהייתה.
+  <br>(ג) מהי הסיבוכיות של כל אחת מהן? איזו מהן דורשת זיכרון נוסף?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>// (a) inside ListStack
+public int CountOf(int x)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = top; p != null; p = p.GetNext())
+        if (p.GetValue() == x)
+            c++;
+    return c;
+}
+
+// (b) outside, built-in Stack
+static int CountOf(Stack&lt;int&gt; st, int x)
+{
+    Stack&lt;int&gt; tmp = new Stack&lt;int&gt;();
+    int c = 0;
+    while (!st.IsEmpty())
+    {
+        int v = st.Pop();
+        if (v == x)
+            c++;
+        tmp.Push(v);
+    }
+    while (!tmp.IsEmpty())
+        st.Push(tmp.Pop());
+    return c;
+}</pre>
+    <span class="note">(ג) שתיהן <code>O(n)</code>. (א) עוברת על השרשרת בהפניה <code>p</code> ואינה משנה דבר. (ב) אינה רואה את השרשרת, ולכן מרוקנת את המחסנית למחסנית עזר (זיכרון נוסף <code>O(n)</code>) ואז מחזירה אותה באותו סדר.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">הכנסה לתחתית המחסנית <span class="lvl l2">בינוני</span> <span class="type">כתיבה + סיבוכיות</span></div>
+  הוסיפו ל-<code>ListStack</code> את הפעולה <code>public void PushBottom(int v)</code> שמניחה את <code>v</code> <b>מתחת</b> לכל האיברים (הוא יצא אחרון). שימו לב למחסנית ריקה. מהי הסיבוכיות שלה? השוו ל-<code>Push</code>.
+  <br><span class="note">דוגמה: <code>top → 3 → 8</code>, אחרי <code>PushBottom(1)</code>: <code>top → 3 → 8 → 1</code>.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public void PushBottom(int v)
+{
+    Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+    if (top == null)
+        top = n;
+    else
+    {
+        Node&lt;int&gt; p = top;
+        while (p.HasNext())
+            p = p.GetNext();
+        p.SetNext(n);
+    }
+}</pre>
+    <span class="note">התחתית היא <b>סוף</b> השרשרת, ולכן עוברים עד החוליה האחרונה: <code>O(n)</code>. לעומת זאת <code>Push</code> מוסיפה בהתחלה: <code>O(1)</code>. במחסנית ריקה החוליה החדשה הופכת לראש.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">מחיקת כל x מהתור <span class="lvl l3">קשה</span> <span class="type">כתיבה + שגיאות</span></div>
+  (א) הוסיפו ל-<code>ListQueue</code> את הפעולה <code>public int RemoveAll(int x)</code> שמוחקת מהתור את כל האיברים שערכם <code>x</code> (בכל מקום) ומחזירה את מספרם. <code>head</code> ו-<code>tail</code> חייבים להישאר נכונים.
+  <br>(ב) תלמיד שכח לעדכן את <code>tail</code>. כתבו סדרת פעולות קצרה על תור שמראה את השגיאה, ומה קורה.
+  <br><span class="note">דוגמה: <code>3 → 7 → 3 → 3</code> עם <code>x = 3</code> ← מחזירה 3, והתור <code>7</code> (ו-<code>tail</code> על 7).</span>
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public int RemoveAll(int x)
+{
+    int c = 0;
+    while (head != null &amp;&amp; head.GetValue() == x)
+    {
+        head = head.GetNext();
+        c++;
+    }
+    if (head == null)
+    {
+        tail = null;
+        return c;
+    }
+    Node&lt;int&gt; p = head;
+    while (p.HasNext())
+    {
+        if (p.GetNext().GetValue() == x)
+        {
+            p.SetNext(p.GetNext().GetNext());
+            c++;
+        }
+        else
+            p = p.GetNext();
+    }
+    tail = p;
+    return c;
+}</pre>
+    <span class="note">כשהלולאה השנייה יוצאת, <code>p</code> היא החוליה האחרונה (אין לה באה), ולכן היא ה-<code>tail</code> החדשה. ואם התור התרוקן קובעים <code>tail = null</code>.
+    (ב) למשל: <code>Insert(1); Insert(2); RemoveAll(2); Insert(5);</code> ואז מוציאים את כל האיברים: יוצא רק 1 ואז התור ריק. הסיבה: <code>tail</code> נשאר על החוליה 2 שנמחקה, ולכן 5 חובר אליה ואבד.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">מחסנית שיודעת מהו האיבר הקטן ביותר בה <span class="lvl l3">קשה</span> <span class="type">מחלקה + מעקב</span></div>
+  למחלקה <code>MinStack</code> יש שתי תכונות: <code>private Node&lt;int&gt; top;</code> (האיברים) ו-<code>private Node&lt;int&gt; mins;</code> (שרשרת שנייה, שבראשה תמיד האיבר הקטן ביותר שנמצא כעת במחסנית).
+  <br>(א) כתבו את <code>Push(int v)</code> ו-<code>Pop()</code> ו-<code>Min()</code> כך ששלושתן <code>O(1)</code>. רעיון: ב-<code>Push</code> מוסיפים את <code>v</code> ל-<code>mins</code> רק אם <code>mins</code> ריק או ש-<code>v &lt;= </code> הוא ראשו; וב-<code>Pop</code> אם הערך שהוצא שווה לראש של <code>mins</code> מוחקים אותו.
+  <br>(ב) השלימו את הטבלה. (ג) למה <code>&lt;=</code> ולא <code>&lt;</code>?
+  <table class="tr"><tr><th>הפעולה</th><th>השרשרת מ-top</th><th>השרשרת מ-mins</th><th>מחזירה</th></tr>
+    <tr><td>Push(5)</td><td></td><td></td><td></td></tr><tr><td>Push(3)</td><td></td><td></td><td></td></tr><tr><td>Push(7)</td><td></td><td></td><td></td></tr>
+    <tr><td>Push(3)</td><td></td><td></td><td></td></tr><tr><td>Pop()</td><td></td><td></td><td></td></tr><tr><td>Min()</td><td></td><td></td><td></td></tr>
+    <tr><td>Pop()</td><td></td><td></td><td></td></tr><tr><td>Pop()</td><td></td><td></td><td></td></tr><tr><td>Min()</td><td></td><td></td><td></td></tr></table>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public void Push(int v)
+{
+    top = new Node&lt;int&gt;(v, top);
+    if (mins == null || v &lt;= mins.GetValue())
+        mins = new Node&lt;int&gt;(v, mins);
+}
+
+public int Pop()
+{
+    int v = top.GetValue();
+    top = top.GetNext();
+    if (v == mins.GetValue())
+        mins = mins.GetNext();
+    return v;
+}
+
+public int Min()
+{
+    return mins.GetValue();
+}</pre>
+    <table class="tr"><tr><th>הפעולה</th><th>השרשרת מ-top</th><th>השרשרת מ-mins</th><th>מחזירה</th></tr>
+      <tr><td>Push(5)</td><td>5</td><td>5</td><td>–</td></tr><tr><td>Push(3)</td><td>3 → 5</td><td>3 → 5</td><td>–</td></tr>
+      <tr><td>Push(7)</td><td>7 → 3 → 5</td><td>3 → 5</td><td>–</td></tr><tr><td>Push(3)</td><td>3 → 7 → 3 → 5</td><td>3 → 3 → 5</td><td>–</td></tr>
+      <tr><td>Pop()</td><td>7 → 3 → 5</td><td>3 → 5</td><td>3</td></tr><tr><td>Min()</td><td>7 → 3 → 5</td><td>3 → 5</td><td>3</td></tr>
+      <tr><td>Pop()</td><td>3 → 5</td><td>3 → 5</td><td>7</td></tr><tr><td>Pop()</td><td>5</td><td>5</td><td>3</td></tr>
+      <tr><td>Min()</td><td>5</td><td>5</td><td>5</td></tr></table>
+    <span class="note">(ג) עם <code>&lt;</code> ה-3 השני אינו נכנס ל-<code>mins</code>; וכשמוציאים אותו מוחקים את ה-3 היחיד מ-<code>mins</code>, ולכן <code>Min()</code> מחזירה את הערך 5 אף ש-3 עדיין במחסנית. כל פעולה משנה ראש של שרשרת אחת בלבד: <code>O(1)</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">תור בהפניה אחת: שרשרת מעגלית <span class="lvl l4">אתגר</span> <span class="type">מחלקה</span></div>
+  בונים תור עם תכונה <b>אחת</b> בלבד: <code>private Node&lt;int&gt; tail;</code>. החוליה האחרונה מצביעה על <b>הראשונה</b> (השרשרת מעגלית), ולכן ראש התור הוא <code>tail.GetNext()</code>. התור הריק: <code>tail == null</code>.
+  <br>(א) כתבו את המחלקה <code>CircQueue</code> עם <code>IsEmpty</code> ו-<code>Insert</code> ו-<code>Remove</code> ו-<code>Head</code>, כולן <code>O(1)</code>.
+  <br>(ב) ציירו את השרשרת אחרי <code>Insert(1); Insert(2); Insert(3);</code> ואז אחרי <code>Remove()</code>.
+  <br>(ג) למה <code>HasNext()</code> אינה מתאימה כאן לזיהוי החוליה האחרונה?
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>class CircQueue
+{
+    private Node&lt;int&gt; tail;    // tail.GetNext() is the head
+
+    public bool IsEmpty()
+    {
+        return tail == null;
+    }
+
+    public void Insert(int v)
+    {
+        Node&lt;int&gt; n = new Node&lt;int&gt;(v);
+        if (tail == null)
+            n.SetNext(n);              // one node points to itself
+        else
+        {
+            n.SetNext(tail.GetNext()); // new node -&gt; head
+            tail.SetNext(n);
+        }
+        tail = n;
+    }
+
+    public int Head()
+    {
+        return tail.GetNext().GetValue();
+    }
+
+    public int Remove()
+    {
+        Node&lt;int&gt; h = tail.GetNext();
+        if (h == tail)
+            tail = null;               // it was the only node
+        else
+            tail.SetNext(h.GetNext());
+        return h.GetValue();
+    }
+}</pre>
+    <span class="note">(ב) אחרי שלוש ההכנסות: <code>1 → 2 → 3 → (חזרה ל-1)</code> ו-<code>tail</code> על 3. אחרי <code>Remove()</code> (מחזירה 1): <code>2 → 3 → (חזרה ל-2)</code>.
+    (ג) בשרשרת מעגלית לכל חוליה יש באה, ולכן <code>HasNext()</code> תמיד <code>true</code>; את החוליה האחרונה מזהים כי היא <code>tail</code> (וכל לולאה שעוברת על השרשרת חייבת לעצור בחזרה להתחלה).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב (1, 4, 9), שאלת «מהי מטרת הפעולה», שאלות סיבוכיות (2, 3, 5, 6, 7, 9) ושאלת שגיאות (8 ב). כל השאלות חדשות ואינן מהשקפים של השיעור או ממאגר התרגילים.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

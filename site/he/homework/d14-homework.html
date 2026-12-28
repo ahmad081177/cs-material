@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D14 עצים בינאריים I</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d14-binary-trees-1.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: עצים בינאריים I (מושגים ובנייה)</h1>
+    <div class="sub">שיעור D14 · שאלון 899271 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. כתיבת העץ בטקסט: <code>שורש(שמאלי,ימני)</code>, והריק אומר «אין בן», למשל <code>4(,2)</code> = צומת 4 שיש לו רק בן ימני 2. ההסכמה שלנו: רמת השורש 0, והגובה = מספר ה<b>צמתים</b> במסלול הארוך ביותר מהשורש לעלה (העץ הריק 0).</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">קראו את העץ <span class="lvl l1">קל</span> <span class="type">מושגים</span></div>
+  <div class="two">
+<pre>        7
+      /   \
+     4     9
+      \   / \
+       2 5   1
+            /
+           3
+
+7(4(,2),9(5,1(3,)))</pre>
+    <div>(א) מהו השורש? ומהם העלים?<br>(ב) מהי רמת הצומת 3? ומהו גובה העץ?<br>(ג) מי האב של הצומת 5? ומי אחיו?<br>(ד) מי הבנים של הצומת 4?<br>(ה) כמה צמתים יש בתת־העץ ששורשו 9?<br>(ו) כתבו את המסלול מהשורש אל 3.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) השורש <code>7</code>; העלים <code>2, 5, 3</code>. (ב) רמת 3 היא <b>3</b>; הגובה <b>4</b> (במסלול <code>7 → 9 → 1 → 3</code> יש 4 צמתים).
+    (ג) האב של 5 הוא 9, ואחיו 1. (ד) לצומת 4 יש רק בן ימני, 2 (אין בן שמאלי). (ה) ארבעה צמתים: <code>9, 5, 1, 3</code>. (ו) <code>7 → 9 → 1 → 3</code>.
+    <span class="note">שימו לב: הצומת 1 אינו עלה כי יש לו בן (3).</span>
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">מהקוד לציור <span class="lvl l1">קל</span> <span class="type">ציור</span></div>
+  <div class="two">
+<pre>BinNode&lt;int&gt; a = new BinNode&lt;int&gt;(3);
+BinNode&lt;int&gt; b = new BinNode&lt;int&gt;(a, 8, null);
+BinNode&lt;int&gt; c = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(6), 2, b);
+c.GetLeft().SetRight(new BinNode&lt;int&gt;(4));
+a.SetValue(30);</pre>
+    <div>(א) ציירו את העץ ששורשו <code>c</code>.<br>(ב) מהו גובהו? ומהם עליו?<br>(ג) מהו ערכו של <code>c.GetRight().GetLeft().GetValue()</code>?</div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>       2
+     /   \
+    6     8
+     \   /
+      4 30
+
+2(6(,4),8(30,))</pre>
+    (ב) הגובה 3; העלים <code>4</code> ו-<code>30</code>. (ג) <code>30</code>.
+    <span class="note">השורה האחרונה שינתה את ערך הצומת ש-<code>a</code> מצביע עליו, והוא עצמו הבן השמאלי של 8 (שתי הפניות לצומת אחד).</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מהציור לקוד <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  <div class="two">
+<pre>        10
+       /  \
+     20    30
+    /  \
+   40  50
+
+10(20(40,50),30)</pre>
+    <div>(א) כתבו ביטוי אחד בפעולה הבונה שבונה את העץ ומציב אותו ב-<code>t</code>.<br>(ב) כתבו קוד אחר שבונה את אותו העץ החל מ-<code>new BinNode&lt;int&gt;(10)</code> ובאמצעות <code>SetLeft</code> ו-<code>SetRight</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>// (a)
+BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(
+    new BinNode&lt;int&gt;(new BinNode&lt;int&gt;(40), 20, new BinNode&lt;int&gt;(50)),
+    10,
+    new BinNode&lt;int&gt;(30));
+
+// (b)
+BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(10);
+t.SetLeft(new BinNode&lt;int&gt;(20));
+t.SetRight(new BinNode&lt;int&gt;(30));
+t.GetLeft().SetLeft(new BinNode&lt;int&gt;(40));
+t.GetLeft().SetRight(new BinNode&lt;int&gt;(50));</pre>
+    <span class="note">סדר הארגומנטים בפעולה הבונה: (בן שמאלי, ערך, בן ימני). ב-(א) בונים מהעלים כלפי מעלה, וב-(ב) מהשורש כלפי מטה.</span>
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">לאן מגיעים? <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>          5
+        /   \
+       8     3
+      /     / \
+     1     9   6
+                \
+                 2
+
+t = 5(8(1,),3(9,6(,2)))</pre>
+    <div>כתבו לכל ביטוי: ערך, או <code>True/False</code>, או <code>NullReferenceException</code>.
+      <table class="tr"><tr><th>#</th><th>הביטוי</th><th>התוצאה</th></tr>
+        <tr><td>א</td><td>t.GetRight().GetLeft().GetValue()</td><td></td></tr>
+        <tr><td>ב</td><td>t.GetLeft().GetRight() == null</td><td></td></tr>
+        <tr><td>ג</td><td>t.GetRight().GetRight().GetRight().GetValue()</td><td></td></tr>
+        <tr><td>ד</td><td>t.GetLeft().GetLeft().HasLeft()</td><td></td></tr>
+        <tr><td>ה</td><td>t.GetLeft().GetRight().GetValue()</td><td></td></tr>
+        <tr><td>ו</td><td>t.GetRight().HasLeft() &amp;&amp; t.GetRight().GetLeft().HasRight()</td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>#</th><th>התוצאה</th><th>למה</th></tr>
+      <tr><td>א</td><td>9</td><td>5 ← 3 ← הבן השמאלי שלו 9</td></tr>
+      <tr><td>ב</td><td>True</td><td>ל-8 יש רק בן שמאלי</td></tr>
+      <tr><td>ג</td><td>2</td><td>5 ← 3 ← 6 ← 2</td></tr>
+      <tr><td>ד</td><td>False</td><td>הצומת 1 הוא עלה</td></tr>
+      <tr><td>ה</td><td>NullReferenceException</td><td>t.GetLeft().GetRight() היא null</td></tr>
+      <tr><td>ו</td><td>False</td><td>True &amp;&amp; (האם ל-9 יש בן ימני? לא)</td></tr></table>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה Foo מחשבת? <span class="lvl l2">בינוני</span> <span class="type">מעקב + מטרה</span></div>
+  <div class="two">
+<pre>static int Foo(BinNode&lt;int&gt; t)
+{
+    if (t == null)
+        return 0;
+    if (t.HasLeft() &amp;&amp; t.HasRight())
+        return Foo(t.GetLeft()) + Foo(t.GetRight());
+    return t.GetValue() + Foo(t.GetLeft())
+                        + Foo(t.GetRight());
+}</pre>
+    <div>
+      (א) עקבו אחר ההרצה של <code>Foo(t)</code> לעץ <code>t</code> משאלה 4.
+      <table class="tr"><tr><th>הצומת</th><th>המקרה</th><th>החישוב</th><th>מחזירה</th></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מהי מטרת הפעולה? (ג) מהי הסיבוכיות שלה?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>הצומת</th><th>המקרה</th><th>החישוב</th><th>מחזירה</th></tr>
+      <tr><td>1</td><td>עלה</td><td>1 + 0 + 0</td><td>1</td></tr>
+      <tr><td>8</td><td>בן אחד</td><td>8 + 1 + 0</td><td>9</td></tr>
+      <tr><td>9</td><td>עלה</td><td>9 + 0 + 0</td><td>9</td></tr>
+      <tr><td>2</td><td>עלה</td><td>2 + 0 + 0</td><td>2</td></tr>
+      <tr><td>6</td><td>בן אחד</td><td>6 + 0 + 2</td><td>8</td></tr>
+      <tr><td>3</td><td>שני בנים</td><td>9 + 8</td><td>17</td></tr>
+      <tr><td>5</td><td>שני בנים</td><td>9 + 17</td><td>26</td></tr></table>
+    (ב) מחזירה את סכום ערכי הצמתים ש<b>אין להם שני בנים</b> (העלים והצמתים בעלי הבן האחד): <code>8 + 1 + 9 + 6 + 2 = 26</code>. ערך הצומת בעל שני הבנים אינו מסוכם, אבל יורדים אל שני בניו.
+    (ג) <code>O(n)</code>: כל צומת מתבקר פעם אחת.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">ציירו עץ כך ש… <span class="lvl l2">בינוני</span> <span class="type">תכנון</span></div>
+  לכל סעיף ציירו עץ בינארי שיש בו <b>6 צמתים</b> (ערכים לבחירתכם), או נמקו למה אי אפשר:
+  <br>(א) גובהו 6. כמה עלים יש בו?
+  <br>(ב) גובהו 3 ויש בו בדיוק 3 עלים.
+  <br>(ג) גובהו 2.
+  <br>(ד) יש בו עלה אחד בלבד. מהו גובהו בהכרח? נמקו.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) עץ שרשרת, כמו <code>1(2(3(4(5(6,),),),),)</code>: לכל צומת בן אחד, ויש בו עלה <b>אחד</b>.
+    (ב) למשל <code>1(2(4,5),3(6,))</code>: הרמות 0, 1, 2; העלים <code>4, 5, 6</code>.
+    (ג) אי אפשר: לעץ שגובהו 2 יש רק שתי רמות (0 ו-1), והוא מכיל לכל היותר 1 + 2 = 3 צמתים.
+    (ד) הגובה 6 בהכרח: אילו היו לצומת כלשהו שני בנים, בכל אחד משני תת־העצים שלו היה עלה, כלומר לפחות שני עלים. לכן לכל צומת שאינו עלה יש בדיוק בן אחד, והעץ הוא שרשרת.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">עקבו אחר הכיוונים <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static int Follow(BinNode&lt;int&gt; t, string path)</code>: העץ אינו ריק וערכיו חיוביים, ו-<code>path</code> הוא מחרוזת של התווים <code>'L'</code> (בן שמאלי) ו-<code>'R'</code> (בן ימני). מתחילים מהשורש ועוקבים אחר התווים לפי הסדר, ומחזירים את ערך הצומת שמגיעים אליו, או <code>-1</code> אם התבקש בן שאינו קיים. מהי הסיבוכיות שלה?
+  <br><span class="note">על העץ של שאלה 4: <code>"RRR"</code> ← 2 · <code>"RL"</code> ← 9 · <code>"LR"</code> ← -1 · <code>""</code> ← 5.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int Follow(BinNode&lt;int&gt; t, string path)
+{
+    for (int i = 0; i &lt; path.Length; i++)
+    {
+        if (path[i] == 'L')
+        {
+            if (!t.HasLeft())
+                return -1;
+            t = t.GetLeft();
+        }
+        else
+        {
+            if (!t.HasRight())
+                return -1;
+            t = t.GetRight();
+        }
+    }
+    return t.GetValue();
+}</pre>
+    <span class="note">שואלים <code>HasLeft/HasRight</code> <b>לפני</b> הירידה, אחרת נגיע ל-<code>null</code>. כל תו יורד רמה אחת: הסיבוכיות <code>O(k)</code> כאשר k אורך המחרוזת, והיא אינה עולה על גובה העץ.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">העלה הגדול ביותר <span class="lvl l3">קשה</span> <span class="type">כתיבה רקורסיבית</span></div>
+  כתבו <code>static int MaxLeaf(BinNode&lt;int&gt; t)</code> שמחזירה את הערך הגדול ביותר בין ה<b>עלים</b> בלבד (העץ אינו ריק, והערכים עשויים להיות שליליים). השתמשו בשיטת <code>HasLeft / HasRight</code>. למה לא מתאים להתחיל עם <code>0</code>?
+  <br><span class="note">עץ שאלה 4 ← 9 (העלים 1, 9, 2) · עץ שאלה 1 ← 5.</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int MaxLeaf(BinNode&lt;int&gt; t)
+{
+    if (!t.HasLeft() &amp;&amp; !t.HasRight())
+        return t.GetValue();
+    if (!t.HasLeft())
+        return MaxLeaf(t.GetRight());
+    if (!t.HasRight())
+        return MaxLeaf(t.GetLeft());
+    return Math.Max(MaxLeaf(t.GetLeft()), MaxLeaf(t.GetRight()));
+}</pre>
+    <span class="note">עלה מחזיר את ערכו; צומת בעל בן אחד מעביר את תשובת בנו (ערכו שלו אינו נכלל); צומת בעל שני בנים לוקח את הגדול. אילו התחלנו ב-0 היינו טועים כשכל העלים שליליים. הסיבוכיות <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">בניית עץ בלולאה <span class="lvl l3">קשה</span> <span class="type">כתיבה + ציור</span></div>
+  (א) כתבו <code>static BinNode&lt;int&gt; LeftChain(int n)</code> (<code>n ≥ 1</code>) שבונה עץ שרשרת: השורש 1, בנו השמאלי 2, הבן השמאלי של 2 הוא 3, … עד n. (רמז: בנו מלמטה: מ-n עד 1.)
+  <br>(ב) כתבו <code>static BinNode&lt;int&gt; Zigzag(int n)</code>: שרשרת זיגזג: 2 בן שמאלי של 1, ו-3 בן ימני של 2, ו-4 בן שמאלי של 3, וכן הלאה לסירוגין.
+  <br>(ג) ציירו <code>Zigzag(4)</code>. מהו גובהו? וכמה עלים יש בו?
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static BinNode&lt;int&gt; LeftChain(int n)
+{
+    BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(n);
+    for (int i = n - 1; i &gt;= 1; i--)
+        t = new BinNode&lt;int&gt;(t, i, null);
+    return t;
+}
+
+static BinNode&lt;int&gt; Zigzag(int n)
+{
+    BinNode&lt;int&gt; t = new BinNode&lt;int&gt;(n);
+    for (int i = n - 1; i &gt;= 1; i--)
+    {
+        if (i % 2 == 1)
+            t = new BinNode&lt;int&gt;(t, i, null);   // child of an odd node is on the left
+        else
+            t = new BinNode&lt;int&gt;(null, i, t);   // child of an even node is on the right
+    }
+    return t;
+}</pre>
+<pre>  1
+ /
+2
+ \
+  3
+ /
+4
+
+Zigzag(4) = 1(2(,3(4,)),)</pre>
+    <span class="note">(ג) הגובה 4 ויש בו עלה אחד (4). בכל סבב יוצרים צומת חדש שהעץ הקודם הוא בנו, ולכן הצומת האחרון שנוצר (1) הוא השורש. הסיבוכיות <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">עץ ממוספר <span class="lvl l4">אתגר</span> <span class="type">רקורסיה + חשיבה</span></div>
+  <div class="two">
+<pre>static BinNode&lt;int&gt; Build(int v, int h)
+{
+    if (h == 0)
+        return null;
+    return new BinNode&lt;int&gt;(Build(2 * v, h - 1), v,
+                            Build(2 * v + 1, h - 1));
+}</pre>
+    <div>(א) ציירו את העץ <code>Build(1, 3)</code>.<br>(ב) כמה צמתים וכמה עלים יש ב-<code>Build(1, h)</code>? (באמצעות h)<br>(ג) ב-<code>Build(1, 4)</code>: מהי רמת הצומת 13? מהו ערך אביו? וכתבו את המסלול אליו מהשורש באמצעות התווים <code>L/R</code>.</div>
+  </div>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>       1
+     /   \
+    2     3
+   / \   / \
+  4   5 6   7
+
+1(2(4,5),3(6,7))</pre>
+    (ב) כל הרמות מלאות: <code>1 + 2 + 4 + … + 2^(h-1) = 2^h − 1</code> צמתים, והעלים כולם ברמה האחרונה: <code>2^(h-1)</code>.
+    (ג) בניו של צומת v הם <code>2v</code> (שמאלי) ו-<code>2v+1</code> (ימני), ולכן האב של צומת k הוא <code>k / 2</code> (חילוק שלם): <code>13 ← 6 ← 3 ← 1</code>. האב של 13 הוא <b>6</b>, ורמתו <b>3</b>. המסלול: <code>1 →R 3 →L 6 →R 13</code> כלומר <code>"RLR"</code> (13 אי־זוגי ולכן הוא בן ימני, 6 זוגי ולכן הוא בן שמאלי, 3 אי־זוגי ולכן הוא בן ימני).
+    <span class="note">(אפשר גם להשתמש ב-<code>Follow</code> משאלה 7: <code>Follow(Build(1, 4), "RLR")</code> = 13.)</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן שתי שאלות מעקב (4, 5), שאלת «מהי מטרת הפעולה» (5), שאלות סיבוכיות (5, 7, 8, 9) ושאלת «ציירו עץ כך ש» (6). כל השאלות חדשות ואינן מהשקפים של השיעור או ממאגר התרגילים.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

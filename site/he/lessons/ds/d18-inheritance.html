@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>ירושה: מחלקת אב ומחלקה יורשת</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="18">
+<meta name="lesson:id" content="D18">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="ירושה ב-C#: מחלקת אב ומחלקה יורשת, יחס «הוא» מול הכלה, תכונות מוגנות protected, פעולות בונות עם base(...) וסדר ביצוען, והתרשים ההיררכי.">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>ירושה: מחלקת אב ומחלקה יורשת</h1>
+  <div class="sub">כותבים את התכונות המשותפות פעם אחת: <span class="en">class Car : Vehicle</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271 · חלק שני</span><span class="pill">שיעור D18</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>שתי מחלקות... וחצי מהקוד כפול</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Car
+{
+    private string plate;
+    private int wheels;
+    private int seats;
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+    <pre class="code xs">
+class Truck
+{
+    private string plate;
+    private int wheels;
+    private double load;
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+  </div>
+  <p class="fragment">מה כפול? שתי התכונות <code class="i">plate</code> ו-<code class="i">wheels</code> ושתי פעולות הקריאה. ואם נוסיף אוטובוס ואופנוע, נכפיל אותן ארבע פעמים, וכל שינוי יצטרך להיעשות בארבעה מקומות.</p>
+  <div class="callout fragment"><b class="h">הרעיון</b>כותבים את מה שמשותף <b>פעם אחת</b> במחלקה כללית <code class="i">Vehicle</code> (כלי רכב), וכל מחלקה מיוחדת «יורשת» אותו ומוסיפה רק את מה שמייחד אותה. זוהי <span class="term">ירושה<span class="en">Inheritance</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת מחלקה יורשת <code class="i">class Car : Vehicle</code> שמוסיפה תכונות ופעולות משלה.</li>
+    <li class="fragment">הבחנה בין יחס «הוא» (ירושה) ליחס «מכיל» (הכלה), ושרטוט <b>התרשים ההיררכי</b> כמו בבחינה.</li>
+    <li class="fragment">בחירה בין <code class="i">private</code> ל-<code class="i">protected</code> עבור תכונות מחלקת האב, ונימוק הבחירה.</li>
+    <li class="fragment">כתיבת פעולות בונות עם <code class="i">: base(...)</code> ומעקב אחר סדר הביצוע שלהן, גם בירושה מכמה רמות.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">למה זה חשוב?</b>בחלק השני של שאלון 899271: שאלה 10 מתחילה בתרשים היררכי ובכתיבת כותרות המחלקות ותכונותיהן, ושאלה 11 דורשת פעולות בונות שמפיקות פלט נתון.</div>
+  <p class="small fragment"><b>המונחים:</b> מחלקת אב, מחלקה יורשת, דריסה (override), העמסה… הם מונחים לימודיים; בבחינה הרעיונות האלה מופיעים בקוד בלבד. מילות הבחינה: ירושה, הכלה, תרשים היררכי, כותרות ותכונות, טיפוס העצם וטיפוס ההפניה, קוד תקין/אינו תקין.</p>
+</section>
+
+<!-- 4 ========== SYNTAX ========== -->
+<section class="slide">
+  <h2>מחלקת האב והמחלקה היורשת</h2>
+  <p class="small"><code class="i">Vehicle</code> היא <span class="term">מחלקת האב<span class="en">Base class</span></span>, ו-<code class="i">Car</code> היא <span class="term">המחלקה היורשת<span class="en">Derived class</span></span>.</p>
+  <div class="cols">
+    <pre class="code xs">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+    }
+    public string GetPlate() { return plate; }
+    public int GetWheels() { return wheels; }
+}
+    </pre>
+    <pre class="code xs" data-walk="1|3|4|8"
+         data-caps="Car : Vehicle פירושו: Car יורשת מ-Vehicle (נקרא «Car היא Vehicle»)|מוסיפה תכונה משלה בלבד: seats. ואילו plate ו-wheels מורשות|קוראת לפעולה הבונה של האב (נסביר זאת עוד מעט)|מוסיפה פעולה משלה: GetSeats">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public int GetSeats() { return seats; }
+}
+    </pre>
+  </div>
+  <p class="small fragment">ב-<code class="i">Car</code> לא כתבנו את התכונות <code class="i">plate</code> ו-<code class="i">wheels</code> ואת <code class="i">GetPlate()</code>: כולן קיימות בה בירושה.</p>
+</section>
+
+<!-- 5 ========== WHAT IS INHERITED ========== -->
+<section class="slide">
+  <h2>מה יורשת המחלקה היורשת?</h2>
+  <p class="small">מוסיפים את <code class="i">Truck : Vehicle</code> עם התכונה <code class="i">load</code> (מטען) והפעולה הבונה שלה <code class="i">Truck(string plate, double load) : base(plate, 6)</code> (למשאית תמיד יש 6 גלגלים).</p>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs">
+Car c = new Car("11-222-33", 5);
+Truck t = new Truck("44-555-66", 20);
+Console.WriteLine(c.GetPlate() + " " + c.GetSeats());
+Console.WriteLine(t.GetPlate() + " " + t.GetWheels());
+      </pre>
+      <div class="out fragment">11-222-33 5
+44-555-66 6</div>
+    </div>
+    <div class="viz fragment">
+      <div class="frame cur"><b>Car</b><br>plate = "11-222-33"<br>wheels = 4<br>seats = 5</div>
+      <div class="frame cur"><b>Truck</b><br>plate = "44-555-66"<br>wheels = 6<br>load = 20</div>
+    </div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><b>עוברות בירושה:</b> כל התכונות וכל הפעולות. קוראים ל-<code class="i">c.GetPlate()</code> על עצם <code class="i">Car</code> כאילו נכתבה בו.</li>
+    <li class="fragment"><b>לא עוברות בירושה:</b> הפעולות הבונות. לכל מחלקה יש פעולות בונות משלה.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== IS-A vs HAS-A ========== -->
+<section class="slide">
+  <h2>יחס «הוא» או «מכיל»?</h2>
+  <div class="cols wide-l">
+    <table class="cmp">
+      <tr><th>המשפט</th><th>היחס</th><th>ב-<span class="en">C#</span></th></tr>
+      <tr class="fragment"><td>מכונית <b>היא</b> כלי רכב</td><td>ירושה</td><td class="ltr"><code class="i">class Car : Vehicle</code></td></tr>
+      <tr class="fragment"><td>משאית <b>היא</b> כלי רכב</td><td>ירושה</td><td class="ltr"><code class="i">class Truck : Vehicle</code></td></tr>
+      <tr class="fragment"><td>מוסך <b>מכיל</b> כלי רכב</td><td>הכלה</td><td class="ltr"><code class="i">Vehicle[] arr</code> תכונה ב-<code class="i">Garage</code></td></tr>
+      <tr class="fragment"><td>לכלי רכב <b>יש</b> לוחית</td><td>תכונה</td><td class="ltr"><code class="i">string plate</code></td></tr>
+    </table>
+    <pre class="code xs fragment">
+class Garage
+{
+    private Vehicle[] arr;
+    private int count;
+}
+    </pre>
+  </div>
+  <div class="callout fragment"><b class="h">המבחן</b>אם «כל X <b>הוא</b> Y» נכון, זהו <span class="term">יחס «הוא»<span class="en">is-a</span></span>: ירושה <code class="i">X : Y</code>. «X <b>מכיל</b> Y» היא <span class="term">הכלה<span class="en">containment, has-a</span></span>: תכונה מטיפוס Y בתוך X. מוסך אינו כלי רכב!</div>
+</section>
+
+<!-- 7 ========== HIERARCHY DIAGRAM ========== -->
+<section class="slide">
+  <h2>התרשים ההיררכי</h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><span class="term">התרשים ההיררכי<span class="en">hierarchy diagram</span></span> מציג את המחלקות ואת היחסים ביניהן, כפי שנדרש בשאלה 10.</p>
+      <ul class="small">
+        <li class="fragment"><b>ירושה:</b> חץ שיוצא <b>מהמחלקה היורשת</b> ומצביע <b>אל מחלקת האב</b> (מ-<code class="i">Car</code> אל <code class="i">Vehicle</code>).</li>
+        <li class="fragment"><b>הכלה:</b> קו אחר, ועליו מעוין בצד <b>המחלקה המכילה</b> (<code class="i">Garage</code>).</li>
+        <li class="fragment">האב למעלה והיורשות מתחתיו. שתי מחלקות שיורשות את אותו אב = שני חצים אליו.</li>
+      </ul>
+    </div>
+    <div class="center">
+      <svg width="560" height="270" viewBox="0 0 560 270" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+        <defs>
+          <marker id="d18m1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+        </defs>
+        <rect x="300" y="20" width="150" height="50" rx="8"/>
+        <rect x="200" y="200" width="130" height="50" rx="8"/>
+        <rect x="410" y="200" width="130" height="50" rx="8"/>
+        <rect x="20" y="20" width="150" height="50" rx="8"/>
+        <line x1="265" y1="200" x2="350" y2="74" marker-end="url(#d18m1)"/>
+        <line x1="475" y1="200" x2="400" y2="74" marker-end="url(#d18m1)"/>
+        <polygon points="170,45 186,36 202,45 186,54" fill="currentColor"/>
+        <line x1="202" y1="45" x2="300" y2="45"/>
+        <g fill="currentColor" stroke="none" text-anchor="middle" font-size="24">
+          <text x="375" y="53">Vehicle</text>
+          <text x="265" y="233">Car</text>
+          <text x="475" y="233">Truck</text>
+          <text x="95" y="53">Garage</text>
+          <text x="251" y="30" font-size="18">מכיל</text>
+          <text x="95" y="98" font-size="17">Vehicle[] arr</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">איזה זוג מחלקות מייצגת <b>הירושה</b>?</div>
+    <button class="opt">ספרייה <span class="en">Library</span> וספר <span class="en">Book</span></button>
+    <button class="opt">תלמיד <span class="en">Student</span> ואדם <span class="en">Person</span></button>
+    <button class="opt">מכונית <span class="en">Car</span> ומנוע <span class="en">Engine</span></button>
+    <div class="why callout ok">«כל תלמיד <b>הוא</b> אדם» ← <code class="i">class Student : Person</code>. ואילו ספרייה מכילה ספרים, ומכונית מכילה מנוע: הכלה.</div>
+  </div>
+</section>
+
+<!-- 9 ========== PRIVATE vs PROTECTED ========== -->
+<section class="slide">
+  <h2>למה <code class="i">protected</code> ולא <code class="i">private</code>?</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// in Car
+public string Info()
+{
+    return plate + " seats=" + seats;
+}
+    </pre>
+    <div>
+      <p class="small">אם <code class="i">plate</code> ב-<code class="i">Vehicle</code> היא תכונה <code class="i">private</code>:</p>
+      <div class="out fragment small">שגיאת הידור: התכונה Vehicle.plate אינה זמינה (private)</div>
+      <p class="small fragment">עם <code class="i">protected</code> הקוד מתהדר, ו-<code class="i">c.Info()</code> מחזירה:</p>
+      <div class="out fragment">11-222-33 seats=5</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הרעיון</b>התכונה <code class="i">private</code> <b>קיימת</b> בעצם <code class="i">Car</code> אבל אי אפשר לציין את שמה ב-<code class="i">Car</code>. התכונה ה<span class="term">מוגנת<span class="en">protected</span></span> פותחת את הדלת למחלקות היורשות בלבד, ונשארת סגורה בפני שאר התוכנית.</div>
+</section>
+
+<!-- 10 ========== ACCESS TABLE ========== -->
+<section class="slide">
+  <h2>מי יכול לגשת? שלושה <span class="term">מגדירי גישה<span class="en">access modifiers</span></span></h2>
+  <table class="cmp">
+    <tr><th></th><th>בתוך <code class="i">Vehicle</code></th><th>בתוך <code class="i">Car</code> (יורשת)</th><th>מ-<code class="i">Main</code> (מחלקה אחרת)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">private</code></td><td>✓</td><td>✗</td><td>✗</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">protected</code></td><td>✓</td><td>✓</td><td>✗</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">public</code></td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </table>
+  <ul class="small">
+    <li class="fragment">מ-<code class="i">Main</code>: <code class="i">c.plate</code> ← שגיאת הידור, גם אם <code class="i">protected</code>. משתמשים ב-<code class="i">c.GetPlate()</code>.</li>
+    <li class="fragment">הכלל במסלול הזה: תכונות האב שהיורשות יצטרכו ← <code class="i">protected</code>; תכונות היורשת האחרונה ← <code class="i">private</code>.</li>
+    <li class="fragment">אם תכונת האב נשארה <code class="i">private</code>, היורשת ניגשת אליה דרך פעולה ציבורית: <code class="i">GetPlate()</code>.</li>
+  </ul>
+</section>
+
+<!-- 11 ========== BASE(...) WALK ========== -->
+<section class="slide">
+  <h2>הפעולה הבונה ביורשת: <code class="i">: base(...)</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum" data-walk="12|7|1-5|8-10"
+         data-caps="new Car(...) קוראת לפעולה הבונה של Car|לפני ביצוע גוף Car: החלק base(plate, 4) קורא לפעולה הבונה של Vehicle|הפעולה של Vehicle ממלאת את plate ו-wheels|ואז חוזרים ומבצעים את גוף Car: seats = 5">
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+}
+// ...
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+}
+// in Main:
+Car c = new Car("11-222-33", 5);
+    </pre>
+    <div>
+      <div class="callout"><b class="h">הכלל</b>הפעולה הבונה של האב רצה <b>תמיד ראשונה</b>: החלק המורש נבנה לפני החלק החדש.</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">: base(...)</code> נכתבת אחרי כותרת הפעולה, כפי שכתבנו <code class="i">: this(...)</code> ב-B22.</li>
+        <li class="fragment">הערכים המועברים: פרמטרים (<code class="i">plate</code>) או קבועים (<code class="i">4</code>).</li>
+        <li class="fragment">היא שבוחרת <b>איזו</b> פעולה בונה של האב תרוץ.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== ORDER WITH PRINTS ========== -->
+<section class="slide">
+  <h2>רואים את הסדר בעיניים: מוסיפים שורת הדפסה</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+    Console.WriteLine("Vehicle: " + plate);
+}
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+    Console.WriteLine("Car: " + seats);
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Car c = new Car("11-222-33", 5);
+      </pre>
+      <p class="small fragment">נחשו לפני שנגלה: איזו שורה תודפס ראשונה?</p>
+      <div class="out fragment">Vehicle: 11-222-33
+Car: 5</div>
+      <p class="small fragment">וריאציה: <code class="i">new Truck("44-555-66", 20)</code> (אין הדפסה בגוף <code class="i">Truck</code>):</p>
+      <div class="out fragment">Vehicle: 44-555-66</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== TRACE TABLE ========== -->
+<section class="slide">
+  <h2>טבלת מעקב: <code class="i">new Car("11-222-33", 5)</code></h2>
+  <table class="trace sm">
+    <tr><th>#</th><th>מה קורה?</th><th>plate</th><th>wheels</th><th>seats</th><th>מה יודפס</th></tr>
+    <tr><td>1</td><td>העצם מוקצה עם ערכים התחלתיים</td><td class="chg">null</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+    <tr><td>2</td><td>נקראת <code class="i">Car(...)</code> ← קופצת מיד ל-<code class="i">base("11-222-33", 4)</code></td><td>null</td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>3</td><td class="ltr"><code class="i">this.plate = plate</code></td><td class="chg">"11-222-33"</td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>4</td><td class="ltr"><code class="i">this.wheels = wheels</code></td><td>"11-222-33"</td><td class="chg">4</td><td>0</td><td></td></tr>
+    <tr><td>5</td><td>הדפסה ב-<code class="i">Vehicle</code></td><td>"11-222-33"</td><td>4</td><td>0</td><td class="ltr"><code class="i">Vehicle: 11-222-33</code></td></tr>
+    <tr><td>6</td><td>חזרה לגוף <code class="i">Car</code>: <code class="i">this.seats = seats</code></td><td>"11-222-33"</td><td>4</td><td class="chg">5</td><td></td></tr>
+    <tr><td>7</td><td>הדפסה ב-<code class="i">Car</code></td><td>"11-222-33"</td><td>4</td><td>5</td><td class="ltr"><code class="i">Car: 5</code></td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">התבנית</b>«עולים» קודם אל האב, ואז «יורדים» כדי לסיים את גוף היורשת.</div>
+</section>
+
+<!-- 14 ========== OMITTED BASE ========== -->
+<section class="slide">
+  <h2>שכחנו <code class="i">: base(...)</code>? נקראת פעולה בונה בלי פרמטרים</h2>
+  <div class="cols">
+    <pre class="code xs">
+// in Vehicle
+public Vehicle()
+{
+    plate = "none";
+    wheels = 4;
+    Console.WriteLine("Vehicle()");
+}
+    </pre>
+    <pre class="code xs">
+// in Car: no base(...)
+public Car(int seats)
+{
+    this.seats = seats;
+    Console.WriteLine("Car: " + seats);
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <pre class="code xs">
+Car c = new Car(7);
+Console.WriteLine(c.GetPlate());
+    </pre>
+    <div class="out fragment">Vehicle()
+Car: 7
+none</div>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b>אם לא כתבנו <code class="i">: base(...)</code> המהדר מוסיף <code class="i">: base()</code> בעצמו, כלומר קורא לפעולה הבונה של האב <b>שאין לה פרמטרים</b>. האב רץ ראשון בכל מקרה.</div>
+</section>
+
+<!-- 15 ========== COMPILE ERROR ========== -->
+<section class="slide">
+  <h2>... ואם לאב אין פעולה בונה בלי פרמטרים?</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// Vehicle has ONLY Vehicle(string plate, int wheels)
+public Car(int seats)
+{
+    this.seats = seats;
+}
+    </pre>
+    <div class="out fragment small">שגיאת הידור: אין פעולה בונה Vehicle() בלי פרמטרים, והפעולה Vehicle(string, int) דורשת ערכים</div>
+  </div>
+  <p class="small fragment">הקוד אינו תקין: המהדר מנסה <code class="i">: base()</code> ולא מוצא <code class="i">Vehicle()</code>. (אותה שגיאה קורית גם אם לא כתבנו ב-<code class="i">Car</code> שום פעולה בונה, כי הפעולה הסמויה קוראת גם היא ל-<code class="i">base()</code>.)</p>
+  <div class="callout ok fragment"><b class="h">שני תיקונים</b>1) כותבים במפורש <code class="i">public Car(int seats) : base("none", 4)</code>. 2) או מוסיפים ל-<code class="i">Vehicle</code> פעולה בונה בלי פרמטרים.</div>
+</section>
+
+<!-- 16 ========== DERIVED ADDS METHODS ========== -->
+<section class="slide">
+  <h2>היורשת מוסיפה פעולות משלה</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Truck : Vehicle
+{
+    private double load;
+    public Truck(string plate, double load) : base(plate, 6)
+    {
+        this.load = load;
+    }
+    public double GetLoad() { return load; }
+    public bool IsHeavy() { return wheels &gt; 4 &amp;&amp; load &gt; 10; }
+}
+    </pre>
+    <div>
+      <pre class="code xs">
+Truck t = new Truck("44-555-66", 20);
+Console.WriteLine(t.GetPlate());
+Console.WriteLine(t.GetLoad());
+Console.WriteLine(t.IsHeavy());
+      </pre>
+      <div class="out fragment">44-555-66
+20
+True</div>
+    </div>
+  </div>
+  <p class="small fragment"><code class="i">IsHeavy</code> משתמשת ב-<code class="i">wheels</code> המורשת ישירות (כי היא <code class="i">protected</code>). (בפעולות הבונות כאן אין שורות הדפסה.)</p>
+  <div class="callout warn fragment"><b class="h">הכיוון ההפוך לא עובד</b>האב לא יודע מה היורשות הוסיפו: <code class="i">Vehicle v = new Vehicle("77-888-99", 2);</code> ואז <code class="i">v.GetLoad()</code> ← שגיאת הידור: אין ב-<code class="i">Vehicle</code> פעולה <code class="i">GetLoad</code>.</div>
+</section>
+
+<!-- 17 ========== MULTI-LEVEL ========== -->
+<section class="slide">
+  <h2><span class="term">ירושה רב־שלבית<span class="en">multi-level</span></span>: <code class="i">A ← B ← C</code></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class A
+{
+    public A() { Console.WriteLine("A"); }
+}
+class B : A
+{
+    public B() { Console.WriteLine("B"); }
+}
+class C : B
+{
+    public C() { Console.WriteLine("C"); }
+}
+    </pre>
+    <div class="cols">
+      <div class="center">
+        <svg width="170" height="270" viewBox="0 0 170 270" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+          <defs>
+            <marker id="d18m2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+          </defs>
+          <rect x="35" y="10" width="100" height="46" rx="8"/>
+          <rect x="35" y="112" width="100" height="46" rx="8"/>
+          <rect x="35" y="214" width="100" height="46" rx="8"/>
+          <line x1="85" y1="112" x2="85" y2="60" marker-end="url(#d18m2)"/>
+          <line x1="85" y1="214" x2="85" y2="162" marker-end="url(#d18m2)"/>
+          <g fill="currentColor" stroke="none" text-anchor="middle" font-size="24">
+            <text x="85" y="41">A</text>
+            <text x="85" y="143">B</text>
+            <text x="85" y="245">C</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <p class="small"><code class="i">new C();</code></p>
+        <div class="out fragment">A
+B
+C</div>
+        <p class="small fragment"><code class="i">new B();</code></p>
+        <div class="out fragment">A
+B</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b>כל מחלקה קוראת רק לפעולה של <b>האב הישיר שלה</b>: <code class="i">C</code> קוראת ל-<code class="i">B</code>, ו-<code class="i">B</code> קוראת ל-<code class="i">A</code>. לכן ההדפסה היא מלמעלה למטה: הסב, אחר כך האב, אחר כך הבן. ועצם <code class="i">C</code> נושא את תכונות שלושתם.</div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>נכון / התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">class Car extends Vehicle</code></td><td>זהו <span class="en">Java</span>. ב-<span class="en">C#</span>: <code class="i">class Car : Vehicle</code></td></tr>
+    <tr class="fragment"><td>כתיבה חוזרת של <code class="i">plate</code> ו-<code class="i">wheels</code> ב-<code class="i">Car</code></td><td>הן מורשות ממילא; כתיבה חוזרת יוצרת תכונה שנייה באותו שם</td></tr>
+    <tr class="fragment"><td>חסר <code class="i">: base(...)</code> ולאב אין פעולה בונה בלי פרמטרים</td><td>שגיאת הידור: אין <code class="i">Vehicle()</code></td></tr>
+    <tr class="fragment"><td>כתיבת <code class="i">base(plate, 4);</code> <b>בגוף</b> הפעולה</td><td>שגיאת הידור. מקומה אחרי הכותרת: <code class="i">... ) : base(plate, 4)</code></td></tr>
+    <tr class="fragment"><td>תכונת אב <code class="i">private</code> בשימוש ביורשת</td><td>שגיאת הידור: הופכים אותה ל-<code class="i">protected</code> או משתמשים ב-<code class="i">Get</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">class Garage : Vehicle</code></td><td>מוסך אינו כלי רכב! הכלה: <code class="i">Vehicle[] arr</code></td></tr>
+    <tr class="fragment"><td>«גוף היורשת רץ ראשון»</td><td>ההפך: האב תמיד ראשון</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>בוחן קצר <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">למחלקה <code class="i">Vehicle</code> יש פעולה בונה אחת בלבד: <code class="i">Vehicle(string plate, int wheels)</code>. אילו פעולות בונות ב-<code class="i">Car</code> <b>מתהדרות</b>?</div>
+    <button class="opt ltr">public Car(int s) { seats = s; }</button>
+    <button class="opt ltr">public Car(int s) : base("none", 4) { seats = s; }</button>
+    <button class="opt ltr">public Car(int s) { base("none", 4); seats = s; }</button>
+    <div class="why callout ok">הראשונה: המהדר מוסיף <code class="i">: base()</code> ואין <code class="i">Vehicle()</code> ← שגיאת הידור. השלישית: <code class="i">base(...)</code> לא נכתבת בגוף. השנייה נכונה.</div>
+  </div>
+</section>
+
+<!-- 20 ========== EXAM 1 (Q11a style) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">בגרות</span> <span class="lvl l2">בינוני</span></h2>
+  <ul class="small">
+    <li><code class="i">Vehicle</code>: שתי תכונות <code class="i">protected</code>: <code class="i">plate</code>, <code class="i">wheels</code>. שתי פעולות בונות: <code class="i">Vehicle()</code> ו-<code class="i">Vehicle(string plate, int wheels)</code>. והפעולה <code class="i">Describe()</code> מחזירה <code class="i">plate + "," + wheels</code>.</li>
+    <li><code class="i">Car : Vehicle</code>: תכונה <code class="i">private int seats</code>. שתי פעולות בונות: <code class="i">Car(string plate, int seats)</code> ו-<code class="i">Car(int seats)</code>. והפעולה <code class="i">CarInfo()</code> מחזירה <code class="i">Describe() + "," + seats</code>.</li>
+  </ul>
+  <p class="small">כתבו את ארבע הפעולות הבונות כך שיודפס הפלט הנתון. אל תוסיפו פעולות אחרות.</p>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Vehicle v = new Vehicle();
+Console.WriteLine(v.Describe());
+Car c1 = new Car("33-444-55", 5);
+Console.WriteLine(c1.CarInfo());
+Car c2 = new Car(2);
+Console.WriteLine(c2.CarInfo());
+      </pre>
+      <div class="out">none,4
+33-444-55,4,5
+none,4,2</div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+// in Vehicle
+public Vehicle() : this("none", 4) { }
+public Vehicle(string plate, int wheels)
+{
+    this.plate = plate;
+    this.wheels = wheels;
+}
+// in Car
+public Car(string plate, int seats) : base(plate, 4)
+{
+    this.seats = seats;
+}
+public Car(int seats) : base() { this.seats = seats; }
+      </pre>
+      <p class="tiny">השורה השנייה בפלט מגלה ש-<code class="i">wheels</code> היא תמיד 4 במכונית. אפשר למחוק את <code class="i">: base()</code> (היא נוספת אוטומטית).</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 11 א.</div>
+</section>
+
+<!-- 21 ========== EXAM 2 (trace order) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 2 <span class="tag">סדר הביצוע</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class First
+{
+    protected int x;
+    public First(int x) { this.x = x; Console.WriteLine("First " + x); }
+}
+class Second : First
+{
+    public Second(int x) : base(x * 2) { Console.WriteLine("Second " + x); }
+}
+class Third : Second
+{
+    public Third() : base(5) { Console.WriteLine("Third " + x); }
+}
+    </pre>
+    <div>
+      <p class="small">א) מה יודפס בעת <code class="i">new Third();</code>?<br>ב) ובעת <code class="i">new Second(1);</code>?<br>ג) מה יקרה אם נמחק את <code class="i">: base(5)</code> מ-<code class="i">Third</code>?</p>
+      <details class="sol"><summary>פתרון</summary>
+        <p class="small">א) <code class="i">Third</code> ← <code class="i">Second(5)</code> ← <code class="i">First(10)</code>. ב-<code class="i">Second</code> השם <code class="i">x</code> הוא הפרמטר (5), וב-<code class="i">Third</code> הוא התכונה המורשת (10).</p>
+        <div class="out">First 10
+Second 5
+Third 10</div>
+        <p class="small">ב) <code class="i">First 2</code> ואז <code class="i">Second 1</code>. ג) שגיאת הידור: אין <code class="i">Second()</code> בלי פרמטרים.</p>
+      </details>
+    </div>
+  </div>
+  <div class="src">ניסוח חדש בסגנון שאלות הפעולות הבונות בשאלון 899271 (שאלה 11).</div>
+</section>
+
+<!-- 22 ========== EXAM 3 (Q10a style) ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 3 <span class="tag">התרשים ההיררכי</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במערכת של בית ספר: <code class="i">Person</code> (אדם) יש שם <code class="i">name</code> ומספר זהות <code class="i">id</code> (שתי מחרוזות). <code class="i">Student</code> (תלמיד) הוא אדם שיש לו גם ציון <code class="i">grade</code> (מספר שלם). <code class="i">Teacher</code> (מורה) הוא אדם שיש לו גם מקצוע <code class="i">subject</code> (מחרוזת). ל-<code class="i">School</code> (בית ספר) יש מערך אנשים <code class="i">arr</code> ומספרם <code class="i">count</code>.</p>
+  <p class="small">1) שרטטו תרשים היררכי (ירושה בחץ, והכלה במעוין). 2) כתבו את כותרות המחלקות ותכונותיהן.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols c3">
+      <div class="center">
+        <svg width="380" height="190" viewBox="0 0 380 190" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.5">
+          <defs>
+            <marker id="d18m3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>
+          </defs>
+          <rect x="200" y="10" width="120" height="44" rx="8"/>
+          <rect x="130" y="136" width="120" height="44" rx="8"/>
+          <rect x="262" y="136" width="112" height="44" rx="8"/>
+          <rect x="10" y="10" width="110" height="44" rx="8"/>
+          <line x1="190" y1="136" x2="245" y2="58" marker-end="url(#d18m3)"/>
+          <line x1="318" y1="136" x2="285" y2="58" marker-end="url(#d18m3)"/>
+          <polygon points="120,32 134,24 148,32 134,40" fill="currentColor"/>
+          <line x1="148" y1="32" x2="200" y2="32"/>
+          <g fill="currentColor" stroke="none" text-anchor="middle" font-size="20">
+            <text x="260" y="39">Person</text>
+            <text x="190" y="165">Student</text>
+            <text x="318" y="165">Teacher</text>
+            <text x="65" y="39">School</text>
+          </g>
+        </svg>
+      </div>
+      <pre class="code xxs">
+class Person
+{
+    protected string name;
+    protected string id;
+}
+class Student : Person
+{
+    private int grade;
+}
+      </pre>
+      <pre class="code xxs">
+class Teacher : Person
+{
+    private string subject;
+}
+class School
+{
+    private Person[] arr;
+    private int count;
+}
+      </pre>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 10 א (סיפור חדש).</div>
+</section>
+
+<!-- 23 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">class Car : Vehicle</code>: היורשת לוקחת את כל תכונות האב ופעולותיו (לא את הפעולות הבונות) ומוסיפה את מה שמייחד אותה.</li>
+    <li>«הוא» ← ירושה (חץ מהיורשת אל האב). «מכיל» ← הכלה: תכונה כמו <code class="i">Vehicle[] arr</code> (מעוין בצד המחלקה המכילה).</li>
+    <li><code class="i">protected</code>: זמינה לאב וליורשות, וסגורה בפני <code class="i">Main</code>. <code class="i">private</code>: קיימת אבל אינה זמינה בשמה ביורשת.</li>
+    <li><code class="i">: base(...)</code> בוחרת את פעולת האב, והאב רץ <b>ראשון</b>. בלעדיה ← <code class="i">base()</code> (ושגיאת הידור אם היא לא קיימת).</li>
+    <li>ב-<code class="i">A ← B ← C</code>: <code class="i">new C()</code> בונה את A ואז את B ואז את C.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">Bus : Vehicle</code> עם התכונה <code class="i">passengers</code> (מספר שלם), פעולה בונה <code class="i">Bus(string plate, int passengers)</code> (לאוטובוס תמיד 6 גלגלים), ו-<code class="i">GetPassengers()</code>.</li>
+    <li><span class="lvl l1">קל</span> ירושה או הכלה? <code class="i">Teacher</code>/<code class="i">Person</code>, <code class="i">Library</code>/<code class="i">Book</code>, <code class="i">Square</code>/<code class="i">Shape</code>, <code class="i">Car</code>/<code class="i">Engine</code>.</li>
+    <li><span class="lvl l2">בינוני</span> עם שורות ההדפסה בשקופית 12, הוספנו בסוף גוף <code class="i">Truck</code> את השורה <code class="i">Console.WriteLine("Truck: " + load);</code>. מה מדפיס <code class="i">new Truck("12-121-12", 30)</code>?</li>
+    <li><span class="lvl l2">בינוני</span> למה <code class="i">public Car(int seats) { this.seats = seats; }</code> אינה מתהדרת אם ל-<code class="i">Vehicle</code> יש רק את הפעולה <code class="i">Vehicle(string, int)</code>? הציעו שני תיקונים.</li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">Taxi : Car</code> עם תכונה <code class="i">private int num</code> ופעולה <code class="i">Taxi(string plate, int seats, int num) : base(plate, seats)</code> שמציבה <code class="i">num</code> ואז מדפיסה <code class="i">"Taxi: " + num</code>. עם ההדפסה של שקופית 12: מה מדפיס <code class="i">new Taxi("10-200-30", 3, 77)</code>?</li>
+    <li><span class="lvl l3">קשה</span> ספרייה: <code class="i">Item</code> (כותרת <code class="i">title</code>, שנה <code class="i">year</code>), <code class="i">Book</code> פריט שיש לו מספר עמודים <code class="i">pages</code>, <code class="i">Dvd</code> פריט שיש לו משך בדקות <code class="i">minutes</code>, ו-<code class="i">Library</code> יש בה מערך פריטים ומספרם. שרטטו את ההיררכיה, וכתבו את הכותרות, התכונות והפעולה הבונה של <code class="i">Book</code>.</li>
+  </ol>
+</section>
+
+<!-- 25 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית</h2>
+  <div class="cols">
+    <details class="sol"><summary>פתרון 1–3</summary>
+      <pre class="code xxs">
+class Bus : Vehicle
+{
+    private int passengers;
+    public Bus(string plate, int passengers) : base(plate, 6)
+    {
+        this.passengers = passengers;
+    }
+    public int GetPassengers() { return passengers; }
+}
+      </pre>
+      <p class="small">(2) ירושה, הכלה, ירושה, הכלה.</p>
+      <p class="small">(3) האב קודם ואחר כך גוף <code class="i">Truck</code>:</p>
+      <div class="out small">Vehicle: 12-121-12
+Truck: 30</div>
+    </details>
+    <details class="sol"><summary>פתרון 4–6</summary>
+      <p class="small">(4) המהדר מוסיף <code class="i">: base()</code> ואין <code class="i">Vehicle()</code> ← שגיאת הידור. התיקון: <code class="i">: base("none", 4)</code>, או הוספת <code class="i">Vehicle()</code>.</p>
+      <p class="small">(5) <code class="i">Vehicle</code> ואז <code class="i">Car</code> ואז <code class="i">Taxi</code>:</p>
+      <div class="out small">Vehicle: 10-200-30
+Car: 3
+Taxi: 77</div>
+      <pre class="code xxs">
+// (6) Book : Item, Dvd : Item; Library contains Item[] (diamond at Library)
+class Item       // protected string title; protected int year;
+class Book : Item    // private int pages;
+class Dvd : Item     // private int minutes;
+class Library    // private Item[] items; private int count;
+public Book(string title, int year, int pages) : base(title, year)
+{
+    this.pages = pages;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

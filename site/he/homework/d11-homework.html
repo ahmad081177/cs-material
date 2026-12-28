@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D11 רשימה מקושרת I</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d11-linked-list-1.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button>
+</div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: רשימה מקושרת I</h1>
+    <div class="sub">שיעור D11 · שאלון 899271 · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. הרשימה מצוירת כך: «lst → 3 → 8 → 5 → null», והרשימה הריקה <code>lst == null</code>.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טבלת מעקב למעבר <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static int Foo(Node&lt;int&gt; lst)
+{
+    int s = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() % 3 == 0)
+            s += p.GetValue();
+        else
+            s -= 1;
+        p = p.GetNext();
+    }
+    return s;
+}</pre>
+    <div>
+      (א) עקבו אחר ההרצה של <code>Foo</code> על «lst → 6 → 4 → 9 → 2 → 3 → null».
+      <table class="tr"><tr><th>p (הערך)</th><th>s</th></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>
+      (ב) מה היא מחזירה על הרשימה הריקה?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>p (הערך)</th><th>s</th></tr><tr><td>6</td><td>6</td></tr><tr><td>4</td><td>5</td></tr><tr><td>9</td><td>14</td></tr><tr><td>2</td><td>13</td></tr><tr><td>3</td><td>16</td></tr><tr><td>null</td><td>מחזירה 16</td></tr></table>
+    (ב) <code>0</code>: <code>p == null</code> מההתחלה ולכן לא מתבצע אף סבב.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">סכום k החוליות הראשונות <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static int SumFirstK(Node&lt;int&gt; lst, int k)</code> שמחזירה את סכום הערכים של <code>k</code> החוליות הראשונות, או את סכום כל הערכים אם ברשימה פחות מ-<code>k</code> חוליות.
+  <br><span class="note">דוגמאות: «5 → 1 → 7 → 2» עם <code>k = 3</code> ← 13 · עם <code>k = 10</code> ← 15 · הרשימה הריקה ← 0.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int SumFirstK(Node&lt;int&gt; lst, int k)
+{
+    int s = 0;
+    int i = 0;
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; i &lt; k)
+    {
+        s += p.GetValue();
+        i++;
+        p = p.GetNext();
+    }
+    return s;
+}</pre>
+    <span class="note">התנאי <code>p != null</code> מונע חריגה כשהרשימה קצרה מ-<code>k</code>. הסיבוכיות <code>O(k)</code> (ואינה עולה על <code>O(n)</code>).</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">מצאו את הטעות ותקנו <span class="lvl l1">קל</span> <span class="type">שגיאות</span></div>
+  (א) נדרש מספר החוליות:
+<pre>int c = 0;
+Node&lt;int&gt; p = lst;
+while (p.HasNext())
+{
+    c++;
+    p = p.GetNext();
+}</pre>
+  (ב) נדרש הערך הגדול ביותר ברשימה לא ריקה: <code>int m = 0;</code> ואז מעבר על כל החוליות עם <code>if (p.GetValue() &gt; m) m = p.GetValue();</code><br>
+  (ג) נדרש לחפש את <code>x</code>: <code>while (p.GetValue() != x &amp;&amp; p != null) p = p.GetNext();</code>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) נעצר בחוליה האחרונה בלי לספור אותה ← מחזיר <code>n - 1</code>, ועל הרשימה הריקה <code>p.HasNext()</code> ← <code>NullReferenceException</code>. נכון: <code>while (p != null)</code>.<br>
+    (ב) ברשימה שכל ערכיה שליליים (כמו «-5 → -2 → -9») מוחזר 0 שאינו ברשימה. נכון: <code>int m = lst.GetValue();</code>.<br>
+    (ג) סדר שני התנאים שגוי: אם <code>x</code> לא נמצא, <code>p</code> מגיע ל-<code>null</code> ו-<code>p.GetValue()</code> מתבצע קודם ← חריגה. נכון: <code>p != null &amp;&amp; p.GetValue() != x</code>.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">רשימת פריטים <code>Node&lt;Item&gt;</code> <span class="lvl l2">בינוני</span> <span class="type">כתיבה · עצמים</span></div>
+  <div class="two">
+<pre>class Item
+{
+    private string name;
+    private int price;
+    public Item(string name, int price)
+    {
+        this.name = name;
+        this.price = price;
+    }
+    public string GetName()
+    {
+        return name;
+    }
+    public int GetPrice()
+    {
+        return price;
+    }
+}</pre>
+    <div>
+      עגלת קניות שמורה ברשימה מקושרת <code>Node&lt;Item&gt;</code>.<br>
+      (א) כתבו <code>static int Total(Node&lt;Item&gt; lst)</code> שמחזירה את סכום המחירים.<br>
+      (ב) כתבו <code>static string Cheapest(Node&lt;Item&gt; lst)</code> שמחזירה את שם הפריט הזול ביותר (הרשימה אינה ריקה; בשוויון — הראשון).<br>
+      (ג) מהי הסיבוכיות של כל אחת מהן?
+      <br><span class="note">דוגמה: «lst → (pen,12) → (book,45) → (bag,30) → null».</span>
+    </div>
+  </div>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <div class="two">
+<pre>static int Total(Node&lt;Item&gt; lst)
+{
+    int sum = 0;
+    Node&lt;Item&gt; p = lst;
+    while (p != null)
+    {
+        sum += p.GetValue().GetPrice();
+        p = p.GetNext();
+    }
+    return sum;
+}</pre>
+<pre>static string Cheapest(Node&lt;Item&gt; lst)
+{
+    Item best = lst.GetValue();
+    Node&lt;Item&gt; p = lst.GetNext();
+    while (p != null)
+    {
+        if (p.GetValue().GetPrice() &lt; best.GetPrice())
+            best = p.GetValue();
+        p = p.GetNext();
+    }
+    return best.GetName();
+}</pre>
+    </div>
+    <span class="note">בדוגמה: (א) ← <code>87</code>, (ב) ← <code>pen</code>. <code>p.GetValue()</code> מחזירה את ה<b>עצם</b> <code>Item</code>, ואז קוראים לפעולה של המחלקה <code>GetPrice()</code>. התנאי <code>&lt;</code> (ולא <code>&lt;=</code>) משאיר את הראשון בשוויון. (ג) שתיהן <code>O(n)</code>: מעבר אחד.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">הפעולה <code>Goo</code> מכניסה חוליות <span class="lvl l2">בינוני</span> <span class="type">מעקב + מהי מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static void Goo(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        if (p.GetValue() &lt; 0)
+        {
+            p.SetNext(new Node&lt;int&gt;(-p.GetValue(),
+                                    p.GetNext()));
+            p = p.GetNext();
+        }
+        p = p.GetNext();
+    }
+}</pre>
+    <div>
+      (א) עקבו אחר ההרצה של <code>Goo</code> על «lst → 3 → -2 → 5 → -1 → null»: כתבו את הרשימה אחרי כל הכנסה, ואת הערך ש-<code>p</code> עומד עליו בתחילת כל סבב.<br>
+      (ב) מהי מטרת הפעולה? למה היא אינה מחזירה את הראש?<br>
+      (ג) מה משתנה אם נמחק את שורה <code>p = p.GetNext();</code> שנמצאת <b>בתוך</b> <code>if</code>?
+    </div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) p על 3: כלום. p על -2: «3 → -2 → 2 → 5 → -1», ואז <code>p</code> קופץ מעל 2 אל 5. p על 5: כלום. p על -1: «3 → -2 → 2 → 5 → -1 → 1 → null», ואז קופץ מעל 1 אל <code>null</code>. התוצאה: «lst → 3 → -2 → 2 → 5 → -1 → 1 → null».<br>
+    (ב) מכניסה אחרי כל חוליה שלילית חוליה חדשה שערכה <b>הערך המוחלט</b> שלה. ההכנסה היא תמיד <b>אחרי</b> חוליה קיימת, ולכן הראש אינו משתנה (והשינויים בתוך החוליות נראים אצל הקורא).<br>
+    (ג) אותה תוצאה: החוליה החדשה חיובית ולכן לא תוכנס אחריה כלום, אבל מתבצע סבב מיותר לכל חוליה חדשה. השורה נועדה לדלג על החוליה שהכנסנו הרגע. הסיבוכיות <code>O(n)</code> בשני המקרים.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">העבירו את החוליה להתחלה <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static Node&lt;int&gt; MoveToFront(Node&lt;int&gt; lst, int x)</code> שמעבירה את החוליה <b>הראשונה</b> שערכה <code>x</code> להתחלת הרשימה <b>על ידי שינוי הפניות</b> (בלי חוליות חדשות ובלי <code>SetValue</code>) ומחזירה את הראש. אם <code>x</code> לא קיים, או שהוא בראש, הרשימה נשארת כמו שהיא.
+  <br><span class="note">דוגמאות: «4 → 8 → 2 → 6» עם <code>x = 2</code> ← «2 → 4 → 8 → 6» · עם <code>x = 6</code> ← «6 → 4 → 8 → 2».</span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static Node&lt;int&gt; MoveToFront(Node&lt;int&gt; lst, int x)
+{
+    if (lst == null || lst.GetValue() == x)
+        return lst;
+    Node&lt;int&gt; prev = lst;
+    Node&lt;int&gt; p = lst.GetNext();
+    while (p != null &amp;&amp; p.GetValue() != x)
+    {
+        prev = p;
+        p = p.GetNext();
+    }
+    if (p == null)
+        return lst;
+    prev.SetNext(p.GetNext());
+    p.SetNext(lst);
+    return p;
+}</pre>
+    <span class="note">צריך <code>prev</code> כדי להוציא את <code>p</code> ממקומה. הסדר: קודם <code>prev</code> מדלגת על <code>p</code>, ואז <code>p</code> מצביעה על הראש הישן. מחזירים <code>p</code> כי הראש השתנה: <code>lst = MoveToFront(lst, 2);</code>. הסיבוכיות <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מהן סיבוכיות זמן הריצה? <span class="lvl l2">בינוני</span> <span class="type">סיבוכיות</span></div>
+  <div class="two">
+<pre>// Size(lst): as in the lesson, O(n)
+static int Mmm(Node&lt;int&gt; lst)
+{
+    int c = 0;
+    for (Node&lt;int&gt; p = lst; p != null; p = p.GetNext())
+    {
+        if (p.GetValue() &gt; Size(p.GetNext()))
+            c++;
+    }
+    return c;
+}</pre>
+    <div>
+      (א) מה מחזירה <code>Mmm</code> על «5 → 1 → 3 → 0 → null»? מהי מטרתה?<br>
+      (ב) מהי הסיבוכיות של <code>Mmm</code>? נמקו.<br>
+      (ג) מהי הסיבוכיות של בניית רשימה מ-n ערכים בקריאה ל-<code>lst = AddLast(lst, v)</code> פעם אחת לכל ערך? ובקריאה ל-<code>lst = AddFirst(lst, v)</code>?
+    </div>
+  </div>
+  <div class="lines" style="--h:81px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) החוליה 5: אחריה 3 חוליות, 5 &gt; 3 ✓ · החוליה 1: אחריה 2, לא · החוליה 3: אחריה 1, ✓ · החוליה 0: אחריה 0, לא ← מחזירה <code>2</code>. המטרה: מספר החוליות שערכן גדול ממספר החוליות שאחריהן.<br>
+    (ב) לכל חוליה קוראים ל-<code>Size</code> על מה שאחריה: <code>(n-1) + (n-2) + … + 1 + 0 = n(n-1)/2</code> צעדים ← <code>O(n²)</code>.<br>
+    (ג) <code>AddLast</code> הולכת לאחרונה בכל פעם: <code>0 + 1 + … + (n-1)</code> ← <code>O(n²)</code>. <code>AddFirst</code> <code>O(1)</code> בכל פעם ← <code>O(n)</code> (אבל הערכים יופיעו בסדר הפוך).
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">הכניסו את הסכום בין כל שני שכנים <span class="lvl l3">קשה</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static void InsertSums(Node&lt;int&gt; lst)</code> שמכניסה בין כל שתי חוליות סמוכות (ברשימה המקורית) חוליה חדשה שערכה סכום ערכיהן. מהו אורך רשימה של n חוליות לאחר מכן? למה הפעולה <code>void</code>?
+  <br><span class="note">דוגמה: «1 → 2 → 3» ← «1 → 3 → 2 → 5 → 3». רשימה ריקה ורשימה בת חוליה אחת אינן משתנות.</span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static void InsertSums(Node&lt;int&gt; lst)
+{
+    Node&lt;int&gt; p = lst;
+    while (p != null &amp;&amp; p.HasNext())
+    {
+        Node&lt;int&gt; nx = p.GetNext();
+        p.SetNext(new Node&lt;int&gt;(p.GetValue() + nx.GetValue(), nx));
+        p = nx;
+    }
+}</pre>
+    <span class="note">שומרים את הבאה המקורית <code>nx</code> לפני ההכנסה, ואז קופצים אליה ישירות (לא אל החוליה החדשה, אחרת נחבר סכומים). מעקב: p=1, nx=2 ← «1 → 3 → 2 → 3»; p=2, nx=3 ← «1 → 3 → 2 → 5 → 3»; p=3 בלי הבאה ← עוצרים. האורך הופך ל-<code>2n - 1</code> (עבור n ≥ 1). מכניסים רק אחרי חוליות קיימות, ולכן הראש אינו משתנה. הסיבוכיות <code>O(n)</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">הפעולה <code>Sod</code> מוחקת <span class="lvl l3">קשה</span> <span class="type">מעקב + מהי מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static Node&lt;int&gt; Sod(Node&lt;int&gt; lst)
+{
+    if (lst == null)
+        return null;
+    Node&lt;int&gt; prev = lst;
+    Node&lt;int&gt; p = lst.GetNext();
+    while (p != null)
+    {
+        if (p.GetValue() &lt; prev.GetValue())
+            prev.SetNext(p.GetNext());
+        else
+            prev = p;
+        p = p.GetNext();
+    }
+    return lst;
+}</pre>
+    <div>
+      (א) עקבו אחר ההרצה של <code>Sod</code> על «lst → 3 → 1 → 4 → 4 → 2 → 6 → null».
+      <table class="tr"><tr><th>prev</th><th>p</th><th>p &lt; prev?</th><th>הרשימה</th></tr>
+        <tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מהי מטרת הפעולה? מה אנחנו יודעים תמיד על הרשימה המתקבלת?<br>
+      (ג) למה <code>p = p.GetNext()</code> עובד גם אחרי מחיקת <code>p</code>?
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>prev</th><th>p</th><th>p &lt; prev?</th><th>הרשימה</th></tr>
+      <tr><td>3</td><td>1</td><td>כן: מחיקה</td><td>3 → 4 → 4 → 2 → 6</td></tr>
+      <tr><td>3</td><td>4</td><td>לא</td><td>כמו שהיא, prev ← 4</td></tr>
+      <tr><td>4</td><td>4</td><td>לא</td><td>כמו שהיא, prev ← 4 השנייה</td></tr>
+      <tr><td>4</td><td>2</td><td>כן: מחיקה</td><td>3 → 4 → 4 → 6</td></tr>
+      <tr><td>4</td><td>6</td><td>לא</td><td>prev ← 6, ואז p = null</td></tr></table>
+    התוצאה «lst → 3 → 4 → 4 → 6 → null».<br>
+    (ב) מוחקת כל חוליה שערכה קטן מערך החוליה האחרונה ש<b>נשארה</b> (כלומר קטן מהערך הגדול ביותר שלפניה), ולכן נשארות החוליות שלא קודם להן ערך גדול מהן. הרשימה המתקבלת היא תמיד <b>מסודרת בסדר עולה</b> (לא יורד). הראשונה לעולם אינה נמחקת ולכן הראש אינו משתנה (חוץ מברשימה ריקה).<br>
+    (ג) החוליה שנמחקה עדיין מחזיקה בהפניה לחוליה שאחריה; ניתקנו אותה מהרשימה אבל היא לא השתנתה. ו-<code>prev</code> אינו מתקדם אחרי מחיקה, כי החוליה החדשה שאחריו עדיין לא נבדקה. הסיבוכיות <code>O(n)</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">חלוקה סביב ערך <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  כתבו <code>static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)</code> שמסדרת את החוליות <b>על ידי שינוי הפניות בלבד</b> (בלי חוליות חדשות) כך שקודם יבואו כל החוליות שערכן קטן מ-<code>x</code>, ואחר כך השאר, וכל קבוצה בסדר המקורי. היא מחזירה את הראש החדש, במעבר אחד (<code>O(n)</code>). בדקו: רשימה ריקה, כולן קטנות יותר, כולן גדולות יותר.
+  <br><span class="note">דוגמה: «5 → 1 → 8 → 3 → 9 → 2» עם <code>x = 4</code> ← «1 → 3 → 2 → 5 → 8 → 9».</span>
+  <div class="lines" style="--h:216px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static Node&lt;int&gt; Partition(Node&lt;int&gt; lst, int x)
+{
+    Node&lt;int&gt; sHead = null, sTail = null;   // values &lt; x
+    Node&lt;int&gt; bHead = null, bTail = null;   // values &gt;= x
+    Node&lt;int&gt; p = lst;
+    while (p != null)
+    {
+        Node&lt;int&gt; nx = p.GetNext();
+        p.SetNext(null);
+        if (p.GetValue() &lt; x)
+        {
+            if (sHead == null)
+                sHead = p;
+            else
+                sTail.SetNext(p);
+            sTail = p;
+        }
+        else
+        {
+            if (bHead == null)
+                bHead = p;
+            else
+                bTail.SetNext(p);
+            bTail = p;
+        }
+        p = nx;
+    }
+    if (sHead == null)
+        return bHead;
+    sTail.SetNext(bHead);
+    return sHead;
+}</pre>
+    <span class="note">בונים שתי שרשראות, לכל אחת ראש וזנב, ומנתקים כל חוליה (<code>SetNext(null)</code>) אחרי ששומרים את הבאה שלה ב-<code>nx</code>. מעקב בדוגמה: הקטנה 1 → 3 → 2, הגדולה 5 → 8 → 9, ואז מחברים את הזנב של הקטנה לראש של הגדולה. ריקה: שתיהן <code>null</code> ← מחזירה <code>null</code>. כולן גדולות: <code>sHead == null</code> ← מחזירה <code>bHead</code>. כולן קטנות: <code>sTail.SetNext(null)</code> ← אין בעיה. הסיבוכיות <code>O(n)</code>: כל חוליה מטופלת פעם אחת.</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב, שתי שאלות «מהי מטרת הפעולה», שאלת שגיאות, שאלת רשימת עצמים <code>Node&lt;Item&gt;</code> ושאלת סיבוכיות. כל השאלות חדשות ואינן מהשקפים של השיעור או מהמאגר.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

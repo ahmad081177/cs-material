@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — B26 אלגוריתמים על מחרוזות ועל מערכי מחרוזות</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← דף הבית</a>
+  <a class="back" href="../lessons/basics/b26-string-algorithms.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה מפתח תשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: אלגוריתמים על מחרוזות ועל מערכי מחרוזות</h1>
+    <div class="sub">שיעור B26 · שאלון 899371 · זמן מומלץ: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. אל תשתמשו בפעולות מוכנות לתווים (כמו <code>char.IsDigit</code>): בדקו את הטווח באמצעות השוואות.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">מה יודפס? <span class="lvl l1">קל</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>string s = "Code2Win";
+int a = 0, b = 0;
+for (int i = 0; i &lt; s.Length; i++)
+{
+    if (s[i] &gt;= 'A' &amp;&amp; s[i] &lt;= 'Z')
+        a++;
+    else if (s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z')
+        b++;
+}
+Console.WriteLine(a + " " + b);</pre>
+    <div>השלימו: מהו הערך של <code>a</code> ומהו הערך של <code>b</code> בסוף? ומה קורה לתו <code>'2'</code>?
+      <div class="lines"></div></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    אותיות גדולות: <code>C</code>, <code>W</code> ← <code>a = 2</code>. אותיות קטנות: <code>o d e i n</code> ← <code>b = 5</code>. התו <code>'2'</code> אינו מקיים אף תנאי ולכן אינו נספר. יודפס <code>2 5</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">ספירת תנועות <span class="lvl l1">קל</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה <code>CountVowels</code> שמקבלת מחרוזת של אותיות קטנות באנגלית, ומחזירה את מספר התנועות שבה (<code>a e i o u</code>).
+  <br><span class="note">דוגמאות: <code>CountVowels("education") ← 5</code> · <code>CountVowels("rhythm") ← 0</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int CountVowels(string s)
+{
+    int count = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        if ("aeiou".IndexOf(s[i]) != -1)
+            count++;
+    }
+    return count;
+}</pre>
+    <span class="note">הטריק: מחפשים את התו בתוך המחרוזת <code>"aeiou"</code>. אפשר גם לכתוב חמש השוואות עם <code>||</code>.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">ערכי ביטויים, אם <code>string s = "B7x";</code> <span class="lvl l1">קל</span> <span class="type">ביטויים</span></div>
+  <div class="two">
+    <div>(א) <code>s[1] - '0'</code><br>(ב) <code>s[0] &gt;= 'A' &amp;&amp; s[0] &lt;= 'Z'</code><br>(ג) <code>s.Substring(2, 1).ToUpper()</code></div>
+    <div>(ד) <code>s[0] + s[2]</code> <span class="note">(הקוד של <code>'B'</code> הוא 66, והקוד של <code>'x'</code> הוא 120)</span><br>(ה) <code>"" + s[0] + s[2]</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>7</code> (מספר שלם) · (ב) <code>True</code> · (ג) <code>"X"</code> · (ד) <code>186</code>: תו + תו = מספר שלם (66 + 120) · (ה) <code>"Bx"</code>: הביטוי מתחיל במחרוזת, ולכן כל <code>+</code> הוא שרשור.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">טבלת מעקב <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+  <div class="two">
+<pre>static string Mix(string a, string b)
+{
+    string res = "";
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] == b[i])
+            res = res + a[i];
+        else
+            res = res + "*";
+    }
+    return res;
+}</pre>
+    <div>
+      השלימו את הטבלה עבור <code>Mix("table", "cable")</code>, ואז כתבו מה מחזירה <code>Mix("abcd", "abdc")</code>.
+      <table class="tr"><tr><th>i</th><th>a[i]</th><th>b[i]</th><th>res</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td></tr>
+        <tr><td>1</td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td></tr></table>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>a[i]</th><th>b[i]</th><th>res</th></tr>
+      <tr><td>0</td><td>t</td><td>c</td><td>"*"</td></tr>
+      <tr><td>1</td><td>a</td><td>a</td><td>"*a"</td></tr>
+      <tr><td>2</td><td>b</td><td>b</td><td>"*ab"</td></tr>
+      <tr><td>3</td><td>l</td><td>l</td><td>"*abl"</td></tr>
+      <tr><td>4</td><td>e</td><td>e</td><td>"*able"</td></tr></table>
+    מחזירה <code>"*able"</code>. ו־<code>Mix("abcd", "abdc")</code> מחזירה <code>"ab**"</code>.
+    <span class="note">הפעולה משאירה את התווים השווים באותו מקום ומסתירה את השאר באמצעות <code>*</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="type">מטרת הפעולה</span></div>
+  <div class="two">
+<pre>static bool Foo(string s)
+{
+    if (s.Length % 2 != 0)
+        return false;
+    int h = s.Length / 2;
+    for (int i = 0; i &lt; h; i++)
+    {
+        if (s[i] != s[i + h])
+            return false;
+    }
+    return true;
+}</pre>
+    <div>(א) מה מחזירה <code>Foo("abcabc")</code>?<br>(ב) <code>Foo("abba")</code>?<br>(ג) <code>Foo("abcab")</code>?<br>(ד) מה הפעולה עושה? כתבו משפט אחד.</div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>h = 3</code>: <code>a=a, b=b, c=c</code> ← <code>True</code>. (ב) <code>h = 2</code>: <code>s[0]='a'</code> מול <code>s[2]='b'</code> ← <code>False</code>. (ג) האורך אי־זוגי ← <code>False</code>.
+    (ד) מחזירה <code>true</code> אם המחרוזת מורכבת מ<b>אותו חצי החוזר פעמיים</b> (החצי הראשון שווה לחצי השני), ואחרת <code>false</code>.
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">אות גדולה בתחילת כל מילה <span class="lvl l2">בינוני</span> <span class="type">כתיבה</span></div>
+  כתבו פעולה <code>TitleCase</code> שמקבלת מחרוזת של אותיות קטנות ומילים שביניהן רווח אחד, ומחזירה מחרוזת חדשה שבה האות הראשונה של כל מילה גדולה.
+  <br><span class="note">דוגמאות: <code>TitleCase("hello big world") ← "Hello Big World"</code> · <code>TitleCase("a b") ← "A B"</code>. רמז: <code>Substring(i, 1).ToUpper()</code>.</span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static string TitleCase(string s)
+{
+    string res = "";
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        string one = s.Substring(i, 1);
+        if (i == 0 || s[i - 1] == ' ')
+            res = res + one.ToUpper();
+        else
+            res = res + one;
+    }
+    return res;
+}</pre>
+    <span class="note">תחילת מילה = אינדקס 0, או תו שלפניו רווח. סדר התנאי חשוב: כש־<code>i == 0</code> לא בודקים את <code>s[i - 1]</code>.</span>
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מתחילות ומסתיימות באותה אות <span class="lvl l2">בינוני</span> <span class="type">מערך מחרוזות</span></div>
+  כתבו פעולה <code>CountSameEnds</code> שמקבלת מערך מחרוזות (כל מחרוזת אינה ריקה), ומחזירה את מספר המחרוזות שהתו הראשון בהן שווה לתו האחרון, <b>בלי להתחשב באותיות גדולות וקטנות</b>.
+  <br><span class="note">דוגמה: <code>{"Anna", "level", "sky", "Bob", "x"}</code> ← <code>4</code></span>
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static int CountSameEnds(string[] words)
+{
+    int count = 0;
+    for (int i = 0; i &lt; words.Length; i++)
+    {
+        string w = words[i].ToLower();
+        if (w[0] == w[w.Length - 1])
+            count++;
+    }
+    return count;
+}</pre>
+    <span class="note"><code>"Anna"</code> ו־<code>"Bob"</code> נספרות בזכות <code>ToLower()</code>, ו־<code>"x"</code> נספרת כי התו הראשון הוא התו האחרון. <code>"sky"</code> אינה נספרת.</span>
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">סיסמאות חזקות <span class="lvl l3">קשה</span> <span class="type">כתיבה: מחזירה string[]</span></div>
+  סיסמה היא <b>חזקה</b> אם אורכה 6 לפחות, ויש בה אות גדולה אחת לפחות, אות קטנה אחת לפחות, וספרה אחת לפחות.
+  (א) כתבו פעולה <code>IsStrong(string p)</code>. (ב) כתבו פעולה <code>StrongOnly(string[] list)</code> שמחזירה מערך <b>חדש</b> בגודל מדויק, ובו הסיסמאות החזקות בלבד ובאותו הסדר.
+  <br><span class="note">דוגמה: <code>{"abc123", "Abc123", "PASSWORD1", "Go2Win!", "aB3"}</code> ← <code>{"Abc123", "Go2Win!"}</code></span>
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool IsStrong(string p)
+{
+    if (p.Length &lt; 6)
+        return false;
+    bool up = false, low = false, dig = false;
+    for (int i = 0; i &lt; p.Length; i++)
+    {
+        char c = p[i];
+        if (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') up = true;
+        else if (c &gt;= 'a' &amp;&amp; c &lt;= 'z') low = true;
+        else if (c &gt;= '0' &amp;&amp; c &lt;= '9') dig = true;
+    }
+    return up &amp;&amp; low &amp;&amp; dig;
+}
+
+static string[] StrongOnly(string[] list)
+{
+    int count = 0;
+    for (int i = 0; i &lt; list.Length; i++)
+    {
+        if (IsStrong(list[i]))
+            count++;
+    }
+    string[] res = new string[count];
+    int k = 0;
+    for (int i = 0; i &lt; list.Length; i++)
+    {
+        if (IsStrong(list[i]))
+        {
+            res[k] = list[i];
+            k++;
+        }
+    }
+    return res;
+}</pre>
+    <span class="note"><code>"abc123"</code> בלי אות גדולה, <code>"PASSWORD1"</code> בלי אות קטנה, <code>"aB3"</code> קצרה. התוצאה היא מערך של שני תאים: <code>Abc123</code>, <code>Go2Win!</code>.</span>
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">האות השכיחה ביותר <span class="lvl l3">קשה</span> <span class="type">מערך ספירה</span></div>
+  כתבו פעולה <code>MostCommon</code> שמקבלת מחרוזת, ומחזירה (כתו <code>char</code> קטן) את האות האנגלית המופיעה יותר מכל האחרות, בלי להתחשב באותיות גדולות וקטנות. תווים שאינם אותיות אינם נספרים. בשוויון מוחזרת האות הקרובה יותר לתחילת האלפבית. הניחו שיש במחרוזת אות אחת לפחות.
+  <br><span class="note">דוגמאות: <code>MostCommon("banana") ← 'a'</code> · <code>MostCommon("Hello World") ← 'l'</code></span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static char MostCommon(string s)
+{
+    string t = s.ToLower();
+    int[] count = new int[26];
+    for (int i = 0; i &lt; t.Length; i++)
+    {
+        if (t[i] &gt;= 'a' &amp;&amp; t[i] &lt;= 'z')
+            count[t[i] - 'a']++;
+    }
+    int best = 0;
+    for (int k = 1; k &lt; 26; k++)
+    {
+        if (count[k] &gt; count[best])
+            best = k;
+    }
+    return (char)('a' + best);
+}</pre>
+    <span class="note">ההשוואה <code>&gt;</code> (ולא <code>&gt;=</code>) משאירה את האות המוקדמת יותר בשוויון. <code>(char)('a' + best)</code> ממירה את האינדקס לאות: 0 ← <code>'a'</code>, 11 ← <code>'l'</code>. ב־<code>"Hello World"</code>: <code>l</code> שלוש פעמים, <code>o</code> פעמיים.</span>
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">סיבוב מחרוזת <span class="lvl l4">אתגר</span> <span class="type">כתיבה</span></div>
+  המחרוזת <code>b</code> היא <b>סיבוב</b> של המחרוזת <code>a</code> אם אפשר לקבל אותה על ידי העברת מספר תווים מתחילת <code>a</code> לסופה (למשל <code>"cdeab"</code> הוא סיבוב של <code>"abcde"</code>). כתבו פעולה <code>IsRotation(a, b)</code> שמחזירה <code>true</code> אם <code>b</code> הוא סיבוב של <code>a</code>.
+  <br><span class="note">דוגמאות: <code>("abcde", "cdeab") ← true</code> · <code>("abcde", "abced") ← false</code> · <code>("aa", "aa") ← true</code> · <code>("abc", "abcabc") ← false</code></span>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>static bool IsRotation(string a, string b)
+{
+    if (a.Length != b.Length)
+        return false;
+    int n = a.Length;
+    for (int k = 0; k &lt; n; k++)       // try every shift k
+    {
+        bool ok = true;
+        for (int i = 0; i &lt; n &amp;&amp; ok; i++)
+        {
+            if (b[i] != a[(i + k) % n])
+                ok = false;
+        }
+        if (ok)
+            return true;
+    }
+    return n == 0;
+}</pre>
+    <span class="note">לכל הזזה <code>k</code> משווים <code>b[i]</code> ל־<code>a[(i + k) % n]</code> (ה־<code>%</code> מחזיר אותנו לתחילת <code>a</code>). <b>רעיון קצר יותר:</b> כל סיבוב של <code>a</code> מופיע בתוך <code>a + a</code>, ולכן מספיק:
+    <code>return a.Length == b.Length &amp;&amp; (a + a).IndexOf(b) != -1;</code> (ושתי הפעולות מחזירות אותן תוצאות לארבע הדוגמאות).</span>
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן שתי שאלות מעקב (1, 4), שאלה של «מה הפעולה עושה» (5), ושתי שאלות על פעולה על מערך מחרוזות (7, 8). כל השאלות חדשות ואינן משקפות שקפים מהשיעור.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

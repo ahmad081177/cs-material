@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../assets/langmap.js"></script><script src="../../assets/lang.js"></script>
+<title>שיעורי בית — D20 טיפוס ההפניה וטיפוס העצם</title>
+<!--
+  Homework sheet format (sample). Self-contained: no shared CSS/JS needed.
+  Standard per lesson: 10 items = 3 easy, 4 medium (exam-shaped), 2 hard, 1 challenge;
+  at least 2 trace items and 1 "what does the code do?"; all items original (not copied from the lesson slides).
+  Student view: answers hidden behind «إظهار الحل»; printing hides the answer key completely.
+  Teacher view: add ?teacher to the URL -> all answers open and they are printed (answer key).
+-->
+<style>
+  :root{--brand:#1f4e9c;--ok:#1b8a4b;--ok-soft:#e1f6ea;--line:#d5dbe5;--muted:#5b6575;--l1:#2e8b57;--l2:#c98a00;--l3:#c0392b;--l4:#7b3fa0}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f6;font-family:Heebo,"Segoe UI",Tahoma,Arial,sans-serif;color:#1d2330;line-height:1.55}
+  .page{max-width:820px;margin:24px auto;background:#fff;padding:32px 40px;border-radius:10px;box-shadow:0 2px 10px #0001}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:14px;gap:16px}
+  header h1{margin:0;font-size:24px;color:var(--brand)}
+  header .sub{color:var(--muted);font-size:14px}
+  .who{display:grid;grid-template-columns:auto 170px;gap:4px 8px;font-size:14px;white-space:nowrap}
+  .who span:nth-child(even){border-bottom:1px solid #999}
+  .legend{font-size:13px;color:var(--muted);margin:6px 0 14px}
+  .lvl{display:inline-block;color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .type{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--muted);vertical-align:middle}
+  ol.qs{padding:0;margin:0;list-style:none;counter-reset:q}
+  ol.qs>li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:10px 14px 12px;margin:0 0 12px;break-inside:avoid}
+  ol.qs>li>.qh{font-weight:700;margin-bottom:4px}
+  ol.qs>li>.qh::before{content:counter(q) ". ";color:var(--brand);font-size:18px}
+  code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed}
+  code{background:#f2f4f8;padding:0 4px;border-radius:4px;font-size:.92em}
+  pre{background:#f6f8fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;text-align:left;white-space:pre;overflow-x:auto}
+  .lines{height:var(--h,54px);background:repeating-linear-gradient(to bottom,transparent 0 26px,#c9ced8 26px 27px);margin-top:6px}
+  table.tr{border-collapse:collapse;margin:6px 0;font-size:14px;direction:ltr}
+  table.tr th,table.tr td{border:1px solid #9aa3b2;padding:3px 10px;min-width:54px;height:26px;text-align:center}
+  table.tr th{background:#f2f4f8}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  details.sol{margin-top:8px;border:2px dotted var(--ok);border-radius:8px;padding:4px 12px}
+  details.sol[open]{background:var(--ok-soft);border-style:dashed}
+  details.sol>summary{cursor:pointer;list-style:none;font-weight:800;color:var(--ok)}
+  details.sol>summary::-webkit-details-marker{display:none}
+  .btn{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+  details.sol[open] .btn{background:transparent;color:var(--ok);border:2px solid var(--ok)}
+  .note{font-size:13px;color:var(--muted)}
+  .toolbar{max-width:820px;margin:16px auto 0;display:flex;gap:8px;justify-content:flex-start}
+  .toolbar button{font:inherit;font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .toolbar a.back{font-size:14px;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:8px;padding:4px 12px;text-decoration:none}
+  .toolbar a.back:hover{background:var(--brand);color:#fff}
+  .toolbar button.on{background:var(--brand);color:#fff}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff}
+    .page{box-shadow:none;margin:0;padding:0;max-width:none}
+    .toolbar{display:none}
+    body:not(.teacher) details.sol{display:none}
+    body.teacher details.sol{display:block}
+    ol.qs>li{border-color:#bbb}
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a class="back" href="../index.html">← הדף הראשי</a>
+  <a class="back" href="../lessons/ds/d20-reference-types.html">← השיעור</a>
+  <button id="tch" title="פותח את כל הפתרונות, והדפסה מוציאה את מפתח התשובות">מצב מורה</button>
+  <button onclick="window.print()">הדפסה</button></div>
+<div class="page">
+<header>
+  <div>
+    <h1>שיעורי בית: טיפוס ההפניה וטיפוס העצם, המרה ו-<code>is</code></h1>
+    <div class="sub">שיעור D20 · שאלון 899271 · פרק שני · זמן מוצע: 45 דקות · 10 שאלות</div>
+  </div>
+  <div class="who"><span>שם:</span><span></span><span>כיתה:</span><span></span><span>תאריך:</span><span></span></div>
+</header>
+<p class="legend">רמה: <span class="lvl l1">קל</span> <span class="lvl l2">בינוני</span> <span class="lvl l3">קשה</span> <span class="lvl l4">אתגר</span> · כתבו את התשובות על הדף, ואז בדקו במחשב אם אפשר. המחלקות <code>Vehicle</code>, <code>Car</code>, <code>Truck</code>, <code>Garage</code> כמו בשיעור D20 (סיכום בשאלה 1). בתרשים ההיררכי: <code>Car ──▷ Vehicle</code> פירושו ש-<code>Car</code> יורשת מ-<code>Vehicle</code>.</p>
+
+<ol class="qs">
+
+<!-- 1 -->
+<li>
+  <div class="qh">טיפוס העצם, טיפוס ההפניה וערכי התכונות <span class="lvl l1">קל</span> <span class="type">מעקב: טבלת עצמים</span></div>
+  <div class="two">
+<pre>// Vehicle(string plate, int wheels)
+//   ToString: plate + " (" + wheels + " wheels)"
+// Car : Vehicle, Car(string plate, int seats) : base(plate, 4)
+//   GetSeats(); ToString: base + ", " + seats + " seats"
+// Truck : Vehicle, Truck(string plate, double load) : base(plate, 6)
+//   GetLoad();  ToString: base + ", load " + load
+// GetPlate() is in Vehicle
+
+Car c = new Car("C7", 5);
+Vehicle v1 = c;
+Vehicle v2 = new Truck("T3", 12);
+Vehicle v3 = new Vehicle("V9", 2);</pre>
+    <div>
+      (א) השלימו את הטבלה:
+      <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>ערכי התכונות</th></tr>
+        <tr><td>c</td><td></td><td></td><td></td></tr>
+        <tr><td>v1</td><td></td><td></td><td></td></tr>
+        <tr><td>v2</td><td></td><td></td><td></td></tr>
+        <tr><td>v3</td><td></td><td></td><td></td></tr></table>
+      (ב) כמה עצמים נוצרו? (ג) מה <code>Console.WriteLine(v1);</code> מדפיסה?
+      <div class="lines" style="--h:28px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>ההפניה</th><th>טיפוס ההפניה</th><th>טיפוס העצם</th><th>ערכי התכונות</th></tr>
+      <tr><td>c</td><td>Car</td><td>Car</td><td>plate=C7, wheels=4, seats=5</td></tr>
+      <tr><td>v1</td><td>Vehicle</td><td>Car</td><td>אותו עצם שנמצא ב-c</td></tr>
+      <tr><td>v2</td><td>Vehicle</td><td>Truck</td><td>plate=T3, wheels=6, load=12</td></tr>
+      <tr><td>v3</td><td>Vehicle</td><td>Vehicle</td><td>plate=V9, wheels=2</td></tr></table>
+    (ב) שלושה עצמים (<code>Vehicle v1 = c;</code> אינה יוצרת עצם, אלא הפניה שנייה לאותו עצם).
+    (ג) <code>C7 (4 wheels), 5 seats</code>: <code>ToString</code> היא פעולה <code>virtual</code> ולכן פועלת הגרסה של טיפוס העצם <code>Car</code>.
+  </details>
+</li>
+
+<!-- 2 -->
+<li>
+  <div class="qh">האופרטור <code>is</code> <span class="lvl l1">קל</span> <span class="type">ביטוי בוליאני</span></div>
+<pre>Vehicle v1 = new Car("C1", 5);
+Vehicle v2 = new Truck("T1", 10);
+Vehicle v3 = new Vehicle("V1", 2);
+Vehicle v4 = null;</pre>
+  <div class="two">
+    <div>(א) <code>v1 is Car</code><br>(ב) <code>v1 is Truck</code><br>(ג) <code>v2 is Vehicle</code></div>
+    <div>(ד) <code>v3 is Car</code><br>(ה) <code>v3 is Vehicle</code><br>(ו) <code>v4 is Vehicle</code></div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) <code>True</code> · (ב) <code>False</code> · (ג) <code>True</code> (המשאית היא רכב) · (ד) <code>False</code> (רכב רגיל אינו מכונית) · (ה) <code>True</code> · (ו) <code>False</code> (<code>null</code> אינו עצם).
+    <br><span class="note"><code>is</code> בודק את <b>טיפוס העצם</b> בזמן ריצה: ארבע ההפניות הן מטיפוס <code>Vehicle</code> והתשובות שונות.</span>
+  </details>
+</li>
+
+<!-- 3 -->
+<li>
+  <div class="qh">הקוד תקין או לא תקין? הסבירו <span class="lvl l1">קל</span> <span class="type">תקין / לא תקין</span></div>
+  נתון: <code>Vehicle v = new Car("C1", 5);</code> ו-<code>Truck t = new Truck("T1", 9);</code>. כל שורה נבדקת לבדה:
+  <div class="two">
+    <div>(א) <code>Vehicle w = t;</code><br>(ב) <code>Truck t2 = v;</code><br>(ג) <code>Console.WriteLine(v.GetPlate());</code></div>
+    <div>(ד) <code>Console.WriteLine(t.GetSeats());</code><br>(ה) <code>Car c = (Car)t;</code></div>
+  </div>
+  <div class="lines"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) תקין: המרה כלפי מעלה (כל משאית היא רכב).
+    (ב) לא תקין: שגיאת הידור. אי אפשר להשים <code>Vehicle</code> ל-<code>Truck</code> בלי המרה מפורשת (ואילו נכתב <code>(Truck)v</code> הוא היה עובר הידור ואז נזרקת <code>InvalidCastException</code> כי העצם <code>Car</code>).
+    (ג) תקין: <code>GetPlate</code> ב-<code>Vehicle</code>; מדפיס <code>C1</code>.
+    (ד) לא תקין: שגיאת הידור. אין ב-<code>Truck</code> פעולה <code>GetSeats</code>.
+    (ה) לא תקין: שגיאת הידור. <code>Car</code> ו-<code>Truck</code> ללא יחס ירושה ביניהן.
+  </details>
+</li>
+
+<!-- 4 -->
+<li>
+  <div class="qh">האם עובר הידור? האם רץ? מה מודפס? <span class="lvl l2">בינוני</span> <span class="type">מעקב</span></div>
+<pre>Vehicle a = new Truck("T5", 7);
+Vehicle b = new Car("C3", 2);
+Car c = new Car("C8", 6);</pre>
+  כל שורה נבדקת לבדה. השלימו את הטבלה (✓ / ✗, ואז הפלט או הסיבה):
+  <table class="tr"><tr><th>#</th><th>השורה</th><th>מתהדר?</th><th>רץ?</th><th>הפלט / הסיבה</th></tr>
+    <tr><td>1</td><td>Truck t = (Truck)a; Console.WriteLine(t.GetLoad());</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td>Car x = (Car)a;</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td>Console.WriteLine(b);</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td>Console.WriteLine(((Car)b).GetSeats() + c.GetSeats());</td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td>Vehicle d = c; Console.WriteLine(d.GetSeats());</td><td></td><td></td><td></td></tr>
+    <tr><td>6</td><td>Truck t = (Truck)c;</td><td></td><td></td><td></td></tr>
+    <tr><td>7</td><td>Console.WriteLine((Vehicle)c);</td><td></td><td></td><td></td></tr></table>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>#</th><th>מתהדר?</th><th>רץ?</th><th>הפלט / הסיבה</th></tr>
+      <tr><td>1</td><td>✓</td><td>✓</td><td>7</td></tr>
+      <tr><td>2</td><td>✓</td><td>✗</td><td>InvalidCastException: העצם Truck</td></tr>
+      <tr><td>3</td><td>✓</td><td>✓</td><td>C3 (4 wheels), 2 seats</td></tr>
+      <tr><td>4</td><td>✓</td><td>✓</td><td>8 (= 2 + 6)</td></tr>
+      <tr><td>5</td><td>✗</td><td>—</td><td>שגיאת הידור: טיפוס ההפניה Vehicle, ואין בו GetSeats</td></tr>
+      <tr><td>6</td><td>✗</td><td>—</td><td>שגיאת הידור: ל-Car ול-Truck אין יחס ירושה</td></tr>
+      <tr><td>7</td><td>✓</td><td>✓</td><td>C8 (4 wheels), 6 seats</td></tr></table>
+    <span class="note">שורה 7: המרה כלפי מעלה אינה משנה את העצם; <code>ToString</code> היא פעולה <code>virtual</code> ולכן פועלת הגרסה של <code>Car</code>.</span>
+  </details>
+</li>
+
+<!-- 5 -->
+<li>
+  <div class="qh">המשאיות במוסך <span class="lvl l2">בינוני</span> <span class="type">בסגנון הבחינה (שאלה 10 ב)</span></div>
+  במחלקה <code>Garage</code> יש התכונות <code>Vehicle[] arr</code> ו-<code>int count</code> (התאים <code>0</code> עד <code>count - 1</code> אינם <code>null</code>).
+  <br>(א) כתבו את הפעולה <code>Truck[] GetTrucks()</code> שמחזירה מערך חדש <b>שאורכו בדיוק</b> מספר המשאיות במוסך, ובו המשאיות לפי סדר הופעתן.
+  <br>(ב) תלמיד כתב בתוך הלולאה <code>res[k] = arr[i];</code>. מה קורה? ולמה?
+  <br>(ג) מה הפעולה מחזירה למוסך שיש בו לפי הסדר: <code>Car C1</code>, <code>Truck T1</code>, <code>Vehicle V1</code>, <code>Truck T2</code>?
+  <div class="lines" style="--h:189px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+<pre>public Truck[] GetTrucks()
+{
+    int n = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Truck)
+        {
+            n++;
+        }
+    }
+    Truck[] res = new Truck[n];
+    int k = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Truck)
+        {
+            res[k] = (Truck)arr[i];
+            k++;
+        }
+    }
+    return res;
+}</pre>
+    (ב) שגיאת הידור: טיפוס ההפניה <code>arr[i]</code> הוא <code>Vehicle</code>, ואי אפשר להשים אותו לתא מטיפוס <code>Truck</code> בלי המרה מפורשת.
+    (ג) מערך באורך 2: <code>[T1, T2]</code> (הפניות לאותם שני עצמים, לא עותקים).
+  </details>
+</li>
+
+<!-- 6 -->
+<li>
+  <div class="qh">אילו תרשימים אפשריים? <span class="lvl l2">בינוני</span> <span class="type">בסגנון הבחינה (שאלה 11 ב)</span></div>
+  בתוכנית המחלקות <code>A, B, C, D</code>. השורות הבאות ב-<code>Main</code> עוברות הידור ורצות:
+  <div class="two">
+<pre>B b1 = new D();
+A a1 = new B();
+A a2 = new C();</pre>
+    <table class="tr"><tr><th>התרשים</th><th>החיצים (מהיורשת אל הבסיס)</th></tr>
+      <tr><td>(1)</td><td>B ──▷ A, C ──▷ A, D ──▷ B</td></tr>
+      <tr><td>(2)</td><td>B ──▷ A, D ──▷ A, C ──▷ B</td></tr>
+      <tr><td>(3)</td><td>A ──▷ B, C ──▷ B, D ──▷ A</td></tr>
+      <tr><td>(4)</td><td>B ──▷ A, C ──▷ B, D ──▷ C</td></tr>
+      <tr><td>(5)</td><td>C ──▷ A, B ──▷ C, D ──▷ B</td></tr></table>
+  </div>
+  (א) לכל תרשים: האם הוא אפשרי? אם לא, ציינו את השורה שנכשלת.
+  <br>(ב) בסוף נוספה השורה <code>C c1 = (C)a1;</code> והיא גם עוברת הידור ורצה. האם התשובה שלכם ל-(א) משתנה? נמקו.
+  <div class="lines" style="--h:108px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    היחסים: <code>D ⊂ B</code>, <code>B ⊂ A</code>, <code>C ⊂ A</code>.
+    (1) אפשרי. (2) לא אפשרי: מ-<code>D</code> מגיעים רק ל-<code>A</code>, לא ל-<code>B</code> (שורה 1). (3) לא אפשרי: <code>B</code> מעל <code>A</code>, ונדרש ש-<code>B</code> תירש מ-<code>A</code> (שורה 2). (4) אפשרי: <code>D → C → B → A</code>. (5) אפשרי: <code>D → B → C → A</code>.
+    <br>(ב) כן. עובר הידור כי <code>C</code> יורשת מ-<code>A</code> (טיפוס ההפניה <code>a1</code>). רץ ← <b>העצם</b> ב-<code>a1</code> (שנוצר עם <code>new B()</code>) הוא <code>C</code> או יורש ממנה: <code>B ⊂ C</code>. ב-(1) וב-(4) אין <code>B</code> מגיעה אל <code>C</code> ← הם הפכו ללא אפשריים. נשאר רק (5) אפשרי.
+  </details>
+</li>
+
+<!-- 7 -->
+<li>
+  <div class="qh">מה הפעולה מחזירה? <span class="lvl l2">בינוני</span> <span class="type">מעקב + מהי מטרת הקוד</span></div>
+  <div class="two">
+<pre>// in class Garage
+public string Mystery()
+{
+    string s = "";
+    int total = 0;
+    for (int i = 0; i &lt; count; i++)
+    {
+        if (arr[i] is Car)
+        {
+            total += ((Car)arr[i]).GetSeats();
+        }
+        else if (arr[i] is Truck)
+        {
+            if (((Truck)arr[i]).GetLoad() &gt; 10)
+            {
+                s += arr[i].GetPlate() + " ";
+            }
+        }
+        else
+        {
+            total = total - 1;
+        }
+    }
+    return s + total;
+}</pre>
+    <div>
+      במוסך <code>count = 5</code>, לפי הסדר:<br>
+      <code>Car("C1", 5)</code>, <code>Truck("T1", 8)</code>, <code>Vehicle("V1", 2)</code>, <code>Car("C2", 3)</code>, <code>Truck("T2", 15)</code>.
+      <br>(א) השלימו את טבלת המעקב:
+      <table class="tr"><tr><th>i</th><th>טיפוס העצם</th><th>is Car</th><th>is Truck</th><th>total</th><th>s</th></tr>
+        <tr><td>0</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr></table>
+      (ב) מה הפעולה מחזירה? (ג) הסבירו במשפט אחד מה הפעולה עושה.
+      <div class="lines" style="--h:54px"></div>
+    </div>
+  </div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    <table class="tr"><tr><th>i</th><th>טיפוס העצם</th><th>is Car</th><th>is Truck</th><th>total</th><th>s</th></tr>
+      <tr><td>0</td><td>Car</td><td>True</td><td>—</td><td>5</td><td>""</td></tr>
+      <tr><td>1</td><td>Truck</td><td>False</td><td>True</td><td>5</td><td>"" (8 אינו גדול מ-10)</td></tr>
+      <tr><td>2</td><td>Vehicle</td><td>False</td><td>False</td><td>4</td><td>""</td></tr>
+      <tr><td>3</td><td>Car</td><td>True</td><td>—</td><td>7</td><td>""</td></tr>
+      <tr><td>4</td><td>Truck</td><td>False</td><td>True</td><td>7</td><td>"T2 "</td></tr></table>
+    (ב) <code>"T2 7"</code>.
+    (ג) מחזירה את לוחיות הרישוי של המשאיות שהמטען שלהן גדול מ-10, ואחריהן מספר שהוא סכום מושבי המכוניות פחות מספר הרכבים שאינם מכונית ואינם משאית.
+  </details>
+</li>
+
+<!-- 8 -->
+<li>
+  <div class="qh">תרשים אחד בלבד? <span class="lvl l3">קשה</span> <span class="type">היסק של התרשים ההיררכי</span></div>
+  בתוכנית ארבע מחלקות בלבד <code>A, B, C, D</code>. השורות הבאות עוברות הידור ורצות:
+<pre>B b1 = new D();
+A a1 = new C();
+A a2 = new B();
+C c1 = (C)a2;</pre>
+  (א) כתבו את כל היחסים שאנו מסיקים (בצורה <code>Y ⊂ X</code>), והראו מאיזו שורה הגיע כל יחס.
+  <br>(ב) ציירו את <b>כל</b> התרשימים ההיררכיים האפשריים, ונמקו למה אין אחרים.
+  <br>(ג) לכל שורה שמתווספת לבדה בסוף: האם עוברת הידור? האם רצה? &nbsp; (1) <code>D d1 = (D)a1;</code> &nbsp; (2) <code>C c2 = b1;</code>
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) שורה 1: <code>D ⊂ B</code>. שורה 2: <code>C ⊂ A</code>. שורה 3: <code>B ⊂ A</code>. שורה 4 רצה, והעצם ב-<code>a2</code> נוצר עם <code>new B()</code>: <code>B ⊂ C</code>.
+    <br>(ב) תרשים אחד בלבד:
+<pre>D ──▷ B ──▷ C ──▷ A</pre>
+    הנימוק: לכל מחלקה יש בסיס ישיר אחד, ולכן כל אבותיה של <code>B</code> נמצאים על קו אחד מעליה. <code>C</code> ו-<code>A</code> הן מאבותיה, ו-<code>C ⊂ A</code>, אם כן הסדר <code>B</code> ואז <code>C</code> ואז <code>A</code>, ו-<code>D</code> אינה יכולה להיות ביניהן כי היא מתחת ל-<code>B</code>. ונשארת <code>D</code> ישירות מתחת ל-<code>B</code> (אין מחלקה אחרת מתחת ל-<code>B</code>).
+    <br>(ג) (1) עובר הידור (<code>D</code> יורשת מ-<code>A</code>), אבל לא רץ: העצם ב-<code>a1</code> הוא <code>C</code> ולא <code>D</code> ← <code>InvalidCastException</code>.
+    (2) עובר הידור ורץ: <code>B</code> יורשת מ-<code>C</code>, ולכן זו המרה כלפי מעלה בלי כתיבת המרה.
+  </details>
+</li>
+
+<!-- 9 -->
+<li>
+  <div class="qh">חמישה ניסיונות לפעולה אחת <span class="lvl l3">קשה</span> <span class="type">תקין / לא תקין + מעקב</span></div>
+  במוסך <code>arr</code> שאורכו 5 ו-<code>count = 3</code>: <code>arr[0] = Car("C1", 5)</code>, <code>arr[1] = Truck("T1", 8)</code>, <code>arr[2] = Car("C2", 4)</code>, ושני התאים האחרונים <code>null</code>.
+  התלמידים כתבו את הפעולה <code>int Seats()</code> (סכום מושבי המכוניות) בחמש דרכים. גוף כל גרסה הוא <code>int sum = 0;</code> ואז הלולאה ואז <code>return sum;</code>:
+<pre>// (A)
+for (int i = 0; i &lt; count; i++)
+{
+    Car c = arr[i];
+    sum += c.GetSeats();
+}
+// (B)
+for (int i = 0; i &lt; count; i++)
+{
+    sum += ((Car)arr[i]).GetSeats();
+}
+// (C)
+for (int i = 0; i &lt; count; i++)
+{
+    if (arr[i] is Car)
+        sum += arr[i].GetSeats();
+}
+// (D)
+for (int i = 0; i &lt; arr.Length; i++)
+{
+    if (arr[i] is Car)
+        sum += ((Car)arr[i]).GetSeats();
+}
+// (E)
+for (int i = 0; i &lt; arr.Length; i++)
+{
+    if (!(arr[i] is Truck))
+        sum += ((Car)arr[i]).GetSeats();
+}</pre>
+  לכל גרסה: האם הקוד תקין (עובר הידור)? אם עבר הידור: מה היא מחזירה, או איזו חריגה מתרחשת ובאיזה ערך של <code>i</code>?
+  <div class="lines" style="--h:135px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (A) לא תקין: שגיאת הידור ב-<code>Car c = arr[i];</code> (חסרה המרה מפורשת).<br>
+    (B) תקין. <code>i = 0</code>: <code>sum = 5</code>. <code>i = 1</code>: העצם <code>Truck</code> ← <code>InvalidCastException</code>.<br>
+    (C) לא תקין: שגיאת הידור. טיפוס ההפניה <code>arr[i]</code> הוא <code>Vehicle</code>, ואין בו <code>GetSeats</code>; בדיקת <code>is</code> אינה משנה את טיפוס ההפניה.<br>
+    (D) תקין, ורץ עד סוף המערך: <code>null is Car</code> נותן <code>False</code>, ולכן אין שגיאה בשני התאים הריקים. מחזירה <code>9</code>. (זו הגרסה הנכונה; עדיף לולאה עד <code>count</code>.)<br>
+    (E) תקין. <code>i = 0</code>: 5; <code>i = 1</code>: משאית, כלום; <code>i = 2</code>: 9; <code>i = 3</code>: <code>null is Truck</code> שקר, ולכן התנאי מתקיים, ו-<code>(Car)null</code> מצליח ונותן <code>null</code>, ואז <code>.GetSeats()</code> על <code>null</code> ← <code>NullReferenceException</code>.
+  </details>
+</li>
+
+<!-- 10 -->
+<li>
+  <div class="qh">צרו שאלה עם תשובה אחת <span class="lvl l4">אתגר</span> <span class="type">היסק הפוך</span></div>
+  בתוכנית ארבע מחלקות <code>A, B, C, D</code>, והתרשים האמיתי:
+<pre>B ──▷ A      C ──▷ A      D ──▷ C</pre>
+  (א) הוכיחו שאין קבוצת שורות מהסוג <code>X x = new Y();</code> או <code>X x = (X)r;</code> (שעוברות הידור ורצות) שהופכת את התרשים הזה ל<b>יחיד</b> האפשרי. (רמז: מצאו תרשים אחר שבו כל היחסים הנכונים בתרשים הזה נכונים.)
+  <br>(ב) עכשיו מותר גם שורות <code>Console.WriteLine(x is T);</code> עם הפלט שלהן. כתבו את המספר הקטן ביותר של שורות (עם הפלט) שהופך את התרשים שלמעלה ליחיד האפשרי, ונמקו.
+  <div class="lines" style="--h:162px"></div>
+  <details class="sol"><summary><span class="btn">הצגת הפתרון</span></summary>
+    (א) כל שורה שעוברת הידור ורצה נותנת לנו רק יחס «<code>Y</code> יורשת מ-<code>X</code>». היחסים הנכונים בתרשים הם <code>B ⊂ A</code>, <code>C ⊂ A</code>, <code>D ⊂ C</code>, <code>D ⊂ A</code>. כולם נכונים גם בתרשים <code>B ──▷ D ──▷ C ──▷ A</code> (וב-<code>C ──▷ B ──▷ A</code> עם <code>D ──▷ C</code>). לכן, לא משנה אילו שורות מהסוג הזה נכתוב, נשאר תרשים אחר אפשרי.
+    <br>(ב) צריך מידע «שלילי», ו-<code>is</code> שמדפיס <code>False</code> נותן אותו:
+<pre>A a1 = new B();
+A a2 = new C();
+C c1 = new D();
+Console.WriteLine(a1 is C);   // False
+Console.WriteLine(a2 is B);   // False</pre>
+    היחסים: <code>B ⊂ A</code>, <code>C ⊂ A</code>, <code>D ⊂ C</code>, ו-<code>B</code> אינה יורשת מ-<code>C</code>, ו-<code>C</code> אינה יורשת מ-<code>B</code>.
+    <code>A</code> בראש (כל בסיס שלה יוצר מעגל). הבסיס הישיר של <code>C</code>: <code>A</code> (לא <code>B</code>, ולא <code>D</code> כי <code>D</code> מתחתיה). הבסיס של <code>B</code>: <code>A</code> (אילו היה <code>C</code> או <code>D</code> הייתה <code>B</code> יורשת מ-<code>C</code>). הבסיס של <code>D</code>: <code>C</code> (אילו היה <code>B</code> היה צריך ש-<code>B</code> תירש מ-<code>C</code>). תרשים אחד בלבד.
+  </details>
+</li>
+
+</ol>
+<p class="note">סיכום הדף: 3 קל · 4 בינוני · 2 קשה · 1 אתגר — מהן 3 שאלות מעקב (1 טבלת «טיפוס העצם / טיפוס ההפניה / ערכי התכונות», 4, 7), שתי שאלות «הקוד תקין או לא תקין?» (3, 9), שאלת «מה הפעולה עושה?», שאלת כתיבה בסגנון שאלה 10 ב, ושתי שאלות היסק בסגנון שאלה 11 ב. אין כאן מעקב אחר בחירה בין פעולות בעלות אותו שם (זה ב-D21). כל השאלות חדשות ואינן מהשקפים של השיעור. «המרה מפורשת / כלפי מעלה / כלפי מטה» הם מונחים לימודיים ואינם מופיעים כמילים בבחינה.</p>
+</div>
+
+<script>
+(function () {
+  var teacher = new URLSearchParams(location.search).has('teacher');
+  var btn = document.getElementById('tch');
+  function apply() {
+    document.body.classList.toggle('teacher', teacher);
+    btn.classList.toggle('on', teacher);
+    document.querySelectorAll('details.sol').forEach(function (d) { d.open = teacher; });
+  }
+  document.querySelectorAll('details.sol').forEach(function (d) {
+    var b = d.querySelector('.btn');
+    d.addEventListener('toggle', function () { b.textContent = d.open ? 'הסתרת הפתרון' : 'הצגת הפתרון'; });
+  });
+  btn.addEventListener('click', function () { teacher = !teacher; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

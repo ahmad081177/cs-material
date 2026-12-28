@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>החוליה Node וההפניות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="10">
+<meta name="lesson:id" content="D10">
+<meta name="lesson:unit" content="ds-4">
+<meta name="lesson:summary" content="מההתחלה: מהו מבנה נתונים ומהי שרשרת חוליות, בונים בעצמנו את המחלקה IntNode ואז עוברים ל־Node&lt;T&gt;. הפניה (reference): איך בונים שרשרת חוליות ידנית, קוראים אותה ומשנים אותה באמצעות GetNext/SetNext, ומה משמעות null, שני שמות לחוליה אחת ואובדן הפניה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>החוליה <span class="en">Node</span> וההפניות</h1>
+  <div class="sub">שרשרת חוליות שכל אחת מהן מצביעה על הבאה <span class="en">Node&lt;T&gt;</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D10</span></div>
+</section>
+
+<!-- 2 DATA STRUCTURE -->
+<section class="slide enrich">
+  <h2>מהו <span class="term">מבנה נתונים<span class="en">data structure</span></span>? <span class="tag">העשרה</span></h2>
+  <p>מבנה נתונים הוא דרך לארגן <b>אוסף</b> של נתונים בתוכנית, שמאפשרת לנו לשמור יותר מאיבר אחד ולבצע עליהם פעולות: הוספה, מחיקה, חיפוש, סריקה…</p>
+  <div class="ltr"><div data-array="8,3,5,1,6" data-name="arr"></div></div>
+  <ul>
+    <li class="fragment">המערך שאנו מכירים הוא מבנה נתונים. וכך גם <code class="i">Stack&lt;T&gt;</code> ו־<code class="i">Queue&lt;T&gt;</code> מהשיעורים הקודמים.</li>
+    <li class="fragment">איך בוחרים? לפי <b>המשימה</b>: לכל מבנה יתרונות וחסרונות.</li>
+  </ul>
+  <div class="cols fragment">
+    <div class="callout ok"><b class="h">יתרונות המערך</b>גישה ישירה לכל איבר באמצעות האינדקס: <code class="i">arr[3]</code>.</div>
+    <div class="callout bad"><b class="h">חסרונות המערך</b>מספר האיברים קבוע ונקבע מראש, והוספה או מחיקה באמצע מסובכות.</div>
+  </div>
+</section>
+
+<!-- 3 HOOK -->
+<section class="slide">
+  <h2>בעיית המערך</h2>
+  <div class="ltr"><div data-array="3,5,7,0,0" data-name="a" data-tags="2:last"></div></div>
+  <ul>
+    <li class="fragment">גודלו קבוע: אם התמלא אי אפשר להוסיף איבר.</li>
+    <li class="fragment">כדי להכניס איבר באמצע מזיזים את כל מה שאחריו תא אחר תא.</li>
+    <li class="fragment">דורש שטח רציף בזיכרון.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>נשים כל איבר ב«קופסה» נפרדת (<b>חוליה</b>), ובכל קופסה איבר אחד + <b>הפניה</b> לקופסה הבאה. מוסיפים קופסה חדשה בשינוי של כמה הפניות בלבד. זו <b>שרשרת החוליות</b>.</div>
+</section>
+
+<!-- 4 CHAIN IDEA -->
+<section class="slide">
+  <h2>מהי <span class="term">שרשרת חוליות<span class="en">chain of nodes</span></span>?</h2>
+  <p>מבנה נתונים <b>דינמי</b>: מוסיפים לו איברים כל פעם שצריך, ולא קובעים את מספרם מראש.</p>
+  <div class="center"><div data-list="13>15>17" data-name="lst"></div></div>
+  <ul>
+    <li class="fragment">בכל <span class="term">חוליה<span class="en">Node</span></span> יש שני דברים: <b>ערך</b> + <span class="term">הפניה<span class="en">reference</span></span> לחוליה הבאה (החץ).</li>
+    <li class="fragment">ההפניה של החוליה <b>האחרונה</b> היא <code class="i">null</code>: «אין חוליה אחריי».</li>
+    <li class="fragment">השרשרת מזוהה לפי הפניה ל<b>חוליה הראשונה</b> שלה (כאן <code class="i">lst</code>). מהראשונה מגיעים לכל החוליות בהליכה על החיצים.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">שימו לב</b>כל חוליה «יודעת» את הערך שלה ויודעת רק את הבאה. אין אינדקסים ואין תאים רצופים כמו במערך.</div>
+</section>
+
+<!-- 5 INSERT IDEA -->
+<section class="slide enrich">
+  <h2>הכנסת חוליה באמצע = שינוי של שני חיצים <span class="tag">העשרה</span></h2>
+  <p>לפני: רוצים להכניס את הערך <code class="i">7</code> בין <code class="i">15</code> ל־<code class="i">17</code>.</p>
+  <div class="center"><div data-list="13>15>17" data-name="lst"></div></div>
+  <ol>
+    <li class="fragment">יוצרים חוליה חדשה בעלת הערך 7, והחץ שלה מצביע על החוליה 17.</li>
+    <li class="fragment">משנים את החץ של החוליה 15 כך שיצביע על החוליה החדשה.</li>
+  </ol>
+  <div class="cols fragment">
+    <div class="center"><div data-list="13>15>7>17" data-name="lst" data-hl="2"></div></div>
+    <div class="callout ok"><b class="h">אחרי: בלי הזזה</b>החוליות 13 ו־15 ו־17 נשארו במקומן; רק שני חיצים השתנו. (ומחיקה מהאמצע? נראה בהמשך.)</div>
+  </div>
+</section>
+
+<!-- 6 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הסבר רעיון שרשרת החוליות וציורה, והשוואתה למערך.</li>
+    <li class="fragment">בניית המחלקה <code class="i">IntNode</code> בעצמנו: שתי תכונות פרטיות, שתי פעולות בונות, ופעולות <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+    <li class="fragment">הסבר ההבדל בין משתנה שמחזיק <b>ערך</b> למשתנה שמחזיק <b>הפניה</b>, והבנת <code class="i">null</code> ושני השמות לחוליה אחת.</li>
+    <li class="fragment">שימוש במחלקה המוכנה <code class="i">Node&lt;T&gt;</code> לבניית שרשרת ידנית בכמה דרכים, וציורה אחרי כל הוראה.</li>
+    <li class="fragment">קריאת השרשרת ושינויה, והימנעות מ<b>אובדן הפניה</b>.</li>
+  </ul>
+</section>
+
+<!-- 7 SECTION -->
+<section class="slide section"><div class="num">1</div><h2>בונים את המחלקה <span class="en">IntNode</span> בעצמנו</h2></section>
+
+<!-- 8 FIELDS -->
+<section class="slide">
+  <h2>שלב 1: שתי התכונות הפרטיות</h2>
+  <div class="cols">
+    <pre class="code" data-walk="3|4" data-caps="value: הערך המאוחסן בחוליה (מספר שלם, ולכן IntNode)|next: הפניה לחוליה הבאה, וטיפוסה IntNode, כלומר המחלקה עצמה!">
+class IntNode
+{
+    private int value;
+    private IntNode next;
+}
+    </pre>
+    <div class="center">
+      <div class="viz ltr"><div class="box"><small>value</small>13</div><div class="box"><small>next</small>●</div><span class="big">→</span></div>
+      <div class="small muted">חוליה אחת = שתי תיבות: ערך + חץ לבאה</div>
+      <div class="small fragment">התכונות <code class="i">private</code> (הכמסה, כמו ב־B20): ניגשים אליהן רק דרך הפעולות.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מחלקה שתכונתה מטיפוס המחלקה עצמה?</b>כן! <code class="i">next</code> אינו מכיל חוליה שלמה בתוכו, אלא <b>הפניה</b> (חץ) לחוליה אחרת, או <code class="i">null</code>. לכן שום דבר לא חוזר בלי סוף.</div>
+  <div class="src">מחומר המורה: «בניית המחלקה IntNode»</div>
+</section>
+
+<!-- 9 CONSTRUCTORS -->
+<section class="slide">
+  <h2>שלב 2: שתי הפעולות הבונות</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="1-5|6-10" data-caps="ערך והפניה:החוליה החדשה מצביעה על next שהועבר|ערך בלבד: אין באה (next = null)">
+public IntNode(int value, IntNode next)
+{
+    this.value = value;
+    this.next = next;
+}
+public IntNode(int value)
+{
+    this.value = value;
+    this.next = null;
+}
+    </pre>
+    <div class="center">
+      <div class="fragment ltr"><code class="i">new IntNode(15)</code><div data-list="15" data-name="n"></div></div>
+      <div class="fragment ltr"><code class="i">new IntNode(13, n)</code><div data-list="13>15" data-name="m"></div></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">קיצור</b>השנייה יכולה לקרוא לראשונה עם <code class="i">this(...)</code> (כמו ב־B21): <code class="i">public IntNode(int value) : this(value, null) { }</code></div>
+</section>
+
+<!-- 10 GET SET -->
+<section class="slide">
+  <h2>שלב 3: פעולות הקריאה והכתיבה <span class="en">Get/Set</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+public int GetValue()
+{
+    return value;
+}
+public IntNode GetNext()
+{
+    return next;
+}
+    </pre>
+    <pre class="code sm">
+public void SetValue(int value)
+{
+    this.value = value;
+}
+public void SetNext(IntNode next)
+{
+    this.next = next;
+}
+    </pre>
+  </div>
+  <ul>
+    <li class="fragment">פעולת Get ופעולת Set לכל תכונה, כמו בכל מחלקה שבנינו.</li>
+    <li class="fragment"><code class="i">GetNext()</code> מחזירה <b>הפניה</b> לחוליה הבאה עצמה (לא עותק), או <code class="i">null</code>.</li>
+    <li class="fragment"><code class="i">SetNext(next)</code> משנה את החץ: היא הפעולה ש<b>מחברת</b> את החוליות.</li>
+  </ul>
+</section>
+
+<!-- 11 HASNEXT TOSTRING -->
+<section class="slide enrich">
+  <h2>שלב 4: <span class="en">HasNext</span> ו־<span class="en">ToString</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-4|5-8" data-caps="true אם לחוליה יש באה, ו־false אם next הוא null|הערך, אחריו החץ, אחריו מחרוזת הבאה (וכך עד הסוף)">
+public bool HasNext()
+{
+    return next != null;
+}
+public override string ToString()
+{
+    return value + " --&gt; " + next;
+}
+    </pre>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">HasNext()</code> היא שאלה: «האם אחריי יש חוליה?». משתמשים בה הרבה לפני <code class="i">GetNext()</code>.</li>
+        <li class="fragment"><code class="i">ToString()</code> מחזירה תיאור של החוליה כמחרוזת; ו־<code class="i">Console.WriteLine(node)</code> קורא לה אוטומטית.</li>
+        <li class="fragment">מפני ש־<code class="i">next</code> היא גם <code class="i">IntNode</code>, <code class="i">+ next</code> קורא ל־<code class="i">ToString()</code> של הבאה, וכן הלאה. ו־<code class="i">null</code> הופך למחרוזת ריקה.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">סיימנו!</b>המחלקה שלמה: שתי תכונות פרטיות, שתי פעולות בונות, 5 פעולות ו־<code class="i">ToString</code>.</div>
+  <div class="src">מחומר המורה: «הממשק המלא של המחלקה IntNode»</div>
+</section>
+
+<!-- 12 FIRST USE -->
+<section class="slide enrich">
+  <h2>שימוש ראשון: חוליה אחת <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4" data-caps="נוצרת חוליה: value = 13, next = null, ו־head מחזיק הפניה אליה|הערך המאוחסן|האם יש לה באה? לא|ToString: הערך, החץ ואז כלום">
+IntNode head = new IntNode(13);
+Console.WriteLine(head.GetValue());
+Console.WriteLine(head.HasNext());
+Console.WriteLine(head);
+      </pre>
+      <div class="out fragment">13
+False
+13 --&gt; </div>
+    </div>
+    <div class="center fragment">
+      <div data-list="13" data-name="head"></div>
+      <div class="small">בזיכרון: המשתנה <code class="i">head</code> מחזיק חץ לחוליה, וחץ החוליה <code class="i">null</code>.</div>
+    </div>
+  </div>
+  <div class="src">מחומר המורה: «דוגמאות לשימוש במחלקה הזו» — התוצאות הורצו</div>
+</section>
+
+<!-- 13 LINK 13-15 -->
+<section class="slide enrich">
+  <h2>חיבור חוליה שנייה 13 ← 15 בשלוש דרכים <span class="tag">העשרה</span></h2>
+  <div class="center"><div data-list="13>15" data-name="head" data-tags="1:pos"></div></div>
+  <div class="cols">
+    <div>
+      <div class="small">1) שתי חוליות, ואז <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+IntNode head = new IntNode(13);
+IntNode pos = new IntNode(15);
+head.SetNext(pos);
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="small">2) יצירה בתוך <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+IntNode head = new IntNode(13);
+head.SetNext(new IntNode(15));
+      </pre>
+    </div>
+  </div>
+  <div class="fragment">
+    <div class="small">3) בפעולה הבונה בעלת שני הפרמטרים:</div>
+    <pre class="code xs">IntNode head = new IntNode(13, new IntNode(15));</pre>
+  </div>
+  <p class="small fragment">אחרי כל דרך <code class="i">Console.WriteLine(head);</code> מדפיס (שלושתן הורצו): <code class="i">13 --&gt; 15 --&gt; </code> — והמשתנה <code class="i">pos</code> קיים רק בדרך 1.</p>
+  <div class="src">מחומר המורה: «דוגמה 2»</div>
+</section>
+
+<!-- 14 SECTION -->
+<section class="slide section"><div class="num">2</div><h2>הפניה: מה המשתנה מחזיק?</h2></section>
+
+<!-- 15 VALUE VS REF -->
+<section class="slide enrich">
+  <h2>משתנה שמחזיק ערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code" data-walk="1|2|3|4" data-caps="a תיבה ובה 5|b מעתיק את הערך 5 לתיבה שנייה|משנים רק את b|a לא השתנה: הודפס 5 7">
+int a = 5;
+int b = a;
+b = 7;
+Console.WriteLine(a + " " + b);
+      </pre>
+      <div class="out fragment">5 7</div>
+    </div>
+    <div class="center fragment">
+      <div class="viz"><div class="box"><small>a</small>5</div><div class="box"><small>b</small>7</div></div>
+      <div class="muted small">שתי תיבות עצמאיות</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הטיפוסים הפשוטים</b><code class="i">int, double, char, bool</code>: המשתנה מחזיק את הערך עצמו, וההשמה <b>מעתיקה</b> אותו.</div>
+</section>
+
+<!-- 16 REF -->
+<section class="slide">
+  <h2>משתנה שמחזיק הפניה</h2>
+  <pre class="code" data-walk="1" data-caps="new יוצר חוליה חדשה בזיכרון, והמשתנה p מחזיק הפניה אליה (כתובתה)">
+IntNode p = new IntNode(5);
+  </pre>
+  <div class="center fragment"><div data-list="5" data-name="p"></div><div class="small">החץ מ־<code class="i">p</code> הוא ההפניה. והחוליה כוללת: הערך 5 + הפניה לבאה (כאן <code class="i">null</code>).</div></div>
+  <div class="callout fragment"><b class="h">כמו ב־B15 וב־B20</b>מערכים ועצמים (והחוליה בכללם) מאוחסנים במקום אחד, והמשתנה מחזיק <b>הפניה</b> אליו. לא אומרים «מצביע»: זו מילה של מערכים (index).</div>
+</section>
+
+<!-- 17 ALIAS -->
+<section class="slide">
+  <h2>שני שמות לחוליה אחת</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="1|2|3|4" data-caps="חוליה בעלת הערך 5, ו־p מצביע עליה|q מעתיק את ההפניה:אין חוליה חדשה|משנים את הערך דרך q|p רואה את השינוי: 9 9 True">
+IntNode p = new IntNode(5);
+IntNode q = p;
+q.SetValue(9);
+Console.WriteLine(p.GetValue() + " " + q.GetValue() + " " + (p == q));
+      </pre>
+      <div class="out fragment">9 9 True</div>
+    </div>
+    <div class="center fragment">
+      <div class="viz ltr"><div class="box"><small>p</small>●</div><div class="box"><small>q</small>●</div></div>
+      <div class="ltr"><div data-list="9" data-name="p,q" data-hl="0"></div></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b><code class="i">p == q</code> שואל: האם אלה אותה הפניה (אותה חוליה)? ולא: האם שני הערכים שווים. חוליה חדשה <code class="i">IntNode r = new IntNode(9)</code> בעלת הערך 9 נותנת <code class="i">p == r</code> ← <code class="i">False</code> (הורצה).</div>
+</section>
+
+<!-- 18 NULL -->
+<section class="slide">
+  <h2><code class="i">null</code>: הפניה שאינה מצביעה על דבר</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2" data-caps="p לא מצביע על אף חוליה|אין חוליה שאפשר לשאול: שגיאת זמן ריצה">
+IntNode p = null;
+Console.WriteLine(p.GetValue());
+    </pre>
+    <div class="center">
+      <div class="viz ltr"><div class="box"><small>p</small>null</div></div>
+      <div class="out fragment">NullReferenceException</div>
+    </div>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">null</code> פירושו «אין חוליה». משתמשים בו לסוף השרשרת, ולשרשרת <b>ריקה</b>.</li>
+    <li class="fragment">כל קריאה לפעולה דרך <code class="i">null</code> זורקת <code class="i">NullReferenceException</code> (הורצה).</li>
+    <li class="fragment">הבדיקה הבטוחה: <code class="i">if (p != null)</code> לפני כל <code class="i">p.GetValue()</code>.</li>
+  </ul>
+</section>
+
+<!-- 19 SECTION -->
+<section class="slide section"><div class="num">3</div><h2>מ־<span class="en">IntNode</span> ל־<span class="en">Node&lt;T&gt;</span></h2></section>
+
+<!-- 20 GENERIC -->
+<section class="slide">
+  <h2>אותה מחלקה עם טיפוס גנרי <code class="i">T</code></h2>
+  <div class="cols">
+    <pre class="code xs">
+class IntNode
+{
+    private int value;
+    private IntNode next;
+    public int GetValue() ...
+}
+    </pre>
+    <pre class="code xs fragment">
+class Node&lt;T&gt;
+{
+    private T value;
+    private Node&lt;T&gt; next;
+    public T GetValue() ...
+}
+    </pre>
+  </div>
+  <ul>
+    <li class="fragment">כמו ב־<code class="i">Stack&lt;T&gt;</code>: <code class="i">T</code> היא טיפוס הערך, ובוחרים אותו ביצירה: <code class="i">Node&lt;int&gt;</code> או <code class="i">Node&lt;string&gt;</code>.</li>
+    <li class="fragment"><code class="i">Node&lt;int&gt;</code> היא בדיוק <code class="i">IntNode</code> שבנינו.</li>
+    <li class="fragment"><code class="i">Node&lt;T&gt;</code> <b>מוכנה</b> ב־Unit4 (<code class="i">using Unit4.CollectionsLib;</code>), לא כותבים אותה; והיא זו שבבחינה.</li>
+  </ul>
+  <div class="callout fragment ltr"><code class="i">IntNode head = new IntNode(13);</code> &nbsp;⇔&nbsp; <code class="i">Node&lt;int&gt; head = new Node&lt;int&gt;(13);</code></div>
+  <div class="src">מחומר המורה: סעיף <code class="i">IntNode vs Node&lt;T&gt;</code></div>
+</section>
+
+<!-- 21 ANATOMY -->
+<section class="slide enrich">
+  <h2>פעולות <span class="en">Node&lt;T&gt;</span>: ערך + הפניה <span class="tag">העשרה</span></h2>
+  <div class="center"><div data-list="3>5>7" data-name="lst"></div></div>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>מה היא עושה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">GetValue()</code></td><td>מחזירה את הערך המאוחסן בחוליה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">GetNext()</code></td><td>מחזירה <b>הפניה</b> לחוליה הבאה (או <code class="i">null</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">SetValue(v)</code> / <code class="i">SetNext(n)</code></td><td>משנה את הערך / משנה את ההפניה לבאה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">HasNext()</code></td><td><code class="i">true</code> אם <code class="i">GetNext() != null</code></td></tr>
+  </table>
+</section>
+
+<!-- 11 CONSTRUCTORS -->
+<section class="slide enrich">
+  <h2>שתי הפעולות הבונות והטיפוס הגנרי <span class="tag">העשרה</span></h2>
+  <pre class="code sm" data-walk="1|2|3-4" data-caps="חוליה בלי באה: next = null|חוליה שמצביעה על חוליה קיימת|החוליה גנרית (generic): טיפוס הערך בין הסוגריים <> ">
+Node&lt;int&gt; n = new Node&lt;int&gt;(7);
+Node&lt;int&gt; m = new Node&lt;int&gt;(5, n);
+Node&lt;string&gt; w = new Node&lt;string&gt;("ali", new Node&lt;string&gt;("sara"));
+Console.WriteLine(w.GetValue() + " " + w.GetNext().GetValue());
+  </pre>
+  <div class="cols">
+    <div class="center fragment"><div data-list="5>7" data-name="m"></div></div>
+    <div class="center fragment"><div data-list="ali>sara" data-name="w"></div><div class="out">ali sara</div></div>
+  </div>
+  <p class="small fragment">ב־<code class="i">Node&lt;T&gt;</code> האות <code class="i">T</code> היא טיפוס הערך, וטיפוס שתי החוליות באותה שרשרת זהה.</p>
+</section>
+
+<!-- 12 BUILD BACKWARD -->
+<section class="slide">
+  <h2>בונים שרשרת 3 ← 5 ← 7 בידיים</h2>
+  <div class="cols wide-r">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="מתחילים מהאחרונה: אין לה באה|חוליה 5 מצביעה על חוליה 7|חוליה 3 מצביעה על חוליה 5|והשם lst מחזיק הפניה לראשונה">
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(7);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(5, n3);
+Node&lt;int&gt; n1 = new Node&lt;int&gt;(3, n2);
+Node&lt;int&gt; lst = n1;
+    </pre>
+    <div class="center">
+      <div class="fragment ltr"><div data-list="7" data-name="n3"></div></div>
+      <div class="fragment ltr"><div data-list="5>7" data-name="n2"></div></div>
+      <div class="fragment ltr"><div data-list="3>5>7" data-name="n1"></div></div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">כלל</b>בונים <b>מהאחרונה לראשונה</b> כי הפעולה הבונה צריכה הפניה לחוליה <i>קיימת</i>. השרשרת מזוהה לפי הפניה ל<b>חוליה הראשונה</b> שלה.</div>
+</section>
+
+<!-- 13 OTHER WAYS -->
+<section class="slide enrich">
+  <h2>שתי דרכים נוספות לבניית אותה שרשרת <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div class="small">1) בביטוי אחד:</div>
+      <pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3,
+    new Node&lt;int&gt;(5,
+        new Node&lt;int&gt;(7)));
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="small">2) מהראשונה עם <code class="i">SetNext</code>:</div>
+      <pre class="code xs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3);
+lst.SetNext(new Node&lt;int&gt;(5));
+lst.GetNext().SetNext(new Node&lt;int&gt;(7));
+      </pre>
+    </div>
+  </div>
+  <div class="center fragment"><div data-list="3>5>7" data-name="lst"></div></div>
+  <p class="small fragment">שלושתן נותנות אותה שרשרת (הורצו והודפסו בסריקה שלהן: <code class="i">3&gt;5&gt;7</code>). בדרך 2 מתקדמים עם <code class="i">GetNext()</code> לחוליה האחרונה הנוכחית ואז משנים את ההפניה שלה עם <code class="i">SetNext</code>.</p>
+</section>
+
+
+<!-- NEW:B -->
+<!-- B EX1 -->
+<section class="slide enrich">
+  <h2>תרגול 1: כתבו את ההוראות <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l1">קל</span></h2>
+  <div class="cols">
+    <ol class="small">
+      <li>בנו את השרשרת <code class="i">13&gt;15&gt;17</code> בביטוי אחד (<code class="i">lst</code>).</li>
+      <li class="fragment">הכניסו את החוליה <code class="i">7</code> <b>בין</b> 15 ל־17.</li>
+      <li class="fragment">הוסיפו את החוליה <code class="i">20</code> ב<b>תחילת</b> השרשרת (ועדכנו את <code class="i">lst</code>).</li>
+      <li class="fragment">שנו את ערך החוליה <b>האחרונה</b> ל־<code class="i">0</code> (בלי לולאה).</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(13,
+    new Node&lt;int&gt;(15, new Node&lt;int&gt;(17)));
+Node&lt;int&gt; second = lst.GetNext();
+second.SetNext(new Node&lt;int&gt;(7, second.GetNext()));
+// 13&gt;15&gt;7&gt;17
+lst = new Node&lt;int&gt;(20, lst);
+// 20&gt;13&gt;15&gt;7&gt;17
+lst.GetNext().GetNext().GetNext().GetNext().SetValue(0);
+// 20&gt;13&gt;15&gt;7&gt;0
+</pre>
+<p class="small">הכנסה באמצע: <b>החדשה לוקחת קודם את הבאה</b>. הכנסה בתחילה: החדשה נוצרת ומצביעה על הישנה ואז <code class="i">lst</code> עוברת אליה. כל השורות הורצו.</p>
+</details>
+  </div>
+  <div class="src">בסגנון חומר המורה «שרשרת חוליות Node» — התוצאות הורצו</div>
+</section>
+<!-- /NEW:B -->
+
+<!-- 14 READ -->
+<section class="slide">
+  <h2>קריאה בשרשרת <span class="en">GetNext()</span></h2>
+  <div class="center"><div data-list="3>5>7" data-name="lst"></div></div>
+  <table class="cmp">
+    <tr><th>הביטוי</th><th>החוליה שמגיעים אליה</th><th>הפלט</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetValue()</code></td><td>הראשונה</td><td class="ltr">3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetValue()</code></td><td>השנייה</td><td class="ltr">5</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().GetValue()</code></td><td>השלישית</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().HasNext()</code></td><td>השלישית: האם יש לה באה?</td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst.GetNext().GetNext().GetNext()</code></td><td>אחרי האחרונה</td><td class="ltr">null</td></tr>
+  </table>
+  <p class="small fragment">(כולן הורצו.) כל <code class="i">GetNext()</code> נוסף מתקדם חוליה אחת.</p>
+</section>
+
+<!-- 15 BEYOND -->
+<section class="slide enrich">
+  <h2>הטעות המפורסמת: «חריגה» מהחוליה האחרונה <span class="tag">העשרה</span></h2>
+  <pre class="code sm" data-walk="1|2" data-caps="GetNext() של האחרונה מחזירה null: אין כאן שגיאה|ואז GetValue() על null: שגיאת זמן ריצה">
+Node&lt;int&gt; x = lst.GetNext().GetNext().GetNext();
+Console.WriteLine(x.GetValue());
+  </pre>
+  <div class="out fragment">NullReferenceException</div>
+  <div class="callout bad fragment"><b class="h">הכלל</b>לפני כל <code class="i">GetNext()</code> שאלו: האם החוליה הזו קיימת? והאם יש לה באה? הביטוי <code class="i">p.GetNext().GetValue()</code> מניח ש־<code class="i">p.HasNext()</code> תקינה.</div>
+</section>
+
+<!-- 16 SECTION -->
+<section class="slide section"><div class="num">4</div><h2>ניווט ושינוי</h2></section>
+
+<!-- 17 WALK -->
+<section class="slide">
+  <h2>ההפניה הנעה:<code class="i">p = p.GetNext()</code></h2>
+  <pre class="code sm">
+Node&lt;int&gt; p = lst;
+p = p.GetNext();
+p = p.GetNext();
+p = p.GetNext();
+  </pre>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">p = lst</div><div data-list="3>5>7" data-name="lst" data-tags="0:p"></div></div>
+    <div class="center fragment"><div class="small">p = p.GetNext()</div><div data-list="3>5>7" data-name="lst" data-tags="1:p"></div></div>
+  </div>
+  <div class="cols ltr">
+    <div class="center fragment"><div class="small">p = p.GetNext()</div><div data-list="3>5>7" data-name="lst" data-tags="2:p"></div></div>
+    <div class="center fragment"><div class="small">p = p.GetNext()  (p == null)</div><div data-list="3>5>7" data-name="lst" data-tags="3:p"></div></div>
+  </div>
+</section>
+
+<!-- 18 SETVALUE -->
+<section class="slide enrich">
+  <h2>שינוי ערך באמצע <span class="tag">העשרה</span></h2>
+  <pre class="code sm">lst.GetNext().SetValue(9);</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">לפני</div><div data-list="3>5>7" data-name="lst" data-hl="1"></div></div>
+    <div class="center fragment"><div class="small">אחרי (הורצה: 3&gt;9&gt;7)</div><div data-list="3>9>7" data-name="lst" data-hl="1"></div></div>
+  </div>
+  <p class="fragment small">שימו לב שאף אחת מההפניות לא השתנתה: שינינו רק את ה<b>ערך</b> בתוך החוליה.</p>
+</section>
+
+<!-- 19 SETNEXT SKIP -->
+<section class="slide enrich">
+  <h2>שינוי הפניה: דילוג על חוליה <span class="tag">העשרה</span></h2>
+  <pre class="code sm">lst.SetNext(lst.GetNext().GetNext());</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">לפני</div><div data-list="3>5>7" data-name="lst"></div></div>
+    <div class="center fragment"><div class="small">אחרי: החוליה הראשונה מצביעה על השלישית</div><div data-list="3>7" data-name="lst"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">מחיקה!</b>אף אחד כבר לא מצביע על חוליה 5 ולכן היא יצאה מהשרשרת (מתעלמים ממנה; מנגנון ניקוי הזיכרון האוטומטי מטפל בה). זה הבסיס ל<b>מחיקת</b> חוליה, ונשלוט בו ב־D11. (הורצה: <code class="i">3&gt;7</code>.)</div>
+</section>
+
+<!-- 20 LOST -->
+<section class="slide enrich">
+  <h2>סכנה: אובדן הפניה <span class="tag">העשרה</span></h2>
+  <pre class="code sm">lst.SetNext(null);</pre>
+  <div class="cols ltr">
+    <div class="center"><div class="small">לפני</div><div data-list="1>2>3" data-name="lst"></div></div>
+    <div class="center fragment"><div class="small">אחרי</div><div data-list="1" data-name="lst"></div></div>
+  </div>
+  <div class="callout bad fragment"><b class="h">החוליות 2 ו־3 אבדו</b>ההפניה היחידה אליהן הייתה בתוך החוליה הראשונה, וכתבנו עליה. <b>לפני שמשנים הפניה, שמרו במשתנה את מה שהיא מצביעה עליו</b> אם תצטרכו אותו.</div>
+</section>
+
+<!-- 21 INSERT AFTER -->
+<section class="slide">
+  <h2>הכנסת חוליה: הסדר חשוב</h2>
+  <p class="small">רוצים להכניס <code class="i">2</code> בין 1 ל־3. החוליה החדשה <code class="i">nn</code>:</p>
+  <div class="cols c3 ltr">
+    <div class="center"><div class="small">התחלה</div><div data-list="1>3" data-name="lst"></div><div data-list="2" data-name="nn"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">nn.SetNext(lst.GetNext())</code></div><div data-list="1>3" data-name="lst"></div><div data-list="2>3" data-name="nn"></div></div>
+    <div class="center fragment"><div class="small"><code class="i">lst.SetNext(nn)</code></div><div data-list="1>2>3" data-name="lst"></div><div class="small ok">1&gt;2&gt;3 (הורצה)</div></div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">אילו הפכנו את הסדר</b><code class="i">lst.SetNext(nn)</code> קודם ואז <code class="i">nn.SetNext(lst.GetNext())</code>: ההפניה ל־3 אבדה ו־<code class="i">nn</code> מצביעה על עצמה, שרשרת מעגלית אינסופית (הסריקה שלה לא הסתיימה כשניסינו).</div>
+</section>
+
+<!-- NEW:C -->
+<!-- C EX2 PREDICT -->
+<section class="slide enrich">
+  <h2>תרגול 2: מה יודפס? (שני שמות לחוליה) <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols c3">
+    <div><pre class="code xxs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1,
+  new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = a.GetNext();
+b.SetValue(b.GetValue() * 10);
+Console.WriteLine(
+    a.GetNext().GetValue());
+</pre><div class="out fragment">20</div>
+      <p class="small fragment"><code class="i">b</code> היא החוליה השנייה עצמה.</p></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; a = new Node&lt;int&gt;(5);
+Node&lt;int&gt; b = new Node&lt;int&gt;(5);
+Node&lt;int&gt; c = a;
+Console.WriteLine(a == b);
+Console.WriteLine(a == c);
+bool same = a.GetValue()
+    == b.GetValue();
+Console.WriteLine(same);
+</pre><div class="out fragment">False
+True
+True</div>
+      <p class="small fragment"><code class="i">==</code> על חוליות משווה <b>הפניות</b> (אותה חוליה?) ולא ערכים.</p></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; x = new Node&lt;int&gt;(4,
+    new Node&lt;int&gt;(6));
+Node&lt;int&gt; y = x.GetNext();
+y.SetNext(x);
+Console.WriteLine(
+    x.GetNext().GetNext().GetValue());
+</pre><div class="out fragment">4</div>
+      <p class="small fragment">השרשרת <b>מעגלית</b>: אין <code class="i">null</code> בסופה!</p></div>
+  </div>
+  <div class="src">בסגנון חומר המורה «שרשרת חוליות Node» — התוצאות הורצו</div>
+</section>
+<!-- /NEW:C -->
+
+<!-- NEW:D -->
+<!-- D EX3 EXCEPTIONS -->
+<section class="slide enrich">
+  <h2>תרגול 3: מה הפלט? חריגה או לא? <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l1">קל</span></h2>
+  <table class="cmp">
+    <tr><th>הקוד</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Node&lt;int&gt; n = new Node&lt;int&gt;(3); n.GetNext().GetValue();</code></td><td class="ltr">NullReferenceException</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Node&lt;int&gt; n = null; n.HasNext();</code></td><td class="ltr">NullReferenceException</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n.GetNext().HasNext();</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n = n.GetNext().GetNext(); n == null</code></td><td class="ltr">True (אין חריגה: <code class="i">n</code> רק הפכה ל־<code class="i">null</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n = (1&gt;2); n.GetNext().GetNext().GetValue();</code></td><td class="ltr">NullReferenceException</td></tr>
+  </table>
+  <div class="callout warn fragment small"><b class="h">הכלל</b>חריגה מתרחשת כש<b>קוראים לפעולה על <code class="i">null</code></b>; אבל החזקת <code class="i">null</code> אינה גורמת לדבר. (הורצה. <code class="i">(1&gt;2)</code> = השרשרת <code class="i">1&gt;2</code>.)</div>
+</section>
+<!-- /NEW:D -->
+
+<!-- NEW:E -->
+<!-- E EX4 DRAW -->
+<section class="slide enrich">
+  <h2>תרגול 4: ציירו את השרשרת <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div><pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(3,
+  new Node&lt;int&gt;(6, new Node&lt;int&gt;(9)));
+Node&lt;int&gt; p = lst.GetNext();
+p.SetValue(p.GetValue() + lst.GetValue());
+lst.SetNext(p.GetNext());
+p.SetNext(null);
+</pre><details class="sol"><summary>פתרון</summary>
+<div class="small">מה מייצגים <code class="i">lst</code> ו־<code class="i">p</code>?</div><div class="ltr"><div data-list="3>9" data-name="lst"></div></div><div class="ltr"><div data-list="9" data-name="p"></div></div><p class="small"><code class="i">SetValue</code> הופכת את השנייה ל־9; <code class="i">lst.SetNext</code> מדלגת עליה; <code class="i">p.SetNext(null)</code> מנתקת אותה: <code class="i">p</code> חוליה בודדת מחוץ לשרשרת.</p>
+</details></div>
+    <div><pre class="code xxs">
+Node&lt;int&gt; lst = new Node&lt;int&gt;(1,
+                  new Node&lt;int&gt;(5));
+Node&lt;int&gt; q = lst;
+q.SetNext(new Node&lt;int&gt;(3, q.GetNext()));
+q = q.GetNext();
+q.SetNext(new Node&lt;int&gt;(4, q.GetNext()));
+</pre><details class="sol"><summary>פתרון</summary>
+<div class="small">אחרי ההכנסה הראשונה, ואז אחרי ההכנסה השנייה:</div><div class="ltr"><div data-list="1>3>5" data-name="lst" data-tags="0:q"></div></div><div class="ltr"><div data-list="1>3>4>5" data-name="lst" data-tags="1:q"></div></div><p class="small">בכל הכנסה: החדשה לוקחת קודם את הבאה. (הורצה.)</p>
+</details></div>
+  </div>
+</section>
+<!-- /NEW:E -->
+
+<!-- NEW:F -->
+<!-- F EX5 WRITE -->
+<section class="slide enrich">
+  <h2>תרגול 5: כתבו בלי לולאה <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">השרשרת <code class="i">lst</code> היא <code class="i">4&gt;8&gt;15&gt;16</code> (4 חוליות). כתבו:</p>
+  <div class="cols wide-r">
+    <ol class="small">
+      <li class="fragment">הוראות שמחליפות בין <b>ערכי</b> הראשונה והאחרונה ← <code class="i">16&gt;8&gt;15&gt;4</code>.</li>
+      <li class="fragment">ביטוי שמחזיר את סכום ערכי שלוש החוליות הראשונות.</li>
+      <li class="fragment">הוראה שמוחקת את החוליה <b>השלישית</b> ← <code class="i">4&gt;8&gt;16</code>.</li>
+      <li class="fragment">הוראה שמוסיפה חוליה <code class="i">23</code> ב<b>סוף</b> ← <code class="i">4&gt;8&gt;15&gt;16&gt;23</code>.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xxs">
+// 1
+int t = lst.GetValue();
+Node&lt;int&gt; last = lst.GetNext().GetNext().GetNext();
+lst.SetValue(last.GetValue());
+last.SetValue(t);
+// 2  (= 27)
+lst.GetValue() + lst.GetNext().GetValue()
+    + lst.GetNext().GetNext().GetValue()
+// 3
+lst.GetNext().SetNext(lst.GetNext().GetNext().GetNext());
+// 4
+lst.GetNext().GetNext().GetNext().SetNext(new Node&lt;int&gt;(23));
+</pre><p class="small">כל סעיף הורץ על עותק חדש של השרשרת. ב־(1) צריך משתנה עזר <code class="i">t</code> כמו בהחלפה בין שני משתנים.</p>
+</details>
+  </div>
+</section>
+<!-- /NEW:F -->
+
+<!-- NEW:G -->
+<!-- G EX6 BUGS -->
+<section class="slide enrich">
+  <h2>תרגול 6: מצאו את הטעות <span class="tag">העשרה</span> <span class="tag">תרגול</span> <span class="lvl l1">קל</span></h2>
+  <table class="cmp">
+    <tr><th>הנדרש</th><th>הקוד</th><th>מה קורה בפועל</th></tr>
+    <tr class="fragment"><td>הכנסת 7 אחרי חוליה 2 ב־<code class="i">2&gt;9</code></td><td class="ltr"><code class="i">lst.SetNext(new Node&lt;int&gt;(7));</code></td><td class="ltr">2&gt;7 — 9 אבדה!</td></tr>
+    <tr class="fragment"><td>מחיקת השנייה מ־<code class="i">1&gt;2&gt;3</code></td><td class="ltr"><code class="i">lst.SetNext(lst.GetNext());</code></td><td class="ltr">1&gt;2&gt;3 — דבר לא השתנה</td></tr>
+    <tr class="fragment"><td>«העתקת» הראשונה ואז איפוסה</td><td class="ltr"><code class="i">Node&lt;int&gt; n = lst; n.SetValue(0);</code></td><td class="ltr">ערך <code class="i">lst</code> הראשונה הפך ל־0</td></tr>
+  </table>
+  <div class="cols">
+    <div class="callout ok fragment small"><b class="h">התיקון של 1 ו־2</b>(1) <code class="i">lst.SetNext(new Node&lt;int&gt;(7, lst.GetNext()))</code> ← <code class="i">2&gt;7&gt;9</code>. (2) <code class="i">lst.SetNext(lst.GetNext().GetNext())</code> ← <code class="i">1&gt;3</code>.</div>
+    <div class="callout warn fragment small"><b class="h">3</b>אין העתקה בהשמה: <code class="i">n = lst</code> הופכת את השמות לחוליה אחת. העתק דורש <code class="i">new Node&lt;int&gt;(lst.GetValue())</code>.</div>
+  </div>
+</section>
+<!-- /NEW:G -->
+
+<!-- 22 ARRAY VS LIST -->
+<section class="slide enrich">
+  <h2>מערך או שרשרת חוליות? <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th></th><th>המערך</th><th>שרשרת החוליות</th></tr>
+    <tr class="fragment"><td>הגודל</td><td>קבוע</td><td>גדל וקטן</td></tr>
+    <tr class="fragment"><td>גישה לאיבר מספר <code class="i">i</code></td><td class="ltr"><code class="i">a[i]</code> ישירות</td><td>הולכים מהראשונה חוליה אחר חוליה</td></tr>
+    <tr class="fragment"><td>הכנסה/מחיקה באמצע</td><td>הזזת איברים</td><td>שינוי הפניה אחת או שתיים</td></tr>
+    <tr class="fragment"><td>האיבר האחרון</td><td class="ltr"><code class="i">a[a.Length-1]</code></td><td>הולכים עד האחרונה</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">אין אינדקס index</b>בשרשרת אין <code class="i">lst[2]</code>. הגישה היחידה: ההפניה הראשונה ואז <code class="i">GetNext()</code>.</div>
+</section>
+
+<!-- 23 QUIZ -->
+<section class="slide">
+  <h2>בוחן קצר 1 <span class="lvl l1">קל</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; x = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2));
+Node&lt;int&gt; y = x;
+y = y.GetNext();
+y.SetValue(8);
+  </pre>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה מדפיס <code class="i">x.GetValue()</code> ?</div>
+    <button class="opt ltr">8</button><button class="opt ltr">1</button><button class="opt ltr">2</button>
+    <div class="why callout ok">ההשמה <code class="i">y = y.GetNext()</code> הזיזה את <code class="i">y</code> לחוליה השנייה בלי לשנות את <code class="i">x</code>. אחר כך שינינו את ערך השנייה: השרשרת <code class="i">1&gt;8</code>, ו־<code class="i">x.GetValue()</code> = 1 (הורצה).</div>
+  </div>
+</section>
+
+<!-- 24 QUIZ 2 -->
+<section class="slide enrich">
+  <h2>חידון קצר 2 <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; x = new Node&lt;int&gt;(1, new Node&lt;int&gt;(2));
+Node&lt;int&gt; y = x;
+y.SetValue(8);
+y = new Node&lt;int&gt;(0);
+  </pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">איזו שרשרת <code class="i">x</code> מחזיק עכשיו?</div>
+    <button class="opt ltr">1&gt;2</button><button class="opt ltr">0</button><button class="opt ltr">8&gt;2</button>
+    <div class="why callout ok"><code class="i">y.SetValue(8)</code> שינה את החוליה המשותפת. אחר כך <code class="i">y = new ...</code> הפנה את <code class="i">y</code> לחוליה חדשה ו־<code class="i">x</code> נשאר על <code class="i">8&gt;2</code> (הורצה).</div>
+  </div>
+</section>
+
+<!-- NEW:H -->
+<!-- H QUIZ3 -->
+<section class="slide enrich">
+  <h2>חידון קצר 3 <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <pre class="code sm">
+Node&lt;int&gt; a = new Node&lt;int&gt;(1,
+    new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; b = a.GetNext();
+a.SetNext(b.GetNext());
+Console.WriteLine(b.GetNext().GetValue());
+</pre>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה מדפיס הקוד?</div>
+    <button class="opt ltr">2</button><button class="opt ltr">NullReferenceException</button><button class="opt ltr">3</button>
+    <div class="why callout ok">שורה 4 גרמה ל־<code class="i">a</code> לדלג על חוליה 2 (השרשרת הפכה ל־<code class="i">1&gt;3</code>) אבל <code class="i">b</code> עדיין מצביעה על חוליה 2, והבאה שלה לא השתנתה: 3 (הורצה).</div>
+  </div>
+</section>
+<!-- /NEW:H -->
+
+<!-- 25 MISTAKES -->
+<section class="slide enrich">
+  <h2>שגיאות נפוצות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה / הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">p.GetNext().GetValue()</code> והאחרונה</td><td>חריגה <code class="i">NullReferenceException</code>. בדקו <code class="i">HasNext()</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">q = p</code> «להעתקת» החוליה</td><td>שם שני לחוליה אחת, לא העתק</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">p.GetValue() == q.GetValue()</code> במקום <code class="i">p == q</code></td><td>שני ערכים שווים אינם אומרים חוליה אחת</td></tr>
+    <tr class="fragment"><td>שינוי <code class="i">SetNext</code> לפני ששמרו את הבאה</td><td>אובדן שאר השרשרת</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">lst = lst.GetNext()</code> בלי לשמור את הראשונה</td><td>אין דרך חזרה: הראשונה אבדה</td></tr>
+    <tr class="fragment"><td>כתיבת <code class="i">lst[0]</code> או <code class="i">lst.Length</code></td><td>אין; רק פעולות החוליה</td></tr>
+  </table>
+</section>
+
+<!-- 26 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">ציור</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ציירו את שתי השרשראות שמתחילות ב־<code class="i">lst</code> וב־<code class="i">n3</code> אחרי ביצוע הקוד, וכתבו את ערכי חוליותיהן.</p>
+  <div class="cols">
+    <pre class="code xs">
+Node&lt;int&gt; n1 = new Node&lt;int&gt;(4);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(7, n1);
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(2, n2);
+Node&lt;int&gt; lst = n3;
+n1.SetValue(n2.GetValue() + lst.GetValue());
+lst = lst.GetNext();
+lst.SetNext(new Node&lt;int&gt;(5, n1));
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">לפני שורה 5 השרשרת <code class="i">2&gt;7&gt;4</code>. אחריה <code class="i">n1</code> ערכה 9 (7 + 2). אחרי שורה 6 <code class="i">lst</code> על 7.</p>
+      <div class="ltr"><div data-list="7>5>9" data-name="lst"></div></div>
+      <div class="ltr"><div data-list="2>7>5>9" data-name="n3"></div></div>
+    </details>
+  </div>
+  <div class="src">בסגנון: ציור השרשרת לפני ואחרי שינוי ההפניות, כמו בשאלון 899271 (קיץ 2025 שאלה 1, קיץ 2026 שאלה 2) — התוצאות הורצו</div>
+</section>
+
+<!-- 27 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה מדפיס הקוד? ציירו את השרשרת אחרי כל הוראה.</p>
+  <div class="cols">
+    <pre class="code xs">
+Node&lt;int&gt; p = new Node&lt;int&gt;(1,
+    new Node&lt;int&gt;(2, new Node&lt;int&gt;(3)));
+Node&lt;int&gt; q = p.GetNext();
+q.SetValue(q.GetValue() * 10);
+p.SetNext(q.GetNext());
+Console.WriteLine(p.GetNext().GetValue() + " "
+    + q.GetValue() + " " + q.HasNext());
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="ltr"><div data-list="1>2>3" data-name="p" data-tags="1:q"></div></div>
+      <div class="ltr"><div data-list="1>20>3" data-name="p" data-tags="1:q"></div></div>
+      <div class="ltr"><div data-list="1>3" data-name="p"></div></div>
+      <p class="small"><code class="i">q</code> נשארה על חוליה 20 הנפרדת (<code class="i">20&gt;3</code>) ולכן מודפס: <b class="en">3 20 True</b></p>
+    </details>
+  </div>
+  <div class="src">בסגנון: מעקב אחר הפניות בשרשרת כמו בשאלון 899271 (קיץ 2025 שאלה 1) — התוצאה הורצה</div>
+</section>
+
+<!-- 28 EXAM 3 -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">העשרה</span> <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small"><code class="i">lst</code> מצביעה על שרשרת של 3 חוליות <code class="i">1&gt;2&gt;3</code>. כתבו הוראות (בלי ליצור חוליות חדשות ובלי <code class="i">SetValue</code>) שגורמות ל־<code class="i">lst</code> להצביע על <code class="i">3&gt;2&gt;1</code>.</p>
+  <div class="cols">
+    <div class="center"><div class="ltr"><div data-list="1>2>3" data-name="lst"></div></div><div class="small">←</div><div class="ltr"><div data-list="3>2>1" data-name="lst"></div></div></div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+Node&lt;int&gt; b = lst.GetNext();
+Node&lt;int&gt; c = b.GetNext();
+c.SetNext(b);
+b.SetNext(lst);
+lst.SetNext(null);
+lst = c;
+      </pre>
+      <p class="small">שומרים קודם את השנייה והשלישית (סכנת אובדן!), הופכים כל הפניה, חותכים את ההפניה הישנה של הראשונה, ולבסוף מזיזים את <code class="i">lst</code>. (הורצה: <code class="i">3&gt;2&gt;1</code>.)</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: כתיבת הוראות ששונות הפניות של שרשרת, כמו בשאלון 899271 (קיץ 2026 שאלה 2)</div>
+</section>
+
+<!-- NEW:I -->
+<!-- I EXAM4 -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">העשרה</span> <span class="tag">מציור להוראות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">השרשרת <code class="i">lst</code> לפני הביצוע ואחריו כמו בציור. כתבו הוראות שעוברות בהן מהמצב הראשון לשני <b>בלי ליצור חוליות</b> ובלי <code class="i">SetValue</code>, ואז ציירו את השרשרת אחרי כל הוראה.</p>
+  <div class="cols">
+    <div class="center"><div class="small">לפני</div><div class="ltr"><div data-list="6>2>9>1" data-name="lst"></div></div><div class="small">אחרי</div><div class="ltr"><div data-list="6>9>1>2" data-name="lst"></div></div></div>
+    <details class="sol"><summary>פתרון</summary>
+<pre class="code xs">
+Node&lt;int&gt; sec = lst.GetNext();
+Node&lt;int&gt; last = sec.GetNext().GetNext();
+lst.SetNext(sec.GetNext());
+last.SetNext(sec);
+sec.SetNext(null);
+</pre><p class="small">שומרים קודם את השנייה <code class="i">sec</code> ואת האחרונה <code class="i">last</code> לפני ששינינו הפניה כלשהי. אחרי שורה 3: <code class="i">6&gt;9&gt;1</code>. אחרי שורה 4: 2 הפכה אחרי 1 אבל עדיין מצביעה על 9 (מעגל!). שורה 5 חותכת אותה והשרשרת מסתיימת ב־<code class="i">null</code>. התוצאה <code class="i">6&gt;9&gt;1&gt;2</code> (הורצה).</p>
+</details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 2 (שינוי הפניות של שרשרת נתונה בציור לפני/אחרי)</div>
+</section>
+<!-- /NEW:I -->
+
+<!-- 29 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>משתנה של עצם/חוליה מחזיק <b>הפניה</b>; ההשמה מעתיקה את ההפניה ולא את החוליה, ו־<code class="i">==</code> משווה את שתי ההפניות.</li>
+    <li>החוליה <code class="i">Node&lt;T&gt;</code>: ערך + הפניה לבאה. הפעולות: <code class="i">GetValue, GetNext, SetValue, SetNext, HasNext</code>.</li>
+    <li>השרשרת מזוהה לפי הפניה לחוליה הראשונה שלה, ומסתיימת ב־<code class="i">null</code>. בונים אותה מהאחרונה לראשונה.</li>
+    <li><code class="i">GetNext()</code> על <code class="i">null</code>/<code class="i">GetValue()</code> על <code class="i">null</code> ← <code class="i">NullReferenceException</code>.</li>
+    <li>לפני שינוי הפניה שמרו את מה שהיא מצביעה עליו; ובהכנסה התחילו בהפניה של החוליה החדשה.</li>
+  </ul>
+</section>
+
+<!-- 30 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> בנו את השרשרת <code class="i">10&gt;20&gt;30&gt;40</code> בשלוש הדרכים וציירו.</li>
+    <li><span class="lvl l1">קל</span> כתבו ביטוי שמחזיר את ערך החוליה השלישית מ־<code class="i">lst</code>, ואחר שמחזיר <code class="i">HasNext()</code> של הרביעית.</li>
+    <li><span class="lvl l1">קל</span> כתבו הוראה אחת שמוחקת את החוליה <b>השלישית</b> מ־<code class="i">10&gt;20&gt;30&gt;40</code>.</li>
+    <li><span class="lvl l2">בינוני</span> על <code class="i">1&gt;3</code> הכניסו חוליה 2 באמצע ואז חוליה 4 בסוף. ציירו אחרי כל הוראה.</li>
+    <li><span class="lvl l2">בינוני</span> מה מדפיס <code class="i">Node&lt;int&gt; a = new Node&lt;int&gt;(1); Node&lt;int&gt; b = a; b.SetNext(new Node&lt;int&gt;(2)); Console.WriteLine(a.HasNext());</code> ולמה?</li>
+    <li><span class="lvl l3">קשה</span> <code class="i">lst</code> = <code class="i">1&gt;2&gt;3&gt;4</code>. החליפו בין הראשונה לשנייה <b>בשינוי הפניות בלבד</b> ← <code class="i">2&gt;1&gt;3&gt;4</code>.</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 31 HW SOL -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (מקוצר)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// 2
+lst.GetNext().GetNext().GetValue()
+lst.GetNext().GetNext().GetNext().HasNext()
+// 3 (remove the third node)
+lst.GetNext().SetNext(
+    lst.GetNext().GetNext().GetNext());
+// 6 (swap first two nodes)
+Node&lt;int&gt; second = lst.GetNext();
+lst.SetNext(second.GetNext());
+second.SetNext(lst);
+lst = second;
+    </pre>
+    <div class="callout ok small"><b class="h">תשובות</b>5) מדפיס <b class="en">True</b>: <code class="i">b</code> ו־<code class="i">a</code> הם שני שמות לאותה חוליה ולכן הוספת באה דרך <code class="i">b</code> נראית דרך <code class="i">a</code>. 4) <code class="i">SetNext</code> לחוליה החדשה קודם ואז לישנה (ראו שקף «הכנסת חוליה: הסדר חשוב»). 1 ו־4: בשקף הבא.</div>
+  </div>
+</section>
+
+<!-- 32 HW SOL 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (סעיפים 1 ו־4)</h2>
+  <div class="cols">
+    <pre class="code xs">
+// 1 (way 1: from the last node)
+Node&lt;int&gt; n4 = new Node&lt;int&gt;(40);
+Node&lt;int&gt; n3 = new Node&lt;int&gt;(30, n4);
+Node&lt;int&gt; n2 = new Node&lt;int&gt;(20, n3);
+Node&lt;int&gt; lst = new Node&lt;int&gt;(10, n2);
+// way 2: one expression
+lst = new Node&lt;int&gt;(10, new Node&lt;int&gt;(20,
+    new Node&lt;int&gt;(30, new Node&lt;int&gt;(40))));
+    </pre>
+    <pre class="code xs">
+// 4: lst = 1 > 3
+Node&lt;int&gt; nn = new Node&lt;int&gt;(2);
+nn.SetNext(lst.GetNext());
+lst.SetNext(nn);
+// now 1 > 2 > 3: add 4 at the end
+Node&lt;int&gt; last = new Node&lt;int&gt;(4);
+lst.GetNext().GetNext().SetNext(last);
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (הורצה)</b>שתי הדרכים נותנות <code class="i">10&gt;20&gt;30&gt;40</code> (ודרך 3: <code class="i">SetNext</code> מהראשונה). וסעיף 4 נותן <code class="i">1&gt;2&gt;3&gt;4</code> אחרי ההכנסה באמצע ואז בסוף. החוליה החדשה מקבלת קודם את ההפניה שלה לפני ששינינו את ההפניה של <code class="i">lst</code>.</div>
+</section>
+
+
+
+
+
+
+<!-- NEW:K -->
+<!-- K HW2 -->
+<section class="slide enrich">
+  <h2>תרגילים נוספים לשיעורי בית (עם פתרון) <span class="tag">העשרה</span></h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> התחילו ב־<code class="i">Node&lt;int&gt; lst = null;</code> ואז הוסיפו את הערכים 1 ואז 2 ואז 3 <b>כל פעם בתחילת</b> השרשרת. מה התוצאה?</li>
+    <li class="fragment"><span class="lvl l1">קל</span> על <code class="i">1&gt;2&gt;3</code> החליפו בין <b>שני הערכים</b> הראשון והשני באמצעות <code class="i">SetValue</code> בלבד.</li>
+    <li class="fragment"><span class="lvl l2">בינוני</span> האם <code class="i">n.GetNext() == null</code> ו־<code class="i">!n.HasNext()</code> תמיד שקולים? ולמה?</li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols"><pre class="code xxs">
+// 1
+Node&lt;int&gt; lst = null;
+lst = new Node&lt;int&gt;(1, lst);
+lst = new Node&lt;int&gt;(2, lst);
+lst = new Node&lt;int&gt;(3, lst);   // 3&gt;2&gt;1
+</pre><pre class="code xxs">
+// 2
+int t = lst.GetValue();
+lst.SetValue(lst.GetNext().GetValue());
+lst.GetNext().SetValue(t);     // 2&gt;1&gt;3
+</pre></div>
+<p class="small">(1) <code class="i">lst = new Node&lt;int&gt;(v, lst)</code> היא «הוספה בתחילה», ונהפוך אותה לפעולה ב־D11 (<code class="i">AddFirst</code>). (3) כן כי <code class="i">HasNext()</code> היא בדיוק <code class="i">next != null</code>, בתנאי ש־<code class="i">n</code> עצמה אינה <code class="i">null</code>.</p>
+</details>
+</section>
+<!-- /NEW:K -->
+</body>
+</html>

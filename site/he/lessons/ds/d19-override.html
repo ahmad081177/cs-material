@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>דריסה: virtual, override ו-ToString</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="19">
+<meta name="lesson:id" content="D19">
+<meta name="lesson:unit" content="ds-7">
+<meta name="lesson:summary" content="המחלקה היורשת משנה התנהגות של פעולה באמצעות virtual ו-override ומרחיבה אותה בעזרת base.Method(), כותבים ToString וסופרים עצמים בעזרת תכונת static משותפת, כדי לפתור את השאלה «כתבו את הפעולות הבונות ו-ToString לפי הפלט».">
+<meta name="lesson:minutes" content="45">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>דריסה: <span class="en">virtual</span>, <span class="en">override</span> ו-<span class="en">ToString</span></h1>
+  <div class="sub">המחלקה היורשת מתנהגת בדרכה, והתכונה <span class="en">static</span> משותפת לכולם</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271 · חלק שני</span><span class="pill">שיעור D19</span></div>
+</section>
+
+<!-- 2 ========== HOOK (recap D18) ========== -->
+<section class="slide">
+  <h2>תזכורת מ-D18: מה יודפס כאן?</h2>
+  <div class="cols">
+    <pre class="code sm">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+}
+// in Main
+Car c = new Car("CD-22", 5);
+Console.WriteLine(c);
+    </pre>
+    <div>
+      <p class="small">ב-D18: <code class="i">Car</code> יורשת מ-<code class="i">Vehicle</code> את שתי התכונות המוגנות <code class="i">plate</code> ו-<code class="i">wheels</code>, ו-<code class="i">: base(plate, 4)</code> מפעילה קודם את הפעולה הבונה של האב.</p>
+      <div class="out fragment">Car</div>
+      <p class="small fragment">מודפס <b>שם המחלקה</b> בלבד (ואם היא בתוך <span class="en">namespace</span> שמו מופיע לפניה, כמו <code class="i">MyApp.Car</code>), לא הלוחית ולא המושבים!</p>
+      <div class="callout fragment"><b class="h">שאלת השיעור</b>איך גורמים ל-<code class="i">Console.WriteLine(c)</code> להדפיס <code class="i">CD-22 (4 wheels), 5 seats</code>? ואיך המכונית מתנהגת באופן שונה מהמשאית?</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת הפעולה <span class="en">virtual</span> במחלקת האב ודריסתה ב-<span class="en">override</span> במחלקה היורשת, והרחבתה ב-<code class="i">base.Method()</code>.</li>
+    <li class="fragment">כתיבת <code class="i">override string ToString()</code> בהיררכיית מחלקות, וידיעה מתי היא נקראת אוטומטית.</li>
+    <li class="fragment">מעקב אחר תכונת <span class="en">static</span> (מונה) שגדלה בפעולה הבונה של האב, בעזרת טבלת מעקב.</li>
+    <li class="fragment">פתרון שאלת בגרות: «נתונים קוד ופלט, כתבו את הפעולות הבונות ו-<span class="en">ToString</span>».</li>
+  </ul>
+  <div class="callout fragment"><b class="h">למה זה חשוב?</b>זו בדיוק שאלה 11 (א) בחלק השני של שאלון 899271 (כ-9 נקודות), והיא הבסיס לשאלות המעקב בשאלה 12.</div>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>דריסה: <span class="en">virtual</span> ו-<span class="en">override</span></h2>
+</section>
+
+<!-- 5 ========== VIRTUAL IN BASE ========== -->
+<section class="slide">
+  <h2>אותה פעולה, התנהגות שונה: מתחילים מהאב</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="3-4|5|6-9|6"
+         data-caps="התכונות המוגנות מ-D18: המחלקות היורשות רואות אותן|הפעולה הבונה Vehicle(plate, wheels) כמו ב-D18|פעולה שמתארת את כלי הרכב: מחזירה מחרוזת|המילה virtual: «מותר למחלקות יורשות לדרוס אותי»">
+class Vehicle
+{
+    protected string plate;
+    protected int wheels;
+    // constructor Vehicle(plate, wheels) from D18
+    public virtual string Describe()
+    {
+        return "Vehicle " + plate;
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <p class="small">המכונית רוצה תיאור אחר: <code class="i">Car CD-22, 5 seats</code>. אותה פעולה (אותו שם), אבל <b>התנהגות שונה</b>.</p>
+      <div class="callout fragment"><b class="h">המונח</b>באב כותבים <span class="term">פעולה וירטואלית<span class="en">virtual</span></span>, וביורשת כותבים לה <span class="term">דריסה<span class="en">override</span></span>.</div>
+      <div class="callout warn fragment small">בלי <code class="i">virtual</code> באב אסור לכתוב <code class="i">override</code> ביורשת (שגיאת הידור, נראה זאת עוד מעט).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== OVERRIDE IN CAR ========== -->
+<section class="slide">
+  <h2><span class="en">override</span> במחלקה היורשת <span class="en">Car</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="8|8|10"
+         data-caps="override + אותה כותרת בדיוק: public string Describe()|אותו שם, אותם פרמטרים (אין), אותו טיפוס החזרה string|גוף חדש: משתמש ב-plate (מוגנת, מורשת) וב-seats">
+class Car : Vehicle
+{
+    private int seats;
+    public Car(string plate, int seats) : base(plate, 4)
+    {
+        this.seats = seats;
+    }
+    public override string Describe()
+    {
+        return "Car " + plate + ", " + seats + " seats";
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Vehicle v = new Vehicle("AB-11", 2);
+Car c = new Car("CD-22", 5);
+Console.WriteLine(v.Describe());
+Console.WriteLine(c.Describe());
+      </pre>
+      <div class="out fragment">Vehicle AB-11
+Car CD-22, 5 seats</div>
+      <p class="small fragment">כל עצם מריץ <b>את הגרסה שלו</b>: עצם מטיפוס <code class="i">Car</code> מריץ את <code class="i">Car.Describe()</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== WHO RUNS WHAT (Truck without override) ========== -->
+<section class="slide">
+  <h2>ואם היורשת לא דרסה? המשאית <span class="en">Truck</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+class Truck : Vehicle
+{
+    private double load;
+    public Truck(string plate, double load) : base(plate, 6)
+    {
+        this.load = load;
+    }
+    // no Describe() here
+}
+    </pre>
+    <div>
+      <p class="small">איזו <code class="i">Describe()</code> תרוץ? נחשו לפני הגילוי:</p>
+      <table class="trace sm">
+        <tr><th>העצם</th><th>הפעולה שרצה</th><th>מחזירה</th></tr>
+        <tr><td class="ltr"><code class="i">new Vehicle("AB-11", 2)</code></td><td><code class="i">Vehicle.Describe</code></td><td class="ltr">Vehicle AB-11</td></tr>
+        <tr><td class="ltr"><code class="i">new Car("CD-22", 5)</code></td><td><code class="i">Car.Describe</code></td><td class="ltr">Car CD-22, 5 seats</td></tr>
+        <tr><td class="ltr"><code class="i">new Truck("TR-33", 8)</code></td><td><code class="i">Vehicle.Describe</code> (מורשת)</td><td class="ltr">Vehicle TR-33</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>יורשת שלא כותבת <code class="i">override</code> יורשת את הפעולה כמות שהיא מהאב. הדריסה היא <b>רשות</b>.</div>
+</section>
+
+<!-- 8 ========== base.Method() ========== -->
+<section class="slide">
+  <h2>מרחיבים במקום להחליף: <code class="i">base.Describe()</code></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="1|3"
+         data-caps="המשאית דורסת עכשיו את Describe|base.Describe() מריצה את הגרסה של Vehicle, ואז מוסיפים לתוצאה שלה">
+public override string Describe()
+{
+    return base.Describe() + ", load " + load;
+}
+// in Main
+Truck t = new Truck("TR-33", 8);
+Console.WriteLine(t.Describe());
+    </pre>
+      <div class="out fragment">Vehicle TR-33, load 8</div>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">החלפה או הרחבה?</b><code class="i">Car</code> כתבה את כל הטקסט מחדש (<b>החלפה</b>). <code class="i">Truck</code> לקחה את הטקסט של האב והוסיפה עליו (<b>הרחבה</b>): אם האב ישתנה יום אחד, המשאית תשתנה איתו.</div>
+      <div class="callout warn fragment small"><b class="h">שימו לב</b>בלי <code class="i">base.</code>, כלומר <code class="i">return Describe() + ...</code>, הפעולה קוראת לעצמה בלי סוף ← <code class="i">StackOverflowException</code>.</div>
+      <p class="small fragment">הערה: <code class="i">load</code> מטיפוס <code class="i">double</code> וערכו 8, ולכן מודפס <code class="i">8</code> (ולא <code class="i">8.0</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// in class Car, instead of the old Describe:
+public override string Describe()
+{
+    return base.Describe() + " (" + seats + ")";
+}
+// in Main
+Car c = new Car("CD-22", 5);
+Console.WriteLine(c.Describe());
+    </pre>
+    <div class="quiz" data-correct="2">
+      <div class="q">מה יודפס?</div>
+      <button class="opt ltr">Car CD-22 (5)</button>
+      <button class="opt ltr">Vehicle CD-22 (5)</button>
+      <button class="opt ltr">Car CD-22, 5 seats (5)</button>
+      <div class="why callout ok"><code class="i">base.Describe()</code> מריצה את הגרסה של <code class="i">Vehicle</code> ומחזירה <code class="i">Vehicle CD-22</code>, ואז מוסיפים <code class="i">" (5)"</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>הפעולה <span class="en">ToString</span>: איך העצם «מציג» את עצמו</h2>
+</section>
+
+<!-- 11 ========== override ToString ========== -->
+<section class="slide">
+  <h2><code class="i">override string ToString()</code> ב-<span class="en">Vehicle</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="1|3"
+         data-caps="override ולא virtual: ToString כבר קיימת (virtual) במחלקה object שממנה יורשת כל מחלקה|מחזירה מחרוזת שמייצגת את העצם, ולא מדפיסה דבר">
+public override string ToString()
+{
+    return plate + " (" + wheels + " wheels)";
+}
+    </pre>
+      <pre class="code xs fragment">
+Vehicle v = new Vehicle("AB-11", 2);
+Console.WriteLine(v);
+Console.WriteLine("My: " + v);
+string s = v.ToString();
+Console.WriteLine(s);
+      </pre>
+    </div>
+    <div>
+      <div class="out fragment">AB-11 (2 wheels)
+My: AB-11 (2 wheels)
+AB-11 (2 wheels)</div>
+      <ul class="small">
+        <li class="fragment"><code class="i">Console.WriteLine(v)</code> קוראת ל-<code class="i">v.ToString()</code> אוטומטית.</li>
+        <li class="fragment">שרשור עם מחרוזת <code class="i">"My: " + v</code> קורא לה אוטומטית גם כן.</li>
+        <li class="fragment">ואפשר לקרוא לה במפורש: <code class="i">v.ToString()</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== ToString in hierarchy ========== -->
+<section class="slide">
+  <h2><span class="en">ToString</span> בהיררכיה: היורשת משתמשת שוב ב-<code class="i">base.ToString()</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+// in class Car
+public override string ToString()
+{
+    return base.ToString() + ", " + seats + " seats";
+}
+// in class Truck
+public override string ToString()
+{
+    return base.ToString() + ", load " + load;
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Car c = new Car("CD-22", 5);
+Truck t = new Truck("TR-33", 8);
+Console.WriteLine(c);
+Console.WriteLine(t);
+      </pre>
+      <div class="out fragment">CD-22 (4 wheels), 5 seats
+TR-33 (6 wheels), load 8</div>
+      <p class="small fragment"><code class="i">base.ToString()</code> ← <code class="i">CD-22 (4 wheels)</code> (4 הגלגלים מגיעים מ-<code class="i">: base(plate, 4)</code>), ואז <code class="i">Car</code> מוסיפה את שלה.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">התבנית</b>ToString ביורשת = <code class="i">base.ToString()</code> + התכונות החדשות. כך אין כפילות ואין צורך בגישה לתכונות <code class="i">private</code> של האב.</div>
+</section>
+
+<!-- 13 ========== PREVIEW D20 ========== -->
+<section class="slide">
+  <h2>הפניה מטיפוס האב אל מכונית <span class="tag">הצצה מראש: D20</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Vehicle v = new Car("CD-22", 5);
+Console.WriteLine(v);
+      </pre>
+      <div class="out fragment">CD-22 (4 wheels), 5 seats</div>
+    </div>
+    <div>
+      <p class="small fragment">העצם עצמו הוא מכונית, ו-<code class="i">ToString</code> היא פעולה וירטואלית, ולכן רצה <b>הגרסה של <code class="i">Car</code></b> גם אם כתבנו <code class="i">Vehicle v</code>.</p>
+      <div class="callout fragment small"><b class="h">בהמשך</b>כללי טיפוס ההפניה וטיפוס העצם והמרה ביניהם ב-D20. וההבדל בין העמסה לדריסה במעקב (שאלה 12) ב-D21.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>תכונת <span class="en">static</span>: עותק אחד לכל המחלקה</h2>
+</section>
+
+<!-- 15 ========== STATIC CONCEPT ========== -->
+<section class="slide">
+  <h2>תכונת עצם ותכונת מחלקה</h2>
+  <p class="small">תכונה רגילה (<code class="i">plate</code>, <code class="i">wheels</code>): לכל עצם עותק משלו. ואילו <span class="term">תכונה סטטית<span class="en">static field</span></span> שייכת <b>למחלקה</b>: עותק אחד שכל העצמים חולקים, כולל עצמים של מחלקות יורשות.</p>
+  <div class="cols c3">
+    <div class="center fragment"><div class="frame">Vehicle<br>plate = AB-11<br>wheels = 2</div></div>
+    <div class="center fragment"><div class="frame">Car<br>plate = CD-22<br>wheels = 4<br>seats = 5</div></div>
+    <div class="center fragment"><div class="frame">Truck<br>plate = TR-33<br>wheels = 6<br>load = 8</div></div>
+  </div>
+  <div class="center fragment"><div class="frame cur">Vehicle.count = 3</div><div class="small muted">עותק אחד בלבד, מחוץ לעצמים</div></div>
+  <div class="callout fragment small"><b class="h">דימוי</b>לכל תלמיד יש מחברת משלו (תכונה רגילה), אבל הלוח בכיתה אחד וכולם רואים אותו (תכונה <code class="i">static</code>).</div>
+</section>
+
+<!-- 16 ========== STATIC COUNTER CODE ========== -->
+<section class="slide">
+  <h2>מונה <span class="en">static</span> בפעולה הבונה של האב</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code sm" data-walk="3|10|12"
+         data-caps="תכונת מחלקה: עותק אחד, מתחיל מ-0 פעם אחת בלבד|כל עצם חדש עובר כאן: מגדיל את המונה המשותף|פעולה חיצונית (static): קוראים לה בשם המחלקה Vehicle.GetCount()">
+class Vehicle
+{
+    private static int count = 0;
+    protected string plate;
+    protected int wheels;
+    public Vehicle(string plate, int wheels)
+    {
+        this.plate = plate;
+        this.wheels = wheels;
+        count++;
+    }
+    public static int GetCount() { return count; }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout fragment"><b class="h">למה היא סופרת גם מכוניות?</b><code class="i">new Car(...)</code> מתחילה ב-<code class="i">: base(plate, 4)</code>, כלומר מריצה קודם את הפעולה הבונה של <code class="i">Vehicle</code>, ולכן מתבצעת <code class="i">count++</code>.</div>
+      <div class="callout warn fragment small"><code class="i">count</code> כאן <code class="i">private</code>: <code class="i">Car</code> לא יכולה לכתוב <code class="i">count++</code> בעצמה, ואין לה צורך בכך.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== TRACE ========== -->
+<section class="slide">
+  <h2>טבלת מעקב: המונה המשותף</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Vehicle a = new Vehicle("AB-11", 2);
+Console.WriteLine(Vehicle.GetCount());
+Car b = new Car("CD-22", 5);
+Truck c = new Truck("TR-33", 8);
+Car d = new Car("EF-44", 7);
+Console.WriteLine(Vehicle.GetCount());
+Console.WriteLine(d);
+    </pre>
+    <table class="trace sm">
+      <tr><th>השורה</th><th>הפעולות הבונות (לפי הסדר)</th><th>count</th><th>מה יודפס</th></tr>
+      <tr><td>1</td><td class="ltr">Vehicle</td><td class="chg">1</td><td></td></tr>
+      <tr><td>2</td><td>—</td><td>1</td><td class="ltr">1</td></tr>
+      <tr><td>3</td><td class="ltr">Vehicle ← Car</td><td class="chg">2</td><td></td></tr>
+      <tr><td>4</td><td class="ltr">Vehicle ← Truck</td><td class="chg">3</td><td></td></tr>
+      <tr><td>5</td><td class="ltr">Vehicle ← Car</td><td class="chg">4</td><td></td></tr>
+      <tr><td>6</td><td>—</td><td>4</td><td class="ltr">4</td></tr>
+      <tr><td>7</td><td><code class="i">Car.ToString</code></td><td>4</td><td class="ltr">EF-44 (4 wheels), 7 seats</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">1
+4
+EF-44 (4 wheels), 7 seats</div>
+</section>
+
+<!-- 18 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td>שכחו <code class="i">virtual</code> באב, ואז <code class="i">override</code> ביורשת</td><td>שגיאת הידור: אי אפשר לדרוס פעולה שאינה <span class="en">virtual</span></td></tr>
+    <tr class="fragment"><td>כותרת שונה: <code class="i">override string Tostring()</code> או <code class="i">override string Describe(int x)</code></td><td>שגיאת הידור: אין פעולה מתאימה לדריסה</td></tr>
+    <tr class="fragment"><td>שכחו <code class="i">override</code>: <code class="i">public string ToString()</code></td><td>אזהרה מהמהדר, ו-<code class="i">Console.WriteLine(c)</code> מדפיס רק את שם המחלקה</td></tr>
+    <tr class="fragment"><td><code class="i">Describe()</code> במקום <code class="i">base.Describe()</code> בתוך הדריסה</td><td>רקורסיה אינסופית ← <code class="i">StackOverflowException</code></td></tr>
+    <tr class="fragment"><td>המונה בלי <code class="i">static</code>: <code class="i">private int count</code></td><td>לכל עצם יש מונה משלו וערכו תמיד 1</td></tr>
+  </table>
+</section>
+
+<!-- 19 ========== ToString RETURNS, NOT PRINTS ========== -->
+<section class="slide">
+  <h2><span class="en">ToString</span> מחזירה מחרוזת ולא מדפיסה</h2>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">שגוי</b>מדפיסה במקום להחזיר</div>
+      <pre class="code xs">
+public override string ToString()
+{
+    Console.WriteLine(plate + " (" + wheels + " wheels)");
+}
+      </pre>
+      <div class="out small fragment">שגיאת הידור: הפעולה Vehicle.ToString() לא מחזירה ערך</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">נכון</b>מחזירה, והקורא הוא שמדפיס</div>
+      <pre class="code xs">
+public override string ToString()
+{
+    return plate + " (" + wheels + " wheels)";
+}
+// the caller decides:
+Console.WriteLine(v);
+string line = "My: " + v;
+      </pre>
+    </div>
+  </div>
+  <p class="small fragment">הכותרת קבועה תמיד: <code class="i">public override string ToString()</code>, בלי פרמטרים, וטיפוס ההחזרה <code class="i">string</code> (ולא <code class="i">void</code>).</p>
+</section>
+
+<!-- 20 ========== EXAM METHOD ========== -->
+<section class="slide">
+  <h2>שאלת «קוד + פלט ← כתבו את הפעולות הבונות»: דרך הפתרון</h2>
+  <ol class="small">
+    <li class="fragment">קראו את הפלט שורה אחר שורה: איזה ערך הגיע מ<b>פרמטר</b>, ואיזה ערך <b>קבוע</b> שלא מופיע בקריאה? (ערך ברירת מחדל).</li>
+    <li class="fragment">המונה <span class="en">static</span>: באיזו שורה גדל? אם כך, איזו פעולה בונה מבצעת <code class="i">count++</code>? (בדרך כלל פעולה אחת באב, ואליה מגיעות האחרות ב-<code class="i">this(...)</code> או ב-<code class="i">base(...)</code>.)</li>
+    <li class="fragment">ערך ברירת מחדל ← <code class="i">: this(ערך)</code> בתוך המחלקה עצמה. יורשת ← <code class="i">: base(...)</code>.</li>
+    <li class="fragment"><span class="en">ToString</span> של היורשת = <code class="i">base.ToString()</code> + החלק החדש, עם הפסיקים והרווחים <b>בדיוק</b> כמו בפלט.</li>
+  </ol>
+  <div class="callout fragment small"><b class="h">דוגמה קטנה</b><code class="i">new Car("GH-55")</code> מדפיס <code class="i">GH-55 (4 wheels), 5 seats</code>. המספר 5 לא מופיע בקריאה ← <code class="i">public Car(string plate) : this(plate, 5) { }</code></div>
+</section>
+
+<!-- 21 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">בגרות</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">השלימו את הפעולות הבונות בשתי המחלקות ואת <code class="i">ToString</code> ב-<code class="i">VipTicket</code> (בלי להוסיף פעולות אחרות) כך שיודפס הפלט הנתון.</p>
+  <div class="cols">
+    <pre class="code xxs">
+class Ticket
+{
+    private static int sold = 0;
+    protected int price;
+    public Ticket() ...
+    public Ticket(int price) ...
+    public override string ToString()
+    { return "sold=" + sold + ", price=" + price; }
+}
+class VipTicket : Ticket
+{
+    private int seat;
+    public VipTicket(int price, int seat) ...
+    public VipTicket(int seat) ...
+    public override string ToString() ...
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+Ticket t1 = new Ticket();         Console.WriteLine(t1);
+Ticket t2 = new Ticket(35);       Console.WriteLine(t2);
+VipTicket t3 = new VipTicket(50, 7); Console.WriteLine(t3);
+VipTicket t4 = new VipTicket(12);  Console.WriteLine(t4);
+      </pre>
+      <div class="out small">sold=1, price=20
+sold=2, price=35
+sold=3, price=50, seat=7
+sold=4, price=100, seat=12</div>
+      <details class="sol"><summary>פתרון</summary>
+        <pre class="code xxs">
+public Ticket() : this(20) { }
+public Ticket(int price) { this.price = price; sold++; }
+public VipTicket(int price, int seat) : base(price) { this.seat = seat; }
+public VipTicket(int seat) : this(100, seat) { }
+public override string ToString()
+{ return base.ToString() + ", seat=" + seat; }
+        </pre>
+        <p class="tiny">ההגדלה <code class="i">sold++</code> במקום אחד בלבד; כל שאר הפעולות מגיעות אליו ב-<code class="i">this</code>/<code class="i">base</code>. (מקובל גם: <code class="i">Ticket() { price = 20; sold++; }</code>.)</p>
+      </details>
+    </div>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2026, שאלה 11 (א).</div>
+</section>
+
+<!-- 22 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 2 <span class="tag">מעקב</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+class P
+{
+    private static int n = 0;
+    protected int id;
+    public P()
+    {
+        n++;
+        id = n * 10;
+    }
+    public override string ToString() { return "id=" + id + " n=" + n; }
+}
+class Q : P
+{
+    public Q() : base()
+    {
+        id = id + 1;
+    }
+    public override string ToString() { return "Q:" + base.ToString(); }
+}
+    </pre>
+    <div>
+      <p class="small">מה מדפיס הקוד הבא?</p>
+      <pre class="code xxs">
+P a = new P();
+Console.WriteLine(a);
+Q b = new Q();
+Q c = new Q();
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(c);
+      </pre>
+      <details class="sol"><summary>פתרון</summary>
+        <div class="out small">id=10 n=1
+id=10 n=3
+Q:id=21 n=3
+Q:id=31 n=3</div>
+        <p class="tiny"><code class="i">id</code> היא תכונה של כל עצם (מחושבת ברגע יצירתו), ואילו <code class="i">n</code> משותפת: בהדפסה השנייה של <code class="i">a</code> היא כבר 3. ב-<code class="i">new Q()</code> רצה קודם <code class="i">P()</code> (id = 20) ואז גוף <code class="i">Q()</code> (id = 21).</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 3 <span class="tag">שגיאות</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">המחלקה <code class="i">Bike</code> יורשת מ-<code class="i">Vehicle</code> (עם המונה <code class="i">private static int count</code>). מצאו 3 שגיאות הידור ותקנו אותן, כך ש-<code class="i">Console.WriteLine(new Bike("BK-1", true))</code> ידפיס את השורה <code class="i">BK-1 (2 wheels) e=True</code>.</p>
+  <div class="cols">
+    <pre class="code xxs lnum">
+class Bike : Vehicle
+{
+    private bool electric;
+    public Bike(string plate, bool electric) : base(plate, 2)
+    {
+        this.electric = electric;
+        count++;
+    }
+    public override string Tostring()
+    {
+        Console.WriteLine(base.ToString() + " e=" + electric);
+    }
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="tiny">• שורה 7: <code class="i">count</code> פרטית ב-<code class="i">Vehicle</code>, והיא ממילא גדלה ב-<code class="i">base(plate, 2)</code>: מוחקים את השורה.<br>
+      • שורה 9: <code class="i">Tostring</code> לא קיימת באב: כותבים <code class="i">ToString</code>.<br>
+      • שורה 11: מדפיסה ולא מחזירה: כותבים <code class="i">return</code>.</p>
+      <pre class="code xxs">
+public override string ToString()
+{
+    return base.ToString() + " e=" + electric;
+}
+      </pre>
+      <p class="tiny"><code class="i">bool</code> מודפס <code class="i">True</code> באות גדולה ב-<span class="en">C#</span>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+// count starts at 0 (Vehicle from slide 16)
+Car x = new Car("A1", 4);
+Truck y = new Truck("B2", 3);
+Console.WriteLine(Vehicle.GetCount());
+    </pre>
+    <div class="quiz" data-correct="3">
+      <div class="q">מה יודפס?</div>
+      <button class="opt">0: לא יצרנו אף <span class="en">Vehicle</span></button>
+      <button class="opt">1: לכל מחלקה מונה משלה</button>
+      <button class="opt">2</button>
+      <div class="why callout ok">הפעולה הבונה של <code class="i">Car</code> ושל <code class="i">Truck</code> קוראת ל-<code class="i">base(...)</code>, ולכן המונה המשותף היחיד גדל פעמיים.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">virtual</code> באב + <code class="i">override</code> ביורשת, עם אותה כותרת <b>בדיוק</b>. כל עצם מריץ את הגרסה של המחלקה שלו; והיורשת שלא דורסת יורשת את הגרסה של האב.</li>
+    <li><code class="i">base.Method()</code> בתוך הדריסה: מרחיבים את תוצאת האב במקום לכתוב אותה מחדש.</li>
+    <li><code class="i">public override string ToString()</code> <b>מחזירה</b> מחרוזת; <code class="i">Console.WriteLine(obj)</code> והשרשור <code class="i">"..." + obj</code> קוראים לה אוטומטית.</li>
+    <li>תכונת <code class="i">static</code>: עותק אחד למחלקה; מונה שגדל בבונה של האב סופר גם עצמים של היורשת, וערכו בעת ההדפסה הוא ערכו <b>כעת</b>.</li>
+    <li>שאלה 11 (א): מהפלט מסיקים את ערכי ברירת המחדל (<code class="i">this(...)</code>), את האב (<code class="i">base(...)</code>), ואת מקום <code class="i">count++</code>.</li>
+  </ul>
+</section>
+
+<!-- 26 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> דרסו את <code class="i">Describe()</code> ב-<code class="i">Truck</code> כך שתחזיר <code class="i">"Truck " + plate + ", load " + load</code>. מה יודפס עבור <code class="i">new Truck("TR-9", 3)</code>?</li>
+    <li><span class="lvl l1">קל</span> מה הפלט של <code class="i">Console.WriteLine(new Truck("TR-9", 3))</code> עם <span class="en">ToString</span> משקופית 12?</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">Bus : Vehicle</code> (תכונה <code class="i">int passengers</code>, תמיד 6 גלגלים) עם פעולה בונה ו-<span class="en">ToString</span> שמדפיס למשל <code class="i">BS-7 (6 wheels), 40 passengers</code>.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו: <code class="i">Car a = new Car("A1", 5); Truck b = new Truck("B2", 4);</code> ואז <code class="i">Console.WriteLine(Vehicle.GetCount() + " " + a);</code> ואז <code class="i">new Vehicle("C3", 2);</code> ואז <code class="i">Console.WriteLine(Vehicle.GetCount());</code></li>
+    <li><span class="lvl l3">קשה</span> <code class="i">Lamp</code> (<code class="i">private static int made = 0; protected int watt;</code>, <span class="en">ToString</span> מחזיר <code class="i">"made=" + made + ", watt=" + watt</code>) ו-<code class="i">SmartLamp : Lamp</code> (<code class="i">string room</code>). כתבו <code class="i">Lamp()</code>, <code class="i">Lamp(int)</code>, <code class="i">SmartLamp(int, string)</code>, <code class="i">SmartLamp(string)</code> ו-<span class="en">ToString</span> כך ש-<code class="i">new Lamp()</code>, <code class="i">new SmartLamp(9, "kitchen")</code>, <code class="i">new SmartLamp("hall")</code> ידפיסו לפי הסדר: <code class="i">made=1, watt=60</code> / <code class="i">made=2, watt=9, room=kitchen</code> / <code class="i">made=3, watt=12, room=hall</code>.</li>
+    <li><span class="lvl l4">אתגר</span> הוסיפו ל-<code class="i">Car</code> מונה <code class="i">static</code> למכוניות בלבד. אחרי שתי מכוניות ומשאית, הדפיסו את שני המונים: יש להדפיס <code class="i">3 2</code>.</li>
+  </ol>
+  <details class="sol"><summary>הפתרונות</summary>
+    <div class="cols">
+      <p class="tiny">(1) <code class="i">Truck TR-9, load 3</code> · (2) <code class="i">TR-9 (6 wheels), load 3</code> · (3) <code class="i">: base(plate, 6)</code> ו-<code class="i">return base.ToString() + ", " + passengers + " passengers";</code> · (4) <code class="i">2 A1 (4 wheels), 5 seats</code> ואז <code class="i">3</code> · (6) ב-<code class="i">Car</code>: <code class="i">private static int cars = 0;</code> ו-<code class="i">cars++;</code> בפעולה הבונה שלה ו-<code class="i">public static int GetCars()</code>, ואז <code class="i">Vehicle.GetCount() + " " + Car.GetCars()</code>.</p>
+      <pre class="code xxs">
+// (5)
+public Lamp() : this(60) { }
+public Lamp(int watt) { this.watt = watt; made++; }
+public SmartLamp(int watt, string room) : base(watt) { this.room = room; }
+public SmartLamp(string room) : this(12, room) { }
+public override string ToString()
+{ return base.ToString() + ", room=" + room; }
+      </pre>
+    </div>
+  </details>
+</section>
+
+</body>
+</html>
