@@ -102,7 +102,7 @@ class Car : Vehicle
 }
     </pre>
   </div>
-  <p class="small fragment">ב-<code class="i">Car</code> לא כתבנו את התכונות <code class="i">plate</code> ו-<code class="i">wheels</code> ואת <code class="i">GetPlate()</code>: כולן קיימות בה בירושה.</p>
+  <p class="small fragment">ב-<code class="i">Car</code> לא כתבנו את <code class="i">plate</code>, <code class="i">wheels</code> ו-<code class="i">GetPlate()</code>: הם מורשים.</p>
 </section>
 
 <!-- 5 ========== WHAT IS INHERITED ========== -->
@@ -150,7 +150,7 @@ class Garage
 }
     </pre>
   </div>
-  <div class="callout fragment"><b class="h">המבחן</b>אם «כל X <b>הוא</b> Y» נכון, זהו <span class="term">יחס «הוא»<span class="en">is-a</span></span>: ירושה <code class="i">X : Y</code>. «X <b>מכיל</b> Y» היא <span class="term">הכלה<span class="en">containment, has-a</span></span>: תכונה מטיפוס Y בתוך X. מוסך אינו כלי רכב!</div>
+  <div class="callout fragment"><b class="h">המבחן</b>«X <b>הוא</b> Y»? זהו <span class="term">יחס «הוא»<span class="en">is-a</span></span>: ירושה <code class="i">X : Y</code>. «X <b>מכיל</b> Y» היא <span class="term">הכלה<span class="en">containment, has-a</span></span>: תכונה מטיפוס Y בתוך X. מוסך אינו כלי רכב!</div>
 </section>
 
 <!-- 7 ========== HIERARCHY DIAGRAM ========== -->
@@ -455,10 +455,10 @@ B</div>
   <table class="cmp">
     <tr><th>הטעות</th><th>נכון / התוצאה</th></tr>
     <tr class="fragment"><td class="ltr"><code class="i">class Car extends Vehicle</code></td><td>זהו <span class="en">Java</span>. ב-<span class="en">C#</span>: <code class="i">class Car : Vehicle</code></td></tr>
-    <tr class="fragment"><td>כתיבה חוזרת של <code class="i">plate</code> ו-<code class="i">wheels</code> ב-<code class="i">Car</code></td><td>הן מורשות ממילא; כתיבה חוזרת יוצרת תכונה שנייה באותו שם</td></tr>
-    <tr class="fragment"><td>חסר <code class="i">: base(...)</code> ולאב אין פעולה בונה בלי פרמטרים</td><td>שגיאת הידור: אין <code class="i">Vehicle()</code></td></tr>
+    <tr class="fragment"><td>כתיבה חוזרת של <code class="i">plate</code> ו-<code class="i">wheels</code> ב-<code class="i">Car</code></td><td>מורשות ממילא; כתיבה חוזרת יוצרת תכונה נוספת בשם זהה</td></tr>
+    <tr class="fragment"><td>חסר <code class="i">: base(...)</code> ולאב אין בונה בלי פרמטרים</td><td>שגיאת הידור: אין <code class="i">Vehicle()</code></td></tr>
     <tr class="fragment"><td>כתיבת <code class="i">base(plate, 4);</code> <b>בגוף</b> הפעולה</td><td>שגיאת הידור. מקומה אחרי הכותרת: <code class="i">... ) : base(plate, 4)</code></td></tr>
-    <tr class="fragment"><td>תכונת אב <code class="i">private</code> בשימוש ביורשת</td><td>שגיאת הידור: הופכים אותה ל-<code class="i">protected</code> או משתמשים ב-<code class="i">Get</code></td></tr>
+    <tr class="fragment"><td>תכונת אב <code class="i">private</code> בשימוש ביורשת</td><td>שגיאת הידור: להפוך ל-<code class="i">protected</code> או להשתמש ב-<code class="i">Get</code></td></tr>
     <tr class="fragment"><td class="ltr"><code class="i">class Garage : Vehicle</code></td><td>מוסך אינו כלי רכב! הכלה: <code class="i">Vehicle[] arr</code></td></tr>
     <tr class="fragment"><td>«גוף היורשת רץ ראשון»</td><td>ההפך: האב תמיד ראשון</td></tr>
   </table>
@@ -612,10 +612,10 @@ class School
 <section class="slide recap">
   <h2>סיכום</h2>
   <ul>
-    <li><code class="i">class Car : Vehicle</code>: היורשת לוקחת את כל תכונות האב ופעולותיו (לא את הפעולות הבונות) ומוסיפה את מה שמייחד אותה.</li>
+    <li><code class="i">class Car : Vehicle</code>: היורשת מקבלת תכונות ופעולות של האב (לא פעולות בונות) ומוסיפה משלה.</li>
     <li>«הוא» ← ירושה (חץ מהיורשת אל האב). «מכיל» ← הכלה: תכונה כמו <code class="i">Vehicle[] arr</code> (מעוין בצד המחלקה המכילה).</li>
-    <li><code class="i">protected</code>: זמינה לאב וליורשות, וסגורה בפני <code class="i">Main</code>. <code class="i">private</code>: קיימת אבל אינה זמינה בשמה ביורשת.</li>
-    <li><code class="i">: base(...)</code> בוחרת את פעולת האב, והאב רץ <b>ראשון</b>. בלעדיה ← <code class="i">base()</code> (ושגיאת הידור אם היא לא קיימת).</li>
+    <li><code class="i">protected</code>: זמינה לאב וליורשות, לא ל-<code class="i">Main</code>. <code class="i">private</code>: קיימת, אך לא זמינה בשמה ביורשת.</li>
+    <li><code class="i">: base(...)</code> בוחרת פעולת אב, והאב רץ <b>ראשון</b>. בלעדיה ← <code class="i">base()</code> (שגיאת הידור אם אין).</li>
     <li>ב-<code class="i">A ← B ← C</code>: <code class="i">new C()</code> בונה את A ואז את B ואז את C.</li>
   </ul>
 </section>
