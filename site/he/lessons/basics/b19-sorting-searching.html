@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מיון וחיפוש: מיון בועות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="19">
+<meta name="lesson:id" content="B19">
+<meta name="lesson:unit" content="basics-6">
+<meta name="lesson:summary" content="מיון בועות (Bubble sort) צעד אחר צעד עם מעקב וסיבוכיות, חזרה על החיפוש הלינארי, ואז חיפוש בינארי, מיון הכנסה ומיזוג שני מערכים ממוינים (מתקדם).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מיון וחיפוש</h1>
+  <div class="sub">מיון בועות <span class="en">Bubble Sort</span> ושיטות חיפוש</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B19</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>דף הציונים המבולגן</h2>
+  <p>לפניכם רשימה של 1000 ציונים בסדר אקראי, ועליכם למצוא את הציון <b>הגבוה ביותר</b> ולומר אם הציון 83 קיים.</p>
+  <p class="fragment">אילו הרשימה הייתה <b>ממוינת</b> הכול היה קל בהרבה: הגדול בסוף, ואל כל ציון שמחפשים מגיעים בכמה צעדים בלבד.</p>
+  <div class="callout fragment"><b class="h">השאלה של היום</b>איך לוקחים מערך לא ממוין וממיינים אותו ב<b>צעדים פשוטים</b> שהמחשב יכול לבצע? ואיך מנצלים את המיון בחיפוש?</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">להסביר את הרעיון של <span class="term">מיון בועות<span class="en">Bubble sort</span></span> ולעקוב אחר כל מעבר על מערך קטן.</li>
+    <li class="fragment">לכתוב פעולת מיון יורד ועולה בשתי לולאות מקוננות (כפי שלמדנו ב־B16), עם החלפה באמצעות משתנה עזר.</li>
+    <li class="fragment">לספור השוואות והחלפות ולהבין שמיון דורש בערך <code class="i">n²</code> צעדים.</li>
+    <li class="fragment">לשפר את המיון ביציאה מוקדמת, ולקרוא פעולות מיון לא מוכרות ולהסביר את מטרתן.</li>
+    <li class="fragment"><span class="tag">מתקדם</span> חיפוש בינארי, מיון הכנסה, ומיזוג שני מערכים ממוינים.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== BUBBLE IDEA ========== -->
+<section class="slide">
+  <h2>הרעיון של מיון בועות</h2>
+  <div class="callout"><b class="h">הרעיון</b>עוברים על המערך ומשווים <b>כל שני איברים סמוכים</b>. אם השמאלי גדול מהימני <b>מחליפים ביניהם</b>.</div>
+  <p class="fragment">אחרי מעבר שלם אחד <b>האיבר הגדול ביותר</b> מגיע לסוף המערך, כמו בועה שצפה אל פני השטח.</p>
+  <p class="fragment">ואז חוזרים על המעבר, אבל בלי האיבר האחרון שכבר התיישב במקומו, וכך הלאה עד שהמערך ממוין.</p>
+  <div data-array="6,2,8,4,1,5" data-name="a" data-tags="0:j,1:j+1" data-hl="0,1" class="fragment"></div>
+</section>
+
+<!-- 5 ========== SWAP ========== -->
+<section class="slide">
+  <h2>החלפה בין שני איברים: חייבים משתנה עזר</h2>
+  <div class="cols">
+    <div>
+      <pre class="code" data-walk="1|2|3|1-3" data-caps="שומרים את הערך של a[j] ב־temp לפני שמאבדים אותו|כותבים את ערך השכן במקום a[j]|כותבים את הערך השמור במקום השכן|ההחלפה הושלמה">
+int temp = a[j];
+a[j] = a[j + 1];
+a[j + 1] = temp;
+      </pre>
+      <div class="small muted fragment">כאילו מחליפים שתי כוסות מים בין שני אנשים: צריך כוס שלישית ריקה.</div>
+    </div>
+    <div>
+      <h3 class="fragment">ומה אם ננסה בלי <code class="i">temp</code>?</h3>
+      <pre class="code sm fragment">
+int a = 5, b = 9;
+a = b;
+b = a;
+Console.WriteLine(a + " " + b);
+      </pre>
+      <div class="out fragment">9 9</div>
+      <div class="callout bad fragment"><b class="h">הערך 5 אבד</b>אחרי <code class="i">a = b</code> שני הערכים הם 9 ואף אחד לא זוכר את החמש.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== PASS 1 ========== -->
+<section class="slide">
+  <h2>המעבר הראשון: חמש השוואות</h2>
+  <div class="cols">
+    <div><div class="small muted">התחלה</div><div data-array="6,2,8,4,1,5" data-name="a"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 2</code> ← <b>מחליפים</b></div><div data-array="2,6,8,4,1,5" data-name="a" data-hl="0,1"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 8</code>? לא ← <b>אין החלפה</b></div><div data-array="2,6,8,4,1,5" data-name="a" data-hl="1,2"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 4</code> ← <b>מחליפים</b></div><div data-array="2,6,4,8,1,5" data-name="a" data-hl="2,3"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 1</code> ← <b>מחליפים</b></div><div data-array="2,6,4,1,8,5" data-name="a" data-hl="3,4"></div></div>
+    <div class="fragment"><div class="small"><code class="i">8 &gt; 5</code> ← <b>מחליפים</b>. הגדול ביותר (8) הגיע למקומו</div><div data-array="2,6,4,1,5,8" data-name="a" data-hl="4,5"></div></div>
+  </div>
+</section>
+
+<!-- 7 ========== PASS 2 ========== -->
+<section class="slide">
+  <h2>המעבר השני: בלי האיבר האחרון</h2>
+  <div class="cols">
+    <div><div class="small muted">ההתחלה (האחרון באפור: לא נוגעים בו)</div><div data-array="2,6,4,1,5,8" data-name="a" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">2 &gt; 6</code>? לא. <code class="i">6 &gt; 4</code> ← מחליפים</div><div data-array="2,4,6,1,5,8" data-name="a" data-hl="1,2" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 1</code> ← מחליפים</div><div data-array="2,4,1,6,5,8" data-name="a" data-hl="2,3" data-dim="5"></div></div>
+    <div class="fragment"><div class="small"><code class="i">6 &gt; 5</code> ← מחליפים. המעבר הסתיים (4 השוואות)</div><div data-array="2,4,1,5,6,8" data-name="a" data-hl="3,4" data-dim="5"></div></div>
+  </div>
+  <div class="callout ok fragment">האיבר השני בגודלו (6) התיישב במקומו.</div>
+</section>
+
+<!-- 9 ========== PASS 3 ========== -->
+<section class="slide">
+  <h2>המעבר השלישי והמעבר הרביעי</h2>
+  <div class="cols">
+    <div>
+      <h3>מעבר 3 (3 השוואות)</h3>
+      <div data-array="2,4,1,5,6,8" data-name="a" data-dim="4,5"></div>
+      <div class="small fragment"><code class="i">2 &gt; 4</code> לא · <code class="i">4 &gt; 1</code> מחליפים · <code class="i">4 &gt; 5</code> לא</div>
+      <div data-array="2,1,4,5,6,8" data-name="a" data-hl="1,2" data-dim="4,5" class="fragment"></div>
+    </div>
+    <div>
+      <h3 class="fragment">מעבר 4 (שתי השוואות)</h3>
+      <div class="small fragment"><code class="i">2 &gt; 1</code> מחליפים · <code class="i">2 &gt; 4</code> לא</div>
+      <div data-array="1,2,4,5,6,8" data-name="a" data-dim="3,4,5" class="fragment"></div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>המערך כבר ממוין אחרי מעבר 4. אבל האלגוריתם לא «יודע» זאת, והוא צריך מעבר חמישי (השוואה אחת בלי החלפה) כדי לוודא: <b>n − 1 = 5</b> מעברים.</div>
+</section>
+
+<!-- 10 ========== CODE ========== -->
+<section class="slide">
+  <h2>מהרעיון לקוד</h2>
+  <pre class="code xs lnum" data-walk="1-2|3|5|7|9-11|1-15"
+       data-caps="פעולה שמקבלת מערך וממיינת אותו במקומו (המערך הוא הפניה, ולכן השינוי נשמר אחרי החזרה)|הלולאה החיצונית: כל סבב שלה = מעבר אחד (n − 1 מעברים)|הלולאה הפנימית: נעצרת באיבר שלפני האחרון שהתיישב|התנאי: האם שני האיברים הסמוכים בסדר שגוי?|החלפה באמצעות temp|המערך ממוין בסדר עולה אחרי סיום שתי הלולאות">
+static void BubbleSort(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+        {
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+        }
+    }
+}
+  </pre>
+</section>
+
+<!-- 11 ========== BOUND ========== -->
+<section class="slide">
+  <h2>למה הגבול של הלולאה הפנימית הוא <span class="en">n − 1 − i</span> ?</h2>
+  <p>בדוגמה שלנו <code class="i">n = 6</code>. כל מעבר מייצב איבר חדש בסוף, ולכן משווים פחות ופחות:</p>
+  <table class="trace" data-static>
+    <tr><th>המעבר <code class="i">i</code></th><th><code class="i">j</code> מקבל את הערכים</th><th>ההשוואה האחרונה</th><th>מספר ההשוואות</th></tr>
+    <tr><td>0</td><td>0 … 4</td><td><code class="i">a[4] ↔ a[5]</code></td><td>5</td></tr>
+    <tr><td>1</td><td>0 … 3</td><td><code class="i">a[3] ↔ a[4]</code></td><td>4</td></tr>
+    <tr><td>2</td><td>0 … 2</td><td><code class="i">a[2] ↔ a[3]</code></td><td>3</td></tr>
+    <tr><td>3</td><td>0 … 1</td><td><code class="i">a[1] ↔ a[2]</code></td><td>2</td></tr>
+    <tr><td>4</td><td>0</td><td><code class="i">a[0] ↔ a[1]</code></td><td>1</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">הסיבה</b>קוראים <code class="i">a[j + 1]</code>, ולכן <code class="i">j + 1</code> חייב להישאר בתוך המערך. הסכום: 5+4+3+2+1 = 15.</div>
+</section>
+
+<!-- 12 ========== TRACE ========== -->
+<section class="slide">
+  <h2>טבלת מעקב: המערך {4, 3, 1, 2}</h2>
+  <div class="cols wide-r">
+    <div>
+    <div data-array="4,3,1,2" data-name="a" data-size="sm"></div>
+    <table class="trace">
+      <tr><th>i</th><th>j</th><th>a[j]</th><th>a[j+1]</th><th>החלפה?</th><th>המערך אחרי הצעד</th></tr>
+      <tr><td>0</td><td>0</td><td>4</td><td>3</td><td>כן</td><td class="chg">3,4,1,2</td></tr>
+      <tr><td>0</td><td>1</td><td>4</td><td>1</td><td>כן</td><td class="chg">3,1,4,2</td></tr>
+      <tr><td>0</td><td>2</td><td>4</td><td>2</td><td>כן</td><td class="chg">3,1,2,4</td></tr>
+      <tr><td>1</td><td>0</td><td>3</td><td>1</td><td>כן</td><td class="chg">1,3,2,4</td></tr>
+      <tr><td>1</td><td>1</td><td>3</td><td>2</td><td>כן</td><td class="chg">1,2,3,4</td></tr>
+      <tr><td>2</td><td>0</td><td>1</td><td>2</td><td>לא</td><td>1,2,3,4</td></tr>
+    </table>
+    </div>
+    <div>
+      <div class="callout"><b class="h">איך קוראים את הטבלה?</b>כל שורה = השוואה אחת. כשהלולאה הפנימית מסתיימת <code class="i">i</code> גדל ו־<code class="i">j</code> מתחיל שוב מ־0.</div>
+      <div class="callout ok fragment"><b class="h">6 השוואות</b>= 3+2+1 , וזה מספר השורות.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== FULL PROGRAM ========== -->
+<section class="slide">
+  <h2>תוכנית שלמה: שתי הפעולות בתוך <span class="en">class Program</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int[] arr = { 6, 2, 8, 4, 1, 5 };
+        BubbleSort(arr);
+        foreach (int x in arr)
+            Console.Write(x + " ");
+    }
+    // כאן מציבים את BubbleSort ← (העמודה השנייה)
+}
+    </pre>
+    <pre class="code xs">
+static void BubbleSort(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = temp;
+            }
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">1 2 4 5 6 8</div>
+    <div class="callout fragment"><b class="h">למה <code class="i">arr</code> משתנה?</b>המערך הוא <b>הפניה</b>: הפעולה משנה את המקור ולא עותק.</div>
+  </div>
+</section>
+
+<!-- 14 ========== COUNTING ========== -->
+<section class="slide enrich">
+  <h2>כמה צעדים דורש המיון? <span class="tag">העשרה</span></h2>
+  <p>מספר ההשוואות בקוד הקודם לא תלוי בערכים, אלא רק ב־<code class="i">n</code>: <code class="i">(n−1) + … + 2 + 1</code>.</p>
+  <table class="cmp">
+    <tr><th>מספר האיברים n</th><th>השוואות (לפי המונה בקוד)</th><th>החלפות במערך בסדר הפוך</th></tr>
+    <tr class="fragment"><td class="ltr">5</td><td class="ltr">10</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">45</td><td class="ltr">45</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">4950</td><td class="ltr">4950</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">499500</td><td class="ltr">499500</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">אינטואיציה לסדר גודל (Big-O)</b>כש־<code class="i">n</code> גדל פי 10 העבודה גדלה בערך פי 100. אומרים שהסיבוכיות מסדר גודל <code class="i">O(n²)</code>. ההחלפות: מ־0 (ממוין) עד <code class="i">n(n−1)/2</code> (בסדר הפוך), כלומר 15 כש־n = 6.</div>
+</section>
+
+<!-- 15 ========== EARLY EXIT ========== -->
+<section class="slide">
+  <h2>שיפור: יציאה מוקדמת עם דגל <span class="en">swapped</span></h2>
+  <pre class="code xs lnum" data-walk="3|6-9|12|1-13" data-caps="בתחילת כל מעבר מניחים שלא נחליף דבר (מה אם המערך כבר ממוין?)|כל החלפה פירושה שהמערך עדיין לא ממוין|מעבר שלם בלי אף החלפה: המערך ממוין, יוצאים עם break|הלולאה נעצרת מוקדם במעבר הראשון בלי החלפה">
+for (int i = 0; i &lt; n - 1; i++)
+{
+    bool swapped = false;
+    for (int j = 0; j &lt; n - 1 - i; j++)
+    {
+        if (a[j] &gt; a[j + 1])
+        {
+            int temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+            swapped = true;
+        }
+    }
+    if (!swapped) break;
+}
+  </pre>
+</section>
+
+<section class="slide enrich">
+  <h2>כמה חסכה היציאה המוקדמת? (מספר ההשוואות) <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>המערך</th><th>בלי <code class="i">swapped</code></th><th>עם <code class="i">swapped</code></th></tr>
+    <tr class="fragment"><td class="ltr">1,2,3,4,5,6 (ממוין)</td><td class="ltr">15</td><td class="ltr">5</td></tr>
+    <tr class="fragment"><td class="ltr">2,1,3,4,5,6,7,8 (כמעט ממוין)</td><td class="ltr">28</td><td class="ltr">13</td></tr>
+    <tr class="fragment"><td class="ltr">6,2,8,4,1,5 (אקראי)</td><td class="ltr">15</td><td class="ltr">15</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">המסקנה</b>המספרים מהרצה אמיתית. במקרה הגרוע הסיבוכיות נשארת <code class="i">O(n²)</code>, אבל במערכים ממוינים או כמעט ממוינים חוסכים הרבה. בממוין: <code class="i">n − 1</code> השוואות בלבד.</div>
+</section>
+
+<!-- 16 ========== DESCENDING ========== -->
+<section class="slide">
+  <h2>מיון יורד: שינוי אחד בלבד</h2>
+  <div class="cols">
+    <pre class="code sm">
+if (a[j] &lt; a[j + 1])
+{
+    int temp = a[j];
+    a[j] = a[j + 1];
+    a[j + 1] = temp;
+}
+    </pre>
+    <div>
+      <p>החלפנו את <code class="i">&gt;</code> ב־<code class="i">&lt;</code>: מחליפים את שני האיברים אם השמאלי <b>קטן יותר</b>, ולכן הקטן צף לסוף.</p>
+      <p class="fragment"><b>נחשו</b> את תוצאת מיון <code class="i">{6, 2, 8, 4, 1, 5}</code> בסדר יורד:</p>
+      <div class="out fragment">8 6 5 4 2 1</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">כלל כללי</b>התנאי ב־<code class="i">if</code> אומר «מתי שני האיברים בסדר <b>שגוי</b>?». משנים אותו ושיטת הסדר משתנה.</div>
+</section>
+
+<!-- 17 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות במיון</h2>
+  <div class="cols c3">
+    <div class="callout bad"><b class="h">1) גבול שגוי</b><code class="i">j &lt; a.Length</code> ולכן <code class="i">j + 1</code> מגיע אל מחוץ למערך.
+      <div class="out fragment">Index was outside the bounds of the array.</div></div>
+    <div class="callout bad fragment"><b class="h">2) החלפה בלי temp</b><code class="i">a[j] = a[j+1]; a[j+1] = a[j];</code> הופך את שני האיברים לשווים וערך אובד.</div>
+    <div class="callout bad fragment"><b class="h">3) השוואה רחוקה</b>השוואת <code class="i">a[j]</code> עם <code class="i">a[i]</code> במקום <code class="i">a[j+1]</code> אינה מיון בועות: משווים רק שכנים.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">וגם</b>שוכחים ש־<code class="i">temp</code> מוגדר <b>בתוך</b> ה־<code class="i">if</code> ולכן לא נראה מחוצה לו, ושמספר המעברים הוא <code class="i">n − 1</code> ולא <code class="i">n</code>.</div>
+</section>
+
+<!-- 18 ========== LINEAR SEARCH RECAP ========== -->
+<section class="slide">
+  <h2>חזרה: החיפוש הלינארי</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Find(int[] a, int x)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        if (a[i] == x) return i;
+    return -1;
+}
+    </pre>
+    <div>
+      <p>בודקים את האיברים <b>אחד אחד</b> עד שמוצאים <code class="i">x</code>. עובד על כל מערך, ממוין או לא.</p>
+      <p class="fragment">המקרה הגרוע: <b>n</b> צעדים (האיבר בסוף המערך או שאינו קיים).</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">המיון פותח דלת חדשה</b>אם המערך <b>ממוין</b> יש דרך מהירה בהרבה: חיפוש בינארי (בחלק המתקדם).</div>
+</section>
+
+<!-- 19 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p>הרצנו מיון בועות (הקוד הקודם) על <code class="i">{9, 4, 7, 1, 3, 6}</code>.</p>
+  <ol>
+    <li>כתבו את המערך אחרי מעבר 1 ואחרי מעבר 2.</li>
+    <li>אחרי כמה מעברים המערך נעשה ממוין? וכמה מעברים תבצע הגרסה עם <code class="i">swapped</code>?</li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <div data-array="4,7,1,3,6,9" data-name="after 1"></div>
+      <div data-array="4,1,3,6,7,9" data-name="after 2"></div>
+    </div>
+    <div class="small">אחרי מעבר 3: <code class="i">1,3,4,6,7,9</code> ממוין. הגרסה המשופרת מבצעת <b>4</b> מעברים: המעבר הרביעי בלי החלפה, ולכן היא נעצרת.</div>
+  </details>
+  <div class="src">בסגנון: שאלות המעקב בחלק הראשון, שאלון 899371</div>
+</section>
+
+<!-- 20 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 2 <span class="tag">מהי מטרת הפעולה?</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">קוראים ל־<code class="i">Foo</code> על <code class="i">{4, 3, 1, 2}</code>. מה יודפס? ומהי מטרתה?</p>
+  <div class="cols">
+    <pre class="code xs">
+static void Foo(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = a.Length - 1; j &gt; i; j--)
+            if (a[j] &lt; a[j - 1])
+            {
+                int t = a[j]; a[j] = a[j - 1]; a[j - 1] = t;
+            }
+        foreach (int x in a)
+            Console.Write(x + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">1 4 3 2
+1 2 4 3
+1 2 3 4</div>
+      <div class="small">הלולאה הפנימית סופרת מהסוף להתחלה: האיבר הקטן «צף» שמאלה בכל מעבר. <b>המטרה:</b> למיין את המערך בסדר עולה (מיון בועות מהכיוון ההפוך).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «מה הפעולה עושה?» בשאלון 899371</div>
+</section>
+
+<!-- 21 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו פעולה <code class="i">SortCount</code> שממיינת מערך שלמים בסדר עולה במיון בועות ומחזירה את <b>מספר ההחלפות</b>. עבור <code class="i">{5, 1, 4, 2, 8}</code> מחזירה 4 והמערך נעשה <code class="i">{1, 2, 4, 5, 8}</code>.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <pre class="code xs">
+static int SortCount(int[] a)
+{
+    int count = 0;
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &gt; a[j + 1])
+            {
+                int temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+                count++;
+            }
+    return count;
+}
+    </pre>
+  </details>
+</section>
+
+<!-- 21b ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 4 <span class="tag">כתיבה</span> החציון <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">Median(a)</code> שמחזירה את ה<b>חציון</b> (האיבר האמצעי אחרי המיון) של מערך שמספר איבריו <b>אי־זוגי</b>, <b>בלי לשנות</b> את המערך <code class="i">a</code>. השתמשו ב־<code class="i">BubbleSort</code> ובעותק של המערך.</p>
+  <div class="cols">
+    <div class="small"><code class="i">{7, 1, 9, 3, 5}</code> ← <b>5</b> (אחרי המיון: 1 3 5 7 9)</div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static int Median(int[] a)
+{
+    int[] c = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        c[i] = a[i];
+    BubbleSort(c);
+    return c[c.Length / 2];
+}
+      </pre>
+      <div class="small">ממיינים <b>עותק</b> ולכן <code class="i">a</code> לא משתנה (העתקה בלולאה כמו ב־B17). האינדקס של האיבר האמצעי הוא <code class="i">Length / 2</code>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלות על מערכים (פעולה שמשתמשת בפעולה אחרת)</div>
+</section>
+
+<!-- 22 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">כמה השוואות מבצע מיון בועות (בלי יציאה מוקדמת) על מערך של 7 איברים?</div>
+    <button class="opt">7</button><button class="opt">14</button><button class="opt">21</button><button class="opt">49</button>
+    <div class="why callout ok"><code class="i">6+5+4+3+2+1 = 21</code>. (הנוסחה <code class="i">n(n−1)/2</code> = 7·6/2.)</div>
+  </div>
+</section>
+
+<!-- 22c ========== ADVANCED DIVIDER ========== -->
+<section class="slide section enrich">
+  <div class="num">מתקדם</div>
+  <h2>החלק המתקדם: חיפוש בינארי, מיון הכנסה, מיזוג</h2>
+  <div class="sub"><span class="tag">מתקדם</span> לא בליבת התוכנית הבסיסית: למי שסיים את מיון הבועות ושולט בו</div>
+</section>
+
+<!-- 23 ========== ADVANCED: BINARY IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> חיפוש בינארי <span class="en">Binary Search</span></h2>
+  <div class="callout warn"><b class="h">תנאי יסוד</b>המערך חייב להיות <b>ממוין</b>.</div>
+  <p class="fragment">כמו במשחק «נחש את המספר»: פותחים את המחברת ב<b>אמצע</b> ויודעים אם מה שמחפשים נמצא בחצי הימני או בשמאלי, וזורקים את החצי השני כולו!</p>
+  <ul>
+    <li class="fragment"><code class="i">low</code> ו־<code class="i">high</code>: גבולות הטווח שעדיין מחפשים בו.</li>
+    <li class="fragment"><code class="i">mid = (low + high) / 2</code>: האמצע (חילוק שלמים).</li>
+    <li class="fragment">אם <code class="i">a[mid] &lt; x</code> מחפשים מימין: <code class="i">low = mid + 1</code>. ואם הוא גדול יותר: <code class="i">high = mid − 1</code>.</li>
+  </ul>
+</section>
+
+<!-- 24 ========== BINARY DIAGRAM ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> חיפוש 31 ב־11 איברים (1)</h2>
+  <div class="small">צעד 1: <code class="i">a[5] = 23 &lt; 31</code> ← הולכים ימינה (<code class="i">low = 6</code>)</div>
+  <div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="0:low,10:high,5:mid" data-hl="5"></div>
+  <div class="fragment"><div class="small">צעד 2: <code class="i">a[8] = 36 &gt; 31</code> ← הולכים שמאלה (<code class="i">high = 7</code>)</div><div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="6:low,10:high,8:mid" data-hl="8" data-dim="0,1,2,3,4,5"></div></div>
+</section>
+
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> חיפוש 31 ב־11 איברים (2)</h2>
+  <div class="small">צעד 3: <code class="i">a[6] = 27 &lt; 31</code> ← ימינה (<code class="i">low = 7</code>)</div>
+  <div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="6:low,7:high,6:mid" data-hl="6" data-dim="0,1,2,3,4,5,8,9,10"></div>
+  <div class="fragment"><div class="small">צעד 4: <code class="i">a[7] = 31</code> מצאנו!</div><div data-array="3,8,12,15,19,23,27,31,36,42,50" data-name="a" data-tags="7:l=h=m" data-hl="7" data-dim="0,1,2,3,4,5,6,8,9,10"></div></div>
+  <div class="callout ok fragment">4 צעדים במקום 8 (הלינארי היה בודק 8 איברים).</div>
+</section>
+
+<!-- 25 ========== BINARY CODE + TRACE ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> קוד החיפוש הבינארי וטבלת מעקב (x = 20)</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs">
+static int Binary(int[] a, int x)
+{
+    int low = 0, high = a.Length - 1;
+    while (low &lt;= high)
+    {
+        int mid = (low + high) / 2;
+        if (a[mid] == x) return mid;
+        if (a[mid] &lt; x) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+    </pre>
+    <div data-array="2,5,12,15,19,23,28,33,40,45,51" data-name="a" data-hl="5" data-size="sm"></div>
+    </div>
+    <div>
+    <table class="trace">
+      <tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>החלטה</th></tr>
+      <tr><td>0</td><td>10</td><td>5</td><td>23</td><td class="chg">high = 4</td></tr>
+      <tr><td>0</td><td>4</td><td>2</td><td>12</td><td class="chg">low = 3</td></tr>
+      <tr><td>3</td><td>4</td><td>3</td><td>15</td><td class="chg">low = 4</td></tr>
+      <tr><td>4</td><td>4</td><td>4</td><td>19</td><td class="chg">low = 5</td></tr>
+      <tr><td>5</td><td>4</td><td colspan="2">low &gt; high</td><td class="chg">return -1</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> כמה צעדים דורש חיפוש בינארי?</h2>
+  <p>כל צעד <b>מחצה</b> את הטווח. לכן מספר הצעדים המרבי בערך <code class="i">log₂ n</code>: כמה פעמים מחלקים את n ב־2 עד שמגיעים ל־1?</p>
+  <table class="cmp">
+    <tr><th>מספר האיברים n</th><th>לינארי (הגרוע)</th><th>בינארי (הגרוע)</th></tr>
+    <tr class="fragment"><td class="ltr">11</td><td class="ltr">11</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">1000</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1,000,000</td><td class="ltr">20</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">אבל</b>החיפוש הבינארי דורש סדר מראש. אם נחפש רק פעם אחת במערך לא ממוין, הלינארי זול יותר ממיון ואז חיפוש.</div>
+</section>
+
+<!-- 26 ========== INSERTION IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> מיון הכנסה <span class="en">Insertion Sort</span></h2>
+  <p>כמו שמסדרים קלפים ביד: לוקחים קלף חדש ומכניסים אותו למקומו בין הקלפים הממוינים. (האפור: עוד לא הגענו אליו)</p>
+  <div class="cols">
+    <div><div class="small muted">ההתחלה: האיבר הראשון לבדו ממוין</div><div data-array="5,2,4,6,1,3" data-name="a" data-dim="1,2,3,4,5"></div></div>
+    <div class="fragment"><div class="small">הכנסנו את 2 (הזזנו את 5)</div><div data-array="2,5,4,6,1,3" data-name="a" data-hl="0" data-dim="2,3,4,5"></div></div>
+    <div class="fragment"><div class="small">הכנסנו את 4</div><div data-array="2,4,5,6,1,3" data-name="a" data-hl="1" data-dim="3,4,5"></div></div>
+    <div class="fragment"><div class="small">6 כבר במקומו. הכנסנו את 1 להתחלה</div><div data-array="1,2,4,5,6,3" data-name="a" data-hl="0" data-dim="5"></div></div>
+  </div>
+</section>
+
+<!-- 27 ========== INSERTION CODE ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> קוד מיון ההכנסה</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3|4-5|6-9|10" data-caps="מתחילים מהאיבר השני: i = 1|שומרים את האיבר החדש key ומתחילים מהשכן השמאלי שלו|כל עוד השכן גדול מ־key מזיזים אותו צעד אחד ימינה|מציבים את key בחלל שנוצר">
+static void InsertionSort(int[] a)
+{
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        int key = a[i];
+        int j = i - 1;
+        while (j &gt;= 0 &amp;&amp; a[j] &gt; key)
+        {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+    </pre></div>
+    <div>
+    <div data-array="5,2,4,6,1,3" data-name="a" data-size="sm"></div>
+    <table class="trace">
+      <tr><th>i</th><th>key</th><th>המערך אחרי ההכנסה</th></tr>
+      <tr><td>1</td><td>2</td><td class="chg">2,5,4,6,1,3</td></tr>
+      <tr><td>2</td><td>4</td><td class="chg">2,4,5,6,1,3</td></tr>
+      <tr><td>3</td><td>6</td><td>2,4,5,6,1,3</td></tr>
+      <tr><td>4</td><td>1</td><td class="chg">1,2,4,5,6,3</td></tr>
+      <tr><td>5</td><td>3</td><td class="chg">1,2,3,4,5,6</td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="small muted fragment">סדר התנאי <code class="i">while</code> חשוב: בודקים קודם <code class="i">j &gt;= 0</code> כדי לא לקרוא <code class="i">a[-1]</code>. הסיבוכיות במקרה הגרוע היא גם <code class="i">O(n²)</code>.</div>
+</section>
+
+<!-- 28 ========== MERGE IDEA ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> מיזוג שני מערכים ממוינים</h2>
+  <p>יש לנו <code class="i">a</code> ו־<code class="i">b</code> ממוינים. רוצים <code class="i">c</code> ממוין שיש בו את כל האיברים. <b>שני אינדקסים</b> <code class="i">i</code> ו־<code class="i">j</code> עומדים באיבר הקטן ביותר שעוד לא נלקח:</p>
+  <div class="cols">
+    <div data-array="2,5,9" data-name="a" data-tags="0:i" data-hl="0"></div>
+    <div data-array="1,5,6,10" data-name="b" data-tags="0:j" data-hl="0"></div>
+  </div>
+  <ul>
+    <li class="fragment">משווים <code class="i">a[i]</code> עם <code class="i">b[j]</code> ומעתיקים את הקטן ל־<code class="i">c</code> ומקדמים רק את האינדקס שלו.</li>
+    <li class="fragment">כשאחד המערכים נגמר מעתיקים את שארית השני כמו שהיא.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">לידיעה בלבד</b>זה שלב ה«מיזוג» באלגוריתם המפורסם <b>מיון מיזוג</b> (Merge Sort). לא נלמד אותו במלואו.</div>
+</section>
+
+<!-- 29 ========== MERGE CODE ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> קוד המיזוג והמעקב אחריו</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs">
+static int[] Merge(int[] a, int[] b)
+{
+    int[] c = new int[a.Length + b.Length];
+    int i = 0, j = 0, k = 0;
+    while (i &lt; a.Length &amp;&amp; j &lt; b.Length)
+    {
+        if (a[i] &lt;= b[j]) { c[k] = a[i]; i++; }
+        else { c[k] = b[j]; j++; }
+        k++;
+    }
+    while (i &lt; a.Length) { c[k] = a[i]; i++; k++; }
+    while (j &lt; b.Length) { c[k] = b[j]; j++; k++; }
+    return c;
+}
+    </pre>
+    </div>
+    <div>
+    <table class="trace">
+      <tr><th>הלקיחה</th><th>i</th><th>j</th><th>c</th></tr>
+      <tr><td>1 מ־b</td><td>0</td><td class="chg">1</td><td>1</td></tr>
+      <tr><td>2 מ־a</td><td class="chg">1</td><td>1</td><td>1,2</td></tr>
+      <tr><td>5 מ־a</td><td class="chg">2</td><td>1</td><td>1,2,5</td></tr>
+      <tr><td>5 מ־b</td><td>2</td><td class="chg">2</td><td>1,2,5,5</td></tr>
+      <tr><td>6 מ־b</td><td>2</td><td class="chg">3</td><td>1,2,5,5,6</td></tr>
+      <tr><td>9 מ־a</td><td class="chg">3</td><td>3</td><td>1,2,5,5,6,9</td></tr>
+    </table>
+    <div class="cols">
+    <div data-array="2,5,9" data-name="a" data-size="sm"></div>
+    <div data-array="1,5,6,10" data-name="b" data-size="sm"></div>
+    </div>
+    </div>
+  </div>
+  <div class="small fragment"><code class="i">a</code> נגמר, ולכן מעתיקים את שארית <code class="i">b</code>. כל איבר מועבר פעם אחת: <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 29b ========== ADV EXAM ========== -->
+<section class="slide exam">
+  <h2><span class="tag">מתקדם</span> שאלה: מעקב אחר החיפוש הבינארי <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ב־<code class="i">{2, 7, 11, 19, 25, 33, 40, 51}</code>: עקבו אחר <code class="i">Binary(a, 40)</code> והראו כמה פעמים הלולאה מתבצעת. ואז: מה קורה עם <code class="i">Binary(a, 5)</code>?</p>
+  <div class="cols">
+    <div data-array="2,7,11,19,25,33,40,51" data-name="a"></div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>low</th><th>high</th><th>mid</th><th>a[mid]</th><th>החלטה</th></tr>
+        <tr><td>0</td><td>7</td><td>3</td><td>19</td><td>low = 4</td></tr>
+        <tr><td>4</td><td>7</td><td>5</td><td>33</td><td>low = 6</td></tr>
+        <tr><td>6</td><td>7</td><td>6</td><td>40</td><td>return 6</td></tr>
+      </table>
+      <div class="small">3 סבבים ומחזירה <b>6</b>. ואילו המספר 5 נותן <b>-1</b> אחרי 3 סבבים (לא קיים).</div>
+    </details>
+  </div>
+  <div class="src">תרגול בסגנון שאלות המעקב (שאלון 899371)</div>
+</section>
+
+<!-- 29c ========== ADV QUIZ ========== -->
+<section class="slide">
+  <h2><span class="tag">מתקדם</span> חידון קצר <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">כמה סבבים צריכה הלולאה בחיפוש בינארי במקרה הגרוע על מערך ממוין של 1000 איברים?</div>
+    <button class="opt">1000</button><button class="opt">10</button><button class="opt">500</button><button class="opt">100</button>
+    <div class="why callout ok">כל סבב מחצה את הטווח: <code class="i">2¹⁰ = 1024 ≥ 1000</code> ולכן בערך 10 סבבים (לעומת 1000 בחיפוש הלינארי).</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>מיון בועות:</b> משווים שכנים ומחליפים, והגדול צף לסוף. שתי לולאות: <code class="i">i</code> למעברים (<code class="i">n−1</code>) ו־<code class="i">j &lt; n−1−i</code> להשוואות.</li>
+    <li>ההחלפה דורשת <code class="i">temp</code>. יורד = הופכים את תנאי ההשוואה.</li>
+    <li>העבודה בערך <code class="i">n²</code>: <code class="i">n(n−1)/2</code> השוואות. <code class="i">swapped</code> עוצר מעברים מיותרים.</li>
+    <li>החיפוש הלינארי עובד תמיד (עד <code class="i">n</code> צעדים). <span class="tag">מתקדם</span> הבינארי: רק במערך ממוין, בערך <code class="i">log₂ n</code> צעדים.</li>
+    <li><span class="tag">מתקדם</span> הכנסה: מכניסים כל איבר למקומו בחלק הממוין. מיזוג: שני אינדקסים על שני מערכים ממוינים.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+  <ol>
+    <li><span class="lvl l1">קל</span> עקבו ידנית אחר מיון בועות על <code class="i">{5, 3, 4, 1, 2}</code> וציירו את המערך אחרי כל מעבר.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה שממיינת מערך מספרים בסדר יורד, והדפיסו את המערך אחרי כל מעבר.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">IsSorted</code> שמחזירה <code class="i">true</code> אם המערך ממוין בסדר עולה, והשתמשו בה לסיום המיון.</li>
+    <li><span class="lvl l2">בינוני</span> מיינו מערך ציונים והדפיסו את הגבוה, הנמוך, וכמה ציונים גדולים מהממוצע.</li>
+    <li><span class="lvl l3">קשה</span> <span class="tag">מתקדם</span> עקבו אחר חיפוש בינארי אחרי 7 ואחרי 40 ב־<code class="i">{2, 7, 11, 19, 25, 33, 40, 51}</code>, ושנו את מיון ההכנסה לסדר יורד.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: שנו את מיון הבועות למעבר בשני הכיוונים לסירוגין, והשוו את מספר ההשוואות.</li>
+  </ol>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 2) descending, print each pass
+static void SortDesc(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        for (int j = 0; j &lt; a.Length - 1 - i; j++)
+            if (a[j] &lt; a[j + 1])
+            {
+                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+            }
+        foreach (int x in a) Console.Write(x + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <pre class="code xxs">
+// 3) IsSorted
+static bool IsSorted(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+        if (a[i] &gt; a[i + 1]) return false;
+    return true;
+}
+// first line inside the passes loop:
+//   if (IsSorted(a)) break;
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out">3 4 1 2 5
+3 1 2 4 5
+1 2 3 4 5</div>
+    <div class="small"><b>סעיף 1:</b> המערך אחרי מעבר 1 ואז 2 ואז 3 (8 החלפות בסך הכול). וסעיף 2 (יורד) על אותה דוגמה מדפיס <code class="i">5 4 3 2 1</code> בכל אחד מארבעת המעברים (המערך נעשה ממוין בסדר יורד כבר מהמעבר הראשון).</div>
+  </div>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 4) after BubbleSort(m):
+int max = m[m.Length - 1];
+int min = m[0];
+double sum = 0;
+foreach (int v in m) sum += v;
+double avg = sum / m.Length;
+int cnt = 0;
+foreach (int v in m)
+    if (v &gt; avg) cnt++;
+    </pre>
+    <pre class="code xs">
+// 5) descending insertion: flip the while test
+while (j &gt;= 0 &amp;&amp; a[j] &lt; key)
+{
+    a[j + 1] = a[j];
+    j--;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (נוסו)</b>על <code class="i">{72,95,64,88,95,70}</code>: הנמוך 64, הגבוה 95, הממוצע 80.67, מעל הממוצע: 3. חיפוש בינארי: <code class="i">Binary(a,7)</code> ← 1 אחרי שני סבבים, ו־<code class="i">Binary(a,40)</code> ← 6 אחרי 3 סבבים. מיון הכנסה יורד של <code class="i">{2,7,11,19}</code> ← <code class="i">19 11 7 2</code>. האתגר ★: מעבר ימני (הגדול לסוף) ואז מעבר שמאלי (הקטן להתחלה) לסירוגין: הקוד והמעקב בשקופית הבאה.</div>
+</section>
+
+<!-- 35b ========== HOMEWORK SOLUTION ★ COCKTAIL ========== -->
+<section class="slide">
+  <h2>פתרון האתגר ★: מיון בשני הכיוונים (קוקטייל) <span class="lvl l4">אתגר</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="6-10|11-15" data-caps="מעבר ימני: דוחף את הגדול לסוף ואז מקצרים את hi|מעבר שמאלי: מושך את הקטן להתחלה ואז מגדילים את lo. אם לא הייתה החלפה באחד המעברים עוצרים">
+static void Cocktail(int[] a)
+{
+    int lo = 0, hi = a.Length - 1;
+    while (lo &lt; hi)
+    {
+        bool swapped = false;
+        for (int j = lo; j &lt; hi; j++)
+            if (a[j] &gt; a[j + 1]) { Swap(a, j, j + 1); swapped = true; }
+        hi--;
+        if (!swapped) break;
+        swapped = false;
+        for (int j = hi; j &gt; lo; j--)
+            if (a[j - 1] &gt; a[j]) { Swap(a, j - 1, j); swapped = true; }
+        lo++;
+        if (!swapped) break;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">מעקב על <code class="i">{2,3,4,5,6,7,8,1}</code>:</p>
+      <div data-array="2,3,4,5,6,7,8,1" data-name="a"></div>
+      <table class="trace xs">
+        <tr><th>המעבר</th><th>המערך אחריו</th><th>השוואות</th></tr>
+        <tr><td>ימין</td><td class="ltr">2 3 4 5 6 7 1 8</td><td>7</td></tr>
+        <tr><td>שמאל</td><td class="ltr">1 2 3 4 5 6 7 8</td><td>6</td></tr>
+        <tr><td>ימין</td><td class="ltr">1 2 3 4 5 6 7 8</td><td>5</td></tr>
+      </table>
+      <div class="callout ok small fragment"><b class="h">ההשוואה</b>הקוקטייל: <b>18</b> השוואות. בועות עם יציאה מוקדמת: <b>28</b> (המספר <code class="i">1</code> זז תא אחד בכל מעבר). <code class="i">Swap</code> משיעור B15.</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>פעולות מתמטיות ו־Random</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="6">
+<meta name="lesson:id" content="B06">
+<meta name="lesson:unit" content="basics-2">
+<meta name="lesson:summary" content="המחלקה Math: PI, Max, Min, Abs, Pow, Sqrt ו־Round (וטיפוסי הערך המוחזר), והגרלת מספרים אקראיים באמצעות Random: Next, NextDouble ובניית טווחים.">
+<meta name="lesson:minutes" content="50">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>פונקציות מתמטיות ומספרים אקראיים</h1>
+  <div class="sub"><span class="en">Math</span> ו־<span class="en">Random</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B06</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>שלוש שאלות ש־<span class="en">+ - * /</span> לא מספיקים להן</h2>
+  <ul>
+    <li class="fragment">מהו שטחו של מעגל שרדיוסו 5? (צריך את π.)</li>
+    <li class="fragment">מהו אורך היתר במשולש ישר זווית שאורכי ניציו 3 ו־4? (צריך שורש ריבועי.)</li>
+    <li class="fragment">הטילו קובייה! (צריך מספר <b>אקראי</b> מ־1 עד 6.)</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הפתרון</b>השפה C# נותנת לנו כלים מוכנים: המחלקה <code class="i">Math</code> למתמטיקה, והמחלקה <code class="i">Random</code> למקריות.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">שימוש ב־<code class="i">Math.PI, Max, Min, Abs, Pow, Sqrt, Round</code> והכרת <b>טיפוס הערך המוחזר</b> של כל אחת מהן.</li>
+    <li class="fragment">המרת התוצאה של <code class="i">Pow</code>, <code class="i">Sqrt</code> ו־<code class="i">Round</code> ל־<code class="i">int</code> כשצריך.</li>
+    <li class="fragment">הבנת ההתנהגות של <code class="i">Math.Round</code> (כולל ״עיגול לזוגי״) ועיגול מספר לשתי ספרות אחרי הנקודה.</li>
+    <li class="fragment">הגרלת מספרים אקראיים בכל טווח באמצעות <code class="i">Next(n)</code>, <code class="i">Next(a,b)</code> ו־<code class="i">NextDouble()</code>.</li>
+    <li class="fragment">מעקב אחר קוד שמשתמש ב־<code class="i">Math</code> וקביעת הערכים האפשריים של ביטוי אקראי.</li>
+  </ul>
+</section>
+
+<!-- 4 SECTION -->
+<section class="slide section">
+  <div class="num">חלק ראשון</div>
+  <h2>המחלקה <span class="en">Math</span></h2>
+</section>
+
+<!-- 5 MATH OVERVIEW -->
+<section class="slide">
+  <h2>ארגז כלים מתמטי מוכן</h2>
+  <p>קוראים לכל כלי בצורה <code class="i">Math.שם(...)</code> בלי ליצור שום דבר. הכלים של היום:</p>
+  <table class="cmp">
+    <tr><th>הכלי</th><th>מה הוא עושה?</th><th>טיפוס התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.PI</code></td><td>המספר π (קבוע ולא פעולה, בלי סוגריים)</td><td><code class="i">double</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Max(a, b)</code> / <code class="i">Min</code></td><td>הגדול / הקטן מבין שני מספרים</td><td>טיפוס שני הארגומנטים</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Abs(x)</code></td><td>ערך מוחלט</td><td>טיפוס הארגומנט</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Pow(x, y)</code></td><td>x בחזקת y</td><td>תמיד <code class="i">double</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Sqrt(x)</code></td><td>שורש ריבועי</td><td>תמיד <code class="i">double</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Round(x)</code></td><td>עיגול למספר השלם הקרוב</td><td><code class="i">double</code></td></tr>
+  </table>
+</section>
+
+<!-- 6 PI -->
+<section class="slide">
+  <h2><span class="en">Math.PI</span> ושטח המעגל</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="הרדיוס הוא מספר ממשי|השטח = π × r × r|ההיקף = 2 × π × r|מדפיסים את השטח">
+double r = 5;
+double area = Math.PI * r * r;
+double perim = 2 * Math.PI * r;
+Console.WriteLine(area);
+    </pre>
+    <div class="out fragment">78.53981633974483</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b><code class="i">Math.PI</code> הוא הערך של <code class="i">3.141592653589793</code> בדיוק גבוה. וההיקף שווה ל־<code class="i">31.41592653589793</code>. עוד מעט נעגל את המספרים האלה.</div>
+</section>
+
+<!-- 7 MAX MIN ABS -->
+<section class="slide">
+  <h2><span class="en">Max</span>, <span class="en">Min</span> ו־<span class="en">Abs</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="הגדול|הקטן|עם double התוצאה היא double|הערך המוחלט של מספר שלילי|ההפרש בין שני מספרים בלי לדאוג לסימן">
+Console.WriteLine(Math.Max(3, 7));
+Console.WriteLine(Math.Min(3, 7));
+Console.WriteLine(Math.Max(3, 7.5));
+Console.WriteLine(Math.Abs(-5));
+Console.WriteLine(Math.Abs(3 - 10));
+    </pre>
+    <div class="out fragment">7
+3
+7.5
+5
+7</div>
+  </div>
+  <p class="fragment small">גדול משלושה? משלבים אחד בתוך השני: <code class="i">Math.Max(Math.Max(4, 9), 6)</code> נותן <code class="i">9</code>.</p>
+</section>
+
+<!-- 8 POW -->
+<section class="slide">
+  <h2><span class="en">Pow</span>: חזקה (תמיד <span class="en">double</span>)</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="2 בחזקת 10|5 בריבוע|המעריך יכול להיות שבר: שורש|מעריך שלילי נותן הופכי">
+Console.WriteLine(Math.Pow(2, 10));
+Console.WriteLine(Math.Pow(5, 2));
+Console.WriteLine(Math.Pow(2, 0.5));
+Console.WriteLine(Math.Pow(2, -1));
+    </pre>
+    <div class="out fragment">1024
+25
+1.4142135623730951
+0.5</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>למרות ש־<code class="i">1024</code> נראה כמו מספר שלם, טיפוס התוצאה הוא <code class="i">double</code>. וזה חשוב לנו כששמים אותה במשתנה <code class="i">int</code>.</div>
+</section>
+
+<!-- 9 SQRT -->
+<section class="slide">
+  <h2><span class="en">Sqrt</span>: שורש ריבועי (<span class="en">double</span>)</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3" data-caps="שורש שלם|שורש לא שלם: מספר ממשי ארוך|דוגמה: שורש ואז המרה למספר שלם">
+Console.WriteLine(Math.Sqrt(16));
+Console.WriteLine(Math.Sqrt(2));
+Console.WriteLine(Math.Sqrt(23));
+    </pre>
+    <div class="out fragment">4
+1.4142135623730951
+4.795831523312719</div>
+  </div>
+  <div class="callout fragment"><b class="h">רעיון שימושי</b>אם רוצים את ״החלק השלם של השורש״ ממירים: <code class="i">(int)Math.Sqrt(23)</code> שווה ל־<code class="i">4</code> (ההמרה ל־<code class="i">int</code> חותכת את השבר ולא מעגלת).</div>
+</section>
+
+<!-- 10 TYPE TRAP -->
+<section class="slide">
+  <h2>מלכודת הטיפוסים: <span class="en">double</span> לא נכנס ל־<span class="en">int</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int p = Math.Pow(2, 3);
+int q = Math.Sqrt(16);
+int r = Math.Round(2.6);
+    </pre>
+    <div class="out fragment">error CS0266: Cannot implicitly convert
+type 'double' to 'int'.</div>
+  </div>
+  <p class="fragment small">הנכון: המרה מפורשת (<span class="term">cast</span>):</p>
+  <div class="cols fragment">
+    <pre class="code sm">
+int p = (int)Math.Pow(2, 3);
+int q = (int)Math.Sqrt(16);
+int r = (int)Math.Round(2.6);
+Console.WriteLine(p + " " + q + " " + r);
+    </pre>
+    <div class="out">8 4 3</div>
+  </div>
+</section>
+
+<!-- 11 ROUND -->
+<section class="slide">
+  <h2><span class="en">Round</span>: עיגול</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="פחות מחצי: יורד|יותר מחצי: עולה|מספר שלילי|התוצאה double ומודפסת בלי שבר">
+Console.WriteLine(Math.Round(2.4));
+Console.WriteLine(Math.Round(2.6));
+Console.WriteLine(Math.Round(-2.6));
+Console.WriteLine(Math.Round(7.0 / 3));
+    </pre>
+    <div class="out fragment">2
+3
+-3
+2</div>
+  </div>
+  <div class="callout fragment"><b class="h">אבל מה עם 2.5?</b>שבר <b>בדיוק .5</b> מעוגל לזוגי: <code class="i">Math.Round(2.5)</code> = 2 ו־<code class="i">Math.Round(3.5)</code> = 4 (הסבר בשקופית ההעשרה).</div>
+</section>
+
+<!-- 12 BANKER -->
+<section class="slide enrich">
+  <h2>מלכודת <span class="en">Round</span>: עיגול לזוגי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="0.5 ← 0|1.5 ← 2|2.5 ← 2 (ולא 3!)|3.5 ← 4|4.5 ← 4 (ולא 5!)">
+Console.WriteLine(Math.Round(0.5));
+Console.WriteLine(Math.Round(1.5));
+Console.WriteLine(Math.Round(2.5));
+Console.WriteLine(Math.Round(3.5));
+Console.WriteLine(Math.Round(4.5));
+    </pre>
+    <div class="out fragment">0
+2
+2
+4
+4</div>
+  </div>
+  <p class="fragment small"><b>הכלל:</b> שבר <b>בדיוק .5</b> מעוגל למספר ה<b>זוגי</b> הקרוב.</p>
+</section>
+
+<!-- 13 ROUND NOTES -->
+<section class="slide enrich">
+  <h2>הערות על <span class="en">Round</span> ועל ההמרה <span class="en">(int)</span> <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הביטוי</th><th>התוצאה</th><th>הסיבה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(int)2.9</code></td><td class="ltr">2</td><td>ההמרה חותכת את השבר (קיצוץ)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(int)(-2.9)</code></td><td class="ltr">-2</td><td>קיצוץ לכיוון האפס</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Round(2.9)</code></td><td class="ltr">3</td><td>המספר השלם הקרוב ביותר</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(int)(2.5 + 0.5)</code></td><td class="ltr">3</td><td>עיגול ״בית ספרי״ של מספר חיובי</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(int)(3.5 + 0.5)</code></td><td class="ltr">4</td><td>בעוד ש־<code class="i">Math.Round(2.5)=2</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">עצה</b>אם הבעיה מבקשת ״עיגול בית ספרי״ של מספר חיובי השתמשו ב־<code class="i">(int)(x + 0.5)</code>. ואם כתוב <code class="i">Math.Round</code> חשבו לפי כלל הזוגי.</div>
+</section>
+
+<!-- 14 ROUND 2 DECIMALS -->
+<section class="slide">
+  <h2>עיגול לשתי ספרות אחרי הנקודה</h2>
+  <p>התחכום: מכפילים ב־100, מעגלים, ואז מחלקים ב־100.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="השטח הארוך|כפל ב־100 ואז עיגול ואז חילוק|ספרה אחת אחרי הנקודה: משתמשים ב־10|הקרוב ביותר למספר שלם">
+double area = 78.53981633974483;
+Console.WriteLine(Math.Round(area * 100) / 100);
+Console.WriteLine(Math.Round(area * 10) / 10);
+Console.WriteLine(Math.Round(area));
+    </pre>
+    <div class="out fragment">78.54
+78.5
+79</div>
+  </div>
+  <div class="callout fragment"><b class="h">איך?</b><code class="i">7853.98 → Round → 7854 → ÷100 → 78.54</code>. <b>ובדרך קצרה יותר:</b> <code class="i">Math.Round(area, 2)</code> נותן <code class="i">78.54</code> ישירות (הפרמטר השני = מספר הספרות, ונשתמש בו בשיעורים הבאים). ואם המטרה היא <b>הצגה בלבד</b> השתמשו ב־<code class="i">$"{area:F2}"</code> משיעור הקלט.</div>
+</section>
+
+<!-- 14b ROUND OF INT DIVISION -->
+<section class="slide enrich">
+  <h2>מלכודת: <span class="en">Math.Round(10 / 4)</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+Console.WriteLine(Math.Round(10 / 4));
+    </pre>
+    <div class="out fragment">error CS0121: The call is ambiguous between the following methods or properties: 'Math.Round(decimal)' and 'Math.Round(double)'</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">למה?</b><code class="i">10 / 4</code> הוא חילוק שלם (<code class="i">int</code>), ול־<code class="i">Round</code> יש גרסאות עבור <code class="i">double</code> ועבור <code class="i">decimal</code> ולכן המהדר לא יודע באיזו לבחור. והפתרון: אחד האופרנדים <code class="i">double</code> (והתוצאה 2 כי 2.5 מעוגל לזוגי).</div>
+  <div class="cols fragment">
+    <pre class="code xs">
+Console.WriteLine(Math.Round(10 / 4.0));
+Console.WriteLine(Math.Round(10.0 / 4));
+    </pre>
+    <div class="out">2
+2</div>
+  </div>
+</section>
+
+<!-- 15 HYP -->
+<section class="slide">
+  <h2>דוגמה: היתר במשולש ישר זווית</h2>
+  <p>פיתגורס: <span class="en">c = √(a² + b²)</span>. כתבו את הנוסחה בעזרת הכלים שלמדנו.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3" data-caps="שני הניצבים|בחזקה: Pow ואז Sqrt|בכפל: פשוט ומהיר יותר">
+double a = 3, b = 4;
+double c = Math.Sqrt(Math.Pow(a, 2) + Math.Pow(b, 2));
+double c2 = Math.Sqrt(a * a + b * b);
+Console.WriteLine(c + " " + c2);
+    </pre>
+    <div class="out fragment">5 5</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">שימו לב</b>שתי הצורות שקולות. ואילו <code class="i">Math.Sqrt(Math.Pow(a,2))</code> לבדה נותנת את הערך המוחלט של <code class="i">a</code>.</div>
+</section>
+
+<!-- 16 DISTANCE -->
+<section class="slide enrich">
+  <h2>דוגמה: המרחק בין שתי נקודות <span class="tag">העשרה</span></h2>
+  <p>הנקודה A(1, 2) והנקודה B(4, 6). המרחק = השורש הריבועי של ריבוע הפרש ה־x ועוד ריבוע הפרש ה־y.</p>
+  <pre class="code sm" data-walk="1|2|3" data-caps="הקואורדינטות של שתי הנקודות|פיתגורס על ההפרשים|ההפרש יכול להיות שלילי אבל הריבוע שלו חיובי">
+double x1 = 1, y1 = 2, x2 = 4, y2 = 6;
+double d = Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
+Console.WriteLine(d);
+  </pre>
+  <div class="out fragment">5</div>
+  <div class="callout fragment"><b class="h">לבדיקה</b>ההפרשים 3 ו־4, וזה המשולש 3-4-5 שכבר ראינו. המרחק 5.</div>
+</section>
+
+<!-- 18 QUIZ MATH -->
+<section class="slide enrich">
+  <h2>בוחן קצר: מה התוצאה של <span class="en">Round</span>? <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה מדפיס <code class="i">Console.WriteLine(Math.Round(2.5) + Math.Round(3.5));</code> ?</div>
+    <button class="opt ltr">7</button><button class="opt ltr">6</button><button class="opt ltr">5</button><button class="opt ltr">8</button>
+    <div class="why callout ok"><code class="i">Math.Round(2.5)=2</code> ו־<code class="i">Math.Round(3.5)=4</code> (עיגול לזוגי), והסכום 6.</div>
+  </div>
+</section>
+
+<!-- 19 SECTION -->
+<section class="slide section">
+  <div class="num">חלק שני</div>
+  <h2>מספרים אקראיים: <span class="en">Random</span></h2>
+</section>
+
+<!-- 20 RANDOM IDEA -->
+<section class="slide">
+  <h2>המחלקה <span class="en">Random</span>: מקריות במחשב</h2>
+  <p>יוצרים ״מגריל מספרים״ <b>פעם אחת</b> בתחילת התוכנית, ואז מבקשים ממנו מספרים בכל פעם שצריך.</p>
+  <pre class="code" data-walk="1|2" data-caps="יוצרים עצם Random אחד (המשמעות של new תבוא בהמשך)|מבקשים ממנו מספר אקראי מ־0 עד 9">
+Random rnd = new Random();
+int x = rnd.Next(10);
+  </pre>
+  <div class="callout warn fragment"><b class="h">שני כללים</b>1) יוצרים עצם <code class="i">Random</code> אחד ולא יוצרים חדש בכל הגרלה (הרגל טוב; בגרסאות ישנות של <span class="en">.NET</span> עצמים שנוצרו באותו רגע נתנו את אותם מספרים, ובגרסה שניסינו הבעיה לא מופיעה). 2) <b>פלט התוכנית משתנה</b> בכל הרצה, ולכן כותבים ״דוגמה לפלט אפשרי״.</div>
+</section>
+
+<!-- 21 NEXT(n) -->
+<section class="slide">
+  <h2><span class="en">Next(n)</span>: מ־0 עד <span class="en">n-1</span></h2>
+  <div data-array="0,1,2,3,4,5" data-name="Next(6)" data-tags="0:min,5:max"></div>
+  <div class="cols">
+    <pre class="code sm">
+int a = rnd.Next(6);
+int b = rnd.Next(2);
+int c = rnd.Next(100);
+    </pre>
+    <div class="callout fragment"><b class="h">הסיכום</b><code class="i">a</code> אחד מ־0,1,2,3,4,5. <code class="i">b</code> אחד מ־0 או 1 (מטבע). <code class="i">c</code> מ־0 עד 99. הגבול <b>העליון אינו נכלל</b> אף פעם.</div>
+  </div>
+</section>
+
+<!-- 22 NEXT(a,b) -->
+<section class="slide">
+  <h2><span class="en">Next(a, b)</span>: מ־<span class="en">a</span> עד <span class="en">b-1</span></h2>
+  <pre class="code sm" data-walk="1|2|3" data-caps="קובייה: מ־1 עד 6 (הגבול 7 לא נכלל)|מ־10 עד 20 (כותבים 21)|הגבול התחתון יכול להיות שלילי">
+int die = rnd.Next(1, 7);
+int t = rnd.Next(10, 21);
+int s = rnd.Next(-5, 6);
+  </pre>
+  <div class="cols fragment">
+    <div class="callout">הערכים האפשריים של <code class="i">die</code>: <code class="i">1 2 3 4 5 6</code><br>של <code class="i">t</code>: מ־10 עד 20 (11 ערכים)<br>של <code class="i">s</code>: מ־-5 עד 5</div>
+    <div class="callout warn"><b class="h">המלכודת</b><code class="i">rnd.Next(1, 6)</code> אף פעם לא נותן 6! הגבול העליון אינו נכלל, ולכן תמיד כותבים ״העליון + 1״.</div>
+  </div>
+</section>
+
+<!-- 23 RECIPES -->
+<section class="slide">
+  <h2>מתכונים לבניית טווחים</h2>
+  <table class="cmp">
+    <tr><th>הנדרש</th><th>הביטוי</th></tr>
+    <tr class="fragment"><td>קובייה 1..6</td><td class="ltr"><code class="i">rnd.Next(1, 7)</code></td></tr>
+    <tr class="fragment"><td>מספר מ־10 עד 20</td><td class="ltr"><code class="i">rnd.Next(10, 21)</code></td></tr>
+    <tr class="fragment"><td>מספר מ־a עד b</td><td class="ltr"><code class="i">rnd.Next(a, b + 1)</code></td></tr>
+    <tr class="fragment"><td>מספר זוגי מ־0 עד 98</td><td class="ltr"><code class="i">rnd.Next(50) * 2</code></td></tr>
+    <tr class="fragment"><td>מספר אי־זוגי מ־1 עד 9</td><td class="ltr"><code class="i">rnd.Next(5) * 2 + 1</code></td></tr>
+    <tr class="fragment"><td>כפולה של 5: מ־5 עד 50</td><td class="ltr"><code class="i">rnd.Next(1, 11) * 5</code></td></tr>
+    <tr class="fragment"><td>מספר בן שתי ספרות (10..99)</td><td class="ltr"><code class="i">rnd.Next(10, 100)</code></td></tr>
+    <tr class="fragment"><td>אות קטנה מ־a עד z</td><td class="ltr"><code class="i">(char)('a' + rnd.Next(26))</code></td></tr>
+  </table>
+</section>
+
+<!-- 24 HOW TO BUILD RANGE -->
+<section class="slide enrich">
+  <h2>איך בונים כל טווח? שיטה בשני שלבים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h">1) מספר הערכים</b>כמה ערכים יש בטווח? מ־10 עד 20 יש <code class="i">20-10+1 = 11</code> ערכים, ולכן כותבים <code class="i">rnd.Next(11)</code> ← מ־0 עד 10.</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">2) מזיזים את הטווח</b>מוסיפים את הגבול התחתון: <code class="i">rnd.Next(11) + 10</code> ← מ־10 עד 20. והיא שקולה ל־<code class="i">rnd.Next(10, 21)</code>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">לכפולות</b>מכפילים אחרי ההגרלה: <code class="i">rnd.Next(3, 8) * 2</code> נותן זוגי מ־6 עד 14 (6, 8, 10, 12, 14).</div>
+</section>
+
+<!-- 25 NEXTDOUBLE -->
+<section class="slide enrich">
+  <h2><span class="en">NextDouble()</span>: מספר ממשי ב־[0, 1) <span class="tag">העשרה</span></h2>
+  <pre class="code sm" data-walk="1|2|3" data-caps="מספר בין 0 (נכלל) ל־1 (לא נכלל)|מכפילים כדי להגדיל את הטווח: מ־0 עד פחות מ־10|מזיזים: מ־5 עד פחות מ־15">
+double p = rnd.NextDouble();
+double q = rnd.NextDouble() * 10;
+double u = rnd.NextDouble() * 10 + 5;
+  </pre>
+  <div class="callout fragment"><b class="h">דוגמה לפלט אפשרי</b><code class="i">p = 0.7305…</code>, <code class="i">q = 7.305…</code> ו־<code class="i">u = 12.305…</code>. (המספרים משתנים בכל הרצה.)</div>
+  <div class="callout ok fragment"><b class="h">שימוש</b>הסתברות: <code class="i">rnd.NextDouble() &lt; 0.3</code> קורה בערך ב־30% מהמקרים. (התנאי בשיעור הבא.)</div>
+</section>
+
+<!-- 26 DICE PROGRAM -->
+<section class="slide">
+  <h2>תוכנית שלמה: הטלת שתי קוביות</h2>
+  <div class="cols">
+    <pre class="code sm lnum">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random();
+        int d1 = rnd.Next(1, 7);
+        int d2 = rnd.Next(1, 7);
+        Console.WriteLine("Dice: " + d1 + " and " + d2);
+        Console.WriteLine("Sum = " + (d1 + d2));
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">Dice: 2 and 6
+Sum = 8</div>
+      <div class="small muted fragment">דוגמה לפלט אפשרי. בכל הרצה המספרים עשויים להשתנות, והסכום תמיד בין 2 ל־12.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 MISTAKES -->
+<section class="slide enrich">
+  <h2>שגיאות נפוצות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>הבעיה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int p = Math.Pow(2,3);</code></td><td>double בתוך int</td><td class="ltr"><code class="i">(int)Math.Pow(2,3)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">rnd.Next(1, 6)</code> (לקובייה)</td><td>לא מגיע ל־6</td><td class="ltr"><code class="i">rnd.Next(1, 7)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">new Random()</code> בכל הטלה</td><td>הרגל רע (בגרסאות ישנות המספרים עלולים לחזור על עצמם)</td><td>עצם אחד בהתחלה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.PI()</code></td><td>PI הוא קבוע, לא פעולה</td><td class="ltr"><code class="i">Math.PI</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Round(10 / 4)</code></td><td>לא עובר הידור: התוצאה <code class="i">int</code> והעיגול דו־משמעי (error CS0121)</td><td class="ltr"><code class="i">Math.Round(10 / 4.0)</code></td></tr>
+  </table>
+</section>
+
+<!-- 28 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p>מה מדפיס הקוד הבא? (כתבו את ערך כל משתנה בדרך.)</p>
+  <div class="cols">
+    <pre class="code sm">
+int n = 50;
+int a = (int)Math.Sqrt(n);
+int b = (int)Math.Pow(a, 2);
+int c = n - b;
+Console.WriteLine(Math.Max(a, c) + " " + Math.Min(a, c));
+Console.WriteLine(Math.Abs(c - a));
+Console.WriteLine(Math.Round(2.5) + Math.Round(3.5));
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>a</th><th>b</th><th>c</th></tr>
+        <tr><td>7</td><td>49</td><td>1</td></tr>
+      </table>
+      <div class="out">7 1
+6
+6</div>
+      <div class="small"><code class="i">Math.Sqrt(50)=7.07</code> ולכן ההמרה נותנת 7. ו־<code class="i">Round(2.5)+Round(3.5) = 2+4</code>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 1 (שורש, חזקה והמרה ל־int)</div>
+</section>
+
+<!-- 29 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">ערכים אפשריים</span> <span class="lvl l1">קל</span></h2>
+  <p>המשתנה <code class="i">rnd</code> הוא מהטיפוס <code class="i">Random</code>. מהו הערך הקטן ביותר ומהו הגדול ביותר שיכולים להיות מודפסים? והאם אפשר להדפיס 9?</p>
+  <div class="cols">
+    <pre class="code sm">
+int x = rnd.Next(3, 8) * 2;
+Console.WriteLine(x);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small"><code class="i">rnd.Next(3, 8)</code> נותן 3,4,5,6,7. אחרי הכפלה ב־2: <b>6, 8, 10, 12, 14</b>.</p>
+      <div class="callout ok small">הקטן 6 והגדול 14. המספר 9 אינו אפשרי (כל הערכים זוגיים).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון שאלות הפרק הראשון בשאלון 899371</div>
+</section>
+
+<!-- 30 EXAM 3 -->
+<section class="slide exam enrich">
+  <h2>כתבו תוכנית <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <p>כתבו תוכנית שמטילה שתי קוביות ומדפיסה: את שני המספרים, ואחר כך את סכומם, ואחר כך את הגדול מביניהם.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+Random rnd = new Random();
+int d1 = rnd.Next(1, 7);
+int d2 = rnd.Next(1, 7);
+Console.WriteLine("Dice: " + d1 + " " + d2);
+Console.WriteLine("Sum: " + (d1 + d2));
+Console.WriteLine("Max: " + Math.Max(d1, d2));
+    </pre>
+    <div class="out">Dice: 3 5
+Sum: 8
+Max: 5</div></div>
+    <div class="small muted">דוגמה לפלט אפשרי. הסוגריים סביב <code class="i">d1 + d2</code> הכרחיים, אחרת זה יתחבר כמחרוזת.</div>
+  </details>
+</section>
+
+<!-- 31b EXAM 4 -->
+<section class="slide exam enrich">
+  <h2>כתבו את הביטוי <span class="tag">Random</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p><code class="i">rnd</code> מהטיפוס <code class="i">Random</code>. כתבו ביטוי שנותן:</p>
+  <div class="cols">
+    <ol class="small">
+      <li>כפולה של 3 בין 3 ל־30.</li>
+      <li>אות גדולה מ־<code class="i">A</code> עד <code class="i">E</code>.</li>
+      <li>מספר ממשי מ־5 (נכלל) עד 10 (לא נכלל).</li>
+      <li>מספר אי־זוגי מ־1 עד 9.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xxs">
+rnd.Next(1, 11) * 3
+(char)('A' + rnd.Next(5))
+rnd.NextDouble() * 5 + 5
+rnd.Next(5) * 2 + 1
+      </pre>
+      <div class="small muted">בדקנו כל ביטוי 200000 פעם: הטווחים 3–30 (כפולות של 3), A–E, 5–10 ו־1–9 בדיוק.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (קביעת ערכים אפשריים / כתיבת ביטוי אקראי)</div>
+</section>
+
+<!-- 32 QUIZ RANDOM -->
+<section class="slide">
+  <h2>בוחן קצר: איזה ביטוי? <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">איזה ביטוי נותן מספר אקראי מ־10 עד 20 (שני הגבולות נכללים)?</div>
+    <button class="opt ltr">rnd.Next(10, 20)</button><button class="opt ltr">rnd.Next(20) + 10</button><button class="opt ltr">rnd.Next(10, 21)</button><button class="opt ltr">rnd.Next(11, 21)</button>
+    <div class="why callout ok">הגבול העליון אינו נכלל, ולכן הנכון הוא <code class="i">Next(10, 21)</code> (או <code class="i">Next(11) + 10</code>). הראשון לא מגיע ל־20, והשני מגיע עד 29.</div>
+  </div>
+</section>
+
+<!-- 33 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">Math.PI</code> הוא קבוע. <code class="i">Max, Min, Abs</code> שומרת על טיפוס הארגומנט. <code class="i">Pow, Sqrt, Round</code> מחזירה <code class="i">double</code> ולכן ממירים באמצעות <code class="i">(int)</code>.</li>
+    <li><code class="i">Math.Round</code> מעגלת את <code class="i">.5</code> לזוגי: <code class="i">2.5→2</code> ו־<code class="i">3.5→4</code>. ו־<code class="i">(int)</code> רק חותך את השבר.</li>
+    <li>לשתי ספרות אחרי הנקודה: <code class="i">Math.Round(x * 100) / 100</code>.</li>
+    <li>יוצרים <code class="i">Random</code> אחד. <code class="i">Next(n)</code> מ־0 עד n-1, <code class="i">Next(a,b)</code> מ־a עד b-1, ו־<code class="i">NextDouble()</code> מ־0 עד פחות מ־1.</li>
+    <li>תוצאת ההגרלה משתנה בכל הרצה, ולכן כותבים את הערכים <b>האפשריים</b>.</li>
+  </ul>
+</section>
+
+<!-- 34 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+  <ol>
+    <li><span class="lvl l1">קל</span> חשבו במעקב ואז בדקו בהרצה: <code class="i">Math.Max(2, 5) * Math.Min(8, 3)</code>, <code class="i">Math.Round(0.5) + Math.Round(1.5)</code> ו־<code class="i">(int)Math.Pow(10, 2) / 3</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו תוכנית שמחשבת שטח והיקף של מעגל שרדיוסו 7, מעוגלים לשתי ספרות אחרי הנקודה.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו תוכנית שמחשבת את המרחק בין הנקודות (2, 3) ו־(8, 11).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו ביטויים שנותנים: מספר מ־1 עד 100, מספר זוגי מ־2 עד 20, ואות גדולה מ־A עד Z.</li>
+    <li><span class="lvl l3">קשה</span> הגרילו שני מספרים אקראיים מ־1 עד 10 והדפיסו את ההפרש המוחלט ביניהם <b>בלי</b> להשתמש ב־<code class="i">Math.Abs</code> (חשבו על <code class="i">Max - Min</code>).</li>
+  </ol>
+</section>
+
+<!-- 36 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>פתרונות שיעורי הבית (לבדיקה אחרי ניסיון)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1: הביטויים <span class="lvl l1">קל</span></summary>
+      <p class="small"><code class="i">Math.Max(2, 5) * Math.Min(8, 3)</code> = <code class="i">5 * 3</code> = 15</p>
+      <p class="small"><code class="i">Math.Round(0.5) + Math.Round(1.5)</code> = <code class="i">0 + 2</code> = 2</p>
+      <p class="small"><code class="i">(int)Math.Pow(10, 2) / 3</code> = <code class="i">100 / 3</code> = 33</p>
+    </details>
+    <details class="sol"><summary>2: המעגל (r = 7) <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+double r = 7;
+double area = Math.PI * r * r;
+double perim = 2 * Math.PI * r;
+Console.WriteLine(Math.Round(area * 100) / 100);
+Console.WriteLine(Math.Round(perim * 100) / 100);
+      </pre>
+      <div class="out">153.94
+43.98</div>
+    </details>
+  </div>
+</section>
+
+<!-- 37 HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2)</h2>
+  <div class="cols">
+    <details class="sol"><summary>3: המרחק <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+double dx = 8 - 2, dy = 11 - 3;
+double d = Math.Sqrt(dx * dx + dy * dy);
+Console.WriteLine(d);
+      </pre>
+      <div class="out">10</div>
+    </details>
+    <details class="sol"><summary>4 <span class="lvl l2">בינוני</span> ו־5 ★ <span class="lvl l3">קשה</span></summary>
+      <pre class="code xxs">
+rnd.Next(1, 101)
+rnd.Next(1, 11) * 2
+(char)('A' + rnd.Next(26))
+int x = rnd.Next(1, 11), y = rnd.Next(1, 11);
+Console.WriteLine(Math.Max(x, y) - Math.Min(x, y));
+      </pre>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>תנאים: bool ו־if</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="7">
+<meta name="lesson:id" content="B07">
+<meta name="lesson:unit" content="basics-3">
+<meta name="lesson:summary" content="הטיפוס bool, אופרטורי השוואה ואופרטורים לוגיים וטבלאות אמת, if, else ו־else if ותנאים מקוננים, שלילת תנאים, תבניות נפוצות ושגיאות בחינה (= ו־==, נקודה־פסיק אחרי if, השוואת double).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>תנאים</h1>
+  <div class="sub"><span class="en">bool</span> ו־<span class="en">if / else</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B07 ★</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>התוכנית שמחליטה</h2>
+  <p>עד עכשיו התוכנית שלנו ביצעה כל שורה לפי הסדר, תמיד. אבל בחיים אנחנו מחליטים:</p>
+  <ul>
+    <li class="fragment"><b>אם</b> הציון 60 או יותר: ״עבר״. <b>אחרת</b>: ״לא עבר״.</li>
+    <li class="fragment"><b>אם</b> המספר מתחלק ב־2: ״זוגי״. <b>אחרת</b>: ״אי־זוגי״.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">זכרו את שיעור B01</b>אמרנו שאבני הבניין של אלגוריתם הן שלוש: רצף, <b>תנאי</b>, חזרה. היום נלמד את התנאי, והוא הנושא שנשאלים עליו הכי הרבה בבחינה.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבה וחישוב של <span class="term">ביטוי בוליאני<span class="en">boolean expression</span></span> עם אופרטורי ההשוואה <code class="i">== != &lt; &gt; &lt;= &gt;=</code> והאופרטורים הלוגיים <code class="i">&amp;&amp; || !</code>.</li>
+    <li class="fragment">בניית טבלת אמת, והכרת סדר העדיפויות של <code class="i">!</code> ואז <code class="i">&amp;&amp;</code> ואז <code class="i">||</code> ושימוש בסוגריים.</li>
+    <li class="fragment">כתיבת <code class="i">if</code>, <code class="i">if/else</code> ו־<code class="i">else if</code> ותנאים מקוננים, ומעקב אחר הענף שמתבצע.</li>
+    <li class="fragment">כתיבת התבניות הנפוצות: זוגי/אי־זוגי, בתוך טווח, הגדול משלושה מספרים, שנה מעוברת.</li>
+    <li class="fragment">זיהוי שגיאות בתנאים: <code class="i">=</code> במקום <code class="i">==</code>, נקודה־פסיק אחרי <code class="i">if</code>, השוואת <code class="i">double</code>.</li>
+  </ul>
+</section>
+
+<!-- 4 BOOL -->
+<section class="slide">
+  <h2>הטיפוס <span class="en">bool</span>: אמת או שקר</h2>
+  <p>משתנה מהטיפוס <code class="i">bool</code> מכיל אחד משני ערכים בלבד: <code class="i">true</code> (אמת) או <code class="i">false</code> (שקר).</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="ערך ישיר|תוצאת השוואה: האם 7 גדול מ־5?|תוצאת השוואה אחרת|מדפיסים אותן: מופיעות באות גדולה True / False">
+bool a = true;
+int x = 7;
+bool b = x &gt; 5;
+Console.WriteLine(a + " " + b);
+    </pre>
+    <div class="out fragment">True True</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>כל השוואה היא <b>שאלה שהתשובה עליה כן או לא</b>, ותוצאתה היא ערך <code class="i">bool</code>. ו־<code class="i">True</code> ו־<code class="i">False</code> מודפסים באות גדולה.</div>
+</section>
+
+<!-- 5 RELATIONAL -->
+<section class="slide">
+  <h2>אופרטורי השוואה</h2>
+  <p>נניח <code class="i">int x = 7;</code></p>
+  <table class="cmp">
+    <tr><th>האופרטור</th><th>המשמעות</th><th>דוגמה</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">==</code></td><td>שווה</td><td class="ltr"><code class="i">x == 8</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">!=</code></td><td>לא שווה</td><td class="ltr"><code class="i">x != 8</code></td><td class="ltr">True</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&gt;</code> / <code class="i">&lt;</code></td><td>מקסימום / מינימום</td><td class="ltr"><code class="i">x &gt; 5</code></td><td class="ltr">True</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&gt;=</code></td><td>גדול או שווה</td><td class="ltr"><code class="i">x &gt;= 8</code></td><td class="ltr">False</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">&lt;=</code></td><td>קטן או שווה</td><td class="ltr"><code class="i">x &lt;= 7</code></td><td class="ltr">True</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">סדר שני התווים</b>כותבים <code class="i">&gt;=</code>, <code class="i">&lt;=</code> ו־<code class="i">!=</code> (ולא <code class="i">=&gt;</code> או <code class="i">=&lt;</code>).</div>
+</section>
+
+<!-- 6 = VS == -->
+<section class="slide">
+  <h2><span class="en">=</span> להשמה ו־<span class="en">==</span> להשוואה</h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h"><code class="i">x = 5</code></b>הוראה: <b>מניחה</b> 5 ב־x. (השמה, שיעור B02)</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h"><code class="i">x == 5</code></b>שאלה: <b>האם</b> x שווה ל־5? והתשובה <code class="i">True</code> או <code class="i">False</code>.</div>
+    </div>
+  </div>
+  <div class="cols fragment">
+    <pre class="code sm">
+int x = 3;
+if (x = 5) Console.WriteLine("five");
+    </pre>
+    <div class="out">error CS0029: Cannot implicitly convert type 'int' to 'bool'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">ב־<span class="en">C#</span></b>השגיאה מופיעה בהידור (שגיאת תחביר). ובשפות אחרות התוכנית עלולה לרוץ ולתת תוצאה שגויה, ולכן התרגלו ל־<code class="i">==</code>.</div>
+</section>
+
+<!-- 7 LOGICAL OPS -->
+<section class="slide">
+  <h2>האופרטורים הלוגיים: <span class="en">&amp;&amp;</span>, <span class="en">||</span> ו־<span class="en">!</span></h2>
+  <div class="cols c3">
+    <div class="callout"><b class="h"><code class="i">&amp;&amp;</code> ״וגם״ (AND)</b>אמת רק אם <b>שניהם</b> אמת.<div class="small muted">הציון ≥ 60 <b>וגם</b> הנוכחות ≥ 80</div></div>
+    <div class="callout warn fragment"><b class="h"><code class="i">||</code> ״או״ (OR)</b>אמת אם <b>לפחות אחד</b> מהם אמת.<div class="small muted">היום שבת <b>או</b> שישי</div></div>
+    <div class="callout ok fragment"><b class="h"><code class="i">!</code> ״לא״ (NOT)</b>הופך את הערך.<div class="small muted">לא יורד גשם</div></div>
+  </div>
+  <p class="fragment">משתמשים בהם כדי לשלב השוואות: <code class="i">x &gt; 0 &amp;&amp; x &lt; 10</code> פירושו: x חיובי <b>וגם</b> קטן מ־10.</p>
+</section>
+
+<!-- 8 TRUTH TABLES -->
+<section class="slide">
+  <h2>טבלאות אמת: <span class="en">&amp;&amp;</span> ו־<span class="en">||</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>a</th><th>b</th><th class="ltr">a &amp;&amp; b</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">true</td><td class="ltr"><b>true</b></td></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+    </table>
+    <table class="cmp">
+      <tr><th>a</th><th>b</th><th class="ltr">a || b</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">false</td><td class="ltr"><b>false</b></td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">שננו</b><code class="i">&amp;&amp;</code> אמת רק במקרה אחד (שניהם true). ו־<code class="i">||</code> שקר רק במקרה אחד (שניהם false).</div>
+</section>
+
+<!-- 9 NOT + SHORT CIRCUIT -->
+<section class="slide enrich">
+  <h2>טבלת <span class="en">!</span> ושיטת ההערכה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>a</th><th class="ltr">!a</th></tr>
+      <tr class="fragment"><td class="ltr">true</td><td class="ltr">false</td></tr>
+      <tr class="fragment"><td class="ltr">false</td><td class="ltr">true</td></tr>
+    </table>
+    <div class="fragment">
+      <pre class="code sm">
+int z = 0;
+Console.WriteLine(z != 0 &amp;&amp; 10 / z &gt; 1);
+      </pre>
+      <div class="out">False</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הערכה מקוצרת <span class="tag">רעיון</span></b>ב־<code class="i">&amp;&amp;</code> אם הצד השמאלי <code class="i">false</code> התוצאה <code class="i">false</code> והצד השני לא מחושב. לכן לא הייתה חלוקה באפס. וכך גם <code class="i">||</code> נעצר ב־<code class="i">true</code> הראשון.</div>
+</section>
+
+<!-- 10 PRECEDENCE -->
+<section class="slide">
+  <h2>סדר העדיפויות והסוגריים</h2>
+  <ol>
+    <li class="fragment">קודם החישוב <code class="i">+ - * / %</code> ואחר כך ההשוואה <code class="i">&lt; &gt; == …</code></li>
+    <li class="fragment"><code class="i">!</code> (הגבוה בין הלוגיים) ואז <code class="i">&amp;&amp;</code> ואז <code class="i">||</code> (הנמוך).</li>
+  </ol>
+  <div class="cols fragment">
+    <pre class="code xs">
+Console.WriteLine(true || false &amp;&amp; false);
+Console.WriteLine((true || false) &amp;&amp; false);
+Console.WriteLine(!true &amp;&amp; false);
+Console.WriteLine(!(true &amp;&amp; false));
+    </pre>
+    <div class="out fragment">True
+False
+False
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">כמו כפל וחיבור</b><code class="i">&amp;&amp;</code> ״מתבצע לפני״ <code class="i">||</code> כמו שכפל מתבצע לפני חיבור. כשיש ספק השתמשו בסוגריים.</div>
+</section>
+
+<!-- 11 RANGE -->
+<section class="slide">
+  <h2>שייכות לטווח: <span class="en">1 &lt; x &lt; 5</span> לא כותבים ככה</h2>
+  <div class="cols">
+    <pre class="code sm">
+int x = 3;
+bool r = 1 &lt; x &lt; 5;
+    </pre>
+    <div class="out fragment">error CS0019: Operator '&lt;' cannot be applied to operands of type 'bool' and 'int'</div>
+  </div>
+  <p class="fragment">הסיבה: <code class="i">1 &lt; x</code> הופך ל־<code class="i">bool</code> ואחר כך משווים אותו ל־5. הנכון: שתי השוואות שמחברים ב־״וגם״.</p>
+  <div class="cols fragment">
+    <pre class="code sm">
+bool inRange = 1 &lt; x &amp;&amp; x &lt; 5;
+bool outside = x &lt; 1 || x &gt; 5;
+    </pre>
+    <div class="callout ok small">מ־3: <code class="i">inRange=True</code>. מ־9: <code class="i">inRange=False</code> ו־<code class="i">outside=True</code>. ובשביל מה שמחוץ לטווח משתמשים ב־״או״.</div>
+  </div>
+</section>
+
+<!-- 12 EVAL TRACE -->
+<section class="slide enrich">
+  <h2>מחשבים ביטוי בוליאני צעד אחר צעד <span class="tag">העשרה</span></h2>
+  <p>נניח <code class="i">a = 3</code> ו־<code class="i">b = 8</code>. חשבו: <code class="i">a &gt; 1 &amp;&amp; b &lt; 5 || a == 3</code></p>
+  <table class="trace">
+    <tr><th class="ltr">a &gt; 1</th><th class="ltr">b &lt; 5</th><th class="ltr">a &gt; 1 &amp;&amp; b &lt; 5</th><th class="ltr">a == 3</th><th class="ltr">התוצאה</th></tr>
+    <tr><td>True</td><td>False</td><td>False</td><td>True</td><td class="chg">True</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">השיטה</b>1) חשבו כל השוואה. 2) החילו <code class="i">&amp;&amp;</code> (False). 3) אחר כך <code class="i">||</code> עם <code class="i">a == 3</code> (True) והתוצאה <code class="i">True</code>.</div>
+  <div class="callout warn fragment"><b class="h">נסו</b>מה תוצאת <code class="i">!(a &gt; 1) || b &gt; 5</code> ? התשובה: <code class="i">False || True = True</code>.</div>
+</section>
+
+<!-- 12b NEGATION -->
+<section class="slide enrich">
+  <h2>שלילת תנאי: איך כותבים את ״ההפך״ של ביטוי? <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>התנאי</th><th>ההפך שלו</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x &gt; 5</code></td><td class="ltr"><code class="i">x &lt;= 5</code> <span class="muted">(ולא <code class="i">x &lt; 5</code>)</span></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x == 3</code></td><td class="ltr"><code class="i">x != 3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a &amp;&amp; b</code></td><td class="ltr"><code class="i">!a || !b</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a || b</code></td><td class="ltr"><code class="i">!a &amp;&amp; !b</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x &gt;= 1 &amp;&amp; x &lt;= 10</code></td><td class="ltr"><code class="i">x &lt; 1 || x &gt; 10</code></td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">הכלל (חוק דה מורגן)</b>בשלילה: הופכים כל השוואה, ומחליפים <code class="i">&amp;&amp;</code> ב־<code class="i">||</code> ולהפך. בדקנו אותו על כל הערכים האפשריים ושני הצדדים תמיד שווים.</div>
+</section>
+
+<!-- 13 IF -->
+<section class="slide">
+  <h2>ההוראה <span class="en">if</span>: מבצעים רק אם התנאי מתקיים</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2-4|5" data-caps="משתנה הציון|אם התנאי אמת מבצעים את הבלוק {}|השורה הזאת מתבצעת תמיד">
+int score = 75;
+if (score &gt;= 60)
+{
+    Console.WriteLine("Pass");
+}
+Console.WriteLine("Done");
+    </pre>
+    <div class="out fragment">Pass
+Done</div>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b>התנאי <code class="i">bool</code> בין סוגריים. אם <code class="i">false</code> מדלגים על הבלוק (עם <code class="i">score = 40</code> מודפס רק <code class="i">Done</code>).</div>
+</section>
+
+<!-- 14 IF ELSE -->
+<section class="slide">
+  <h2><span class="en">if / else</span>: שתי דרכים</h2>
+  <div class="cols">
+    <pre class="code xs" data-walk="1|2|3-5|6-9" data-caps="המספר 7|האם השארית מחילוק ב־2 שווה ל־0?|אם כן: זוגי|אחרת: אי־זוגי">
+int n = 7;
+if (n % 2 == 0)
+{
+    Console.WriteLine("even");
+}
+else
+{
+    Console.WriteLine("odd");
+}
+    </pre>
+    <div class="out fragment">odd</div>
+  </div>
+  <div class="callout fragment"><b class="h">מתבצע ענף אחד בלבד</b>או בלוק <code class="i">if</code> או בלוק <code class="i">else</code>, ולא שניהם יחד.</div>
+</section>
+
+<!-- 15 ELSE IF -->
+<section class="slide">
+  <h2><span class="en">else if</span>: כמה אפשרויות</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="הציון 85|האם ≥ 90? לא|האם ≥ 80? כן: מדפיס B ויוצא מהשרשרת|לא ייבדק|לא ייבדק">
+int score = 85;
+if (score &gt;= 90) Console.WriteLine("A");
+else if (score &gt;= 80) Console.WriteLine("B");
+else if (score &gt;= 70) Console.WriteLine("C");
+else Console.WriteLine("F");
+    </pre>
+    <div class="out fragment">B</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">השרשרת</b>התנאים נבדקים <b>מלמעלה</b>, ובתנאי הראשון שמתקיים מתבצע הבלוק שלו וכל השרשרת מסתיימת. <code class="i">else</code> האחרון (אופציונלי) לכל שאר המקרים.</div>
+</section>
+
+<!-- 16 TRACE ELSE IF -->
+<section class="slide">
+  <h2>עוקבים אחר הענף שמתבצע</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (num % 3 == 0 &amp;&amp; num % 5 == 0)
+    res = "both";
+else if (num % 3 == 0)
+    res = "three";
+else if (num % 5 == 0)
+    res = "five";
+else
+    res = "none";
+    </pre>
+    <table class="trace">
+      <tr><th class="ltr">num</th><th class="ltr">num%3==0</th><th class="ltr">num%5==0</th><th class="ltr">res</th></tr>
+      <tr><td>15</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+      <tr><td>7</td><td>False</td><td>False</td><td class="chg">none</td></tr>
+      <tr><td>30</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+      <tr><td>21</td><td>True</td><td>False</td><td class="chg">three</td></tr>
+      <tr><td>0</td><td>True</td><td>True</td><td class="chg">both</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>תנאי ״שניהם יחד״ חייב להופיע <b>ראשון</b>, אחרת לא נגיע אליו. ואפס מתחלק בכל מספר.</div>
+</section>
+
+<!-- 17 ORDER MATTERS -->
+<section class="slide">
+  <h2>הסדר חשוב! ויש הבדל בין <span class="en">else if</span> לשרשרת <span class="en">if</span></h2>
+  <div class="cols">
+    <div>
+      <h3>א) סדר שגוי</h3>
+      <pre class="code xs">
+int score = 95;
+if (score &gt;= 60) Console.WriteLine("pass");
+else if (score &gt;= 90) Console.WriteLine("excellent");
+      </pre>
+      <div class="out fragment">pass</div>
+      <div class="small fragment">אף פעם לא יגיע ל־״excellent״.</div>
+    </div>
+    <div class="fragment">
+      <h3>ב) שלושה <code class="i">if</code> נפרדים</h3>
+      <pre class="code xs">
+if (score &gt;= 90) Console.WriteLine("A");
+if (score &gt;= 80) Console.WriteLine("B");
+if (score &gt;= 70) Console.WriteLine("C");
+      </pre>
+      <div class="out">A
+B
+C</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>המיוחד ביותר קודם. ו־<code class="i">else if</code> נעצר בהצלחה הראשונה, ואילו <code class="i">if</code> נפרדים נבדקים כולם.</div>
+</section>
+
+<!-- 18 NESTED -->
+<section class="slide">
+  <h2>תנאי בתוך תנאי (מקונן)</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2-3|4|5-7" data-caps="a ו־b|אם a גדול מ־b נכנסים לבלוק|בודקים אם a מתחלק ב־b|אחרת (a לא גדול) מדפיסים Z">
+int a = 12, b = 5;
+if (a &gt; b)
+{
+    if (a % b == 0) Console.WriteLine("X");
+    else Console.WriteLine("Y");
+}
+else Console.WriteLine("Z");
+    </pre>
+    <div class="out fragment">Y</div>
+  </div>
+  <div class="callout fragment"><b class="h">מעקב</b>12 &gt; 5 אמת, אחר כך 12 % 5 שווה ל־2 והוא לא 0 ולכן מדפיסים <code class="i">Y</code>. עם <code class="i">a=10, b=5</code> מדפיסים <code class="i">X</code>, ועם <code class="i">a=3, b=5</code> מדפיסים <code class="i">Z</code>.</div>
+</section>
+
+<!-- 19 DANGLING ELSE -->
+<section class="slide enrich">
+  <h2>איזה <span class="en">if</span> שייך ל־<span class="en">else</span> הזה? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+int a = -1, b = 1;
+if (a &gt; 0)
+    if (b &gt; 0) Console.WriteLine("A");
+    else Console.WriteLine("B");
+Console.WriteLine("end");
+    </pre>
+    <div class="out fragment">end</div>
+  </div>
+  <p class="fragment small">ה־<code class="i">else</code> שייך ל־<code class="i">if</code> הקרוב אליו (הפנימי), ולא לראשון כפי שנראה מהרווחים! לכן לא הודפס <code class="i">B</code>. מגדירים מה שמתכוונים אליו בעזרת סוגריים:</p>
+  <div class="cols fragment">
+    <pre class="code xs">
+if (a &gt; 0)
+{
+    if (b &gt; 0) Console.WriteLine("A");
+}
+else Console.WriteLine("B");
+    </pre>
+    <div class="out">B</div>
+  </div>
+</section>
+
+<!-- 20 BOOL RETURN -->
+<section class="slide enrich">
+  <h2>מפשטים את התנאי: הביטוי עצמו הוא הערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int n = 7;
+bool even = n % 2 == 0;
+Console.WriteLine(even);
+Console.WriteLine(even == false);
+Console.WriteLine(!even);
+    </pre>
+    <div class="out fragment">False
+True
+True</div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th>ארוך</th><th>מקוצר</th></tr>
+    <tr><td class="ltr"><code class="i">if (even == true)</code></td><td class="ltr"><code class="i">if (even)</code></td></tr>
+    <tr><td class="ltr"><code class="i">if (even == false)</code></td><td class="ltr"><code class="i">if (!even)</code></td></tr>
+    <tr><td class="ltr"><code class="i">if (x &gt; 5) b = true; else b = false;</code></td><td class="ltr"><code class="i">b = x &gt; 5;</code></td></tr>
+  </table>
+</section>
+
+<!-- 21 MAX OF 3 -->
+<section class="slide">
+  <h2>תבנית: הגדול משלושה מספרים</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="מניחים שהראשון הוא הגדול|אם מצאנו גדול ממנו מחליפים|עושים אותו דבר עם השלישי|התוצאה 9">
+int p = 4, q = 9, r = 6;
+int m = p;
+if (q &gt; m) m = q;
+if (r &gt; m) m = r;
+    </pre>
+    <div class="out fragment">m = 9</div>
+  </div>
+  <p class="fragment">דרך שנייה עם תנאים מורכבים (גם היא נותנת 9):</p>
+  <pre class="code xs fragment">
+if (p &gt;= q &amp;&amp; p &gt;= r) m = p;
+else if (q &gt;= p &amp;&amp; q &gt;= r) m = q;
+else m = r;
+  </pre>
+</section>
+
+<!-- 22 LEAP -->
+<section class="slide">
+  <h2>תבנית: שנה מעוברת</h2>
+  <p>מעוברת אם היא מתחלקת ב־4 <b>ולא</b> מתחלקת ב־100, <b>או</b> מתחלקת ב־400.</p>
+  <div class="cols">
+    <pre class="code sm">
+bool leap = (y % 4 == 0 &amp;&amp; y % 100 != 0)
+            || y % 400 == 0;
+    </pre>
+    <table class="trace">
+      <tr><th>y</th><th class="ltr">y%4==0 &amp;&amp; y%100!=0</th><th class="ltr">y%400==0</th><th>leap</th></tr>
+      <tr><td>2024</td><td>True</td><td>False</td><td class="chg">True</td></tr>
+      <tr><td>1900</td><td>False</td><td>False</td><td class="chg">False</td></tr>
+      <tr><td>2000</td><td>False</td><td>True</td><td class="chg">True</td></tr>
+      <tr><td>2023</td><td>False</td><td>False</td><td class="chg">False</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">לזכור</b>1900 ו־2100 אינן מעוברות, ו־2000 מעוברת.</div>
+</section>
+
+<!-- 23 SEMICOLON TRAP -->
+<section class="slide enrich">
+  <h2>מלכודת: נקודה־פסיק אחרי <span class="en">if</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int x = 3;
+if (x &gt; 5);
+    Console.WriteLine("big");
+    </pre>
+    <div class="out fragment">big</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">למה?</b>הנקודה־פסיק <code class="i">;</code> פירושה ״הוראה ריקה״ והיא הבלוק של <code class="i">if</code>. לכן התנאי מסתיים שם, ושורת ההדפסה שאחריו <b>מתבצעת תמיד</b> גם אם <code class="i">x &gt; 5</code> שקרי! המהדר נותן רק אזהרה (CS0642) ולא דוחה את התוכנית.</div>
+  <div class="callout ok fragment"><b class="h">מניעה</b>לא כותבים <code class="i">;</code> אחרי <code class="i">if (...)</code> ולא אחרי <code class="i">else</code>. ותמיד שמים את הסוגריים <code class="i">{ }</code>.</div>
+</section>
+
+<!-- 24 FLOAT -->
+<section class="slide enrich">
+  <h2>מלכודת: השוואת <span class="en">double</span> עם <span class="en">==</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3" data-caps="סכום שהיה אמור להיות שווה ל־0.3|אבל ערכו האמיתי רחוק מעט|משווים עם הפרש קטן מאוד">
+double w = 0.1 + 0.2;
+Console.WriteLine(w == 0.3);
+Console.WriteLine(w);
+Console.WriteLine(Math.Abs(w - 0.3) &lt; 0.0001);
+    </pre>
+    <div class="out fragment">False
+0.30000000000000004
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>מספרים ממשיים נשמרים בקירוב, ולכן לא משווים אותם עם <code class="i">==</code>. משווים ״ההפרש המוחלט קטן ממספר קטן״ (השתמשנו ב־<code class="i">Math.Abs</code> משיעור B06). עם מספרים שלמים <code class="i">==</code> בטוח.</div>
+</section>
+
+<!-- 25 DOUBLE VS INT DIV -->
+<section class="slide enrich">
+  <h2>שימו לב: חילוק שלם בתוך תנאי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine(10 / 4 == 2.5);
+Console.WriteLine(10 / 4.0 == 2.5);
+Console.WriteLine(10 / 4 == 2);
+    </pre>
+    <div class="out fragment">False
+True
+True</div>
+  </div>
+  <div class="callout fragment"><b class="h">כי</b><code class="i">10 / 4</code> הוא חילוק שלם שנותן <code class="i">2</code>, ו־<code class="i">10 / 4.0</code> נותן <code class="i">2.5</code> (שיעור B03). לכן מחשבים את שני הצדדים בדיוק כמו המחשב, ולא כפי שאנחנו חושבים.</div>
+</section>
+
+<!-- 26 MISTAKES -->
+<section class="slide enrich">
+  <h2>שגיאות נפוצות בתנאים <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x = 5)</code></td><td>שגיאת הידור</td><td class="ltr"><code class="i">if (x == 5)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (1 &lt; x &lt; 5)</code></td><td>שגיאת הידור</td><td class="ltr"><code class="i">if (1 &lt; x &amp;&amp; x &lt; 5)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x == 3 || 4)</code></td><td>שגיאת הידור</td><td class="ltr"><code class="i">if (x == 3 || x == 4)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">if (x &gt; 5);</code></td><td>שגיאה לוגית שקטה</td><td class="ltr"><code class="i">if (x &gt; 5)</code></td></tr>
+    <tr class="fragment"><td>סדר <code class="i">else if</code> שגוי</td><td>שגיאה לוגית שקטה</td><td>המיוחד ביותר קודם</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">w == 0.3</code> (double)</td><td>שגיאה לוגית שקטה</td><td class="ltr"><code class="i">Math.Abs(w-0.3) &lt; 0.0001</code></td></tr>
+  </table>
+</section>
+
+<!-- 27 EXAM 1 -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <p>כתבו מה מודפס בכל אחד מהמקרים: (1) <code class="i">a=12, b=5</code> (2) <code class="i">a=10, b=5</code> (3) <code class="i">a=3, b=5</code></p>
+  <div class="cols">
+    <pre class="code xs">
+if (a &gt; b)
+{
+    if (a % b == 0)
+        Console.WriteLine("X");
+    else
+        Console.WriteLine("Y");
+}
+else
+    Console.WriteLine("Z");
+Console.WriteLine("W");
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="cmp">
+        <tr><th>a, b</th><th>a &gt; b</th><th>a % b</th><th>מה שהודפס</th></tr>
+        <tr><td class="ltr">12, 5</td><td>True</td><td>2</td><td class="ltr">Y ואחר כך W</td></tr>
+        <tr><td class="ltr">10, 5</td><td>True</td><td>0</td><td class="ltr">X ואחר כך W</td></tr>
+        <tr><td class="ltr">3, 5</td><td>False</td><td>-</td><td class="ltr">Z ואחר כך W</td></tr>
+      </table>
+      <div class="small">השורה האחרונה מחוץ לתנאי, ולכן <code class="i">W</code> מודפס תמיד.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, הפרק הראשון, שאלת ״מה מדפיס הקוד?״ (מעקב עם תנאים)</div>
+</section>
+
+<!-- 28 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מה עושה הקוד?</span> <span class="lvl l2">בינוני</span></h2>
+  <p>קראו את הקוד. (א) מה מודפס אם <code class="i">x=8, y=-3</code>? (ב) ואם <code class="i">x=-1, y=-2</code>? (ג) מהי מטרת הקוד?</p>
+  <div class="cols">
+    <pre class="code xs">
+bool p = x &gt; 0 &amp;&amp; y &gt; 0;
+bool q = x &gt; 0 || y &gt; 0;
+bool r = !(x &gt; 0) || y &gt; 0;
+Console.WriteLine(p + " " + q + " " + r);
+if (p) Console.WriteLine("both positive");
+else if (q) Console.WriteLine("one positive");
+else Console.WriteLine("none");
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">False True False
+one positive</div>
+      <div class="out">False False True
+none</div>
+      <div class="small"><b>(ג)</b> מסווג את שני המספרים: שניהם חיוביים, רק אחד מהם חיובי, או אף אחד מהם.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 29 EXAM 3 -->
+<section class="slide exam">
+  <h2>כתבו קטע קוד <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>המשתנה <code class="i">double price</code> מכיל מחיר קנייה. אם המחיר 500 או יותר ההנחה 10%, ואם הוא 200 או יותר (ופחות מ־500) ההנחה 5%, ואחרת אין הנחה. הדפיסו את המחיר אחרי ההנחה.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+double final = price;
+if (price &gt;= 500)
+    final = price * 0.9;
+else if (price &gt;= 200)
+    final = price * 0.95;
+Console.WriteLine(final);
+    </pre>
+    <div class="out">250 → 237.5
+600 → 540
+100 → 100</div></div>
+    <div class="small muted">הסדר: בודקים קודם 500. אילו בדקנו קודם 200, 600 היה מקבל רק 5%.</div>
+  </details>
+</section>
+
+<!-- 29b EXAM 4 -->
+<section class="slide exam">
+  <h2>השלימו את הטבלה <span class="tag">כתיבה + מעקב</span> <span class="lvl l3">קשה</span></h2>
+  <p>כתבו תנאי שמתקיים אם המספר <code class="i">n</code> מתחלק ב־2 <b>או</b> ב־3, אבל <b>לא</b> מתחלק ב־6. ואחר כך השלימו את הטבלה עבור הערכים 2, 6, 9, 5.</p>
+  <div class="cols">
+    <table class="trace fill sm" data-static>
+      <tr><th>n</th><th class="ltr">n%2==0 || n%3==0</th><th class="ltr">n%6 != 0</th><th>כל התנאי</th></tr>
+      <tr><td>2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>6</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>9</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><td>5</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    </table>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+if ((n % 2 == 0 || n % 3 == 0) &amp;&amp; n % 6 != 0)
+    Console.WriteLine("yes");
+      </pre>
+      <div class="small">הסוגריים הכרחיים (כי <code class="i">&amp;&amp;</code> חזק מ־<code class="i">||</code>). התוצאות עבור 2, 6, 9, 5: <code class="i">T F T F</code>. (6 מתחלק ב־6 ולכן נפסל, ו־5 לא מתחלק לא ב־2 ולא ב־3.)</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, הפרק הראשון, שאלת כתיבת תנאי מורכב</div>
+</section>
+
+<!-- 30 QUIZ -->
+<section class="slide">
+  <h2>בוחן קצר: סדר עדיפויות <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">מה מדפיס <code class="i">Console.WriteLine(true || false &amp;&amp; false);</code> ?</div>
+    <button class="opt ltr">True</button><button class="opt ltr">False</button><button class="opt">שגיאת תחביר</button>
+    <div class="why callout ok">קודם <code class="i">false &amp;&amp; false = false</code>, ואחר כך <code class="i">true || false = true</code>. אילו הסדר היה משמאל היה מתקבל <code class="i">(true || false) &amp;&amp; false = false</code>.</div>
+  </div>
+</section>
+
+<!-- 30b QUIZ 2 -->
+<section class="slide enrich">
+  <h2>בוחן קצר (2): איזה <span class="en">if</span> שייך ל־<span class="en">else</span>? <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה יודפס?
+      <pre class="code xs">
+int a = 5;
+if (a &gt; 3)
+    if (a &gt; 10) Console.WriteLine("A");
+    else Console.WriteLine("B");
+      </pre>
+    </div>
+    <button class="opt ltr">A</button><button class="opt ltr">B</button><button class="opt">כלום</button>
+    <div class="why callout ok"><code class="i">a &gt; 3</code> אמת ולכן נכנסים, ואחר כך <code class="i">a &gt; 10</code> שקרי ולכן עוברים ל־<code class="i">else</code> ששייך לתנאי הפנימי: מודפס <code class="i">B</code>.</div>
+  </div>
+</section>
+
+<!-- 31 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">bool</code> הוא <code class="i">true</code> או <code class="i">false</code>. ההשוואה: <code class="i">== != &lt; &gt; &lt;= &gt;=</code>. ההשמה <code class="i">=</code> שונה מההשוואה <code class="i">==</code>.</li>
+    <li>הלוגיקה: <code class="i">&amp;&amp;</code> (שניהם) ו־<code class="i">||</code> (לפחות אחד) ו־<code class="i">!</code> (ההפך). העדיפות: <code class="i">!</code> ואז <code class="i">&amp;&amp;</code> ואז <code class="i">||</code>.</li>
+    <li>הטווח: <code class="i">a &lt;= x &amp;&amp; x &lt;= b</code> (ולא <code class="i">a &lt;= x &lt;= b</code>), והחוץ באמצעות <code class="i">||</code>.</li>
+    <li><code class="i">if</code> / <code class="i">else</code> / <code class="i">else if</code>: מתבצע ענף אחד, המיוחד ביותר קודם. <code class="i">else</code> שייך ל־<code class="i">if</code> הקרוב ביותר.</li>
+    <li>מלכודות: <code class="i">;</code> אחרי <code class="i">if</code>, והשוואת <code class="i">double</code> עם <code class="i">==</code>, וחילוק שלם.</li>
+  </ul>
+</section>
+
+<!-- 32 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+  <ol>
+    <li><span class="lvl l1">קל</span> השלימו טבלת אמת עבור <code class="i">!a || b</code> בארבעת המקרים.</li>
+    <li><span class="lvl l1">קל</span> הדפיסו אם <code class="i">n</code> חיובי, שלילי או אפס (בעזרת <code class="i">else if</code>).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו תנאי: המספר <code class="i">n</code> זוגי <b>וגם בין</b> 10 ל־50 (כולל).</li>
+    <li><span class="lvl l2">בינוני</span> המירו ציון (0 עד 100) לאות A, B, C, D או F, ועקבו עם שלושה ציונים לבחירתכם.</li>
+    <li><span class="lvl l3">קשה</span> מצאו את <b>הקטן</b> משלושה מספרים, ובדקו אם <code class="i">year</code> היא שנה מעוברת (הדפסת <code class="i">Leap</code> או <code class="i">Not leap</code>).</li>
+    <li><span class="lvl l3">קשה</span> הגרילו מספר (שיעור B06) מ־1 עד 100 והדפיסו ״זוגי ובמחצית הראשונה״ או ״אחרת״.</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2, 3, 4)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) טבלת אמת של <span class="en">!a || b</span> <span class="lvl l1">קל</span></summary>
+    <table class="trace xs" data-static>
+      <tr><th>a</th><th>b</th><th class="ltr">!a</th><th class="ltr">!a || b</th></tr>
+      <tr><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">true</td></tr>
+      <tr><td class="ltr">true</td><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">false</td></tr>
+      <tr><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+      <tr><td class="ltr">false</td><td class="ltr">false</td><td class="ltr">true</td><td class="ltr">true</td></tr>
+    </table>
+  </details>
+    <details class="sol"><summary>2) חיובי / שלילי / אפס <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+if (n &gt; 0) Console.WriteLine("positive");
+else if (n &lt; 0) Console.WriteLine("negative");
+else Console.WriteLine("zero");
+      </pre>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary>3) זוגי בין 10 ל־50 <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+bool ok = n % 2 == 0 &amp;&amp; n &gt;= 10 &amp;&amp; n &lt;= 50;
+      </pre>
+      <div class="small ltr">12 → true · 13 → false · 10, 50 → true · 9, 51 → false</div>
+    </details>
+    <details class="sol"><summary>4) ציון אותיות <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+if (g &gt;= 90) Console.WriteLine("A");
+else if (g &gt;= 80) Console.WriteLine("B");
+else if (g &gt;= 70) Console.WriteLine("C");
+else if (g &gt;= 60) Console.WriteLine("D");
+else Console.WriteLine("F");
+      </pre>
+      <div class="small ltr">95 → A · 80 → B (boundary) · 59 → F</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (5, 6)</h2>
+  <details class="sol"><summary>5) הקטן + שנה מעוברת <span class="lvl l3">קשה</span></summary>
+      <pre class="code xxs">
+int m = p;
+if (q &lt; m) m = q;
+if (r &lt; m) m = r;
+
+if ((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0)
+    Console.WriteLine("Leap");
+else Console.WriteLine("Not leap");
+      </pre>
+    </details>
+  <details class="sol"><summary>6) מספר אקראי <span class="lvl l3">קשה</span></summary>
+    <pre class="code xxs">
+Random rnd = new Random();
+int n = rnd.Next(1, 101);
+if (n % 2 == 0 &amp;&amp; n &lt;= 50) Console.WriteLine("even and in first half");
+else Console.WriteLine("other");
+    </pre>
+    <div class="small">(<code class="i">Next(1, 101)</code> נותן מ־1 עד 100.)</div>
+  </details>
+</section>
+
+</body>
+</html>

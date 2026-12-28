@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>לולאת for</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="9">
+<meta name="lesson:id" content="B09">
+<meta name="lesson:unit" content="basics-4">
+<meta name="lesson:summary" content="לולאת for בהרחבה: המבנה שלה, ספירה קדימה ואחורה, צעדים, סכום ומכפלה, ספירה בתנאי, שגיאות גבול, טבלאות מעקב ושאלות בחינה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>לולאת <span class="en">for</span></h1>
+  <div class="sub">חוזרים על צעדים מספר ידוע של פעמים</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B09</span><span class="pill">★ שכיח מאוד בבחינה</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>הדפיסו את המספרים מ־1 עד 100</h2>
+  <p>כמה שורות נכתוב עם מה שלמדנו עד כה?</p>
+  <pre class="code sm">
+Console.WriteLine(1);
+Console.WriteLine(2);
+Console.WriteLine(3);
+// ... עוד 97 שורות!
+  </pre>
+  <p class="fragment">ועכשיו עם <code class="i">for</code> — <b>שלוש שורות בלבד</b>, גם למיליון מספרים:</p>
+  <pre class="code sm fragment">
+for (int i = 1; i &lt;= 100; i++)
+    Console.WriteLine(i);
+  </pre>
+  <div class="callout fragment"><b class="h">אבן בניין</b>בשיעור הראשון הכרנו שלוש אבני בניין: רצף, תנאי, <b>חזרה</b>. היום: החזרה הראשונה, <span class="term">לולאת <span class="en">for loop</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">זיהוי שלושת חלקי <code class="i">for</code> (התחלה, תנאי, עדכון) וסדר הביצוע שלהם.</li>
+    <li class="fragment">כתיבת לולאות שסופרות קדימה ואחורה ובצעדים שונים, וחישוב <b>מספר הפעמים שהן מתבצעות</b>.</li>
+    <li class="fragment">יישום תבניות: סכום, מכפלה, ספירה בתנאי, לוח הכפל, הדפסת שורה בתבנית.</li>
+    <li class="fragment">מעקב אחר לולאה בעזרת <b>טבלת מעקב</b> ומציאת הערך הסופי של המשתנה או מה שהלולאה מדפיסה.</li>
+    <li class="fragment">הימנעות משגיאות: טעות של אחד, לולאה אינסופית, נקודה־פסיק מיותרת.</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== ANATOMY ========== -->
+<section class="slide">
+  <h2>פירוק לולאת <span class="en">for</span></h2>
+  <pre class="code">
+for (int i = 1; i &lt;= 5; i++)
+    Console.WriteLine(i);
+  </pre>
+  <div class="flow">
+    <div class="st fragment">① התחלה<small>int i = 1 (פעם אחת)</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">② תנאי<small>i &lt;= 5 ? אם false: יוצאים</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">③ הגוף<small>WriteLine</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">④ עדכון<small>i++ ואז חוזרים ל־②</small></div>
+  </div>
+  <div class="callout fragment"><b class="h">סדר הביצוע</b>① פעם אחת, ואז: ② ← ③ ← ④ ← ② ← ③ ← ④ ... עד ש־② הופך <code class="i">false</code>, ואז יוצאים מהלולאה ועוברים למה שאחריה.</div>
+  <div class="callout warn fragment"><b class="h">הערה</b>אם התנאי <code class="i">false</code> כבר מההתחלה, הגוף לא מתבצע אפילו פעם אחת (ייתכן שלולאה היא «בת אפס סבבים»).</div>
+</section>
+
+<!-- 5 ========== FIRST EXAMPLE FULL PROGRAM ========== -->
+<section class="slide">
+  <h2>הדוגמה הקטנה ביותר: תוכנית שלמה</h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum">
+using System;
+class Program
+{
+    static void Main()
+    {
+        for (int i = 1; i &lt;= 5; i++)
+            Console.Write(i + " ");
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">1 2 3 4 5 </div>
+      <p class="small fragment"><code class="i">Console.Write</code> מדפיס <b>בלי</b> לעבור לשורה חדשה, ולכן המספרים מופיעים בשורה אחת.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר הלולאה: טבלת מעקב</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+for (int i = 1; i &lt;= 3; i++)
+    Console.Write(i + " ");
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt;= 3</th><th>מדפיס</th><th>i אחרי העדכון</th></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td><td>2</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">2</td><td>3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">3</td><td>4</td></tr>
+      <tr><td>4</td><td>false</td><td>-</td><td>-</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>התנאי נבדק <b>פעם נוספת</b> (בדיקות = סבבים + 1), וביציאה <code class="i">i</code> הוא 4.</div>
+  <div class="callout ok fragment small"><b class="h">הרגל</b>לכל לולאה ציירו טבלה: עמודה לכל משתנה, <b>שורה לכל סבב</b>, ושורת בדיקה אחרונה (נשלוט בזה ב־B12).</div>
+</section>
+
+<!-- 7 ========== BACKWARD ========== -->
+<section class="slide">
+  <h2>ספירה לאחור</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (int i = 5; i &gt;= 1; i--)
+    Console.Write(i + " ");
+      </pre>
+      <div class="out fragment">5 4 3 2 1 </div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>i &gt;= 1</th><th>מדפיס</th></tr>
+      <tr><td>5</td><td>true</td><td class="chg">5</td></tr>
+      <tr><td>4</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>0</td><td>false</td><td>-</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">שלושה דברים משתנים יחד</b>בספירה לאחור: ההתחלה היא הערך הגדול, התנאי <code class="i">&gt;=</code> (ולא <code class="i">&lt;=</code>), והעדכון <code class="i">i--</code>.</div>
+</section>
+
+<!-- 8 ========== STEPS ========== -->
+<section class="slide">
+  <h2>צעדים שונים בעדכון</h2>
+  <table class="cmp">
+    <tr><th>הלולאה</th><th>מה מודפס</th><th>ערכי i</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 0; i &lt;= 10; i += 2)</code></td><td class="ltr">0 2 4 6 8 10</td><td>מוסיפים 2</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt; 15; i += 3)</code></td><td class="ltr">1 4 7 10 13</td><td>האחרון 13 (הבא 16 אינו &lt; 15)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt;= 100; i *= 2)</code></td><td class="ltr">1 2 4 8 16 32 64</td><td>מכפילים (הבא 128 &gt; 100)</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">העדכון הוא כל הוראה ששינה את המשתנה</b>זה יכול להיות <code class="i">i += 5</code> או <code class="i">i--</code> או <code class="i">i *= 2</code> או <code class="i">i /= 2</code>... העיקר שיקרב את <code class="i">i</code> לכישלון התנאי.</div>
+</section>
+
+<!-- 9 ========== DOUBLE LOOP VAR ========== -->
+<section class="slide enrich">
+  <h2>משתנה לולאה מטיפוס <span class="en">double</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (double d = 0; d &lt;= 2; d += 0.5)
+    Console.Write(d + " ");
+      </pre>
+      <div class="out fragment">0 0.5 1 1.5 2 </div>
+    </div>
+    <div>
+      <pre class="code sm fragment">
+for (double d = 0; d &lt;= 1; d += 0.1)
+    Console.WriteLine(d);
+      </pre>
+      <div class="out fragment">0
+0.1
+0.2
+0.30000000000000004
+...
+0.9999999999999999</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">0.1 לא נשמר במדויק</b>אחרי 10 הוספות מגיעים ל־0.9999999999999999 (ולא ל־1) ולכן מתבצעים <b>11</b> סבבים. עדיף מונה שלם <code class="i">k</code> מ־0 עד 10 ואז <code class="i">k / 10.0</code>.</div>
+</section>
+
+<!-- 10 ========== SCOPE ========== -->
+<section class="slide enrich">
+  <h2>תחום ההכרה של משתנה הלולאה <span class="en">(Scope)</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (int i = 0; i &lt; 3; i++)
+{
+    Console.WriteLine(i);
+}
+Console.WriteLine(i);   // ❌
+      </pre>
+      <div class="out fragment">error CS0103: The name 'i' does not
+exist in the current context</div>
+    </div>
+    <div class="fragment">
+      <p class="small">משתנה שהוצהר בתוך <code class="i">for</code> חי רק בתוכה. אם צריך את ערכו אחרי הלולאה, מצהירים עליו <b>לפניה</b>:</p>
+      <pre class="code sm">
+int i;
+for (i = 0; i &lt; 3; i++)
+    Console.Write(i + " ");
+Console.WriteLine("i = " + i);
+      </pre>
+      <div class="out">0 1 2 i = 3</div>
+    </div>
+  </div>
+  <p class="small muted fragment">מותר להשתמש באותו שם <code class="i">i</code> בשתי לולאות עוקבות, כי לכל אחת מהן <code class="i">i</code> משלה.</p>
+</section>
+
+<!-- 11 ========== CONDITION RE-EVALUATED ========== -->
+<section class="slide enrich">
+  <h2>התנאי נבדק מחדש בכל סבב <span class="tag">העשרה</span></h2>
+  <p>אם הגוף משנה משתנה שמופיע בתנאי, מספר הסבבים משתנה. מה לדעתכם יקרה כאן?</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int a = 10, b = 0;
+for (int i = 1; i &lt;= a; i += 3)
+{
+    b += a - i;
+    a--;
+}
+Console.WriteLine(a + " " + b);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt;= a</th><th>b</th><th>a</th></tr>
+      <tr><td>1</td><td>1 &lt;= 10 true</td><td>9</td><td class="chg">9</td></tr>
+      <tr><td>4</td><td>4 &lt;= 9 true</td><td>14</td><td class="chg">8</td></tr>
+      <tr><td>7</td><td>7 &lt;= 8 true</td><td>15</td><td class="chg">7</td></tr>
+      <tr><td>10</td><td>10 &lt;= 7 false</td><td>15</td><td>7</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">7 15</div>
+</section>
+
+<!-- 12 ========== ITERATION COUNT ========== -->
+<section class="slide">
+  <h2>כמה פעמים הלולאה מתבצעת?</h2>
+  <div class="callout"><b class="h">הכלל</b>מספר הסבבים = מספר הערכים שמקיימים את התנאי. עם <code class="i">i++</code>: <b class="en">end − start + 1</b> אם התנאי <code class="i">&lt;=</code>, ו־<b class="en">end − start</b> אם <code class="i">&lt;</code>.</div>
+  <table class="cmp">
+    <tr><th>הלולאה</th><th>המספר</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (i = 1; i &lt;= 10; i++)</code></td><td>10</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (i = 1; i &lt; 10; i++)</code></td><td>9</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (i = 3; i &lt;= 20; i += 4)</code></td><td>5 (הערכים 3, 7, 11, 15, 19)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (i = 10; i &gt; 0; i -= 3)</code></td><td>4 (הערכים 10, 7, 4, 1)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (i = 5; i &lt; 5; i++)</code></td><td>0 — לא מתבצעת לעולם</td></tr>
+  </table>
+</section>
+
+<!-- 13 ========== SUM PATTERN ========== -->
+<section class="slide">
+  <h2>תבנית 1: סכום (הצובר)</h2>
+  <p>סכמו את המספרים מ־1 עד <code class="i">n</code> (<code class="i">n = 5</code>).</p>
+  <div class="cols wide-r">
+    <div><pre class="code sm" data-walk="1|2-3|4"
+         data-caps="הצובר מתחיל באפס (האיבר הניטרלי של החיבור)|בכל סבב מוסיפים את i לצובר|אחרי הלולאה התוצאה מוכנה">
+int sum = 0;
+for (int i = 1; i &lt;= 5; i++)
+    sum += i;
+Console.WriteLine(sum);
+    </pre></div>
+    <table class="trace sm">
+      <tr><th>i</th><th>i &lt;= 5</th><th>sum</th></tr>
+      <tr><td>-</td><td>-</td><td>0</td></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">6</td></tr>
+      <tr><td>4</td><td>true</td><td class="chg">10</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">15</td></tr>
+      <tr><td>6</td><td>false</td><td>15</td></tr>
+    </table>
+  </div>
+  <p class="tiny muted fragment">עם <code class="i">i &lt;= 100</code> מודפס 5050. שגיאה נפוצה: להכניס את <code class="i">int sum = 0</code> <b>לתוך</b> הלולאה.</p>
+</section>
+
+<!-- 14 ========== PRODUCT PATTERN ========== -->
+<section class="slide">
+  <h2>תבנית 2: מכפלה (כמו עצרת)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int p = 1;
+for (int i = 1; i &lt;= 5; i++)
+    p *= i;
+Console.WriteLine(p);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>p</th></tr>
+      <tr><td>-</td><td>1</td></tr>
+      <tr><td>1</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td class="chg">2</td></tr>
+      <tr><td>3</td><td class="chg">6</td></tr>
+      <tr><td>4</td><td class="chg">24</td></tr>
+      <tr><td>5</td><td class="chg">120</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">האיבר הניטרלי של הכפל הוא 1 (ולא 0)</b>אילו התחלנו מ־0 הכול היה 0. ושימו לב: ל־<code class="i">int</code> יש ערך מרבי; עם <code class="i">i &lt;= 12</code> התוצאה 479001600, ועם <code class="i">i &lt;= 13</code> מופיע <b>1932053504</b> (שגוי: חריגה מהטווח).</div>
+</section>
+
+<!-- 15 ========== COUNT WITH CONDITION ========== -->
+<section class="slide">
+  <h2>תבנית 3: ספירה בתנאי (<span class="en">for</span> + <span class="en">if</span>)</h2>
+  <p>כמה מספרים זוגיים יש בין 1 ל־10?</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int count = 0;
+for (int i = 1; i &lt;= 10; i++)
+{
+    if (i % 2 == 0)
+        count++;
+}
+Console.WriteLine(count);
+    </pre>
+    <table class="trace sm">
+      <tr><th>i</th><th>i % 2 == 0</th><th>count</th></tr>
+      <tr><td>1</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>false</td><td>1</td></tr>
+      <tr><td>4</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>5</td><td>false</td><td>2</td></tr>
+      <tr><td>6</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>7..10</td><td>...</td><td>5</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">5</div>
+</section>
+
+<!-- 16 ========== SUM OF MULTIPLES ========== -->
+<section class="slide">
+  <h2>סכום הכפולות של 3 עד 20</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int sum = 0;
+for (int i = 1; i &lt;= 20; i++)
+{
+    if (i % 3 == 0)
+        sum += i;
+}
+Console.WriteLine(sum);
+    </pre>
+    <table class="trace">
+      <tr><th>i (שהתקיים בו התנאי)</th><th>sum</th></tr>
+      <tr><td>3</td><td class="chg">3</td></tr>
+      <tr><td>6</td><td class="chg">9</td></tr>
+      <tr><td>9</td><td class="chg">18</td></tr>
+      <tr><td>12</td><td class="chg">30</td></tr>
+      <tr><td>15</td><td class="chg">45</td></tr>
+      <tr><td>18</td><td class="chg">63</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">דרך מהירה יותר</b>אותה תוצאה (63) בלי <code class="i">if</code>: <code class="i">for (int i = 3; i &lt;= 20; i += 3) sum += i;</code> — הלולאה קופצת ישר בצעדים של 3. ומה קל יותר בבחינה? מה שברור לכם יותר.</div>
+</section>
+
+<!-- 17 ========== MULTIPLICATION TABLE ========== -->
+<section class="slide">
+  <h2>לוח כפל למספר שהמשתמש מזין</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int n = int.Parse(Console.ReadLine());
+for (int i = 1; i &lt;= 10; i++)
+    Console.WriteLine(n + " x " + i + " = " + n * i);
+    </pre>
+    <div class="out fragment">7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+...
+7 x 10 = 70</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>הכפל <code class="i">n * i</code> מחושב לפני החיבור ולכן אין צורך בסוגריים. אבל חיבור אחרי מחרוזת מדביק את שתי הספרות (7 ואז 3 הופכים ל«73»); כדי לחבר אותם שימו אותם בסוגריים: <code class="i">(n + i)</code>.</div>
+</section>
+
+<!-- 18 ========== LINE SHAPES ========== -->
+<section class="slide">
+  <h2>ציור שורה אחת בלולאה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+for (int i = 0; i &lt; 6; i++)
+    Console.Write("*");
+Console.WriteLine();
+      </pre>
+      <div class="out fragment">******</div>
+      <pre class="code xs fragment">
+for (int i = 1; i &lt;= 5; i++)
+    Console.Write(i + ",");
+      </pre>
+      <div class="out fragment">1,2,3,4,5,</div>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+string line = "";
+for (int i = 0; i &lt; 4; i++)
+    line += "-*";
+Console.WriteLine(line);
+      </pre>
+      <div class="out">-*-*-*-*</div>
+      <pre class="code xs">
+for (char ch = 'a'; ch &lt;= 'e'; ch++)
+    Console.Write(ch);
+      </pre>
+      <div class="out">abcde</div>
+    </div>
+  </div>
+  <p class="small muted fragment">השתמשו ב־<code class="i">Write</code> בתוך הלולאה וב־<code class="i">WriteLine()</code> אחריה כדי לסיים את השורה. אפילו <code class="i">char</code> יכול להיות משתנה לולאה.</p>
+</section>
+
+<!-- 19 ========== OFF-BY-ONE ========== -->
+<section class="slide">
+  <h2>טעות של אחד <span class="en">(Off-by-one)</span></h2>
+  <p>נדרש להדפיס 1 2 3 4 5. אילו לולאות נכונות?</p>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt; 5; i++)</code></td><td class="ltr">1 2 3 4</td><td>❌ חסר המספר 5 (<code class="i">&lt;</code> במקום <code class="i">&lt;=</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt;= 5; i++)</code></td><td class="ltr">1 2 3 4 5</td><td>✔ נכונה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 0; i &lt;= 5; i++)</code></td><td class="ltr">0 1 2 3 4 5</td><td>❌ מספר מיותר (ההתחלה 0)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">איך נמנעים מזה?</b>נסו את הלולאה על <b>המקרה הקטן ביותר</b> (סבב אחד) ועל הגבול האחרון בעט ובנייר. ושאלו: האם צריך לטפל בערך האחרון? ← <code class="i">&lt;=</code>. והאם מתחילים מ־0 או מ־1?</div>
+</section>
+
+<!-- 20 ========== INFINITE LOOP ========== -->
+<section class="slide">
+  <h2>מלכודת: הלולאה האינסופית</h2>
+  <p>לולאה שהתנאי שלה לא הופך <code class="i">false</code> לעולם, ולכן התוכנית לא מסתיימת. אילו מהן אינסופיות?</p>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt;= 10; i--)</code></td><td>עדכון בכיוון ההפוך: <code class="i">i</code> רק קטן ולכן נשאר <code class="i">&lt;= 10</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; i &lt;= 10; i += 0)</code></td><td>צעד אפס: <code class="i">i</code> לא משתנה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (double d = 0; d != 1; d += 0.1)</code></td><td><code class="i">d</code> לעולם לא שווה בדיוק ל־1: אחרי 10 הוספות הוא 0.9999999999999999 ואז 1.0999… וממשיך</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">for (int i = 1; ; i++)</code></td><td>תנאי שהושמט = <code class="i">true</code> תמיד</td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">אם זה קרה</b>עצרו את התוכנית מהחלון (Ctrl+C). ובבחינה: אם ראיתם לולאה שאינה מסתיימת, כתבו «אינה מסתיימת (לולאה אינסופית)» במקום טבלה ארוכה.</div>
+</section>
+
+<!-- 21 ========== EMPTY BODY TRAP ========== -->
+<section class="slide enrich">
+  <h2>מלכודת: נקודה־פסיק אחרי <span class="en">for</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+for (int i = 0; i &lt; 3; i++) ;
+    Console.WriteLine("hello");
+      </pre>
+      <div class="out fragment">hello</div>
+    </div>
+    <div class="fragment">
+      <p class="small">המהדר קורא אותה כך:</p>
+      <pre class="code sm">
+for (int i = 0; i &lt; 3; i++)
+    ;   // גוף ריק: לא עושה כלום
+Console.WriteLine("hello"); // פעם אחת
+      </pre>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">«hello» מודפס פעם אחת ולא שלוש</b>הלולאה סבבה 3 פעמים אבל לא עשתה כלום. (המהדר נותן אזהרה בלבד, לא שגיאה.) אל תשימו <code class="i">;</code> אחרי <code class="i">)</code> ב־<code class="i">for</code>, ב־<code class="i">if</code> וב־<code class="i">while</code>. וזכרו: כשיש יותר מהוראה אחת בגוף צריך <code class="i">{ }</code>.</div>
+</section>
+
+<!-- 22 ========== EXAM A ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">מעקב</span> <span class="lvl l1">קל</span></h2>
+  <p>עקבו בטבלה (עמודות <code class="i">i</code> ו־<code class="i">s</code>) וכתבו מה מודפס.</p>
+  <div class="cols">
+    <pre class="code sm">
+int s = 0;
+for (int i = 2; i &lt;= 10; i += 3)
+{
+    s += i * i;
+}
+Console.WriteLine(s);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>i</th><th>i &lt;= 10</th><th>s</th></tr>
+        <tr><td>-</td><td>-</td><td>0</td></tr>
+        <tr><td>2</td><td>true</td><td>4</td></tr>
+        <tr><td>5</td><td>true</td><td>29</td></tr>
+        <tr><td>8</td><td>true</td><td>93</td></tr>
+        <tr><td>11</td><td>false</td><td>93</td></tr>
+      </table>
+      <div class="out">93</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות מעקב בטבלה, שאלון 899371, פרק ראשון (שאלה 1).</div>
+</section>
+
+<!-- 23 ========== EXAM B ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">כמה פעמים?</span> <span class="lvl l2">בינוני</span></h2>
+  <p>כמה פעמים מתבצע גוף הלולאה? ומה הערך המודפס של <code class="i">c</code>? (שימו לב: העדכון הוא <b>חילוק</b>!)</p>
+  <div class="cols">
+    <pre class="code sm">
+int c = 0;
+for (int i = 100; i &gt; 0; i /= 2)
+{
+    c++;
+}
+Console.WriteLine(c);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>i</th><td>100</td><td>50</td><td>25</td><td>12</td><td>6</td><td>3</td><td>1</td><td>0</td></tr>
+        <tr><th>i &gt; 0</th><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td></tr>
+        <tr><th>c</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>7</td></tr>
+      </table>
+      <div class="small">חילוק שלמים: 25/2 = 12 ו־1/2 = 0. מודפס <b class="en">7</b>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «כמה פעמים מתבצעת הלולאה» בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 24 ========== EXAM C ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">הערך הסופי</span> <span class="lvl l2">בינוני</span></h2>
+  <p>מהו הערך הסופי של המשתנה <code class="i">x</code>?</p>
+  <div class="cols">
+    <pre class="code sm">
+int x = 1;
+for (int i = 0; i &lt; 4; i++)
+{
+    if (i % 2 == 0)
+        x = x * 3;
+    else
+        x = x + i;
+}
+Console.WriteLine(x);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>i</th><th>i % 2 == 0</th><th>הפעולה</th><th>x</th></tr>
+        <tr><td>-</td><td>-</td><td>-</td><td>1</td></tr>
+        <tr><td>0</td><td>true</td><td>1 * 3</td><td>3</td></tr>
+        <tr><td>1</td><td>false</td><td>3 + 1</td><td>4</td></tr>
+        <tr><td>2</td><td>true</td><td>4 * 3</td><td>12</td></tr>
+        <tr><td>3</td><td>false</td><td>12 + 3</td><td>15</td></tr>
+      </table>
+      <div class="out">15</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «מצאו את ערך המשתנה» בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 25 ========== EXAM D ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">מצאו את הקלט</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p>הקוד קורא <code class="i">n</code> ואז מדפיס <code class="i">k</code>. אילו ערכים של <code class="i">n</code> גורמים לכך שיודפס <b>3</b>?</p>
+  <div class="cols">
+    <pre class="code sm">
+int k = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (i % 4 == 0)
+        k++;
+}
+Console.WriteLine(k);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">הלולאה סופרת כפולות של 4 עד <code class="i">n</code>. צריך 3 כפולות: 4, 8 ו־12, ולא 16.</p>
+      <table class="trace" data-static>
+        <tr><th>n</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th></tr>
+        <tr><td>k</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td><td>4</td></tr>
+      </table>
+      <div class="small"><b class="en">n = 12, 13, 14, 15</b> (ארבעה ערכים).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «קבעו קלט שמוביל לפלט מסוים», שאלון 899371, קיץ 2026, שאלה 1 ב.</div>
+</section>
+
+<!-- 26 ========== EXAM E ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 5 <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו תוכנית שקוראת <code class="i">n</code> ומדפיסה: את סכום המספרים <b>האי־זוגיים</b> בין 1 ל־<code class="i">n</code>, וכמה מספרים ביניהם מתחלקים ב־3.</p>
+  <div class="cols wide-l">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+int n = int.Parse(Console.ReadLine());
+int sumOdd = 0, count3 = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (i % 2 == 1)
+        sumOdd += i;
+    if (i % 3 == 0)
+        count3++;
+}
+Console.WriteLine(sumOdd + " " + count3);
+      </pre>
+    </details>
+    <details class="sol"><summary>בדיקות</summary>
+      <table class="trace" data-static>
+        <tr><th>n</th><th>מדפיס</th></tr>
+        <tr><td>10</td><td>25 3</td></tr>
+        <tr><td>1</td><td>1 0</td></tr>
+        <tr><td>0</td><td>0 0</td></tr>
+      </table>
+      <div class="tiny muted">מקרים: רגיל, n חיובי הקטן ביותר, n = 0 (אין סבבים).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «כתבו תוכנית» בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 27 ========== EXAM F ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 6 <span class="tag">מה הקוד עושה?</span> <span class="lvl l1">קל</span> <span class="tag">העשרה</span></h2>
+  <p>פעלו בשיטה: (1) עקבו אחר קלט קטן. (2) נחשו את המטרה. (3) בדקו מקרה גבול.</p>
+  <div class="cols">
+    <pre class="code sm">
+int t = 0;
+for (int i = 1; i &lt;= 4; i++)
+{
+    t = t * 2 + i;
+}
+Console.WriteLine(t);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>t = t*2 + i</th></tr>
+        <tr><td>-</td><td>0</td></tr>
+        <tr><td>1</td><td>0*2 + 1 = 1</td></tr>
+        <tr><td>2</td><td>1*2 + 2 = 4</td></tr>
+        <tr><td>3</td><td>4*2 + 3 = 11</td></tr>
+        <tr><td>4</td><td>11*2 + 4 = 26</td></tr>
+      </table>
+      <div class="small">מודפס <b class="en">26</b>. (אין מטרה מוכרת; כאן נדרש מעקב מדויק.)</div>
+    </details>
+  </div>
+</section>
+
+<!-- 27b ========== EXAM G ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 7 <span class="tag">שני משתנים</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <p class="small">עקבו בטבלה (עמודות <code class="i">i</code>, <code class="i">a</code> ו־<code class="i">b</code>) וכתבו מה מודפס.</p>
+  <div class="cols">
+    <pre class="code sm">
+int a = 0, b = 10;
+for (int i = 1; i &lt;= 4; i++)
+{
+    a += i;
+    b -= a;
+}
+Console.WriteLine(a + " " + b);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>i</th><th>a</th><th>b</th></tr>
+        <tr><td>-</td><td>0</td><td>10</td></tr>
+        <tr><td>1</td><td>1</td><td>9</td></tr>
+        <tr><td>2</td><td>3</td><td>6</td></tr>
+        <tr><td>3</td><td>6</td><td>0</td></tr>
+        <tr><td>4</td><td>10</td><td>-10</td></tr>
+      </table>
+      <div class="small">מודפס <code class="i">10 -10</code>. שימו לב ש־<code class="i">b</code> משתמש בערך <code class="i">a</code> <b>החדש</b> (אחרי העדכון בשורה הקודמת).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, פרק ראשון, מעקב אחר לולאה עם שני משתנים</div>
+</section>
+
+<!-- 27c ========== EXAM H ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 8 <span class="tag">מה יודפס? (שורה)</span> <span class="lvl l1">קל</span> <span class="tag">העשרה</span></h2>
+  <p class="small">כתבו את השורה שהקוד מדפיס בדיוק (כולל הרווחים). ואז: כמה פעמים מתבצע ה־<code class="i">Write</code> הראשון?</p>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 1; i &lt;= 6; i++)
+{
+    if (i % 2 == 0)
+        Console.Write(i * i + " ");
+    else
+        Console.Write("- ");
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+        <tr><th>כותב</th><td>-</td><td>4</td><td>-</td><td>16</td><td>-</td><td>36</td></tr>
+      </table>
+      <div class="out">- 4 - 16 - 36 </div>
+      <div class="small">הענף הראשון פועל 3 פעמים (עבור המספרים הזוגיים 2, 4 ו־6).</div>
+    </details>
+  </div>
+</section>
+
+<!-- 27d ========== EXAM I (reverse) ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 9 <span class="tag">הפוכה</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">הקוד קורא <code class="i">n</code>. כתבו ערך של <code class="i">n</code> שגורם לכך שיודפס <b class="en">28</b>. האם יש ערך נוסף? (אין צורך בטבלה מלאה.)</p>
+  <div class="cols">
+    <pre class="code sm">
+int s = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    s += i;
+}
+Console.WriteLine(s);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+        <tr><th>s</th><td>15</td><td>21</td><td>28</td><td>36</td></tr>
+      </table>
+      <div class="small"><code class="i">s</code> הוא הסכום <code class="i">1 + 2 + … + n</code>, והוא גדל בערך חיובי בכל סבב, ולכן לכל <code class="i">s</code> יש רק ערך <code class="i">n</code> אחד. התשובה <b class="en">n = 7</b> (אין ערך נוסף).</div>
+    </details>
+  </div>
+</section>
+
+<!-- 28 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">כמה פעמים מתבצע גוף הלולאה: <code class="i">for (int i = 3; i &lt;= 20; i += 4)</code> ?</div>
+    <button class="opt">4</button><button class="opt">5</button><button class="opt">6</button><button class="opt">17</button>
+    <div class="why callout ok">הערכים: 3, 7, 11, 15 ו־19 — חמישה סבבים. הערך הבא 23 נכשל בתנאי.</div>
+  </div>
+</section>
+
+<!-- 28b ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2): ערך <span class="en">i</span> אחרי הלולאה <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה מודפס? <code class="i">int i; for (i = 0; i &lt; 10; i += 3) { } Console.WriteLine(i);</code></div>
+    <button class="opt ltr">9</button><button class="opt ltr">10</button><button class="opt ltr">12</button><button class="opt ltr">3</button>
+    <div class="why callout ok">הערכים 0, 3, 6 ו־9 מקיימים את התנאי, ואז העדכון נותן 12 שהוא הערך הראשון שנכשל (<code class="i">12 &lt; 10</code> שגוי). יוצאים וערך <code class="i">i</code> שווה ל־<b>12</b>.</div>
+  </div>
+</section>
+
+<!-- 29 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">for (התחלה; תנאי; עדכון)</code>: ההתחלה פעם אחת, ואז <b>תנאי ← גוף ← עדכון</b> וכך הלאה עד שהתנאי נכשל.</li>
+    <li>לאחור: התחלה גדולה, <code class="i">&gt;=</code> או <code class="i">&gt;</code>, ו־<code class="i">i--</code>. הצעד משתנה עם <code class="i">+= 2</code> או <code class="i">*= 2</code> ...</li>
+    <li>תבניות: <b>סכום</b> (מתחיל ב־0), <b>מכפלה</b> (מתחילה ב־1), <b>מונה</b> בתנאי <code class="i">if</code>.</li>
+    <li>טבלת מעקב: עמודה לכל משתנה + עמודה לתנאי, ושורה אחרונה שבה התנאי נכשל.</li>
+    <li>שגיאות: <code class="i">&lt;</code> לעומת <code class="i">&lt;=</code>, כיוון העדכון, נקודה־פסיק, <code class="i">sum = 0</code> בתוך הלולאה, <code class="i">double</code> בספירה.</li>
+  </ul>
+</section>
+
+<!-- 30 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> הדפיסו את המספרים מ־10 עד 1 בסדר יורד, ואחר כך מ־1 עד 50 בצעדים של 5.</li>
+    <li><span class="lvl l1">קל</span> קראו <code class="i">n</code> והדפיסו את סכום המספרים מ־1 עד <code class="i">n</code> ואת סכום ריבועיהם.</li>
+    <li><span class="lvl l2">בינוני</span> קראו <code class="i">n</code> וספרו כמה מספרים בין 1 ל־<code class="i">n</code> מתחלקים ב־3 או ב־5.</li>
+    <li><span class="lvl l2">בינוני</span> הדפיסו לוח כפל של מספר שהמשתמש מזין בתבנית <code class="i">4 x 3 = 12</code> אבל בסדר מ־10 יורד עד 1.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו בטבלה: <code class="i">int a = 2; for (int i = 1; i &lt;= 5; i++) a = a * 2 - i;</code> (ואז שנו את הלולאה ל־<code class="i">i &lt; 5</code> והשוו).</li>
+    <li><span class="lvl l1">קל</span> קראו <code class="i">n</code> והדפיסו <code class="i">n</code> כוכביות בשורה אחת, ואחר כך כוכבית ומקף לסירוגין.</li>
+    <li><span class="lvl l3">קשה</span> קראו <code class="i">n</code> וחשבו <b class="en">1 + 1/2 + 1/3 + … + 1/n</b> בתבנית הנכונה (שימו לב: חילוק שלמים!).</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2, 3, 4)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) 10–1, 1–50 ב־5 <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+for (int i = 10; i &gt;= 1; i--)
+    Console.Write(i + " ");
+Console.WriteLine();
+for (int i = 1; i &lt;= 50; i += 5)
+    Console.Write(i + " ");
+      </pre>
+      <div class="tiny muted">השנייה: <code class="i">1 6 11 … 46</code> (הבא <code class="i">51</code> נכשל).</div>
+    </details>
+    <details class="sol"><summary>2) סכום וסכום ריבועים <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+int s1 = 0, s2 = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    s1 += i;
+    s2 += i * i;
+}
+Console.WriteLine(s1 + " " + s2);
+      </pre>
+      <div class="tiny muted ltr">n = 5 → 15 55 · n = 0 → 0 0</div>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary>3) ב־3 או ב־5 <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+int c = 0;
+for (int i = 1; i &lt;= n; i++)
+    if (i % 3 == 0 || i % 5 == 0)
+        c++;
+      </pre>
+      <div class="tiny muted"><span class="ltr">n = 15 → 7 (3, 5, 6, 9, 10, 12, 15)</span>. <code class="i">15</code> נספר פעם אחת.</div>
+    </details>
+    <details class="sol"><summary>4) לוח כפל יורד <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+for (int i = 10; i &gt;= 1; i--)
+    Console.WriteLine(n + " x " + i +
+                      " = " + n * i);
+      </pre>
+      <div class="tiny muted ltr">n = 4 → 4 x 10 = 40 … 4 x 1 = 4</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (5, 6, 7)</h2>
+  <details class="sol"><summary>5) מעקב אחר <span class="en">a = a * 2 - i</span> <span class="lvl l2">בינוני</span></summary>
+    <div class="cols">
+      <table class="trace sm" data-static>
+        <tr><th>i</th><td>-</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+        <tr><th>a</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+      </table>
+      <div class="small">עם <code class="i">i &lt;= 5</code> מסתיימת ב־<b class="en">a = 7</b>. ועם <code class="i">i &lt; 5</code> מתבצע סבב אחד פחות ומסתיימת ב־<b class="en">a = 6</b>.</div>
+    </div>
+  </details>
+  <div class="cols">
+    <details class="sol"><summary>6) כוכביות ומקפים <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+for (int i = 1; i &lt;= n; i++)
+    Console.Write("*");
+Console.WriteLine();
+for (int i = 1; i &lt;= n; i++)
+{
+    if (i % 2 == 1) Console.Write("*");
+    else Console.Write("-");
+}
+      </pre>
+      <div class="tiny muted ltr">n = 4 → **** then *-*-</div>
+    </details>
+    <details class="sol"><summary>7) ★ הסכום ההרמוני <span class="lvl l3">קשה</span></summary>
+      <pre class="code xxs">
+double h = 0;
+for (int i = 1; i &lt;= n; i++)
+    h += 1.0 / i;
+Console.WriteLine(h);
+      </pre>
+      <div class="tiny muted"><code class="i">n = 4</code> ← <code class="i">2.083333333333333</code>. (<code class="i">1 / i</code> בחילוק שלמים נותן רק 1!)</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

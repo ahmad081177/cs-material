@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מחלקות II: פעולות בונות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="21">
+<meta name="lesson:id" content="B21">
+<meta name="lesson:unit" content="basics-7">
+<meta name="lesson:summary" content="הפעולה הבונה: ברירת מחדל, עם פרמטרים, מעתיקה, וקריאה לפעולה בונה אחרת. בדיקת ערכים, פעולות פרטיות, תכנון מחלקה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מחלקות II: פעולות בונות</h1>
+  <div class="sub">עצם שנולד מוכן: <span class="en">Constructors</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B21</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>עצם נולד «ריק»... ואנחנו שוכחים להכין אותו</h2>
+  <pre class="code sm">
+Rectangle r = new Rectangle();
+Console.WriteLine(r.Area());    // 0 ... כי כל התכונות הן 0
+  </pre>
+  <p class="fragment">בשיעור הקודם יצרנו את העצם ואז מילאנו את תכונותיו בעזרת <code class="i">Set</code> שורה אחרי שורה. אם שכחנו אחת, העצם נשאר במצב לא תקין (רוחב 0 או שם <code class="i">null</code>).</p>
+  <div class="callout fragment"><b class="h">הרעיון</b>לקבוע את <b>תחילת חייו של העצם</b> ברגע יצירתו: <code class="i">new Rectangle(4, 5)</code> וכך הוא נולד כמלבן 4×5 מוכן. זו עבודתה של <span class="term">הפעולה הבונה<span class="en">Constructor</span></span>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת פעולה בונה ברירת מחדל, פעולה בונה עם פרמטרים, פעולה בונה מעתיקה, ופעולה בונה שקוראת לפעולה בונה אחרת.</li>
+    <li class="fragment">מעקב אחר מה שקורה בעת ביצוע <code class="i">new</code> וסדר ביצוע הפעולות הבונות.</li>
+    <li class="fragment">בדיקת תקינות הערכים בתוך הפעולה הבונה, ושימוש בפעולות <code class="i">private</code> עזר.</li>
+    <li class="fragment">תכנון מחלקה מתיאור מילולי: תכונות ← פעולות בונות ← <code class="i">Get/Set</code> ← פעולות התנהגות.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== CONSTRUCTOR IDEA ========== -->
+<section class="slide">
+  <h2>הפעולה הבונה: פעולה מיוחדת שפועלת עם <span class="en">new</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="5|5|6-9"
+         data-caps="שמה בדיוק שם המחלקה (Point)|ואין לה טיפוס החזרה: לא int ואפילו לא void|הגוף: נותנים לתכונות ערכים התחלתיים">
+class Point
+{
+    private int x;
+    private int y;
+    public Point()
+    {
+        x = 0;
+        y = 0;
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout"><b class="h">שני כללים</b>1) שמה = שם המחלקה. 2) <b>בלי טיפוס החזרה</b>.</div>
+      <div class="callout warn fragment"><b class="h">שגיאה</b><code class="i">public int Point()</code> ← <code class="i">CS0542: 'Point': member names cannot be the same as their enclosing type</code> (אותו שם עם טיפוס החזרה אינו מתקבל).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ========== DEFAULT ========== -->
+<section class="slide">
+  <h2>הפעולה הבונה ברירת המחדל (בלי פרמטרים)</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Rectangle
+{
+    private int width;
+    private int height;
+    public Rectangle()
+    {
+        width = 1;
+        height = 1;
+    }
+    public int Area()
+    {
+        return width * height;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Rectangle r = new Rectangle();
+Console.WriteLine(r.Area());
+      </pre>
+      <div class="out fragment">1</div>
+      <div class="callout ok fragment"><b class="h">מצב התחלתי תקין</b>כל מלבן חדש מתחיל כ־1×1 במקום 0×0.</div>
+    </div>
+  </div>
+  <p class="small fragment">אם לא כתבנו אף פעולה בונה, <span class="en">C#</span> מוסיף פעולה «נסתרת» של ברירת מחדל שמשאירה את הערכים 0 ו־<code class="i">false</code> ו־<code class="i">null</code> (זה מה שהשתמשנו בו בשיעור הקודם).</p>
+</section>
+
+<!-- 6 ========== ONLY PARAM CTOR ========== -->
+<section class="slide">
+  <h2>מלכודת: כתבנו רק פעולה בונה עם פרמטרים</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Point
+{
+    private int x;
+    private int y;
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+// in Main
+Point p = new Point();
+    </pre>
+    <div>
+      <div class="out fragment small">error CS7036: There is no argument
+given that corresponds to the required
+parameter 'x' of 'Point.Point(int, int)'</div>
+      <div class="callout warn fragment"><b class="h">הכלל</b>ברגע שכותבים <b>איזושהי</b> פעולה בונה, זו הנסתרת של ברירת המחדל נעלמת. אם רוצים <code class="i">new Point()</code> צריך לכתוב אותה בעצמנו.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 ========== PARAM CTOR ========== -->
+<section class="slide">
+  <h2>פעולה בונה עם פרמטרים</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="5|7|8|12"
+         data-caps="מקבלת שני ערכים ביצירה|התכונה x מקבלת את הפרמטר x|התכונה y מקבלת את הפרמטר y|הקריאה: הערכים 3 ו־4 עוברים לשני הפרמטרים">
+class Point
+{
+    private int x;
+    private int y;
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+// in Main:
+Point p = new Point(3, 4);
+    </pre>
+    </div>
+    <div class="viz fragment" style="gap:6px;align-items:center;justify-content:center">
+      <div class="box"><small>p</small>●</div>
+      <div class="larr">→</div>
+      <div class="frame cur"><b>Point</b><br>x = 3<br>y = 4</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 ========== THIS IN CTOR ========== -->
+<section class="slide">
+  <h2><span class="en">this</span> בפעולה הבונה: הימנעו מ־<span class="en">x = x</span></h2>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">שגיאה</b>השמות זהים בלי <code class="i">this</code></div>
+      <pre class="code xs">
+public Point(int x, int y)
+{
+    x = x;
+    y = y;
+}
+// new Point(3, 4)
+// GetX() → 0
+      </pre>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">הנכון (שתי דרכים)</b></div>
+      <pre class="code xs">
+// 1) this
+this.x = x;
+// 2) different names
+public Point(int px, int py)
+{
+    x = px;
+    y = py;
+}
+      </pre>
+    </div>
+  </div>
+  <p class="small fragment">הפרמטר מסתיר את התכונה שיש לה אותו שם. <code class="i">this.x</code> פירושו במפורש «תכונה של העצם הזה». (ניסינו את הטעות: הערך של <code class="i">GetX()</code> נשאר 0.)</p>
+</section>
+
+<!-- 9 ========== TRACE OF NEW ========== -->
+<section class="slide enrich">
+  <h2>מה קורה בעת <code class="i">new Point(3, 4)</code> ? <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <ol class="small">
+      <li class="fragment">מוקצה עצם חדש בזיכרון עם תכונות <b>התחלתיות</b> (0, 0).</li>
+      <li class="fragment">הוראות הפעולה הבונה מבוצעות שורה אחרי שורה.</li>
+      <li class="fragment">מוחזרת <b>הפניה</b> לעצם, והיא מושמת ב־<code class="i">p</code>.</li>
+    </ol>
+    <table class="trace">
+      <tr><th>השלב</th><th>x</th><th>y</th></tr>
+      <tr><td>העצם מוקצה</td><td class="chg">0</td><td class="chg">0</td></tr>
+      <tr><td class="ltr"><code class="i">this.x = x</code></td><td class="chg">3</td><td>0</td></tr>
+      <tr><td class="ltr"><code class="i">this.y = y</code></td><td>3</td><td class="chg">4</td></tr>
+      <tr><td>קישור <code class="i">p</code> לעצם</td><td>3</td><td>4</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">(הדפסנו את ערכי התכונות בתוך הפעולה הבונה וראינו: לפני 0,0 ואז 3,0 ואז 3,4.)</p>
+</section>
+
+<!-- 10 ========== OVERLOADING ========== -->
+<section class="slide">
+  <h2>כמה פעולות בונות במחלקה אחת</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Point
+{
+    private int x;
+    private int y;
+    public Point()
+    {
+        x = 0;
+        y = 0;
+    }
+    public Point(int x, int y)
+    {
+        this.x = x;
+        this.y = y;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">המהדר בוחר את הפעולה המתאימה לפי <b>מספר הפרמטרים וטיפוסיהם</b>:</p>
+      <table class="cmp">
+        <tr class="fragment"><td class="ltr"><code class="i">new Point()</code></td><td>הראשונה</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">new Point(3, 4)</code></td><td>השנייה</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">new Point(5)</code></td><td>שגיאה <code class="i">CS7036</code>: אין פעולה בונה עם פרמטר אחד (המהדר מתלונן על הפרמטר <code class="i">y</code> החסר)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== CTOR VS METHOD ========== -->
+<section class="slide">
+  <h2>פעולה בונה ופעולה רגילה</h2>
+  <table class="cmp">
+    <tr><th></th><th>פעולה בונה</th><th>פעולה רגילה</th></tr>
+    <tr class="fragment"><td>השם</td><td>שם המחלקה</td><td>כל שם (<code class="i">Area</code>)</td></tr>
+    <tr class="fragment"><td>טיפוס ההחזרה</td><td><b>אין</b></td><td>יש (<code class="i">int</code> או <code class="i">void</code>...)</td></tr>
+    <tr class="fragment"><td>מתי היא מתבצעת?</td><td>פעם אחת בעת <code class="i">new</code></td><td>בכל פעם שקוראים לה על עצם</td></tr>
+    <tr class="fragment"><td>איך קוראים לה?</td><td class="ltr"><code class="i">new Point(3, 4)</code></td><td class="ltr"><code class="i">p.Area()</code></td></tr>
+    <tr class="fragment"><td>המטרה</td><td>הכנת העצם</td><td>שאילתה על העצם או שינויו</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">אל תכתבו</b><code class="i">p.Point(3, 4)</code> בהמשך: אי אפשר לקרוא לפעולה בונה על עצם קיים.</div>
+</section>
+
+<!-- 12 ========== VALIDATION ========== -->
+<section class="slide enrich">
+  <h2>בדיקת ערכים: מצב התחלתי תקין <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Person
+{
+    private string name;
+    private int age;
+    public Person(string name, int age)
+    {
+        this.name = name;
+        SetAge(age);
+    }
+    public int GetAge() { return age; }
+    public void SetAge(int age)
+    {
+        if (age &gt;= 0) this.age = age;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Person p1 = new Person("Lina", -5);
+Person p2 = new Person("Omar", 16);
+p2.SetAge(-3);
+Console.WriteLine(p1.GetAge());
+Console.WriteLine(p2.GetAge());
+      </pre>
+      <div class="out fragment">0
+16</div>
+    </div>
+  </div>
+  <p class="small fragment">הפעולה הבונה קוראת ל־<code class="i">SetAge</code>: הכלל «הגיל אינו קטן מ־0» ב<b>מקום אחד</b>. ערך לא תקין מתעלמים ממנו.</p>
+</section>
+
+<!-- 12b STUDENT CONVENTION -->
+<section class="slide enrich">
+  <h2>מחלקה <span class="en">Student</span> כפי שנשתמש בה ב־B22 <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public Student(string name, int grade)
+    {
+        this.name = name;
+        this.grade = grade;
+    }
+    public string GetName() { return name; }
+    public int GetGrade() { return grade; }
+    public void SetGrade(int g) { grade = g; }
+    public void Print()
+    {
+        Console.WriteLine(name + ": " + grade);
+    }
+}
+</pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student("Sara", 85);
+s.SetGrade(90);
+s.Print();
+</pre>
+      <div class="out fragment">Sara: 90</div>
+      <ul class="small">
+        <li class="fragment">פעולה בונה עם שני פרמטרים, <code class="i">Get</code> ו־<code class="i">Set</code> לציון, ופעולה <code class="i">Print()</code> שמדפיסה את העצם.</li>
+        <li class="fragment">זו הצורה שתראו בשיעור הבא כשנשים עצמים במערך.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== PRIVATE METHODS ========== -->
+<section class="slide">
+  <h2>פעולת <span class="en">private</span> עזר</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Account
+{
+    private int balance;
+    private bool IsValid(int amount) { return amount &gt; 0; }
+    public Account(int balance)
+    {
+        this.balance = balance;
+    }
+    public bool Deposit(int amount)
+    {
+        if (!IsValid(amount)) return false;
+        balance = balance + amount;
+        return true;
+    }
+    public int GetBalance() { return balance; }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Account a = new Account(100);
+Console.WriteLine(a.Deposit(-5) + " "
+  + a.Deposit(50) + " " + a.GetBalance());
+      </pre>
+      <div class="out fragment">False True 150</div>
+      <div class="callout warn fragment small">קריאה ל־<code class="i">a.IsValid(3)</code> ב־<code class="i">Main</code>: <code class="i">CS0122: 'Account.IsValid(int)' is inaccessible due to its protection level</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== PUBLIC VS PRIVATE METHODS ========== -->
+<section class="slide enrich">
+  <h2>מתי <span class="en">public</span> ומתי <span class="en">private</span>? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div class="callout ok"><b class="h"><code class="i">public</code>: הממשק של המחלקה</b>מה שאנחנו רוצים ששאר התוכנית תשתמש בו: <code class="i">Deposit</code>, <code class="i">Area</code>, <code class="i">GetX</code>, <code class="i">SetX</code>, והפעולות הבונות.</div>
+    <div class="callout warn fragment"><b class="h"><code class="i">private</code>: פרטים פנימיים</b>פעולות עזר שמחלקות עבודה גדולה לחלקים קטנים (<code class="i">IsValid</code>), אף אחד מבחוץ לא צריך אותן, ואולי נשנה אותן בהמשך.</div>
+  </div>
+  <ul>
+    <li class="fragment">התכונות: <code class="i">private</code> כמעט תמיד (הכמסה).</li>
+    <li class="fragment">פעולה פרטית נקראת רק מתוך פעולות המחלקה, בלי לכתוב עצם לפניה: <code class="i">IsValid(amount)</code>.</li>
+    <li class="fragment">בבחינה: «פעולה פנימית» = פעולה בתוך המחלקה (ציבורית), ולאו דווקא פרטית.</li>
+  </ul>
+</section>
+
+<!-- 15 ========== COPY CTOR ========== -->
+<section class="slide">
+  <h2>הפעולה הבונה המעתיקה <span class="en">Copy Constructor</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|3-4|8"
+         data-caps="מקבלת עצם אחר מאותה מחלקה כפרמטר|מעתיקה את ערכי תכונותיו לעצם החדש (בתוך המחלקה ניגשים ל־other.x)|הקריאה: p2 עצם חדש עם הערכים של p1">
+public Point(Point other)
+{
+    x = other.x;
+    y = other.y;
+}
+// in Main:
+Point p1 = new Point(3, 4);
+Point p2 = new Point(p1);
+    </pre>
+    </div>
+    <div class="callout"><b class="h">הרעיון</b>יצירת עצם <b>חדש ועצמאי</b> עם אותם ערכים. העתקנו את הערכים ולא את ההפניה.<div class="small muted fragment">בתוך המחלקה מותר <code class="i">other.x</code> ישירות.</div></div>
+  </div>
+</section>
+
+<!-- 16 ========== COPY VS ALIAS ========== -->
+<section class="slide enrich">
+  <h2>העתקה מול השמה: שני עצמים או עצם אחד? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <h3>העתקה: <code class="i">p2 = new Point(p1)</code></h3>
+      <div class="viz" style="flex-direction:column;gap:8px;align-items:flex-start">
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p1</small>●</div><div class="larr">→</div><div class="frame cur">x = 3, y = 4</div></div>
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p2</small>●</div><div class="larr">→</div><div class="frame cur">x = 99, y = 4</div></div>
+      </div>
+      <div class="small">אחרי <code class="i">p2.SetX(99)</code>: <code class="i">p1.GetX()</code> = 3 ו־<code class="i">p2.GetX()</code> = 99</div>
+    </div>
+    <div class="fragment">
+      <h3>השמה: <code class="i">p3 = p1</code></h3>
+      <div class="viz" style="gap:8px;align-items:center;justify-content:flex-start">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p1</small>●</div><div class="larr">↘</div></div>
+          <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>p3</small>●</div><div class="larr">↗</div></div>
+        </div>
+        <div class="frame cur">x = 77, y = 4</div>
+      </div>
+      <div class="small">אחרי <code class="i">p3.SetX(77)</code>: שניהם 77</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">תוצאת ההרצה</b>בהעתקה הודפס <code class="i">3 99</code>, ובהשמה <code class="i">77 77</code>.</div>
+</section>
+
+<!-- 17 ========== COPY CTOR BOOK ========== -->
+<section class="slide enrich">
+  <h2>מעתיקה עם תכונה מסוג מחרוזת: <span class="en">Book</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Book(Book other)
+{
+    title = other.title;
+    pages = other.pages;
+    pagesRead = other.pagesRead;
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Book b = new Book("Algebra", 200);
+b.Read(50);
+Book c = new Book(b);
+c.Read(500);
+Console.WriteLine(b.GetPagesRead());
+Console.WriteLine(c.GetPagesRead());
+      </pre>
+      <div class="out fragment">50
+200</div>
+    </div>
+  </div>
+  <p class="small fragment">צריך להעתיק <b>את כל</b> התכונות. שכחו אחת, והתוצאה עותק חסר. (<code class="i">Read</code> מוסיפה דפים ונעצרת בגבול הספר, 200; נכתוב אותה בעוד רגע.)</p>
+</section>
+
+<!-- 18 ========== CHAINING ========== -->
+<section class="slide enrich">
+  <h2>פעולה בונה שקוראת לאחרת בעזרת <code class="i">this(...)</code> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code xs" data-walk="5-8|9-14|5|9"
+         data-caps="ברירת המחדל קוראת לזו עם שני הפרמטרים עם הערכים 1 ו־1 ואז מבצעת את גופה|זו עם שני הפרמטרים היא שמציבה את הערכים בתכונות|new Chain(): מתחילים מכאן|עוברים קודם לכאן ואז חוזרים">
+class Chain
+{
+    private int a;
+    private int b;
+    public Chain() : this(1, 1)
+    {
+        Console.WriteLine("default ctor");
+    }
+    public Chain(int a, int b)
+    {
+        this.a = a;
+        this.b = b;
+        Console.WriteLine("two-param ctor: " + a + "," + b);
+    }
+}
+    </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Chain c = new Chain();
+      </pre>
+      <div class="out fragment">two-param ctor: 1,1
+default ctor</div>
+      <div class="callout warn fragment small">הכלל: <code class="i">: this(...)</code> מתבצעת <b>לפני</b> גוף הפעולה שקראה לה.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== CHAIN TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר סדר הביצוע בשרשרת פעולות בונות <span class="tag">העשרה</span></h2>
+  <p class="small">שלוש פעולות בונות: <code class="i">Chain()</code> קוראת ל־<code class="i">this(1, 1)</code>, ו־<code class="i">Chain(int a)</code> קוראת ל־<code class="i">this(a, 1)</code>, ו־<code class="i">Chain(int a, int b)</code> מציבה את הערכים. יוצרים <code class="i">new Chain(5)</code>:</p>
+  <table class="trace">
+    <tr><th>#</th><th>מה קורה?</th><th>a</th><th>b</th><th>מה יודפס</th></tr>
+    <tr><td>1</td><td>העצם מוקצה</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+    <tr><td>2</td><td><code class="i">Chain(5)</code> קוראת ל־<code class="i">this(5, 1)</code></td><td>0</td><td>0</td><td></td></tr>
+    <tr><td>3</td><td><code class="i">Chain(5, 1)</code> מציבה את התכונות</td><td class="chg">5</td><td class="chg">1</td><td class="ltr"><code class="i">two-param ctor: a=5 b=1</code></td></tr>
+    <tr><td>4</td><td>חזרה לגוף <code class="i">Chain(5)</code></td><td>5</td><td>1</td><td class="ltr"><code class="i">one-param ctor</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">הכלל</b>האחרונה בשרשרת (זו שלא קוראת לאחרת) מתבצעת <b>ראשונה</b>, ואז חוזרים לראשונה. (ההדפסה מהרצה בפועל.)</div>
+</section>
+
+<!-- 20 ========== EQUALITY BY HAND ========== -->
+<section class="slide">
+  <h2>השוואת שני עצמים לפי תכונות: כותבים בעצמנו</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public bool IsSame(Point p)
+{
+    return x == p.GetX() &amp;&amp; y == p.GetY();
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+// p2 = copy of p1, then p2.SetX(99)
+// p3 = p1 (alias), p3.SetX(77)
+Console.WriteLine(p1.IsSame(p3) + " "
+  + p1.IsSame(p2) + " " + (p1 == p3)
+  + " " + (p1 == p2));
+      </pre>
+      <div class="out fragment">True False True False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הבדל חשוב</b><code class="i">IsSame</code> משווה <b>ערכים</b>. ו־<code class="i">==</code> משווה <b>שתי הפניות</b>. עותק עם אותם ערכים: <code class="i">IsSame</code> ← <code class="i">True</code>, אבל <code class="i">==</code> ← <code class="i">False</code>.</div>
+</section>
+
+<!-- 21 ========== RETURN NEW OBJECT ========== -->
+<section class="slide">
+  <h2>פעולה שמחזירה עצם חדש</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+public Point Mirror()
+{
+    return new Point(y, x);
+}
+public Point Add(Point other)
+{
+    return new Point(x + other.x,
+                     y + other.y);
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Point m = new Point(1, 2).Mirror();
+Point s = new Point(1, 2)
+          .Add(new Point(10, 20));
+      </pre>
+      <div class="out fragment">m = (2, 1)
+s = (11, 22)</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">ההבדל מ־<code class="i">Move</code></b><code class="i">Move</code> (<code class="i">void</code>) שינתה את העצם הזה. לעומת זאת <code class="i">Mirror</code> ו־<code class="i">Add</code> יוצרות <b>עצם חדש</b> ומשאירות את המקור כפי שהוא. טיפוס ההחזרה כאן הוא שם המחלקה. (להדפסה השתמשנו ב־<code class="i">ToString()</code> כמו ב־B20.)</div>
+</section>
+
+<!-- 22 ========== DESIGN: DESCRIPTION ========== -->
+<section class="slide">
+  <h2>תכנון מחלקה מתיאור מילולי: ספר <span class="en">Book</span></h2>
+  <div class="callout"><b class="h">התיאור</b>ספר שיש לו כותרת ומספר עמודים, ואנחנו עוקבים כמה עמודים קראנו. בעת יצירתו לא קראנו כלום. קוראים מספר עמודים בלי לעבור את מספר העמודים של הספר. שואלים: איזה חלק מהספר קראנו? והאם סיימנו את הספר?</div>
+  <table class="cmp">
+    <tr class="fragment"><td><b>1) תכונות</b></td><td><code class="i">title</code> (string), <code class="i">pages</code> (int), <code class="i">pagesRead</code> (int)</td></tr>
+    <tr class="fragment"><td><b>2) פעולות בונות</b></td><td><code class="i">Book(string title, int pages)</code> + מעתיקה</td></tr>
+    <tr class="fragment"><td><b>3) Get/Set</b></td><td>רק מה שצריך (<code class="i">GetTitle</code>, <code class="i">GetPagesRead</code>)</td></tr>
+    <tr class="fragment"><td><b>4) התנהגות</b></td><td><code class="i">Read(int n)</code>, <code class="i">Progress()</code>, <code class="i">IsFinished()</code></td></tr>
+  </table>
+</section>
+
+<!-- 23 ========== DESIGN: CODE ========== -->
+<section class="slide">
+  <h2>המחלקה <span class="en">Book</span> במלואה</h2>
+  <div class="cols">
+    <pre class="code xs">
+class Book
+{
+    private string title;
+    private int pages;
+    private int pagesRead;
+    public Book(string title, int pages)
+    {
+        this.title = title;
+        this.pages = pages;
+        pagesRead = 0;
+    }
+    public Book(Book other) { ... }
+    // GetTitle(), GetPagesRead() ...
+    </pre>
+    <pre class="code xs">
+    public void Read(int n)
+    {
+        if (n &lt;= 0) return;
+        pagesRead = pagesRead + n;
+        if (pagesRead &gt; pages)
+            pagesRead = pages;
+    }
+    public double Progress()
+    {
+        return 100.0 * pagesRead / pages;
+    }
+    public bool IsFinished()
+    {
+        return pagesRead == pages;
+    }
+}
+    </pre>
+  </div>
+</section>
+
+<!-- 24 ========== DESIGN: USE ========== -->
+<section class="slide">
+  <h2>משתמשים ב־<span class="en">Book</span> ועוקבים</h2>
+  <div class="cols wide-r">
+    <pre class="code xs lnum">
+Book b = new Book("Algebra", 200);
+b.Read(50);
+Console.WriteLine(b.Progress());
+Book c = new Book(b);
+c.Read(500);
+Console.WriteLine(c.IsFinished());
+Console.WriteLine(b.GetPagesRead());
+    </pre>
+    <table class="trace sm">
+      <tr><th>השורה</th><th>b.pagesRead</th><th>c.pagesRead</th><th>מה יודפס</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td>—</td><td></td></tr>
+      <tr><td>2</td><td class="chg">50</td><td>—</td><td></td></tr>
+      <tr><td>3</td><td>50</td><td>—</td><td>25</td></tr>
+      <tr><td>4</td><td>50</td><td class="chg">50</td><td></td></tr>
+      <tr><td>5</td><td>50</td><td class="chg">200</td><td></td></tr>
+      <tr><td>6</td><td>50</td><td>200</td><td>True</td></tr>
+      <tr><td>7</td><td>50</td><td>200</td><td>50</td></tr>
+    </table>
+  </div>
+  <p class="small fragment"><code class="i">c.Read(500)</code> נעצרה ב־200 (גבול הספר), ו־<code class="i">b</code> לא הושפע כי <code class="i">c</code> הוא עותק עצמאי.</p>
+</section>
+
+<!-- 25 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות בפעולות בונות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td>טיפוס החזרה לפעולה בונה (<code class="i">void Point()</code>)</td><td>שגיאת הידור CS0542 (שם המחלקה עם טיפוס החזרה)</td></tr>
+    <tr class="fragment"><td><code class="i">x = x;</code> במקום <code class="i">this.x = x;</code></td><td>שום דבר לא מועתק (התכונה נשארה 0)</td></tr>
+    <tr class="fragment"><td>כתבו רק עם פרמטרים ואז <code class="i">new Point()</code></td><td>שגיאת הידור CS7036</td></tr>
+    <tr class="fragment"><td>המעתיקה מעתיקה רק חלק מהתכונות</td><td>עותק חסר</td></tr>
+    <tr class="fragment"><td><code class="i">q = p</code> מתוך מחשבה שזו העתקה</td><td>עצם אחד עם שני שמות</td></tr>
+    <tr class="fragment"><td>קריאה לפעולה <code class="i">private</code> מ־<code class="i">Main</code></td><td>שגיאת הידור CS0122</td></tr>
+  </table>
+</section>
+
+<!-- 26 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">פעולות בונות</span> <span class="lvl l1">קל</span></h2>
+  <p class="small">נתונה המחלקה <code class="i">Ticket</code> עם התכונות: <code class="i">movieId</code> (int), <code class="i">price</code> (double), <code class="i">seats</code> (int), <code class="i">vip</code> (bool). כתבו: א) פעולה בונה <code class="i">Ticket(int movieId, double price)</code> שקובעת מושבים 1 והכרטיס לא <code class="i">vip</code>. ב) פעולה בונה מעתיקה.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+public Ticket(int movieId, double price)
+{
+    this.movieId = movieId;
+    this.price = price;
+    seats = 1;
+    vip = false;
+}
+    </pre>
+    <pre class="code xs">
+public Ticket(Ticket other)
+{
+    movieId = other.movieId;
+    price = other.price;
+    seats = other.seats;
+    vip = other.vip;
+}
+    </pre></div>
+    <div class="tiny muted">בדיקה (ניסינו): העותק נושא את אותם מושבים ואת אותו מצב vip אבל הוא עצם עצמאי.</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 4 (פעולה בונה שמאתחלת חלק מהתכונות בערכים קבועים).</div>
+</section>
+
+<!-- 27 ========== EXAM 2 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">העשרה</span><span class="tag">סדר ביצוע</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה מחזירה <code class="i">Get()</code> אחרי כל אחת משתי הקריאות?</p>
+  <div class="cols">
+    <pre class="code xs">
+class Sod
+{
+    private int n;
+    public Sod() : this(10)
+    {
+        n = n + 1;
+    }
+    public Sod(int n)
+    {
+        this.n = n * 2;
+    }
+    public int Get() { return n; }
+}
+// Sod a = new Sod();   a.Get() ?
+// Sod b = new Sod(4);  b.Get() ?
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">• <code class="i">new Sod()</code>: קודם מתבצעת <code class="i">Sod(10)</code> וכך נהיה <code class="i">n = 20</code>, ואז מתבצע גוף ברירת המחדל וזה נהיה 21.</p>
+      <p class="small">• <code class="i">new Sod(4)</code>: <code class="i">n = 4 * 2 = 8</code> (בלי שרשרת).</p>
+      <div class="out">21
+8</div>
+    </details>
+  </div>
+</section>
+
+<!-- 28 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">פעולה שמחזירה עצם</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במחלקה <code class="i">Rectangle</code> (יש לה פעולה בונה <code class="i">(width, height)</code> ו־<code class="i">Get/Set</code>) כתבו: א) <code class="i">Scale(int k)</code> שמחזירה מלבן חדש שמידותיו מוכפלות ב־k בלי לשנות את המקור. ב) <code class="i">IsSame(Rectangle r)</code> שמחזירה <code class="i">true</code> אם הרוחבים והגבהים שווים.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+public Rectangle Scale(int k)
+{
+    return new Rectangle(width * k,
+                         height * k);
+}
+    </pre>
+    <pre class="code xs">
+public bool IsSame(Rectangle r)
+{
+    return width == r.GetWidth()
+        &amp;&amp; height == r.GetHeight();
+}
+    </pre></div>
+    <div class="tiny muted">בדיקה: (2,3).Scale(3) ← 6×9, <code class="i">IsSame</code> עם (2,3) המקורי ← False.</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 5 (פעולה פנימית שמקבלת עצם מהמחלקה).</div>
+</section>
+
+<!-- 29 ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">העשרה</span><span class="tag">תכנון מחלקה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">מנורה <code class="i">Lamp</code> עם שתי תכונות: <code class="i">on</code> ו־<code class="i">level</code> (מ־0 עד 10). ברירת המחדל: כבויה ורמה 0. <code class="i">Lamp(int level)</code>: מחוץ לטווח הופך ל־0, ודולקת אם הרמה גדולה מ־0. <code class="i">Brighter()</code> מעלה את הרמה ב־1 אם לא הגיעה ל־10. השתמשו בפעולת <code class="i">private</code> עזר.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+public Lamp() : this(0)
+{
+}
+public Lamp(int level)
+{
+    SetLevel(level);
+}
+public void Brighter()
+{
+    if (level &lt; 10)
+        SetLevel(level + 1);
+}
+    </pre>
+    <pre class="code xs">
+private void SetLevel(int level)
+{
+    if (level &gt;= 0 &amp;&amp; level &lt;= 10)
+        this.level = level;
+    else
+        this.level = 0;
+    on = this.level &gt; 0;
+}
+    </pre></div>
+  </details>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">אילו מההצהרות הבאות הן <b>פעולה בונה</b> תקינה בתוך המחלקה <code class="i">Point</code> ?</div>
+    <button class="opt ltr">public void Point(int x)</button>
+    <button class="opt ltr">public int Point(int x)</button>
+    <button class="opt ltr">public Point(int x)</button>
+    <button class="opt ltr">public point(int x)</button>
+    <div class="why callout ok">פעולה בונה: בלי טיפוס החזרה, ושמה זהה לגמרי לשם המחלקה (כולל אותיות גדולות וקטנות).</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>הפעולה הבונה</b>: שמה שם המחלקה, <b>בלי טיפוס החזרה</b>, פועלת פעם אחת בעת <code class="i">new</code> ומכינה את התכונות.</li>
+    <li>ברירת מחדל <code class="i">Point()</code>, עם פרמטרים <code class="i">Point(int x, int y)</code> עם <code class="i">this.x = x</code>. ואם כתבנו רק אחת, הנסתרת נעלמת.</li>
+    <li><b>מעתיקה</b> <code class="i">Point(Point other)</code> יוצרת עצם עצמאי. לעומת זאת <code class="i">q = p</code> היא רק הפניה שנייה.</li>
+    <li><code class="i">: this(...)</code> קוראת לפעולה בונה אחרת ומתבצעת <b>לפני</b> הגוף. עוקבים אחר הסדר בטבלה.</li>
+    <li>בודקים ערכים במקום אחד, משתמשים בפעולות <code class="i">private</code> עזר, וכותבים <code class="i">IsSame</code> להשוואה לפי ערכים.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> הוסיפו ל־<code class="i">Rectangle</code> פעולה בונה ברירת מחדל (1×1), פעולה בונה עם שני פרמטרים ופעולה בונה מעתיקה. כתבו תוכנית שבודקת אותן.</li>
+    <li><span class="lvl l1">קל</span> כתבו מחלקה <code class="i">Student</code> (name, grade) עם פעולה בונה שבודקת שהציון בין 0 ל־100, ואם לא הוא הופך ל־0.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו אחר <code class="i">new Chain(7, 8)</code> ו־<code class="i">new Chain()</code> וציירו טבלה עם סדר ההדפסה.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו ב־<code class="i">Point</code> פעולה <code class="i">Distance(Point other)</code> שמחזירה את המרחק בין שתי נקודות (<code class="i">Math.Sqrt</code>).</li>
+    <li><span class="lvl l2">בינוני</span> תכננו מחלקה <code class="i">Playlist</code> (name, מספר שירים, סך הדקות): פעולות בונות, <code class="i">AddSong(int minutes)</code>, <code class="i">Average()</code>.</li>
+    <li><span class="lvl l3">קשה</span> שנו את <code class="i">Account</code> כך ש־<code class="i">Withdraw</code> משתמשת בפעולת <code class="i">private</code> לבדיקה ולא מאפשרת למשוך יותר מהיתרה, ואז כתבו מעתיקה.</li>
+  </ol>
+  <p class="tiny muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 33 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2) ו־(3) ו־(4)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (2) in Student
+public Student(string name, int grade)
+{
+    this.name = name;
+    if (grade &gt;= 0 &amp;&amp; grade &lt;= 100)
+        this.grade = grade;
+    else
+        this.grade = 0;
+}
+// (4) in Point
+public double Distance(Point other)
+{
+    int dx = x - other.x;
+    int dy = y - other.y;
+    return Math.Sqrt(dx * dx + dy * dy);
+}
+</pre>
+    </div>
+    <div>
+      <p class="small"><b>(2)</b> לתלמידה עם ציון 85 מודפס <span class="en">Sara: 85</span>, ולציון 140 הוא הופך ל־0 ומודפס <span class="en">Omar: 0</span>.</p>
+      <p class="small"><b>(3)</b> <code class="i">new Chain(7, 8)</code> מדפיס שורה אחת בלבד:</p>
+      <div class="out small">two-param ctor: 7,8</div>
+      <p class="small"><code class="i">new Chain()</code> מדפיס את זו עם שני הפרמטרים ואחריה את ברירת המחדל:</p>
+      <div class="out small">two-param ctor: 1,1
+default ctor</div>
+      <p class="small"><b>(4)</b> המרחק בין <span class="en">(0,0)</span> ל־<span class="en">(3,4)</span> = <b class="en">5</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) ו־(5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (1) in Rectangle
+public Rectangle()
+{
+    width = 1;
+    height = 1;
+}
+public Rectangle(int width, int height)
+{
+    this.width = width;
+    this.height = height;
+}
+public Rectangle(Rectangle other)
+{
+    width = other.width;
+    height = other.height;
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// (5) in Playlist
+public void AddSong(int minutes)
+{
+    songs++;
+    this.minutes = this.minutes + minutes;
+}
+public double Average()
+{
+    if (songs == 0) return 0;
+    return (double)minutes / songs;
+}
+</pre>
+      <p class="small">ניסוי: <code class="i">AddSong</code> עם 10 ו־5 ו־6 ← <code class="i">Average()</code> = <b class="en">7</b>; ולפני כל שיר <b class="en">0</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 HOMEWORK SOLUTIONS 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (★) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (★) in Account
+private bool CanWithdraw(int amount)
+{
+    return amount &gt; 0 &amp;&amp; amount &lt;= balance;
+}
+public bool Withdraw(int amount)
+{
+    if (!CanWithdraw(amount))
+        return false;
+    balance = balance - amount;
+    return true;
+}
+public Account(Account other)
+{
+    balance = other.balance;
+}
+</pre>
+      <p class="small">חשבון 100: <code class="i">Withdraw(30)</code> ← <b class="en">True</b>, <code class="i">Withdraw(500)</code> ← <b class="en">False</b>, היתרה 70 והעותק (לפני המשיכה) 100.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

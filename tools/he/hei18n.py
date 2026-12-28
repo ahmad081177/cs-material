@@ -26,6 +26,7 @@ SITE = ROOT / "site"
 TM_DIR = ROOT / "i18n" / "he" / "tm"
 PROGRESS = ROOT / "i18n" / "he" / "PROGRESS.md"
 AR = re.compile("[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+ARL = re.compile("[\u0621-\u064A\u066E-\u06D3\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")   # Arabic letters only (no punctuation)
 HEB = re.compile("[\u05D0-\u05EA]")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 
@@ -224,7 +225,7 @@ def validate(seg, he, force=False):
         return ["empty translation"]
     if AR.search(COMMENT.sub("", he)):
         errs.append("Arabic letters remain: " + "".join(AR.findall(he))[:20])
-    if not HEB.search(he):
+    if not HEB.search(he) and ARL.search(COMMENT.sub("", ar)):
         errs.append("no Hebrew letters")
     if skeleton(ar) != skeleton(he):
         errs.append(f"HTML tags differ: Arabic has {[('/' if a else '') + b for a, b, c in skeleton(ar)]} / Hebrew has {[('/' if a else '') + b for a, b, c in skeleton(he)]} (tag order, tag names and class attributes must be identical)")
@@ -422,6 +423,9 @@ def verify_text(rel, out):
         t = m.group(1)
         if t.startswith(("http", "mailto", "javascript", "data", "//")) or not t.strip():
             continue
+        if "docs/" in t:   # repo docs outside site/ (not published; same link exists in the Arabic page)
+            warnings.append(f"link outside site: {t}")
+            continue
         tgt = (dst_dir / t).resolve()
         if tgt.exists():
             continue
@@ -493,6 +497,7 @@ def cmd_merge(args):
             print(f"  ! {i}: unknown id for this page (extract changed?)")
             bad += 1
             continue
+        he = he.replace("،", ",").replace("؛", ";").replace("؟", "?")   # Arabic punctuation -> ASCII
         ar_ = byid[i]["ar"]
         he = ar_[:len(ar_) - len(ar_.lstrip())] + he.strip() + ar_[len(ar_.rstrip()):]   # keep the Arabic segment's edge whitespace (JS strings like " دقيقة")
         if byid[i]["kind"] == "html":

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מערכים דו־ממדיים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="24">
+<meta name="lesson:id" content="B24">
+<meta name="lesson:unit" content="basics-8">
+<meta name="lesson:summary" content="מערכים דו־ממדיים: הצהרה ואתחול, GetLength, סריקה בשתי לולאות מקוננות, סכומים, אלכסון והמרה (transpose), foreach, והעברתם לפעולות.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מערכים דו־ממדיים</h1>
+  <div class="sub">טבלאות של שורות ועמודות <span class="en">int[,]</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B24</span></div>
+</section>
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ציונים של 3 תלמידים ב־4 מבחנים</h2>
+  <div class="cols">
+    <div data-grid="80,90,70,100;60,75,85,95;88,92,79,81" data-name="marks"></div>
+    <div>
+      <p>התלמיד בשורה, והמבחן בעמודה. זו <b>טבלה</b>.</p>
+      <p class="fragment">עם מערך רגיל נצטרך 3 מערכים נפרדים, ואם היו 30 תלמידים היינו צריכים 30!</p>
+      <div class="callout ok fragment"><b class="h">הפתרון</b><span class="term">מערך דו־ממדי<span class="en">2D array</span></span>: משתנה אחד שיש בו את כל הטבלה, ולכל תא יש <b>שורה ועמודה</b>.</div>
+    </div>
+  </div>
+</section>
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הצהרה על מערך דו־ממדי ואתחולו, ושימוש ב־<code class="i">GetLength(0)</code> ו־<code class="i">GetLength(1)</code>.</li>
+    <li class="fragment">סריקת כל התאים בשתי לולאות <code class="i">for</code> מקוננות ומעקב אחריהן בטבלה.</li>
+    <li class="fragment">חישוב סכום הכול, השורה, העמודה והאלכסון, המקסימום, וספירה לפי תנאי.</li>
+    <li class="fragment">מציאת השורה עם הסכום הגדול ביותר, ההמרה (transpose), ובדיקת לוח <code class="i">char[,]</code>.</li>
+    <li class="fragment">העברת מערך דו־ממדי לפעולה והחזרתו, ושימוש ב־<code class="i">foreach</code>.</li>
+  </ul>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>הרעיון: שורה ועמודה, והספירה מתחילה מ־0</h2>
+  <div class="cols">
+    <div>
+      <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-hl="1:2" data-name="m"></div>
+    </div>
+    <div>
+      <p>3 שורות × 4 עמודות = 12 תאים.</p>
+      <p class="fragment">התא הצבוע: שורה <b>1</b> (השנייה) ועמודה <b>2</b> (השלישית).</p>
+      <div class="callout fragment"><b class="h">שמו</b><code class="i">m[1, 2]</code> וערכו <b>7</b>. הראשון תמיד <b>השורה</b>, והשני <b>העמודה</b>.</div>
+    </div>
+  </div>
+</section>
+<!-- 5 ========== DECLARATION ========== -->
+<section class="slide">
+  <h2>ההצהרה: <span class="en">new int[3, 4]</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int[,] m = new int[3, 4];
+double[,] d = new double[2, 2];
+bool[,] b = new bool[2, 2];
+string[,] st = new string[2, 2];
+char[,] ch = new char[2, 2];
+    </pre>
+    <div>
+      <p class="small">פסיק אחד בתוך הסוגריים המרובעים = שני ממדים. המספר הראשון הוא מספר השורות, והשני מספר העמודות.</p>
+    </div>
+  </div>
+  <h3 class="fragment">ערכים התחלתיים (לפני שכתבנו משהו)</h3>
+  <table class="cmp fragment">
+    <tr><td class="ltr">int</td><td class="ltr">double</td><td class="ltr">bool</td><td class="ltr">string</td><td class="ltr">char</td></tr>
+    <tr><td class="ltr">0</td><td class="ltr">0</td><td class="ltr">False</td><td class="ltr">null</td><td class="ltr">'\0' (התו מספר 0)</td></tr>
+  </table>
+</section>
+<!-- 6 ========== INITIALIZER ========== -->
+<section class="slide">
+  <h2>אתחול ישיר: כל שורה בין סוגריים</h2>
+  <div class="cols">
+    <div><pre class="code xs" data-walk="1-2|3|4|5|1-6" data-caps="כל הערכים בין סוגריים מסולסלים חיצוניים|שורה 0 (הראשונה)|שורה 1 (השנייה)|שורה 2 (השלישית)|שלוש שורות בארבע עמודות">
+int[,] m =
+{
+    { 1, 2, 3, 4 },
+    { 5, 6, 7, 8 },
+    { 9, 10, 11, 12 }
+};
+    </pre></div>
+    <div>
+      <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-name="m"></div>
+    </div>
+  </div>
+  <div class="small muted fragment">בכל השורות חייב להיות אותו מספר ערכים. אפשר גם: <code class="i">string[,] names = { {"Ali","Sara"}, {"Omar","Lina"} };</code></div>
+</section>
+<!-- 7 ========== SIZES ========== -->
+<section class="slide">
+  <h2>הגדלים: <span class="en">GetLength</span> ו־<span class="en">Length</span></h2>
+  <table class="cmp">
+    <tr><th>הביטוי</th><th>משמעותו</th><th>ערכו בדוגמה שלנו (3×4)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.GetLength(0)</code></td><td>מספר השורות</td><td class="ltr">3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.GetLength(1)</code></td><td>מספר העמודות</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">m.Length</code></td><td>מספר כל התאים</td><td class="ltr">12</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">מלכודת</b>במערך רגיל <code class="i">Length</code> הוא מספר האיברים. בדו־ממדי הוא <b>שורות × עמודות</b>, ולכן אל תשתמשו בו כגבול ללולאת השורות.</div>
+  <p class="fragment small">אינדקס השורה האחרון <code class="i">GetLength(0) - 1</code> ואינדקס העמודה האחרון <code class="i">GetLength(1) - 1</code>.</p>
+</section>
+<!-- 8 ========== ACCESS ========== -->
+<section class="slide">
+  <h2>קריאה וכתיבה בתא</h2>
+  <div class="cols">
+    <pre class="code sm">
+m[1, 2] = 100;
+Console.WriteLine(m[1, 2]);
+int x = m[0, 3] + m[2, 0];
+    </pre>
+    <div>
+      <div class="out fragment">100</div>
+      <p class="small fragment">אחרי הכתיבה התא (1,2) שווה 100, ו־<code class="i">x = 4 + 9 = 13</code>.</p>
+    </div>
+  </div>
+  <h3 class="fragment">אל תכתבו <code class="i">m[1][2]</code></h3>
+  <div class="out fragment">error CS0022: Wrong number of indices inside []; expected 2</div>
+  <div class="small muted fragment">הפסיק בתוך סוגריים אחד: <code class="i">m[1, 2]</code>. (סוגריים עוקבים הם למערך של מערכים, ובו לא נעסוק.)</div>
+</section>
+<!-- 8b ========== FILL: MULT TABLE ========== -->
+<section class="slide enrich">
+  <h2>כתיבה בשתי לולאות: מילוי לוח הכפל <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+int[,] t = new int[4, 4];
+for (int r = 0; r &lt; 4; r++)
+{
+    for (int c = 0; c &lt; 4; c++)
+        t[r, c] = (r + 1) * (c + 1);
+}
+    </pre>
+    <div data-grid="1,2,3,4;2,4,6,8;3,6,9,12;4,8,12,16" data-hl="2:3" data-name="t" class="fragment"></div>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>התא <code class="i">t[2, 3]</code> בשורה 2 ובעמודה 3 ערכו <code class="i">(2 + 1) * (3 + 1)</code> כלומר <b>12</b>. כלומר אנחנו <b>כותבים</b> באותן שתי לולאות הסריקה, וערך התא מחושב ממספר השורה והעמודה שלו.</div>
+</section>
+
+<!-- 8c ========== INPUT 2D ========== -->
+<section class="slide enrich">
+  <h2>קריאת הטבלה מהמשתמש <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int[,] g = new int[2, 3];
+for (int r = 0; r &lt; 2; r++)
+{
+    for (int c = 0; c &lt; 3; c++)
+    {
+        Console.Write("g[" + r + "," + c + "]: ");
+        g[r, c] = int.Parse(Console.ReadLine());
+    }
+}
+    </pre>
+    <div class="out fragment">g[0,0]: <span class="in">4</span>
+g[0,1]: <span class="in">9</span>
+g[0,2]: <span class="in">1</span>
+g[1,0]: <span class="in">7</span>
+g[1,1]: <span class="in">2</span>
+g[1,2]: <span class="in">5</span></div>
+  </div>
+  <div class="callout fragment small"><b class="h">הסדר</b>המשתמש מזין את התאים שורה אחרי שורה, כלומר באותו סדר הסריקה. (המספרים המודפסים בכחול הם מה שהמשתמש מקליד.)</div>
+</section>
+
+<!-- 9 ========== PRINT LOOPS ========== -->
+<section class="slide">
+  <h2>סריקה בשתי לולאות מקוננות (משיעור B16): הדפסת הטבלה</h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs lnum" data-walk="1-2|3|4|5|1-6" data-caps="הלולאה החיצונית: r = מספר השורה|הלולאה הפנימית: c = מספר העמודה, עוברת על כל עמודות השורה הזו|מדפיסים את התא m[r, c] ואז רווח|בסיום השורה עוברים לשורה חדשה|ואז החיצונית מתקדמת לשורה הבאה">
+for (int r = 0; r &lt; m.GetLength(0); r++)
+{
+    for (int c = 0; c &lt; m.GetLength(1); c++)
+        Console.Write(m[r, c] + " ");
+    Console.WriteLine();
+}
+    </pre></div>
+    <div class="out fragment">1 2 3 4
+5 6 7 8
+9 10 11 12</div>
+  </div>
+  <div class="callout fragment"><b class="h">כלל שתי הלולאות</b>הפנימית מסיימת <b>סבב שלם</b> עבור כל ערך של החיצונית. כלומר הטבלה נסרקת <b>שורה אחרי שורה</b>, משמאל לימין.</div>
+</section>
+<!-- 10 ========== TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר שתי הלולאות: סכום מערך 2×3 <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <table class="trace">
+      <tr><th>r</th><th>c</th><th>m[r, c]</th><th>sum</th></tr>
+      <tr><td>0</td><td>0</td><td>1</td><td class="chg">1</td></tr>
+      <tr><td>0</td><td>1</td><td>2</td><td class="chg">3</td></tr>
+      <tr><td>0</td><td>2</td><td>3</td><td class="chg">6</td></tr>
+      <tr><td>1</td><td>0</td><td>4</td><td class="chg">10</td></tr>
+      <tr><td>1</td><td>1</td><td>5</td><td class="chg">15</td></tr>
+      <tr><td>1</td><td>2</td><td>6</td><td class="chg">21</td></tr>
+    </table>
+    <div>
+      <div data-grid="1,2,3;4,5,6" data-name="m"></div>
+      <pre class="code xs">
+// m = { {1,2,3}, {4,5,6} }
+int sum = 0;
+for (int r = 0; r &lt; 2; r++)
+    for (int c = 0; c &lt; 3; c++)
+        sum += m[r, c];
+      </pre>
+      <div class="callout fragment"><b class="h">שימו לב</b><code class="i">c</code> חוזר ל־0 בכל פעם ש־<code class="i">r</code> גדל. מספר הצעדים בטבלה = 2×3 = 6.</div>
+    </div>
+  </div>
+</section>
+<!-- 11 ========== SUMS ========== -->
+<section class="slide">
+  <h2>סכום הכול, סכום שורה וסכום עמודה</h2>
+  <div class="cols c3">
+    <div>
+      <h3>הכול</h3>
+      <pre class="code xs">
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    s += m[r, c];
+      </pre>
+      <div class="out fragment">78</div>
+    </div>
+    <div class="fragment">
+      <h3>שורה 1 בלבד</h3>
+      <pre class="code xs">
+int s = 0;
+for (int c = 0; c &lt; 4; c++)
+    s += m[1, c];
+      </pre>
+      <div class="out">26</div>
+      <div class="small">לולאה אחת, והשורה קבועה.</div>
+    </div>
+    <div class="fragment">
+      <h3>עמודה 2 בלבד</h3>
+      <pre class="code xs">
+int s = 0;
+for (int r = 0; r &lt; 3; r++)
+    s += m[r, 2];
+      </pre>
+      <div class="out">21</div>
+      <div class="small">לולאה אחת, והעמודה קבועה.</div>
+    </div>
+  </div>
+  <div class="small muted fragment">לבדיקה: שורה 1 = 5+6+7+8 = 26, ועמודה 2 = 3+7+11 = 21.</div>
+</section>
+<!-- 12 ========== MAX / COUNT ========== -->
+<section class="slide">
+  <h2>המקסימום וספירה לפי תנאי</h2>
+  <div class="cols">
+    <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-name="m" data-size="sm"></div>
+    <div class="callout ok fragment"><b class="h">אותה תבנית</b>אלו תבניות המערך הרגיל (מקסימום, ספירה) אבל בשתי לולאות במקום אחת. מתחילים <code class="i">max</code> מ־<code class="i">m[0, 0]</code> ולא מ־0.</div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>התא הגדול ביותר</h3>
+      <pre class="code xs">
+int max = m[0, 0];
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    if (m[r, c] &gt; max)
+      max = m[r, c];
+      </pre>
+      <div class="out fragment">12</div>
+    </div>
+    <div class="fragment">
+      <h3>כמה מספרים זוגיים?</h3>
+      <pre class="code xs">
+int cnt = 0;
+for (int r = 0; r &lt; 3; r++)
+  for (int c = 0; c &lt; 4; c++)
+    if (m[r, c] % 2 == 0)
+      cnt++;
+      </pre>
+      <div class="out">6</div>
+    </div>
+  </div>
+</section>
+<!-- 13 ========== MAX ROW ========== -->
+<section class="slide enrich">
+  <h2>איזו שורה הסכום שלה הגדול ביותר? <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3|4-6|7-8|9|10-13|15" data-caps="best מספר השורה הטובה ביותר, bestSum הסכום שלה (מתחילים ב־1-)|לכל שורה מאפסים את s ומחשבים את סכומה מחדש|לולאה פנימית שמסכמת את תאי השורה הזו|האם סכום השורה הזו גדול מהקודם?|שומרים את הסכום ואת מספר השורה|התוצאה: מספר השורה הטובה ביותר">
+static int MaxRow(int[,] m)
+{
+    int best = 0, bestSum = -1;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+    {
+        int s = 0;
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            s += m[r, c];
+        if (s &gt; bestSum)
+        {
+            bestSum = s;
+            best = r;
+        }
+    }
+    return best;
+}
+    </pre></div>
+    <div>
+      <div data-grid="1,2,3,4;5,6,7,8;9,10,11,12" data-name="m" data-size="sm"></div>
+      <table class="trace">
+      <tr><th>r</th><th>s</th><th>best</th><th>bestSum</th></tr>
+      <tr><td>0</td><td>10</td><td class="chg">0</td><td class="chg">10</td></tr>
+      <tr><td>1</td><td>26</td><td class="chg">1</td><td class="chg">26</td></tr>
+      <tr><td>2</td><td>42</td><td class="chg">2</td><td class="chg">42</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- 14 ========== SUM TABLE ========== -->
+<section class="slide enrich">
+  <h2>טבלת סכומים: סכום כל שורה וכל עמודה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+int[] rowSum = new int[3];
+int[] colSum = new int[4];
+for (int r = 0; r &lt; 3; r++)
+    for (int c = 0; c &lt; 4; c++)
+    {
+        rowSum[r] += m[r, c];
+        colSum[c] += m[r, c];
+    }
+    </pre>
+    <div class="fragment">
+      <table class="trace ltr" data-static>
+        <tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>rowSum</th></tr>
+        <tr><th>0</th><td>1</td><td>2</td><td>3</td><td>4</td><td class="chg">10</td></tr>
+        <tr><th>1</th><td>5</td><td>6</td><td>7</td><td>8</td><td class="chg">26</td></tr>
+        <tr><th>2</th><td>9</td><td>10</td><td>11</td><td>12</td><td class="chg">42</td></tr>
+        <tr><th>colSum</th><td class="chg">15</td><td class="chg">18</td><td class="chg">21</td><td class="chg">24</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">רעיון</b>כל תא תורם לשני מערכי מונים פעם אחת. עוברים מדו־ממדי לחד־ממדי בלי לולאה נוספת.</div>
+</section>
+<!-- 15 ========== DIAGONALS ========== -->
+<section class="slide">
+  <h2>האלכסון והאלכסון המשני (מערך ריבועי)</h2>
+  <div class="cols">
+    <div>
+      <div data-grid="2,7,1;4,5,9;8,3,6" data-hl="0:0,1:1,2:2" data-name="q"></div>
+      <div class="small muted">האלכסון: שורה = עמודה, <code class="i">q[i, i]</code></div>
+            <div data-grid="2,7,1;4,5,9;8,3,6" data-hl="0:2,1:1,2:0" data-name="q"></div>
+      <div class="small muted">המשני: <code class="i">q[i, n-1-i]</code></div>
+    </div>
+    <div>
+      <pre class="code xs">
+int n = 3, d1 = 0, d2 = 0;
+for (int i = 0; i &lt; n; i++)
+{
+    d1 += q[i, i];
+    d2 += q[i, n - 1 - i];
+}
+      </pre>
+      <table class="trace">
+        <tr><th>i</th><th>q[i,i]</th><th>q[i,2-i]</th><th>d1</th><th>d2</th></tr>
+        <tr><td>0</td><td>2</td><td>1</td><td class="chg">2</td><td class="chg">1</td></tr>
+        <tr><td>1</td><td>5</td><td>5</td><td class="chg">7</td><td class="chg">6</td></tr>
+        <tr><td>2</td><td>6</td><td>8</td><td class="chg">13</td><td class="chg">14</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- 16 ========== TRANSPOSE ========== -->
+<section class="slide enrich">
+  <h2>החלפה בין שורות לעמודות <span class="en">Transpose</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div class="small">לפני <code class="i">q</code></div>
+      <div data-grid="2,7,1;4,5,9;8,3,6" data-name="q" data-size="sm"></div>
+      <div class="small fragment">אחרי <code class="i">t</code> (השורה הפכה לעמודה)</div>
+      <div class="fragment" data-grid="2,4,8;7,5,3;1,9,6" data-name="t" data-size="sm"></div>
+    </div>
+    <pre class="code xs">
+static int[,] Transpose(int[,] a)
+{
+    int m = a.GetLength(0);
+    int n = a.GetLength(1);
+    int[,] t = new int[n, m];
+    for (int i = 0; i &lt; m; i++)
+        for (int j = 0; j &lt; n; j++)
+            t[j, i] = a[i, j];
+    return t;
+}
+    </pre>
+  </div>
+  <div class="small muted fragment">הקוד פועל על מערך <b>מלבני</b>: <code class="i">a</code> בגודל <code class="i">m × n</code> מייצר <code class="i">t</code> בגודל <code class="i">n × m</code> (לדוגמה: <code class="i">int[2,3]</code> מייצר <code class="i">int[3,2]</code>). כל תא מועתק למקומו ההפוך במערך <b>חדש</b>. דוגמת קריאה: <code class="i">Transpose(q)</code>.</div>
+
+</section>
+<!-- 17 ========== BOARD ========== -->
+<section class="slide enrich">
+  <h2>לוח משחק: <span class="en">char[,]</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div data-grid="X,O,X;O,X,O;X,X,X" data-hl="2:0,2:1,2:2" data-name="b"></div>
+    </div>
+    <div>
+      <pre class="code xs">
+char[,] b =
+{
+    { 'X', 'O', 'X' },
+    { 'O', 'X', 'O' },
+    { 'X', 'X', 'X' }
+};
+      </pre>
+      <div class="callout ok fragment"><b class="h">מי מנצח?</b>שורה 2 כולה <code class="i">'X'</code>. את פעולת הבדיקה נכתוב בשאלות הבחינה.</div>
+    </div>
+  </div>
+  <div class="small muted fragment">לוח ריק: ממלאים את כל התאים ב־<code class="i">'.'</code> בשתי לולאות, כי הערך ההתחלתי של <code class="i">char</code> אינו רווח.</div>
+</section>
+<!-- 18 ========== METHODS ========== -->
+<section class="slide">
+  <h2>העברת המערך הדו־ממדי לפעולה</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Sum(int[,] m)
+{
+    int s = 0;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            s += m[r, c];
+    return s;
+}
+    </pre>
+    <pre class="code xs">
+static void Fill(int[,] m, int v)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            m[r, c] = v;
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+int[,] z = new int[3, 4];
+Fill(z, 7);
+Console.WriteLine(z[2, 3]);  // 7
+Console.WriteLine(Sum(z));   // 84
+      </pre>
+    </div>
+    <ul class="small fragment">
+      <li>הפרמטר <code class="i">int[,] m</code> בלי גדלים; הגודל נקבע לפי <code class="i">GetLength</code>.</li>
+      <li><code class="i">Fill</code> משנה את המערך המקורי כי הפרמטר אינו מועתק.</li>
+      <li>3 × 4 = 12 תאים, כולם 7, ולכן הסכום 84.</li>
+    </ul>
+  </div>
+</section>
+<!-- 18a ========== FLATTEN ========== -->
+<section class="slide">
+  <h2>מדו־ממדי לחד־ממדי: <span class="en">Flatten</span> <span class="tag">מתקדם</span></h2>
+  <p class="small">רוצים מערך חד־ממדי שיש בו את כל איברי המערך הדו־ממדי שורה אחרי שורה. עם <code class="i">k</code> מונה למקום הכתיבה.</p>
+  <div class="cols">
+    <pre class="code xs" data-walk="3-4|5-10|11" data-caps="הגודל = מספר השורות × מספר העמודות, ו־k התא החופשי הראשון|שתי לולאות מקוננות: כותבים כל תא ואז מגדילים את k|מחזירים את המערך החדש">
+static int[] Flatten(int[,] m)
+{
+    int[] res = new int[m.GetLength(0) * m.GetLength(1)];
+    int k = 0;
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+        {
+            res[k] = m[r, c];
+            k++;
+        }
+    return res;
+}
+    </pre>
+    <div>
+      <div data-grid="3,1,3;2,1,4" data-name="m"></div>
+      <div data-array="3,1,3,2,1,4" data-name="res" class="fragment"></div>
+      <div class="small fragment">ואחר כך משתמשים ב־<code class="i">Distinct</code> (B17): <code class="i">Distinct(Flatten(m))</code> ← <code class="i">3 1 2 4</code>, ולכן מספר הערכים השונים ב־<code class="i">m</code> הוא <code class="i">Distinct(Flatten(m)).Length = 4</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18b ========== TOGRID ========== -->
+<section class="slide">
+  <h2>ההפך: מחד־ממדי לדו־ממדי <span class="tag">מתקדם</span></h2>
+  <p class="small">במערך החד־ממדי <code class="i">arr</code> יש <code class="i">rows * cols</code> איברים; התא <code class="i">[r, c]</code> מקבל את האיבר שהאינדקס שלו <code class="i">r * cols + c</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[,] ToGrid(int[] arr, int rows, int cols)
+{
+    int[,] m = new int[rows, cols];
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            m[r, c] = arr[r * cols + c];
+    return m;
+}
+    </pre>
+    <div>
+      <div data-array="1,2,3,4,5,6" data-name="arr"></div>
+      <div data-grid="1,2,3;4,5,6" data-name="m" class="fragment"></div>
+      <table class="cmp small fragment">
+        <tr><th><code class="i">[r, c]</code></th><th><code class="i">r * 3 + c</code></th><th>הערך</th></tr>
+        <tr><td class="ltr">[0, 2]</td><td class="ltr">0 * 3 + 2 = 2</td><td>3</td></tr>
+        <tr><td class="ltr">[1, 0]</td><td class="ltr">1 * 3 + 0 = 3</td><td>4</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 18c ========== ROW DUPLICATES ========== -->
+<section class="slide">
+  <h2>תרגיל: האם יש בשורה ערך כפול? <span class="tag">מתקדם</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">RowHasDuplicate(m, r)</code> ואז <code class="i">AllRowsDistinct(m)</code> (כל שורה בלי כפילויות). דוגמה: ב־<code class="i">{{3,1,3},{2,1,4}}</code> בשורה 0 יש כפילות (3) ובשורה 1 אין.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static bool RowHasDuplicate(int[,] m, int r)
+{
+    for (int c1 = 0; c1 &lt; m.GetLength(1); c1++)
+        for (int c2 = c1 + 1; c2 &lt; m.GetLength(1); c2++)
+            if (m[r, c1] == m[r, c2]) return true;
+    return false;
+}
+      </pre>
+      <pre class="code xxs">
+static bool AllRowsDistinct(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        if (RowHasDuplicate(m, r)) return false;
+    return true;
+}
+      </pre>
+    </div>
+    <div class="small"><code class="i">RowHasDuplicate(m,0)</code> = True, <code class="i">RowHasDuplicate(m,1)</code> = False, <code class="i">AllRowsDistinct(m)</code> = False. הלולאה הפנימית מתחילה מ־<code class="i">c1 + 1</code> כדי להשוות כל זוג פעם אחת ולא להשוות תא לעצמו.</div>
+  </details>
+</section>
+
+<!-- 19 ========== FOREACH ========== -->
+<section class="slide enrich">
+  <h2><span class="en">foreach</span> על מערך דו־ממדי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int[,] a = { { 1, 2, 3 }, { 4, 5, 6 } };
+foreach (int x in a)
+    Console.Write(x + " ");
+    </pre>
+    <div class="out fragment">1 2 3 4 5 6</div>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">foreach</code> עוברת על כל התאים <b>שורה אחרי שורה</b>.</li>
+    <li class="fragment">אין בה מספר שורה או עמודה, ואי אפשר לשנות. מתאימה רק לסכומים, מקסימום וספירה.</li>
+    <li class="fragment">כשצריכים את השורה או העמודה (אלכסון, סכום שורה, מילוי) משתמשים ב־<code class="i">for</code> מקוננות.</li>
+  </ul>
+</section>
+<!-- 20 ========== ERRORS ========== -->
+<section class="slide enrich">
+  <h2>חריגה מגבולות המערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Console.WriteLine(m[3, 0]);
+Console.WriteLine(m[0, 4]);
+      </pre>
+      <div class="small muted">m מערך 3×4: השורה האחרונה 2 והעמודה האחרונה 3.</div>
+      <div class="out fragment">IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+    </div>
+    <div class="fragment">
+      <h3>שגיאת ערבוב בין שורה לעמודה</h3>
+      <pre class="code xs">
+for (int r = 0; r &lt; m.GetLength(1); r++)
+    Console.Write(m[r, 0] + " ");
+      </pre>
+      <div class="out">1 5 9 IndexOutOfRangeException</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">למה?</b>גבול השורות צריך להיות <code class="i">GetLength(0)</code> (=3). כתבנו <code class="i">GetLength(1)</code> (=4) ולכן <code class="i">r</code> הגיע ל־3. במערך ריבועי השגיאה הזו אף פעם לא נראית, אז היזהרו.</div>
+</section>
+<!-- 21 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <div class="cols c3">
+    <div class="callout bad"><b class="h">1) שורה ועמודה</b>כתבו <code class="i">m[c, r]</code> במקום <code class="i">m[r, c]</code>. הראשון תמיד השורה.</div>
+    <div class="callout bad fragment"><b class="h">2) שימוש ב־<code class="i">Length</code></b>הוא מספר כל התאים (12) ולא השורות ולא העמודות.</div>
+    <div class="callout bad fragment"><b class="h">3) שכחו לאפס</b>סכום כל שורה צריך <code class="i">s = 0</code> <b>בתוך</b> לולאת השורות, לא מחוצה לה.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">וגם</b>הצורה <code class="i">m[1][2]</code> שגיאת הידור, אתחול שורות באורכים שונים שגוי, ושינוי תא בתוך <code class="i">foreach</code> אינו אפשרי.</div>
+</section>
+<!-- 22 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה מדפיס הקוד? ומהי מטרתו במילים?</p>
+  <div class="cols">
+    <div>
+    <div data-grid="1,2,3;4,5,6;7,8,9" data-name="a" data-size="sm"></div>
+    <pre class="code xs">
+int[,] a = { { 1, 2, 3 },
+             { 4, 5, 6 },
+             { 7, 8, 9 } };
+int s = 0;
+for (int i = 0; i &lt; 3; i++)
+    for (int j = 0; j &lt; 3; j++)
+        if (i &lt; j)
+            s += a[i, j];
+Console.WriteLine(s);
+    </pre>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>j</th><th>a[i, j]</th><th>s</th></tr>
+        <tr><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+        <tr><td>0</td><td>2</td><td>3</td><td>5</td></tr>
+        <tr><td>1</td><td>2</td><td>6</td><td>11</td></tr>
+      </table>
+      <div class="out">11</div>
+      <div class="small"><b>המטרה:</b> סכום התאים <b>מעל האלכסון</b> (השורה קטנה מהעמודה).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות מעקב ומטרה בפרק הראשון, שאלון 899371</div>
+</section>
+<!-- 23 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span></h2>
+  <p>כתבו פעולה <code class="i">IsSymmetric</code> שמקבלת מערך ריבועי <code class="i">int[,]</code> ומחזירה <code class="i">true</code> אם הוא <b>סימטרי</b> (<code class="i">m[i, j] == m[j, i]</code> לכל תא). דוגמה: <code class="i">{{1,2},{2,5}}</code> ← true, ו־<code class="i">{{1,2},{3,5}}</code> ← false.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static bool IsSymmetric(int[,] m)
+{
+    for (int i = 0; i &lt; m.GetLength(0); i++)
+        for (int j = 0; j &lt; i; j++)
+            if (m[i, j] != m[j, i])
+                return false;
+    return true;
+}
+      </pre>
+      <div class="small">בודקים רק את המשולש שמתחת לאלכסון (<code class="i">j &lt; i</code>) כי הבדיקה חוזרת על עצמה. בהבדל הראשון מחזירים <code class="i">false</code> מיד, ורק אחרי שתי הלולאות מחזירים <code class="i">true</code>.</div>
+    </div>
+  </details>
+</section>
+<!-- 24 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">העשרה</span><span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>לוח «איקס־עיגול» מערך <code class="i">char[,]</code> בגודל 3×3. כתבו פעולה <code class="i">RowWins</code> שמקבלת את הלוח ותו <code class="i">p</code> ומחזירה <code class="i">true</code> אם יש שורה <b>שכולה</b> <code class="i">p</code>.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l">
+      <div>
+        <pre class="code xs">
+static bool RowWins(char[,] b, char p)
+{
+    for (int r = 0; r &lt; b.GetLength(0); r++)
+    {
+        bool all = true;
+        for (int c = 0; c &lt; b.GetLength(1); c++)
+            if (b[r, c] != p) all = false;
+        if (all) return true;
+    }
+    return false;
+}
+        </pre>
+      </div>
+      <div>
+        <div data-grid="X,O,X;O,X,O;X,X,X" data-hl="2:0,2:1,2:2" data-name="b" data-size="sm"></div>
+        <ul class="small">
+          <li><code class="i">RowWins(b, 'X')</code> ← <b>true</b> (שורה 2 כולה X), ו־<code class="i">RowWins(b, 'O')</code> ← <b>false</b>.</li>
+          <li>לכל שורה מניחים <code class="i">all = true</code>, וכל תא שאינו <code class="i">p</code> הופך אותו ל־<code class="i">false</code>.</li>
+          <li>אם <code class="i">all</code> נשאר נכון אחרי השורה מחזירים <code class="i">true</code> מיד.</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+</section>
+<!-- 24b ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">העשרה</span><span class="tag">מהי מטרת הפעולה?</span> <span class="lvl l1">קל</span></h2>
+  <p class="small">מה מחזירה <code class="i">Foo(a)</code> עבור המערך המוצג? ומהי מטרת הפעולה?</p>
+  <div class="cols">
+    <pre class="code xxs">
+static int Foo(int[,] a)
+{
+    int cnt = 0;
+    for (int r = 0; r &lt; a.GetLength(0); r++)
+    {
+        if (a[r, 0] == a[r, a.GetLength(1) - 1])
+            cnt++;
+    }
+    return cnt;
+}
+    </pre>
+    <div data-grid="1,2,1;3,4,5;7,7,7;0,9,0" data-name="a"></div>
+  </div>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="small">שורות 0 ו־2 ו־3: התא הראשון והאחרון <b>שווים</b> (1 ו־1 , 7 ו־7 , 0 ו־0). ושורה 1: שונים (3 ו־5). לכן מוחזר <b>3</b>. <b>המטרה:</b> מספר השורות שהתא הראשון שלהן שווה לתא האחרון שלהן (לולאה אחת על השורות).</div>
+  </details>
+  <div class="src">בסגנון: שאלות «מהי מטרת הפעולה?» שאלון 899371</div>
+</section>
+
+<!-- 25 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">הגדרנו <code class="i">int[,] a = new int[4, 5];</code> מה הערך של <code class="i">a.GetLength(1)</code> ?</div>
+    <button class="opt">4</button><button class="opt">20</button><button class="opt">5</button><button class="opt">9</button>
+    <div class="why callout ok">המספר השני = מספר העמודות = 5. ואילו 4 הוא <code class="i">GetLength(0)</code> (השורות), ו־20 הוא <code class="i">Length</code>.</div>
+  </div>
+</section>
+<!-- 26 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">int[,] m = new int[3, 4];</code> או עם ערכים: קודם שורות ואחר כך עמודות, והספירה מתחילה מ־0. התא <code class="i">m[r, c]</code>.</li>
+    <li><code class="i">GetLength(0)</code> = השורות, <code class="i">GetLength(1)</code> = העמודות, <code class="i">Length</code> = הכול.</li>
+    <li>הסריקה: שתי לולאות מקוננות, החיצונית לשורות והפנימית לעמודות. הטבלה נסרקת שורה אחרי שורה.</li>
+    <li>התבניות: סכום, מקסימום, ספירה, שורה/עמודה, אלכסון <code class="i">m[i, i]</code> והמשני <code class="i">m[i, n-1-i]</code>, Transpose.</li>
+    <li>מועברים כהפניה לפעולות. <code class="i">foreach</code> לקריאה בלבד.</li>
+  </ul>
+</section>
+<!-- 27 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> <code class="i">Fill()</code> מחזירה מערך 4×4 עם לוח הכפל, ו־<code class="i">Print(int[,] m)</code> מדפיסה אותו.<br>דוגמה: <code class="i">Fill()[1, 2]</code> ← <b>6</b></li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">Border(int[,] m)</code> מחזירה את סכום התאים החיצוניים (הקצה) של מערך <b>m×n</b> בכל גודל.<br>דוגמה: מערך 3×4 שכולו 1 ← <b>10</b></li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">MaxCol(int[,] m)</code> מחזירה את מספר העמודה שהסכום שלה הגדול ביותר.<br>דוגמה: <code class="i">{{1,2,3,4},{5,6,7,8},{9,10,11,12}}</code> ← <b>3</b></li>
+    <li><span class="lvl l2">בינוני</span> <code class="i">IsIdentity(int[,] m)</code> מחזירה true אם המערך הריבועי הוא מטריצת יחידה (באלכסון 1 ובשאר 0).<br>דוגמה: <code class="i">{{1,0},{0,1}}</code> ← true, ו־<code class="i">{{1,0},{0,2}}</code> ← false</li>
+    <li><span class="lvl l3">קשה</span> על לוח <code class="i">char[,]</code> 3×3: <code class="i">ColWins(char[,] b, char p)</code> ו־<code class="i">DiagWins(char[,] b, char p)</code>, ואז <code class="i">Winner(char[,] b)</code> מחזירה <code class="i">'X'</code> או <code class="i">'O'</code> או <code class="i">'-'</code>.<br>דוגמה: הלוח <code class="i">O,X,X / X,O,X / X,X,O</code> ← <code class="i">DiagWins(b,'O')</code> = true, ו־<code class="i">Winner</code> ← <b>'O'</b></li>
+    <li><span class="lvl l4">אתגר</span> ★ <code class="i">Rotate(int[,] m)</code> מחזירה את המערך הריבועי אחרי סיבוב ב־90 מעלות עם כיוון השעון.<br>דוגמה: <code class="i">{{1,2},{3,4}}</code> ← <b><code class="i">{{3,1},{4,2}}</code></b></li>
+  </ol>
+</section>
+
+<!-- 28 ========== HOMEWORK SOLUTIONS: Q1 ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 1: <span class="en">Fill</span> ו־<span class="en">Print</span> <span class="lvl l1">קל</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int[,] Fill()
+{
+    int[,] m = new int[4, 4];
+    for (int r = 0; r &lt; 4; r++)
+        for (int c = 0; c &lt; 4; c++)
+            m[r, c] = (r + 1) * (c + 1);
+    return m;
+}
+
+static void Print(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+    {
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+            Console.Write(m[r, c] + " ");
+        Console.WriteLine();
+    }
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: שתי לולאות מקוננות ממלאות כל תא בנוסחה <code class="i">(r+1)*(c+1)</code> כי הספירה מתחילה מ־0. <code class="i">Print</code> עוברת על הטבלה שורה אחרי שורה.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b><code class="i">Fill()[1, 2]</code> = 2×3 = <b>6</b>, ו־<code class="i">Fill()[3, 3]</code> = 4×4 = <b>16</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS: Q2 ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 2: <span class="en">Border</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Border(int[,] m)
+{
+    int s = 0;
+    int rows = m.GetLength(0);
+    int cols = m.GetLength(1);
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            if (r == 0 || r == rows - 1
+                || c == 0 || c == cols - 1)
+                s += m[r, c];
+    return s;
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: התא בקצה אם השורה שלו היא השורה הראשונה או האחרונה, או שהעמודה שלו היא העמודה הראשונה או האחרונה. משתמשים ב־<code class="i">GetLength</code> כדי לדעת את מספר השורות והעמודות, ולכן הפתרון עובד לכל גודל.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b>מערך 3×4 שכולו 1: יש בו 12 תאים, והפנימיים מהם תא אחד × שני תאים = 2, ולכן הקצה הוא 10 תאים, ומוחזר <b>10</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 30 ========== HOMEWORK SOLUTIONS: Q3 ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 3: <span class="en">MaxCol</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int MaxCol(int[,] m)
+{
+    int best = 0, bestSum = -1;
+    for (int c = 0; c &lt; m.GetLength(1); c++)
+    {
+        int s = 0;
+        for (int r = 0; r &lt; m.GetLength(0); r++)
+            s += m[r, c];
+        if (s &gt; bestSum) { bestSum = s; best = c; }
+    }
+    return best;
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: לכל עמודה מחשבים את הסכום שלה בלולאה פנימית, ושומרים את מספר העמודה שהגענו אליה עם הסכום הגדול ביותר עד כה.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b>הסכומים: 15, 18, 21, 24 ← הגדול ביותר בעמודה מספר <b>3</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 31 ========== HOMEWORK SOLUTIONS: Q4 ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 4: <span class="en">IsIdentity</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsIdentity(int[,] m)
+{
+    for (int r = 0; r &lt; m.GetLength(0); r++)
+        for (int c = 0; c &lt; m.GetLength(1); c++)
+        {
+            if (r == c &amp;&amp; m[r, c] != 1) return false;
+            if (r != c &amp;&amp; m[r, c] != 0) return false;
+        }
+    return true;
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: התא שעל האלכסון (<code class="i">r == c</code>) חייב להיות 1, ושאר התאים חייבים להיות 0. התא הראשון שמפר ← מחזירים false מיד.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b><code class="i">{{1,0},{0,1}}</code> ← <b>true</b>, ו־<code class="i">{{1,0},{0,2}}</code> ← <b>false</b> (התא [1,1] = 2).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS: Q5a ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 5 (1/2): <span class="en">ColWins</span> ו־<span class="en">DiagWins</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool ColWins(char[,] b, char p)
+{
+    for (int c = 0; c &lt; 3; c++)
+        if (b[0, c] == p &amp;&amp; b[1, c] == p &amp;&amp; b[2, c] == p)
+            return true;
+    return false;
+}
+
+static bool DiagWins(char[,] b, char p)
+{
+    bool main = b[0, 0] == p
+             && b[1, 1] == p
+             && b[2, 2] == p;
+    bool anti = b[0, 2] == p
+             && b[1, 1] == p
+             && b[2, 0] == p;
+    return main || anti;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">ColWins</code>: לכל עמודה בודקים אם שלושת תאיה שווים ל־<code class="i">p</code>, ואם כן מחזירים true.</div>
+      <div class="small"><code class="i">DiagWins</code>: בודקים את האלכסון הראשי <code class="i">[0,0] [1,1] [2,2]</code> ואת המשני <code class="i">[0,2] [1,1] [2,0]</code>.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b>הלוח <code class="i">X,O,O / X,O,X / X,X,O</code>: <code class="i">ColWins(b,'X')</code> = <b>true</b> (העמודה הראשונה), ו־<code class="i">DiagWins(b,'X')</code> = false.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 32b ========== HOMEWORK SOLUTIONS: Q5b ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 5 (2/2): <span class="en">Winner</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static char Winner(char[,] b)
+{
+    if (RowWins(b, 'X') || ColWins(b, 'X') || DiagWins(b, 'X'))
+        return 'X';
+    if (RowWins(b, 'O') || ColWins(b, 'O') || DiagWins(b, 'O'))
+        return 'O';
+    return '-';
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: בודקים קודם ניצחון של X (שורה או עמודה או אלכסון), ואז ניצחון של O, ואחרת מחזירים <code class="i">'-'</code> (אין עדיין מנצח). <code class="i">RowWins</code> משאלה 3 בשיעור, ולכן לא שוכחים את השורות!</div>
+      <div class="callout ok small"><b class="h">דוגמה</b>הלוח <code class="i">O,X,X / X,O,X / X,X,O</code>: האלכסון הראשי כולו O ← <code class="i">DiagWins(b,'O')</code> = <b>true</b>, ו־<code class="i">Winner</code> ← <b>'O'</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 33b ========== HOMEWORK SOLUTIONS: Q6 ========== -->
+<section class="slide">
+  <h2>פתרון שאלה 6: <span class="en">Rotate</span> <span class="lvl l4">אתגר</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int[,] Rotate(int[,] m)
+{
+    int n = m.GetLength(0);
+    int[,] t = new int[n, n];
+    for (int r = 0; r &lt; n; r++)
+        for (int c = 0; c &lt; n; c++)
+            t[c, n - 1 - r] = m[r, c];
+    return t;
+}
+    </pre>
+    <div>
+      <div class="small">הרעיון: התא <code class="i">m[r, c]</code> עובר ל־<code class="i">t[c, n-1-r]</code>. וזה שווה ל־transpose (החלפת שורות ועמודות) ואז היפוך כל שורה.</div>
+      <div class="callout ok small"><b class="h">דוגמה</b><code class="i">{{1,2},{3,4}}</code> ← transpose <code class="i">{{1,3},{2,4}}</code> ← היפוך השורות <b><code class="i">{{3,1},{4,2}}</code></b>.</div>
+    </div>
+  </div>
+</section>
+
+
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>בעיות מתמטיות עם תנאים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="8">
+<meta name="lesson:id" content="B08">
+<meta name="lesson:unit" content="basics-3">
+<meta name="lesson:summary" content="פותרים בעיות מתמטיות בעזרת if/else ופעולות מתמטיות: משפט פיתגורס, סוגי משולשים, המשוואה הריבועית, שנה מעוברת, סידור, מדרגות והנחות, ותכנון בדיקות.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>בעיות מתמטיות עם תנאים</h1>
+  <div class="sub">מיישמים <span class="en">if / else</span> ופעולות מתמטיות על בעיות אמיתיות</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B08</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>שלושה מספרים: 3, 4 ו־5</h2>
+  <p>האם אלה יכולים להיות אורכי הצלעות של משולש <b>ישר זווית</b>? כן: <code class="i">3² + 4² = 5²</code>.</p>
+  <p class="fragment">ומה לגבי המספרים 2, 3 ו־4? האם הם בכלל צלעות של <b>משולש</b>? ומהו סוג המשולש?</p>
+  <p class="fragment">אפשר לענות בעט ובנייר... אבל מה אם יתנו לנו <b>מאה</b> שלשות? אנחנו רוצים תוכנית שתכריע לבד.</p>
+  <div class="callout fragment"><b class="h">היום</b>מסכמים את מה שלמדנו: משתנים, פעולות חשבון, <code class="i">Math</code> ו־<code class="i">if / else</code>, ופותרים בעזרתם בעיות מתמטיות שלמות. נלמד גם איך <b>בודקים</b> את התוכנית לפני שסומכים עליה.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הפיכת נוסח של בעיה מתמטית לאלגוריתם במילים ואחר כך לקוד <span class="en">C#</span>.</li>
+    <li class="fragment">כתיבת תנאים מורכבים (<code class="i">&amp;&amp;</code> ו־<code class="i">||</code>) ושרשראות <code class="i">else if</code> בסדר הנכון.</li>
+    <li class="fragment">שימוש ב־<code class="i">Math.Sqrt</code>, ב־<code class="i">Math.Max</code>, ב־<code class="i">Math.Min</code> וב־<code class="i">Math.Round</code>, והבנת שגיאות במספרים ממשיים.</li>
+    <li class="fragment">בחירת קבוצת בדיקות שכוללת <b>ערכי גבול</b> ומעקב אחר התוכנית עליהן.</li>
+    <li class="fragment">פתרון שאלות בחינה: «מה יודפס?», «מצאו את הקלט», «כתבו תוכנית».</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== METHOD ========== -->
+<section class="slide">
+  <h2>דרך הפתרון של כל בעיה</h2>
+  <div class="flow">
+    <div class="st fragment">1) הבינו<small>מהם הקלטים? מה נדרש?</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">2) אלגוריתם<small>במילים, בצעדים</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">3) קוד<small>משתנים + תנאים</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">4) בדיקה<small>מקרים רגילים וגבוליים</small></div>
+  </div>
+  <div class="callout fragment"><b class="h">כל דוגמה היום</b>נכתוב קודם את נוסח הבעיה, אחר כך את האלגוריתם במילים, אחר כך את הקוד, ואז נעקוב אחר ההרצה על 2–3 קלטים, ביניהם גם מקרים «מוזרים».</div>
+</section>
+
+<!-- 5 ========== PYTHAGORAS: PROBLEM ========== -->
+<section class="slide">
+  <h2>דוגמה 1: האם המשולש ישר זווית?</h2>
+  <div class="callout"><b class="h">הבעיה</b>המשתמש מזין שלושה מספרים שלמים <code class="i">a</code>, <code class="i">b</code> ו־<code class="i">c</code> (יתר המשולש הוא <code class="i">c</code>). הדפיסו אם המשולש ישר זווית.</div>
+  <p class="fragment"><b>האלגוריתם במילים:</b></p>
+  <ol>
+    <li class="fragment">קרא את <code class="i">a</code>, <code class="i">b</code> ו־<code class="i">c</code>.</li>
+    <li class="fragment">אם <code class="i">a² + b²</code> שווה ל־<code class="i">c²</code> ← הדפס «ישר זווית».</li>
+    <li class="fragment">אחרת ← הדפס «לא ישר זווית».</li>
+  </ol>
+</section>
+
+<!-- 6 ========== PYTHAGORAS: CODE ========== -->
+<section class="slide">
+  <h2>תוכנית שלמה: פיתגורס</h2>
+  <pre class="code xs lnum" data-walk="1|2-5|6-8|9|10-12"
+       data-caps="ספריית System|המחלקה והפעולה Main (תבנית קבועה)|קוראים את שלושת המספרים (ReadLine ואז int.Parse)|מחשבים a*a + b*b ומשווים ל־c*c (לא משתמשים ב־^ לחזקה)|הענף הראשון אם התנאי מתקיים, ואחרת הענף השני">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int a = int.Parse(Console.ReadLine());
+        int b = int.Parse(Console.ReadLine());
+        int c = int.Parse(Console.ReadLine());
+        if (a * a + b * b == c * c)
+            Console.WriteLine("Right-angled");
+        else
+            Console.WriteLine("Not right-angled");
+    }
+}
+  </pre>
+</section>
+
+<!-- 7 ========== PYTHAGORAS: TRACE ========== -->
+<section class="slide">
+  <h2>מעקב על ארבעה קלטים</h2>
+  <table class="trace">
+    <tr><th>הקלטים a, b, c</th><th>a*a + b*b</th><th>c*c</th><th>התנאי</th><th>מדפיס</th></tr>
+    <tr><td>3, 4, 5</td><td>25</td><td>25</td><td>true</td><td class="chg">Right-angled</td></tr>
+    <tr><td>5, 12, 13</td><td>169</td><td>169</td><td>true</td><td class="chg">Right-angled</td></tr>
+    <tr><td>2, 3, 4</td><td>13</td><td>16</td><td>false</td><td class="chg">Not right-angled</td></tr>
+    <tr><td>5, 3, 4</td><td>34</td><td>16</td><td>false</td><td class="chg">Not right-angled ?! (שגוי)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">שימו לב לשורה האחרונה</b>המספרים 5, 3 ו־4 הם בדיוק משולש 3-4-5, אבל התוכנית ענתה «לא»! כי היא הניחה ש־<code class="i">c</code> הוא תמיד הגדול ביותר. את ההנחה הזו צריך לקרוא מנוסח הבעיה, או להיפטר ממנה.</div>
+</section>
+
+<!-- 8 ========== PYTHAGORAS: FIX ========== -->
+<section class="slide">
+  <h2>התיקון: מחפשים קודם את הצלע הגדולה ביותר</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int m = Math.Max(a, Math.Max(b, c));
+if (a*a + b*b + c*c == 2 * m * m)
+    Console.WriteLine("Right-angled");
+else
+    Console.WriteLine("Not right-angled");
+      </pre>
+      <div class="small muted">הרעיון: סכום ריבועי שלוש הצלעות = כפול ריבוע הצלע הגדולה, אם ורק אם <code class="i">m²</code> = סכום ריבועי שתי האחרות.</div>
+    </div>
+    <table class="trace">
+      <tr><th>a, b, c</th><th>m</th><th>a²+b²+c²</th><th>2·m²</th><th>התוצאה</th></tr>
+      <tr><td>5, 3, 4</td><td>5</td><td>50</td><td>50</td><td class="chg">Right-angled</td></tr>
+      <tr><td>13, 5, 12</td><td>13</td><td>338</td><td>338</td><td class="chg">Right-angled</td></tr>
+      <tr><td>2, 3, 4</td><td>4</td><td>29</td><td>32</td><td class="chg">Not right-angled</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 9 ========== HYPOTENUSE ========== -->
+<section class="slide">
+  <h2>דוגמה 2: אורך היתר מתוך שני הניצבים</h2>
+  <p>קוראים שני ניצבים <code class="i">double</code> ומחשבים את היתר. שלוש דרכים להדפסה:</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+double c = Math.Sqrt(a * a + b * b);
+Console.WriteLine(c);
+Console.WriteLine(Math.Round(c, 2));
+Console.WriteLine($"{c:F2}");
+    </pre>
+    <table class="trace" data-static>
+      <tr><th>a, b</th><th>ההדפסה הראשונה</th><th>Round(c, 2)</th><th>{c:F2}</th></tr>
+      <tr><td>3, 4</td><td>5</td><td>5</td><td>5.00</td></tr>
+      <tr><td>1, 1</td><td>1.4142135623730951</td><td>1.41</td><td>1.41</td></tr>
+      <tr><td>2, 3</td><td>3.605551275463989</td><td>3.61</td><td>3.61</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b><code class="i">Math.Round(c, 2)</code> נותן <b>מספר</b> (והאפס האחרון נעלם: 5 ולא 5.00). לעומת זאת <code class="i">{c:F2}</code> בתוך מחרוזת מעוצבת <code class="i">$"…"</code> מדפיס <b>תמיד</b> שתי ספרות אחרי הנקודה העשרונית (<code class="i">F2</code> = «Fixed» עם שתי ספרות אחרי הנקודה, נזכרנו בו בשיעור קלט ופלט B04).</div>
+</section>
+
+<!-- 10 ========== TRIANGLE INEQUALITY ========== -->
+<section class="slide">
+  <h2>דוגמה 3: האם המספרים הם צלעות של משולש?</h2>
+  <div class="callout"><b class="h">התנאי המתמטי</b>סכום <b>כל שתי צלעות</b> גדול מהצלע השלישית. (שלושה תנאים יחד!)</div>
+  <pre class="code sm">
+if (a + b &gt; c &amp;&amp; a + c &gt; b &amp;&amp; b + c &gt; a)
+    Console.WriteLine("Triangle");
+else
+    Console.WriteLine("Not a triangle");
+  </pre>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>a+b&gt;c</th><th>a+c&gt;b</th><th>b+c&gt;a</th><th>מדפיס</th></tr>
+    <tr><td>2, 2, 3</td><td>true</td><td>true</td><td>true</td><td class="chg">Triangle</td></tr>
+    <tr><td>10, 1, 2</td><td>false</td><td>true</td><td>false</td><td class="chg">Not a triangle</td></tr>
+    <tr><td>1, 2, 3</td><td>false</td><td>true</td><td>true</td><td class="chg">Not a triangle</td></tr>
+  </table>
+</section>
+
+<!-- 11 ========== DESIGN TESTS ========== -->
+<section class="slide">
+  <h2>איך מתכננים בדיקות? ערכי גבול</h2>
+  <p>שגיאות מסתתרות <b>בגבול</b>, שם התשובה משתנה. עם <code class="i">&gt;=</code> במקום <code class="i">&gt;</code> הן לא ייחשפו.</p>
+  <table class="cmp">
+    <tr><th>סוג</th><th>דוגמה (a, b, c)</th><th>צפוי</th></tr>
+    <tr class="fragment"><td>רגיל מצליח</td><td class="ltr">4, 5, 6</td><td>Triangle</td></tr>
+    <tr class="fragment"><td>רגיל נכשל</td><td class="ltr">10, 1, 2</td><td>Not a triangle</td></tr>
+    <tr class="fragment"><td><b>גבולי</b> (סכום = שלישית)</td><td class="ltr">1, 2, 3</td><td>Not a triangle</td></tr>
+    <tr class="fragment"><td>גבולי (סכום מינימלי)</td><td class="ltr">2, 2, 3</td><td>Triangle</td></tr>
+    <tr class="fragment"><td>הגדולה במקום אחר</td><td class="ltr">1, 2, 3 &nbsp;/&nbsp; 3, 1, 2 &nbsp;/&nbsp; 2, 3, 1</td><td>כולן Not a triangle</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">כלל</b>בדקו: הצלחה, כישלון, <b>גבול</b>, החלפת סדר.</div>
+</section>
+
+<!-- 12 ========== TRIANGLE KIND ========== -->
+<section class="slide">
+  <h2>דוגמה 4: סוג המשולש</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (a == b &amp;&amp; b == c)
+    Console.WriteLine("Equilateral");
+else if (a == b || a == c || b == c)
+    Console.WriteLine("Isosceles");
+else
+    Console.WriteLine("Scalene");
+    </pre>
+    <table class="trace">
+      <tr><th>a, b, c</th><th>a==b&amp;&amp;b==c</th><th>זוג שווה?</th><th>מדפיס</th></tr>
+      <tr><td>3, 3, 3</td><td>true</td><td>-</td><td class="chg">Equilateral</td></tr>
+      <tr><td>5, 3, 3</td><td>false</td><td>true (b==c)</td><td class="chg">Isosceles</td></tr>
+      <tr><td>3, 4, 5</td><td>false</td><td>false</td><td class="chg">Scalene</td></tr>
+    </table>
+  </div>
+  <p class="small muted">שווה צלעות / שווה שוקיים / שונה צלעות. (מניחים שהקלטים הם אכן צלעות של משולש.)</p>
+</section>
+
+<!-- 13 ========== ORDER TRAP ========== -->
+<section class="slide enrich">
+  <h2>מלכודת: סדר הענפים של else if <span class="tag">העשרה</span></h2>
+  <p>אותם תנאים בסדר אחר. מה יודפס עבור <code class="i">3, 3, 3</code> ?</p>
+  <pre class="code sm">
+if (a == b || a == c || b == c)
+    Console.WriteLine("Isosceles");
+else if (a == b &amp;&amp; b == c)
+    Console.WriteLine("Equilateral");
+else
+    Console.WriteLine("Scalene");
+  </pre>
+  <div class="out fragment">Isosceles</div>
+  <div class="callout bad fragment"><b class="h">למה?</b>התנאי הראשון נכון ל־3, 3, 3 ולכן השאר מדולגים. <b>הפרטי קודם, אחריו הכללי.</b> ותמיד בדקו 3, 3, 3.</div>
+</section>
+
+<!-- 14 ========== QUADRATIC: IDEA ========== -->
+<section class="slide">
+  <h2>דוגמה 5: המשוואה הריבועית <span class="en">ax² + bx + c = 0</span></h2>
+  <div class="callout"><b class="h">הדיסקרימיננטה <span class="en">(Discriminant)</span></b><code class="i">d = b² − 4ac</code></div>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">d &gt; 0</code></td><td>שני פתרונות שונים: <code class="i">x = (−b ± √d) / 2a</code></td></tr>
+    <tr class="fragment"><td><code class="i">d == 0</code></td><td>פתרון אחד: <code class="i">x = −b / 2a</code></td></tr>
+    <tr class="fragment"><td><code class="i">d &lt; 0</code></td><td>אין פתרונות ממשיים (אי אפשר לחשב שורש של מספר שלילי)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">ומה אם a = 0?</b>אם <code class="i">a == 0</code> המשוואה אינה ריבועית אלא <code class="i">bx + c = 0</code> ← <code class="i">x = −c / b</code> (אם <code class="i">b != 0</code>). והחילוק ב־<code class="i">2a</code> יהיה חילוק באפס! לכן בודקים קודם <code class="i">a</code>.</div>
+</section>
+
+<!-- 15 ========== QUADRATIC: CODE ========== -->
+<section class="slide">
+  <h2>הקוד: תנאים מקוננים</h2>
+  <pre class="code xs" data-walk="1-3|4-5|6|8-9|10-14|15|16"
+       data-caps="קוראים את המקדמים a, b ו־c מטיפוס double|אם a שווה לאפס אין משוואה ריבועית. בודקים את b|אם גם b שווה לאפס: אין משוואה|אחרת: פתרון לינארי x = -c / b (ואז עוברים ל־else החיצוני)|a אינו אפס: מחשבים את הדיסקרימיננטה d ובודקים אותה: שני פתרונות|d שווה לאפס: פתרון אחד|אחרת: אין פתרונות ממשיים"
+>double a = double.Parse(Console.ReadLine());
+double b = double.Parse(Console.ReadLine());
+double c = double.Parse(Console.ReadLine());
+if (a == 0) {
+    if (b == 0) Console.WriteLine("Not an equation");
+    else Console.WriteLine("x = " + (-c / b));
+} else {
+    double d = b * b - 4 * a * c;
+    if (d &gt; 0) {
+        double x1 = (-b + Math.Sqrt(d)) / (2 * a);
+        double x2 = (-b - Math.Sqrt(d)) / (2 * a);
+        Console.WriteLine("Two solutions: " + x1 + " and " + x2);
+    }
+    else if (d == 0) Console.WriteLine("One solution: " + (-b / (2 * a)));
+    else Console.WriteLine("No real solutions");
+}
+  </pre>
+</section>
+
+<!-- 16 ========== QUADRATIC: OUTPUTS ========== -->
+<section class="slide enrich">
+  <h2>המשוואה הריבועית: 6 מקרים <span class="tag">העשרה</span></h2>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>a == 0</th><th>d</th><th>ההדפסה</th></tr>
+    <tr><td>1, −3, 2</td><td>false</td><td>1</td><td class="chg">Two solutions: 2 and 1</td></tr>
+    <tr><td>1, 2, 1</td><td>false</td><td>0</td><td class="chg">One solution: -1</td></tr>
+    <tr><td>1, 0, 1</td><td>false</td><td>−4</td><td class="chg">No real solutions</td></tr>
+    <tr><td>0, 2, −4</td><td>true</td><td>-</td><td class="chg">x = 2</td></tr>
+    <tr><td>0, 0, 5</td><td>true</td><td>-</td><td class="chg">Not an equation</td></tr>
+    <tr><td>1, −2, −1</td><td>false</td><td>8</td><td class="chg">Two solutions: 2.414213562373095 and -0.41421356237309515</td></tr>
+  </table>
+  <p class="small fragment">השורה האחרונה: <code class="i">√8</code> הוא מספר אי־רציונלי, ולכן להצגה יפה השתמשו ב־<code class="i">{x1:F2}</code> ← <b>2.41</b> ו־<b>-0.41</b>.</p>
+</section>
+
+<!-- 17 ========== FLOATING POINT TRAP ========== -->
+<section class="slide enrich">
+  <h2>מלכודת המספרים הממשיים: <span class="en">d == 0</span> עם double <span class="tag">העשרה</span></h2>
+  <p>למשוואה <code class="i">x² + 0.2x + 0.01 = 0</code> יש פתרון אחד <code class="i">x = −0.1</code> כי <code class="i">0.2² = 4 × 0.01</code>. אז מה קרה?</p>
+  <div class="out fragment">d = 6.938893903907228E-18</div>
+  <p class="fragment">הדיסקרימיננטה «כמעט אפס» אבל היא לא אפס, ולכן התוכנית נכנסת לענף <code class="i">d &gt; 0</code> ומכריזה על <b>שני פתרונות</b> (שניהם בקירוב −0.10, והפרש ביניהם בספרה התשיעית אחרי הנקודה).</p>
+  <div class="callout warn fragment"><b class="h">הסיבה</b>המחשב מאחסן את <code class="i">double</code> בקירוב (למשל <code class="i">0.1 + 0.2</code> מדפיס <code class="i">0.30000000000000004</code>). לכן <b>לא משווים</b> מספרים ממשיים ל־<code class="i">==</code> אחרי חישובים. בבחינה המקדמים הם בדרך כלל מספרים <b>שלמים</b>, ולכן הבעיה לא מופיעה; ואם אין ברירה, השוו את ההפרש למספר קטן: <code class="i">Math.Abs(d) &lt; 0.000001</code>.</div>
+</section>
+
+<!-- 18 ========== LEAP YEAR ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 6: שנה מעוברת <span class="tag">העשרה</span></h2>
+  <div class="callout"><b class="h">הכלל</b>שנה מעוברת אם היא מתחלקת ב־400, <b>או</b> מתחלקת ב־4 ואינה מתחלקת ב־100.</div>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (y % 400 == 0 ||
+    (y % 4 == 0 &amp;&amp; y % 100 != 0))
+    Console.WriteLine("Leap");
+else
+    Console.WriteLine("Not leap");
+    </pre>
+    <table class="trace">
+      <tr><th>y</th><th>%400==0</th><th>%4==0</th><th>%100!=0</th><th>מדפיס</th></tr>
+      <tr><td>2024</td><td>false</td><td>true</td><td>true</td><td class="chg">Leap</td></tr>
+      <tr><td>2023</td><td>false</td><td>false</td><td>-</td><td class="chg">Not leap</td></tr>
+      <tr><td>1900</td><td>false</td><td>true</td><td>false</td><td class="chg">Not leap</td></tr>
+      <tr><td>2000</td><td>true</td><td>-</td><td>-</td><td class="chg">Leap</td></tr>
+    </table>
+  </div>
+  <p class="small muted fragment">בדיקות גבול מצוינות: 1900, 2000 ו־2100 (שנות מאות) — אלה שחושפות שגיאות.</p>
+</section>
+
+<!-- 19 ========== DIVISIBILITY ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 7: התחלקות וסדר התנאים <span class="tag">העשרה</span></h2>
+  <p>הדפיסו: «Both» אם המספר מתחלק ב־3 וב־5, «Three» או «Five» אם הוא מתחלק רק באחד מהם, ואחרת «None».</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+if (n % 3 == 0 &amp;&amp; n % 5 == 0)
+    Console.WriteLine("Both");
+else if (n % 3 == 0)
+    Console.WriteLine("Three");
+else if (n % 5 == 0)
+    Console.WriteLine("Five");
+else
+    Console.WriteLine("None");
+    </pre>
+    <table class="trace">
+      <tr><th>n</th><th>n%3</th><th>n%5</th><th>מדפיס</th></tr>
+      <tr><td>30</td><td>0</td><td>0</td><td class="chg">Both</td></tr>
+      <tr><td>9</td><td>0</td><td>4</td><td class="chg">Three</td></tr>
+      <tr><td>10</td><td>1</td><td>0</td><td class="chg">Five</td></tr>
+      <tr><td>7</td><td>1</td><td>2</td><td class="chg">None</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">ומה אם נשים את התנאי «Both» אחרון?</b>עבור 30 יודפס «Three» כי הוא מקיים את <code class="i">n % 3 == 0</code> קודם. אותו כלל: המקרה הפרטי יותר קודם.</div>
+</section>
+
+<!-- 20 ========== SORT THREE ========== -->
+<section class="slide">
+  <h2>דוגמה 8: סידור שלושה מספרים בסדר עולה</h2>
+  <p><b>שיטה 1:</b> שישה מקרים באמצעות תנאים (מהו הקטן ביותר ואז האמצעי?).</p>
+  <pre class="code xs">
+if (a &lt;= b &amp;&amp; b &lt;= c) Console.WriteLine(a + " " + b + " " + c);
+else if (a &lt;= c &amp;&amp; c &lt;= b) Console.WriteLine(a + " " + c + " " + b);
+else if (b &lt;= a &amp;&amp; a &lt;= c) Console.WriteLine(b + " " + a + " " + c);
+else if (b &lt;= c &amp;&amp; c &lt;= a) Console.WriteLine(b + " " + c + " " + a);
+else if (c &lt;= a &amp;&amp; a &lt;= b) Console.WriteLine(c + " " + a + " " + b);
+else Console.WriteLine(c + " " + b + " " + a);
+  </pre>
+  <p class="fragment"><b>שיטה 2 (חכמה יותר):</b> הקטן והגדול באמצעות <code class="i">Math</code>, והאמצעי הוא הנותר.</p>
+  <pre class="code xs fragment">
+int min = Math.Min(a, Math.Min(b, c));
+int max = Math.Max(a, Math.Max(b, c));
+int mid = a + b + c - min - max;
+Console.WriteLine(min + " " + mid + " " + max);
+  </pre>
+</section>
+
+<!-- 21 ========== SORT: TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר שיטה 2 <span class="tag">העשרה</span></h2>
+  <table class="trace">
+    <tr><th>a, b, c</th><th>min</th><th>max</th><th>mid = a+b+c−min−max</th><th>מדפיס</th></tr>
+    <tr><td>5, 2, 9</td><td>2</td><td>9</td><td>16 − 2 − 9 = 5</td><td class="chg">2 5 9</td></tr>
+    <tr><td>3, 3, 1</td><td>1</td><td>3</td><td>7 − 1 − 3 = 3</td><td class="chg">1 3 3</td></tr>
+    <tr><td>7, 7, 7</td><td>7</td><td>7</td><td>21 − 7 − 7 = 7</td><td class="chg">7 7 7</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">למה זה עובד עם כפילויות?</b>ב־3, 3, 1 הקטן הוא 1 והגדול הוא 3 (פעם אחת מחסרים), ולכן 3 נשאר לאמצעי. ואילו בשיטה 1 השתמשנו ב־<code class="i">&lt;=</code> (ולא ב־<code class="i">&lt;</code>) כדי שמקרי שוויון לא ייפלו.</div>
+</section>
+
+<!-- 22 ========== CALCULATOR ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 9: מחשבון עם שרשרת תנאים <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+if (op == '+') Console.WriteLine(x + y);
+else if (op == '-') Console.WriteLine(x - y);
+else if (op == '*') Console.WriteLine(x * y);
+else if (op == '/')
+{
+    if (y == 0)
+        Console.WriteLine("Cannot divide by zero");
+    else
+        Console.WriteLine(x / y);
+}
+else Console.WriteLine("Unknown operator");
+    </pre>
+    <table class="trace">
+      <tr><th>x op y</th><th>מדפיס</th></tr>
+      <tr><td>7 + 5</td><td class="chg">12</td></tr>
+      <tr><td>7 / 2</td><td class="chg">3.5</td></tr>
+      <tr><td>8 / 0</td><td class="chg">Cannot divide by zero</td></tr>
+      <tr><td>1 / 3</td><td class="chg">0.3333333333333333</td></tr>
+      <tr><td>7 % 2</td><td class="chg">Unknown operator</td></tr>
+    </table>
+  </div>
+  <p class="small muted">הצהרנו על <code class="i">x, y</code> מטיפוס <code class="i">double</code> ועל <code class="i">op</code> מטיפוס <code class="i">char</code> (הקריאה: <code class="i">char.Parse(Console.ReadLine())</code>, והיא ממירה מחרוזת של תו אחד כמו <code class="i">"+"</code> ל־<code class="i">char</code>; משתמשים בה כאן בלבד, ונלמד מחרוזות ותווים יותר בהמשך). אילו היו <code class="i">int</code> היה <code class="i">7 / 2</code> נותן את המספר 3.</p>
+</section>
+
+<!-- 23 ========== GRADE TIERS ========== -->
+<section class="slide">
+  <h2>דוגמה 10: מדרגות ציונים</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+if (g &gt; 100 || g &lt; 0)
+    Console.WriteLine("Invalid");
+else if (g &gt;= 90)
+    Console.WriteLine("Excellent");
+else if (g &gt;= 75)
+    Console.WriteLine("Good");
+else if (g &gt;= 56)
+    Console.WriteLine("Pass");
+else
+    Console.WriteLine("Fail");
+    </pre>
+    <table class="trace">
+      <tr><th>g</th><th>התנאי הנכון הראשון</th><th>מדפיס</th></tr>
+      <tr><td>95</td><td>g &gt;= 90</td><td class="chg">Excellent</td></tr>
+      <tr><td>90</td><td>g &gt;= 90</td><td class="chg">Excellent</td></tr>
+      <tr><td>89</td><td>g &gt;= 75</td><td class="chg">Good</td></tr>
+      <tr><td>56</td><td>g &gt;= 56</td><td class="chg">Pass</td></tr>
+      <tr><td>55</td><td>else</td><td class="chg">Fail</td></tr>
+      <tr><td>101</td><td>g &gt; 100</td><td class="chg">Invalid</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">מדרגות עוקבות</b>לא כותבים <code class="i">g &gt;= 75 &amp;&amp; g &lt; 90</code>; מספיק <code class="i">g &gt;= 75</code> כי מה שמעל 90 נתפס כבר בענף הקודם. ערכי הגבול כאן: 90, 89, 56 ו־55.</div>
+</section>
+
+<!-- 24 ========== DISCOUNT & TAX ========== -->
+<section class="slide">
+  <h2>דוגמה 11: הנחה ומס מדורג</h2>
+  <div class="cols">
+    <div>
+      <h3>הנחה לפי מחיר</h3>
+      <pre class="code xs">
+double rate;
+if (price &gt;= 500) rate = 0.10;
+else if (price &gt;= 200) rate = 0.05;
+else rate = 0;
+double pay = price * (1 - rate);
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>price</th><th>rate</th><th>pay</th></tr>
+        <tr><td>200</td><td>0.05</td><td>190</td></tr>
+        <tr><td>499.9</td><td>0.05</td><td>474.905</td></tr>
+        <tr><td>500</td><td>0.1</td><td>450</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>מס מדורג</h3>
+      <pre class="code xs">
+double tax;
+if (salary &lt;= 6000) tax = 0;
+else if (salary &lt;= 12000)
+    tax = (salary - 6000) * 0.10;
+else
+    tax = 600 + (salary - 12000) * 0.20;
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>salary</th><th>tax</th></tr>
+        <tr><td>9000</td><td>300</td></tr>
+        <tr><td>15000</td><td>1200</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="tiny muted">כל מדרגה מחושבת רק על החלק שנמצא בתוכה; <code class="i">600</code> = המס המלא של המדרגה השנייה (6000 × 0.10).</p>
+</section>
+
+<!-- 25 ========== WORD PROBLEMS ========== -->
+<section class="slide enrich">
+  <h2>בעיות מילוליות: מחיר מונית וזמן <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>מחיר הנסיעה:</b> 12 ש״ח כולל את שני הקילומטרים הראשונים, אחר כך 3.5 לכל קילומטר נוסף, ו־+25% בין השעה 22 לשעה 6 בבוקר.</p>
+      <pre class="code xs">
+double fare = 12;
+if (km &gt; 2)
+    fare = fare + (km - 2) * 3.5;
+if (hour &gt;= 22 || hour &lt; 6)
+    fare = fare * 1.25;
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>km, hour</th><th>fare</th></tr>
+        <tr><td>1, 10</td><td>12</td></tr>
+        <tr><td>10, 10</td><td>40</td></tr>
+        <tr><td>10, 23</td><td>50</td></tr>
+      </table>
+    </div>
+    <div>
+      <p class="small"><b>משניות לשעות:דקות:שניות</b> (שימוש ב־<code class="i">/</code> וב־<code class="i">%</code>).</p>
+      <pre class="code xs">
+int h = t / 3600;
+int m = t % 3600 / 60;
+int s = t % 60;
+Console.WriteLine(h + ":" + m + ":" + s);
+      </pre>
+      <table class="trace" data-static>
+        <tr><th>t</th><th>מדפיס</th></tr>
+        <tr><td>3725</td><td>1:2:5</td></tr>
+        <tr><td>3600</td><td>1:0:0</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="tiny muted fragment">במונית: <code class="i">if</code> הם בלתי תלויים (ולא <code class="i">else if</code>) כי שני התנאים יכולים להתקיים יחד.</p>
+</section>
+
+<!-- 26 ========== COMMON MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בבעיות מתמטיות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">3 ^ 2</code></td><td><code class="i">^</code> אינו חזקה ב־<span class="en">C#</span> (נותן 1). השתמשו ב־<code class="i">a * a</code> או ב־<code class="i">Math.Pow(a, 2)</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">1 / 2 * 10</code></td><td>חילוק שלמים: <code class="i">1 / 2</code> = 0 ולכן התוצאה 0. כתבו <code class="i">1.0 / 2</code> או שנו את הסדר.</td></tr>
+    <tr class="fragment"><td><code class="i">0 &lt; x &lt; 10</code></td><td>אסור. כתבו <code class="i">x &gt; 0 &amp;&amp; x &lt; 10</code>.</td></tr>
+    <tr class="fragment"><td><code class="i">Math.Sqrt(-4)</code></td><td>התוכנית לא נכשלת אבל מדפיסה <code class="i">NaN</code> (שאינו מספר). בדקו את <code class="i">d &gt;= 0</code> לפני השורש.</td></tr>
+    <tr class="fragment"><td><code class="i">x == 0.3</code></td><td>השוואה של <code class="i">double</code> אחרי חישובים עלולה להיכשל (<code class="i">0.1 + 0.2 == 0.3</code> ← false).</td></tr>
+    <tr class="fragment"><td><code class="i">if (x &gt; 5);</code></td><td>נקודה־פסיק אחרי התנאי מסיימת את <code class="i">if</code> עם גוף ריק. וההוראה הבאה מתבצעת תמיד.</td></tr>
+  </table>
+</section>
+
+<!-- 27 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">המשתמש מזין שתי מהירויות מותרות: המינימלית <code class="i">min</code> והמקסימלית <code class="i">max</code>, ואחר כך מהירות של מכונית <code class="i">v</code>. הקנס: <b>200</b> אם <code class="i">v</code> קטנה מ־<code class="i">min</code>; <b>0</b> אם היא בין שני הגבולות (כולל הגבולות); <b>100</b> אם היא חורגת מ־<code class="i">max</code> בלא יותר מ־10; <b>300</b> אם היא חורגת בלא יותר מ־30; ו־<b>600</b> בכל מקרה אחר. כתבו תוכנית שמדפיסה את הקנס.</p>
+  <div class="cols">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+int fine;
+if (v &lt; min) fine = 200;
+else if (v &lt;= max) fine = 0;
+else if (v &lt;= max + 10) fine = 100;
+else if (v &lt;= max + 30) fine = 300;
+else fine = 600;
+Console.WriteLine(fine);
+      </pre>
+    </details>
+    <details class="sol"><summary>בדיקות (min=60, max=90)</summary>
+      <table class="trace" data-static>
+        <tr><th>v</th><th>50</th><th>90</th><th>100</th><th>101</th><th>120</th><th>121</th></tr>
+        <tr><td>הקנס</td><td>200</td><td>0</td><td>100</td><td>300</td><td>300</td><td>600</td></tr>
+      </table>
+      <div class="tiny muted">ערכי הגבול: 90, 100, 101, 120 ו־121.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 2 (מהירות נסיעה בין שני גבולות).</div>
+</section>
+
+<!-- 28 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+int r = 0;
+if (x &gt; y)
+{
+    r = x - y;
+    if (r &gt; 5)
+        r = r / 2;
+}
+else if (x == y)
+    r = 100;
+else
+    r = y - x;
+if (r % 2 == 0)
+    r++;
+Console.WriteLine(r);
+      </pre>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small"><b>א)</b> מה יודפס עבור כל זוג <code class="i">(x, y)</code>?</p>
+      <table class="trace" data-static>
+        <tr><th>x, y</th><th>r אחרי ה־if</th><th>r % 2</th><th>מדפיס</th></tr>
+        <tr><td>20, 4</td><td>16 ← 8</td><td>0</td><td>9</td></tr>
+        <tr><td>7, 7</td><td>100</td><td>0</td><td>101</td></tr>
+        <tr><td>3, 9</td><td>6</td><td>0</td><td>7</td></tr>
+        <tr><td>10, 8</td><td>2</td><td>0</td><td>3</td></tr>
+      </table>
+      <p class="small"><b>ב)</b> איזה מהקלטים מדפיס 7: <code class="i">(3, 9)</code> או <code class="i">(10, 4)</code>? הראשון נותן <code class="i">r = 6</code> ואז <code class="i">r++</code> ← <b class="en">7</b>. השני נותן <code class="i">r = 6</code> ואז <code class="i">6/2 = 3</code> והוא אי־זוגי ← <b class="en">3</b>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון שאלות «מה יודפס?» בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 29 ========== EXAM Q3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p>כתבו תוכנית שקוראת מספר חודש <code class="i">month</code> (1–12) ושנה <code class="i">year</code> ומדפיסה את מספר הימים באותו חודש (פברואר: 29 בשנה מעוברת ואחרת 28).</p>
+  <div class="cols wide-l">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+bool leap = year % 400 == 0 ||
+            (year % 4 == 0 &amp;&amp; year % 100 != 0);
+int days;
+if (month == 2 &amp;&amp; leap) days = 29;
+else if (month == 2) days = 28;
+else if (month == 4 || month == 6 ||
+         month == 9 || month == 11) days = 30;
+else days = 31;
+Console.WriteLine(days);
+      </pre>
+    </details>
+    <details class="sol"><summary>בדיקות</summary>
+      <table class="trace" data-static>
+        <tr><th>month, year</th><th>days</th></tr>
+        <tr><td>2, 2024</td><td>29</td></tr>
+        <tr><td>2, 1900</td><td>28</td></tr>
+        <tr><td>4, 2023</td><td>30</td></tr>
+        <tr><td>12, 2023</td><td>31</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «כתבו תוכנית» בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="4">
+    <div class="q">אילו מהשנים האלה <b>מעוברות</b>?</div>
+    <button class="opt ltr">1900</button><button class="opt ltr">2023</button><button class="opt ltr">2100</button><button class="opt ltr">2000</button>
+    <div class="why callout ok">1900 ו־2100 מתחלקות ב־100 ולא ב־400 ← אינן מעוברות. 2023 אינה מתחלקת ב־4. ואילו 2000 מתחלקת ב־400 ← מעוברת.</div>
+  </div>
+</section>
+
+<!-- 30b ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>חידון קצר (2): ערכי גבול <span class="lvl l3">קשה</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">התנאי הנכון למשולש הוא <code class="i">a + b &gt; c &amp;&amp; …</code>. איזו קבוצת בדיקות <b>חושפת</b> את השגיאה אילו כתבנו <code class="i">&gt;=</code> במקום <code class="i">&gt;</code> ?</div>
+    <button class="opt ltr">4, 5, 6</button><button class="opt ltr">10, 1, 2</button><button class="opt ltr">1, 2, 3</button>
+    <div class="why callout ok">רק ב־<code class="i">1, 2, 3</code> יש <code class="i">a + b == c</code>: עם <code class="i">&gt;=</code> התוכנית תכריז «משולש» בטעות. שני המקרים האחרים נותנים את אותה תשובה בשתי הגרסאות.</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>דרך הפתרון: <b>הבינו ← אלגוריתם במילים ← קוד ← בדיקה</b>.</li>
+    <li>תנאים עוקבים: <b>הפרטי יותר קודם</b> (שווה צלעות לפני שווה שוקיים, «Both» לפני «Three»).</li>
+    <li>הדיסקרימיננטה <code class="i">d = b*b − 4*a*c</code>: שני פתרונות / פתרון אחד / אין פתרונות, ובדקו קודם את <code class="i">a == 0</code> ואת <code class="i">d &gt;= 0</code> לפני <code class="i">Math.Sqrt</code>.</li>
+    <li>אין חזקה עם <code class="i">^</code>, לא <code class="i">==</code> על <code class="i">double</code> אחרי חישובים, ושימו לב לחילוק שלמים.</li>
+    <li>בדקו: מקרה מצליח, מקרה נכשל, <b>ערך הגבול</b>, והחלפת הקלטים.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> קראו מספר והדפיסו: חיובי / שלילי / אפס, ואז זוגי / אי־זוגי. כתבו 5 בדיקות.</li>
+    <li><span class="lvl l2">בינוני</span> קראו שלושה מספרים והדפיסו את הגדול <b>בלי</b> <code class="i">Math.Max</code> (בתנאים בלבד).</li>
+    <li><span class="lvl l2">בינוני</span> קראו צלעות משולש והכריזו אם הוא ישר זווית (שיטת הצלע הגדולה).</li>
+    <li><span class="lvl l3">קשה</span> פתרו משוואה ריבועית עם מקדמים שלמים; הדפיסו את הפתרונות בשתי ספרות אחרי הנקודה.</li>
+    <li><span class="lvl l3">קשה</span> קראו יום, חודש ושנה והדפיסו אם התאריך תקין (31/4 שגוי, 29/2/2023 שגוי).</li>
+    <li><span class="lvl l2">בינוני</span> חשמל: 100 הקילוואט הראשונים ב־0.5 ליחידה, והמשך ב־0.8. חשבו חשבון ותכננו בדיקות גבול.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: האם אפשר לסדר שלושה מספרים כ<b>סדרה חשבונית</b> (הפרש קבוע) בלי לולאות?</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2, 3)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) חיובי/שלילי/אפס וזוגי/אי־זוגי <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+if (n &gt; 0) Console.WriteLine("positive");
+else if (n &lt; 0) Console.WriteLine("negative");
+else Console.WriteLine("zero");
+if (n % 2 == 0) Console.WriteLine("even");
+else Console.WriteLine("odd");
+      </pre>
+      <div class="tiny muted">בדיקות: <code class="i">5</code> <code class="i">-4</code> <code class="i">0</code> (אפס זוגי) <code class="i">-1</code> (השארית <code class="i">-1</code> אינה 0 ולכן אי־זוגי).</div>
+    </details>
+    <details class="sol"><summary>2) הגדול ביותר בעזרת תנאים בלבד <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+int m = a;
+if (b &gt; m) m = b;
+if (c &gt; m) m = c;
+Console.WriteLine(m);
+      </pre>
+      <div class="tiny muted ltr">(3, 9, 5) → 9 · (9, 3, 5) → 9 · (5, 5, 5) → 5 · (-1, -5, -3) → -1</div>
+    </details>
+  </div>
+  <details class="sol"><summary>3) האם המשולש ישר זווית? (הצלע הגדולה) <span class="lvl l2">בינוני</span></summary>
+    <pre class="code xxs">
+int m = Math.Max(a, Math.Max(b, c));
+if (a*a + b*b + c*c == 2 * m * m) Console.WriteLine("Right-angled");
+else Console.WriteLine("Not right-angled");
+    </pre>
+    <div class="tiny muted ltr">(5, 3, 4) → Right · (13, 5, 12) → Right · (2, 3, 4) → Not right</div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4)</h2>
+  <details class="sol"><summary>4) משוואה עם מקדמים שלמים (שתי ספרות אחרי הנקודה) <span class="lvl l3">קשה</span></summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+double d = b * b - 4.0 * a * c;
+if (d &gt;= 0)
+{
+    double x1 = (-b + Math.Sqrt(d)) / (2 * a);
+    double x2 = (-b - Math.Sqrt(d)) / (2 * a);
+    Console.WriteLine($"{x1:F2} {x2:F2}");
+}
+else Console.WriteLine("No real solutions");
+      </pre>
+      <div class="small ltr">(1, -5, 6) → 3.00 2.00 · (1, -2, -1) → 2.41 -0.41 · (a != 0)</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (5)</h2>
+  <details class="sol"><summary>5) האם התאריך תקין? <span class="lvl l3">קשה</span></summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+bool leap = year % 400 == 0 ||
+            (year % 4 == 0 &amp;&amp; year % 100 != 0);
+int days;
+if (month == 2 &amp;&amp; leap) days = 29;
+else if (month == 2) days = 28;
+else if (month == 4 || month == 6 ||
+         month == 9 || month == 11) days = 30;
+else days = 31;
+bool valid = month &gt;= 1 &amp;&amp; month &lt;= 12 &amp;&amp;
+             day &gt;= 1 &amp;&amp; day &lt;= days;
+      </pre>
+      <div class="small ltr">31/4/2023 → false · 29/2/2023 → false · 29/2/2024 → true · 31/12/2023 → true · 0/5/2023 → false · 15/13/2023 → false</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 4 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (6, 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary>6) חשבון החשמל <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+double bill;
+if (kw &lt;= 100) bill = kw * 0.5;
+else bill = 100 * 0.5 + (kw - 100) * 0.8;
+      </pre>
+      <div class="small ltr">50 → 25 · 100 → 50 · 101 → 50.8 · 150 → 90 (boundary: 100, 101)</div>
+    </details>
+    <details class="sol"><summary>7) ★ סדרה חשבונית <span class="lvl l4">אתגר</span></summary>
+      <pre class="code xxs">
+int mn = Math.Min(a, Math.Min(b, c));
+int mx = Math.Max(a, Math.Max(b, c));
+int mid = a + b + c - mn - mx;
+bool ok = mid - mn == mx - mid;
+      </pre>
+      <div class="small ltr">(1,2,3) → true · (3,1,2) → true · (2,2,2) → true · (1,2,4) → false</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>קלט ופלט</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="4">
+<meta name="lesson:id" content="B04">
+<meta name="lesson:unit" content="basics-1">
+<meta name="lesson:summary" content="Write ו־WriteLine, שרשור מחרוזות ומספרים, מחרוזת משולבת $, תווים מיוחדים, קריאת נתונים באמצעות ReadLine והמרתם באמצעות int.Parse ו־double.Parse, ותוכניות שלמות שקוראות ומחשבות.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>קלט ופלט</h1>
+  <div class="sub">תוכניות שמדברות עם המשתמש</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B04</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>התוכנית שלנו עד עכשיו יודעת הכול מראש</h2>
+  <p>כל מה שכתבנו עד עכשיו עובד עם מספרים שכתובים בתוך הקוד: <code class="i">int a = 5;</code></p>
+  <p class="fragment"><b>שאלה:</b> אני רוצה תוכנית שמחשבת שטח של מלבן <b>כלשהו</b>, בכל אורך ורוחב. האם לכתוב את התוכנית מחדש לכל מלבן חדש?</p>
+  <div class="callout ok fragment"><b class="h">הפתרון</b>התוכנית <b>שואלת</b> את המשתמש, ממתינה לתשובה ואז מחשבת. זהו <b>הקלט</b> (Input). אחר כך היא מציגה את התוצאה בצורה מסודרת: <b>הפלט</b> (Output).</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הדפסה באמצעות <code class="i">Write</code> ו־<code class="i">WriteLine</code> ושרשור מחרוזות עם משתנים בעזרת הסימן <code class="i">+</code> או במחרוזת משולבת <code class="i">$"..."</code>.</li>
+    <li class="fragment">שימוש בתווים המיוחדים <code class="i">\n</code>, <code class="i">\t</code>, <code class="i">\"</code> ו־<code class="i">\\</code>.</li>
+    <li class="fragment">קריאת ערך מהמשתמש באמצעות <code class="i">Console.ReadLine()</code> והמרתו ל־<code class="i">int</code> או ל־<code class="i">double</code>.</li>
+    <li class="fragment">הדפסת מספרים ממשיים עם שתי ספרות אחרי הנקודה בצורה <code class="i">{x:F2}</code>.</li>
+    <li class="fragment">כתיבת תוכנית שלמה שקוראת נתונים, מחשבת ומדפיסה (שטח, ממוצע, מחיר כולל מע״מ, המרת שניות).</li>
+    <li class="fragment">מעקב אחר תוכנית שקוראת ערכים וידיעת מה היא מדפיסה עבור קלט מסוים.</li>
+  </ul>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== WRITE VS WRITELINE ========== -->
+<section class="slide">
+  <h2><code class="i">Write</code> או <code class="i">WriteLine</code>?</h2>
+  <div class="cols">
+    <div>
+      <pre class="code" data-walk="1|2|3|4"
+           data-caps="Write מדפיסה ולא יורדת לשורה חדשה|ממשיכים להדפיס מאותו מקום|WriteLine מדפיסה ואז יורדת לשורה חדשה|ההדפסה הזאת מתחילה בשורה החדשה">
+Console.Write("Hello ");
+Console.Write("World");
+Console.WriteLine("!");
+Console.WriteLine("Next line");
+      </pre>
+    </div>
+    <div class="out fragment">Hello World!
+Next line</div>
+  </div>
+  <div class="callout fragment"><b class="h">ההבדל</b><code class="i">WriteLine</code> = <code class="i">Write</code> + מעבר לשורה חדשה. משתמשים ב־<code class="i">Write</code> להדפסת השאלה כדי שהתשובה שנכתבת תישאר ליד השאלה באותה שורה.</div>
+</section>
+
+<!-- 5 ========== PRINT TEXT + VARIABLE ========== -->
+<section class="slide">
+  <h2>הדפסת טקסט עם ערך של משתנה באמצעות הסימן <code class="i">+</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5-6">
+string name = "Sara";
+int age = 16;
+double avg = 92.5;
+Console.WriteLine("Name: " + name);
+Console.WriteLine("Age: " + age);
+Console.WriteLine("Average: " + avg);
+Console.Write("Next year: ");
+Console.WriteLine(age + 1);
+      </pre>
+    </div>
+    <div class="out fragment">Name: Sara
+Age: 16
+Average: 92.5
+Next year: 17</div>
+  </div>
+  <div class="callout fragment"><b class="h">השרשור <span class="en">(concatenation)</span></b>אם אחד מאופרנדי <code class="i">+</code> הוא מחרוזת, האחר הופך למחרוזת ומודבק אליה.</div>
+</section>
+
+<!-- 6 ========== PLUS: ADD OR GLUE ========== -->
+<section class="slide">
+  <h2>הסימן <code class="i">+</code>: חיבור או הדבקה?</h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("5" + "5");
+Console.WriteLine(5 + 5);
+Console.WriteLine("Sum: " + 3 + 4);
+Console.WriteLine("Sum: " + (3 + 4));
+Console.WriteLine(3 + 4 + " is the sum");
+Console.WriteLine("A" + 'B');
+    </pre>
+    <div class="out fragment">55
+10
+Sum: 34
+Sum: 7
+7 is the sum
+AB</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל: משמאל לימין</b>בשלישי: <code class="i">"Sum: " + 3</code> נותן מחרוזת ואז מודבק 4 ויוצא <code class="i">Sum: 34</code>. כדי לחשב קודם שימו את החישוב בין <b>סוגריים</b>. ובחמישי: <code class="i">3 + 4</code> הם מספרים ולכן מחברים אותם קודם.</div>
+</section>
+
+<!-- 7 ========== INTERPOLATION ========== -->
+<section class="slide">
+  <h2>מחרוזת משולבת <code class="i">$"..."</code> <span class="en">(interpolation)</span></h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1-3|4|5|6|7">
+string name = "Sara";
+int age = 16;
+double pr = 12.5;
+Console.WriteLine($"Name: {name}, Age: {age}");
+Console.WriteLine($"Next year: {age + 1}");
+Console.WriteLine($"Total: {pr * 2} NIS");
+Console.WriteLine($"{age}+{age} = {age + age}");
+    </pre></div>
+    <div class="out fragment">Name: Sara, Age: 16
+Next year: 17
+Total: 25 NIS
+16+16 = 32</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">השיטה</b>כותבים <code class="i">$</code> לפני המרכאות הראשונות, ושמים כל משתנה או <b>ביטוי</b> בין <code class="i">{ }</code> והוא מחושב ומוכנס במקומו. קל וברור יותר משרשרת ארוכה של <code class="i">+</code>.</div>
+</section>
+
+<!-- 8 ========== SAME RESULT TWO WAYS ========== -->
+<section class="slide enrich">
+  <h2>שתי הדרכים נותנות את אותה תוצאה <span class="tag">העשרה</span></h2>
+  <pre class="code sm">
+int a = 7, b = 5;
+Console.WriteLine("a = " + a + ", b = " + b + ", sum = " + (a + b));
+Console.WriteLine($"a = {a}, b = {b}, sum = {a + b}");
+  </pre>
+  <div class="out fragment">a = 7, b = 5, sum = 12
+a = 7, b = 5, sum = 12</div>
+  <ul class="small">
+    <li class="fragment">בראשונה: שימו לב לרווחים בתוך הטקסט ולסוגריים סביב <code class="i">a + b</code>.</li>
+    <li class="fragment">בשנייה: אין צורך בסוגריים; החישוב בתוך <code class="i">{ }</code> מתבצע קודם.</li>
+    <li class="fragment">שתיהן מקובלות בבחינה. בחרו את זו שאתם שולטים בה.</li>
+  </ul>
+</section>
+
+<!-- 8b ========== F2 FORMAT ========== -->
+<section class="slide">
+  <h2>שתי ספרות אחרי הנקודה: <code class="i">{x:F2}</code></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1-2|3|4|5|6">
+double x = 3.14159;
+double avg = 90.33333333333333;
+Console.WriteLine($"x = {x:F2}");
+Console.WriteLine($"Average: {avg:F2}");
+Console.WriteLine($"{2.0:F2} | {avg:F1} | {avg:F0}");
+Console.WriteLine($"{7:F2}");
+    </pre>
+    <div class="out fragment">x = 3.14
+Average: 90.33
+2.00 | 90.3 | 90
+7.00</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">התחביר</b>בתוך <code class="i">{ }</code> כותבים את הביטוי ואחריו <code class="i">:F2</code>. האות <code class="i">F</code> מהמילה <span class="en">Fixed</span> והמספר 2 = מספר הספרות אחרי הנקודה. הערך המוצג מעוגל, והערך במשתנה נשאר כמו שהוא.</div>
+</section>
+
+<!-- 8c ========== F2 VS ROUND ========== -->
+<section class="slide enrich">
+  <h2><code class="i">F2</code> או <code class="i">Math.Round(x, 2)</code>? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4">
+double c = 36.6;
+double f = c * 9 / 5 + 32;
+Console.WriteLine(f);
+Console.WriteLine($"{f:F2} | {Math.Round(f, 2)}");
+    </pre>
+    <div class="out fragment">97.88000000000001
+97.88 | 97.88</div>
+  </div>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">$"{2.0:F2}"</code></td><td class="ltr">2.00</td><td>מציג תמיד שתי ספרות אחרי הנקודה: מתאים למחירים.</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Math.Round(2.0, 2)</code></td><td class="ltr">2</td><td>נותן <b>מספר</b> מעוגל, והאפס המיותר לא מודפס.</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">מתי?</b>להצגה על המסך: <code class="i">{x:F2}</code>. וכדי לקבל ערך מעוגל שממשיכים איתו בחישוב: <code class="i">Math.Round(x, 2)</code> (משיעור B06).</div>
+</section>
+
+<!-- 9 ========== ESCAPES ========== -->
+<section class="slide">
+  <h2>תווים מיוחדים בתוך המחרוזת <span class="en">(Escape sequences)</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("Name:\tSara");
+Console.WriteLine("Line1\nLine2");
+Console.WriteLine("She said \"Hi\"");
+Console.WriteLine("C:\\temp");
+    </pre>
+    <div class="out fragment">Name:	Sara
+Line1
+Line2
+She said "Hi"
+C:\temp</div>
+  </div>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">\n</code></td><td>שורה חדשה</td><td class="ltr"><code class="i">\t</code></td><td>רווח טאב (Tab)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">\"</code></td><td>מרכאות בתוך המחרוזת</td><td class="ltr"><code class="i">\\</code></td><td>לוכסן הפוך אחד</td></tr>
+  </table>
+</section>
+
+<!-- 10 ========== READLINE ========== -->
+<section class="slide">
+  <h2>קריאה מהמשתמש: <code class="i">ReadLine</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3"
+           data-caps="מדפיסים שאלה באמצעות Write כדי שהתשובה תישאר לידה|ReadLine עוצרת את התוכנית וממתינה שהמשתמש יקליד וילחץ Enter, ומחזירה לנו את מה שהוקלד כמחרוזת|משתמשים במחרוזת שקראנו">
+Console.Write("Enter your name: ");
+string name = Console.ReadLine();
+Console.WriteLine("Hello " + name);
+      </pre>
+    </div>
+    <div class="out fragment">Enter your name: <span class="in">Sara</span>
+Hello Sara</div>
+  </div>
+  <div class="callout fragment"><b class="h">איך קוראים את התרשים הזה?</b>המילה הצהובה היא מה ש<b>המשתמש מקליד</b>, ולא מה שהתוכנית מדפיסה. <code class="i">ReadLine</code> מחזירה תמיד <b><code class="i">string</code></b>.</div>
+</section>
+
+<!-- 10b ========== PROMPT DOES NOT ECHO ========== -->
+<section class="slide enrich">
+  <h2>התוכנית לא מדפיסה שוב את מה שהקלדנו <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2">
+int n = int.Parse(Console.ReadLine());
+Console.WriteLine(n * 2);
+    </pre>
+    <div class="out fragment"><span class="in">7</span>
+14</div>
+  </div>
+  <ul>
+    <li class="fragment">לא הדפסנו שום שאלה, ולכן המשתמש יושב מול מסך ריק ולא יודע מה להקליד!</li>
+    <li class="fragment">המספר <code class="i">7</code> מופיע כי המסך מציג את מה שאנחנו לוחצים במקלדת, ולא כי התוכנית הדפיסה אותו.</li>
+    <li class="fragment">לכן: <b>מה שהתוכנית מדפיסה</b> הוא רק מה שכתבנו אנחנו באמצעות <code class="i">Write</code> ו־<code class="i">WriteLine</code>. ובשאלות ״מה יודפס?״ לא כותבים את הקלט בתוך הפלט.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הרגל טוב</b>הדפיסו שאלה באמצעות <code class="i">Write</code> לפני כל <code class="i">ReadLine</code>.</div>
+</section>
+
+<!-- 11 ========== READLINE IS STRING ========== -->
+<section class="slide">
+  <h2>בעיה: <code class="i">ReadLine</code> מחזירה מחרוזת גם אם הקלדנו מספר</h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.Write("a = ");
+string a = Console.ReadLine();
+Console.Write("b = ");
+string b = Console.ReadLine();
+Console.WriteLine(a + b);
+    </pre>
+    <div class="out fragment">a = <span class="in">5</span>
+b = <span class="in">7</span>
+57</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">התוצאה 57 ולא 12</b>שני המשתנים הם מחרוזות, ו־<code class="i">+</code> בין שתי מחרוזות מדביק: <code class="i">"5" + "7" = "57"</code>. ואם כתבנו <code class="i">int a = Console.ReadLine();</code> זו שגיאת תחביר (מחרוזת בקופסה של מספר). צריך <b>להמיר</b> את המחרוזת למספר.</div>
+</section>
+
+<!-- 12 ========== INT.PARSE ========== -->
+<section class="slide">
+  <h2>ההמרה: <code class="i">int.Parse</code></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs lnum">
+using System;
+class Program
+{
+    static void Main()
+    {
+        Console.Write("a = ");
+        int a = int.Parse(Console.ReadLine());
+        Console.Write("b = ");
+        int b = int.Parse(Console.ReadLine());
+        Console.WriteLine("Sum = " + (a + b));
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <div class="out fragment">a = <span class="in">5</span>
+b = <span class="in">7</span>
+Sum = 12</div>
+      <div class="callout ok fragment small"><b class="h">התחביר</b><code class="i">int.Parse(text)</code> ממירה את המחרוזת <code class="i">"5"</code> למספר <code class="i">5</code>. כותבים אותה סביב <code class="i">Console.ReadLine()</code> ישירות.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ========== DOUBLE.PARSE ========== -->
+<section class="slide">
+  <h2>מספרים ממשיים: <code class="i">double.Parse</code></h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3">
+double w = double.Parse(Console.ReadLine());
+double h = double.Parse(Console.ReadLine());
+Console.WriteLine("Area = " + w * h);
+    </pre></div>
+    <div class="out fragment"><span class="in">4.5</span>
+<span class="in">2</span>
+Area = 9</div>
+  </div>
+  <ul>
+    <li class="fragment"><code class="i">double.Parse</code> מקבלת גם מספרים שלמים (<code class="i">2</code> הפך ל־<code class="i">2.0</code>).</li>
+    <li class="fragment">הנקודה העשרונית בקלט היא <b>נקודה</b>: <code class="i">4.5</code>.</li>
+    <li class="fragment">שימו לב לסדר העדיפויות: <code class="i">"Area = " + w * h</code> קודם הכפל ואחר כך השרשור.</li>
+  </ul>
+</section>
+
+<!-- 14 ========== CONVERT ========== -->
+<section class="slide enrich">
+  <h2>חלופה: המחלקה <code class="i">Convert</code> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int a = Convert.ToInt32(Console.ReadLine());
+double d = Convert.ToDouble(Console.ReadLine());
+Console.WriteLine(a * d);
+    </pre>
+    <div class="out fragment"><span class="in">20</span>
+<span class="in">2.5</span>
+50</div>
+  </div>
+  <table class="cmp">
+    <tr><th>רוצים</th><th>הדרך הראשונה</th><th>החלופה</th></tr>
+    <tr class="fragment"><td>מספר שלם</td><td class="ltr"><code class="i">int.Parse(s)</code></td><td class="ltr"><code class="i">Convert.ToInt32(s)</code></td></tr>
+    <tr class="fragment"><td>מספר ממשי</td><td class="ltr"><code class="i">double.Parse(s)</code></td><td class="ltr"><code class="i">Convert.ToDouble(s)</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">אותה תוצאה בבחינה</b>שתיהן מקובלות. בוחרים אחת ונצמדים אליה.</div>
+</section>
+
+<!-- 15 ========== EXAMPLE: AGE ========== -->
+<section class="slide">
+  <h2>דוגמה 1: הגיל בשנה הבאה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3">
+Console.Write("How old are you? ");
+int age = int.Parse(Console.ReadLine());
+Console.WriteLine($"Next year you will be {age + 1}");
+      </pre>
+    </div>
+    <div class="out fragment">How old are you? <span class="in">16</span>
+Next year you will be 17</div>
+  </div>
+  <div class="callout fragment"><b class="h">התבנית המשולשת לכל תוכנית שקוראת</b>1) הדפיסו שאלה (<code class="i">Write</code>). 2) קראו, המירו ושמרו במשתנה. 3) חשבו והדפיסו את התוצאה.</div>
+</section>
+
+<!-- 16 ========== EXAMPLE: RECTANGLE ========== -->
+<section class="slide">
+  <h2>דוגמה 2: שטח והיקף של מלבן</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4">
+int len = int.Parse(Console.ReadLine());
+int wid = int.Parse(Console.ReadLine());
+Console.WriteLine("Area: " + len * wid);
+Console.WriteLine("Perimeter: " + 2 * (len + wid));
+      </pre>
+    </div>
+    <div class="out fragment"><span class="in">6</span>
+<span class="in">4</span>
+Area: 24
+Perimeter: 20</div>
+  </div>
+  <div class="callout fragment"><b class="h">איפה הסוגריים?</b>ב־<code class="i">2 * (len + wid)</code> הסוגריים גורמים לחיבור להתבצע לפני הכפל. ואילו <code class="i">"Area: " + len * wid</code> לא צריכה סוגריים כי לכפל עדיפות גבוהה יותר משרשור.</div>
+</section>
+
+<!-- 17 ========== EXAMPLE: AVERAGE ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 3: ממוצע של שלושה ציונים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1-3|4|5">
+int g1 = int.Parse(Console.ReadLine());
+int g2 = int.Parse(Console.ReadLine());
+int g3 = int.Parse(Console.ReadLine());
+double avg = (g1 + g2 + g3) / 3.0;
+Console.WriteLine("Average: " + avg);
+      </pre>
+    </div>
+    <div class="out fragment"><span class="in">90</span>
+<span class="in">85</span>
+<span class="in">96</span>
+Average: 90.33333333333333</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">זכרו</b>מחלקים ב־<code class="i">3.0</code> (ולא ב־<code class="i">3</code>) כדי שהשבר לא ייחתך. וסכום הציונים בסוגריים לפני החילוק. ולהדפסה עם שתי ספרות אחרי הנקודה: <code class="i">$"Average: {avg:F2}"</code> נותן <code class="i">90.33</code>.</div>
+</section>
+
+<!-- 18 ========== EXAMPLE: PRICE WITH TAX ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 4: מחיר מוצר כולל מע״מ של 18% <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4-5">
+Console.Write("Price: ");
+double price = double.Parse(Console.ReadLine());
+double tax = price * 0.18;
+double total = price + tax;
+Console.WriteLine($"Tax: {tax}, Total: {total}");
+      </pre>
+    </div>
+    <div class="out fragment">Price: <span class="in">200</span>
+Tax: 36, Total: 236</div>
+  </div>
+  <div class="callout fragment"><b class="h">למה <code class="i">double</code>?</b>מחירים יכולים להכיל שברים (למשל 99.5). ואת האחוז 18% כותבים <code class="i">0.18</code> ולא <code class="i">18 / 100</code> (חילוק שלם = 0!).</div>
+</section>
+
+<!-- 19 ========== EXAMPLE: SECONDS ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 5: המרת שניות לדקות ושניות <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3">
+Console.Write("Seconds: ");
+int sec = int.Parse(Console.ReadLine());
+Console.WriteLine($"{sec / 60} min {sec % 60} sec");
+      </pre>
+    </div>
+    <div class="out fragment">Seconds: <span class="in">745</span>
+12 min 25 sec</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">מהשיעור הקודם</b>הדקות = <code class="i">sec / 60</code> והשניות שנשארו = <code class="i">sec % 60</code>. וכאן שמנו את שני החישובים ישירות בתוך <code class="i">{ }</code>.</div>
+</section>
+
+<!-- 20 ========== EXAMPLE: TWO DIGIT NUMBER ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 6: ספרות של מספר בן שתי ספרות <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2-3|4-6">
+int n = int.Parse(Console.ReadLine());
+int tens = n / 10;
+int units = n % 10;
+Console.WriteLine("Tens: " + tens);
+Console.WriteLine("Units: " + units);
+Console.WriteLine("Sum: " + (tens + units));
+      </pre>
+    </div>
+    <div class="out fragment"><span class="in">47</span>
+Tens: 4
+Units: 7
+Sum: 11</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>הסוגריים ב־<code class="i">"Sum: " + (tens + units)</code> הכרחיים. בלעדיהם התוצאה היא <code class="i">Sum: 47</code> (הדבקת 4 ואז 7).</div>
+</section>
+
+<!-- 21 ========== TRACE WITH INPUT ========== -->
+<section class="slide">
+  <h2>מעקב אחר תוכנית שקוראת: עם טבלת קלט</h2>
+  <p class="small">המשתמש מקליד <code class="i">6</code> ואחר כך <code class="i">4</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code lnum xs">
+int x = int.Parse(Console.ReadLine());
+int y = int.Parse(Console.ReadLine());
+int tmp = x;
+x = y;
+y = tmp;
+Console.WriteLine($"x = {x}, y = {y}");
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>הקלט</th><th>x</th><th>y</th><th>tmp</th></tr>
+      <tr><td>1</td><td>6</td><td class="chg">6</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>4</td><td>6</td><td class="chg">4</td><td>?</td></tr>
+      <tr><td>3</td><td>-</td><td>6</td><td>4</td><td class="chg">6</td></tr>
+      <tr><td>4</td><td>-</td><td class="chg">4</td><td>4</td><td>6</td></tr>
+      <tr><td>5</td><td>-</td><td>4</td><td class="chg">6</td><td>6</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">x = 4, y = 6</div>
+</section>
+
+<!-- 22 ========== NO VALIDATION ========== -->
+<section class="slide enrich">
+  <h2>ומה אם המשתמש הקליד משהו לא צפוי? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int n = int.Parse(Console.ReadLine());
+    </pre>
+    <div class="out fragment">abc
+FormatException: The input string 'abc'
+was not in a correct format.</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שגיאת זמן ריצה</b>אם המשתמש הקליד טקסט במקום מספר, או השאיר ריק, התוכנית נעצרת.</div>
+  <div class="callout ok fragment"><b class="h">הערה לבחינה</b>בשאלות קלט בבחינה 899371 כתוב: <b>״אין צורך לבדוק את תקינות הקלט״</b>. הניחו שהמשתמש תמיד מקליד את הערך הנכון.</div>
+</section>
+
+<!-- 23 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>שגיאות נפוצות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>הבעיה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int a = Console.ReadLine();</code></td><td>מחרוזת בקופסה של מספר: לא עובר הידור</td><td class="ltr"><code class="i">int.Parse(...)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a + b</code> על שתי מחרוזות</td><td>הדבקת 5 ו־7 → 57</td><td>המירו לפני החיבור</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">"Sum: " + a + b</code></td><td>מדביק את a ואחר כך את b</td><td class="ltr"><code class="i">"Sum: " + (a + b)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int.Parse(Console.ReadLine)</code></td><td>שכחו את הסוגריים () אחרי ReadLine</td><td class="ltr"><code class="i">ReadLine()</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int x = int.Parse("2.5")</code></td><td>מספר ממשי לא נקרא כ־int</td><td class="ltr"><code class="i">double.Parse</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">$"Total: a + b"</code></td><td>בלי { } הטקסט מודפס כפי שהוא</td><td class="ltr"><code class="i">$"Total: {a + b}"</code></td></tr>
+  </table>
+</section>
+
+<!-- 24 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p>המשתמש מקליד <code class="i">83</code>. מה מדפיסה התוכנית? (כתבו טבלת מעקב)</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int q = int.Parse(Console.ReadLine());
+int a = q / 10;
+int b = q % 10;
+Console.WriteLine("Sum: " + (a + b));
+Console.WriteLine("Product: " + a * b);
+Console.WriteLine(a - b);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>השורה</th><th>q</th><th>a</th><th>b</th></tr>
+        <tr><td>1</td><td class="chg">83</td><td>?</td><td>?</td></tr>
+        <tr><td>2</td><td>83</td><td class="chg">8</td><td>?</td></tr>
+        <tr><td>3</td><td>83</td><td>8</td><td class="chg">3</td></tr>
+      </table>
+      <div class="out">Sum: 11
+Product: 24
+5</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (מעקב ופלט)</div>
+</section>
+
+<!-- 25 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">כתיבה</span> <span class="lvl l1">קל</span></h2>
+  <p>קראו מחיר פריט (ממשי) ומספר פריטים (שלם) והדפיסו את הסכום, ואחר כך אחרי הנחה של 10%. <span class="small muted">(שאלון 899371, שאלה 3)</span></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        double up = double.Parse(Console.ReadLine());
+        int qty = int.Parse(Console.ReadLine());
+        double sum = up * qty;
+        Console.WriteLine("Total: " + sum);
+        Console.WriteLine("After: " + sum * 0.9);
+    }
+}
+    </pre>
+    <div><div class="out">Total: 102
+After: 91.8</div><div class="small">עבור הקלט 25.5 ואחריו 4.</div></div></div>
+  </details>
+</section>
+
+<!-- 26 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">העשרה</span> <span class="tag">מה היא עושה?</span> <span class="lvl l3">קשה</span></h2>
+  <p>המשתמש מקליד <code class="i">3</code> ואחר כך <code class="i">9</code>. (א) מה הקטע מדפיס? (ב) מה מטרתו?</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int m = int.Parse(Console.ReadLine());
+int k = int.Parse(Console.ReadLine());
+m = m + k;
+k = m - k;
+m = m - k;
+Console.WriteLine(m + " " + k);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>השורה</th><th>m</th><th>k</th></tr>
+        <tr><td>2</td><td>3</td><td class="chg">9</td></tr>
+        <tr><td>3</td><td class="chg">12</td><td>9</td></tr>
+        <tr><td>4</td><td>12</td><td class="chg">3</td></tr>
+        <tr><td>5</td><td class="chg">9</td><td>3</td></tr>
+      </table>
+      <div class="out">9 3</div>
+      <div class="small">המטרה: להחליף את הערכים של <code class="i">m</code> ו־<code class="i">k</code> <b>בלי</b> משתנה עזר.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (מהי מטרת הקוד?)</div>
+</section>
+
+<!-- 27 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">כתיבה</span> <span class="lvl l1">קל</span></h2>
+  <p>קראו שלושה מספרים שלמים והדפיסו סכום וממוצע, כל אחד בשורה עם כותרת.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int a = int.Parse(Console.ReadLine());
+        int b = int.Parse(Console.ReadLine());
+        int c = int.Parse(Console.ReadLine());
+        int sum = a + b + c;
+        Console.WriteLine("Sum: " + sum);
+        Console.WriteLine("Average: " + sum / 3.0);
+    }
+}
+    </pre>
+    <div><div class="out"><span class="in">7</span>
+<span class="in">8</span>
+<span class="in">10</span>
+Sum: 25
+Average: 8.333333333333334</div></div></div>
+  </details>
+</section>
+
+<!-- 27b ========== EXAM 5 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 5 <span class="tag">העשרה</span> <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו תוכנית שקוראת רדיוס של מעגל (<code class="i">double</code>) ומדפיסה את שטחו (השתמשו ב־<code class="i">3.14</code>) עם שתי ספרות אחרי הנקודה.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+Console.Write("Radius: ");
+double r = double.Parse(Console.ReadLine());
+double area = 3.14 * r * r;
+Console.WriteLine($"Area = {area:F2}");
+    </pre>
+    <div><div class="out">Radius: <span class="in">7</span>
+Area = 153.86</div><div class="small">אם השאלה מתירה <code class="i">Math.PI</code> התוצאה עבור אותו רדיוס היא <code class="i">153.94</code>.</div></div></div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, שאלה 3 (קריאה, חישוב והדפסה)</div>
+</section>
+
+<!-- 28 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>בוחן קצר <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q"><code class="i">Console.WriteLine("Total: " + 2 + 3);</code> מה יודפס?</div>
+    <button class="opt ltr">Total: 5</button>
+    <button class="opt ltr">5</button>
+    <button class="opt ltr">Total: 23</button>
+    <div class="why callout ok">הביצוע משמאל: <code class="i">"Total: " + 2</code> היא מחרוזת <code class="i">"Total: 2"</code> ואחר כך מודבק 3. כדי לחשב קודם את החיבור כותבים <code class="i">(2 + 3)</code>.</div>
+  </div>
+</section>
+
+<!-- 29 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">Write</code> מדפיסה ונשארת באותה שורה · <code class="i">WriteLine</code> מדפיסה ויורדת שורה. תווים מיוחדים: <code class="i">\n \t \" \\</code></li>
+    <li>שרשור עם <code class="i">+</code> מתבצע משמאל; אם מופיעה מחרוזת, כל מה שאחריה הופך למחרוזת. השתמשו בסוגריים, או ב־<code class="i">$"...{ }..."</code></li>
+    <li><code class="i">Console.ReadLine()</code> מחזירה <b>מחרוזת</b>. ממירים באמצעות <code class="i">int.Parse</code> או <code class="i">double.Parse</code> (או <code class="i">Convert.ToInt32</code> / <code class="i">ToDouble</code>).</li>
+    <li>תוכנית קריאה: שאלו ← קראו והמירו ← חשבו ← הדפיסו. התוכנית לא מדפיסה את מה שהמשתמש הקליד.</li>
+    <li>שתי ספרות אחרי הנקודה: <code class="i">$"{x:F2}"</code> (להצגה) או <code class="i">Math.Round(x, 2)</code> (ערך מעוגל).</li>
+    <li>בבחינה: אין צורך לבדוק את תקינות הקלט.</li>
+  </ul>
+</section>
+
+<!-- 30 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> כתבו תוכנית ששואלת מה שמכם וגילכם ואז מדפיסה: <code class="i">Hello Sara, you are 16</code> (פעם אחת בשרשור עם <code class="i">+</code> ופעם עם <code class="i">$</code>).</li>
+    <li><span class="lvl l1">קל</span> כתבו תוכנית שקוראת רדיוס של מעגל (<code class="i">double</code>) ומדפיסה את היקפו ושטחו (השתמשו ב־<code class="i">3.14</code>).</li>
+    <li><span class="lvl l1">קל</span> קראו שני מספרים שלמים והדפיסו: סכומם, ההפרש, המכפלה, המנה והשארית.</li>
+    <li><span class="lvl l2">בינוני</span> קראו טמפרטורה במעלות צלזיוס והדפיסו פרנהייט <code class="i">C * 9 / 5 + 32</code> כמספר ממשי עם ספרה אחת אחרי הנקודה (<code class="i">F1</code>).</li>
+    <li><span class="lvl l2">בינוני</span> קראו מספר בן שלוש ספרות והדפיסו את שלוש ספרותיו, כל ספרה בשורה.</li>
+    <li><span class="lvl l2">בינוני</span> קראו מספר דקות והדפיסו אותו בצורת שעות ודקות.</li>
+    <li><span class="lvl l3">קשה</span> הדפיסו באמצעות <code class="i">WriteLine</code> אחת (השתמשו ב־<code class="i">\n</code> וב־<code class="i">\t</code>) טבלה של שתי שורות ושתי עמודות: שם וגיל.</li>
+  </ol>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS 1 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1): ברכה ומעגל</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 1: הברכה</summary>
+      <pre class="code xxs">
+Console.Write("Name: ");
+string name = Console.ReadLine();
+Console.Write("Age: ");
+int age = int.Parse(Console.ReadLine());
+Console.WriteLine("Hello " + name + ", you are " + age);
+Console.WriteLine($"Hello {name}, you are {age}");
+      </pre>
+      <div class="out">Hello Sara, you are 16
+Hello Sara, you are 16</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">קל</span> 2: המעגל (r = 7)</summary>
+      <pre class="code xxs">
+double r = double.Parse(Console.ReadLine());
+Console.WriteLine($"Perimeter: {2 * 3.14 * r:F2}");
+Console.WriteLine($"Area: {3.14 * r * r:F2}");
+      </pre>
+      <div class="out">Perimeter: 43.96
+Area: 153.86</div>
+    </details>
+  </div>
+</section>
+
+<!-- 34 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2): שני מספרים וטמפרטורה</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 3: שני המספרים (17 ו־5)</summary>
+      <pre class="code xxs">
+Console.WriteLine($"Sum: {a + b}");
+Console.WriteLine($"Diff: {a - b}");
+Console.WriteLine($"Prod: {a * b}");
+Console.WriteLine($"Div: {a / b}, Mod: {a % b}");
+      </pre>
+      <div class="out">Sum: 22
+Diff: 12
+Prod: 85
+Div: 3, Mod: 2</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 4: פרנהייט (36.6)</summary>
+      <pre class="code xxs">
+double c = double.Parse(Console.ReadLine());
+Console.WriteLine($"{c * 9 / 5 + 32:F1}");
+      </pre>
+      <div class="out">97.9</div>
+    </details>
+  </div>
+</section>
+
+<!-- 35 ========== HOMEWORK SOLUTIONS 3 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3): ספרות, דקות וטבלה</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 5: המספר 385</summary>
+      <pre class="code xxs">
+int n = int.Parse(Console.ReadLine());
+Console.WriteLine(n / 100);
+Console.WriteLine(n / 10 % 10);
+Console.WriteLine(n % 10);
+      </pre>
+      <p class="small">מדפיס בשלוש שורות: <code class="i">3</code> ואחר כך <code class="i">8</code> ואחר כך <code class="i">5</code></p>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 6: הדקות (135)</summary>
+      <pre class="code xxs">
+int m = int.Parse(Console.ReadLine());
+Console.WriteLine($"{m / 60} h {m % 60} min");
+      </pre>
+      <p class="small">מדפיס: <code class="i">2 h 15 min</code></p>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l3">קשה</span> 7 ★: טבלה</summary>
+      <pre class="code xxs">
+Console.WriteLine("Name:\tSara\nAge:\t16");
+      </pre>
+      <div class="out">Name:	Sara
+Age:	16</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

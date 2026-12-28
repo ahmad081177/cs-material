@@ -155,3 +155,27 @@ More terms settled in the pilot (B01): إثراء→העשרה · خطأ→שג�
 A solution-slide title may be «פתרון …» or «פתרונות …» (e.g. «פתרון שיעורי הבית»).
 
 If a term is missing, choose the Israeli Bagrut / CS-teacher wording, keep it consistent within the page, and list it in your report.
+
+## STATUS / how to continue on another machine (written 2026-12-28)
+
+Work was paused deliberately. Everything is in git: `git pull` and continue.
+
+Setup on a new machine: Python 3 and Node; `cd tools && npm install` (only needed for `check_lessons.mjs`; Chromium for Playwright must exist,
+the script finds it under `%LOCALAPPDATA%\ms-playwright`; otherwise `npx playwright-core install chromium`). Local preview:
+`python -m http.server 8000 --directory site` (language button works on http://, `?lang=he` forces Hebrew).
+
+Done: language switch + infrastructure, `index.html`, B01 and the lessons listed as `[x]` in `PROGRESS.md`. Partially translated pages keep their
+finished segments in `tm/` (nothing is lost; `status` shows `d/n segments`). Pages not 100% translated are simply not built into `site/he/`,
+and the language button then points to the Hebrew home instead.
+
+To continue:
+1. `python tools/he/hei18n.py status --next 12` — see the next pending pages (`PROGRESS.md` is rewritten).
+2. Translate them. Either yourself/one Claude session following "Workflow for one page" above, or in parallel: give each Claude agent
+   the prompt in `AGENT_BRIEF.md` + 3–6 pages (≈90K Arabic chars per agent worked well; 6 agents in parallel was fine).
+   Suggested order: finish `lessons/basics` -> `lessons/ds` -> `homework/` (small, repetitive; shared strings are pre-filled from the TM) -> `mock/` -> `teacher.html`.
+3. `python tools/he/hei18n.py build --all && python tools/he/hei18n.py verify --all`, then
+   `node tools/check_lessons.mjs --all-he` (slides overflowing identically in the Arabic page are pre-existing; ignore them).
+4. `python tools/he/hei18n.py status`, commit (`i18n/he/tm`, `i18n/he/PROGRESS.md`, `site/he`, `site/assets/manifest.he.js`, `site/assets/langmap.js`), push.
+
+If you edit an Arabic page later: run `status`; changed text shows up as pending segments for that page only; re-translate those and `build`.
+Known cosmetic: slides that already overflow in Arabic (see check output) overflow the same way in Hebrew.

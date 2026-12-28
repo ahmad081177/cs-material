@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מערך ספירה (מערך האינדקסים)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="18">
+<meta name="lesson:id" content="B18">
+<meta name="lesson:unit" content="basics-6">
+<meta name="lesson:summary" content="מערך שבו האינדקס הוא הערך: ספירת ציונים, ספרות ואותיות, הנפוץ ביותר, החסר והכפול, תמורה (permutation).">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מערך ספירה</h1>
+  <div class="sub">מערך ש<b>אינדקס</b> שלו הוא <b>ערך</b> ממערך אחר</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B18</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>כמה תלמידים קיבלו 90? וכמה 75? וכמה 100?</h2>
+  <div data-array="90,75,90,100,75,90,60,100,75,90" data-name="grades"></div>
+  <p class="fragment">בדרך שאנחנו מכירים: לכל ציון אפשרי כותבים לולאת <code class="i">for</code> שסופרת את הופעותיו. הציונים מ־0 עד 100: <b>101 לולאות</b>, או 101 מונים!</p>
+  <div class="callout ok fragment"><b class="h">רעיון חכם</b>יוצרים מערך של 101 תאים: התא <code class="i">90</code> סופר את אלה שקיבלו 90, והתא <code class="i">75</code> סופר את אלה שקיבלו 75... ועוברים על הציונים <b>פעם אחת</b> בלבד!</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">להסביר את הרעיון של <b>מערך ספירה</b>: האינדקס שלו מייצג ערך, והתא סופר כמה פעמים הופיע הערך הזה.</li>
+    <li class="fragment">לבנות מערך ספירה בצורה <code class="i">cnt[value]++</code> ולקבוע את גודלו הנכון.</li>
+    <li class="fragment">לספור ציונים, ספרות ואותיות של טקסט (<code class="i">c - 'a'</code>).</li>
+    <li class="fragment">למצוא את הערך הנפוץ ביותר, את הערכים החסרים והכפולים, ולבדוק ששני מערכים מורכבים מאותם ערכים.</li>
+    <li class="fragment">לעקוב אחר מערך ספירה בטבלה, ולכתוב פעולה בסגנון הבחינה.</li>
+  </ul>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== IDEA ========== -->
+<section class="slide">
+  <h2>הרעיון: האינדקס = הערך</h2>
+  <p class="small">המספרים במערך <code class="i">d</code> הם בין 0 ל־4. יוצרים מערך <code class="i">cnt</code> של 5 תאים: התא <code class="i">k</code> סופר כמה פעמים הופיע המספר <code class="i">k</code> ב־<code class="i">d</code>.</p>
+  <div data-array="3,1,3,3,0" data-name="d"></div>
+  <div data-array="1,1,0,3,0" data-name="cnt" data-hl="3" data-tags="0:«0»,1:«1»,2:«2»,3:«3»,4:«4»" class="fragment"></div>
+  <p class="fragment small">המספר 3 הופיע שלוש פעמים ← <code class="i">cnt[3] = 3</code>. והמספר 2 לא הופיע ← <code class="i">cnt[2] = 0</code>.</p>
+  <div class="callout fragment"><b class="h">אינדקס ב־<code class="i">cnt</code> = ערך ב־<code class="i">d</code></b>קוראים ל־<code class="i">cnt</code> «מערך ספירה» (<span class="term">מערך אינדקסים<span class="en">index array</span></span>).</div>
+</section>
+
+<!-- 5 ========== HOW TO BUILD ========== -->
+<section class="slide">
+  <h2>איך בונים אותו? שורה אחת בתוך לולאה</h2>
+  <pre class="code" data-walk="1|2|3-4|5" data-caps="המקור: מספרים בין 0 ל־4|מערך הספירה: כל התאים 0 בהתחלה|לכל איבר ב־d: ניגשים לתא שהאינדקס שלו d[i]|ומגדילים אותו ב־1">
+int[] d = {3, 1, 3, 3, 0};
+int[] cnt = new int[5];
+for (int i = 0; i &lt; d.Length; i++)
+{
+    cnt[d[i]]++;
+}
+  </pre>
+  <div class="callout ok fragment"><b class="h">תבנית «מערך ספירה»</b><code class="i">cnt[ d[i] ]++</code>: הערך <code class="i">d[i]</code> הפך ל<b>אינדקס</b> ב־<code class="i">cnt</code>. שננו את השורה הזאת: היא לב השיעור.</div>
+</section>
+
+<!-- 6 ========== TRACE ========== -->
+<section class="slide">
+  <h2>מעקב: איך מערך הספירה מתפתח?</h2>
+  <div class="cols">
+    <div>
+      <div data-array="3,1,3,3,0" data-name="d"></div>
+      <div class="callout small fragment">בכל סבב: תא אחד ב־<code class="i">cnt</code> גדל באחד. הסכום הסופי של כל התאים ב־<code class="i">cnt</code> = <code class="i">d.Length</code> = 5.</div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>d[i]</th><th>cnt אחרי הסבב</th></tr>
+      <tr><td>–</td><td>–</td><td>0 0 0 0 0</td></tr>
+      <tr><td>0</td><td>3</td><td class="chg">0 0 0 1 0</td></tr>
+      <tr><td>1</td><td>1</td><td class="chg">0 1 0 1 0</td></tr>
+      <tr><td>2</td><td>3</td><td class="chg">0 1 0 2 0</td></tr>
+      <tr><td>3</td><td>3</td><td class="chg">0 1 0 3 0</td></tr>
+      <tr><td>4</td><td>0</td><td class="chg">1 1 0 3 0</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 7 ========== SIZE ========== -->
+<section class="slide">
+  <h2>מה גודל מערך הספירה?</h2>
+  <table class="cmp">
+    <tr><th>ערכים אפשריים</th><th>הגודל</th><th>למה?</th></tr>
+    <tr class="fragment"><td>0 … 4</td><td class="ltr"><code class="i">new int[5]</code></td><td>הערך הגדול ביותר 4 ← צריך אינדקס 4 ← גודל = <b>הערך הגדול ביותר + 1</b></td></tr>
+    <tr class="fragment"><td>ציונים 0 … 100</td><td class="ltr"><code class="i">new int[101]</code></td><td>הערך הגדול ביותר 100</td></tr>
+    <tr class="fragment"><td>ספרות של מספר 0 … 9</td><td class="ltr"><code class="i">new int[10]</code></td><td>הספרה הגדולה ביותר 9</td></tr>
+    <tr class="fragment"><td>אותיות <code class="i">'a' … 'z'</code></td><td class="ltr"><code class="i">new int[26]</code></td><td>26 אותיות</td></tr>
+  </table>
+  <div class="callout bad fragment"><b class="h">אם מופיע ערך גדול מהמותר</b>כמו הציון 105 עם <code class="i">new int[101]</code>: <code class="i">cnt[105]++</code> גורם ל־<code class="i">IndexOutOfRangeException</code>. את הגודל קובע <b>טווח הערכים</b> ולא מספרם.</div>
+</section>
+
+<!-- 8 ========== TWO LOOPS ========== -->
+<section class="slide">
+  <h2>שתי לולאות שונות: שימו לב על איזה מערך עוברים!</h2>
+  <div class="cols">
+    <div class="callout"><b class="h">לולאה 1: על הנתונים</b><code class="i">for (i = 0; i &lt; d.Length; i++)</code><br>האינדקס <code class="i">i</code> הוא מספר ה<b>תלמיד</b> (מיקום ב־<code class="i">d</code>).<br>קוראים <code class="i">d[i]</code> ומגדילים <code class="i">cnt[d[i]]</code>.</div>
+    <div class="callout warn fragment"><b class="h">לולאה 2: על הספירה</b><code class="i">for (v = 0; v &lt; cnt.Length; v++)</code><br>המשתנה <code class="i">v</code> הוא ה<b>ערך</b> עצמו (ציון, ספרה...).<br>קוראים <code class="i">cnt[v]</code> = מספר הופעות <code class="i">v</code>.</div>
+  </div>
+  <pre class="code sm fragment">
+for (int v = 0; v &lt; cnt.Length; v++)
+    if (cnt[v] &gt; 0)
+        Console.WriteLine(v + " appears " + cnt[v] + " times");
+  </pre>
+  <p class="small fragment">השם <code class="i">v</code> במקום <code class="i">i</code> עוזר לזכור שזה «ערך» ולא «מיקום».</p>
+</section>
+
+<!-- 9 ========== GRADES PROGRAM ========== -->
+<section class="slide">
+  <h2>דוגמה 1: התפלגות הציונים</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static int[] CountGrades(int[] grades)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; grades.Length; i++)
+        cnt[grades[i]]++;
+    return cnt;
+}
+// in Main:
+int[] g = {90, 75, 90, 100, 75, 90, 60, 100, 75, 90};
+int[] cg = CountGrades(g);
+for (int v = 0; v &lt; cg.Length; v++)
+    if (cg[v] &gt; 0)
+        Console.WriteLine(v + ": " + cg[v]);
+    </pre>
+    <div>
+      <div class="out fragment">60: 1
+75: 3
+90: 4
+100: 2</div>
+      <p class="small fragment">מערך של 101 תאים, רובם 0. מדפיסים רק את הציונים שהופיעו (התנאי <code class="i">cnt[v] &gt; 0</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== DIGITS ========== -->
+<section class="slide">
+  <h2>דוגמה 2: ספירת הספרות של מספר</h2>
+  <p class="small">כמה פעמים מופיעה כל ספרה במספר <code class="i">1233421</code>? משתמשים בחילוץ הספרות שלמדנו (<code class="i">% 10</code> ו־<code class="i">/ 10</code>).</p>
+  <div class="cols">
+    <div>
+    <pre class="code xs">
+static int[] DigitCounts(int n)
+{
+    int[] cnt = new int[10];
+    while (n &gt; 0)
+    {
+        cnt[n % 10]++;
+        n /= 10;
+    }
+    return cnt;
+}
+    </pre>
+    <div class="small">התוצאה <code class="i">cnt</code> (האינדקס = הספרה):</div>
+    <div data-array="0,2,2,2,1,0,0,0,0,0" data-name="cnt" data-size="sm"></div>
+    </div>
+    <div>
+    <table class="trace">
+      <tr><th>n</th><th>n % 10</th><th>cnt[n%10]</th></tr>
+      <tr><td>1233421</td><td>1</td><td class="chg">1</td></tr>
+      <tr><td>123342</td><td>2</td><td class="chg">1</td></tr>
+      <tr><td>12334</td><td>4</td><td class="chg">1</td></tr>
+      <tr><td>1233</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>123</td><td>3</td><td class="chg">2</td></tr>
+      <tr><td>12</td><td>2</td><td class="chg">2</td></tr>
+      <tr><td>1</td><td>1</td><td class="chg">2</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ========== DIGITS RESULT ========== -->
+<section class="slide">
+  <h2>תוצאת ספירת הספרות</h2>
+  <div data-array="0,2,2,2,1,0,0,0,0,0" data-name="cnt" data-hl="1,2,3,4"></div>
+  <ul>
+    <li class="fragment">הספרה 1 הופיעה פעמיים, 2 פעמיים, 3 פעמיים, 4 פעם אחת, והשאר לא הופיעו.</li>
+    <li class="fragment">סכום התאים = 7 = מספר הספרות במספר. תמיד: <b>סכום מערך הספירה = מספר האיברים במקור</b>.</li>
+    <li class="fragment">שאלות אפשריות: «האם במספר יש ספרה כפולה?» ← האם יש תא <code class="i">&gt; 1</code>? «כמה ספרות שונות?» ← כמה תאים <code class="i">&gt; 0</code>? (כאן 4).</li>
+  </ul>
+</section>
+
+<!-- 12 ========== LETTERS: idea ========== -->
+<section class="slide">
+  <h2>דוגמה 3: תדירות אותיות של טקסט: <span class="en">c - 'a'</span></h2>
+  <p>אות אינה מספר, אבל היא מומרת למספר (הקוד שלה). וההפרש בין שתי אותיות הוא מספר שלם:</p>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Console.WriteLine('d' - 'a');
+Console.WriteLine((char)('a' + 3));
+      </pre>
+      <div class="out fragment">3
+d</div>
+    </div>
+    <table class="cmp ltr">
+      <tr><td>letter</td><td><code class="i">'a'</code></td><td><code class="i">'b'</code></td><td><code class="i">'c'</code></td><td><code class="i">'d'</code></td><td>…</td><td><code class="i">'z'</code></td></tr>
+      <tr><td>index</td><td>0</td><td>1</td><td>2</td><td>3</td><td>…</td><td>25</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">אות ← אינדקס</b><code class="i">c - 'a'</code> נותן 0 לאות <code class="i">'a'</code> ו־1 ל־<code class="i">'b'</code> ... ו־25 ל־<code class="i">'z'</code>. ולהפך: <code class="i">(char)('a' + i)</code> מחזיר את האות.</div>
+</section>
+
+<!-- 13 ========== LETTERS: code ========== -->
+<section class="slide">
+  <h2>תדירות אותיות ב־<span class="en">"banana"</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="1-2|3-4|5-7" data-caps="הטקסט (משיעור המחרוזות) ו־26 תאים: אחד לכל אות|לכל אות בטקסט: ממירים לאינדקס ומגדילים את התא שלה|עוברים על התאים ומדפיסים את האותיות שהופיעו">
+string word = "banana";
+int[] f = new int[26];
+for (int i = 0; i &lt; word.Length; i++)
+    f[word[i] - 'a']++;
+for (int i = 0; i &lt; 26; i++)
+    if (f[i] &gt; 0)
+        Console.WriteLine((char)('a' + i) + ": " + f[i]);
+      </pre>
+    </div>
+    <div>
+      <div class="out fragment">a: 3
+b: 1
+n: 2</div>
+    </div>
+  </div>
+  <div data-array="3,1,0,0,0,0,0,0,0,0,0,0,0,2" data-name="f" data-tags="0:a,1:b,13:n" data-hl="0,1,13" class="fragment"></div>
+  <div class="callout warn fragment"><b class="h">תנאי</b>רק אותיות אנגליות קטנות. אות גדולה או רווח נותנים אינדקס מחוץ ל־0..25 ושגיאת זמן ריצה.</div>
+</section>
+
+<!-- 13b ========== LETTERS: ToLower ========== -->
+<section class="slide enrich">
+  <h2>אותיות גדולות וקטנות? משתמשים ב־<span class="en">ToLower</span> <span class="tag">העשרה</span></h2>
+  <p class="small">ב־<code class="i">"Banana Bread!"</code> יש שתי אותיות גדולות, רווח וסימן קריאה. ממירים לאותיות קטנות (B05) ומתעלמים ממה שאינו בין <code class="i">'a'</code> ל־<code class="i">'z'</code>.</p>
+  <div class="cols">
+    <pre class="code xs" data-walk="1-2|3|4-6|7-9" data-caps="הטקסט והמרתו לאותיות קטנות|26 תאים לאותיות|סופרים רק מה שהוא אות בין a ל־z|מדפיסים את האותיות שהופיעו">
+string text = "Banana Bread!";
+string t = text.ToLower();
+int[] f = new int[26];
+for (int i = 0; i &lt; t.Length; i++)
+    if (t[i] &gt;= 'a' &amp;&amp; t[i] &lt;= 'z')
+        f[t[i] - 'a']++;
+for (int i = 0; i &lt; 26; i++)
+    if (f[i] &gt; 0)
+        Console.WriteLine((char)('a' + i) + ": " + f[i]);
+    </pre>
+    <div>
+      <div class="out fragment">a: 4
+b: 2
+d: 1
+e: 1
+n: 2
+r: 1</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">בלי <code class="i">ToLower</code> ובלי התנאי</b>האות <code class="i">'B'</code> נותנת אינדקס <code class="i">'B' - 'a' = -31</code>, והרווח ו־<code class="i">!</code> גם: <code class="i">IndexOutOfRangeException</code> (ניסינו).</div>
+</section>
+
+<!-- 14 ========== MODE ========== -->
+<section class="slide">
+  <h2>הנפוץ ביותר (השכיח): האינדקס הוא התשובה!</h2>
+  <p>במערך <code class="i">cnt</code> מחפשים את <b>אינדקס המקסימום</b> (זכרו את <code class="i">IndexOfMax</code> מהשיעור הקודם). והאינדקס הוא הערך המבוקש.</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static int Mode(int[] arr)  // values 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int best = 0;
+    for (int v = 1; v &lt; cnt.Length; v++)
+    {
+        if (cnt[v] &gt; cnt[best])
+            best = v;
+    }
+    return best;
+}
+    </pre>
+    <div>
+      <div data-array="4,7,4,4,9,7" data-name="arr"></div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-name="cnt" data-hl="4" class="fragment"></div>
+      <div class="small fragment">התא הגדול ביותר ב־<code class="i">cnt</code> הוא <code class="i">cnt[4] = 3</code> ← <code class="i">Mode(arr) = 4</code>. ולא 3!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== MODE: TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר חיפוש המקסימום ב־<span class="en">cnt</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-name="cnt"></div>
+      <div class="callout warn fragment"><b class="h">שגיאה נפוצה</b>החזרת <code class="i">cnt[best]</code> (מספר הפעמים = 3) במקום <code class="i">best</code> (הערך = 4). קראו את השאלה: האם היא מבקשת את «הערך» או את «מספר הופעותיו»?</div>
+    </div>
+    <table class="trace xs">
+      <tr><th>v</th><th>cnt[v]</th><th>cnt[v] &gt; cnt[best]</th><th>best</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>3</td><td>0</td><td>false</td><td>0</td></tr>
+      <tr><td>4</td><td>3</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>6</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>7</td><td>2</td><td>false</td><td>4</td></tr>
+      <tr><td>8</td><td>0</td><td>false</td><td>4</td></tr>
+      <tr><td>9</td><td>1</td><td>false</td><td>4</td></tr>
+    </table>
+  </div>
+  </section>
+
+<!-- 16 ========== MODE: ALL ========== -->
+<section class="slide enrich">
+  <h2>אם כמה ערכים שווים? מדפיסים את כולם <span class="tag">העשרה</span></h2>
+  <p class="small">«הדפיסו כל ציון שמופיע מספר מרבי של פעמים.» צריך מעבר שני: קודם מוצאים את הספירה הגדולה ביותר, ואז מדפיסים כל ערך שהספירה שלו שווה לה.</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static void PrintMostFrequent(int[] grades)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; grades.Length; i++)
+        cnt[grades[i]]++;
+    int max = 0;
+    for (int v = 0; v &lt; cnt.Length; v++)
+        if (cnt[v] &gt; max)
+            max = cnt[v];
+    for (int v = 0; v &lt; cnt.Length; v++)
+        if (cnt[v] == max)
+            Console.WriteLine("grade " + v + " appears " + max + " times");
+}
+    </pre>
+    <div>
+      <div class="small">עבור <code class="i">{80, 70, 80, 70, 90}</code>:</div>
+      <div class="out fragment">grade 70 appears 2 times
+grade 80 appears 2 times</div>
+      <div class="small fragment">הספירה הגדולה ביותר היא 2, והיא חוזרת ב־70 וב־80. (שלוש לולאות: ספירה, הספירה הגדולה ביותר, הדפסה.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ========== MISSING / DUP ========== -->
+<section class="slide">
+  <h2>דוגמה 4: החסר והכפול</h2>
+  <p class="small">במערך <code class="i">md</code> יש מספרים מ־1 עד 6. איזה מספר חסר? ואיזה מספר חוזר?</p>
+  <div class="cols wide-l">
+    <div>
+      <div data-array="2,5,3,2,6,5" data-name="md"></div>
+      <div data-array="0,0,2,1,0,2,1" data-name="cnt" data-tags="0:unused,1:«1»,2:«2»,3:«3»,4:«4»,5:«5»,6:«6»" data-hl="1,4" class="fragment"></div>
+      <div class="out fragment">1 missing
+2 duplicated
+4 missing
+5 duplicated</div>
+    </div>
+    <pre class="code xs fragment">
+int[] cnt = new int[7];
+for (int i = 0; i &lt; md.Length; i++)
+    cnt[md[i]]++;
+for (int v = 1; v &lt;= 6; v++)
+{
+    if (cnt[v] == 0)
+        Console.WriteLine(v + " missing");
+    if (cnt[v] &gt; 1)
+        Console.WriteLine(v + " duplicated");
+}
+    </pre>
+  </div>
+</section>
+
+<!-- 18 ========== PERMUTATION ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 5: האם לשני מערכים אותם איברים? <span class="tag">העשרה</span></h2>
+  <p class="small">שני מערכים <code class="i">a</code> ו־<code class="i">b</code> (ערכיהם 0..9) הם «תמורה» זה של זה אם יש בהם אותם איברים באותה שכיחות, בכל סדר.</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsPermutation(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+        return false;
+    int[] ca = new int[10];
+    int[] cb = new int[10];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        ca[a[i]]++;
+        cb[b[i]]++;
+    }
+    for (int v = 0; v &lt; 10; v++)
+        if (ca[v] != cb[v])
+            return false;
+    return true;
+}
+    </pre>
+    <div>
+      <div class="small ltr"><code class="i">{1,2,3,2}</code> , <code class="i">{2,3,2,1}</code> → True</div>
+      <div class="small fragment ltr"><code class="i">{1,2,3,2}</code> , <code class="i">{1,2,3,3}</code> → False</div>
+      <div class="callout ok fragment"><b class="h">יתרון</b>לא צריך למיין את שני המערכים: משווים את שני מערכי הספירה תא אחרי תא.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18b ========== DISTINCT COUNT ========== -->
+<section class="slide">
+  <h2>הסרת כפילויות באמצעות מערך ספירה <span class="en">Distinct</span> <span class="tag">מתקדם</span></h2>
+  <p class="small">בשיעור הקודם פתרנו את <code class="i">Distinct</code> בשתי לולאות (זמן ריבועי). אם הערכים הם מספרים בין 0 ל־9, מערך הספירה פותר זאת <b>בשני מעברים בלבד</b>.</p>
+  <div class="cols wide-r">
+    <pre class="code xxs" data-walk="3-5|6-8|9-13" data-caps="סופרים את ההופעות של כל ערך|סופרים כמה ערכים שונים יש (כמה תאים ב־cnt אינם 0)|בונים res בגודל הנכון וכותבים בו כל אינדקס שהופיע">
+static int[] Distinct(int[] arr)   // values 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int size = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0) size++;
+    int[] res = new int[size];
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0)
+        { res[k] = v; k++; }
+    return res;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">arr = {4,7,4,4,9,7,0}</code></div>
+      <div data-array="1,0,0,0,3,0,0,2,0,1" data-name="cnt" data-hl="0,4,7,9" class="fragment"></div>
+      <div class="out fragment">0 4 7 9</div>
+      <div class="small fragment">הפלט <b>מסודר בסדר עולה</b> אוטומטית. מספר הצעדים בערך <code class="i">n + 10</code>, לא <code class="i">n × n</code>: מהיר בהרבה, אבל גודל <code class="i">cnt</code> תלוי בטווח הערכים.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18c ========== DISTINCT PRACTICE ========== -->
+<section class="slide">
+  <h2>תרגילים: באותו רעיון (ערכים מ־0 עד 9) <span class="tag">מתקדם</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">1) <code class="i">PrintOnlyOnce(arr)</code>: הדפיסו את הערכים שמופיעים <b>פעם אחת בלבד</b>. 2) <code class="i">HasDuplicates(arr)</code>: האם במערך יש ערך כפול? (עצרו מיד כשמצאתם).</p>
+  <div class="cols">
+    <details class="sol"><summary>1: PrintOnlyOnce</summary>
+      <pre class="code xxs">
+static void PrintOnlyOnce(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] == 1)
+            Console.WriteLine(v);
+}
+      </pre>
+      <p class="small"><code class="i">{4,7,4,4,9,7,0}</code> ← מודפס <code class="i">0</code> ואז <code class="i">9</code></p>
+    </details>
+    <details class="sol"><summary>2: HasDuplicates</summary>
+      <pre class="code xxs">
+static bool HasDuplicates(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        cnt[arr[i]]++;
+        if (cnt[arr[i]] &gt; 1) return true;
+    }
+    return false;
+}
+      </pre>
+      <p class="small"><code class="i">HasDuplicates({3,1,2})</code> ← <code class="i">False</code></p>
+    </details>
+  </div>
+</section>
+
+<!-- 19 ========== OFFSET ========== -->
+<section class="slide">
+  <h2>אם הערכים לא מתחילים מ־0: הסטה</h2>
+  <p class="small">גילאים בין 10 ל־15. לא רוצים 16 תאים שחציים ריקים: מפחיתים את הערך הקטן ביותר.</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] ages = {12, 15, 12, 14, 15, 15};
+int[] cnt = new int[6];   // 10..15
+for (int i = 0; i &lt; ages.Length; i++)
+    cnt[ages[i] - 10]++;
+    </pre>
+    <div>
+      <div data-array="0,0,2,0,1,3" data-name="cnt" data-tags="0:10,1:11,2:12,3:13,4:14,5:15" data-hl="2,4,5"></div>
+      <div class="small fragment">התא <code class="i">k</code> מתאים לגיל <code class="i">k + 10</code>. ולכן ההדפסה: <code class="i">Console.WriteLine((v + 10) + ": " + cnt[v])</code>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הגודל</b>הגדול - הקטן + 1 = 15 - 10 + 1 = 6. וזכרו שערכים שליליים תמיד צריכים הסטה.</div>
+</section>
+
+<!-- 20 ========== COUNTING SORT ========== -->
+<section class="slide">
+  <h2>מיון באמצעות ספירה <span class="tag">מתקדם</span></h2>
+  <p class="small">רעיון: אחרי הספירה יודעים כמה פעמים מופיע כל ערך, ולכן כותבים אותם לפי הסדר מהקטן לגדול. (את המיון הרגיל נלמד בשיעור הבא.)</p>
+  <div class="cols">
+    <pre class="code xxs">
+static int[] CountingSort(int[] arr)  // 0..9
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int[] res = new int[arr.Length];
+    int k = 0;
+    for (int v = 0; v &lt; cnt.Length; v++)
+    {
+        for (int j = 0; j &lt; cnt[v]; j++)
+        {
+            res[k] = v;
+            k++;
+        }
+    }
+    return res;
+}
+    </pre>
+    <div>
+      <div data-array="3,1,3,0,2,1,3" data-name="arr"></div>
+      <div data-array="1,2,1,3" data-name="cnt[0..3]" class="fragment"></div>
+      <div data-array="0,1,1,2,3,3,3" data-name="res" class="fragment" data-hl="0,1,2,3,4,5,6"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 20b ========== HISTOGRAM ========== -->
+<section class="slide enrich">
+  <h2><span class="tag">העשרה</span> דוגמה 6: תרשים עמודות בכוכביות <code class="i">(histogram)</code></h2>
+  <p class="small">ציוני חידון קצר בין 0 ל־3: <code class="i">{3, 1, 3, 0, 2, 3, 1}</code>. מדפיסים לכל ציון שורה עם מספר כוכביות השווה למספר התלמידים.</p>
+  <div class="cols">
+    <pre class="code xs">
+int[] h = new int[4];
+for (int i = 0; i &lt; sc.Length; i++)
+    h[sc[i]]++;
+for (int v = 0; v &lt; h.Length; v++)
+{
+    Console.Write(v + ": ");
+    for (int j = 0; j &lt; h[v]; j++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+    </pre>
+    <div>
+      <div data-array="1,2,1,3" data-name="h" class="fragment"></div>
+      <div class="out fragment">0: *
+1: **
+2: *
+3: ***</div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">לולאה בתוך לולאה</b>החיצונית על ה<b>ערכים</b> <code class="i">v</code>, והפנימית חוזרת על ההדפסה <code class="i">h[v]</code> פעמים (כפי שלמדנו ב־B16).</div>
+</section>
+
+<!-- 20c ========== DICE ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 7: הטלת קובייה 60 פעמים <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+Random rnd = new Random(5);
+int[] d = new int[7];     // 1..6
+for (int i = 0; i &lt; 60; i++)
+    d[rnd.Next(1, 7)]++;
+for (int v = 1; v &lt;= 6; v++)
+    Console.WriteLine(v + ": " + d[v]);
+    </pre>
+    <div>
+      <div class="out fragment">1: 12
+2: 12
+3: 10
+4: 6
+5: 8
+6: 12</div>
+      <div class="small fragment">סכום התאים = 60 תמיד. (המספרים הם תוצאת הזרע 5; עם זרע אחר הם משתנים.)</div>
+    </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">קישרנו שני שיעורים</b>המספרים <code class="i">Random</code> (B06) הם ה«ערכים», ומערך הספירה נותן לנו את התפלגותם. הגודל 7 כי הערך הגדול הוא 6 (התא 0 לא בשימוש).</div>
+</section>
+
+<!-- 21 ========== MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות במערך ספירה</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>הנכון</th></tr>
+    <tr class="fragment"><td>גודל <code class="i">new int[100]</code> לציונים 0..100</td><td>הערך הגדול ביותר + 1 = <code class="i">101</code></td></tr>
+    <tr class="fragment"><td>שוכחים שהלולאה השנייה עוברת על <code class="i">cnt</code> ולא על המקור</td><td>המשתנה <code class="i">v</code> הוא ערך, ו־<code class="i">cnt.Length</code> הוא האיבר</td></tr>
+    <tr class="fragment"><td>החזרת <code class="i">cnt[best]</code> במקום <code class="i">best</code></td><td>קראו: «הערך» או «מספר הפעמים»?</td></tr>
+    <tr class="fragment"><td><code class="i">cnt[d[i]] = 1</code> במקום <code class="i">++</code></td><td>מגדילים ולא כותבים על הספירה</td></tr>
+    <tr class="fragment"><td>ערכים מחוץ לטווח (אות גדולה, ציון 105)</td><td>שגיאת <code class="i">IndexOutOfRangeException</code>; בדקו את הטווח</td></tr>
+    <tr class="fragment"><td>הדפסת כל התאים כולל האפסים</td><td>התנאי <code class="i">if (cnt[v] &gt; 0)</code></td></tr>
+  </table>
+</section>
+
+<!-- 22 ========== EXAM 1 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 1 <span class="tag">העשרה</span> <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה מכילה <code class="i">cnt</code> אחרי הלולאה הראשונה עבור <code class="i">arr = {4, 7, 4, 4, 9, 7}</code>? ומה מחזירה <code class="i">What(arr)</code>? ומהי מטרת הפעולה?</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; arr.Length; i++)
+        cnt[arr[i]]++;
+    int best = 0;
+    for (int v = 1; v &lt; 10; v++)
+    {
+        if (cnt[v] &gt; cnt[best])
+            best = v;
+    }
+    return best;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="small"><code class="i">cnt</code> אחרי הלולאה הראשונה:</div>
+      <div data-array="0,0,0,0,3,0,0,2,0,1" data-hl="4"></div>
+      <div class="small">מחזירה <b>4</b>: הערך <b>הנפוץ ביותר</b>. בשוויון היא מחזירה את הקטן כי התנאי <code class="i">&gt;</code> הוא חזק.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2025, שאלה 1 (מהי מטרת הפעולה?)</div>
+</section>
+
+<!-- 23 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתיבה</span> הספירה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מערך <code class="i">marks</code> מכיל ציונים של כיתה (כל ציון בין 0 ל־100). כתבו <code class="i">CountAbove(marks, limit)</code> שמחזירה את <b>מספר הציונים השונים</b> שהופיעו בכיתה והם גדולים מ־<code class="i">limit</code>.</p>
+  <div class="cols">
+    <div class="small">דוגמה: <code class="i">{90, 75, 90, 100, 75, 60}</code> ו־<code class="i">limit = 70</code> ← <b>3</b> (הציונים 75, 90 ו־100, כל אחד נספר פעם אחת).</div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static int CountAbove(int[] marks, int limit)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; marks.Length; i++)
+        cnt[marks[i]]++;
+    int result = 0;
+    for (int v = limit + 1; v &lt; cnt.Length; v++)
+        if (cnt[v] &gt; 0)
+            result++;
+    return result;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== EXAM 3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 3 <span class="tag">העשרה</span><span class="tag">כתיבה</span> הציונים השכיחים ביותר <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו תוכנית (או פעולה) שקוראת מערך ציונים ומדפיסה <b>כל</b> ציון שמופיע מספר מרבי של פעמים, יחד עם מספר הופעותיו.</p>
+  <div class="cols">
+    <div class="small">דוגמה: <code class="i">{80, 70, 80, 70, 90}</code> ← <code class="i">grade 70 appears 2 times</code> ואז <code class="i">grade 80 appears 2 times</code>.<div class="muted">רמז: שלוש לולאות (שקופית 16).</div></div>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="small">אותו <code class="i">PrintMostFrequent</code>: <b>1)</b> <code class="i">cnt[grades[i]]++</code> <b>2)</b> <code class="i">max</code> = התא הגדול ביותר <b>3)</b> מדפיסים כל <code class="i">v</code> כך ש־<code class="i">cnt[v] == max</code>.</div>
+      <div class="out">grade 70 appears 2 times
+grade 80 appears 2 times</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: חומר המורה (material.MD): מערך ציונים ומספר ההופעות של כל ציון</div>
+</section>
+
+<!-- 25 ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 4 <span class="tag">העשרה</span><span class="tag">כתיבה</span> הכפול <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">HasDuplicate(arr)</code> שמחזירה <code class="i">true</code> אם מספר כלשהו הופיע לפחות פעמיים. מספרי המערך בין 0 ל־99. השתמשו במערך ספירה וצאו מוקדם אם אפשר.</p>
+  <div class="cols">
+    <div class="small"><code class="i">{5, 12, 7, 12}</code> ← <code class="i">true</code><br><code class="i">{5, 12, 7, 8}</code> ← <code class="i">false</code></div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static bool HasDuplicate(int[] arr)
+{
+    int[] seen = new int[100];
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        seen[arr[i]]++;
+        if (seen[arr[i]] &gt; 1)
+            return true;
+    }
+    return false;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 25b ========== EXAM 5 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 5 <span class="tag">מהי מטרת הפעולה?</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה מחזירות <code class="i">Mmm(1234)</code> ו־<code class="i">Mmm(1231)</code>? ומהי מטרת הפעולה? ולמה אפשר לצאת מוקדם?</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool Mmm(int n)
+{
+    int[] c = new int[10];
+    while (n &gt; 0)
+    {
+        c[n % 10]++;
+        if (c[n % 10] &gt; 1)
+            return false;
+        n /= 10;
+    }
+    return true;
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small"><code class="i">Mmm(1234)</code> ← <b class="en">True</b> ו־<code class="i">Mmm(1231)</code> ← <b class="en">False</b> (הספירה של הספרה 1 מגיעה ל־2 ולכן מחזירים <code class="i">false</code> מיד).</p>
+      <p class="small">המטרה: האם <b>כל ספרות המספר שונות</b> (אין ספרה כפולה)? ומספיק למצוא ספרה כפולה אחת כדי לדעת את התשובה. (<code class="i">Mmm(90210)</code> ← False.)</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלת «מהי מטרת הפעולה?» (ספירת ספרות)</div>
+</section>
+
+<!-- 26 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">ב־<code class="i">int[] cnt = new int[10];</code> אחרי ביצוע <code class="i">cnt[7]++;</code> פעמיים ואז <code class="i">cnt[2]++;</code>, מהו סכום כל איברי <code class="i">cnt</code>?</div>
+    <button class="opt ltr">3</button><button class="opt ltr">9</button><button class="opt ltr">14</button><button class="opt ltr">1</button>
+    <div class="why callout ok">כל <code class="i">++</code> מגדיל איבר באחד: שלוש הגדלות ← הסכום 3 (והוא מספר הערכים שספרנו).</div>
+  </div>
+</section>
+
+<!-- 26b ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2) <span class="tag">העשרה</span><span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">גילאי התלמידים בין 12 ל־18. מהו הגודל המתאים של מערך הספירה עם ההסטה <code class="i">cnt[age - 12]++</code>?</div>
+    <button class="opt ltr">18</button><button class="opt ltr">6</button><button class="opt ltr">7</button><button class="opt ltr">19</button>
+    <div class="why callout ok">הגדול - הקטן + 1 = 18 - 12 + 1 = <b>7</b>. גיל 12 ← התא 0 וגיל 18 ← התא 6.</div>
+  </div>
+</section>
+
+<!-- 27 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>מערך ספירה</b>: האינדקס שלו = ערך, והתא שלו = מספר הופעות הערך הזה. השורה העיקרית: <code class="i">cnt[ arr[i] ]++</code>.</li>
+    <li>הגודל = הערך הגדול ביותר + 1 (ציונים: 101, ספרות: 10, אותיות: 26). ערכים שלא מתחילים מ־0 צריכים הסטה.</li>
+    <li>אותיות: <code class="i">c - 'a'</code> לאינדקס, ו־<code class="i">(char)('a' + i)</code> לאות.</li>
+    <li>הלולאה הראשונה על ה<b>נתונים</b> והשנייה על <b>מערך הספירה</b> (<code class="i">v</code> = ערך).</li>
+    <li>הנפוץ ביותר: אינדקס המקסימום ב־<code class="i">cnt</code>. חסר: <code class="i">cnt[v] == 0</code>. כפול: <code class="i">cnt[v] &gt; 1</code>.</li>
+  </ul>
+</section>
+
+<!-- 28 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> 12 ציונים (0–100): הדפיסו כמה פעמים מופיע כל ציון, ועקבו על 6.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">int DistinctDigits(int n)</code> ← כמה ספרות שונות במספר? (למשל 1233421 ← 4).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">bool SameDigits(int a, int b)</code> ← האם לשני המספרים אותן ספרות באותה שכיחות? (1123 ו־3211).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">char MostFrequentLetter(string s)</code> לטקסט באותיות אנגליות קטנות.</li>
+    <li><span class="lvl l3">קשה</span> במערך של מספרים מ־1 עד <code class="i">n</code> (גודלו <code class="i">n</code>) הדפיסו את החסרים והכפולים.</li>
+    <li><span class="lvl l1">קל</span> גילאים בין 12 ל־18: הדפיסו כמה תלמידים בכל גיל (הסטה).</li>
+    <li><span class="lvl l3">קשה</span> האם שתי מילים הן אותן אותיות באותה שכיחות (<span class="en">anagram</span>)? <code class="i">"listen"</code> ו־<code class="i">"silent"</code>.</li>
+    <li><span class="lvl l3">קשה</span> שנו את <code class="i">Anagram</code> להתעלם מגדלות האותיות, ו(מתקדם) כתבו <code class="i">Union(a, b)</code> לערכים 0–9.</li>
+  </ol>
+</section>
+
+<!-- 29 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 2) distinct digits
+static int DistinctDigits(int n)
+{
+    int[] c = new int[10];
+    while (n &gt; 0) { c[n % 10]++; n /= 10; }
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (c[v] &gt; 0) k++;
+    return k;
+}
+    </pre>
+    <pre class="code xs">
+// 3) same digits, same counts
+static bool SameDigits(int a, int b)
+{
+    int[] ca = new int[10];
+    int[] cb = new int[10];
+    while (a &gt; 0) { ca[a % 10]++; a /= 10; }
+    while (b &gt; 0) { cb[b % 10]++; b /= 10; }
+    for (int v = 0; v &lt; 10; v++)
+        if (ca[v] != cb[v]) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (נוסו)</b><code class="i">DistinctDigits(1233421) = 4</code> · <code class="i">SameDigits(1123,3211) = True</code> · <code class="i">SameDigits(1123,3221) = False.</code> סעיף 1: אותו קוד של שקופית 9.</div>
+</section>
+
+<!-- 29b ========== HOMEWORK SOLUTIONS 1b ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+// 4) most frequent letter
+static char MostFrequentLetter(string s)
+{
+    int[] f = new int[26];
+    for (int i = 0; i &lt; s.Length; i++)
+        f[s[i] - 'a']++;
+    int best = 0;
+    for (int i = 1; i &lt; 26; i++)
+        if (f[i] &gt; f[best]) best = i;
+    return (char)('a' + best);
+}
+    </pre>
+    <pre class="code xs">
+// 6) ages 12..18 (offset)
+int[] c = new int[7];
+for (int i = 0; i &lt; ages.Length; i++)
+    c[ages[i] - 12]++;
+for (int v = 0; v &lt; c.Length; v++)
+    if (c[v] &gt; 0)
+        Console.WriteLine((v + 12) + ": " + c[v]);
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">MostFrequentLetter("banana")</code> מחזירה <code class="i">'a'</code>. על הגילאים <code class="i">{12,18,15,12,13}</code> יודפס: <code class="i">12: 2 · 13: 1 · 15: 1 · 18: 1</code>.</div>
+</section>
+
+<!-- 30 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 5) values 1..n: missing and duplicated
+static void MissingDup(int[] arr)
+{
+    int n = arr.Length;
+    int[] c = new int[n + 1];
+    for (int i = 0; i &lt; n; i++)
+        c[arr[i]]++;
+    for (int v = 1; v &lt;= n; v++)
+    {
+        if (c[v] == 0) Console.WriteLine(v + " missing");
+        if (c[v] &gt; 1) Console.WriteLine(v + " duplicated");
+    }
+}
+    </pre>
+    <pre class="code xxs">
+// 7) Anagram: +1 for a, -1 for b
+static bool Anagram(string a, string b)
+{
+    if (a.Length != b.Length) return false;
+    int[] f = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        f[a[i] - 'a']++;
+        f[b[i] - 'a']--;
+    }
+    for (int i = 0; i &lt; 26; i++)
+        if (f[i] != 0) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">MissingDup({1,3,3,4})</code> מדפיסה <code class="i">2 missing</code> ו־<code class="i">3 duplicated</code>. <code class="i">Anagram("listen","silent") = True</code> ו־<code class="i">Anagram("abc","abd") = False.</code></div>
+</section>
+
+<!-- 30b ========== HOMEWORK SOLUTIONS 4 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// 8) at the start of Anagram:
+a = a.ToLower();
+b = b.ToLower();
+// the rest is unchanged
+    </pre>
+    <pre class="code xxs">
+// Union of values 0..9
+static int[] Union(int[] a, int[] b)
+{
+    int[] cnt = new int[10];
+    for (int i = 0; i &lt; a.Length; i++) cnt[a[i]]++;
+    for (int i = 0; i &lt; b.Length; i++) cnt[b[i]]++;
+    int size = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0) size++;
+    int[] res = new int[size];
+    int k = 0;
+    for (int v = 0; v &lt; 10; v++)
+        if (cnt[v] &gt; 0)
+        { res[k] = v; k++; }
+    return res;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (נוסו)</b><code class="i">Anagram("Listen","SILENT") = True</code> · <code class="i">Union({1,5,5}, {5,2,9})</code> ← <code class="i">1 2 5 9</code>.</div>
+</section>
+
+</body>
+</html>

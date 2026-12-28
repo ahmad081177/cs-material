@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>בנק תרגילים: פעולות, מערכים, מיון וחיפוש</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="19">
+<meta name="lesson:id" content="B19X">
+<meta name="lesson:unit" content="basics-6">
+<meta name="lesson:summary" content="בנק של 59 תרגילים מדורגים לפי קושי (קל, בינוני, קשה, אתגר) על פעולות חיצוניות, מערכים, אלגוריתמים על מערכים, מערכי ספירה, מיון וחיפוש, עם פתרונות שנוסו.">
+<meta name="lesson:minutes" content="90">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>בנק תרגילים: פעולות, מערכים, מיון וחיפוש</h1>
+  <div class="sub">59 תרגילים מדורגים לפי קושי: שיעורי בית לתלמידים מצטיינים</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעורים B13 – B19</span></div>
+</section>
+
+<section class="slide">
+  <h2>איך משתמשים בבנק הזה?</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>תרגילים מסודרים בחמישה חלקים לפי השיעורים B13 עד B19.</li>
+        <li>בחרו לפי הקושי: ככל שפותרים יותר תרגילים, המיומנות גדלה.</li>
+        <li>לכל תרגיל יש דוגמה עם פלט אמיתי, רמז ופתרון שנפתח בלחיצה.</li>
+        <li>השקופית האחרונה היא טבלה שעוזרת לבחור שיעורי בית במהירות.</li>
+      </ul>
+      <div class="small">בדוגמאות, <code class="i">Show(arr)</code> היא פעולת עזר שמדפיסה את המערך בצורה <code class="i">{1, 2, 3}</code>.</div>
+    </div>
+    <table class="trace sm" data-static>
+      <tr><th>הדרגה</th><th>המשמעות</th><th>המספר</th></tr>
+      <tr><td dir="rtl"><span class="lvl l1">קל</span></td><td dir="rtl">רעיון אחד, יישום ישיר</td><td>7</td></tr>
+      <tr><td dir="rtl"><span class="lvl l2">בינוני</span></td><td dir="rtl">שני רעיונות או מעקב של כ־10 צעדים</td><td>27</td></tr>
+      <tr><td dir="rtl"><span class="lvl l3">קשה</span></td><td dir="rtl">רמת הבחינה: תכנון ומקרי קצה</td><td>18</td></tr>
+      <tr><td dir="rtl"><span class="lvl l4">אתגר</span></td><td dir="rtl">מעל רמת הבחינה הרגילה, דורש רעיון</td><td>7</td></tr>
+    </table>
+  </div>
+  <div class="callout"><b class="h">הערה</b>התרגילים המסומנים <span class="tag">בסגנון בחינה</span> כתובים בסגנון שאלות הבחינה: מעקב, מטרת הפעולה, כתיבת פעולה.</div>
+</section>
+
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>פעולות חיצוניות (B13)</h2>
+  <p>תרגילים על כתיבת פעולות ופירוק בעיה לפעולות קטנות. (12 תרגילים)</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 1: מעוקב של מספר: <span class="en">Cube</span> <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו פעולה חיצונית <code class="i">Cube(int x)</code> שמחזירה את <b>מכפלת</b> המספר בעצמו שלוש פעמים (לא להדפיס!).</p>
+  <div class="cols">
+<div><div class="small">דוגמה:</div><pre class="code xs">
+Console.WriteLine(Cube(3));
+Console.WriteLine(Cube(-2));
+</pre><div class="out">27
+-8</div></div>
+<details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int Cube(int x)
+{
+    return x * x * x;
+}
+</pre><div class="small">הפעולה <b>מחזירה</b> את הערך באמצעות <code class="i">return</code> והקורא מחליט מה לעשות בו. מספר שלילי עובד בלי מקרה מיוחד.</div></details>
+</div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 2: מחיר נסיעה במונית <span class="lvl l1">קל</span></h2>
+  <p class="small">המחיר הוא 12 שקלים לשני הקילומטרים הראשונים (או פחות), ו־3 שקלים לכל קילומטר נוסף. כתבו <code class="i">int Fare(int km)</code> שמחזירה את המחיר.</p>
+  <div class="cols">
+<div><div class="small">דוגמה:</div><pre class="code xs">
+Console.WriteLine(Fare(1));
+Console.WriteLine(Fare(2));
+Console.WriteLine(Fare(7));
+</pre><div class="out">12
+12
+27</div><details><summary>רמז</summary><div class="small">ומה לגבי 2 ק״מ בדיוק? אין תוספת.</div></details></div>
+<details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int Fare(int km)
+{
+    if (km &lt;= 2)
+        return 12;
+    return 12 + (km - 2) * 3;
+}
+</pre><div class="small">תנאי אחד ואז חישוב. שימו לב ש־<code class="i">return</code> הראשון מסיים את הפעולה ולכן לא צריך <code class="i">else</code>.</div></details>
+</div>
+  <div class="src">רעיון התרגיל: ניסוח חדש לבעיית תעריף. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 3: החציון של שלושה מספרים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">int Median3(int a, int b, int c)</code> שמחזירה את המספר <b>האמצעי</b> מבין השלושה (בלי מערכים ובלי מיון). ייתכן שחלק מהמספרים שווים.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Median3(5, 9, 7));
+Console.WriteLine(Median3(4, 4, 1));
+Console.WriteLine(Median3(1, 2, 3));
+</pre><div class="out">7
+4
+2</div></div><details><summary>רמז</summary><div class="small">נסו (4, 4, 1): מה צריך להחזיר?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 3: החציון של שלושה מספרים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int Median3(int a, int b, int c)
+{
+    if ((a &gt;= b &amp;&amp; a &lt;= c) || (a &lt;= b &amp;&amp; a &gt;= c))
+        return a;
+    if ((b &gt;= a &amp;&amp; b &lt;= c) || (b &lt;= a &amp;&amp; b &gt;= c))
+        return b;
+    return c;
+}
+</pre>
+<div class="small">מספר הוא אמצעי אם הוא בין האחרים בכל סדר. השתמשנו ב־<code class="i">&gt;=</code> וב־<code class="i">&lt;=</code> כדי שמקרה השוויון יעבוד. אם לא הצליח הראשון ולא השני, השלישי הוא האמצעי.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 4: שנה מעוברת <span class="lvl l2">בינוני</span></h2>
+  <p class="small">שנה היא מעוברת אם היא מתחלקת ב־4, חוץ משנים שמתחלקות ב־100, שאינן מעוברות, אלא אם הן מתחלקות ב־400. כתבו <code class="i">bool IsLeapYear(int year)</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+Console.WriteLine(IsLeapYear(1900));
+Console.WriteLine(IsLeapYear(2000));
+Console.WriteLine(IsLeapYear(2024));
+Console.WriteLine(IsLeapYear(2026));
+</pre><div class="out">False
+True
+True
+False</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 4: שנה מעוברת <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static bool IsLeapYear(int year)
+{
+    return (year % 4 == 0 &amp;&amp; year % 100 != 0) || year % 400 == 0;
+}
+</pre>
+<div class="small">כותבים את הכלל כביטוי בוליאני אחד ומחזירים אותו ישירות (בלי <code class="i">if</code> ואז <code class="i">return true/false</code>). 1900 מתחלקת ב־100 ולא ב־400, ולכן היא אינה מעוברת.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 5: מספרי הרשד <span class="lvl l2">בינוני</span></h2>
+  <p>מספר הוא «הרשד» אם הוא מתחלק ב<b>סכום ספרותיו</b>. כתבו פעולת עזר <code class="i">DigitSum</code> ואז <code class="i">bool IsHarshad(int n)</code> (המספר חיובי).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+Console.WriteLine(IsHarshad(18));
+Console.WriteLine(IsHarshad(19));
+Console.WriteLine(IsHarshad(21));
+Console.WriteLine(IsHarshad(25));
+</pre><div class="out">True
+False
+True
+False</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (מספרים בעלי תכונה ספרתית). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 5: מספרי הרשד <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int DigitSum(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+static bool IsHarshad(int n)
+{
+    return n % DigitSum(n) == 0;
+}
+</pre>
+<div class="small">מפרקים את הבעיה לשתי פעולות: הראשונה מסכמת את הספרות והשנייה מחליטה. שינוי <code class="i">n</code> בתוך <code class="i">DigitSum</code> לא משנה את המספר אצל הקורא (העברה לפי ערך). דוגמה: 18 ← 1+8=9 ← 18 % 9 == 0.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 6: סכום המספרים בין שני מספרים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">int SumBetween(int a, int b)</code> שמחזירה את סכום כל המספרים השלמים מ־<code class="i">a</code> עד <code class="i">b</code> (כולל הקצוות). ייתכן <code class="i">a &gt; b</code>, ואז מחשבים את אותו טווח.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(SumBetween(3, 6));
+Console.WriteLine(SumBetween(6, 3));
+Console.WriteLine(SumBetween(-2, 2));
+</pre><div class="out">18
+18
+0</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 6: סכום המספרים בין שני מספרים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int SumBetween(int a, int b)
+{
+    if (a &gt; b)
+    {
+        int t = a;
+        a = b;
+        b = t;
+    }
+    int s = 0;
+    for (int i = a; i &lt;= b; i++)
+        s += i;
+    return s;
+}
+</pre>
+<div class="small">מחליפים בין שני הפרמטרים אם צריך. זה בטוח כי הפרמטר הוא <b>עותק</b>: ההחלפה לא משפיעה על משתני הקורא.</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 7: מעקב: מה יודפס? <span class="lvl l2">בינוני</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">עקבו אחר הקוד וכתבו מה הוא מדפיס לפי הסדר. ואז נמקו: למה הערך של <code class="i">x</code> ב־<code class="i">Main</code> לא השתנה?</p>
+  <div class="cols"><div><pre class="code xxs">
+static void Bump(int x)
+{
+    x += 5;
+    Console.WriteLine(x);
+}
+</pre><pre class="code xxs">
+int x = 1;
+Bump(x);
+Bump(x * 2);
+Console.WriteLine(x);
+</pre></div><details class="sol"><summary>פתרון</summary><div class="out">6
+7
+1</div><div class="small">הקריאה הראשונה מעבירה עותק של 1 והוא נעשה 6. השנייה מעבירה 2 והוא נעשה 7. בסוף <code class="i">x</code> ב־<code class="i">Main</code> לא השתנה כי הפעולה שינתה רק את <b>העותק שלה</b> (העברה לפי ערך).</div></details></div>
+  <div class="src">רעיון התרגיל: בסגנון שאלות מעקב אחר קריאה (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 8: מספרים משוכללים <span class="lvl l3">קשה</span></h2>
+  <p class="small">מספר הוא «משוכלל» אם הוא שווה לסכום מחלקיו הקטנים ממנו (6 = 1+2+3). כתבו <code class="i">bool IsPerfect(int n)</code> ואז <code class="i">int CountPerfect(int limit)</code> שמחזירה כמה מספרים משוכללים יש בין 1 ל־<code class="i">limit</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(IsPerfect(28));
+Console.WriteLine(CountPerfect(500));
+</pre><div class="out">True
+3</div></div><details><summary>רמז</summary><div class="small">כתבו קודם <code class="i">IsPerfect</code> ונסו אותה על 6 ועל 12.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 8: מספרים משוכללים <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static bool IsPerfect(int n)
+{
+    int s = 0;
+    for (int d = 1; d &lt; n; d++)
+    {
+        if (n % d == 0)
+            s += d;
+    }
+    return s == n;
+}
+</pre>
+<pre class="code xxs">
+static int CountPerfect(int limit)
+{
+    int c = 0;
+    for (int n = 1; n &lt;= limit; n++)
+    {
+        if (IsPerfect(n))
+            c++;
+    }
+    return c;
+}
+</pre>
+</div>
+<div class="small">פעולה שקוראת לפעולה: <code class="i">CountPerfect</code> לא יודעת איך בודקים את המספר, ורק שואלת את <code class="i">IsPerfect</code>. המספר 1 אינו משוכלל כי סכום מחלקיו הקטנים ממנו הוא 0. המספרים עד 500: 6 ו־28 ו־496.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 9: המספר הראשוני הבא <span class="lvl l3">קשה</span></h2>
+  <p>כתבו <code class="i">bool IsPrime(int n)</code> ואז <code class="i">int NextPrime(int n)</code> שמחזירה את המספר הראשוני הקטן ביותר ש<b>גדול ממש</b> מ־<code class="i">n</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(NextPrime(13));
+Console.WriteLine(NextPrime(14));
+Console.WriteLine(NextPrime(100));
+</pre><div class="out">17
+17
+101</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 9: המספר הראשוני הבא <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static bool IsPrime(int n)
+{
+    if (n &lt; 2)
+        return false;
+    for (int d = 2; d * d &lt;= n; d++)
+    {
+        if (n % d == 0)
+            return false;
+    }
+    return true;
+}
+static int NextPrime(int n)
+{
+    int k = n + 1;
+    while (!IsPrime(k))
+        k++;
+    return k;
+}
+</pre>
+<div class="small">מסתפקים במחלקים עד <code class="i">d*d &lt;= n</code> כי לכל מחלק גדול מהשורש יש מחלק מקביל קטן ממנו. לולאת <code class="i">while</code> מתאימה כי לא יודעים מראש כמה מספרים ננסה. שימו לב: <code class="i">NextPrime(13)</code> הוא 17 ולא 13.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 10: מספרי ארמסטרונג <span class="lvl l3">קשה</span></h2>
+  <p class="small">מספר הוא «ארמסטרונג» אם הוא שווה לסכום <b>ספרותיו, כל אחת מועלית בחזקת מספר הספרות</b>. דוגמה: 153 = 1³+5³+3³. כתבו <code class="i">bool IsArmstrong(int n)</code> והיעזרו ב־<code class="i">Power</code> וב־<code class="i">CountDigits</code> (בלי <code class="i">Math.Pow</code>).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+Console.WriteLine(IsArmstrong(153));
+Console.WriteLine(IsArmstrong(9474));
+Console.WriteLine(IsArmstrong(100));
+Console.WriteLine(IsArmstrong(370));
+</pre><div class="out">True
+True
+False
+True</div></div><details><summary>רמז</summary><div class="small">מה יקרה אם נחלק את <code class="i">n</code> עצמו עד שיגיע ל־0? האם עדיין נוכל להשוות?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 10: מספרי ארמסטרונג <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int Power(int b, int e)
+{
+    int r = 1;
+    for (int i = 0; i &lt; e; i++)
+        r *= b;
+    return r;
+}
+static int CountDigits(int n)
+{
+    int c = 0;
+    while (n &gt; 0)
+    {
+        c++;
+        n /= 10;
+    }
+</pre>
+<pre class="code xxs">
+    return c;
+}
+static bool IsArmstrong(int n)
+{
+    int k = CountDigits(n);
+    int s = 0;
+    int t = n;
+    while (t &gt; 0)
+    {
+        s += Power(t % 10, k);
+        t /= 10;
+    }
+    return s == n;
+}
+</pre>
+</div>
+<div class="small">שלוש פעולות קטנות במקום פעולה אחת ענקית. שומרים עותק <code class="i">t</code> כי צריך את <code class="i">n</code> המקורי להשוואה האחרונה.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 11: צעדי קולץ <span class="lvl l3">קשה</span></h2>
+  <p class="small">התחילו במספר <code class="i">n</code>: אם הוא זוגי חלקו אותו ב־2, ואחרת הכפילו אותו ב־3 והוסיפו 1. חזרו על כך עד שמגיעים ל־1. כתבו <code class="i">int CollatzSteps(int n)</code> (מספר הצעדים), ואז <code class="i">int LongestCollatz(int limit)</code> שמחזירה את המספר מ־1 עד <code class="i">limit</code> (עד 1000) בעל מספר הצעדים הגדול ביותר (הקטן בשוויון).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+Console.WriteLine(CollatzSteps(6));
+Console.WriteLine(CollatzSteps(27));
+Console.WriteLine(LongestCollatz(100));
+Console.WriteLine(LongestCollatz(1000));
+</pre><div class="out">8
+111
+97
+871</div></div><details><summary>רמז</summary><div class="small">דוגמה ידנית: 6 ← 3 ← 10 ← 5 ← 16 ← 8 ← 4 ← 2 ← 1 (8 צעדים).</div></details>
+  <div class="src">רעיון התרגיל: בעיה מוכרת (השערת קולץ). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 11: צעדי קולץ <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-r">
+<pre class="code xxs">
+static int CollatzSteps(int n)
+{
+    int steps = 0;
+    while (n != 1)
+    {
+        if (n % 2 == 0)
+            n /= 2;
+        else
+            n = 3 * n + 1;
+        steps++;
+    }
+</pre>
+<pre class="code xxs">
+    return steps;
+}
+static int LongestCollatz(int limit)
+{
+    int best = 1;
+    for (int n = 2; n &lt;= limit; n++)
+    {
+        if (CollatzSteps(n) &gt; CollatzSteps(best))
+            best = n;
+    }
+    return best;
+}
+</pre>
+</div>
+<div class="small">משתמשים ב־<code class="i">&gt;</code> (ולא <code class="i">&gt;=</code>) כדי שהקטן יישאר בשוויון. קראנו שוב ל־<code class="i">CollatzSteps(best)</code> בכל סבב; שיפור פשוט: שומרים את מספר הצעדים הטוב ביותר במשתנה.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 12: מספר הימים בין שני תאריכים <span class="lvl l4">אתגר</span></h2>
+  <p class="small">כתבו <code class="i">int DaysBetween(int d1, int m1, int y1, int d2, int m2, int y2)</code> שמחזירה את מספר הימים מהתאריך הראשון עד השני (הראשון לא מאוחר מהשני). חלקו את העבודה לפעולות עזר: <code class="i">IsLeapYear</code>, <code class="i">DaysInMonth</code>, <code class="i">DayOfYear</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(DaysBetween(25, 12, 2023, 1, 3, 2024));
+Console.WriteLine(DaysBetween(1, 1, 2000, 1, 1, 2026));
+</pre><div class="out">67
+9497</div></div><details><summary>רמז</summary><div class="small">באילו פעולות קטנות תצטרכו? התחילו מהקטנה ביותר: האם השנה מעוברת? כמה ימים יש בחודש?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (חישוב תאריכים). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 12: מספר הימים בין שני תאריכים <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static bool IsLeapYear(int y)
+{
+    return y % 400 == 0 || (y % 100 != 0 &amp;&amp; y % 4 == 0);
+}
+static int DaysInMonth(int m, int y)
+{
+    if (m == 2 &amp;&amp; IsLeapYear(y))
+        return 29;
+    if (m == 2)
+        return 28;
+    if (m == 4 || m == 6 || m == 9 || m == 11)
+        return 30;
+    return 31;
+}
+static int DayOfYear(int d, int m, int y)
+{
+    int s = d;
+</pre>
+<pre class="code xxs">
+    for (int i = 1; i &lt; m; i++)
+        s += DaysInMonth(i, y);
+    return s;
+}
+static int DaysBetween(int d1, int m1, int y1,
+                       int d2, int m2, int y2)
+{
+    int total = DayOfYear(d2, m2, y2) - DayOfYear(d1, m1, y1);
+    for (int y = y1; y &lt; y2; y++)
+    {
+        if (IsLeapYear(y))
+            total += 366;
+        else
+            total += 365;
+    }
+    return total;
+}
+</pre>
+</div>
+<div class="small">הרעיון: מספר היום בשנה עבור שני התאריכים, ואז מוסיפים את אורכי השנים השלמות שביניהם. כל פעולה קטנה אפשר לבדוק בנפרד.</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>מערכים חד־ממדיים (B15)</h2>
+  <p>יצירת מערכים, בניית מערך חדש, והפניות. (11 תרגילים)</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 13: מערך הריבועים <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">int[] Squares(int n)</code> שמחזירה מערך בגודל <code class="i">n</code> שבו האיבר מספר <code class="i">i</code> הוא <code class="i">i*i</code>.</p>
+  <div class="cols">
+<div><div class="small">דוגמה:</div><pre class="code xs">
+Show(Squares(6));
+</pre><div class="out">{0, 1, 4, 9, 16, 25}</div></div>
+<details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int[] Squares(int n)
+{
+    int[] a = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        a[i] = i * i;
+    return a;
+}
+</pre><div class="small">יוצרים את המערך בגודל הנדרש, ממלאים אותו בלולאת <code class="i">for</code>, ומחזירים אותו. הפעולה <code class="i">Show</code> רק מדפיסה את המערך (ראו את השקופית «דרך השימוש»).</div></details>
+</div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 14: הדפסה מהסוף <span class="lvl l1">קל</span></h2>
+  <p class="small">כתבו <code class="i">void PrintBackwards(int[] a)</code> שמדפיסה את איברי המערך מהאחרון לראשון בשורה אחת, עם רווח אחד בין כל שני איברים (ובלי רווח מיותר בסוף).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+PrintBackwards(new int[] { 4, 8, 15, 16 });
+</pre><div class="out">16 15 8 4</div></div><details><summary>רמז</summary><div class="small">האינדקס הראשון הוא <code class="i">a.Length - 1</code> והאחרון הוא 0.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 14: הדפסה מהסוף <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static void PrintBackwards(int[] a)
+{
+    for (int i = a.Length - 1; i &gt;= 0; i--)
+    {
+        Console.Write(a[i]);
+        if (i &gt; 0)
+            Console.Write(" ");
+    }
+    Console.WriteLine();
+}
+</pre>
+<div class="small">הלולאה יורדת מ־<code class="i">Length-1</code> עד 0 כולל. מדפיסים רווח אחרי כל איבר חוץ מהאחרון, שהוא איבר מספר 0.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 15: סדרת פיבונצ׳י במערך <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">int[] Fib(int n)</code> (<code class="i">n &gt;= 2</code>) שמחזירה מערך באורך <code class="i">n</code> שמתחיל מ־<code class="i">F(1)</code>: <code class="i">1, 1, 2, 3, 5, …</code> לא כוללים את <code class="i">F(0) = 0</code>, ואחרי שני האיברים הראשונים כל איבר הוא סכום שני הקודמים לו.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(Fib(10));
+</pre><div class="out">{1, 1, 2, 3, 5, 8, 13, 21, 34, 55}</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 15: סדרת פיבונצ׳י במערך <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int[] Fib(int n)
+{
+    int[] f = new int[n];
+    f[0] = 1;
+    f[1] = 1;
+    for (int i = 2; i &lt; n; i++)
+        f[i] = f[i - 1] + f[i - 2];
+    return f;
+}
+</pre>
+<div class="small"><p>בהגדרה הנפוצה <code class="i">F(0) = 0</code> ו־<code class="i">F(1) = 1</code>. כאן לא שומרים את <code class="i">F(0)</code>, ולכן <code class="i">f[0] = F(1) = 1</code> ו־<code class="i">f[1] = F(2) = 1</code>.</p>
+<p>הפרמטר <code class="i">n</code> הוא מספר האיברים המבוקש, לא אינדקס של איבר אחד. מתחילים את הלולאה מהאינדקס 2 כדי לקרוא שני איברים קודמים מהמערך.</p></div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 16: שרשור שני מערכים <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">int[] Concat(int[] a, int[] b)</code> שמחזירה <b>מערך חדש</b> ובו איברי <code class="i">a</code> ואז איברי <code class="i">b</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(Concat(new int[] { 1, 2, 3 }, new int[] { 9, 8 }));
+</pre><div class="out">{1, 2, 3, 9, 8}</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 16: שרשור שני מערכים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int[] Concat(int[] a, int[] b)
+{
+    int[] r = new int[a.Length + b.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        r[i] = a[i];
+    for (int i = 0; i &lt; b.Length; i++)
+        r[a.Length + i] = b[i];
+    return r;
+}
+</pre>
+<div class="small">גודל התוצאה הוא סכום שני הגדלים. איברי <code class="i">b</code> מתחילים מהאינדקס <code class="i">a.Length</code>. לא משנים את שני המערכים המקוריים.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 17: האיברים במקומות הזוגיים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">int[] EvenPositions(int[] a)</code> שמחזירה מערך חדש ובו האיברים שהאינדקסים שלהם 0 ו־2 ו־4 … באותו סדר. מהו גודל התוצאה אם אורך <code class="i">a</code> אי־זוגי? ואם זוגי?</p>
+  <div class="cols">
+<div><div class="small">דוגמה:</div><pre class="code xs">
+Show(EvenPositions(new int[] { 10, 11, 12, 13, 14, 15, 16 }));
+Show(EvenPositions(new int[] { 10, 11, 12, 13, 14, 15 }));
+</pre><div class="out">{10, 12, 14, 16}
+{10, 12, 14}</div><details><summary>רמז</summary><div class="small">נסו באורך 6 ואחר כך באורך 7 וספרו את המקומות 0 ו־2 ו־4 …</div></details></div>
+<details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int[] EvenPositions(int[] a)
+{
+    int[] r = new int[(a.Length + 1) / 2];
+    for (int i = 0; i &lt; r.Length; i++)
+        r[i] = a[2 * i];
+    return r;
+}
+</pre><div class="small">הגודל <code class="i">(Length+1)/2</code> בחילוק שלמים: 7 ← 4 ו־6 ← 3. עוברים על אינדקסי <b>התוצאה</b> וקוראים מ־<code class="i">a[2*i]</code>.</div></details>
+</div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 18: מיזוג לסירוגין <span class="lvl l2">בינוני</span></h2>
+  <p class="small">למערכים <code class="i">a</code> ו־<code class="i">b</code> אותו אורך. כתבו <code class="i">int[] Interleave(int[] a, int[] b)</code> שמחזירה מערך: <code class="i">a[0], b[0], a[1], b[1], …</code></p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(Interleave(new int[] { 1, 3, 5 }, new int[] { 2, 4, 6 }));
+</pre><div class="out">{1, 2, 3, 4, 5, 6}</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 18: מיזוג לסירוגין <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int[] Interleave(int[] a, int[] b)
+{
+    int[] r = new int[a.Length * 2];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        r[2 * i] = a[i];
+        r[2 * i + 1] = b[i];
+    }
+    return r;
+}
+</pre>
+<div class="small">בכל <code class="i">i</code> כותבים שני תאים סמוכים בתוצאה: <code class="i">2i</code> ו־<code class="i">2i+1</code>. לולאה אחת מספיקה.</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 19: מעקב: הפניות של מערכים <span class="lvl l2">בינוני</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">מה יודפס? ציירו במחברת את הזיכרון: לאן מצביעים <code class="i">p</code> ו־<code class="i">q</code> ו־<code class="i">r</code>? ומה קורה בתוך <code class="i">Change</code>?</p>
+  <div class="cols"><div><pre class="code xxs">
+static void Change(int[] a)
+{
+    a[0] = 100;
+    a = new int[] { 5, 5 };
+    a[1] = 50;
+}
+</pre><pre class="code xxs">
+int[] p = { 1, 2, 3 };
+int[] q = p;
+q[2] = 9;
+int[] r = new int[3];
+for (int i = 0; i &lt; 3; i++)
+    r[i] = p[i];
+r[0] = -1;
+Change(p);
+Console.WriteLine(p[0] + " " + p[1] + " " + p[2]);
+Console.WriteLine(q[0] + " " + r[0]);
+</pre></div><details class="sol"><summary>פתרון</summary><div class="out">100 2 9
+100 -1</div><div class="small"><code class="i">q</code> היא הפניה לאותו מערך של <code class="i">p</code> ולכן השינוי נראה בו. <code class="i">r</code> עותק אמיתי. ב־<code class="i">Change</code>: השורה הראשונה משנה את המקורי, ואז <code class="i">a</code> מצביע על מערך חדש ולכן מה שאחריה לא מגיע אליו.</div></details></div>
+  <div class="src">רעיון התרגיל: בסגנון שאלות הפניות ומערכים (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 20: סכומים מצטברים <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">int[] PrefixSums(int[] a)</code> שמחזירה מערך <code class="i">r</code> שבו <code class="i">r[i] = a[0] + … + a[i]</code>. לולאה אחת בלבד, בלי לולאה פנימית.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(PrefixSums(new int[] { 3, 1, 4, 1, 5 }));
+</pre><div class="out">{3, 4, 8, 9, 14}</div></div><details><summary>רמז</summary><div class="small">האיבר מספר i = האיבר מספר i-1 בתוצאה + <code class="i">a[i]</code>. או השתמשו במשתנה סכום.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 20: סכומים מצטברים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int[] PrefixSums(int[] a)
+{
+    int[] r = new int[a.Length];
+    int sum = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        sum += a[i];
+        r[i] = sum;
+    }
+    return r;
+}
+</pre>
+<div class="small">שומרים סכום שוטף <code class="i">sum</code> וכותבים אותו בכל תא. אם נרצה בהמשך את סכום המקטע <code class="i">i..j</code> נחשב אותו בחיסור של שני תאים בלבד.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 21: שורה במשולש פסקל <span class="lvl l3">קשה</span></h2>
+  <p class="small">במשולש פסקל כל מספר הוא סכום שני המספרים שמעליו. כתבו <code class="i">int[] PascalRow(int n)</code> שמחזירה את שורה מספר <code class="i">n</code> (שורה 0 היא <code class="i">{1}</code>) באמצעות מערך אחד בלבד שמתעדכן משורה לשורה.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(PascalRow(0));
+Show(PascalRow(4));
+Show(PascalRow(6));
+</pre><div class="out">{1}
+{1, 4, 6, 4, 1}
+{1, 6, 15, 20, 15, 6, 1}</div></div><details><summary>רמז</summary><div class="small">למה הלולאה הפנימית חייבת לרדת (מ־<code class="i">row</code> עד 1) ולא לעלות?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (משולש פסקל). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 21: שורה במשולש פסקל <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int[] PascalRow(int n)
+{
+    int[] a = new int[n + 1];
+    a[0] = 1;
+    for (int row = 1; row &lt;= n; row++)
+    {
+        for (int j = row; j &gt;= 1; j--)
+            a[j] += a[j - 1];
+    }
+    return a;
+}
+</pre>
+<div class="small">מעדכנים <b>מימין לשמאל</b> כי צריך את <code class="i">a[j-1]</code> בערכו הישן (ערך השורה הקודמת). אילו עברנו משמאל היינו משחיתים את הערך לפני השימוש בו.</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 22: הזוגיים קודם <span class="lvl l3">קשה</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">כתבו <code class="i">int[] EvensFirst(int[] a)</code> שמחזירה מערך חדש עם אותם איברים: המספרים הזוגיים קודם ואז האי־זוגיים, ובתוך כל קבוצה <b>באותו סדר מקורי</b>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(EvensFirst(new int[] { 7, 2, 5, 4, 9, 6, -3 }));
+</pre><div class="out">{2, 4, 6, 7, 5, 9, -3}</div></div><details><summary>רמז</summary><div class="small">מהו הערך של <code class="i">-3 % 2</code> ב־C#?</div></details>
+  <div class="src">רעיון התרגיל: בסגנון שאלות בניית מערך חדש (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 22: הזוגיים קודם <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int[] EvensFirst(int[] a)
+{
+    int[] r = new int[a.Length];
+    int k = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] % 2 == 0)
+        {
+            r[k] = a[i];
+            k++;
+        }
+    }
+</pre>
+<pre class="code xxs">
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] % 2 != 0)
+        {
+            r[k] = a[i];
+            k++;
+        }
+    }
+    return r;
+}
+</pre>
+</div>
+<div class="small">שני מעברים על המערך ומשתנה <code class="i">k</code> שמצביע על התא הפנוי הראשון בתוצאה. משתמשים ב־<code class="i">% 2 != 0</code> (ולא <code class="i">== 1</code>) כדי שמספרים שליליים יטופלו נכון.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 23: חיבור שני מספרים גדולים <span class="lvl l4">אתגר</span></h2>
+  <p class="small">מספר גדול מאוחסן במערך ספרות, כשהספרה בעלת הערך הגדול ביותר בתא 0. כתבו <code class="i">int[] AddDigits(int[] a, int[] b)</code> שמחזירה את סכום שני המספרים באותה דרך (אורכיהם עשויים להיות שונים). אם אין ספרה עודפת בראש, אל תוסיפו אפס.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(AddDigits(new int[] { 9, 9, 9 }, new int[] { 1 }));
+Show(AddDigits(new int[] { 2, 5 }, new int[] { 1, 7, 3 }));
+</pre><div class="out">{1, 0, 0, 0}
+{1, 9, 8}</div></div><details><summary>רמז</summary><div class="small">התחילו מהתא האחרון בכל מערך, וזכרו את ה«נשא»: <code class="i">s % 10</code> ו־<code class="i">s / 10</code>.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (מספרים גדולים). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 23: חיבור שני מספרים גדולים <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int[] AddDigits(int[] a, int[] b)
+{
+    int n = Math.Max(a.Length, b.Length);
+    int[] r = new int[n + 1];
+    int carry = 0;
+    for (int k = 0; k &lt; n; k++)
+    {
+        int s = carry;
+        if (k &lt; a.Length)
+            s += a[a.Length - 1 - k];
+        if (k &lt; b.Length)
+            s += b[b.Length - 1 - k];
+</pre>
+<pre class="code xxs">
+        r[n - k] = s % 10;
+        carry = s / 10;
+    }
+    r[0] = carry;
+    if (carry == 1)
+        return r;
+    int[] t = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        t[i] = r[i + 1];
+    return t;
+}
+</pre>
+</div>
+<div class="small">מחברים כמו על הנייר, מימין: <code class="i">k</code> הוא המרחק של הספרה מהסוף, והמספר הקצר מפסיק לתרום ב־<code class="i">k &gt;= Length</code>. הנשא (carry) עובר לתא הבא. בסוף מוחקים את תא 0 אם הוא אפס.</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>אלגוריתמים על מערכים (B17)</h2>
+  <p>ספירה, סכומים והשוואה בין שכנים, ומעבר אחד חכם. (12 תרגילים)</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 24: טווח המערך <span class="lvl l1">קל</span></h2>
+  <p>כתבו <code class="i">int Spread(int[] a)</code> (מערך לא ריק) שמחזירה את ההפרש בין האיבר הגדול ביותר לקטן ביותר.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Spread(new int[] { 7, -2, 9, 4 }));
+Console.WriteLine(Spread(new int[] { 5 }));
+</pre><div class="out">11
+0</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 24: טווח המערך <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int Spread(int[] a)
+{
+    int min = a[0];
+    int max = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &lt; min)
+            min = a[i];
+        if (a[i] &gt; max)
+            max = a[i];
+    }
+    return max - min;
+}
+</pre>
+<div class="small">מעבר אחד שבו מעדכנים את הקטן והגדול יחד. מתחילים את שניהם מ־<code class="i">a[0]</code> (לא מ־0) כדי שזה יעבוד במערכים עם ערכים שליליים.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 25: הקפיצה הגדולה ביותר <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">int MaxJump(int[] a)</code> (אורך המערך לפחות 2) שמחזירה את הערך המוחלט הגדול ביותר של ההפרש בין שני איברים סמוכים.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(MaxJump(new int[] { 3, 10, 4, 4, 20, 5 }));
+</pre><div class="out">16</div></div><details><summary>רמז</summary><div class="small">מה קורה ב־<code class="i">i = a.Length - 1</code> אילו כתבתם <code class="i">a[i+1]</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 25: הקפיצה הגדולה ביותר <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int MaxJump(int[] a)
+{
+    int best = 0;
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        int d = Math.Abs(a[i + 1] - a[i]);
+        if (d &gt; best)
+            best = d;
+    }
+    return best;
+}
+</pre>
+<div class="small">משווים כל איבר לזה שאחריו, ולכן הלולאה מסתיימת ב־<code class="i">Length-2</code> (התנאי <code class="i">i &lt; Length-1</code>). ההפרשים כאן: 7, 6, 0, 16, 15 ← הגדול 16.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 26: הרצף החוזר הארוך ביותר <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">int LongestRun(int[] a)</code> שמחזירה את אורך הקטע הרצוף הארוך ביותר שבו כל האיברים שווים. (המערך אינו ריק.)</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(LongestRun(new int[] { 1, 1, 2, 2, 2, 3, 2, 2 }));
+</pre><div class="out">3</div></div><details><summary>רמז</summary><div class="small">מתי צריך «להתחיל לספור מחדש»?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 26: הרצף החוזר הארוך ביותר <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int LongestRun(int[] a)
+{
+    int best = 1;
+    int cur = 1;
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] == a[i - 1])
+            cur++;
+        else
+            cur = 1;
+        if (cur &gt; best)
+            best = cur;
+    }
+    return best;
+}
+</pre>
+<div class="small"><code class="i">cur</code> סופר את אורך הקטע הנוכחי וחוזר ל־1 כשיש שינוי. מעדכנים את <code class="i">best</code> אחרי כל צעד כדי לא לאבד קטע שמסתיים בסוף המערך.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 27: מספר הפסגות <span class="lvl l2">בינוני</span></h2>
+  <p>«פסגה» היא איבר (לא הראשון ולא האחרון) <b>גדול ממש</b> משני שכניו. כתבו <code class="i">int CountPeaks(int[] a)</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(CountPeaks(new int[] { 1, 5, 2, 2, 6, 3, 4, 1 }));
+</pre><div class="out">3</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 27: מספר הפסגות <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int CountPeaks(int[] a)
+{
+    int c = 0;
+    for (int i = 1; i &lt; a.Length - 1; i++)
+    {
+        if (a[i] &gt; a[i - 1] &amp;&amp; a[i] &gt; a[i + 1])
+            c++;
+    }
+    return c;
+}
+</pre>
+<div class="small">הלולאה מ־1 עד <code class="i">Length-2</code> כדי שיהיו שני שכנים. הפסגות כאן: 5 ו־6 ו־4. מערך שאורכו קטן מ־3 מחזיר 0 בלי שום טיפול מיוחד.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 28: המספר החסר <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במערך יש <code class="i">n</code> מספרים שונים מתוך 0 … n (כלומר חסר בדיוק מספר אחד). כתבו <code class="i">int MissingNumber(int[] a)</code> שמוצאת אותו בלולאה אחת.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(MissingNumber(new int[] { 3, 0, 1 }));
+Console.WriteLine(MissingNumber(new int[] { 0, 1, 2, 3, 5, 4, 6, 8 }));
+</pre><div class="out">2
+7</div></div><details><summary>רמז</summary><div class="small">כמה שווה <code class="i">0+1+…+n</code> בלי לחבר אותם?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 28: המספר החסר <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int MissingNumber(int[] a)
+{
+    int n = a.Length;
+    int expected = n * (n + 1) / 2;
+    int sum = 0;
+    for (int i = 0; i &lt; n; i++)
+        sum += a[i];
+    return expected - sum;
+}
+</pre>
+<div class="small">סכום 0..n ידוע: <code class="i">n(n+1)/2</code>. ההפרש בינו לבין סכום האיברים הוא המספר החסר. (פתרון חלופי: מערך ספירה כמו ב־B18.)</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 29: מה הפעולה עושה? <span class="lvl l2">בינוני</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">עקבו אחר הקריאה <code class="i">Mmm(arr)</code> על המערך הכתוב, ואז כתבו את <b>מטרת הפעולה</b> במשפט אחד.</p>
+  <div class="cols"><div><pre class="code xxs">
+static int Mmm(int[] a)
+{
+    int c = 0;
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &gt; a[i - 1])
+            c++;
+    }
+    return c;
+}
+</pre><pre class="code xxs">
+int[] arr = { 4, 7, 7, 2, 9, 5, 8 };
+Console.WriteLine(Mmm(arr));
+</pre></div><details class="sol"><summary>פתרון</summary><div class="out">3</div><div class="small">הטבלה: i=1 (7&gt;4) ← c=1; i=2 (7&gt;7 לא); i=3 (2&gt;7 לא); i=4 (9&gt;2) ← c=2; i=5 (5&gt;9 לא); i=6 (8&gt;5) ← c=3. <b>מטרת הפעולה:</b> מחזירה את מספר המקומות שבהם האיבר גדול ממש מהאיבר שלפניו (מספר ה«עליות»).</div></details></div>
+  <div class="src">רעיון התרגיל: בסגנון שאלות «מהי מטרת הפעולה?» (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 30: זוג שסכומו ידוע <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">bool HasPairSum(int[] a, int target)</code> שמחזירה <code class="i">true</code> אם קיימים שני איברים <b>בשני מקומות שונים</b> שסכומם <code class="i">target</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 8, 3, 11, 5 };
+Console.WriteLine(HasPairSum(a, 16));
+Console.WriteLine(HasPairSum(a, 10));
+Console.WriteLine(HasPairSum(a, 6));
+</pre><div class="out">True
+False
+False</div></div><details><summary>רמז</summary><div class="small">למה לא כותבים <code class="i">j = 0</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Two-Sum). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 30: זוג שסכומו ידוע <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static bool HasPairSum(int[] a, int target)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        for (int j = i + 1; j &lt; a.Length; j++)
+        {
+            if (a[i] + a[j] == target)
+                return true;
+        }
+    }
+    return false;
+}
+</pre>
+<div class="small">מתחילים <code class="i">j</code> מ־<code class="i">i+1</code> כדי לא להשתמש באותו איבר פעמיים ולא לבדוק את אותו זוג פעמיים. 6 אינו סכום תקין אף ש־3+3=6 כי המספר 3 מופיע פעם אחת. הזמן <code class="i">O(n²)</code>.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 31: האם זו הזזה מעגלית? <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">bool IsRotation(int[] a, int[] b)</code> (שני מערכים לא ריקים) שמחזירה <code class="i">true</code> אם <code class="i">b</code> מתקבל מ־<code class="i">a</code> בהזזה מעגלית שמאלה בכמות כלשהי (כמו <code class="i">{1,2,3,4}</code> ו־<code class="i">{3,4,1,2}</code>).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 1, 2, 3, 4 };
+Console.WriteLine(IsRotation(a, new int[] { 3, 4, 1, 2 }));
+Console.WriteLine(IsRotation(a, new int[] { 2, 1, 3, 4 }));
+Console.WriteLine(IsRotation(new int[] { 1, 1, 2 }, new int[] { 1, 2, 1 }));
+</pre><div class="out">True
+False
+True</div></div><details><summary>רמז</summary><div class="small">האיבר מספר <code class="i">i</code> אחרי הזזה של <code class="i">k</code> הוא <code class="i">a[(i+k) % n]</code>.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 31: האם זו הזזה מעגלית? <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static bool IsRotation(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+        return false;
+    int n = a.Length;
+    for (int k = 0; k &lt; n; k++)
+    {
+        bool same = true;
+        for (int i = 0; i &lt; n &amp;&amp; same; i++)
+        {
+            if (a[(i + k) % n] != b[i])
+                same = false;
+        }
+        if (same)
+            return true;
+    }
+    return false;
+}
+</pre>
+<div class="small">מנסים כל הזזה <code class="i">k</code>. האופרטור <code class="i">% n</code> גורם לאינדקס לחזור להתחלה כשעוברים את הסוף. המשתנה <code class="i">same</code> הוא דגל שעוצר את ההשוואה בהבדל הראשון. לא שוכחים לבדוק קודם את שני האורכים.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 32: האפסים לסוף <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">void MoveZeros(int[] a)</code> שמעבירה את כל האפסים לסוף המערך <b>במקומו</b> (בלי מערך חדש) ומשאירה את סדר האיברים שאינם אפס כמו שהוא.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+int[] a = { 0, 4, 0, 0, 7, 2, 0 };
+MoveZeros(a);
+Show(a);
+</pre><div class="out">{4, 7, 2, 0, 0, 0, 0}</div></div><details><summary>רמז</summary><div class="small">השתמשו בשני אינדקסים: אחד לקריאה ואחד לכתיבה.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 32: האפסים לסוף <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static void MoveZeros(int[] a)
+{
+    int k = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] != 0)
+        {
+            a[k] = a[i];
+            k++;
+        }
+    }
+    while (k &lt; a.Length)
+    {
+        a[k] = 0;
+        k++;
+    }
+}
+</pre>
+<div class="small"><code class="i">k</code> הוא המקום שבו ייכתב האיבר הבא שאינו אפס. מכיוון ש־<code class="i">k &lt;= i</code> תמיד, לא כותבים על איבר שעוד לא קראנו. ובסוף ממלאים את השאר באפסים. מעבר אחד וזמן <code class="i">O(n)</code>.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 33: נקודת שיווי משקל <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">int Balance(int[] a)</code> שמחזירה את האינדקס הקטן ביותר <code class="i">i</code> שבו סכום האיברים <b>שלפניו</b> שווה לסכום האיברים <b>שאחריו</b> (האיבר עצמו לא נספר), או <code class="i">-1</code> אם אין.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Balance(new int[] { 1, 7, 3, 6, 5, 6 }));
+Console.WriteLine(Balance(new int[] { 1, 2, 3 }));
+</pre><div class="out">3
+-1</div></div><details><summary>רמז</summary><div class="small">האם צריך לחבר מחדש את האיברים לכל אינדקס? חשבו על «סכום שוטף».</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 33: נקודת שיווי משקל <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int Balance(int[] a)
+{
+    int total = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        total += a[i];
+    int left = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (left == total - left - a[i])
+            return i;
+        left += a[i];
+    }
+    return -1;
+}
+</pre>
+<div class="small">מחשבים את הסכום הכולל פעם אחת, ואז שומרים סכום שוטף של הצד השמאלי. סכום הצד הימני = <code class="i">total - left - a[i]</code>. כך יש שתי לולאות פשוטות (<code class="i">O(n)</code>) במקום לולאה פנימית לכל אינדקס.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 34: הקטע בעל הסכום הגדול ביותר <span class="lvl l4">אתגר</span></h2>
+  <p class="small">במערך יש מספרים שעשויים להיות שליליים. כתבו <code class="i">int BestSegment(int[] a)</code> שמחזירה את <b>הסכום הגדול ביותר</b> של קטע רצוף לא ריק, בלולאה אחת (<code class="i">O(n)</code>).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(BestSegment(new int[] { 3, -4, 2, -1, 6, -9, 5 }));
+Console.WriteLine(BestSegment(new int[] { -8, -3, -6 }));
+</pre><div class="out">7
+-3</div></div><details><summary>רמז</summary><div class="small">אם סכום הקטע הטוב ביותר שמסתיים לפני האיבר הנוכחי שלילי, האם כדאי להמשיך איתו?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (סכום קטע מרבי). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 34: הקטע בעל הסכום הגדול ביותר <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int BestSegment(int[] a)
+{
+    int cur = a[0];
+    int best = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (cur &lt; 0)
+            cur = a[i];
+        else
+            cur += a[i];
+        if (cur &gt; best)
+            best = cur;
+    }
+    return best;
+}
+</pre>
+<div class="small"><code class="i">cur</code> = הסכום הטוב ביותר של קטע שמסתיים באיבר הנוכחי. אם מה שלפניו שלילי, עדיף להתחיל כאן קטע חדש. במערך השני כל המספרים שליליים ולכן התשובה -3 (ההפסד הקטן ביותר) ולא 0. הניסיון הפשוט עם כל הקטעים הוא לפחות <code class="i">O(n²)</code>.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 35: איבר הרוב <span class="lvl l4">אתגר</span></h2>
+  <p class="small">«איבר רוב» הוא מספר שמופיע <b>ביותר ממחצית</b> מאיברי המערך. כתבו <code class="i">int Majority(int[] a)</code> שמחזירה את איבר הרוב או <code class="i">-1</code> אם אין (האיברים חיוביים), בלי מערך ספירה. רמז: «שוויון בין שונים מבטל זה את זה».</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Majority(new int[] { 3, 3, 4, 2, 3, 3, 1 }));
+Console.WriteLine(Majority(new int[] { 1, 2, 3, 1 }));
+</pre><div class="out">3
+-1</div></div><details><summary>רמז</summary><div class="small">מה מבטיח שאיבר הרוב נשאר אחרי ביטול הזוגות השונים?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (בויר־מור). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 35: איבר הרוב <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int Majority(int[] a)
+{
+    int cand = -1;
+    int votes = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (votes == 0)
+        {
+            cand = a[i];
+            votes = 1;
+        }
+        else if (a[i] == cand)
+            votes++;
+</pre>
+<pre class="code xxs">
+        else
+            votes--;
+    }
+    int count = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] == cand)
+            count++;
+    }
+    if (count * 2 &gt; a.Length)
+        return cand;
+    return -1;
+}
+</pre>
+</div>
+<div class="small">בכל פעם שנתקלים באיבר שונה מה«מועמד» מבטלים זוג (אחד מהם ואחד מהמועמד). איבר הרוב לא יכול להתבטל כולו כי הוא יותר ממחצית, ולכן הוא המועמד היחיד האפשרי. המעבר השני הכרחי כדי לוודא שהמועמד אכן איבר רוב.</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>מערכי ספירה ואינדקסים (B18)</h2>
+  <p>הערך הופך לאינדקס: ספירה, קיום ושמירת מקומות. (11 תרגילים)</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 36: ספירת פאות הקובייה <span class="lvl l1">קל</span></h2>
+  <p class="small">הטילו קובייה כמה פעמים, ותוצאות ההטלות (מ־1 עד 6) נמצאות במערך. כתבו <code class="i">int[] CountFaces(int[] rolls)</code> שמחזירה מערך בגודל 7 שבתא <code class="i">f</code> שלו מספר הפעמים שהפאה <code class="i">f</code> הופיעה (תא 0 לא בשימוש).</p>
+  <div class="cols">
+<div><div class="small">דוגמה:</div><pre class="code xs">
+Show(CountFaces(new int[] { 3, 6, 3, 1, 3, 6 }));
+</pre><div class="out">{0, 1, 0, 3, 0, 0, 2}</div></div>
+<details class="sol"><summary>פתרון</summary><pre class="code xs">
+static int[] CountFaces(int[] rolls)
+{
+    int[] cnt = new int[7];
+    for (int i = 0; i &lt; rolls.Length; i++)
+        cnt[rolls[i]]++;
+    return cnt;
+}
+</pre><div class="small">הערך עצמו הוא האינדקס: <code class="i">cnt[rolls[i]]++</code>. גודל 7 כי האינדקס הגדול הנדרש הוא 6.</div></details>
+</div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 37: המנצח בבחירות <span class="lvl l2">בינוני</span></h2>
+  <p class="small">הקולות במערך, וכל איבר הוא מספר מועמד מ־0 עד <code class="i">k-1</code>. כתבו <code class="i">int Winner(int[] votes, int k)</code> שמחזירה את מספר המועמד עם הכי הרבה קולות (המספר הקטן בשוויון).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Winner(new int[] { 2, 0, 2, 1, 0, 2, 1, 1 }, 3));
+</pre><div class="out">1</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 37: המנצח בבחירות <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int Winner(int[] votes, int k)
+{
+    int[] cnt = new int[k];
+    for (int i = 0; i &lt; votes.Length; i++)
+        cnt[votes[i]]++;
+    int best = 0;
+    for (int c = 1; c &lt; k; c++)
+    {
+        if (cnt[c] &gt; cnt[best])
+            best = c;
+    }
+    return best;
+}
+</pre>
+<div class="small">הלולאה השנייה עוברת על <b>מערך הספירה</b> (גודלו <code class="i">k</code>) ולא על הקולות. משתמשים ב־<code class="i">&gt;</code> כדי שהקטן יישאר בשוויון: כאן למועמדים 1 ו־2 יש שלושה קולות, ולכן 1 מנצח.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 38: האם זו תמורה? <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">bool IsPermutation(int[] a)</code> שמחזירה <code class="i">true</code> אם המערך (אורכו <code class="i">n</code>) מכיל כל מספר מ־1 עד <code class="i">n</code> <b>פעם אחת בדיוק</b> (בכל סדר).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(IsPermutation(new int[] { 3, 1, 2 }));
+Console.WriteLine(IsPermutation(new int[] { 3, 1, 3 }));
+Console.WriteLine(IsPermutation(new int[] { 1, 2, 4 }));
+</pre><div class="out">True
+False
+False</div></div><details><summary>רמז</summary><div class="small">מה הסכנה אם נקרא <code class="i">seen[v]</code> לפני שבדקנו ש־<code class="i">v</code> בתוך הטווח?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 38: האם זו תמורה? <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static bool IsPermutation(int[] a)
+{
+    bool[] seen = new bool[a.Length + 1];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        int v = a[i];
+        if (v &lt; 1 || v &gt; a.Length || seen[v])
+            return false;
+        seen[v] = true;
+    }
+    return true;
+}
+</pre>
+<div class="small">בודקים קודם שהערך בתוך הטווח (אחרת נחרוג מגבולות <code class="i">seen</code>), ואז שהוא לא הופיע קודם. אם עברנו בלי בעיה המערך מכיל <code class="i">n</code> ערכים שונים בתוך 1..n ← כולם.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 39: הערך הראשון שחוזר <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ערכי המערך בין 0 ל־99. כתבו <code class="i">int FirstRepeat(int[] a)</code> שמחזירה את האיבר הראשון (תוך מעבר משמאל) שכבר הופיע קודם, או <code class="i">-1</code> אם אין.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(FirstRepeat(new int[] { 5, 9, 2, 9, 5, 2 }));
+Console.WriteLine(FirstRepeat(new int[] { 1, 2, 3 }));
+</pre><div class="out">9
+-1</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 39: הערך הראשון שחוזר <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int FirstRepeat(int[] a)
+{
+    bool[] seen = new bool[100];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (seen[a[i]])
+            return a[i];
+        seen[a[i]] = true;
+    }
+    return -1;
+}
+</pre>
+<div class="small">5 חוזר במקום 4 ו־9 במקום 3. המוקדם הוא 9, ולכן הוא התשובה. מערך בוליאני אחד ולולאה אחת: <code class="i">O(n)</code> במקום שתי לולאות מקוננות.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 40: כמה אותיות שונות? <span class="lvl l2">בינוני</span></h2>
+  <p>הטקסט כולו אותיות אנגליות קטנות. כתבו <code class="i">int CountLetters(string s)</code> שמחזירה את מספר האותיות <b>השונות</b> בו.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(CountLetters("banana"));
+Console.WriteLine(CountLetters("mississippi"));
+</pre><div class="out">3
+4</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 40: כמה אותיות שונות? <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int CountLetters(string s)
+{
+    bool[] seen = new bool[26];
+    int c = 0;
+    for (int i = 0; i &lt; s.Length; i++)
+    {
+        int idx = s[i] - 'a';
+        if (!seen[idx])
+        {
+            seen[idx] = true;
+            c++;
+        }
+    }
+    return c;
+}
+</pre>
+<div class="small"><code class="i">s[i] - 'a'</code> ממיר את האות לאינדקס מ־0 עד 25. סופרים את האות פעם אחת בלבד: בהופעה הראשונה.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 41: שתי מילים עם אותן אותיות <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">bool AreAnagrams(string a, string b)</code> (אותיות אנגליות קטנות): האם שתי המילים מורכבות מ<b>אותן אותיות באותה שכיחות</b>? השתמשו במערך ספירה אחד בלבד.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(AreAnagrams("listen", "silent"));
+Console.WriteLine(AreAnagrams("aab", "abb"));
+Console.WriteLine(AreAnagrams("abc", "abcd"));
+</pre><div class="out">True
+False
+False</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Anagram). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 41: שתי מילים עם אותן אותיות <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static bool AreAnagrams(string a, string b)
+{
+    if (a.Length != b.Length)
+        return false;
+    int[] cnt = new int[26];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        cnt[a[i] - 'a']++;
+        cnt[b[i] - 'a']--;
+    }
+    for (int i = 0; i &lt; 26; i++)
+    {
+        if (cnt[i] != 0)
+            return false;
+    }
+    return true;
+}
+</pre>
+<div class="small">אות מהראשונה מגדילה את התא שלה ואות מהשנייה מקטינה אותו. המילים שקולות אם כל התאים חזרו ל־0. בדיקת האורכים קודם מגינה עלינו מחריגה מגבולות הטקסט הקצר.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 42: זוגות שסכומם ידוע <span class="lvl l3">קשה</span></h2>
+  <p class="small">ערכי המערך בין 0 ל־99. כתבו <code class="i">int CountPairs(int[] a, int target)</code> שמחזירה את מספר הזוגות <code class="i">(i, j)</code> עם <code class="i">i &lt; j</code> שסכומם <code class="i">target</code>, בזמן <code class="i">O(n + 100)</code> ולא <code class="i">O(n²)</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(CountPairs(new int[] { 2, 8, 5, 5, 5, 3, 7, 2, 8 }, 10));
+</pre><div class="out">8</div></div><details><summary>רמז</summary><div class="small">מה אם <code class="i">x == y</code>? כמה זוגות יוצרים מ־3 חמישיות?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Two-Sum בספירה). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 42: זוגות שסכומם ידוע <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int CountPairs(int[] a, int target)
+{
+    int[] cnt = new int[100];
+    for (int i = 0; i &lt; a.Length; i++)
+        cnt[a[i]]++;
+    int pairs = 0;
+    for (int x = 0; x &lt;= 99; x++)
+    {
+        int y = target - x;
+</pre>
+<pre class="code xxs">
+        if (y &gt;= x &amp;&amp; y &lt;= 99)
+        {
+            if (x == y)
+                pairs += cnt[x] * (cnt[x] - 1) / 2;
+            else
+                pairs += cnt[x] * cnt[y];
+        }
+    }
+    return pairs;
+}
+</pre>
+</div>
+<div class="small">לכל ערך <code class="i">x</code> יש שותף <code class="i">y = target - x</code>. התנאי <code class="i">y &gt;= x</code> מונע ספירת הזוג פעמיים. אם <code class="i">x == y</code> מספר הזוגות הוא «בחירת 2 מתוך c» = <code class="i">c(c-1)/2</code>. כאן: 2+8 ← 2·2=4, ו־5+5 ← 3, ו־3+7 ← 1, הסכום 8.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 43: הקטע הארוך ביותר בלי חזרות <span class="lvl l3">קשה</span></h2>
+  <p>ערכי המערך בין 0 ל־9. כתבו <code class="i">int LongestDistinct(int[] a)</code> שמחזירה את אורך הקטע <b>הרצוף</b> הארוך ביותר שכל איבריו שונים.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(LongestDistinct(new int[] { 1, 2, 3, 1, 4, 5, 2, 2, 6 }));
+</pre><div class="out">5</div></div><details><summary>רמז</summary><div class="small">התחילו מכל אינדקס בנפרד, והאריכו את הקטע כל עוד הערך הבא חדש.</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 43: הקטע הארוך ביותר בלי חזרות <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int LongestDistinct(int[] a)
+{
+    int best = 0;
+    for (int start = 0; start &lt; a.Length; start++)
+    {
+        bool[] seen = new bool[10];
+        int j = start;
+        while (j &lt; a.Length &amp;&amp; !seen[a[j]])
+        {
+            seen[a[j]] = true;
+            j++;
+        }
+        if (j - start &gt; best)
+            best = j - start;
+    }
+    return best;
+}
+</pre>
+<div class="small">לכל נקודת התחלה מאריכים את הקטע עד שנתקלים בערך שכבר היה. מערך <code class="i">seen</code> חדש לכל התחלה. הקטע הארוך ביותר כאן באורך 5 (<code class="i">2,3,1,4,5</code> או <code class="i">3,1,4,5,2</code>). הערכים בין 0 ל־9 ולכן האורך לא יעלה על 10.</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 44: חציון הציונים בלי מיון <span class="lvl l3">קשה</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">ציוני התלמידים בין 0 ל־100 במערך <code class="i">marks</code> לא ריק. כתבו <code class="i">int MedianMark(int[] marks)</code> שמחזירה את האיבר שהיה נמצא במקום <code class="i">marks.Length / 2</code> אילו המערך היה ממוין בסדר עולה — <b>בלי למיין אותו</b>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(MedianMark(new int[] { 70, 85, 60, 85, 90, 70, 100 }));
+</pre><div class="out">85</div></div><details><summary>רמז</summary><div class="small">כמה איברים ערכם קטן או שווה ל־<code class="i">v</code>? ומתי המספר עובר את המקום המבוקש?</div></details>
+  <div class="src">רעיון התרגיל: בסגנון שאלות מערך ספירה (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 44: חציון הציונים בלי מיון <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int MedianMark(int[] marks)
+{
+    int[] cnt = new int[101];
+    for (int i = 0; i &lt; marks.Length; i++)
+        cnt[marks[i]]++;
+    int pos = marks.Length / 2;
+    int seen = 0;
+    for (int v = 0; v &lt;= 100; v++)
+    {
+        seen += cnt[v];
+        if (seen &gt; pos)
+            return v;
+    }
+    return -1;
+}
+</pre>
+<div class="small">המערך הממוין: <code class="i">60 70 70 85 85 90 100</code>, ובמקום 3 נמצא 85. עוברים על הערכים מהקטן לגדול ומחברים את ספירותיהם; הערך הראשון שהסכום המצטבר אצלו עובר את <code class="i">pos</code> הוא התשובה. זה מיון בספירה בלי לכתוב את המערך הממוין.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 45: המספר הקטן ביותר שחסר <span class="lvl l3">קשה</span></h2>
+  <p class="small">במערך יש מספרים שלמים כלשהם (ייתכנו שליליים או גדולים מאוד). כתבו <code class="i">int Mex(int[] a)</code> שמחזירה את המספר השלם <b>הלא שלילי</b> הקטן ביותר שלא מופיע בו.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(Mex(new int[] { 3, 0, 1, 7, -4 }));
+Console.WriteLine(Mex(new int[] { 0, 1, 2 }));
+</pre><div class="out">2
+3</div></div><details><summary>רמז</summary><div class="small">כמה מספרים שונים יכול <code class="i">a</code> להכיל? ומה זה אומר על גודל מערך הציונים?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Mex). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 45: המספר הקטן ביותר שחסר <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xs">
+static int Mex(int[] a)
+{
+    bool[] seen = new bool[a.Length + 1];
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] &gt;= 0 &amp;&amp; a[i] &lt;= a.Length)
+            seen[a[i]] = true;
+    }
+    int m = 0;
+    while (seen[m])
+        m++;
+    return m;
+}
+</pre>
+<div class="small">התשובה לא עוברת את <code class="i">a.Length</code> (אין יותר מ־<code class="i">n</code> מספרים שונים). לכן מסתפקים במערך בגודל <code class="i">n+1</code> ומתעלמים מכל מה שמחוץ ל־0..n. התא האחרון לא יכול להתמלא תמיד, ולכן <code class="i">while</code> נעצרת בלי לחרוג מהגבולות.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 46: הקטע המאוזן הארוך ביותר <span class="lvl l4">אתגר</span></h2>
+  <p class="small">המערך מורכב מאפסים ואחדות. כתבו <code class="i">int LongestBalanced(int[] bits)</code> שמחזירה את אורך הקטע ה<b>רצוף</b> הארוך ביותר שבו מספר האפסים = מספר האחדות (או 0 אם אין), בזמן <code class="i">O(n)</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(LongestBalanced(new int[] { 0, 1, 1, 0, 1, 1, 0, 0, 0 }));
+Console.WriteLine(LongestBalanced(new int[] { 1, 1, 1 }));
+</pre><div class="out">8
+0</div></div><details><summary>רמז</summary><div class="small">מה פירוש ש«היתרה» שווה בשני מקומות שונים? ואיך שומרים יתרה שלילית כאינדקס?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (סכומים מצטברים + מערך אינדקסים). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 46: הקטע המאוזן הארוך ביותר <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int LongestBalanced(int[] bits)
+{
+    int n = bits.Length;
+    int[] first = new int[2 * n + 1];
+    for (int i = 0; i &lt; first.Length; i++)
+        first[i] = -1;
+    first[n] = 0;
+    int bal = 0;
+    int best = 0;
+</pre>
+<pre class="code xxs">
+    for (int i = 0; i &lt; n; i++)
+    {
+        if (bits[i] == 1)
+            bal++;
+        else
+            bal--;
+        if (first[bal + n] == -1)
+            first[bal + n] = i + 1;
+        else if (i + 1 - first[bal + n] &gt; best)
+            best = i + 1 - first[bal + n];
+    }
+    return best;
+}
+</pre>
+</div>
+<div class="small">סופרים «יתרה»: +1 לכל אחד ו־-1 לכל אפס. קטע מאוזן = קטע שבסופו היתרה חוזרת לערך שכבר ראינו. רושמים ב־<code class="i">first</code> את המקום הראשון של כל יתרה (האינדקס = היתרה + n כדי להזיז ערכים שליליים). ההפרש בין שני המקומות הוא אורך הקטע.</div>
+</details>
+</section>
+
+<section class="slide section">
+  <div class="num">5</div>
+  <h2>מיון וחיפוש (B19)</h2>
+  <p>בועות, בחירה, חיפוש בינארי ורעיונות של שני אינדקסים. (12 תרגילים)</p>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 47: שלבי מיון בועות <span class="lvl l1">קל</span></h2>
+  <p class="small">מיינו את המערך <code class="i">{6, 2, 8, 4, 1}</code> בסדר עולה במיון בועות. כתבו במחברת את המערך אחרי <b>כל מעבר</b>. ואז פתחו את הפתרון והשוו להרצה אמיתית.</p>
+  <div class="callout"><b class="h">נדרש</b>כתבו את התוצאה בכתב יד, ואז עברו לשקופית הפתרון.</div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 47: שלבי מיון בועות <span class="lvl l1">קל</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static void BubblePasses(int[] a)
+{
+    for (int pass = 1; pass &lt; a.Length; pass++)
+    {
+        for (int i = 0; i &lt; a.Length - pass; i++)
+        {
+            if (a[i] &gt; a[i + 1])
+            {
+                int t = a[i];
+                a[i] = a[i + 1];
+                a[i + 1] = t;
+            }
+        }
+        Show(a);
+    }
+}
+</pre>
+<div><div class="out">{2, 6, 4, 1, 8}
+{2, 4, 1, 6, 8}
+{2, 1, 4, 6, 8}
+{1, 2, 4, 6, 8}</div><div class="small">אחרי המעבר הראשון האיבר <b>הגדול ביותר</b> מתיישב בתא האחרון, ואחרי השני האיבר השני בגודלו בתא שלפניו, וכך הלאה. לכן הלולאה הפנימית מתקצרת ב־<code class="i">pass</code>.</div></div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 48: עותק ממוין <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו <code class="i">int[] SortedCopy(int[] a)</code> שמחזירה <b>מערך חדש</b> ובו איברי <code class="i">a</code> ממוינים בסדר עולה, ומשאירה את <code class="i">a</code> כמו שהוא.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 5, 2, 9, 1 };
+int[] b = SortedCopy(a);
+Show(a);
+Show(b);
+</pre><div class="out">{5, 2, 9, 1}
+{1, 2, 5, 9}</div></div><details><summary>רמז</summary><div class="small">מה קורה אילו כתבנו <code class="i">int[] r = a;</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 48: עותק ממוין <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int[] SortedCopy(int[] a)
+{
+    int[] r = new int[a.Length];
+    for (int i = 0; i &lt; a.Length; i++)
+        r[i] = a[i];
+</pre>
+<pre class="code xxs">
+    for (int pass = 1; pass &lt; r.Length; pass++)
+    {
+        for (int i = 0; i &lt; r.Length - pass; i++)
+        {
+            if (r[i] &gt; r[i + 1])
+            {
+                int t = r[i];
+                r[i] = r[i + 1];
+                r[i + 1] = t;
+            }
+        }
+    }
+    return r;
+}
+</pre>
+</div>
+<div class="small">אילו כתבנו <code class="i">int[] r = a;</code> היינו ממיינים גם את המקורי (הפניה אחת למערך אחד). לכן מעתיקים את האיברים בלולאה ואז ממיינים את העותק.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 49: מספר ההחלפות <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו <code class="i">int CountSwaps(int[] a)</code> שממיינת את המערך בבועות (במקומו) ומחזירה את <b>מספר ההחלפות</b> שביצעה. מה אתם מבחינים בתוצאה עבור המערך <code class="i">{4, 3, 2, 1}</code>?</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Console.WriteLine(CountSwaps(new int[] { 3, 2, 1 }));
+Console.WriteLine(CountSwaps(new int[] { 1, 2, 3, 4 }));
+Console.WriteLine(CountSwaps(new int[] { 4, 3, 2, 1 }));
+</pre><div class="out">3
+0
+6</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 49: מספר ההחלפות <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int CountSwaps(int[] a)
+{
+    int swaps = 0;
+    for (int pass = 1; pass &lt; a.Length; pass++)
+    {
+        for (int i = 0; i &lt; a.Length - pass; i++)
+        {
+            if (a[i] &gt; a[i + 1])
+            {
+                int t = a[i];
+                a[i] = a[i + 1];
+                a[i + 1] = t;
+                swaps++;
+            }
+        }
+    }
+    return swaps;
+}
+</pre>
+<div class="small">המונה בתוך ה־<code class="i">if</code> סופר רק החלפות. כל החלפה מתקנת זוג «הפוך» אחד, ולכן המספר = מספר הזוגות <code class="i">(i&lt;j)</code> ש־<code class="i">a[i] &gt; a[j]</code>. ב־{4,3,2,1} כל ששת הזוגות הפוכים ← 6.</div>
+</div>
+</details>
+</section>
+
+<section class="slide exam">
+  <h2>תרגיל 50: דירוג תלמידים לפי ציוניהם <span class="lvl l3">קשה</span> <span class="tag">בסגנון בחינה</span></h2>
+  <p class="small">המערכים <code class="i">names</code> ו־<code class="i">scores</code> מקבילים (ציון כל תלמיד באותו אינדקס). כתבו <code class="i">void SortByScore(string[] names, int[] scores)</code> שממיינת את התלמידים <b>בסדר יורד</b> לפי הציון כך שכל ציון נשאר עם בעליו. בשוויון נשמר הסדר המקורי.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+string[] names = { "Sara", "Omar", "Lina", "Adam" };
+int[] scores = { 70, 95, 88, 95 };
+SortByScore(names, scores);
+for (int i = 0; i &lt; names.Length; i++)
+    Console.WriteLine(names[i] + " " + scores[i]);
+</pre><div class="out">Omar 95
+Adam 95
+Lina 88
+Sara 70</div></div><details><summary>רמז</summary><div class="small">מה קורה אם תחליפו רק את הציונים?</div></details>
+  <div class="src">רעיון התרגיל: בסגנון שאלות מערכים מקבילים (שאלון 899371). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 50: דירוג תלמידים לפי ציוניהם <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static void SortByScore(string[] names, int[] scores)
+{
+    for (int pass = 1; pass &lt; scores.Length; pass++)
+    {
+        for (int i = 0; i &lt; scores.Length - pass; i++)
+        {
+            if (scores[i] &lt; scores[i + 1])
+            {
+                int t = scores[i];
+                scores[i] = scores[i + 1];
+                scores[i + 1] = t;
+                string s = names[i];
+                names[i] = names[i + 1];
+                names[i + 1] = s;
+            }
+        }
+    }
+}
+</pre>
+<div class="small">משווים לפי הציונים, אבל בכל פעם שמחליפים שני ציונים מחליפים גם את שני השמות. החלפה רק ב־<code class="i">&lt;</code> חזק שומרת על סדר השווים (Omar לפני Adam).</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 51: ניחוש המספר <span class="lvl l2">בינוני</span></h2>
+  <p class="small">חבר בחר מספר <code class="i">secret</code> בין 1 ל־<code class="i">max</code>. אני תמיד מנחש את המספר האמצעי <code class="i">(lo+hi)/2</code> והוא אומר לי «גדול יותר» או «קטן יותר». כתבו <code class="i">int GuessSteps(int secret, int max)</code> שמחזירה את מספר הניחושים הדרוש.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+Console.WriteLine(GuessSteps(37, 100));
+Console.WriteLine(GuessSteps(50, 100));
+Console.WriteLine(GuessSteps(100, 100));
+Console.WriteLine(GuessSteps(1, 1000));
+Console.WriteLine(GuessSteps(777, 1000));
+</pre><div class="out">3
+1
+7
+9
+8</div></div><details><summary>רמז</summary><div class="small">אחרי כל ניחוש מה קורה ל־<code class="i">lo</code> או ל־<code class="i">hi</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (משחק הניחושים). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 51: ניחוש המספר <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int GuessSteps(int secret, int max)
+{
+    int lo = 1;
+    int hi = max;
+    int steps = 0;
+    while (true)
+    {
+        int mid = (lo + hi) / 2;
+        steps++;
+        if (mid == secret)
+            return steps;
+        if (mid &lt; secret)
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+}
+</pre>
+<div class="small">זה החיפוש הבינארי: הטווח מתחצה בכל פעם. לכן 100 מספרים דורשים 7 ניחושים לכל היותר, ו־1000 מספרים דורשים בערך 10 (<code class="i">2^10 = 1024</code>). ואילו ניחוש אחד אחד עלול לדרוש 1000.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 52: האיבר הראשון שאינו קטן מ־x <span class="lvl l3">קשה</span></h2>
+  <p class="small"><code class="i">a</code> מערך <b>ממוין</b> בסדר עולה (ערכיו עשויים לחזור). כתבו <code class="i">int FirstAtLeast(int[] a, int x)</code> בחיפוש בינארי: האינדקס של האיבר <b>הראשון</b> <code class="i">&gt;= x</code>, או <code class="i">a.Length</code> אם אין.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 2, 4, 4, 4, 9, 12 };
+Console.WriteLine(FirstAtLeast(a, 4));
+Console.WriteLine(FirstAtLeast(a, 5));
+Console.WriteLine(FirstAtLeast(a, 13));
+Console.WriteLine(FirstAtLeast(a, 1));
+</pre><div class="out">1
+4
+6
+0</div></div><details><summary>רמז</summary><div class="small">למה <code class="i">hi = a.Length</code> ולא <code class="i">a.Length - 1</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (lower bound). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 52: האיבר הראשון שאינו קטן מ־x <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int FirstAtLeast(int[] a, int x)
+{
+    int lo = 0;
+    int hi = a.Length;
+    while (lo &lt; hi)
+    {
+        int mid = (lo + hi) / 2;
+        if (a[mid] &lt; x)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo;
+}
+</pre>
+<div class="small">התשובה תמיד בטווח <code class="i">[lo, hi]</code>. אם <code class="i">a[mid] &lt; x</code> התשובה אחרי <code class="i">mid</code>, ואחרת היא <code class="i">mid</code> או לפניו (לכן <code class="i">hi = mid</code> ולא <code class="i">mid-1</code>). בחזרות מגיעים להופעה <b>הראשונה</b> (4 ← אינדקס 1).</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 53: כמה איברים בטווח? <span class="lvl l3">קשה</span></h2>
+  <p class="small"><code class="i">a</code> מערך ממוין בסדר עולה. כתבו <code class="i">int CountBetween(int[] a, int lo, int hi)</code> שמחזירה את מספר האיברים <code class="i">v</code> שמקיימים <code class="i">lo &lt;= v &lt;= hi</code> בזמן <code class="i">O(log n)</code> (השתמשו בפעולה הקודמת).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 2, 4, 4, 4, 9, 12 };
+Console.WriteLine(CountBetween(a, 4, 9));
+Console.WriteLine(CountBetween(a, 5, 8));
+Console.WriteLine(CountBetween(a, 0, 100));
+</pre><div class="out">4
+0
+6</div></div><details><summary>רמז</summary><div class="small">כמה איברים ערכם קטן מ־<code class="i">lo</code>? וכמה איברים ערכם קטן או שווה ל־<code class="i">hi</code>?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 53: כמה איברים בטווח? <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static int FirstAtLeast(int[] a, int x)
+{
+    int lo = 0;
+    int hi = a.Length;
+    while (lo &lt; hi)
+    {
+        int mid = (lo + hi) / 2;
+        if (a[mid] &lt; x)
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    return lo;
+}
+static int CountBetween(int[] a, int lo, int hi)
+{
+    return FirstAtLeast(a, hi + 1) - FirstAtLeast(a, lo);
+}
+</pre>
+<div class="small">מספר האיברים ב־<code class="i">[lo, hi]</code> = (אינדקס האיבר הראשון הגדול מ־<code class="i">hi</code>) − (אינדקס האיבר הראשון שאינו קטן מ־<code class="i">lo</code>). האיבר הראשון הגדול מ־<code class="i">hi</code> הוא האיבר הראשון <code class="i">&gt;= hi+1</code> (מספרים שלמים). שני חיפושים בינאריים במקום מעבר על כל המערך.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 54: זוג שסכומו ידוע במערך ממוין <span class="lvl l3">קשה</span></h2>
+  <p class="small"><code class="i">a</code> ממוין בסדר עולה. כתבו <code class="i">bool HasPairSum(int[] a, int target)</code> שבודקת אם קיימים שני איברים בשני מקומות שונים שסכומם <code class="i">target</code> בלולאה אחת (<code class="i">O(n)</code>) במקום שתי לולאות מקוננות.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 1, 3, 4, 8, 11, 15 };
+Console.WriteLine(HasPairSum(a, 12));
+Console.WriteLine(HasPairSum(a, 30));
+Console.WriteLine(HasPairSum(a, 2));
+</pre><div class="out">True
+False
+False</div></div><details><summary>רמז</summary><div class="small">אם הסכום קטן מהמבוקש, איזה אינדקס צריך לזוז?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (שני אינדקסים). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 54: זוג שסכומו ידוע במערך ממוין <span class="lvl l3">קשה</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols wide-l">
+<pre class="code xxs">
+static bool HasPairSum(int[] a, int target)
+{
+    int i = 0;
+    int j = a.Length - 1;
+    while (i &lt; j)
+    {
+        int s = a[i] + a[j];
+        if (s == target)
+            return true;
+        if (s &lt; target)
+            i++;
+        else
+            j--;
+    }
+    return false;
+}
+</pre>
+<div class="small">אינדקס אחד באיבר הקטן ביותר ואינדקס אחד באיבר הגדול ביותר. אם הסכום קטן מגדילים את <code class="i">i</code> (צריך איבר גדול יותר), ואם הוא גדול מקטינים את <code class="i">j</code>. בכל צעד מוציאים מהחשבון איבר שאי אפשר שישתתף בתשובה. הסדר הוא שאפשר את זה.</div>
+</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 55: מחיקת כפילויות ממערך ממוין <span class="lvl l2">בינוני</span></h2>
+  <p class="small"><code class="i">a</code> ממוין בסדר עולה. כתבו <code class="i">int[] Distinct(int[] a)</code> שמחזירה מערך חדש שבו כל ערך מופיע פעם אחת. למה מספיק כאן מעבר אחד על המערך כדי לחשב את הגודל?</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+Show(Distinct(new int[] { 1, 1, 2, 3, 3, 3, 7 }));
+</pre><div class="out">{1, 2, 3, 7}</div></div>
+  <div class="src">רעיון התרגיל: רעיון קלאסי. הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 55: מחיקת כפילויות ממערך ממוין <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int[] Distinct(int[] a)
+{
+    int count = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (i == 0 || a[i] != a[i - 1])
+            count++;
+    }
+    int[] r = new int[count];
+    int k = 0;
+</pre>
+<pre class="code xxs">
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (i == 0 || a[i] != a[i - 1])
+        {
+            r[k] = a[i];
+            k++;
+        }
+    }
+    return r;
+}
+</pre>
+</div>
+<div class="small">במערך ממוין ערכים שווים סמוכים, ולכן מספיק להשוות כל איבר לזה שלפניו (במקום <code class="i">Contains</code> על כל מה שקדם). מעבר ראשון לספירה ואז מעבר שני למילוי: <code class="i">O(n)</code> במקום <code class="i">O(n²)</code>.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 56: מיון בחירה <span class="lvl l2">בינוני</span></h2>
+  <p class="small">ב«מיון בחירה»: בצעד <code class="i">i</code> מחפשים את האיבר הקטן ביותר בחלק <code class="i">i..n-1</code> ומחליפים אותו עם האיבר מספר <code class="i">i</code>. כתבו <code class="i">int IndexOfMin(int[] a, int from)</code> ואז <code class="i">void SelectionSort(int[] a)</code>. כמה החלפות דורש המיון לכל היותר?</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+int[] a = { 29, 10, 14, 37, 13 };
+SelectionSort(a);
+Show(a);
+</pre><div class="out">{10, 13, 14, 29, 37}</div></div><details><summary>רמז</summary><div class="small">אם האיבר הקטן ביותר בחלק <code class="i">i..</code> הוא עצמו האיבר מספר <code class="i">i</code>, מה עושים?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Selection Sort). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 56: מיון בחירה <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int IndexOfMin(int[] a, int from)
+{
+    int m = from;
+    for (int i = from + 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &lt; a[m])
+            m = i;
+    }
+    return m;
+}
+</pre>
+<pre class="code xxs">
+static void SelectionSort(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        int m = IndexOfMin(a, i);
+        int t = a[i];
+        a[i] = a[m];
+        a[m] = t;
+    }
+}
+</pre>
+</div>
+<div class="small">משתמשים בפעולה המוכרת «אינדקס הקטן ביותר» עם התחלה משתנה. החלפה אחת בכל צעד, כלומר <code class="i">n-1</code> החלפות לכל היותר (ואילו הבועות עלולות להחליף עד <code class="i">n(n-1)/2</code> פעמים). מספר ההשוואות נשאר <code class="i">O(n²)</code>.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 57: חיפוש במערך מוסב <span class="lvl l4">אתגר</span></h2>
+  <p class="small">מערך של מספרים <b>שונים</b> שהיה ממוין בסדר עולה ואז סובב מעגלית (כמו <code class="i">{15,18,2,3,6,12}</code>). כתבו <code class="i">int FindInRotated(int[] a, int x)</code> שמחזירה את אינדקס <code class="i">x</code> או <code class="i">-1</code> בזמן <code class="i">O(log n)</code>.</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code xs">
+int[] a = { 15, 18, 2, 3, 6, 12 };
+Console.WriteLine(FindInRotated(a, 3));
+Console.WriteLine(FindInRotated(a, 15));
+Console.WriteLine(FindInRotated(a, 7));
+</pre><div class="out">3
+0
+-1</div></div><details><summary>רמז</summary><div class="small">לא משנה היכן ה«שבר», אחד מחצאי הטווח <code class="i">[lo, hi]</code> ממוין. איך יודעים איזה?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (חיפוש בינארי במערך מוסב). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 57: חיפוש במערך מוסב <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static int FindInRotated(int[] a, int x)
+{
+    int lo = 0;
+    int hi = a.Length - 1;
+    while (lo &lt;= hi)
+    {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == x)
+            return mid;
+        if (a[lo] &lt;= a[mid])
+        {
+            if (a[lo] &lt;= x &amp;&amp; x &lt; a[mid])
+                hi = mid - 1;
+            else
+                lo = mid + 1;
+        }
+</pre>
+<pre class="code xxs">
+        else
+        {
+            if (a[mid] &lt; x &amp;&amp; x &lt;= a[hi])
+                lo = mid + 1;
+            else
+                hi = mid - 1;
+        }
+    }
+    return -1;
+}
+</pre>
+</div>
+<div class="small">אחד החצאים תמיד ממוין (יודעים איזה בהשוואת <code class="i">a[lo]</code> עם <code class="i">a[mid]</code>). אם <code class="i">x</code> נמצא בטווח שלו מחפשים בו, ואחרת בחצי השני.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 58: הדגל ההולנדי: 0 ו־1 ו־2 <span class="lvl l4">אתגר</span></h2>
+  <p class="small">במערך יש רק 0 ו־1 ו־2. כתבו <code class="i">void Sort012(int[] a)</code> שממיינת אותו בסדר עולה <b>במעבר אחד</b> ובלי מערך ספירה (שלושה אינדקסים).</p>
+  <div class="small">דוגמה:</div><div class="cols wide-l"><pre class="code sm">
+int[] a = { 2, 0, 1, 2, 0, 0, 1, 2, 1 };
+Sort012(a);
+Show(a);
+</pre><div class="out">{0, 0, 0, 1, 1, 1, 2, 2, 2}</div></div><details><summary>רמז</summary><div class="small">מה אנחנו יודעים על האיבר שמחליפים מימין? האם אפשר להתקדם ב־<code class="i">mid</code> מיד?</div></details>
+  <div class="src">רעיון התרגיל: רעיון קלאסי (Dutch National Flag). הניסוח והמספרים מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 58: הדגל ההולנדי: 0 ו־1 ו־2 <span class="lvl l4">אתגר</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+<div class="cols ">
+<pre class="code xxs">
+static void Sort012(int[] a)
+{
+    int lo = 0;
+    int mid = 0;
+    int hi = a.Length - 1;
+    while (mid &lt;= hi)
+    {
+        if (a[mid] == 0)
+        {
+            int t = a[lo];
+            a[lo] = a[mid];
+            a[mid] = t;
+            lo++;
+            mid++;
+        }
+</pre>
+<pre class="code xxs">
+        else if (a[mid] == 1)
+            mid++;
+        else
+        {
+            int t = a[mid];
+            a[mid] = a[hi];
+            a[hi] = t;
+            hi--;
+        }
+    }
+}
+</pre>
+</div>
+<div class="small">האינווריאנטה: לפני <code class="i">lo</code> אפסים, לפני <code class="i">mid</code> אחדות, אחרי <code class="i">hi</code> שתיים. אפס מוחלף שמאלה, ושתיים ימינה, ו־<code class="i">mid</code> לא מתקדם כי מה שהגיע מימין עוד לא נבדק.</div>
+</details>
+</section>
+
+<section class="slide">
+  <h2>תרגיל 59: חלוקת המערך לשני חצאים <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו שתי פעולות: <code class="i">FirstHalf(int[] a)</code> ו־<code class="i">SecondHalf(int[] a)</code>. הראשונה מחזירה את החצי הראשון והשנייה את החצי השני, תוך שמירה על הסדר. אם האורך אי־זוגי, האיבר העודף בחצי השני.</p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+int[] a = { 8, 3, 7, 2, 9 };
+Show(FirstHalf(a));
+Show(SecondHalf(a));
+Show(FirstHalf(new int[] { 4 }));
+Show(SecondHalf(new int[] { 4 }));
+    </pre>
+    <div class="out">{8, 3}
+{7, 2, 9}
+{}
+{4}</div>
+  </div>
+  <details><summary>רמז</summary><p class="small">האינדקס שבו מתחיל החצי השני הוא <code class="i">a.Length / 2</code> (חילוק שלמים). חשבו את אורך כל תוצאה לפני יצירתה.</p></details>
+  <div class="src">רעיון הנושא: חומרי יסודות המחשב, שיעור 24 (חלוקת מערך). ניסוח התרגיל והדוגמאות מקוריים.</div>
+</section>
+
+<section class="slide">
+  <h2>פתרון תרגיל 59: חלוקת המערך לשני חצאים <span class="lvl l2">בינוני</span></h2>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xxs">
+static int[] FirstHalf(int[] a)
+{
+    int n = a.Length / 2;
+    int[] r = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        r[i] = a[i];
+    return r;
+}
+      </pre>
+      <pre class="code xxs">
+static int[] SecondHalf(int[] a)
+{
+    int start = a.Length / 2;
+    int[] r = new int[a.Length - start];
+    for (int i = 0; i &lt; r.Length; i++)
+        r[i] = a[start + i];
+    return r;
+}
+      </pre>
+    </div>
+    <div class="small">לאורך 5 יוצא <code class="i">start = 2</code>: החצי הראשון לוקח שני איברים, והשני שלושה. ולאורך 1 החצי השני מתחיל מאינדקס 0, ולכן הראשון נשאר ריק והשני מכיל את האיבר היחיד.</div>
+  </details>
+</section>
+
+<section class="slide">
+  <h2>טבלת התרגילים: פעולות חיצוניות (B13)</h2>
+  <table class="trace sm" data-static>
+    <tr><th>ספרה</th><th>כותרת</th><th>הדרגה</th></tr>
+<tr><td>1</td><td dir="rtl">מעוקב של מספר: Cube</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>2</td><td dir="rtl">מחיר נסיעה במונית</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>3</td><td dir="rtl">החציון של שלושה מספרים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>4</td><td dir="rtl">שנה מעוברת</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>5</td><td dir="rtl">מספרי הרשד</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>6</td><td dir="rtl">סכום המספרים בין שני מספרים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>7</td><td dir="rtl">מעקב: מה יודפס? *</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>8</td><td dir="rtl">מספרים משוכללים</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>9</td><td dir="rtl">המספר הראשוני הבא</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>10</td><td dir="rtl">מספרי ארמסטרונג</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>11</td><td dir="rtl">צעדי קולץ</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>12</td><td dir="rtl">מספר הימים בין שני תאריכים</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+  </table>
+  <div class="small muted">* בסגנון בחינה</div>
+</section>
+
+<section class="slide">
+  <h2>טבלת התרגילים: מערכים חד־ממדיים (B15)</h2>
+  <table class="trace sm" data-static>
+    <tr><th>ספרה</th><th>כותרת</th><th>הדרגה</th></tr>
+<tr><td>13</td><td dir="rtl">מערך הריבועים</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>14</td><td dir="rtl">הדפסה מהסוף</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>15</td><td dir="rtl">סדרת פיבונצ׳י במערך</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>16</td><td dir="rtl">שרשור שני מערכים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>17</td><td dir="rtl">האיברים במקומות הזוגיים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>18</td><td dir="rtl">מיזוג לסירוגין</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>19</td><td dir="rtl">מעקב: הפניות של מערכים *</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>20</td><td dir="rtl">סכומים מצטברים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>21</td><td dir="rtl">שורה במשולש פסקל</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>22</td><td dir="rtl">הזוגיים קודם *</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>23</td><td dir="rtl">חיבור שני מספרים גדולים</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+  </table>
+  <div class="small muted">* בסגנון בחינה</div>
+</section>
+
+<section class="slide">
+  <h2>טבלת התרגילים: אלגוריתמים על מערכים (B17)</h2>
+  <table class="trace xs" data-static>
+    <tr><th>ספרה</th><th>כותרת</th><th>הדרגה</th></tr>
+<tr><td>24</td><td dir="rtl">טווח המערך</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>25</td><td dir="rtl">הקפיצה הגדולה ביותר</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>26</td><td dir="rtl">הרצף החוזר הארוך ביותר</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>27</td><td dir="rtl">מספר הפסגות</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>28</td><td dir="rtl">המספר החסר</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>29</td><td dir="rtl">מה הפעולה עושה? *</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>30</td><td dir="rtl">זוג שסכומו ידוע</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>31</td><td dir="rtl">האם זו הזזה מעגלית?</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>32</td><td dir="rtl">האפסים לסוף</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>33</td><td dir="rtl">נקודת שיווי משקל</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>34</td><td dir="rtl">הקטע בעל הסכום הגדול ביותר</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+<tr><td>35</td><td dir="rtl">איבר הרוב</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+<tr><td>59</td><td dir="rtl">חלוקת המערך לשני חצאים</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+  </table>
+  <div class="small muted">* בסגנון בחינה</div>
+</section>
+
+<section class="slide">
+  <h2>טבלת התרגילים: מערכי ספירה ואינדקסים (B18)</h2>
+  <table class="trace sm" data-static>
+    <tr><th>ספרה</th><th>כותרת</th><th>הדרגה</th></tr>
+<tr><td>36</td><td dir="rtl">ספירת פאות הקובייה</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>37</td><td dir="rtl">המנצח בבחירות</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>38</td><td dir="rtl">האם זו תמורה?</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>39</td><td dir="rtl">הערך הראשון שחוזר</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>40</td><td dir="rtl">כמה אותיות שונות?</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>41</td><td dir="rtl">שתי מילים עם אותן אותיות</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>42</td><td dir="rtl">זוגות שסכומם ידוע</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>43</td><td dir="rtl">הקטע הארוך ביותר בלי חזרות</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>44</td><td dir="rtl">חציון הציונים בלי מיון *</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>45</td><td dir="rtl">המספר הקטן ביותר שחסר</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>46</td><td dir="rtl">הקטע המאוזן הארוך ביותר</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+  </table>
+  <div class="small muted">* בסגנון בחינה</div>
+</section>
+
+<section class="slide">
+  <h2>טבלת התרגילים: מיון וחיפוש (B19)</h2>
+  <table class="trace sm" data-static>
+    <tr><th>ספרה</th><th>כותרת</th><th>הדרגה</th></tr>
+<tr><td>47</td><td dir="rtl">שלבי מיון בועות</td><td dir="rtl"><span class="lvl l1">קל</span></td></tr>
+<tr><td>48</td><td dir="rtl">עותק ממוין</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>49</td><td dir="rtl">מספר ההחלפות</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>50</td><td dir="rtl">דירוג תלמידים לפי ציוניהם *</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>51</td><td dir="rtl">ניחוש המספר</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>52</td><td dir="rtl">האיבר הראשון שאינו קטן מ־x</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>53</td><td dir="rtl">כמה איברים בטווח?</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>54</td><td dir="rtl">זוג שסכומו ידוע במערך ממוין</td><td dir="rtl"><span class="lvl l3">קשה</span></td></tr>
+<tr><td>55</td><td dir="rtl">מחיקת כפילויות ממערך ממוין</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>56</td><td dir="rtl">מיון בחירה</td><td dir="rtl"><span class="lvl l2">בינוני</span></td></tr>
+<tr><td>57</td><td dir="rtl">חיפוש במערך מוסב</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+<tr><td>58</td><td dir="rtl">הדגל ההולנדי: 0 ו־1 ו־2</td><td dir="rtl"><span class="lvl l4">אתגר</span></td></tr>
+  </table>
+  <div class="small muted">* בסגנון בחינה</div>
+</section>
+
+<section class="slide recap">
+  <h2>סיכום והצעה לשיעורי בית</h2>
+  <ul>
+    <li>לכל תלמיד: <span class="lvl l1">קל</span> אחד ו<span class="lvl l2">בינוני</span> שניים בשבוע.</li>
+    <li>למצטיינים: <span class="lvl l3">קשה</span> ו<span class="lvl l4">אתגר</span> מאותו חלק שלמדנו.</li>
+    <li>בקשו מהתלמיד להריץ את הפתרון שלו על דוגמאות קצה: מערך עם איבר אחד, ערכים שליליים, חזרות.</li>
+    <li>השוו שני פתרונות לאותה בעיה: איזה מהיר יותר ואיך יודעים?</li>
+  </ul>
+  <div class="callout"><b class="h">תזכורת</b>אל תעתיקו את הפתרונות: כתבו קודם את הפתרון ואז השוו.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>משתנים וטיפוסי נתונים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="2">
+<meta name="lesson:id" content="B02">
+<meta name="lesson:unit" content="basics-1">
+<meta name="lesson:summary" content="המשתנה כקופסה בזיכרון, הטיפוסים int, double, char, string ו־bool, השמה ומעקב, החלפה, טווח והמרה בין int ל־double.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>משתנים וטיפוסי נתונים</h1>
+  <div class="sub">איך התוכנית זוכרת ערכים?</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B02</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>תוכנית בלי זיכרון?</h2>
+  <p>בשיעור הקודם כתבנו <code class="i">Console.WriteLine(3 + 4);</code> והמספרים נכתבו ישירות בתוך השורה.</p>
+  <p class="fragment"><b>בעיה:</b> מחיר הספר הוא 45 ש״ח, ואנחנו רוצים להשתמש במחיר הזה בעשרה מקומות בתוכנית. ואז המחיר עלה ל־50!</p>
+  <p class="fragment">האם נשנה את המספר בעשרה מקומות? ומה אם נשכח מקום אחד?</p>
+  <div class="callout ok fragment"><b class="h">הפתרון</b>נאחסן את הערך פעם אחת ב״קופסה״ בעלת שם, ונשתמש בשם בכל מקום שנרצה. הקופסה הזאת היא <b>המשתנה</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הגדרת <span class="term">משתנה<span class="en">Variable</span></span> מהטיפוס המתאים: <code class="i">int</code>, <code class="i">double</code>, <code class="i">char</code>, <code class="i">string</code> ו־<code class="i">bool</code>.</li>
+    <li class="fragment">השמת ערך למשתנה ושינויו, ומעקב אחר ערכי המשתנים שורה אחר שורה בטבלה.</li>
+    <li class="fragment">החלפת הערכים של שני משתנים באמצעות משתנה עזר.</li>
+    <li class="fragment">הכרת הטווח של <code class="i">int</code> והסכנה בחריגה ממנו, והבנת <b>החילוק השלם</b>.</li>
+    <li class="fragment">המרה בין <code class="i">int</code> ל־<code class="i">double</code> (מרומזת, והמרה מפורשת <code class="i">(int)</code> ו־<code class="i">(double)</code>).</li>
+  </ul>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== WHAT IS A VARIABLE ========== -->
+<section class="slide">
+  <h2>משתנה: קופסה בזיכרון שיש לה שם</h2>
+  <div class="cols">
+    <div>
+      <p>לכל משתנה יש שלושה דברים:</p>
+      <ul>
+        <li class="fragment"><b>הטיפוס</b> <span class="en">(type)</span>: איזה סוג ערכים הוא יכול להכיל.</li>
+        <li class="fragment"><b>השם</b>: בעזרתו מגיעים אל הקופסה.</li>
+        <li class="fragment"><b>הערך</b>: מה שנמצא עכשיו בתוך הקופסה.</li>
+      </ul>
+    </div>
+    <div class="center">
+      <div class="box fragment"><small>price</small>45</div>
+      <div class="muted small fragment">טיפוס <code class="i">int</code> · שם <code class="i">price</code> · ערך <code class="i">45</code></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">קוראים לו ״משתנה״ כי ערכו משתנה</b>אפשר למחוק את מה שבקופסה ולהניח ערך חדש. השם והטיפוס נשארים.</div>
+</section>
+
+<!-- 5 ========== DECLARATION ========== -->
+<section class="slide">
+  <h2>הגדרה ואתחול</h2>
+  <pre class="code lnum" data-walk="1|2|3|4"
+       data-caps="הגדרת (declaration) משתנה מספר שלם: קופסה ריקה בשם age|השמה (assignment): מניחים 16 בקופסה|הגדרה ואתחול (initialization) בשורה אחת: השימוש הנפוץ ביותר|הגדרת כמה משתנים מאותו טיפוס בשורה אחת">
+int age;
+age = 16;
+int grade = 90;
+int a = 1, b = 2, c = 3;
+  </pre>
+  <div class="callout fragment"><b class="h">הצורה הכללית</b><code class="i">type name = value;</code> &nbsp; קודם הטיפוס, אחר כך השם, אחר כך הסימן <code class="i">=</code> ואחר כך הערך. ובסוף השורה <code class="i">;</code></div>
+</section>
+
+<!-- 6 ========== EQUALS IS NOT MATH ========== -->
+<section class="slide">
+  <h2>הסימן <code class="i">=</code> פירושו ״הנח״, ולא ״שווה״</h2>
+  <div class="cols">
+    <div>
+      <pre class="code">
+int x = 5;
+x = 9;
+x = x + 1;
+Console.WriteLine(x);
+      </pre>
+      <div class="out fragment">10</div>
+    </div>
+    <div>
+      <p class="fragment">השורה <code class="i">x = x + 1;</code> במתמטיקה בלתי אפשרית, אבל בתכנות פירושה:</p>
+      <ol>
+        <li class="fragment">חשבו קודם את הצד <b>הימני</b>: <code class="i">9 + 1 = 10</code>.</li>
+        <li class="fragment">הניחו את התוצאה בקופסה <b>השמאלית</b> <code class="i">x</code>.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכיוון</b>ההשמה תמיד נעשית מימין לשמאל: <code class="i">משתנה = ביטוי</code>. וכל ערך ישן נמחק.</div>
+</section>
+
+<!-- 7 ========== MEMORY BOX DIAGRAM ========== -->
+<section class="slide enrich">
+  <h2>הקופסה לפני ההשמה ואחריה <span class="tag">העשרה</span></h2>
+  <pre class="code lnum" data-walk="1|2|3"
+       data-caps="הקופסה x מכילה 5|מוחקים את 5 ומניחים 9|מחשבים 9 + 1 ומניחים 10">
+int x = 5;
+x = 9;
+x = x + 1;
+  </pre>
+  <div class="cols c3">
+    <div class="center"><div class="box"><small>x</small>5</div><div class="muted small">אחרי שורה 1</div></div>
+    <div class="center fragment"><div class="box"><small>x</small>9</div><div class="muted small">אחרי שורה 2 (5 אבד)</div></div>
+    <div class="center fragment"><div class="box"><small>x</small>10</div><div class="muted small">אחרי שורה 3</div></div>
+  </div>
+</section>
+
+<!-- 8 ========== FIVE TYPES TABLE ========== -->
+<section class="slide">
+  <h2>חמשת הטיפוסים שבהם נשתמש</h2>
+  <table class="cmp">
+    <tr><th>טיפוס</th><th>מה הוא מכיל?</th><th>דוגמאות לערכים</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int</code></td><td><span class="term">מספר שלם<span class="en">integer</span></span></td><td class="ltr"><code class="i">16 &nbsp; -3 &nbsp; 0 &nbsp; 2024</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double</code></td><td><span class="term">מספר ממשי<span class="en">real number</span></span></td><td class="ltr"><code class="i">12.5 &nbsp; -0.75 &nbsp; 3.0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">char</code></td><td><span class="term">תו<span class="en">character</span></span> אחד (אות, ספרה או סימן)</td><td class="ltr"><code class="i">'A' &nbsp; 'z' &nbsp; '7' &nbsp; '?'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">string</code></td><td><span class="term">מחרוזת<span class="en">string</span></span>: רצף של תווים</td><td class="ltr"><code class="i">"Sara" &nbsp; "Hello World" &nbsp; ""</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">bool</code></td><td>ערך <span class="term">בוליאני<span class="en">boolean</span></span>: אמת או שקר</td><td class="ltr"><code class="i">true &nbsp; false</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">מרכאות</b>תו נכתב בין גרש <b>בודד</b> <code class="i">'A'</code>, ומחרוזת בין <b>מרכאות כפולות</b> <code class="i">"A"</code>.</div>
+</section>
+
+<!-- 9 ========== FIVE TYPES IN CODE ========== -->
+<section class="slide">
+  <h2>דוגמה 1: משתנה מכל טיפוס</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3|4|5|6-10"
+         data-caps="גיל התלמידה: מספר שלם|מחיר: מספר ממשי|ציון: תו אחד|שם: מחרוזת|האם עברה? ערך בוליאני|מדפיסים כל משתנה באמצעות WriteLine">
+int age = 16;
+double price = 12.5;
+char grade = 'A';
+string name = "Sara";
+bool passed = true;
+Console.WriteLine(age);
+Console.WriteLine(price);
+Console.WriteLine(grade);
+Console.WriteLine(name);
+Console.WriteLine(passed);
+    </pre></div>
+    <div class="out fragment">16
+12.5
+A
+Sara
+True</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>הערך <code class="i">true</code> נכתב באות קטנה בקוד, אבל מודפס <code class="i">True</code>.</div>
+</section>
+
+<!-- 10 ========== VARIABLE VS TEXT ========== -->
+<section class="slide enrich">
+  <h2>שם משתנה בין מרכאות הופך למחרוזת <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code">
+int age = 16;
+Console.WriteLine("age");
+Console.WriteLine(age);
+Console.WriteLine(age + 1);
+Console.WriteLine(age);
+    </pre>
+    <div class="out fragment">age
+16
+17
+16</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>השורה השלישית חישבה לפי <code class="i">age + 1</code> והדפיסה את התוצאה 17, אבל היא <b>לא שינתה</b> את הקופסה: השורה האחרונה הדפיסה שוב 16. כדי לשנות את הקופסה צריך השמה.</div>
+</section>
+
+<!-- 11 ========== TRACE 1 ========== -->
+<section class="slide">
+  <h2>מעקב 1: טבלת ערכי משתנים</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int a = 4;
+int b = 7;
+a = b;
+b = a + 3;
+a = a + b;
+b = a - b;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>a</th><th>b</th></tr>
+      <tr><td>1</td><td class="chg">4</td><td>?</td></tr>
+      <tr><td>2</td><td>4</td><td class="chg">7</td></tr>
+      <tr><td>3</td><td class="chg">7</td><td>7</td></tr>
+      <tr><td>4</td><td>7</td><td class="chg">10</td></tr>
+      <tr><td>5</td><td class="chg">17</td><td>10</td></tr>
+      <tr><td>6</td><td>17</td><td class="chg">7</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">שיטת המעקב</b>שורה אחת בכל פעם: חשבו את הצד הימני בערכים הנוכחיים, ואז שנו רק את המשתנה בצד שמאל. ערכים שלא השתנו מועתקים כמות שהם.</div>
+</section>
+
+<!-- 13 ========== SWAP WRONG ========== -->
+<section class="slide">
+  <h2>בעיה: החליפו את הערכים של <code class="i">a</code> ו־<code class="i">b</code> <span class="lvl l2">בינוני</span></h2>
+  <p>היה <code class="i">a = 3</code> ו־<code class="i">b = 8</code>. רוצים שיהיה <code class="i">a = 8</code> ו־<code class="i">b = 3</code>. חבר שלנו ניסה כך:</p>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int a = 3, b = 8;
+a = b;
+b = a;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>a</th><th>b</th></tr>
+      <tr><td>1</td><td class="chg">3</td><td class="chg">8</td></tr>
+      <tr><td>2</td><td class="chg">8</td><td>8</td></tr>
+      <tr><td>3</td><td>8</td><td class="chg">8</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">התוצאה שגויה</b>אחרי שורה 2 הערך 3 אבד לגמרי, ושני המשתנים מכילים 8. צריך לשמור את 3 במקום בטוח לפני שמוחקים אותו.</div>
+</section>
+
+<!-- 14 ========== SWAP RIGHT ========== -->
+<section class="slide">
+  <h2>ההחלפה הנכונה באמצעות משתנה עזר</h2>
+  <div class="cols wide-r">
+    <div><pre class="code lnum" data-walk="1|2|3|4"
+         data-caps="a = 3 ו־b = 8|מצילים את הערך של a במשתנה העזר temp|עכשיו אפשר למחוק את a: מניחים בו את הערך של b|מניחים ב־b את הערך ששמור ב־temp">
+int a = 3, b = 8;
+int temp = a;
+a = b;
+b = temp;
+    </pre></div>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>a</th><th>b</th><th>temp</th></tr>
+      <tr><td>1</td><td class="chg">3</td><td class="chg">8</td><td>?</td></tr>
+      <tr><td>2</td><td>3</td><td>8</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td class="chg">8</td><td>8</td><td>3</td></tr>
+      <tr><td>4</td><td>8</td><td class="chg">3</td><td>3</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">תבנית ״ההחלפה״</b>שלושה צעדים: שמרו את הראשון ב־<code class="i">temp</code> ← העתיקו את השני אל הראשון ← העתיקו את <code class="i">temp</code> אל השני. (כמו החלפת התוכן של שתי כוסות: צריך כוס שלישית ריקה.)</div>
+</section>
+
+<!-- 15 ========== NAMING ========== -->
+<section class="slide">
+  <h2>כללי מתן שמות למשתנים</h2>
+  <div class="cols">
+    <div>
+      <h3>כללי חובה</h3>
+      <ul>
+        <li class="fragment">מתחיל באות באנגלית או ב־<code class="i">_</code>, ולא בספרה.</li>
+        <li class="fragment">אותיות, ספרות ו־<code class="i">_</code> בלבד: בלי רווחים ובלי <code class="i">-</code>.</li>
+        <li class="fragment">אינו מילה שמורה: <code class="i">int</code>, <code class="i">class</code>, <code class="i">double</code>...</li>
+        <li class="fragment">רגיש לאותיות גדולות וקטנות: <code class="i">Age</code> שונה מ־<code class="i">age</code>.</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <h3>תקין ולא תקין</h3>
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">total2</code></td><td>תקין</td></tr>
+        <tr><td class="ltr"><code class="i">my_age</code></td><td>תקין</td></tr>
+        <tr><td class="ltr"><code class="i">2total</code></td><td>שגיאה: מתחיל בספרה</td></tr>
+        <tr><td class="ltr"><code class="i">my age</code></td><td>שגיאה: רווח</td></tr>
+        <tr><td class="ltr"><code class="i">class</code></td><td>שגיאה: מילה שמורה</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">מקובל ונכון</b>בחרו שם שמסביר את המשמעות: <code class="i">price</code> עדיף על <code class="i">x</code>. מתחילים את השם באות קטנה, ואם הוא מורכב משתי מילים כותבים <code class="i">totalPrice</code>.</div>
+</section>
+
+<!-- 17 ========== TYPE MISMATCH ========== -->
+<section class="slide">
+  <h2>שגיאה נפוצה: הערך לא מתאים לטיפוס</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int a = 3.5;
+string s = 'A';
+char c = "A";
+int n = "5";
+bool b = 1;
+      </pre>
+    </div>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">int</code> לא מכיל שבר: השתמשו ב־<code class="i">double</code>.</li>
+        <li class="fragment">מחרוזת נכתבת בין <b>מרכאות כפולות</b>: <code class="i">"A"</code>.</li>
+        <li class="fragment">תו נכתב בין <b>גרשיים</b>: <code class="i">'A'</code>.</li>
+        <li class="fragment"><code class="i">"5"</code> היא מחרוזת ולא מספר (נמיר אותה בשיעור על קלט).</li>
+        <li class="fragment"><code class="i">bool</code> לא מכיל 1, אלא <code class="i">true</code> או <code class="i">false</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout bad fragment"><b class="h">כולן שגיאות תחביר</b>המהדר דוחה אותן לפני ההרצה. למשל: <code class="i">Cannot implicitly convert type 'double' to 'int'</code></div>
+</section>
+
+<!-- 18 ========== UNASSIGNED ========== -->
+<section class="slide enrich">
+  <h2>שגיאה נפוצה: שימוש במשתנה שלא נתנו לו ערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code">
+int total;
+Console.WriteLine(total);
+    </pre>
+    <div class="out fragment">error CS0165: Use of unassigned
+local variable 'total'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>קופסה שהוגדרה בלי ערך אי אפשר לקרוא. תנו לכל משתנה ערך התחלתי (אתחול) לפני השימוש בו, גם אם זה <code class="i">0</code>.</div>
+  <div class="callout fragment"><b class="h">וגם</b>לא מגדירים את אותו משתנה פעמיים באותו מקום: <code class="i">int a = 1; int a = 2;</code> שגוי. כותבים <code class="i">int</code> פעם אחת, ואחר כך <code class="i">a = 2;</code></div>
+</section>
+
+<!-- 19 ========== INT RANGE ========== -->
+<section class="slide enrich">
+  <h2>הטווח של <code class="i">int</code>: קופסה בגודל מוגבל <span class="tag">העשרה</span></h2>
+  <p><code class="i">int</code> מכיל מספר שלם בין שני גבולות בלבד:</p>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(int.MinValue);
+Console.WriteLine(int.MaxValue);
+    </pre>
+    <div class="out fragment">-2147483648
+2147483647</div>
+  </div>
+  <p class="fragment">כלומר בערך ±2.1 מיליארד. זה מספיק לגילאים, ציונים ומחירים, אבל לא מספיק למספר תושבי העולם!</p>
+  <div class="callout warn fragment"><b class="h">ומה אם חרגנו מהגבול?</b>התוכנית לא מציגה הודעת שגיאה. הסתכלו בשקופית הבאה.</div>
+</section>
+
+<!-- 20 ========== OVERFLOW ========== -->
+<section class="slide enrich">
+  <h2>חריגה מהטווח של <span class="en">(Overflow)</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3|4"
+         data-caps="המספר הגדול ביותר ש־int יכול להכיל|מוסיפים 1: חורגים מהגבול|המונה חוזר למספר הקטן ביותר!|שני מיליארד ועוד שני מיליארד אינם שווים ארבעה מיליארד">
+int big = int.MaxValue;
+big = big + 1;
+Console.WriteLine(big);
+int m = 2000000000;
+Console.WriteLine(m + m);
+    </pre></div>
+    <div class="out fragment">-2147483648
+-294967296</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">שגיאה לוגית שקטה</b>תוצאה לא הגיונית (שלילית!) בלי שום הודעה. אם אתם מצפים למספרים עצומים השתמשו ב־<code class="i">double</code> (או בטיפוס רחב יותר כמו <code class="i">long</code> שתכירו בהמשך).</div>
+</section>
+
+<!-- 21 ========== DOUBLE ========== -->
+<section class="slide">
+  <h2><code class="i">double</code>: מספרים ממשיים</h2>
+  <div class="cols">
+    <pre class="code">
+double a = 12.5;
+double b = 5;
+double c = 1.0 / 3;
+Console.WriteLine(a);
+Console.WriteLine(b);
+Console.WriteLine(c);
+Console.WriteLine(0.1 + 0.2);
+    </pre>
+    <div class="out fragment">12.5
+5
+0.3333333333333333
+0.30000000000000004</div>
+  </div>
+  <ul>
+    <li class="fragment">הנקודה העשרונית היא <b>נקודה</b> ולא פסיק: <code class="i">12.5</code></li>
+    <li class="fragment">הערך <code class="i">5.0</code> מודפס <code class="i">5</code> (האפס העשרוני לא מודפס).</li>
+    <li class="fragment"><code class="i">double</code> הוא קירוב: בסוף המספר יש הפרשים קטנים מאוד (<code class="i">0.1 + 0.2</code>). לכן לא משווים <code class="i">double</code> ל־<code class="i">==</code> (שיעור התנאים).</li>
+  </ul>
+</section>
+
+<!-- 22 ========== INTEGER DIVISION ========== -->
+<section class="slide">
+  <h2>מלכודת החילוק השלם</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(7 / 2);
+Console.WriteLine(7.0 / 2);
+Console.WriteLine(7 / 2.0);
+Console.WriteLine(9 / 10);
+Console.WriteLine(-7 / 2);
+    </pre>
+    <div class="out fragment">3
+3.5
+3.5
+0
+-3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>אם שני האופרנדים <code class="i">int</code> התוצאה <code class="i">int</code>: <b>השבר נחתך</b> (בלי עיגול!). מספיק שאחד האופרנדים יהיה <code class="i">double</code> כדי שהתוצאה תהיה ממשית.</div>
+</section>
+
+<!-- 23 ========== DIVISION INTO DOUBLE VARIABLE ========== -->
+<section class="slide">
+  <h2>המלכודת הגדולה: <code class="i">double</code> לא מציל את החילוק</h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3"
+         data-caps="7 ו־2 הם מספרים שלמים|קודם החילוק שלם (3) ואחר כך 3 נשמר ב־double והופך ל־3.0|מדפיסים את התוצאה">
+int c = 7, e = 2;
+double res = c / e;
+Console.WriteLine(res);
+    </pre></div>
+    <div class="out fragment">3</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">טעות מוכרת</b>החישוב מתבצע <b>לפני</b> ההשמה, וטיפוס הקופסה השמאלית לא משפיע עליו. החילוק <code class="i">7 / 2</code> נתן 3 ואז הוכנס ל־<code class="i">double</code>.</div>
+  <p class="fragment">איך מקבלים 3.5? ממירים אחד האופרנדים ל־<code class="i">double</code> לפני החילוק, וזה הנושא של שתי השקופיות הבאות.</p>
+</section>
+
+<!-- 24 ========== IMPLICIT CONVERSION ========== -->
+<section class="slide">
+  <h2>המרה בין <code class="i">int</code> ל־<code class="i">double</code></h2>
+  <div class="cols">
+    <div>
+      <h3>מ־<code class="i">int</code> ל־<code class="i">double</code></h3>
+      <pre class="code sm">
+int w = 5;
+double dw = w;
+Console.WriteLine(dw);
+      </pre>
+      <div class="out fragment">5</div>
+      <p class="small fragment"><b>מרומזת (אוטומטית):</b> בטוחה, אין אובדן מידע.</p>
+    </div>
+    <div class="fragment">
+      <h3>מ־<code class="i">double</code> ל־<code class="i">int</code></h3>
+      <pre class="code sm">
+double pr = 9.99;
+int ip = (int)pr;
+Console.WriteLine(ip);
+      </pre>
+      <div class="out fragment">9</div>
+      <p class="small fragment"><b>מפורשת:</b> אנחנו כותבים <code class="i">(int)</code> בעצמנו. השבר נחתך (<b>לא מעגלים</b>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== CAST EXAMPLES ========== -->
+<section class="slide">
+  <h2>המרה מפורשת <code class="i">(double)</code> לפני החילוק</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3|4|5-7"
+         data-caps="a ו־b הם מספרים שלמים|(double)a ואז החילוק: 7.0 / 2 = 3.5|המרה אחרי החילוק מאוחרת מדי: (7 / 2) = 3 ואז 3.0|(int) על מספר ממשי חותך את השבר|מדפיסים את שלושת הערכים">
+int a = 7, b = 2;
+double x = (double)a / b;
+double y = (double)(a / b);
+int z = (int)3.99;
+Console.WriteLine(x);
+Console.WriteLine(y);
+Console.WriteLine(z);
+    </pre></div>
+    <div class="out fragment">3.5
+3
+3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">איפה שמים את הסוגריים?</b><code class="i">(double)a / b</code> ממיר את <code class="i">a</code> לבדו <b>ואז</b> מחלק. לעומת זאת <code class="i">(double)(a / b)</code> מחלק קודם חילוק שלם ואז ממיר את התוצאה: מאוחר מדי.</div>
+</section>
+
+<!-- 26 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>דוגמה: ממוצע של שלושה ציונים</h2>
+  <div class="cols">
+    <pre class="code sm">
+int g1 = 90, g2 = 85, g3 = 96;
+double avg1 = (g1 + g2 + g3) / 3;
+double avg2 = (g1 + g2 + g3) / 3.0;
+double avg3 = (double)(g1 + g2 + g3) / 3;
+Console.WriteLine(avg1);
+Console.WriteLine(avg2);
+Console.WriteLine(avg3);
+    </pre>
+    <div class="out fragment">90
+90.33333333333333
+90.33333333333333</div>
+  </div>
+  <div class="callout fragment"><b class="h">הסכום 271</b><code class="i">271 / 3</code> הוא חילוק שלם שנותן 90 ומאבד את השבר. הממוצע הנכון <code class="i">90.33…</code> דורש <code class="i">3.0</code> או <code class="i">(double)</code>.</div>
+</section>
+
+<!-- 27 ========== MIXED TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב 3: טיפוסים מעורבים <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int i1 = 7;
+double d1 = 2;
+double d2 = i1 / 2;
+double d3 = i1 / d1;
+int i2 = (int)d3;
+double d4 = i2 / 2;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>i1</th><th>d1</th><th>d2</th><th>d3</th><th>i2</th><th>d4</th></tr>
+      <tr><td>1</td><td class="chg">7</td><td>?</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>7</td><td class="chg">2</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>3</td><td>7</td><td>2</td><td class="chg">3</td><td>?</td><td>?</td><td>?</td></tr>
+      <tr><td>4</td><td>7</td><td>2</td><td>3</td><td class="chg">3.5</td><td>?</td><td>?</td></tr>
+      <tr><td>5</td><td>7</td><td>2</td><td>3</td><td>3.5</td><td class="chg">3</td><td>?</td></tr>
+      <tr><td>6</td><td>7</td><td>2</td><td>3</td><td>3.5</td><td>3</td><td class="chg">1</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">היזהרו</b>שורה 3: <code class="i">7 / 2</code> שלם = 3. שורה 4: <code class="i">7 / 2.0</code> = 3.5. שורה 6: <code class="i">3 / 2</code> שלם = 1. (הסימן <code class="i">?</code> = עדיין לא קיבל ערך.)</div>
+</section>
+
+<!-- 29 ========== COMMON MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>שגיאות נפוצות: סיכום <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>השגיאה</th><th>הבעיה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double r = 1 / 2;</code></td><td>הפלט 0 ולא 0.5</td><td class="ltr"><code class="i">1.0 / 2</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int n = 3.7;</code></td><td>לא עובר הידור</td><td class="ltr"><code class="i">(int)3.7</code> ← 3</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a = b; b = a;</code></td><td>מאבדים את הערך של a</td><td>משתמשים ב־<code class="i">temp</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">char c = "A";</code></td><td>מרכאות כפולות לתו</td><td class="ltr"><code class="i">'A'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int total;</code> ואז שימוש בו</td><td>לא אותחל</td><td class="ltr"><code class="i">int total = 0;</code></td></tr>
+  </table>
+</section>
+
+<!-- 30 ========== EXAM 1: TRACE ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">מעקב</span> <span class="lvl l1">קל</span></h2>
+  <p>השלימו את טבלת המעקב ואז כתבו מה התוכנית מדפיסה.</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int x = 6, y = 4, z = 0;
+z = x - y;
+x = z * y;
+y = x + z;
+z = z + y - x;
+Console.WriteLine(x);
+Console.WriteLine(y);
+Console.WriteLine(z);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>שורה</th><th>x</th><th>y</th><th>z</th></tr>
+        <tr><td>1</td><td>6</td><td>4</td><td>0</td></tr>
+        <tr><td>2</td><td>6</td><td>4</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td class="chg">8</td><td>4</td><td>2</td></tr>
+        <tr><td>4</td><td>8</td><td class="chg">10</td><td>2</td></tr>
+        <tr><td>5</td><td>8</td><td>10</td><td class="chg">4</td></tr>
+      </table>
+      <div class="small">מדפיסה בשלוש שורות: <code class="i">8</code> ואז <code class="i">10</code> ואז <code class="i">4</code></div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (מעקב אחר ערכי משתנים)</div>
+</section>
+
+<!-- 31 ========== EXAM 2: WHAT PRINTS ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מה יודפס</span> <span class="lvl l2">בינוני</span></h2>
+  <p>מה מדפיס קטע הקוד הזה? נמקו כל שורה.</p>
+  <div class="cols">
+    <pre class="code sm lnum">
+int a = 17, b = 5;
+double c = a / b;
+double d = (double)a / b;
+int e = (int)d;
+Console.WriteLine(c);
+Console.WriteLine(d);
+Console.WriteLine(e);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">3
+3.4
+3</div>
+      <div class="small"><code class="i">17 / 5</code> שלם = 3 ואז נשמר 3.0 ולכן מודפס 3. שורה 3: <code class="i">17.0 / 5 = 3.4</code>. שורה 4: חיתוך השבר נותן 3.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (מה מדפיס הקוד)</div>
+</section>
+
+<!-- 32 ========== EXAM 3: WRITE ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>ספר עולה 45 ש״ח, עם הנחה של 20%. כתבו תוכנית שמדפיסה את המחיר אחרי ההנחה.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        double price = 45;
+        double discount = 0.2;
+        double finalPrice = price - price * discount;
+        Console.WriteLine(finalPrice);
+    }
+}
+    </pre>
+    <div><div class="out">36</div><div class="small">שימו לב: <code class="i">int discount = 20 / 100;</code> נותן 0.</div></div></div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, שאלה 3 (כתיבת תוכנית קצרה)</div>
+</section>
+
+<!-- 32b ========== EXAM 4: CHOOSE THE TYPE ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">העשרה</span> <span class="tag">בחירת טיפוס</span> <span class="lvl l1">קל</span></h2>
+  <p>בחרו את הטיפוס המתאים ביותר לכל משתנה וכתבו את הגדרתו עם ערך התחלתי מתאים.</p>
+  <div class="cols">
+    <ol class="small">
+      <li>מספר התלמידים בכיתה.</li>
+      <li>ממוצע הציונים (יש בו שברים).</li>
+      <li>האות הראשונה בשם התלמיד.</li>
+      <li>האם הדלת פתוחה?</li>
+      <li>שם העיר.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+int students = 28;
+double average = 87.5;
+char initial = 'S';
+bool isOpen = true;
+string city = "Haifa";
+      </pre>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 3 (הגדרת משתנים מתאימים)</div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>בוחן קצר: מה הערך של <code class="i">r</code>? <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q"><code class="i">int a = 9, b = 2; double r = (double)(a / b);</code> &nbsp; מה הערך של <code class="i">r</code>?</div>
+    <button class="opt ltr">4.5</button>
+    <button class="opt ltr">4</button>
+    <button class="opt ltr">5</button>
+    <div class="why callout ok">הסוגריים גורמים ל־<code class="i">a / b</code> להיות חילוק שלם קודם (4), ואז התוצאה מומרת ל־4.0 ומודפס 4. כדי לקבל 4.5 כותבים <code class="i">(double)a / b</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>משתנה</b> הוא קופסה בזיכרון: טיפוס + שם + ערך. <code class="i">type name = value;</code></li>
+    <li>הטיפוסים: <code class="i">int</code> (שלם) · <code class="i">double</code> (ממשי) · <code class="i">char</code> ('A') · <code class="i">string</code> ("A") · <code class="i">bool</code></li>
+    <li>ההשמה <code class="i">=</code> מחשבת את הצד הימני ומניחה אותו בשמאלי. עוקבים שורה אחר שורה בטבלה.</li>
+    <li>החלפה: <code class="i">temp = a; a = b; b = temp;</code></li>
+    <li>הטווח של <code class="i">int</code> מוגבל (בערך ±2.1 מיליארד) וחריגה ממנו נותנת תוצאה שגויה בשקט.</li>
+    <li>חילוק <code class="i">int</code> ב־<code class="i">int</code> חותך את השבר. משתמשים ב־<code class="i">(double)a / b</code> או ב־<code class="i">3.0</code>. ו־<code class="i">(int)</code> חותך את השבר ולא מעגל.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> הגדירו משתנים לשמכם, גילכם, גובהכם במטרים (כמו 1.65), האות הראשונה בשמכם והאם אתם תלמידים (<code class="i">true</code>), והדפיסו אותם.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו בטבלה: <code class="i">int a = 5, b = 2; a = a + b; b = a - b; a = a - b;</code> מה עשו השורות?</li>
+    <li><span class="lvl l1">קל</span> החליפו ערכים של שני משתנים <code class="i">int</code> באמצעות <code class="i">temp</code> והדפיסו לפני ההחלפה ואחריה.</li>
+    <li><span class="lvl l2">בינוני</span> חשבו ידנית ובדקו במחשב: <code class="i">10 / 4</code> , <code class="i">10 / 4.0</code> , <code class="i">(double)(10 / 4)</code> , <code class="i">(int)2.99</code> , <code class="i">(int)(-2.99)</code></li>
+    <li><span class="lvl l1">קל</span> שמרו שלושה ציונים והדפיסו את ממוצעם המדויק (<code class="i">double</code>) בלי לאבד את השבר.</li>
+    <li><span class="lvl l3">קשה</span> מה הפלט של <code class="i">int n = 1000000; Console.WriteLine(n * n);</code> ולמה? איך מתקנים עם <code class="i">double</code>?</li>
+  </ol>
+</section>
+
+<!-- 36 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 1, 3: הגדרה והחלפה</summary>
+      <pre class="code xs">
+string name = "Sara";  int age = 16;
+double height = 1.65;  char initial = 'S';
+bool student = true;
+int a = 3, b = 8;
+int temp = a;  a = b;  b = temp;
+      </pre>
+      <p class="small">אחרי ההחלפה: <code class="i">a = 8</code> ו־<code class="i">b = 3</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 2: מעקב</summary>
+      <table class="trace sm" data-static>
+        <tr><th>אחרי</th><th>a</th><th>b</th></tr>
+        <tr><td>1</td><td>5</td><td>2</td></tr>
+        <tr><td>2</td><td class="chg">7</td><td>2</td></tr>
+        <tr><td>3</td><td>7</td><td class="chg">5</td></tr>
+        <tr><td>4</td><td class="chg">2</td><td>5</td></tr>
+      </table>
+      <p class="small">החליפו את שני הערכים <b>בלי</b> משתנה עזר.</p>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 4, 5</summary>
+      <p class="small"><code class="i">10 / 4</code> = 2 · <code class="i">10 / 4.0</code> = 2.5 · <code class="i">(double)(10 / 4)</code> = 2 · <code class="i">(int)2.99</code> = 2 · <code class="i">(int)(-2.99)</code> = -2</p>
+      <p class="small">ממוצע: <code class="i">(g1 + g2 + g3) / 3.0</code> (90, 85, 96 ← 90.33333333333333)</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">קשה</span> 6 ★</summary>
+      <p class="small"><code class="i">n * n</code> חורג (10<sup>12</sup>), מודפס <code class="i">-727379968</code>. פתרון: <code class="i">(double)n * n</code> ← <code class="i">1000000000000</code>.</p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

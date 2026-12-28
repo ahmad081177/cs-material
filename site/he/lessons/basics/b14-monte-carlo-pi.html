@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>שיטת מונטה קרלו: חישוב π ושטחים בעזרת הטלה אקראית</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="14">
+<meta name="lesson:id" content="B14">
+<meta name="lesson:unit" content="basics-5">
+<meta name="lesson:summary" content="סיפור מונטה קרלו, הערכת שטח של צורה לא סדירה בעזרת נקודות אקראיות, ואז הערכת π בעזרת עיגול בתוך ריבוע ותוכנית עם Random.">
+<meta name="lesson:minutes" content="50">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>שיטת מונטה קרלו</h1>
+  <div class="sub">מחשבים שטחים ואת <span class="en">π</span> בעזרת הטלה אקראית</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B14</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>איך מודדים שטח של בריכה בצורה לא סדירה?</h2>
+  <p>היא לא מלבן ולא עיגול, ולכן אין נוסחה מוכנה לשטח שלה.</p>
+  <ol>
+    <li class="fragment">מציירים סביבה <b>מלבן</b>, ואת שטחו אנחנו יודעים.</li>
+    <li class="fragment">זורקים 100 אבנים <b>באקראי</b> לתוך המלבן.</li>
+    <li class="fragment">30 אבנים נפלו במים. אם כך שטח הבריכה הוא <b>≈ 30%</b> משטח המלבן!</li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">הרעיון החכם</b>במקום לחשב את השטח בנוסחה, מעריכים אותו בספירה. והמחשב זורק מיליון «אבנים» בפחות משנייה.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">סיפור לידתה של שיטת מונטה קרלו והרעיון הכללי שלה.</li>
+    <li class="fragment">הערכת שטח של צורה לא סדירה בעזרת נקודות אקראיות: <b>השטח ≈ יחס הפגיעות × שטח המלבן</b>.</li>
+    <li class="fragment">הערכת <span class="en">π</span> בעזרת נקודות בתוך ריבוע ורבע עיגול, וכתיבת התוכנית עם <code class="i">Random.NextDouble()</code>, לולאה ומונה.</li>
+    <li class="fragment">הסבר ההשפעה של מספר הנקודות <code class="i">n</code> על הדיוק, והימנעות מטעויות נפוצות (חילוק שלמים, שכחת ×4).</li>
+  </ul>
+</section>
+
+<!-- 4 HISTORY 1 -->
+<section class="slide enrich">
+  <h2>הסיפור (1): לוס אלמוס בשנות הארבעים <span class="tag">העשרה</span></h2>
+  <p>בזמן מלחמת העולם השנייה ואחריה, מדענים במעבדה של <b>לוס אלמוס</b> (מדינת ניו מקסיקו, ארצות הברית) עבדו על פרויקט פצצת האטום. הם נדרשו לחשב איך <b>נויטרונים</b> נעים בתוך חומר, והמשוואות מסובכות מכדי לפתור אותן על הנייר.</p>
+  <div class="cols c3">
+    <div class="callout fragment"><b class="h">סטניסלב אולם</b><span class="en">Stanislaw Ulam</span><br>מתמטיקאי יליד פולין</div>
+    <div class="callout warn fragment"><b class="h">ג׳ון פון נוימן</b><span class="en">John von Neumann</span><br>מתמטיקאי יליד הונגריה, מחלוצי המחשוב</div>
+    <div class="callout ok fragment"><b class="h">ניקולס מטרופוליס</b><span class="en">Nicholas Metropolis</span><br>עמיתם, הציע את השם</div>
+  </div>
+  <p class="small muted fragment">תאריכים מקורבים: הרעיון בסביבות 1946, החישובים הראשונים במחשב בסביבות 1947–1948, והשם ואז המאמר המדעי בסביבות 1949.</p>
+</section>
+
+<!-- 5 HISTORY 2 -->
+<section class="slide enrich">
+  <h2>הסיפור (2): משחק הסבלנות ולמה «מונטה קרלו» <span class="tag">העשרה</span></h2>
+  <ul>
+    <li class="fragment">מסופר שאולם החלים ממחלה (בסביבות 1946) ושיחק <b>משחק קלפים</b> בשם «סבלנות» (<span class="en">solitaire</span>).</li>
+    <li class="fragment">הוא תהה: מה ההסתברות שמשחק יסתיים בניצחון? לספור בעזרת נוסחאות קשה מאוד.</li>
+    <li class="fragment"><b>הרעיון:</b> שחקו מאה משחקים בפועל, וספרו את מספר הניצחונות, וכך תקבלו הערכה!</li>
+    <li class="fragment">הוא הבין שאותה שיטה מתאימה לבעיית הנויטרונים: מדמים אלפי «סיפורים» אקראיים במקום לפתור משוואה.</li>
+  </ul>
+  <div class="callout fragment"><b class="h">למה השם הזה?</b>הפרויקט היה סודי ולכן נדרש לו שם קוד. ולפי הסיפור, מטרופוליס בחר בו על שם הקזינו <b class="en">Monte Carlo</b> במונקו, שם יש מזל ואקראיות.</div>
+</section>
+
+<!-- 6 CORE IDEA -->
+<section class="slide">
+  <h2>הרעיון הכללי: שטח מתוך הפגיעות</h2>
+  <div class="flow">
+    <div class="st fragment">מקיפים את הצורה במלבן<small>שטחו ידוע</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">זורקים <span class="en">n</span> נקודות אקראיות<small>לתוך המלבן</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">סופרים את הפגיעות<small><span class="en">hits</span> בתוך הצורה</small></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הנוסחה</b><span class="en">area ≈ (hits / n) × area of rectangle</span></div>
+  <p class="fragment">ככל שזורקים יותר נקודות, היחס מתקרב ליחס האמיתי בין שני השטחים.</p>
+  <p class="small muted fragment">הרעיון של הערכת <span class="en">π</span> בהטלה אקראית ישן יותר מהמחשב: «מחט בופון» במאה השמונה־עשרה (ניסוי עם מחטים על רצפת עץ).</p>
+</section>
+
+<!-- 7 FIGURE AREA -->
+<section class="slide">
+  <h2>שלב 1: השטח מתחת לעקומה <span class="en">y = x²</span></h2>
+  <div class="cols">
+    <div><svg viewBox="0 0 370 370" width="370" height="370" style="direction:ltr;display:block;margin:auto">
+<rect x="28" y="6" width="330" height="330" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+<polygon points="28.0,336.0 28.0,336.0 34.6,335.9 41.2,335.5 47.8,334.8 54.4,333.9 61.0,332.7 67.6,331.2 74.2,329.5 80.8,327.6 87.4,325.3 94.0,322.8 100.6,320.0 107.2,317.0 113.8,313.7 120.4,310.1 127.0,306.3 133.6,302.2 140.2,297.9 146.8,293.2 153.4,288.3 160.0,283.2 166.6,277.8 173.2,272.1 179.8,266.2 186.4,260.0 193.0,253.5 199.6,246.8 206.2,239.8 212.8,232.5 219.4,225.0 226.0,217.2 232.6,209.1 239.2,200.8 245.8,192.3 252.4,183.4 259.0,174.3 265.6,164.9 272.2,155.3 278.8,145.4 285.4,135.2 292.0,124.8 298.6,114.1 305.2,103.2 311.8,91.9 318.4,80.4 325.0,68.7 331.6,56.7 338.2,44.4 344.8,31.9 351.4,19.1 358.0,6.0 358.0,336.0" style="fill:var(--brand);fill-opacity:.10;stroke:none"/>
+<polyline points="28.0,336.0 34.6,335.9 41.2,335.5 47.8,334.8 54.4,333.9 61.0,332.7 67.6,331.2 74.2,329.5 80.8,327.6 87.4,325.3 94.0,322.8 100.6,320.0 107.2,317.0 113.8,313.7 120.4,310.1 127.0,306.3 133.6,302.2 140.2,297.9 146.8,293.2 153.4,288.3 160.0,283.2 166.6,277.8 173.2,272.1 179.8,266.2 186.4,260.0 193.0,253.5 199.6,246.8 206.2,239.8 212.8,232.5 219.4,225.0 226.0,217.2 232.6,209.1 239.2,200.8 245.8,192.3 252.4,183.4 259.0,174.3 265.6,164.9 272.2,155.3 278.8,145.4 285.4,135.2 292.0,124.8 298.6,114.1 305.2,103.2 311.8,91.9 318.4,80.4 325.0,68.7 331.6,56.7 338.2,44.4 344.8,31.9 351.4,19.1 358.0,6.0" style="fill:none;stroke:var(--brand);stroke-width:3"/>
+<circle cx="248.5" cy="289.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="69.4" cy="163.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="83.6" cy="249.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="267.1" cy="166.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="85.3" cy="84.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="105.4" cy="251.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="194.8" cy="230.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="153.7" cy="250.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="198.8" cy="324.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="296.7" cy="145.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="159.2" cy="285.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="57.7" cy="103.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="297.3" cy="157.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="42.6" cy="101.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="76.8" cy="36.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="256.6" cy="165.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="89.5" cy="322.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="129.7" cy="143.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="299.0" cy="334.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="204.8" cy="70.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="275.0" cy="209.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="77.2" cy="327.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="44.8" cy="78.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="234.7" cy="298.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="110.5" cy="81.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="123.6" cy="122.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="75.4" cy="321.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="227.5" cy="165.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="44.8" cy="197.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="261.2" cy="128.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="100.1" cy="331.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="148.5" cy="247.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="50.7" cy="99.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="51.4" cy="182.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="32.0" cy="72.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="172.9" cy="166.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="192.9" cy="333.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="301.5" cy="331.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="29.0" cy="315.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="243.9" cy="324.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="329.5" cy="29.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="180.2" cy="212.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="231.5" cy="321.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="151.0" cy="289.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="172.2" cy="74.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="203.7" cy="203.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="126.1" cy="36.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="221.6" cy="93.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="34.4" cy="45.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="344.0" cy="226.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="262.5" cy="282.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="62.0" cy="186.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="138.0" cy="79.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="77.0" cy="291.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="99.2" cy="140.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="197.2" cy="10.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="280.9" cy="114.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="263.9" cy="240.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="210.2" cy="9.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="242.8" cy="328.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="142.0" cy="29.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="37.0" cy="263.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="115.6" cy="323.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="99.3" cy="140.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="167.3" cy="305.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="355.8" cy="295.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="63.0" cy="230.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="134.9" cy="88.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="300.5" cy="333.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="41.9" cy="58.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="323.6" cy="257.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="333.7" cy="57.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="120.2" cy="156.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="237.4" cy="129.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="91.5" cy="237.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="88.4" cy="326.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="104.2" cy="28.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="353.9" cy="78.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="72.6" cy="44.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="89.6" cy="238.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="212.8" cy="152.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="263.1" cy="295.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="225.4" cy="206.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="318.7" cy="189.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="142.9" cy="17.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="181.0" cy="156.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="340.8" cy="68.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="70.3" cy="300.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="28.9" cy="276.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="338.3" cy="98.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="161.3" cy="141.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="160.0" cy="294.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="328.5" cy="17.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="321.9" cy="279.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="138.2" cy="157.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="231.3" cy="25.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="299.4" cy="89.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="120.6" cy="223.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="201.4" cy="70.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="109.5" cy="43.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="247.3" cy="273.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="119.5" cy="260.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="303.1" cy="124.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="55.0" cy="197.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="293.7" cy="45.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="285.0" cy="21.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="339.2" cy="182.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="322.0" cy="16.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="79.5" cy="142.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="97.7" cy="126.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="193.3" cy="102.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="64.6" cy="70.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="142.8" cy="164.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="265.8" cy="269.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="202.8" cy="75.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="220.0" cy="270.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="336.5" cy="318.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="46.4" cy="265.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="131.5" cy="279.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="124.1" cy="246.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="319.1" cy="180.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="149.3" cy="186.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="279.9" cy="117.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="357.8" cy="218.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="310.7" cy="233.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="88.6" cy="26.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="223.7" cy="133.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="155.7" cy="20.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="53.9" cy="180.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="318.6" cy="232.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="331.4" cy="45.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="321.9" cy="330.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="126.5" cy="144.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="34.1" cy="42.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="163.6" cy="112.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="244.3" cy="11.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="125.7" cy="25.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="276.2" cy="325.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="140.5" cy="119.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="42.1" cy="109.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="200.2" cy="215.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="141.5" cy="263.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="227.7" cy="123.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="227.8" cy="229.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="247.5" cy="303.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="72.9" cy="58.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="124.0" cy="13.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="143.9" cy="335.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="219.2" cy="220.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="79.3" cy="275.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="240.5" cy="300.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="339.8" cy="276.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="244.4" cy="270.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="239.8" cy="120.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="312.0" cy="218.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="231.1" cy="197.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="169.4" cy="271.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="288.9" cy="153.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="205.4" cy="114.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="163.8" cy="120.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="349.7" cy="106.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="102.4" cy="233.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="206.3" cy="67.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="257.0" cy="231.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="222.5" cy="88.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="177.0" cy="9.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="193.6" cy="52.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="41.6" cy="199.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="166.7" cy="282.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="213.7" cy="201.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="28.6" cy="21.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="180.2" cy="234.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="187.8" cy="100.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="164.6" cy="304.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="90.2" cy="73.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="180.8" cy="36.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="338.1" cy="170.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="96.8" cy="23.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="319.4" cy="127.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="239.1" cy="57.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="194.7" cy="228.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="48.9" cy="300.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="326.6" cy="129.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="331.4" cy="148.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="78.8" cy="211.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="72.3" cy="212.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="64.1" cy="334.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="243.4" cy="328.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="105.7" cy="33.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="301.0" cy="63.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="159.7" cy="138.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="70.5" cy="74.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="123.2" cy="156.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="44.6" cy="335.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="242.8" cy="304.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="203.0" cy="76.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="200.9" cy="98.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="325.4" cy="112.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="321.6" cy="219.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="161.4" cy="52.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="290.4" cy="57.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="338.7" cy="68.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="246.7" cy="306.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="291.2" cy="27.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="307.8" cy="274.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="262.9" cy="17.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="294.1" cy="67.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="174.5" cy="36.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="92.6" cy="246.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="298.8" cy="217.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="217.9" cy="32.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="331.0" cy="316.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="307.4" cy="221.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="308.5" cy="207.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="62.3" cy="14.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="71.5" cy="44.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="197.1" cy="16.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="38.1" cy="153.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="244.7" cy="231.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="70.8" cy="270.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="274.4" cy="297.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="78.5" cy="182.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="154.2" cy="149.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="351.5" cy="101.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="119.1" cy="7.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="186.9" cy="131.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="203.4" cy="321.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="121.5" cy="46.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="333.9" cy="45.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="346.3" cy="232.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="106.9" cy="201.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="302.1" cy="48.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="46.1" cy="62.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="177.8" cy="59.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="286.5" cy="42.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="110.5" cy="46.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="74.6" cy="130.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="230.5" cy="184.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="280.5" cy="186.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="251.6" cy="242.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="149.1" cy="289.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="65.5" cy="299.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="191.1" cy="166.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="144.0" cy="181.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="254.1" cy="285.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="235.0" cy="80.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="144.6" cy="67.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="344.8" cy="224.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="122.0" cy="243.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="163.1" cy="153.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="64.3" cy="289.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="333.7" cy="208.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="273.6" cy="136.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="185.6" cy="35.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="169.9" cy="64.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="64.8" cy="179.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="95.4" cy="111.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="340.9" cy="303.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="125.2" cy="98.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="152.8" cy="157.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="185.4" cy="10.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="78.5" cy="128.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="114.7" cy="179.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="201.2" cy="228.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="246.2" cy="245.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="85.7" cy="176.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="42.6" cy="295.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="85.0" cy="261.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="98.6" cy="96.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="148.5" cy="42.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="39.6" cy="190.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="40.7" cy="51.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="42.0" cy="285.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="216.4" cy="114.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="313.9" cy="51.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="42.5" cy="150.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="326.0" cy="49.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="53.3" cy="294.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="354.6" cy="238.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="68.8" cy="247.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="53.9" cy="286.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="110.1" cy="284.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="242.1" cy="129.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="169.5" cy="309.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="196.0" cy="97.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="320.0" cy="148.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="145.6" cy="175.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="195.2" cy="324.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="340.5" cy="239.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="221.7" cy="300.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="326.4" cy="54.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="179.9" cy="71.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="104.4" cy="134.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="219.9" cy="277.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="43.6" cy="320.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="105.6" cy="33.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="227.2" cy="304.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="296.1" cy="44.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="91.5" cy="44.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="98.1" cy="198.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<text x="22" y="352" font-size="15" text-anchor="end" style="fill:var(--muted)">0</text>
+<text x="358" y="354" font-size="15" text-anchor="middle" style="fill:var(--muted)">1</text>
+<text x="22" y="16" font-size="15" text-anchor="end" style="fill:var(--muted)">1</text>
+</svg></div>
+    <div>
+      <p>אורך צלע הריבוע הוא 1 (שטחו 1). פגיעה: <b>נקודה מתחת לעקומה</b>, כלומר <code class="i">y &lt; x * x</code>.</p>
+      <ul class="small">
+        <li class="fragment">● פגיעה (מתחת לעקומה) &nbsp; ○ החטאה</li>
+        <li class="fragment">300 נקודות אקראיות: 93 פגיעות, ולכן ההערכה <code class="i">93 / 300</code> = <span class="en">0.31</span></li>
+        <li class="fragment">התשובה המדויקת מהמתמטיקה: <span class="en">1/3 ≈ 0.3333</span></li>
+      </ul>
+      <div class="callout fragment"><b class="h">שימו לב</b>לא השתמשנו באף נוסחת שטח, רק בספירה.</div>
+    </div>
+  </div>
+  <div class="src">התמונה משורטטת מהרצה אמיתית: 300 הנקודות הראשונות של <code class="i">Random(42)</code> (התוכנית בשקופית 10 עם <code class="i">n = 300</code> נותנת את אותן פגיעות: 93).</div>
+</section>
+
+<!-- 8 RANDOM POINT -->
+<section class="slide">
+  <h2>איך זורקים נקודה אקראית?</h2>
+  <pre class="code" data-walk="1|2-3|4-5" data-caps="יוצרים את מחולל המספרים האקראיים פעם אחת|מספר אקראי ממשי בטווח מ־0 (כולל) עד 1 (לא כולל), לכל קואורדינטה|האם הנקודה (x, y) מתחת לעקומה? מגדילים את מונה הפגיעות">
+Random rnd = new Random();
+double x = rnd.NextDouble();
+double y = rnd.NextDouble();
+if (y &lt; x * x)
+    hits++;
+</pre>
+  <div class="callout fragment"><b class="h"><code class="i">NextDouble()</code> ולא <code class="i">Next()</code></b>הפונקציה <code class="i">Next()</code> מחזירה מספר <b>שלם</b> גדול מאוד. אנחנו צריכים מספר <b>ממשי</b> בין 0 ל־1.</div>
+</section>
+
+<!-- 8b SEED -->
+<section class="slide">
+  <h2>הזרע <span class="en">seed</span>: הרצה «אקראית» שאפשר לשחזר</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Random a = new Random(42);
+Random b = new Random(42);
+Console.WriteLine(a.Next(100));
+Console.WriteLine(b.Next(100));
+Console.WriteLine(a.Next(100));
+Console.WriteLine(b.Next(100));
+</pre>
+      <div class="out fragment">66
+66
+14
+14</div>
+    </div>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">new Random(42)</code>: המספר 42 הוא «זרע»; זרע אחד נותן את <b>אותה סדרה</b> של מספרים בכל הרצה.</li>
+        <li class="fragment"><code class="i">new Random()</code> בלי זרע: כל הרצה מתחילה מנקודה אחרת.</li>
+        <li class="fragment">אנחנו משתמשים בזרע בשיעור כדי שכל המספרים בשקופיות יהיו <b>ניתנים לשחזור</b> אצלכם.</li>
+      </ul>
+      <div class="callout warn fragment"><b class="h">שימו לב</b>בבחינה אל תכתבו זרע אלא אם השאלה מבקשת. כאן מטרתו לימודית בלבד.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 PROGRAM 1 -->
+<section class="slide">
+  <h2>תוכנית שלמה: שטח מתחת ל־<span class="en">y = x²</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random(42);
+        int n = 100000, hits = 0;
+        for (int i = 0; i &lt; n; i++)
+        {
+            double x = rnd.NextDouble();
+            double y = rnd.NextDouble();
+            if (y &lt; x * x)
+                hits++;
+        }
+        double area = (double)hits / n;
+        Console.WriteLine(area);
+    }
+}
+</pre>
+    <div>
+      <div class="out fragment">0.33275</div>
+      <p class="small muted">המספר <code class="i">42</code> ב־<code class="i">Random(42)</code> הוא ה«זרע» (ראו את השקופית הקודמת): איתו תקבלו את אותו פלט. בלעדיו המספר מתקרב ל־<span class="en">0.3333</span> אבל שונה בכל הרצה.</p>
+      <div class="callout warn fragment"><b class="h">שימו לב</b><code class="i">(double)hits / n</code>: אילו כתבנו <code class="i">hits / n</code> בלי המרה, החילוק היה חילוק שלמים והתוצאה <b>0</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 TRACE 1 -->
+<section class="slide">
+  <h2>מעקב: 6 הנקודות הראשונות</h2>
+  <p class="small">התנאי <code class="i">y &lt; x * x</code>. המספרים מעוגלים ל־3 ספרות אחרי הנקודה.</p>
+  <table class="trace">
+  <tr><th>i</th><th>x</th><th>y</th><th>x * x</th><th>y &lt; x * x</th><th>hits</th></tr>
+  <tr><td>1</td><td>0.668</td><td>0.141</td><td>0.446</td><td>true</td><td class="chg">1</td></tr>
+  <tr><td>2</td><td>0.126</td><td>0.523</td><td>0.016</td><td>false</td><td>1</td></tr>
+  <tr><td>3</td><td>0.168</td><td>0.263</td><td>0.028</td><td>false</td><td>1</td></tr>
+  <tr><td>4</td><td>0.724</td><td>0.513</td><td>0.525</td><td>true</td><td class="chg">2</td></tr>
+  <tr><td>5</td><td>0.174</td><td>0.761</td><td>0.030</td><td>false</td><td>2</td></tr>
+  <tr><td>6</td><td>0.235</td><td>0.257</td><td>0.055</td><td>false</td><td>2</td></tr>
+</table>
+  <p class="small fragment">אחרי 6 נקודות: <code class="i">2 / 6</code> ≈ 0.33. צירוף מקרים יפה, אבל אי אפשר לסמוך עליו: צריך יותר נקודות.</p>
+</section>
+
+<!-- 11 ACCURACY AREA -->
+<section class="slide">
+  <h2>ככל שמספר הנקודות גדל מתקרבים ל־<span class="en">1/3</span></h2>
+  <table class="cmp">
+    <tr><th>מספר הנקודות n</th><th>ההערכה</th><th>התשובה המדויקת</th></tr>
+    <tr class="fragment"><td><span class="en">100</span></td><td><span class="en">0.32</span></td><td><span class="en">0.3333…</span></td></tr>
+    <tr class="fragment"><td><span class="en">10 000</span></td><td><span class="en">0.336</span></td><td><span class="en">0.3333…</span></td></tr>
+    <tr class="fragment"><td><span class="en">1 000 000</span></td><td><span class="en">0.333327</span></td><td><span class="en">0.3333…</span></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">עם הזרע 42</b>בכל שורה הרצה <code class="i">Random(42)</code> חדש עם המספר המצוין. בלי זרע המספרים משתנים מעט, אבל המגמה זהה: <b>יותר נקודות ← הערכה מדויקת יותר</b>.</div>
+</section>
+
+<!-- 12 NON-UNIT -->
+<section class="slide">
+  <h2>מלבן שאינו ריבוע היחידה: מכפילים בשטח</h2>
+  <div class="cols">
+    <div><pre class="code sm">
+double x = rnd.NextDouble() * 4;
+double y = rnd.NextDouble() * 3;
+if (y &lt; x * 0.75)
+    hits++;
+...
+area = (double)hits / n * 12;
+</pre></div>
+    <div>
+      <ul class="small">
+        <li class="fragment"><code class="i">x</code> בטווח [0 , 4) ו־<code class="i">y</code> בטווח [0 , 3): מלבן ששטחו <b>12</b>.</li>
+        <li class="fragment">הצורה: המשולש מתחת לישר <code class="i">y = 0.75x</code>, ושטחו המדויק <b>6</b>.</li>
+        <li class="fragment">הנוסחה הכללית: <span class="en">hits / n × 12</span>.</li>
+      </ul>
+      <div class="out fragment">6.000300000000001</div>
+      <p class="small muted">200 000 נקודות, <code class="i">Random(42)</code>.</p>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">לטווח [0 , k)</b>מכפילים את <code class="i">NextDouble()</code> ב־<code class="i">k</code>.</div>
+</section>
+
+<!-- 13 FIGURE PI -->
+<section class="slide">
+  <h2>שלב 2: עיגול בתוך ריבוע ← <span class="en">π</span></h2>
+  <div class="cols">
+    <div><svg viewBox="0 0 370 370" width="370" height="370" style="direction:ltr;display:block;margin:auto">
+<rect x="28" y="6" width="330" height="330" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>
+<polygon points="28.0,336.0 28.0,6.0 34.6,6.1 41.2,6.3 47.8,6.6 54.4,7.1 61.0,7.7 67.6,8.4 74.2,9.3 80.8,10.3 87.4,11.4 94.0,12.7 100.6,14.1 107.2,15.6 113.8,17.3 120.4,19.2 127.0,21.2 133.6,23.4 140.2,25.7 146.8,28.1 153.4,30.8 160.0,33.6 166.6,36.5 173.2,39.7 179.8,43.0 186.4,46.5 193.0,50.2 199.6,54.1 206.2,58.3 212.8,62.6 219.4,67.2 226.0,72.0 232.6,77.1 239.2,82.4 245.8,88.1 252.4,94.0 259.0,100.3 265.6,107.0 272.2,114.0 278.8,121.5 285.4,129.5 292.0,138.0 298.6,147.1 305.2,156.9 311.8,167.6 318.4,179.3 325.0,192.2 331.6,206.7 338.2,223.4 344.8,243.6 351.4,270.3 358.0,336.0" style="fill:var(--brand);fill-opacity:.10;stroke:none"/>
+<polyline points="28.0,6.0 34.6,6.1 41.2,6.3 47.8,6.6 54.4,7.1 61.0,7.7 67.6,8.4 74.2,9.3 80.8,10.3 87.4,11.4 94.0,12.7 100.6,14.1 107.2,15.6 113.8,17.3 120.4,19.2 127.0,21.2 133.6,23.4 140.2,25.7 146.8,28.1 153.4,30.8 160.0,33.6 166.6,36.5 173.2,39.7 179.8,43.0 186.4,46.5 193.0,50.2 199.6,54.1 206.2,58.3 212.8,62.6 219.4,67.2 226.0,72.0 232.6,77.1 239.2,82.4 245.8,88.1 252.4,94.0 259.0,100.3 265.6,107.0 272.2,114.0 278.8,121.5 285.4,129.5 292.0,138.0 298.6,147.1 305.2,156.9 311.8,167.6 318.4,179.3 325.0,192.2 331.6,206.7 338.2,223.4 344.8,243.6 351.4,270.3 358.0,336.0" style="fill:none;stroke:var(--brand);stroke-width:3"/>
+<circle cx="248.5" cy="289.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="69.4" cy="163.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="83.6" cy="249.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="267.1" cy="166.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="85.3" cy="84.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="105.4" cy="251.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="194.8" cy="230.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="153.7" cy="250.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="198.8" cy="324.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="296.7" cy="145.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="159.2" cy="285.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="57.7" cy="103.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="297.3" cy="157.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="42.6" cy="101.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="76.8" cy="36.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="256.6" cy="165.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="89.5" cy="322.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="129.7" cy="143.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="299.0" cy="334.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="204.8" cy="70.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="275.0" cy="209.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="77.2" cy="327.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="44.8" cy="78.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="234.7" cy="298.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="110.5" cy="81.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="123.6" cy="122.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="75.4" cy="321.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="227.5" cy="165.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="44.8" cy="197.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="261.2" cy="128.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="100.1" cy="331.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="148.5" cy="247.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="50.7" cy="99.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="51.4" cy="182.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="32.0" cy="72.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="172.9" cy="166.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="192.9" cy="333.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="301.5" cy="331.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="29.0" cy="315.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="243.9" cy="324.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="329.5" cy="29.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="180.2" cy="212.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="231.5" cy="321.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="151.0" cy="289.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="172.2" cy="74.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="203.7" cy="203.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="126.1" cy="36.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="221.6" cy="93.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="34.4" cy="45.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="344.0" cy="226.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="262.5" cy="282.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="62.0" cy="186.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="138.0" cy="79.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="77.0" cy="291.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="99.2" cy="140.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="197.2" cy="10.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="280.9" cy="114.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="263.9" cy="240.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="210.2" cy="9.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="242.8" cy="328.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="142.0" cy="29.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="37.0" cy="263.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="115.6" cy="323.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="99.3" cy="140.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="167.3" cy="305.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="355.8" cy="295.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="63.0" cy="230.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="134.9" cy="88.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="300.5" cy="333.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="41.9" cy="58.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="323.6" cy="257.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="333.7" cy="57.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="120.2" cy="156.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="237.4" cy="129.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="91.5" cy="237.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="88.4" cy="326.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="104.2" cy="28.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="353.9" cy="78.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="72.6" cy="44.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="89.6" cy="238.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="212.8" cy="152.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="263.1" cy="295.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="225.4" cy="206.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="318.7" cy="189.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="142.9" cy="17.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="181.0" cy="156.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="340.8" cy="68.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="70.3" cy="300.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="28.9" cy="276.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="338.3" cy="98.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="161.3" cy="141.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="160.0" cy="294.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="328.5" cy="17.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="321.9" cy="279.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="138.2" cy="157.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="231.3" cy="25.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="299.4" cy="89.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="120.6" cy="223.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="201.4" cy="70.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="109.5" cy="43.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="247.3" cy="273.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="119.5" cy="260.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="303.1" cy="124.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="55.0" cy="197.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="293.7" cy="45.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="285.0" cy="21.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="339.2" cy="182.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="322.0" cy="16.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="79.5" cy="142.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="97.7" cy="126.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="193.3" cy="102.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="64.6" cy="70.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="142.8" cy="164.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="265.8" cy="269.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="202.8" cy="75.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="220.0" cy="270.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="336.5" cy="318.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="46.4" cy="265.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="131.5" cy="279.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="124.1" cy="246.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="319.1" cy="180.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="149.3" cy="186.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="279.9" cy="117.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="357.8" cy="218.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="310.7" cy="233.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="88.6" cy="26.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="223.7" cy="133.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="155.7" cy="20.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="53.9" cy="180.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="318.6" cy="232.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="331.4" cy="45.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="321.9" cy="330.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="126.5" cy="144.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="34.1" cy="42.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="163.6" cy="112.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="244.3" cy="11.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="125.7" cy="25.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="276.2" cy="325.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="140.5" cy="119.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="42.1" cy="109.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="200.2" cy="215.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="141.5" cy="263.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="227.7" cy="123.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="227.8" cy="229.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="247.5" cy="303.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="72.9" cy="58.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="124.0" cy="13.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="143.9" cy="335.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="219.2" cy="220.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="79.3" cy="275.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="240.5" cy="300.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="339.8" cy="276.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="244.4" cy="270.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="239.8" cy="120.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="312.0" cy="218.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="231.1" cy="197.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="169.4" cy="271.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="288.9" cy="153.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="205.4" cy="114.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="163.8" cy="120.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="349.7" cy="106.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="102.4" cy="233.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="206.3" cy="67.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="257.0" cy="231.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="222.5" cy="88.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="177.0" cy="9.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="193.6" cy="52.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="41.6" cy="199.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="166.7" cy="282.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="213.7" cy="201.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="28.6" cy="21.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="180.2" cy="234.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="187.8" cy="100.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="164.6" cy="304.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="90.2" cy="73.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="180.8" cy="36.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="338.1" cy="170.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="96.8" cy="23.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="319.4" cy="127.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="239.1" cy="57.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="194.7" cy="228.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="48.9" cy="300.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="326.6" cy="129.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="331.4" cy="148.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="78.8" cy="211.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="72.3" cy="212.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="64.1" cy="334.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="243.4" cy="328.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="105.7" cy="33.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="301.0" cy="63.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="159.7" cy="138.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="70.5" cy="74.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="123.2" cy="156.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="44.6" cy="335.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="242.8" cy="304.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="203.0" cy="76.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="200.9" cy="98.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="325.4" cy="112.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="321.6" cy="219.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="161.4" cy="52.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="290.4" cy="57.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="338.7" cy="68.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="246.7" cy="306.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="291.2" cy="27.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="307.8" cy="274.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="262.9" cy="17.1" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="294.1" cy="67.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="174.5" cy="36.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="92.6" cy="246.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="298.8" cy="217.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="217.9" cy="32.9" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="331.0" cy="316.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="307.4" cy="221.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="308.5" cy="207.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="62.3" cy="14.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="71.5" cy="44.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="197.1" cy="16.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="38.1" cy="153.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="244.7" cy="231.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="70.8" cy="270.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="274.4" cy="297.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="78.5" cy="182.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="154.2" cy="149.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="351.5" cy="101.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="119.1" cy="7.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="186.9" cy="131.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="203.4" cy="321.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="121.5" cy="46.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="333.9" cy="45.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="346.3" cy="232.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="106.9" cy="201.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="302.1" cy="48.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="46.1" cy="62.6" r="3.4" style="fill:var(--ok)"/>
+<circle cx="177.8" cy="59.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="286.5" cy="42.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="110.5" cy="46.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="74.6" cy="130.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="230.5" cy="184.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="280.5" cy="186.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="251.6" cy="242.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="149.1" cy="289.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="65.5" cy="299.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="191.1" cy="166.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="144.0" cy="181.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="254.1" cy="285.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="235.0" cy="80.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="144.6" cy="67.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="344.8" cy="224.3" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="122.0" cy="243.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="163.1" cy="153.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="64.3" cy="289.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="333.7" cy="208.5" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="273.6" cy="136.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="185.6" cy="35.6" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="169.9" cy="64.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="64.8" cy="179.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="95.4" cy="111.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="340.9" cy="303.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="125.2" cy="98.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="152.8" cy="157.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="185.4" cy="10.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="78.5" cy="128.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="114.7" cy="179.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="201.2" cy="228.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="246.2" cy="245.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="85.7" cy="176.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="42.6" cy="295.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="85.0" cy="261.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="98.6" cy="96.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="148.5" cy="42.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="39.6" cy="190.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="40.7" cy="51.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="42.0" cy="285.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="216.4" cy="114.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="313.9" cy="51.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="42.5" cy="150.0" r="3.4" style="fill:var(--ok)"/>
+<circle cx="326.0" cy="49.7" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="53.3" cy="294.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="354.6" cy="238.0" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="68.8" cy="247.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="53.9" cy="286.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="110.1" cy="284.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="242.1" cy="129.1" r="3.4" style="fill:var(--ok)"/>
+<circle cx="169.5" cy="309.5" r="3.4" style="fill:var(--ok)"/>
+<circle cx="196.0" cy="97.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="320.0" cy="148.8" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="145.6" cy="175.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="195.2" cy="324.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="340.5" cy="239.8" r="3.4" style="fill:var(--ok)"/>
+<circle cx="221.7" cy="300.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="326.4" cy="54.4" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="179.9" cy="71.9" r="3.4" style="fill:var(--ok)"/>
+<circle cx="104.4" cy="134.3" r="3.4" style="fill:var(--ok)"/>
+<circle cx="219.9" cy="277.7" r="3.4" style="fill:var(--ok)"/>
+<circle cx="43.6" cy="320.2" r="3.4" style="fill:var(--ok)"/>
+<circle cx="105.6" cy="33.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="227.2" cy="304.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="296.1" cy="44.2" r="3" style="fill:none;stroke:var(--bad);stroke-width:1.4"/>
+<circle cx="91.5" cy="44.4" r="3.4" style="fill:var(--ok)"/>
+<circle cx="98.1" cy="198.9" r="3.4" style="fill:var(--ok)"/>
+<text x="22" y="352" font-size="15" text-anchor="end" style="fill:var(--muted)">0</text>
+<text x="358" y="354" font-size="15" text-anchor="middle" style="fill:var(--muted)">1</text>
+<text x="22" y="16" font-size="15" text-anchor="end" style="fill:var(--muted)">1</text>
+</svg></div>
+    <div>
+      <p>לוקחים <b>רבע</b> עיגול ברדיוס 1 בתוך הריבוע <span class="en">[0,1) × [0,1)</span>. פגיעה: <code class="i">x * x + y * y &lt;= 1</code>.</p>
+      <ul class="small">
+        <li class="fragment">300 נקודות: 241 פגיעות ● ו־59 החטאות ○.</li>
+        <li class="fragment"><code class="i">241 / 300</code> ≈ 0.803 ≈ <span class="en">π/4</span></li>
+        <li class="fragment">אם כך <span class="en">π ≈ 4 × 241 / 300 = 3.213</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">התמונה משורטטת מהרצה אמיתית: 300 הנקודות הראשונות של <code class="i">Random(42)</code> (תוכנית הערכת π עם <code class="i">n = 300</code> נותנת 241 פגיעות והערכה 3.2133).</div>
+</section>
+
+<!-- 14 WHY PI/4 -->
+<section class="slide">
+  <h2>למה <span class="en">π ≈ 4 × hits / n</span> ?</h2>
+  <ul>
+    <li class="fragment">שטח רבע העיגול (רדיוס 1): <span class="en">π × 1² / 4 = π/4</span>.</li>
+    <li class="fragment">שטח הריבוע: <span class="en">1 × 1 = 1</span>.</li>
+    <li class="fragment">יחס הפגיעות מתקרב ליחס השטחים: <span class="en">hits / n ≈ (π/4) / 1</span>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">אם כך</b><span class="en">π ≈ 4 × hits / n</span> — אל תשכחו להכפיל ב־<b>4</b>!</div>
+  <p class="small muted fragment">אותה תוצאה אילו לקחנו את העיגול כולו בתוך ריבוע שצלעו 2: היחס <span class="en">πr² / (2r)² = π/4</span>.</p>
+</section>
+
+<!-- 15 PROGRAM PI -->
+<section class="slide">
+  <h2>תוכנית שלמה: הערכת <span class="en">π</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random(42);
+        int n = 1000000, hits = 0;
+        for (int i = 0; i &lt; n; i++)
+        {
+            double x = rnd.NextDouble();
+            double y = rnd.NextDouble();
+            if (x * x + y * y &lt;= 1)
+                hits++;
+        }
+        double pi = 4.0 * hits / n;
+        Console.WriteLine(pi);
+    }
+}
+</pre>
+    <div>
+      <div class="out fragment">3.141916</div>
+      <p class="small muted">מיליון נקודות עם הזרע 42 (הורץ שוב ויצא אותו מספר). בלי זרע הספרה האחרונה או שתי האחרונות יהיו שונות.</p>
+      <div class="callout warn fragment"><b class="h">למה 4.0?</b><code class="i">4 * hits / n</code> כולם מספרים שלמים ולכן השברים נחתכים והתוצאה <b>3</b>. ואילו <code class="i">4.0 * hits / n</code> מתחיל במספר ממשי.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 TRACE PI -->
+<section class="slide">
+  <h2>מעקב אחר 8 נקודות: <span class="en">π ≈ 4.0 × 6 / 8 = 3.0</span></h2>
+  <table class="trace">
+  <tr><th>i</th><th>x</th><th>y</th><th>x*x + y*y</th><th>&le; 1 ?</th><th>hits</th></tr>
+  <tr><td>1</td><td>0.249</td><td>0.111</td><td>0.074</td><td>true</td><td class="chg">1</td></tr>
+  <tr><td>2</td><td>0.467</td><td>0.772</td><td>0.813</td><td>true</td><td class="chg">2</td></tr>
+  <tr><td>3</td><td>0.658</td><td>0.433</td><td>0.620</td><td>true</td><td class="chg">3</td></tr>
+  <tr><td>4</td><td>0.354</td><td>0.944</td><td>1.016</td><td>false</td><td>3</td></tr>
+  <tr><td>5</td><td>0.101</td><td>0.642</td><td>0.423</td><td>true</td><td class="chg">4</td></tr>
+  <tr><td>6</td><td>0.029</td><td>0.248</td><td>0.062</td><td>true</td><td class="chg">5</td></tr>
+  <tr><td>7</td><td>0.320</td><td>0.990</td><td>1.082</td><td>false</td><td>5</td></tr>
+  <tr><td>8</td><td>0.682</td><td>0.655</td><td>0.894</td><td>true</td><td class="chg">6</td></tr>
+</table>
+  <p class="small muted fragment">שמונה הנקודות הן הראשונות של <code class="i">Random(1)</code>. בשמונה נקודות ההערכה גסה; במיליון היא טובה.</p>
+</section>
+
+<!-- 17 ACCURACY PI -->
+<section class="slide enrich">
+  <h2>דיוק ההערכה משתפר עם <span class="en">n</span> <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>מספר הנקודות n</th><th>הערכת π</th><th>השגיאה <span class="en">|π − הערכה|</span></th></tr>
+    <tr class="fragment"><td><span class="en">100</span></td><td><span class="en">3.44</span></td><td><span class="en">0.2984</span></td></tr>
+    <tr class="fragment"><td><span class="en">10 000</span></td><td><span class="en">3.1492</span></td><td><span class="en">0.0076</span></td></tr>
+    <tr class="fragment"><td><span class="en">1 000 000</span></td><td><span class="en">3.141916</span></td><td><span class="en">0.00032</span></td></tr>
+  </table>
+  <p class="small muted fragment">הערך המדויק: <span class="en">π = 3.14159265…</span></p>
+  <div class="callout warn fragment"><b class="h">עם הזרע 42</b>שלושה ניסויים, כל אחד עם <code class="i">Random(42)</code> חדש. ובלי זרע השגיאה עשויה להיות גדולה או קטנה קצת יותר, כי העניין <b>אקראי</b>. (השגיאה בשורה הראשונה מקרה גדול; החשובה היא המגמה הכללית.)</div>
+</section>
+
+<!-- 18 SQRT N -->
+<section class="slide enrich">
+  <h2>למה השגיאה קטנה לאט? (אינטואיציה בלבד) <span class="tag">העשרה</span></h2>
+  <p class="small">חמש הרצות לכל ערך של <span class="en">n</span> עם הזרעים <code class="i">Random(1)</code> עד <code class="i">Random(5)</code> (המספרים מעוגלים ל־4 ספרות אחרי הנקודה):</p>
+  <table class="cmp">
+    <tr><td><span class="en">n = 100</span></td><td><span class="en">3.2 &nbsp; 3.24 &nbsp; 3.08 &nbsp; 3.24 &nbsp; 3.04</span></td></tr>
+    <tr class="fragment"><td><span class="en">n = 10 000</span></td><td><span class="en">3.1736 &nbsp; 3.1372 &nbsp; 3.1272 &nbsp; 3.1188 &nbsp; 3.1564</span></td></tr>
+    <tr class="fragment"><td><span class="en">n = 1 000 000</span></td><td><span class="en">3.1436 &nbsp; 3.1409 &nbsp; 3.1422 &nbsp; 3.1422 &nbsp; 3.1407</span></td></tr>
+  </table>
+  <ul class="small">
+    <li class="fragment">ב־<span class="en">n = 100</span> התוצאות מפוזרות מאוד (מ־3.04 עד 3.24).</li>
+    <li class="fragment">ב־<span class="en">n = 10 000</span> מ־3.12 עד 3.17, ובמיליון מ־3.1407 עד 3.1436. כל הגדלה פי <b>100</b> במספר הנקודות מקטינה את הפיזור בערך פי <b>10</b>: השגיאה פרופורציונית ל־<span class="en">1/√n</span>.</li>
+    <li class="fragment">לכן מקבלים שתי ספרות או שלוש במהירות, וכל ספרה נוספת עולה הרבה יותר.</li>
+  </ul>
+</section>
+
+<!-- 19 DICE -->
+<section class="slide">
+  <h2>מעבר ל־<span class="en">π</span>: הסתברויות (קוביות)</h2>
+  <p>מה ההסתברות שסכום שתי קוביות יהיה <b>7</b>? התשובה המדויקת <span class="en">1/6 ≈ 0.1667</span>. נבדוק בניסוי:</p>
+  <div class="cols">
+    <div><pre class="code sm">
+int sevens = 0;
+for (int i = 0; i &lt; n; i++)
+{
+    int d1 = rnd.Next(1, 7);
+    int d2 = rnd.Next(1, 7);
+    if (d1 + d2 == 7)
+        sevens++;
+}
+Console.WriteLine((double)sevens / n);
+</pre></div>
+    <div>
+      <div class="out fragment">0.16516</div>
+      <p class="small muted">100 000 הטלות, <code class="i">Random(42)</code>.</p>
+      <div class="callout ok fragment"><b class="h">שימו לב</b><code class="i">rnd.Next(1, 7)</code> נותן 1 עד 6 (שבע לא נכלל). אותו רעיון: חוזרים על הניסוי וסופרים הצלחות.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 BIRTHDAY -->
+<section class="slide">
+  <h2>מתקדם: פרדוקס יום ההולדת <span class="tag">מתקדם</span></h2>
+  <p>בחדר שיש בו <b>23 אנשים</b>, מה ההסתברות ששניים לפחות חוגגים יום הולדת באותו יום? האינטואיציה אומרת «קטנה», והתשובה המדויקת <b>≈ 50.7%</b>! <span class="small muted">(מבט מקדים: משתמשים במערך <code class="i">bool[]</code> משיעור B15.)</span></p>
+  <div class="cols wide-l">
+    <pre class="code xs">
+for (int t = 0; t &lt; trials; t++)
+{
+    bool[] seen = new bool[365];
+    bool found = false;
+    for (int p = 0; p &lt; 23; p++)
+    {
+        int day = rnd.Next(365);
+        if (seen[day]) found = true;
+        seen[day] = true;
+    }
+    if (found) same++;
+}
+</pre>
+    <div>
+      <div class="out fragment">0.50734</div>
+      <p class="small muted">100 000 חדרים וירטואליים, <code class="i">Random(42)</code>.</p>
+      <p class="small fragment">זה נקרא «פרדוקס» כי התוצאה סותרת את האינטואיציה, לא כי יש בו טעות.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 RECIPE -->
+<section class="slide">
+  <h2>המתכון של מונטה קרלו</h2>
+  <ol>
+    <li class="fragment"><b>קבעו את הטווח:</b> מלבן (או ריבוע) ששטחו ידוע.</li>
+    <li class="fragment"><b>צרו נקודה:</b> <code class="i">x</code> ו־<code class="i">y</code> בעזרת <code class="i">NextDouble()</code> (מוכפלים באורך הצלע).</li>
+    <li class="fragment"><b>בדקו פגיעה:</b> תנאי <code class="i">if</code> מתאר את הצורה.</li>
+    <li class="fragment"><b>חזרו</b> <code class="i">n</code> פעמים וספרו את הפגיעות ב־<code class="i">hits</code>.</li>
+    <li class="fragment"><b>חשבו:</b> <code class="i">(double)hits / n</code> כפול שטח המלבן.</li>
+  </ol>
+  <div class="callout fragment"><b class="h">מתי משתמשים בה?</b>כשהצורה או הבעיה מסובכות וקל רק לשאול: «האם הנקודה הזו בתוך הצורה?».</div>
+</section>
+
+<!-- 21b MORE PRACTICE -->
+<section class="slide enrich">
+  <h2>תרגילים נוספים: משנים רק את התנאי <span class="tag">העשרה</span></h2>
+  <p class="small">אותה תוכנית (שקופית 10): <code class="i">Random(42)</code> ו־<code class="i">n = 100000</code>. שנו את תנאי הפגיעה והעריכו את התוצאה, ואז השוו לתשובה המדויקת.</p>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> השטח מתחת לעקומה <code class="i">y = x³</code> בין 0 ל־1 (התשובה המדויקת 0.25).</li>
+    <li><span class="lvl l1">קל</span> שטח המשולש <code class="i">x + y &lt; 1</code> בתוך ריבוע היחידה (התשובה המדויקת 0.5).</li>
+    <li><span class="lvl l2">בינוני</span> ההסתברות שסכום שתי קוביות יהיה <b>10 או יותר</b> (התשובה המדויקת 6/36 ≈ 0.1667).</li>
+  </ol>
+  <details class="sol"><summary>פתרון</summary>
+    <table class="cmp">
+      <tr><th>תנאי הפגיעה</th><th>ההערכה (נבדקה)</th></tr>
+      <tr><td class="ltr"><code class="i">y &lt; x * x * x</code></td><td class="ltr">0.24878</td></tr>
+      <tr><td class="ltr"><code class="i">x + y &lt; 1</code></td><td class="ltr">0.50053</td></tr>
+      <tr><td class="ltr"><code class="i">rnd.Next(1, 7) + rnd.Next(1, 7) &gt;= 10</code></td><td class="ltr">0.16633</td></tr>
+    </table>
+    <div class="small">השגיאה בשלושתן קטנה מ־0.002.</div>
+  </details>
+</section>
+
+<!-- 22 MISTAKES -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה (hits = 789 מתוך n = 1000)</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">4 * hits / n</code></td><td>כולן נכונות: <b class="en">3</b> במקום 3.156</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">hits / n * 4</code></td><td><code class="i">hits / n</code> נעשה 0 קודם: <b class="en">0</b></td></tr>
+    <tr class="fragment"><td>שכחת הכפלה ב־4</td><td><b class="en">0.789</b> (זה π/4 ולא π)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">rnd.Next()</code> במקום <code class="i">NextDouble()</code></td><td>מספרים ענקיים: אף פעם אין פגיעות, ולכן ההערכה <b class="en">0</b></td></tr>
+    <tr class="fragment"><td>הסתפקות בהרצה אחת ובמספר קטן של נקודות</td><td>הערכה גסה (עם 100 נקודות קיבלנו 3.04 ו־3.44)</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">הנכון</b><code class="i">4.0 * hits / n</code> או <code class="i">(double)hits / n * 4</code>.</div>
+</section>
+
+<!-- 23 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">השלימו</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">הפעולה מעריכה את <span class="en">π</span> בשיטת מונטה קרלו (נקודות בריבוע <span class="en">[0,1) × [0,1)</span> וברבע העיגול). השלימו את השורות החסרות <b class="en">(1) (2) (3)</b>, ואז <b>(4)</b>: מה היא מחזירה אם <code class="i">n = 8</code> ו־6 נקודות נפגעו?</p>
+  <div class="cols">
+    <pre class="code xs">
+static double EstimatePi(int n)
+{
+    Random rnd = new Random();
+    int hits = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        double x = ______ ;        // (1)
+        double y = rnd.NextDouble();
+        if ( ______ )              // (2)
+            hits++;
+    }
+    return ______ ;                // (3)
+}
+</pre>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+(1) rnd.NextDouble()
+(2) x * x + y * y &lt;= 1
+(3) 4.0 * hits / n
+</pre>
+      <p class="small">(4) <code class="i">4.0 * 6 / 8</code> = <b class="en">3.0</b>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון שאלות «השלימו את הקוד» בשאלון 899371.</div>
+</section>
+
+<!-- 24 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 2 <span class="tag">מה הקוד עושה?</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static double Foo(int n)
+{
+    Random rnd = new Random();
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        double x = rnd.NextDouble() * 2 - 1;
+        double y = rnd.NextDouble() * 2 - 1;
+        if (x * x + y * y &lt; 1)
+            c++;
+    }
+    return c * 4.0 / n;
+}
+</pre>
+    <div>
+      <p class="small"><b>(א)</b> מהו טווח הערכים של <code class="i">x</code>? <b>(ב)</b> מה <code class="i">Foo(1000000)</code> מעריכה בקירוב? נמקו.<br><b>(ג)</b> מחקנו את <code class="i">* 2 - 1</code> משתי השורות וכתבנו רק <code class="i">* 2</code>. מה היא מחזירה עכשיו בקירוב?</p>
+      <details class="sol"><summary>פתרון</summary>
+        <ul class="small">
+          <li>(א) מ־1− (כולל) עד 1 (לא כולל): הריבוע שאורך צלעו 2 ומרכזו בראשית.</li>
+          <li>(ב) <span class="en">π</span>: העיגול מכסה <span class="en">π/4</span> משטח הריבוע (4), ואז ×4. עם הזרע 42: <b class="en">3.141568</b>.</li>
+          <li>(ג) הטווח [0 , 2): רק רבע העיגול בתוך ריבוע ששטחו 4. היחס <span class="en">π/16</span>, ולכן מחזירה <span class="en">π/4 ≈ 0.785</span>. נבדק עם אותו זרע: <b class="en">0.786452</b>.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+  <div class="src">בסגנון שאלות «מה הפעולה עושה?» בשאלון 899371.</div>
+</section>
+
+<!-- 25 EXAM 3 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 3 <span class="tag">שטח בנקודות</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">האזור בתוך הריבוע <span class="en">[0,1) × [0,1)</span> ומתחת לעקומה <span class="en">y = 1 − x²</span>.<br>
+  <b>(א)</b> כתבו <code class="i">bool IsInside(double x, double y)</code> (6 נקודות). <b>(ב)</b> כתבו <code class="i">double Estimate(int n)</code> שמעריכה את השטח ב־<code class="i">n</code> נקודות ומשתמשת ב־(א) (14 נקודות). <b>(ג)</b> מהו הערך הצפוי? ולמה התוצאה משתנה מהרצה להרצה? (10 נקודות)</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static bool IsInside(double x, double y)
+{ return y &lt; 1 - x * x; }
+static double Estimate(int n)
+{
+    Random rnd = new Random();
+    int hits = 0;
+    for (int i = 0; i &lt; n; i++)
+        if (IsInside(rnd.NextDouble(), rnd.NextDouble()))
+            hits++;
+    return (double)hits / n;
+}
+</pre>
+      <ul class="small">
+        <li>(ג) השטח המדויק <span class="en">2/3 ≈ 0.667</span>; נבדק עם מיליון נקודות ו־<code class="i">Random(42)</code> ויצא <b class="en">0.666182</b>.</li>
+        <li>הנקודות אקראיות, ולכן מספר הפגיעות שונה בכל הרצה, והפערים קטנים ככל ש־<code class="i">n</code> גדל.</li>
+      </ul>
+    </div>
+  </details>
+  
+</section>
+
+<!-- 26 QUIZ -->
+<section class="slide">
+  <h2>חידון מהיר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">785 נקודות פגעו ברבע העיגול מתוך 1000 נקודות. מהי ההערכה של <span class="en">π</span>?</div>
+    <button class="opt ltr">4.0 * 785 / 1000 = 3.14</button>
+    <button class="opt ltr">785 / 1000 = 0.785</button>
+    <button class="opt ltr">785 / 4 = 196.25</button>
+    <div class="why callout ok">היחס 0.785 מעריך את <span class="en">π/4</span>, ולכן מכפילים ב־4 ומקבלים <span class="en">3.14</span>.</div>
+  </div>
+</section>
+
+<!-- 27 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>מונטה קרלו</b>: מעריכים בהטלה אקראית ובספירה במקום בנוסחאות. נולדה בלוס אלמוס (אולם ופון נוימן, שנות הארבעים) ושמה מהקזינו של מונקו.</li>
+    <li><b>השטח ≈ (hits / n) × שטח המלבן</b>.</li>
+    <li><b>π ≈ 4.0 × hits / n</b> עם נקודות ב־<span class="en">[0,1)²</span> והתנאי <code class="i">x*x + y*y &lt;= 1</code>.</li>
+    <li>יותר נקודות ← דיוק גבוה יותר, אבל השגיאה קטנה לאט ( ~ <span class="en">1/√n</span> ).</li>
+    <li>היזהרו: <code class="i">hits / n</code> שלם, שכחת ×4, <code class="i">Next()</code> במקום <code class="i">NextDouble()</code>.</li>
+  </ul>
+</section>
+
+<!-- 28 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> הריצו את התוכנית <span class="en">π</span> עם <code class="i">n</code> = 1000 ואז 100 000 ואז 10 000 000 ורשמו את התוצאות.</li>
+    <li><span class="lvl l1">קל</span> העריכו את שטח המשולש מתחת ל־<code class="i">y = x / 2</code> בריבוע היחידה (המדויק 0.25).</li>
+    <li><span class="lvl l2">בינוני</span> נסו את הקוביות: ההסתברות של סכום <b>10</b> (המדויק <span class="en">1/12 ≈ 0.0833</span>).</li>
+    <li><span class="lvl l2">בינוני</span> הטלת שלושה מטבעות: ההסתברות שכולם יראו עץ (המדויק <span class="en">1/8 = 0.125</span>).</li>
+    <li><span class="lvl l3">קשה</span> רמת הבחינה: כתבו <code class="i">double CircleArea(double r, int n)</code> שמעריכה את שטח עיגול ברדיוס <code class="i">r</code> בעזרת ריבוע שצלעו <code class="i">2 * r</code> (השוו ל־<code class="i">Math.PI * r * r</code>).</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: פרדוקס יום ההולדת: מצאו את מספר האנשים הקטן ביותר שנותן הסתברות מעל 90%.</li>
+  </ol>
+  <p class="tiny muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 29 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (עם הזרע 42)</h2>
+  <table class="cmp">
+    <tr><th>השאלה</th><th>הרעיון</th><th>הפלט</th></tr>
+    <tr><td>1</td><td>שינוי <code class="i">n</code> בלבד</td><td class="ltr"><code class="i">1000 → 3.156</code><br><code class="i">100000 → 3.14596</code><br><code class="i">10000000 → 3.1418372</code></td></tr>
+    <tr><td>2</td><td>פגיעה <code class="i">y &lt; x / 2</code></td><td><span class="en">0.25022</span> (המדויק <span class="en">0.25</span>)</td></tr>
+    <tr><td>3</td><td><code class="i">rnd.Next(1, 7) + rnd.Next(1, 7) == 10</code></td><td><span class="en">0.08242</span> (המדויק <span class="en">0.0833</span>)</td></tr>
+    <tr><td>4</td><td>שלוש הטלות <code class="i">rnd.Next(2)</code> שסכומן 0</td><td><span class="en">0.12545</span> (המדויק <span class="en">0.125</span>)</td></tr>
+    <tr><td>5</td><td><code class="i">x, y</code> ב־<code class="i">[-r, r)</code>, תנאי <code class="i">x*x + y*y &lt;= r*r</code>, כפל ב־<code class="i">(2r)²</code></td><td>ב־<span class="en">r = 3</span>: <span class="en">28.2571</span> (<span class="en">28.2743</span>)</td></tr>
+    <tr><td>★</td><td>מנסים <code class="i">k</code> = 39 ואז 40 ואז 41</td><td><span class="en">0.8907</span> ב־40, <span class="en">0.9058</span> ב־41 ← <b>41</b> אנשים</td></tr>
+  </table>
+</section>
+
+<!-- 30 HOMEWORK SOLUTION 5 -->
+<section class="slide">
+  <h2>פתרון שיעורי בית 5: שטח עיגול בשיטת מונטה קרלו <span class="lvl l3">קשה</span></h2>
+<div class="cols">
+  <pre class="code xs">
+static double CircleArea(double r, int n)
+{
+    Random rnd = new Random(42);
+    int hits = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        double x = rnd.NextDouble() * 2 * r - r;
+        double y = rnd.NextDouble() * 2 * r - r;
+        if (x * x + y * y &lt;= r * r) hits++;
+    }
+    return (double)hits / n * (2 * r) * (2 * r);
+}
+</pre>
+  <ul class="small">
+    <li class="fragment">הריבוע <code class="i">[-r, r)²</code> צלעו <code class="i">2r</code> ולכן שטחו <code class="i">(2r)²</code>.</li>
+    <li class="fragment">פגיעה: המרחק למרכז אינו עולה על <code class="i">r</code>.</li>
+    <li class="fragment">ההערכה ÷ <code class="i">Math.PI * r * r</code> מתקרבת ל־1.</li>
+  </ul>
+</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מחלקות מורכבות: מערך עצמים ומחלקות שיש בהן מערך או עצם</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="22">
+<meta name="lesson:id" content="B22">
+<meta name="lesson:unit" content="basics-7">
+<meta name="lesson:summary" content="מערך עצמים, מחלקה שיש בה מערך, מחלקה שיש בה עצם ממחלקה אחרת, העתקה שטחית ועמוקה, ושאלות הפרק השני.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>מחלקות מורכבות</h1>
+  <div class="sub">מערך עצמים · מחלקה שיש בה מערך · מחלקה שיש בה עצם</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B22</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>שאלת ה־30 נקודות: הנפוצה ביותר בבחינה</h2>
+  <p>בפרק השני של שאלוני 899371 בקיץ 2025 ובקיץ 2026 עונים על שתי שאלות מתוך שלוש, וכל שאלה היא 30 נקודות (ובשאלון 2024 ובמועד המיוחד של 2026 בוחרים 4 שאלות מתוך 6 ב־25 נקודות). שאלות על מחלקות מורכבות מופיעות בכל השאלונים.</p>
+  <div class="cols c3">
+    <div class="callout fragment"><b class="h">1) מערך עצמים</b><code class="i">Order[] allOrders</code><br>פעולה <b>חיצונית</b> שעוברת על המערך ומחשבת ממנו.</div>
+    <div class="callout warn fragment"><b class="h">2) מחלקה שיש בה עצם</b>המחלקה <code class="i">Client</code> כוללת תכונה מטיפוס <code class="i">Birthdate</code>.</div>
+    <div class="callout ok fragment"><b class="h">3) מחלקה שיש בה מערך</b>המחלקה <code class="i">ReportCard</code> כוללת <code class="i">Subject[]</code> ולצידו מונה.</div>
+  </div>
+  <p class="fragment">היום נבנה את שלושת הסוגים צעד אחר צעד, ונתרגל שאלות עם סעיפים (א) (ב) (ג) שבהן <b>כל סעיף משתמש במה שלפניו</b>.</p>
+  <div class="src">בסגנון: שאלון 899371 קיץ 2026, שאלות 4 ו־5; ושאלון 899381 קיץ 2021, שאלה 2.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">יצירת מערך עצמים ומילויו בעזרת <code class="i">new</code> והימנעות משגיאת <code class="i">NullReferenceException</code>.</li>
+    <li class="fragment">כתיבת תבניות סריקה של מערך עצמים: סכום, מקסימום, חיפוש, ספירה, מיון.</li>
+    <li class="fragment">כתיבת מחלקה שמכילה מערך עם מונה של התאים שבשימוש, ופעולותיה.</li>
+    <li class="fragment">כתיבת מחלקה שמכילה עצם ממחלקה אחרת, וההבדל בין העתקה שטחית לעמוקה.</li>
+    <li class="fragment">כתיבת פעולות סטטיות שמקבלות מערך עצמים, ופתרון שאלה עם סעיפים שחלקם נשענים על חלקם.</li>
+  </ul>
+</section>
+
+<!-- 4 RECAP + FULL PROGRAM -->
+<section class="slide enrich">
+  <h2>תזכורת: תוכנית שלמה עם המחלקה <span class="en">Student</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public Student(string name, int grade)
+    {
+        this.name = name;
+        this.grade = grade;
+    }
+    public string GetName() { return name; }
+    public int GetGrade() { return grade; }
+    public void SetGrade(int g) { grade = g; }
+    public void Print()
+    { Console.WriteLine(name + ": " + grade); }
+}
+</pre>
+    <div>
+      <pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Student s = new Student("Ahmad", 85);
+        s.Print();
+    }
+}
+</pre>
+      <div class="out fragment">Ahmad: 85</div>
+    </div>
+  </div>
+  <p class="fragment">עצם אחד במשתנה אחד. ומה אם בכיתה <b>30 תלמידים</b>? לא כותבים 30 משתנים, אלא <b>מערך</b>.</p>
+</section>
+
+<!-- 5 ARRAY OF REFERENCES -->
+<section class="slide">
+  <h2>סוג 1: מערך עצמים: מערך של <span class="term">הפניות<span class="en">references</span></span></h2>
+  <pre class="code">
+Student[] arr = new Student[3];
+</pre>
+  <div class="viz" style="gap:10px;align-items:flex-start"><div class="name">arr</div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">0</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">1</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">2</div></div></div></div>
+  <ul>
+    <li class="fragment"><code class="i">new Student[3]</code> יוצרת <b>שלושה תאים בלבד</b>, וכל תא מחזיק הפניה לעצם.</li>
+    <li class="fragment">עדיין לא נוצר אף עצם <code class="i">Student</code>! התאים מחזיקים <code class="i">null</code> (כלום).</li>
+  </ul>
+  <div class="callout fragment"><b class="h">אנלוגיה</b>שלושה קולבים ריקים על הקיר: הקולבים קיימים, אבל עדיין אין עליהם מעילים.</div>
+</section>
+
+<!-- 6 NULL TRAP -->
+<section class="slide">
+  <h2>המלכודת הראשונה: תא שמחזיק <code class="i">null</code></h2>
+  <div class="cols">
+    <div><pre class="code" data-walk="1|2|3" data-caps="יוצרים את המערך: שלושה תאים ריקים|התא מחזיק null: מודפס True|קוראים לפעולה על null: שגיאה!">
+Student[] arr = new Student[3];
+Console.WriteLine(arr[0] == null);
+arr[0].Print();
+</pre></div>
+    <div><div class="out fragment">True</div><div class="out fragment">Unhandled exception.
+System.NullReferenceException:
+Object reference not set to
+an instance of an object.</div></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b><code class="i">arr[i].Print()</code> עובדת רק אם התא מחזיק <b>עצם</b>. נקודה אחרי <code class="i">null</code> פירושה שגיאת זמן ריצה. הפתרון: מלאו את התא ב־<code class="i">new</code> <b>לפני</b> השימוש בו.</div>
+</section>
+
+<!-- 7 FILL -->
+<section class="slide">
+  <h2>מילוי המערך: <span class="en">new</span> לכל תא</h2>
+  <pre class="code sm">
+for (int i = 0; i &lt; arr.Length; i++)
+{
+    arr[i] = new Student("S" + i, 60 + 10 * i);
+}
+</pre>
+  <div class="viz" style="gap:10px;align-items:flex-start"><div class="name">arr</div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">0</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S0<br>60</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">1</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S1<br>70</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">2</div></div><div class="fragment" style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box fragment"><small>Student</small>S2<br>80</div></div></div>
+  <p class="fragment">יצרנו <b>שלושה עצמים</b> נפרדים, והמערך יודע איפה כל אחד מהם.</p>
+</section>
+
+<!-- 8 INIT AND TRAVERSE -->
+<section class="slide enrich">
+  <h2>דרכים נוספות למילוי, והמעבר על העצמים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Student[] arr2 =
+{
+    new Student("Ahmad", 85),
+    new Student("Laila", 92)
+};
+foreach (Student s in arr2)
+    s.Print();
+</pre>
+      <div class="out fragment">Ahmad: 85
+Laila: 92</div>
+    </div>
+    <div>
+      <pre class="code xs">
+Student[] arr3 = new Student[2];
+arr3[0] = new Student("Omar", 70);
+arr3[1] = new Student("Rana", 58);
+for (int i = 0; i &lt; arr3.Length; i++)
+    arr3[i].Print();
+</pre>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">על foreach</b><code class="i">s.SetGrade(...)</code> משנה את העצם במערך, אבל <code class="i">s = new Student(...)</code> היא שגיאת הידור <code class="i">CS1656</code>: המשתנה <code class="i">foreach</code> הוא לקריאה בלבד.</div>
+</section>
+
+<!-- 9 SUM/AVG -->
+<section class="slide">
+  <h2>תבנית 1: הסכום והממוצע <span class="en">Average</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code xs">
+static double Average(Student[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        sum = sum + arr[i].GetGrade();
+    }
+    return (double)sum / arr.Length;
+}
+</pre>
+    </div>
+    <div>
+      <table class="trace">
+  <tr><th>i</th><th>arr[i].GetGrade()</th><th>sum</th></tr>
+  <tr><td>–</td><td>–</td><td>0</td></tr>
+  <tr><td>0</td><td>85</td><td class="chg">85</td></tr>
+  <tr><td>1</td><td>92</td><td class="chg">177</td></tr>
+  <tr><td>2</td><td>67</td><td class="chg">244</td></tr>
+  <tr><td>3</td><td>74</td><td class="chg">318</td></tr>
+  <tr><td>4</td><td>58</td><td class="chg">376</td></tr>
+</table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>הממוצע <span class='en'>376 / 5 = 75.2</span>. מסכמים את מה ש־<code class="i">GetGrade()</code> מחזירה, ו־<code class="i">(double)</code> כדי שהחילוק לא יהיה שלם.</div>
+</section>
+
+<!-- 10 MAX -->
+<section class="slide">
+  <h2>תבנית 2: התלמיד עם הציון הגבוה ביותר <span class="en">Best</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+static Student Best(Student[] arr)
+{
+    Student best = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i].GetGrade() &gt; best.GetGrade())
+            best = arr[i];
+    }
+    return best;
+}
+</pre>
+    </div>
+    <div>
+      <table class="trace">
+  <tr><th>i</th><th>arr[i]</th><th>GetGrade()</th><th>best</th></tr>
+  <tr><td>–</td><td>–</td><td>–</td><td>Ahmad</td></tr>
+  <tr><td>1</td><td>Laila</td><td>92</td><td class="chg">Laila</td></tr>
+  <tr><td>2</td><td>Salma</td><td>67</td><td>Laila</td></tr>
+  <tr><td>3</td><td>Yousef</td><td>74</td><td>Laila</td></tr>
+  <tr><td>4</td><td>Rana</td><td>58</td><td>Laila</td></tr>
+</table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">שומרים את העצם ולא את הציון</b><code class="i">best</code> היא הפניה לעצם כולו, ולכן אפשר להחזיר את השם ואת הציון יחד: <code class="i">Best(arr).Print()</code> מדפיס <b class='en'>Laila: 92</b>. אם רוצים רק את הציון, מספיק משתנה <code class="i">int max</code>.</div>
+</section>
+
+<!-- 11 FIND/COUNT -->
+<section class="slide">
+  <h2>תבניות 3 ו־4: חיפוש וספירה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static Student Find(Student[] arr, string name)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetName() == name)
+            return arr[i];
+    return null;
+}
+</pre>
+      <div class="out fragment">Salma: 67
+True</div>
+    </div>
+    <div>
+      <pre class="code xs">
+static int CountPass(Student[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+            c++;
+    return c;
+}
+</pre>
+      <div class="out fragment">4</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">התוצאה יכולה להיות null</b><code class="i">Find(arr, "Omar")</code> מחזירה <code class="i">null</code>. בדקו <code class="i">if (f != null)</code> לפני שמשתמשים בתוצאה.</div>
+</section>
+
+<!-- 12 BUBBLE SORT -->
+<section class="slide enrich">
+  <h2>תבנית 5: מיון בועות לפי ציון <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <div><pre class="code xs" data-walk="3-5|7|9-11" data-caps="סבבי ההשוואה כמו בשיעור המיון|משווים את שני הציונים בעזרת GetGrade|מחליפים בין שני העצמים (ההפניות) בעזרת משתנה עזר מטיפוס Student">
+static void Sort(Student[] arr)
+{
+    for (int pass = 1; pass &lt; arr.Length; pass++)
+    {
+        for (int i = 0; i &lt; arr.Length - pass; i++)
+        {
+            if (arr[i].GetGrade() &gt; arr[i + 1].GetGrade())
+            {
+                Student t = arr[i];
+                arr[i] = arr[i + 1];
+                arr[i + 1] = t;
+            }
+        }
+    }
+}
+</pre></div>
+    <div>
+      <table class="trace">
+        <tr><th>סבב</th><th class="en">A=Ahmad L=Laila S=Salma Y=Yousef R=Rana</th></tr>
+        <tr><td>0</td><td class="ltr en">A85 L92 S67 Y74 R58</td></tr>
+        <tr><td>1</td><td class="ltr en">A85 S67 Y74 R58 <span class="chg">L92</span></td></tr>
+        <tr><td>2</td><td class="ltr en">S67 Y74 R58 <span class="chg">A85</span> L92</td></tr>
+        <tr><td>3</td><td class="ltr en">S67 R58 <span class="chg">Y74</span> A85 L92</td></tr>
+        <tr><td>4</td><td class="ltr en">R58 S67 Y74 A85 L92</td></tr>
+      </table>
+      <div class="callout bad fragment"><b class="h">טעות נפוצה</b>מחליפים <b>עצמים</b>, לא רק ציונים, אחרת השמות נשארים.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ALIASING -->
+<section class="slide enrich">
+  <h2>שתי הפניות לאותו עצם, והעתקת המערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Student a = arr[0];
+a.SetGrade(100);
+arr[0].Print();
+
+Student[] other = arr;
+other[1].SetGrade(5);
+arr[1].Print();
+</pre>
+      <div class="out fragment">S0: 100
+S1: 5</div>
+    </div>
+    <div>
+      <pre class="code xs">
+Student[] cp = new Student[3];
+for (int i = 0; i &lt; 3; i++)
+    cp[i] = arr[i];
+cp[2].SetGrade(1);
+arr[2].Print();
+Console.WriteLine(cp == arr);
+</pre>
+      <div class="out fragment">S2: 1
+False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">העתקה שטחית</b>השמה בין הפניות <b>אינה מעתיקה</b> את העצם. גם במערך חדש (<code class="i">cp == arr</code> היא <code class="i">False</code>) העצמים משותפים. עמוקה: <code class="i">cp[i] = new Student(arr[i].GetName(), arr[i].GetGrade())</code>.</div>
+</section>
+
+<!-- 15 CLASSROOM IDEA -->
+<section class="slide">
+  <h2>סוג 2: מחלקה שיש בה מערך: <span class="en">Classroom</span></h2>
+  <p>לא יודעים מראש כמה תלמידים יש: מקצים מערך בקיבולת (<span class="en">capacity</span>) ושומרים <b>מונה</b> לתאים <b>בשימוש</b>.</p>
+  <div class="center"><div class="box" style="align-items:stretch;padding:6px 16px"><small>Classroom</small><div style="text-align:center">count = 2</div><div class="viz" style="gap:10px;align-items:flex-start"><div class="name">students</div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">0</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box"><small>Student</small>Ahmad<br>85</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v">●</div><div class="i">1</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↓</div><div class="box"><small>Student</small>Laila<br>92</div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">2</div></div></div><div class="center" style="gap:2px"><div class="cell"><div class="v" style="color:var(--muted);font-style:italic">null</div><div class="i">3</div></div></div></div></div></div>
+  <ul>
+    <li class="fragment">התאים <code class="i">0 … count-1</code> מחזיקים עצמים, והשאר <code class="i">null</code>.</li>
+    <li class="fragment">מוסיפים בתא <code class="i">count</code> ומגדילים את המונה; סורקים עד <code class="i">count</code> <b>ולא</b> עד <code class="i">Length</code>.</li>
+  </ul>
+</section>
+
+<!-- 16 CLASSROOM CODE -->
+<section class="slide">
+  <h2>מחלקה <span class="en">Classroom</span>: תכונות, בנייה והוספה</h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="3-4|6-10|11-14" data-caps="שתי תכונות פרטיות: המערך והמונה|הפעולה הבונה מקצה את המערך (כולו null) ומתחילה את המונה מ־0|מלא כשהמונה שווה לקיבולת המערך">
+class Classroom
+{
+    private Student[] students;
+    private int count;
+
+    public Classroom(int capacity)
+    {
+        students = new Student[capacity];
+        count = 0;
+    }
+    public bool IsFull()
+    {
+        return count == students.Length;
+    }
+</pre></div>
+    <div>
+      <pre class="code sm">
+    public bool Add(Student s)
+    {
+        if (IsFull())
+            return false;
+        students[count] = s;
+        count++;
+        return true;
+    }
+    public int GetCount()
+    {
+        return count;
+    }
+}
+</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 17 ADD TRACE -->
+<section class="slide enrich">
+  <h2>מעקב אחר <span class="en">Add</span> עם קיבולת 2: <code class="i">new Classroom(2)</code> <span class="tag">העשרה</span></h2>
+  <table class="trace">
+  <tr><th>הקריאה</th><th>count לפני</th><th>IsFull()</th><th>התא שמולא</th><th>count אחרי</th><th>מחזירה</th></tr>
+  <tr><td>c.Add(X)</td><td>0</td><td>false</td><td>students[0]</td><td class="chg">1</td><td>true</td></tr>
+  <tr><td>c.Add(Y)</td><td>1</td><td>false</td><td>students[1]</td><td class="chg">2</td><td>true</td></tr>
+  <tr><td>c.Add(Z)</td><td>2</td><td>true</td><td>–</td><td>2</td><td class="chg">false</td></tr>
+</table>
+  <div class="callout fragment"><b class="h">שימו לב</b>ההוספה השלישית נדחתה בלי שום שגיאה. בלי בדיקת <code class="i">IsFull()</code> היינו כותבים ב־<code class="i">students[2]</code> שאינו קיים: <b class="en">IndexOutOfRangeException</b>.</div>
+  
+</section>
+
+<!-- 18 AVG/FIND -->
+<section class="slide">
+  <h2>פעולות המחלקה: סריקה עד <code class="i">count</code></h2>
+  <div class="cols">
+    <pre class="code xs">
+public double Average()
+{
+    if (count == 0)
+        return 0;
+    int sum = 0;
+    for (int i = 0; i &lt; count; i++)
+        sum = sum + students[i].GetGrade();
+    return (double)sum / count;
+}
+</pre>
+    <pre class="code xs">
+public Student Find(string name)
+{
+    for (int i = 0; i &lt; count; i++)
+        if (students[i].GetName() == name)
+            return students[i];
+    return null;
+}
+</pre>
+  </div>
+  <p class="fragment tiny">עם Ahmad 85 ו־Laila 92 ו־Salma 67: <span class="en">81.33333333333333</span>; ואחרי Rana 58: <span class="en">75.5</span>.</p>
+  <div class="callout bad fragment"><b class="h">הטעות המפורסמת ביותר</b><code class="i">i &lt; students.Length</code> על מערך חצי מלא מתנגשת ב־<code class="i">null</code> הראשון: <b class='en'>NullReferenceException</b>.</div>
+</section>
+
+<!-- 19 ENCAPSULATION -->
+<section class="slide enrich">
+  <h2>הכמסה: אל תמסרו את המערך הפנימי שלכם <span class="tag">העשרה</span></h2>
+  <p class="tiny">ב־<code class="i">Classroom d</code> יש שני תלמידים עם ציונים 50 ו־60 (הממוצע 55).</p>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+public Student[] GetStudents()
+{
+    return students;
+}
+// Main:
+Student[] r = d.GetStudents();
+r[0] = null;
+Console.WriteLine(d.Average());
+</pre>
+      <div class="out fragment small">System.NullReferenceException</div>
+    </div>
+    <div>
+      <pre class="code xxs">
+public Student[] GetStudentsCopy()
+{
+    Student[] copy = new Student[count];
+    for (int i = 0; i &lt; count; i++)
+        copy[i] = students[i];
+    return copy;
+}
+// Main:
+cp = d.GetStudentsCopy();
+cp[0] = null;         // Average: 55
+cp[1].SetGrade(100);  // Average: 75
+</pre>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">הלקח</b>החזרת <code class="i">students</code> מוסרת לחוץ את המפתח של הפנים. עותק של המערך עדיף, אבל העצמים נשארים משותפים (העתקה שטחית): <code class="i">SetGrade(100)</code> שינתה את הממוצע ל־75.</div>
+</section>
+
+<!-- 20 CLASS IN CLASS -->
+<section class="slide">
+  <h2>סוג 3: מחלקה שיש בה עצם: <span class="en">Rectangle</span> שיש בה שתי נקודות</h2>
+  <p>התכונה <code class="i">topLeft</code> אינה מספרים אלא <b>הפניה</b> לעצם <code class="i">Point</code> אחר. לכל מלבן יש שני עצמי <code class="i">Point</code> משלו.</p>
+  <div class="center"><div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div class="box" style="align-items:stretch;padding:6px 18px"><small>Rectangle</small><div style="display:flex;gap:30px"><span>topLeft ●</span><span>bottomRight ●</span></div></div><div style="display:flex;gap:150px;font-size:26px;color:var(--brand);line-height:1"><span>↙</span><span>↘</span></div><div style="display:flex;gap:70px"><div class="box fragment"><small>Point</small>x = 1<br>y = 1</div><div class="box fragment"><small>Point</small>x = 5<br>y = 4</div></div></div></div>
+  <div class="callout fragment"><b class="h">הולכים לאורך השרשרת</b><code class="i">topLeft.GetX()</code>: לך אל העצם ש־<code class="i">topLeft</code> מצביעה עליו ובקש ממנו <code class="i">GetX</code>.</div>
+</section>
+
+<!-- 21 RECTANGLE -->
+<section class="slide">
+  <h2>מחלקה <span class="en">Rectangle</span>: הפעולה הבונה והפעולות</h2>
+  <div class="cols">
+    <div><pre class="code xs" data-walk="6-10|11-14" data-caps="הפעולה הבונה יוצרת את שתי הנקודות בעצמה|Width הולכת דרך שתי ההפניות אל GetX (וגם Height; ו־Print מדפיסה את שתי הנקודות)">
+class Rectangle
+{
+    private Point topLeft;
+    private Point bottomRight;
+
+    public Rectangle(int x1, int y1, int x2, int y2)
+    {
+        topLeft = new Point(x1, y1);
+        bottomRight = new Point(x2, y2);
+    }
+    public int Width()
+    {
+        return bottomRight.GetX() - topLeft.GetX();
+    }
+    public int Area() { return Width() * Height(); }
+</pre></div>
+    <div>
+      <pre class="code xs">
+public void MoveRight(int d)
+{
+    topLeft.SetX(topLeft.GetX() + d);
+    bottomRight.SetX(bottomRight.GetX() + d);
+}
+</pre>
+      <pre class="code xs">
+Rectangle r = new Rectangle(1, 1, 5, 4);
+Console.WriteLine(r.Width() + " "
+   + r.Height() + " " + r.Area());
+r.MoveRight(2);
+r.Print();
+</pre>
+      <div class="out fragment">4 3 12
+(3,1)
+(7,4)</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- 22 CIRCLE -->
+<section class="slide enrich">
+  <h2>דוגמה נוספת: עיגול שמרכזו <code class="i">Point</code> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Circle
+{
+    private Point center;
+    private int radius;
+    public Circle(int x, int y, int r)
+    {
+        center = new Point(x, y);
+        radius = r;
+    }
+    public bool Contains(Point p)
+    {
+        int dx = p.GetX() - center.GetX();
+        int dy = p.GetY() - center.GetY();
+        return dx * dx + dy * dy &lt;= radius * radius;
+    }
+}
+</pre>
+    <div>
+      <p class="small"><code class="i">Circle c = new Circle(0, 0, 5);</code></p>
+      <table class="trace">
+  <tr><th>הנקודה</th><th>dx²+dy²</th><th>האם ≤ 25?</th><th>התוצאה</th></tr>
+  <tr><td>(3,4)</td><td>25</td><td>כן</td><td class="chg">True</td></tr>
+  <tr><td>(4,4)</td><td>32</td><td>לא</td><td class="chg">False</td></tr>
+</table>
+      <div class="callout ok fragment"><b class="h">זכרו</b>הרעיון «נקודה בתוך עיגול» הוא הבסיס של שיעור מונטה קרלו (B14) שלמדנו.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 CTOR ALIAS -->
+<section class="slide enrich">
+  <h2>פעולה בונה שמקבלת עצמים: שימו לב להפניה <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+public Rectangle(Point tl, Point br)
+{
+    topLeft = tl;
+    bottomRight = br;
+}
+</pre>
+      <pre class="code sm">
+Point a = new Point(0, 0);
+Point b = new Point(2, 3);
+Rectangle q = new Rectangle(a, b);
+a.SetX(10);
+q.Print();
+</pre>
+      <div class="out fragment">(10,0)
+(2,3)</div>
+    </div>
+    <div>
+      <p><b>מה קרה:</b></p>
+      <ul class="small">
+        <li class="fragment"><code class="i">topLeft = tl</code> מעתיקה את <b>ההפניה</b> ולא את העצם.</li>
+        <li class="fragment">וכך <code class="i">a</code> ו־<code class="i">q.topLeft</code> מצביעים על אותו <code class="i">Point</code>.</li>
+        <li class="fragment">שינוי <code class="i">a</code> מבחוץ שינה את המלבן <b>מאחורי גבו</b>!</li>
+      </ul>
+      <div class="callout ok fragment"><b class="h">הפתרון</b>אם רוצים מלבן עצמאי: <code class="i">topLeft = new Point(tl)</code> (בעזרת הפעולה הבונה המעתיקה של <code class="i">Point</code>). ובבחינה עשו כפי שהשאלה מבקשת.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 COPY CTOR -->
+<section class="slide">
+  <h2>הפעולה הבונה המעתיקה: שטחית או עמוקה?</h2>
+  <div class="cols">
+    <div>
+      <h3>שטחית (בדרך כלל טעות)</h3>
+      <pre class="code sm">
+topLeft = other.topLeft;
+bottomRight = other.bottomRight;
+</pre>
+      <div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div style="display:flex;gap:30px"><div class="box"><small>r1</small>Rectangle</div><div class="box"><small>copy</small>Rectangle</div></div><div style="font-size:30px;color:var(--brand);line-height:1">↘ ↙</div><div class="box" style="border-color:var(--accent)"><small>Point ×2 (משותפים)</small>(1,1) (5,4)</div></div>
+      <div class="out fragment">After copy.MoveRight(10):
+r1 → (11,1)  (15,4)</div>
+    </div>
+    <div>
+      <h3>עמוקה (הנכון)</h3>
+      <pre class="code sm">
+topLeft = new Point(other.topLeft);
+bottomRight = new Point(other.bottomRight);
+</pre>
+      <div class="viz" style="flex-direction:column;align-items:center;gap:2px"><div style="display:flex;gap:30px"><div class="box"><small>r</small>Rectangle</div><div class="box"><small>copy</small>Rectangle</div></div><div style="font-size:30px;color:var(--brand);line-height:1;display:flex;gap:90px"><span>↓</span><span>↓</span></div><div style="display:flex;gap:30px"><div class="box"><small>Point ×2</small>(1,1) (5,4)</div><div class="box"><small>Point ×2</small>(1,1) (5,4)</div></div></div>
+      <div class="out fragment">After copy.MoveRight(10):
+r → (1,1)  (5,4)
+copy → (11,1)  (15,4)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 STATIC -->
+<section class="slide">
+  <h2>סוג 4: פעולות חיצוניות שמקבלות מערך עצמים</h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Student[] Passed(Student[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+            c++;
+    Student[] res = new Student[c];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].GetGrade() &gt;= 60)
+        {
+            res[k] = arr[i];
+            k++;
+        }
+    return res;
+}
+</pre>
+    <div>
+      <ul class="small">
+        <li class="fragment">הפעולה החיצונית היא מחוץ למחלקה: התכונות <code class="i">private</code> ולכן ניגשים אליהן רק דרך <code class="i">Get</code> (אחרת <b class="en">CS0122</b>).</li>
+        <li class="fragment">קודם סופרים ואז יוצרים את המערך בגודל הנכון וממלאים אותו בעזרת מונה <code class="i">k</code>.</li>
+        <li class="fragment">התוצאה: 4 תלמידים, והם <b>אותם עצמים</b>: <code class="i">p[0].SetGrade(50)</code> שינתה את Ahmad ב־<code class="i">arr</code>.</li>
+        <li class="fragment"><code class="i">Student[] arr</code> היא הפניה שמועברת לפי ערך: שינוי העצמים בתוך הפעולה נראה בחוץ, אבל <code class="i">arr = new Student[5]</code> בתוכה אינו משנה דבר (ניסינו: האורך נשאר 2).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 26 MISTAKES -->
+<section class="slide enrich">
+  <h2>טעויות שמפסידות נקודות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>מה קורה?</th><th>התיקון</th></tr>
+    <tr class="fragment"><td>שכחו <code class="i">new</code> לתא או לעצם הפנימי</td><td><span class="en">NullReferenceException</span></td><td>צרו כל עצם לפני השימוש בו</td></tr>
+    <tr class="fragment"><td>סריקה עד <code class="i">Length</code> במערך חצי מלא</td><td>גישה ל־<code class="i">null</code></td><td>עד <code class="i">count</code></td></tr>
+    <tr class="fragment"><td>החלפת ציונים במקום עצמים</td><td>השמות לא זזים</td><td>משתנה עזר <code class="i">Student t</code></td></tr>
+    <tr class="fragment"><td>חשבו ש־<code class="i">a = b</code> מעתיקה את העצם</td><td>עצם אחד עם שתי הפניות</td><td><code class="i">new</code> + העתקת התכונות</td></tr>
+    <tr class="fragment"><td>גישה ל־<code class="i">arr[i].grade</code> מפעולה חיצונית</td><td>שגיאת הידור <span class="en">CS0122</span></td><td><code class="i">GetGrade()</code></td></tr>
+    <tr class="fragment"><td>ממוצע בחילוק שלם</td><td>השבר הולך לאיבוד</td><td><code class="i">(double)sum / n</code></td></tr>
+  </table>
+</section>
+
+<!-- 27 EXAM 1 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">מערך עצמים: 10 + 6 + 14</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">המחלקה <code class="i">Phone</code>: <code class="i">model</code> מחרוזת, <code class="i">price</code> ממשי, <code class="i">stock</code> שלם (כמות). הניחו שיש <code class="i">Get/Set</code>.<br>
+  <b>(א)</b> פעולה בונה שמקבלת דגם ומחיר וקובעת כמות 0. <b>(ב)</b> פעולה <code class="i">IsAvailable</code> שמחזירה <code class="i">true</code> אם הכמות גדולה מ־0.<br>
+  <b>(ג)</b> פעולה חיצונית <code class="i">CheapestAvailable(Phone[] arr)</code> (בלי <code class="i">null</code>) שמחזירה את <b>המכשיר הזול ביותר במלאי</b> או <code class="i">null</code>. השתמשו ב־(ב). <span class="muted tiny">— בסגנון: שאלון 899371 קיץ 2026, שאלה 4.</span></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-r">
+      <pre class="code xs">
+public Phone(string model, double price)
+{
+    this.model = model;
+    this.price = price;
+    stock = 0;
+}
+public bool IsAvailable()
+{
+    return stock &gt; 0;
+}
+</pre>
+      <pre class="code xs">
+static Phone CheapestAvailable(Phone[] arr)
+{
+    Phone best = null;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i].IsAvailable() &amp;&amp; (best == null ||
+            arr[i].GetPrice() &lt; best.GetPrice()))
+            best = arr[i];
+    return best;
+}
+</pre>
+    </div>
+  </details>
+</section>
+
+<!-- 28 EXAM 2A -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מחלקה שיש בה מערך</span> (א) (ב) <span class="lvl l3">קשה</span></h2>
+  <p class="small">המחלקה <code class="i">Car</code>: <code class="i">plate</code> לוחית, <code class="i">hours</code> שעות חניה (עם <code class="i">Get</code>). המחלקה <code class="i">Parking</code> (חניון) כוללת <code class="i">Car[] cars</code> ומונה <code class="i">count</code>.<br>
+  <b>(א)</b> כתבו פעולה בונה שמקבלת קיבולת (6 נקודות).<br>
+  <b>(ב)</b> כתבו <code class="i">bool Add(Car c)</code>: מוסיפה מכונית אם יש מקום והלוחית אינה רשומה, ומחזירה אם נוספה (12 נקודות). <span class="muted tiny">— בסגנון: 899381 קיץ 2021, ש־2.</span></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+public Parking(int capacity)
+{
+    cars = new Car[capacity];
+    count = 0;
+}
+</pre>
+      <pre class="code xs">
+public bool Add(Car c)
+{
+    if (count == cars.Length) return false;
+    for (int i = 0; i &lt; count; i++)
+        if (cars[i].GetPlate() == c.GetPlate())
+            return false;
+    cars[count] = c;
+    count++;
+    return true;
+}
+</pre>
+    </div>
+  </details>
+</section>
+
+<!-- 28b EXAM 2C -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מחלקה שיש בה מערך</span> (ג) <span class="tag">העשרה</span><span class="lvl l2">בינוני</span></h2>
+  <p class="small"><b>(ג)</b> (12 נקודות) כתבו ב־<code class="i">Parking</code> את הפעולה <code class="i">Car Longest()</code>: מחזירה את המכונית שחנתה הכי הרבה זמן, או <code class="i">null</code> אם החניון ריק. <br>חשבו לפני הפתרון: מהם גבולות הלולאה? ולמה בודקים <code class="i">count == 0</code> קודם?</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+public Car Longest()
+{
+    if (count == 0)
+        return null;
+    Car best = cars[0];
+    for (int i = 1; i &lt; count; i++)
+        if (cars[i].GetHours() &gt; best.GetHours())
+            best = cars[i];
+    return best;
+}
+</pre>
+      <div class="small">
+        <ul>
+          <li><code class="i">cars[0]</code> אין בו ערך תקף אם <code class="i">count</code> הוא אפס, ולכן מחזירים <code class="i">null</code> לפני שקוראים אותו.</li>
+          <li>הלולאה עד <code class="i">count</code> ולא <code class="i">cars.Length</code>.</li>
+          <li>שומרים את ההפניה <code class="i">best</code> כדי להחזיר את המכונית כולה.</li>
+        </ul>
+        <div class="tiny">ניסינו: אחרי 111 (שעתיים) ו־222 (5 שעות) ו־333 (שעה) <code class="i">Longest()</code> מחזירה את הלוחית <b class="en">222</b>.</div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- 29 EXAM 3 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">מחלקה שיש בה עצם: 10 + 6 + 14</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">המחלקה <code class="i">Time</code>: <code class="i">hour</code> ו־<code class="i">minute</code>. המחלקה <code class="i">Flight</code>: <code class="i">code</code> מחרוזת, <code class="i">departure</code> ו־<code class="i">arrival</code> מטיפוס <code class="i">Time</code> (אותו יום).<br>
+  <b>(א)</b> ב־<code class="i">Time</code>: <code class="i">int ToMinutes()</code> (מחצות) ו־<code class="i">bool IsBefore(Time other)</code>. <b>(ב)</b> ב־<code class="i">Flight</code>: <code class="i">int Duration()</code> בדקות.<br>
+  <b>(ג)</b> פעולה חיצונית <code class="i">Earliest(Flight[] arr)</code> שמחזירה את הטיסה עם ההמראה המוקדמת ביותר בעזרת (א). <span class="muted tiny">— בסגנון: 899371, קיץ 2026, ש5.</span></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+public int ToMinutes()
+{ return hour * 60 + minute; }
+public bool IsBefore(Time other)
+{ return ToMinutes() &lt; other.ToMinutes(); }
+public int Duration()
+{
+    return arrival.ToMinutes()
+         - departure.ToMinutes();
+}
+</pre>
+      <pre class="code xs">
+static Flight Earliest(Flight[] arr)
+{
+    Flight first = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i].GetDeparture().IsBefore(
+                first.GetDeparture()))
+            first = arr[i];
+    return first;
+}
+</pre>
+    </div>
+    <div class="tiny">ניסינו: משך LY1 (9:30 עד 12:05) הוא <b class="en">155</b> דקות, והמוקדמת ביותר בין LY1 ו־LY2 (6:45) ו־LY3 (14:00) היא <b class="en">LY2</b>.</div>
+  </details>
+</section>
+
+<!-- 30 QUIZ -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה קורה בעת ביצוע השורות האלה?
+      <pre class="code sm">Student[] arr = new Student[2];
+arr[0] = new Student("A", 50);
+Console.WriteLine(arr[0].GetGrade() + arr[1].GetGrade());</pre></div>
+    <button class="opt">מודפס 50</button>
+    <button class="opt">מודפס 100</button>
+    <button class="opt">שגיאת זמן ריצה (<span class="en">NullReferenceException</span>)</button>
+    <div class="why callout ok">התא <code class="i">arr[1]</code> עדיין <code class="i">null</code>, ולכן קריאה ל־<code class="i">GetGrade()</code> עליו עוצרת את התוכנית.</div>
+  </div>
+</section>
+
+<!-- 31 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>מערך עצמים</b> = מערך הפניות: <code class="i">new Student[n]</code> נותנת תאי <code class="i">null</code>; לכל תא <code class="i">new</code>.</li>
+    <li>תבניות הסריקה (סכום, מקסימום, חיפוש, ספירה, מיון) הן אותן תבניות, אבל קוראים את הערכים בעזרת <code class="i">GetX()</code> ובמיון מחליפים עצמים.</li>
+    <li><b>מחלקה שיש בה מערך</b>: הפעולה הבונה מקצה אותו, והמונה <code class="i">count</code> קובע מה בשימוש; סורקים עד <code class="i">count</code>.</li>
+    <li><b>מחלקה שיש בה עצם</b>: התכונה היא הפניה; יוצרים את העצם הפנימי, ונזהרים משיתוף (aliasing) ומהעתקה שטחית.</li>
+    <li>בבחינה: כל סעיף משתמש במה שלפניו, ודאגו ל־<code class="i">null</code> ולגבולות המערך.</li>
+  </ul>
+</section>
+
+<!-- 32 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> מחלקה <code class="i">Book</code> (כותרת, מחיר): צרו מערך של 4 ספרים בעזרת לולאה והדפיסו אותו.</li>
+    <li><span class="lvl l2">בינוני</span> פעולות סטטיות: סכום המחירים, הספר היקר ביותר, מספר הספרים שיקרים ממחיר מסוים.</li>
+    <li><span class="lvl l2">בינוני</span> מיינו את הספרים לפי המחיר במיון בועות והדפיסו אחרי כל סבב.</li>
+    <li><span class="lvl l2">בינוני</span> מחלקה <code class="i">Team</code> שיש בה <code class="i">Player[] players</code> ומונה: <code class="i">Add</code>, <code class="i">IsFull</code>, סכום השערים, השחקן הטוב ביותר.</li>
+    <li><span class="lvl l3">קשה</span> הוסיפו ל־<code class="i">Circle</code> פעולה בונה מעתיקה <b>עמוקה</b> ונסו להזיז את העותק.</li>
+    <li><span class="lvl l3">קשה</span> רמת הבחינה: בנו שאלה בת שלושה סעיפים כמו ב«טיסה»: מחלקה <code class="i">Hotel</code> שיש בה <code class="i">Room[]</code> ואז פעולה חיצונית שמשתמשת בסעיף הקודם.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: ב־<code class="i">Classroom</code> כתבו את <code class="i">Remove(string name)</code> שמוחקת תלמיד, מזיזה את השאר ומקטינה את המונה.</li>
+  </ol>
+  <p class="tiny muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 33 HW SOL 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) עד (3)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+Book[] bs = new Book[4];
+int[] pr = { 50, 20, 80, 35 };
+for (int i = 0; i &lt; bs.Length; i++)
+    bs[i] = new Book("B" + i, pr[i]);
+for (int i = 0; i &lt; bs.Length; i++)
+    bs[i].Print();   // B0: 50 ... B3: 35
+static int Sum(Book[] a)
+{
+    int s = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        s = s + a[i].GetPrice();
+    return s;
+}
+static Book Dearest(Book[] a)
+{
+    Book b = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+        if (a[i].GetPrice() &gt; b.GetPrice())
+            b = a[i];
+    return b;
+}
+</pre>
+    <div>
+      <p class="small">למחירים <span class="en">50, 20, 80, 35</span>: <code class="i">Sum</code> = <b class="en">185</b>, <code class="i">Dearest</code> = <b class="en">B2</b>, ומספר הספרים היקרים מ־30 = <b class="en">3</b> (אותה תבנית כמו <code class="i">CountPass</code>).</p>
+      <p class="small">(3) המיון: כמו ב־<code class="i">Sort</code> עם השוואה לפי <code class="i">GetPrice()</code> והדפסת המערך בסוף כל סבב חיצוני:</p>
+      <div class="out small">pass 1: 20 50 35 80
+pass 2: 20 35 50 80
+pass 3: 20 35 50 80</div>
+    </div>
+  </div>
+</section>
+
+<!-- 34 HW SOL 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4) ו־(5)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (4) in Team
+public bool Add(Player p)
+{
+    if (count == players.Length)
+        return false;
+    players[count] = p;
+    count++;
+    return true;
+}
+// TotalGoals: like Average, without the division
+public Player Best()
+{
+    if (count == 0) return null;
+    Player b = players[0];
+    for (int i = 1; i &lt; count; i++)
+        if (players[i].GetGoals() &gt; b.GetGoals())
+            b = players[i];
+    return b;
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// (5) deep copy in Circle
+public Circle(Circle other)
+{
+    center = new Point(other.center);
+    radius = other.radius;
+}
+</pre>
+      <p class="small">(4) קבוצה עם קיבולת 3 ושערים 3 ו־5 ו־1: רביעי <code class="i">Add</code> מחזיר <b class="en">False</b>, <code class="i">TotalGoals</code> = <b class="en">9</b>, <code class="i">Best</code> הוא בעל 5.</p>
+      <p class="small">(5) <code class="i">Circle</code> שמרכזו <span class="en">(1,1)</span>; עותק שלו הוזז 10 ימינה: המקור <b class="en">1</b> והעותק <b class="en">11</b>. ואילו כתבנו <code class="i">center = other.center</code> היה <b class="en">11</b> בשניהם.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 35 HW SOL 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (6) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+// (6) sample answer
+// class Room: number, booked, Book()
+class Hotel
+{
+    private Room[] rooms;
+    public Hotel(int n)
+    {
+        rooms = new Room[n];
+        for (int i = 0; i &lt; n; i++)
+            rooms[i] = new Room(100 + i);
+    }
+    public int BookMany(int k)
+    {
+        int c = 0;
+        for (int i = 0; i &lt; rooms.Length &amp;&amp; c &lt; k; i++)
+            if (rooms[i].Book())
+                c++;
+        return c;
+    }
+}
+</pre>
+    <div>
+      <p class="small">סעיף (א): <code class="i">Room</code> שיש בה <code class="i">Book()</code> מזמינה את החדר אם הוא פנוי ומחזירה אם ההזמנה הצליחה. סעיף (ב): <code class="i">Hotel</code> יוצרת את החדרים בעזרת <code class="i">new</code> לכל תא. סעיף (ג): <code class="i">BookMany</code> משתמשת ב־(א).</p>
+      <p class="small">ניסוי: מלון עם 4 חדרים: <code class="i">h.BookMany(3)</code> ← <b class="en">3</b>, ואז <code class="i">h.BookMany(3)</code> ← <b class="en">1</b> (נשאר חדר אחד).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 36 HW SOL 4 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (★) <span class="lvl l4">אתגר</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+// (★) in Classroom
+public bool Remove(string name)
+{
+    int idx = -1;
+    for (int i = 0; i &lt; count &amp;&amp; idx == -1; i++)
+        if (students[i].GetName() == name)
+            idx = i;
+    if (idx == -1) return false;
+    for (int i = idx; i &lt; count - 1; i++)
+        students[i] = students[i + 1];
+    students[count - 1] = null;
+    count--;
+    return true;
+}
+</pre>
+      <p class="small">ניסוי (★): שחקנים <span class="en">a b c</span>, <code class="i">Remove("b")</code> ← <b class="en">True</b> והמונה 2 והשאר <span class="en">a c</span>.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

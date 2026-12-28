@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>פעולות חשבון ואופרטורים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="3">
+<meta name="lesson:id" content="B03">
+<meta name="lesson:unit" content="basics-1">
+<meta name="lesson:summary" content="האופרטורים + - * / %, סדר פעולות וסוגריים, שימושי החילוק והשארית (זוגי/אי־זוגי, ספרות המספר, דקות ושניות), אופרטורים מורכבים ו־++ ו־--, ומעקב אחר ביטויים.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>פעולות חשבון</h1>
+  <div class="sub">חיבור, חילוק ושארית, וסדר הפעולות ביניהם</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B03</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>בחנות הספרים: כמה משלמים וכמה מקבלים בחזרה?</h2>
+  <p>לילה קנתה 3 מחברות, מחיר כל מחברת 15 ש״ח, ושילמה בשטר של 100 ש״ח.</p>
+  <p class="fragment"><b>כמה עולה הקנייה? וכמה עודף מחזיר המוכר?</b></p>
+  <div class="cols fragment">
+    <div class="callout"><b class="h">החשבון</b><code class="i">3 * 15 = 45</code></div>
+    <div class="callout ok"><b class="h">העודף</b><code class="i">100 - 45 = 55</code></div>
+  </div>
+  <p class="fragment">בשיעור הזה נלמד איך התוכנית מחשבת, ואיך מבקשים ממנה חישובים חכמים יותר: כמה שטרות של 10 משלמים? האם המספר זוגי? ומהי ספרת האחדות שלו?</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">שימוש באופרטורים <code class="i">+ - * / %</code> על <code class="i">int</code> ו־<code class="i">double</code>, וקביעת טיפוס התוצאה.</li>
+    <li class="fragment">חישוב ערך של ביטוי חשבוני לפי <b>סדר הפעולות</b> והסוגריים.</li>
+    <li class="fragment">שימוש ב־<code class="i">%</code> וב־<code class="i">/</code> בבעיות: זוגי/אי־זוגי, ספרות המספר, המרת שניות, עודף.</li>
+    <li class="fragment">שימוש באופרטורים מורכבים <code class="i">+= -= *= /= %=</code>, <code class="i">++</code> ו־<code class="i">--</code>.</li>
+    <li class="fragment">מעקב אחר סדרת ביטויים בטבלה וכתיבת מה שהתוכנית מדפיסה.</li>
+  </ul>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== OPERATORS TABLE ========== -->
+<section class="slide">
+  <h2>חמשת אופרטורי החשבון</h2>
+  <table class="cmp">
+    <tr><th>האופרטור <span class="en tiny">(operator)</span></th><th>המשמעות</th><th>דוגמה</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">+</code></td><td>חיבור</td><td class="ltr"><code class="i">17 + 5</code></td><td class="ltr">22</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">-</code></td><td>חיסור</td><td class="ltr"><code class="i">17 - 5</code></td><td class="ltr">12</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">*</code></td><td>כפל</td><td class="ltr"><code class="i">17 * 5</code></td><td class="ltr">85</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">/</code></td><td>חילוק</td><td class="ltr"><code class="i">17 / 5</code></td><td class="ltr">3 &nbsp;(חילוק שלם)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">%</code></td><td><b>שארית</b> (modulo)</td><td class="ltr"><code class="i">17 % 5</code></td><td class="ltr">2</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">שימו לב</b>הכפל הוא <code class="i">*</code> ולא <code class="i">x</code>, ואי אפשר להשמיט אותו: <code class="i">2a</code> שגוי, והנכון <code class="i">2 * a</code>.</div>
+</section>
+
+<!-- 5 ========== BOOKS ========== -->
+<section class="slide">
+  <h2>דוגמה 1: חישוב המחברות</h2>
+  <div class="cols">
+    <div>
+      <pre class="code lnum" data-walk="1|2|3|4-5"
+           data-caps="מספר המחברות ומחיר המחברת|הסכום הכולל: כפל|העודף משטר של 100: חיסור|מדפיסים את הסכום ואחר כך את העודף">
+int books = 3, price = 15;
+int total = books * price;
+int change = 100 - total;
+Console.WriteLine(total);
+Console.WriteLine(change);
+      </pre>
+    </div>
+    <div class="out fragment">45
+55</div>
+  </div>
+  <div class="callout fragment"><b class="h">התבנית</b>שומרים את תוצאת כל חישוב במשתנה בעל שם ברור, ואז משתמשים בו. ואם המחיר משתנה, משנים אותו במקום אחד.</div>
+</section>
+
+<!-- 6 ========== DIVISION RECAP ========== -->
+<section class="slide">
+  <h2>חילוק: שלם או ממשי?</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(17 / 5);
+Console.WriteLine(17 / 5.0);
+Console.WriteLine(17.0 / 5);
+Console.WriteLine(17.5 / 5);
+    </pre>
+    <div class="out fragment">3
+3.4
+3.4
+3.5</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">תזכורת מהשיעור הקודם</b><code class="i">int / int</code> נותן <code class="i">int</code> וחותך את השבר. ואם אחד האופרנדים <code class="i">double</code> התוצאה <code class="i">double</code>. וכלל הטיפוס הזה חל גם על <code class="i">+ - *</code>.</div>
+</section>
+
+<!-- 7 ========== MODULO ========== -->
+<section class="slide">
+  <h2>אופרטור השארית <code class="i">%</code></h2>
+  <div class="callout"><b class="h">הרעיון</b>חילוק שלם נותן <b>מנה</b> (<code class="i">/</code>) ו<b>שארית</b> (<code class="i">%</code>). למשל 17 ÷ 5: <code class="i">17 = 5 * 3 + 2</code> ולכן <code class="i">17 / 5 = 3</code> ו־<code class="i">17 % 5 = 2</code>.</div>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine(17 % 5);
+Console.WriteLine(10 % 2);
+Console.WriteLine(3 % 7);
+Console.WriteLine(20 % 4);
+Console.WriteLine(0 % 5);
+    </pre>
+    <div class="out fragment">2
+0
+3
+0
+0</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">השארית תמיד <b>קטנה מהמחלק</b>: התוצאה של <code class="i">n % 5</code> היא בין 0 ל־4.</li>
+    <li class="fragment">אם המחולק קטן מהמחלק: <code class="i">3 % 7 = 3</code> (7 לא נכנס ב־3 אף פעם).</li>
+    <li class="fragment">אם החילוק מתחלק בלי שארית, השארית היא 0.</li>
+  </ul>
+</section>
+
+<!-- 8 ========== EVEN / ODD ========== -->
+<section class="slide">
+  <h2>שימוש 1: בדיקת זוגי / אי־זוגי</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(14 % 2);
+Console.WriteLine(7 % 2);
+Console.WriteLine(0 % 2);
+Console.WriteLine(25 % 2);
+    </pre>
+    <div class="out fragment">0
+1
+0
+1</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b><code class="i">n % 2 == 0</code> ← המספר <b>זוגי</b>. <code class="i">n % 2 == 1</code> ← המספר <b>אי־זוגי</b> (למספרים חיוביים). נשתמש בבדיקה הזאת בשיעור התנאים.</div>
+  <div class="callout fragment"><b class="h">באותו אופן</b><code class="i">n % 5 == 0</code> פירושו ש־<code class="i">n</code> מתחלק ב־5. ו־<code class="i">n % 10 == 0</code> פירושו שהוא מסתיים באפס.</div>
+</section>
+
+<!-- 9 ========== LAST DIGIT ========== -->
+<section class="slide">
+  <h2>שימוש 2: ספרת האחדות ומחיקת הספרה האחרונה</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5"
+           data-caps="המספר 4739|n % 10 = השארית מחילוק ב־10 = ספרת האחדות|n / 10 = חילוק שלם: מוחקים את ספרת האחדות|ספרת העשרות: מוחקים את האחדות ואז לוקחים את האחדות מהמספר שנשאר|הספרה הראשונה (במספר בן 4 ספרות): n / 1000">
+int n = 4739;
+Console.WriteLine(n % 10);
+Console.WriteLine(n / 10);
+Console.WriteLine(n / 10 % 10);
+Console.WriteLine(n / 1000);
+      </pre>
+    </div>
+    <div class="out fragment">9
+473
+3
+4</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">שני הכלים החשובים ביותר</b><code class="i">n % 10</code> ← <b>הספרה האחרונה</b>. <code class="i">n / 10</code> ← המספר <b>בלי הספרה האחרונה</b>. נשתמש בהם הרבה בלולאות.</div>
+</section>
+
+<!-- 10 ========== DIGITS TRACE ========== -->
+<section class="slide">
+  <h2>מעקב: פירוק מספר בן שלוש ספרות</h2>
+  <div class="cols wide-r">
+    <pre class="code lnum">
+int n = 275;
+int u = n % 10;
+n = n / 10;
+int t = n % 10;
+n = n / 10;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>n</th><th>u</th><th>t</th></tr>
+      <tr><td>1</td><td class="chg">275</td><td>?</td><td>?</td></tr>
+      <tr><td>2</td><td>275</td><td class="chg">5</td><td>?</td></tr>
+      <tr><td>3</td><td class="chg">27</td><td>5</td><td>?</td></tr>
+      <tr><td>4</td><td>27</td><td>5</td><td class="chg">7</td></tr>
+      <tr><td>5</td><td class="chg">2</td><td>5</td><td>7</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">התוצאה</b>האחדות 5, העשרות 7, ומה שנשאר ב־<code class="i">n</code> הוא ספרת המאות 2. והרכבה מחדש של המספר: <code class="i">2 * 100 + 7 * 10 + 5 = 275</code>.</div>
+</section>
+
+<!-- 11 ========== SECONDS ========== -->
+<section class="slide">
+  <h2>שימוש 3: המרת שניות</h2>
+  <div class="cols">
+    <div>
+      <h3>לדקות ושניות</h3>
+      <pre class="code sm">
+int sec = 745;
+int min = sec / 60;
+int rest = sec % 60;
+Console.WriteLine(min);
+Console.WriteLine(rest);
+      </pre>
+      <div class="out fragment">12
+25</div>
+      <p class="small fragment">745 שניות = 12 דקות ו־25 שניות.</p>
+    </div>
+    <div class="fragment">
+      <h3>לשעות, דקות ושניות</h3>
+      <pre class="code sm">
+int t = 7384;
+Console.WriteLine(t / 3600);
+Console.WriteLine(t % 3600 / 60);
+Console.WriteLine(t % 60);
+      </pre>
+      <div class="out fragment">2
+3
+4</div>
+      <p class="small fragment">שעתיים, 3 דקות ו־4 שניות.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== COINS ========== -->
+<section class="slide enrich">
+  <h2>שימוש 4: עודף ומטבעות <span class="tag">העשרה</span></h2>
+  <p>רוצים לשלם 87 ש״ח במספר המינימלי של שטרות: עשרות, אחר כך חמישיות, אחר כך בודדים.</p>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5|6-8"
+           data-caps="הסכום 87|מספר שטרות העשר: 87 / 10 = 8|נשאר 87 % 10 = 7|מספר החמישיות: 7 / 5 = 1|נשאר 7 % 5 = 2|מדפיסים: 8 עשרות, 1 חמישייה, 2 ש״ח בודדים">
+int amt = 87;
+int tens = amt / 10;
+amt = amt % 10;
+int fives = amt / 5;
+amt = amt % 5;
+Console.WriteLine(tens);
+Console.WriteLine(fives);
+Console.WriteLine(amt);
+      </pre>
+    </div>
+    <div class="out fragment">8
+1
+2</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">התבנית</b>״<code class="i">/</code> אומר כמה, ו־<code class="i">%</code> אומר כמה נשאר״. חוזרים על כך עבור הערך הקטן יותר.</div>
+</section>
+
+<!-- 13 ========== TIME CYCLE ========== -->
+<section class="slide enrich">
+  <h2>שימוש 5: חישובים מעגליים (השעון והשבוע) <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int h = 20;
+Console.WriteLine((h + 7) % 24);
+int day = 5;
+Console.WriteLine((day + 10) % 7);
+    </pre>
+    <div class="out fragment">3
+1</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">השעה 20, ואחרי 7 שעות: <code class="i">27 % 24 = 3</code>, כלומר שלוש לפנות בוקר של היום הבא.</li>
+    <li class="fragment">היום מספר 5 (ממספרים את הימים מ־0 עד 6), ואחרי 10 ימים: <code class="i">15 % 7 = 1</code>.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הכלל</b>כשהערכים חוזרים להתחלה אחרי גבול מסוים <code class="i">m</code> משתמשים ב־<code class="i">% m</code>. והתוצאה תמיד בין 0 ל־<code class="i">m - 1</code>.</div>
+</section>
+
+<!-- 14 ========== PRECEDENCE ========== -->
+<section class="slide">
+  <h2>סדר פעולות: מה מתבצע קודם?</h2>
+  <table class="cmp">
+    <tr><th>עדיפות</th><th>אופרטורים</th><th>כיוון במקרה של שוויון</th></tr>
+    <tr class="fragment"><td>1 (הגבוהה ביותר)</td><td class="ltr"><code class="i">( )</code> סוגריים</td><td>הפנימיים קודם</td></tr>
+    <tr class="fragment"><td>2</td><td class="ltr"><code class="i">*</code> &nbsp; <code class="i">/</code> &nbsp; <code class="i">%</code></td><td>משמאל לימין</td></tr>
+    <tr class="fragment"><td>3 (הנמוכה ביותר)</td><td class="ltr"><code class="i">+</code> &nbsp; <code class="i">-</code></td><td>משמאל לימין</td></tr>
+  </table>
+  <div class="cols">
+    <pre class="code sm fragment">
+Console.WriteLine(2 + 3 * 4);
+Console.WriteLine((2 + 3) * 4);
+Console.WriteLine(10 - 4 - 3);
+Console.WriteLine(10 - (4 - 3));
+    </pre>
+    <div class="out fragment">14
+20
+3
+9</div>
+  </div>
+</section>
+
+<!-- 15 ========== STEP-BY-STEP EVALUATION ========== -->
+<section class="slide">
+  <h2>מחשבים צעד אחר צעד: <code class="i">20 - 6 / 2 * 3 + 1</code></h2>
+  <ol class="ltr">
+    <li class="fragment">20 - <b>6 / 2</b> * 3 + 1 &nbsp;&rarr;&nbsp; 20 - 3 * 3 + 1</li>
+    <li class="fragment">20 - <b>3 * 3</b> + 1 &nbsp;&rarr;&nbsp; 20 - 9 + 1</li>
+    <li class="fragment"><b>20 - 9</b> + 1 &nbsp;&rarr;&nbsp; 11 + 1</li>
+    <li class="fragment"><b>11 + 1</b> &nbsp;&rarr;&nbsp; <b>12</b></li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">השיטה</b>חפשו קודם את <code class="i">* / %</code> וחשבו אותם משמאל לימין, ואז את <code class="i">+ -</code> משמאל לימין. בכל צעד כתבו מחדש את הביטוי בקיצור. (בדקנו בהרצה: התוצאה 12.)</div>
+</section>
+
+<!-- 16 ========== EVALUATE 4 ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: חשבו ידנית ואז בדקו <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הביטוי</th><th>שלבי הפתרון</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">7 + 8 / 2</code></td><td class="ltr">7 + 4</td><td class="ltr"><b>11</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">(7 + 8) / 2</code></td><td class="ltr">15 / 2 (חילוק שלם)</td><td class="ltr"><b>7</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2 + 3 * 4 % 5</code></td><td class="ltr">2 + 12 % 5 &rarr; 2 + 2</td><td class="ltr"><b>4</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">-3 + 10 % 4 * 2</code></td><td class="ltr">-3 + 2 * 2 &rarr; -3 + 4</td><td class="ltr"><b>1</b></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>ל־<code class="i">*</code>, <code class="i">/</code> ו־<code class="i">%</code> אותה עדיפות, ולכן מבצעים אותם <b>לפי הסדר משמאל</b>. הביטוי <code class="i">100 / 10 * 5</code> שווה ל־50, ואילו <code class="i">100 / (10 * 5)</code> שווה ל־2.</div>
+</section>
+
+<!-- 17 ========== MIXED ========== -->
+<section class="slide enrich">
+  <h2>ביטויים שמשלבים <code class="i">int</code> ו־<code class="i">double</code> <span class="tag">העשרה</span></h2>
+  <p>כל פעולה מחושבת בנפרד, והטיפוס שלה נקבע לפי הטיפוס של <b>שני האופרנדים</b> בלבד.</p>
+  <table class="cmp">
+    <tr><th>הביטוי</th><th>השלבים</th><th>התוצאה</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">5 / 2 * 2.0</code></td><td class="ltr">2 * 2.0</td><td class="ltr"><b>4</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2.0 * 5 / 2</code></td><td class="ltr">10.0 / 2</td><td class="ltr"><b>5</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">1 / 2 + 0.5</code></td><td class="ltr">0 + 0.5</td><td class="ltr"><b>0.5</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3 + 4 / 2.0</code></td><td class="ltr">3 + 2.0</td><td class="ltr"><b>5</b></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">הסדר חשוב</b>הראשון והשני דומים אבל התוצאות שלהם הן 4 ו־5: איפה נמצא החילוק השלם?</div>
+</section>
+
+<!-- 18 ========== AVERAGE TRAP ========== -->
+<section class="slide enrich">
+  <h2>מלכודת הממוצע: סדר פעולות וחילוק <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div><pre class="code sm" data-walk="1|2|3">
+int a = 7, b = 8;
+double m1 = (a + b) / 2;
+double m2 = (a + b) / 2.0;
+double m3 = a + b / 2;
+    </pre></div>
+    <div class="fragment">
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">m1</code></td><td class="ltr">15 / 2 = 7 (חילוק שלם)</td></tr>
+        <tr><td class="ltr"><code class="i">m2</code></td><td class="ltr">15 / 2.0 = 7.5</td></tr>
+        <tr><td class="ltr"><code class="i">m3</code></td><td class="ltr">7 + 8 / 2 = 11</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הממוצע הנכון</b><code class="i">(a + b) / 2.0</code>: סוגריים סביב הסכום, וחילוק במספר ממשי. הערכים ששמורים בפועל: <code class="i">m1 = 7</code>, <code class="i">m2 = 7.5</code> ו־<code class="i">m3 = 11</code>.</div>
+</section>
+
+<!-- 19 ========== COMPOUND ASSIGNMENT ========== -->
+<section class="slide">
+  <h2>קיצורים: אופרטורים מורכבים</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code lnum sm" data-walk="1|2|3|4|5|6">
+int x = 10;
+x += 5;
+x -= 3;
+x *= 2;
+x /= 5;
+x %= 3;
+      </pre>
+    </div>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>x</th><th>פירושו</th></tr>
+      <tr><td>1</td><td class="chg">10</td><td class="ltr">x = 10</td></tr>
+      <tr><td>2</td><td class="chg">15</td><td class="ltr">x = x + 5</td></tr>
+      <tr><td>3</td><td class="chg">12</td><td class="ltr">x = x - 3</td></tr>
+      <tr><td>4</td><td class="chg">24</td><td class="ltr">x = x * 2</td></tr>
+      <tr><td>5</td><td class="chg">4</td><td class="ltr">x = x / 5</td></tr>
+      <tr><td>6</td><td class="chg">1</td><td class="ltr">x = x % 3</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b><code class="i">x op= e;</code> פירושו <code class="i">x = x op (e);</code> ולכן הביטוי בצד ימין מחושב כולו קודם.</div>
+</section>
+
+<!-- 20 ========== COMPOUND PITFALLS ========== -->
+<section class="slide enrich">
+  <h2>שימו לב: כל הצד הימני בסוגריים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+int z = 7;
+z *= 2 + 3;
+int w = 7;
+w = w * 2 + 3;
+Console.WriteLine(z);
+Console.WriteLine(w);
+    </pre>
+    <div class="out fragment">35
+17</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">ההבדל</b><code class="i">z *= 2 + 3</code> פירושו <code class="i">z = z * (2 + 3)</code> ולכן נותן 35, ואילו <code class="i">w * 2 + 3</code> נותן 17.</div>
+  <div class="cols fragment">
+    <div class="callout"><b class="h"><code class="i">double</code></b><pre class="code xs">double d = 10;  d /= 4;   // 2.5</pre></div>
+    <div class="callout"><b class="h"><code class="i">int</code></b><pre class="code xs">int i = 10;  i /= 4;   // 2</pre></div>
+  </div>
+</section>
+
+<!-- 21 ========== INCREMENT / DECREMENT ========== -->
+<section class="slide">
+  <h2>הגדלה והקטנה באחד: <code class="i">++</code> ו־<code class="i">--</code></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1|2|3|4|5">
+int y = 5;
+y++;
+++y;
+y--;
+--y;
+      </pre>
+    </div>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>y</th></tr>
+      <tr><td>1</td><td class="chg">5</td></tr>
+      <tr><td>2</td><td class="chg">6</td></tr>
+      <tr><td>3</td><td class="chg">7</td></tr>
+      <tr><td>4</td><td class="chg">6</td></tr>
+      <tr><td>5</td><td class="chg">5</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">כהוראה עצמאית</b><code class="i">y++;</code> ו־<code class="i">++y;</code> פירושם בדיוק <code class="i">y = y + 1;</code> (או <code class="i">y += 1;</code>), וכך גם <code class="i">y--</code> הוא <code class="i">y = y - 1</code>. אין הבדל ביניהם כשהם כתובים לבדם.</div>
+</section>
+
+<!-- 22 ========== ADVANCED PRE/POST ========== -->
+<section class="slide">
+  <h2>בתוך ביטוי: <code class="i">y++</code> ו־<code class="i">++y</code> שונים זה מזה <span class="tag">מתקדם</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+int p = 5;
+int q = p++;
+int r = 5;
+int s = ++r;
+Console.WriteLine(p);
+Console.WriteLine(q);
+Console.WriteLine(r);
+Console.WriteLine(s);
+    </pre>
+    <div class="out fragment">6
+5
+6
+6</div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">p++</code>: משתמשים בערך <b>הישן</b> (5) בביטוי, ואחר כך <code class="i">p</code> גדל.</li>
+    <li class="fragment"><code class="i">++r</code>: <code class="i">r</code> גדל <b>קודם</b> ואחר כך משתמשים בערך החדש (6).</li>
+  </ul>
+  <div class="callout warn fragment"><b class="h">עצה</b>כתבו <code class="i">++</code> כהוראה לבדה בקוד שלכם, אבל הכירו את הכלל שלו למקרה שתיתקלו בו בשאלה.</div>
+</section>
+
+<!-- 23 ========== TRACE SEQUENCE 1 ========== -->
+<section class="slide">
+  <h2>מעקב: סדרת ביטויים עם <code class="i">+=</code> ו־<code class="i">++</code></h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int A = 5, B = 3, C = 0;
+A += B;
+B *= 2;
+C = A - B;
+A++;
+C += A * B;
+B--;
+A %= B;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>A</th><th>B</th><th>C</th></tr>
+      <tr><td>1</td><td class="chg">5</td><td class="chg">3</td><td class="chg">0</td></tr>
+      <tr><td>2</td><td class="chg">8</td><td>3</td><td>0</td></tr>
+      <tr><td>3</td><td>8</td><td class="chg">6</td><td>0</td></tr>
+      <tr><td>4</td><td>8</td><td>6</td><td class="chg">2</td></tr>
+      <tr><td>5</td><td class="chg">9</td><td>6</td><td>2</td></tr>
+      <tr><td>6</td><td>9</td><td>6</td><td class="chg">56</td></tr>
+      <tr><td>7</td><td>9</td><td class="chg">5</td><td>56</td></tr>
+      <tr><td>8</td><td class="chg">4</td><td>5</td><td>56</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 24 ========== TRACE SEQUENCE 2: DIGITS ========== -->
+<section class="slide enrich">
+  <h2>מעקב: סכום ספרות המספר 358 <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code lnum sm">
+int n = 358, sum = 0;
+int d1 = n % 10;
+n = n / 10;
+int d2 = n % 10;
+n /= 10;
+int d3 = n;
+sum = d1 + d2 + d3;
+    </pre>
+    <table class="trace">
+      <tr><th>אחרי שורה</th><th>n</th><th>d1</th><th>d2</th><th>d3</th><th>sum</th></tr>
+      <tr><td>1</td><td class="chg">358</td><td>?</td><td>?</td><td>?</td><td class="chg">0</td></tr>
+      <tr><td>2</td><td>358</td><td class="chg">8</td><td>?</td><td>?</td><td>0</td></tr>
+      <tr><td>3</td><td class="chg">35</td><td>8</td><td>?</td><td>?</td><td>0</td></tr>
+      <tr><td>4</td><td>35</td><td>8</td><td class="chg">5</td><td>?</td><td>0</td></tr>
+      <tr><td>5</td><td class="chg">3</td><td>8</td><td>5</td><td>?</td><td>0</td></tr>
+      <tr><td>6</td><td>3</td><td>8</td><td>5</td><td class="chg">3</td><td>0</td></tr>
+      <tr><td>7</td><td>3</td><td>8</td><td>5</td><td>3</td><td class="chg">16</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 25 ========== WHAT IS PRINTED ========== -->
+<section class="slide">
+  <h2>מה יודפס? חשבו בשקט ואז בדקו <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine(7 / 2 * 2 + 7 % 2);
+Console.WriteLine(10 % 3 * 3);
+Console.WriteLine(5 + 3 / 2);
+Console.WriteLine(8 / 3 * 3 + 8 % 3);
+    </pre>
+    <div class="out fragment">7
+3
+6
+8</div>
+  </div>
+  <ul class="small">
+    <li class="fragment">הראשון: <code class="i">3 * 2 + 1 = 7</code> &nbsp; השני: <code class="i">1 * 3 = 3</code> &nbsp; השלישי: <code class="i">5 + 1 = 6</code></li>
+    <li class="fragment">הרביעי: <code class="i">2 * 3 + 2 = 8</code>. זה לא מקרי: <code class="i">(a / b) * b + a % b</code> שווה תמיד ל־<code class="i">a</code> (למספרים חיוביים).</li>
+  </ul>
+</section>
+
+<!-- 26 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>שגיאות נפוצות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>הבעיה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">2a</code> או <code class="i">(a+b)(c+d)</code></td><td>אי אפשר להשמיט את הכפל</td><td class="ltr"><code class="i">2 * a</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a + b / 2</code> לממוצע</td><td>החילוק קודם לחיבור</td><td class="ltr"><code class="i">(a + b) / 2.0</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">double v = 1 / 3;</code></td><td>חילוק שלם = 0</td><td class="ltr"><code class="i">1.0 / 3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">x =+ 1;</code> או <code class="i">x =- 1;</code></td><td>פירושם השמה של +1 או -1 בלבד</td><td class="ltr"><code class="i">x += 1;</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">5 / 0</code> (שלם)</td><td>שגיאת זמן ריצה</td><td>הימנעו מחילוק ומשארית ב־0</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n % 10</code> למחיקת הספרה</td><td>זו הספרה עצמה!</td><td class="ltr"><code class="i">n / 10</code> למחיקה</td></tr>
+  </table>
+</section>
+
+<!-- 27 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון הבחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p>השלימו את טבלת המעקב, ומה מכילים המשתנים בסוף?</p>
+  <div class="cols">
+    <pre class="code xs lnum">
+int e1 = 12, e2 = 5, e3 = 0;
+e3 = e1 / e2;
+e1 = e1 % e2;
+e2 += e3 * 4;
+e3 = e2 % e1 + e3;
+e1--;
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>השורה</th><th>e1</th><th>e2</th><th>e3</th></tr>
+        <tr><td>1</td><td>12</td><td>5</td><td>0</td></tr>
+        <tr><td>2</td><td>12</td><td>5</td><td class="chg">2</td></tr>
+        <tr><td>3</td><td class="chg">2</td><td>5</td><td>2</td></tr>
+        <tr><td>4</td><td>2</td><td class="chg">13</td><td>2</td></tr>
+        <tr><td>5</td><td>2</td><td>13</td><td class="chg">3</td></tr>
+        <tr><td>6</td><td class="chg">1</td><td>13</td><td>3</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (טבלת מעקב)</div>
+</section>
+
+<!-- 28 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מה היא עושה?</span> <span class="lvl l3">קשה</span></h2>
+  <p>המספר <code class="i">w</code> בן שתי ספרות. (א) מה מדפיס הקטע כאשר <code class="i">w = 47</code>? (ב) מהי מטרת הקטע? (ג) מה מדפיס הקטע כאשר <code class="i">w = 90</code>?</p>
+  <div class="cols">
+    <pre class="code sm lnum">
+int w = 47;
+int u = w / 10;
+int t = w % 10;
+int r = t * 10 + u;
+Console.WriteLine(r);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="small"><b>(א)</b> <code class="i">u = 4</code> , <code class="i">t = 7</code> , <code class="i">r = 74</code> ← מדפיס <code class="i">74</code>.</div>
+      <div class="small"><b>(ב)</b> הופך את סדר שתי ספרות המספר (האחדות הופכת לעשרות).</div>
+      <div class="small"><b>(ג)</b> <code class="i">u = 9</code> , <code class="i">t = 0</code> ← מדפיס <code class="i">9</code> (ולא 09).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (מהי מטרת הקוד? בדקו מקרה קצה)</div>
+</section>
+
+<!-- 29 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבה</span> <span class="lvl l2">בינוני</span></h2>
+  <p>כתבו תוכנית שבה <code class="i">total = 5000</code> (שניות) ומדפיסה בשלוש שורות: שעות, דקות, שניות.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        int total = 5000;
+        Console.WriteLine(total / 3600);
+        Console.WriteLine(total % 3600 / 60);
+        Console.WriteLine(total % 60);
+    }
+}
+    </pre>
+    <div><div class="out">1
+23
+20</div><div class="small">5000 שניות = 1 שעה, 23 דקות ו־20 שניות.</div></div></div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, שאלה 3 (כתיבת תוכנית קצרה)</div>
+</section>
+
+<!-- 29b ========== EXAM 4: WRITE EXPRESSIONS ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">כתבו את הביטוי</span> <span class="lvl l2">בינוני</span></h2>
+  <p>המשתנה <code class="i">n</code> מכיל מספר בן ארבע ספרות, למשל <code class="i">int n = 6194;</code> כתבו ביטוי לכל אחד מהבאים ואז חשבו את ערכו עבור המספר הזה:</p>
+  <div class="cols">
+    <ol class="small">
+      <li>ספרת האחדות.</li>
+      <li>המספר אחרי מחיקת ספרת האחדות.</li>
+      <li>ספרת העשרות.</li>
+      <li>ספרת האלפים.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="cmp">
+        <tr><td class="ltr"><code class="i">n % 10</code></td><td class="ltr">4</td></tr>
+        <tr><td class="ltr"><code class="i">n / 10</code></td><td class="ltr">619</td></tr>
+        <tr><td class="ltr"><code class="i">n / 10 % 10</code></td><td class="ltr">9</td></tr>
+        <tr><td class="ltr"><code class="i">n / 1000</code></td><td class="ltr">6</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלה 1 (שימוש ב־<code class="i">/</code> וב־<code class="i">%</code> על ספרות המספר)</div>
+</section>
+
+<!-- 30 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">מה ערך הביטוי <code class="i">9 + 14 % 4 * 3</code> ?</div>
+    <button class="opt ltr">15</button>
+    <button class="opt ltr">24</button>
+    <button class="opt ltr">69</button>
+    <div class="why callout ok"><code class="i">14 % 4 = 2</code> ואז <code class="i">2 * 3 = 6</code> ואז <code class="i">9 + 6 = 15</code>. החיבור בא אחרון.</div>
+  </div>
+</section>
+
+<!-- 31 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>האופרטורים: <code class="i">+ - * / %</code>. טיפוס התוצאה נקבע לפי טיפוס שני האופרנדים: <code class="i">int</code> עם <code class="i">int</code> נותן <code class="i">int</code>.</li>
+    <li><code class="i">/</code> שלם חותך את השבר, ו־<code class="i">%</code> נותן את השארית (קטנה מהמחלק).</li>
+    <li>התבניות הקלאסיות: <code class="i">n % 2</code> (זוגי/אי־זוגי) · <code class="i">n % 10</code> (הספרה האחרונה) · <code class="i">n / 10</code> (מחיקת הספרה האחרונה) · <code class="i">sec / 60</code> ו־<code class="i">sec % 60</code>.</li>
+    <li>סדר הפעולות: סוגריים ← <code class="i">* / %</code> ← <code class="i">+ -</code> , ובשוויון משמאל.</li>
+    <li><code class="i">x += e</code> פירושו <code class="i">x = x + (e)</code> , ו־<code class="i">x++</code> פירושו <code class="i">x = x + 1</code>.</li>
+    <li>עוקבים עם הוראה אחת בכל שורה בטבלה, ומחשבים את הביטוי לפי סדר הפעולות.</li>
+  </ul>
+</section>
+
+<!-- 32 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l2">בינוני</span> חשבו ובדקו במחשב: <code class="i">17 % 6</code> , <code class="i">20 % 7 * 2</code> , <code class="i">(3 + 4) * 2 - 10 / 4</code> , <code class="i">1 / 2 * 6.0</code> , <code class="i">6.0 * 1 / 2</code></li>
+    <li><span class="lvl l1">קל</span> כתבו תוכנית עם <code class="i">n = 8392</code> שמדפיסה: ספרת אחדות, עשרות, מאות ואלפים.</li>
+    <li><span class="lvl l1">קל</span> המירו 9000 שניות לשעות, דקות ושניות.</li>
+    <li><span class="lvl l2">בינוני</span> חולצה עולה 64 ש״ח ושילמתם 200: הדפיסו כמה שטרות של 50, כמה של 20 וכמה ש״ח בודדים מקבלים בחזרה.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו בטבלה: <code class="i">int a = 4, b = 9; a += b / 2; b %= a; a--; b *= a - 3;</code></li>
+    <li><span class="lvl l2">בינוני</span> השעה 22 וסרט מתחיל בעוד 5 שעות: הדפיסו את שעת תחילתו (בעזרת <code class="i">%</code>).</li>
+    <li><span class="lvl l3">קשה</span> מספר בן שתי ספרות <code class="i">w</code>. כתבו ביטוי לסכום ספרותיו וביטוי למכפלתן.</li>
+  </ol>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרונות שיעורי הבית (לבדיקה אחרי ניסיון)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 1: ביטויים</summary>
+      <p class="small"><code class="i">17 % 6</code> = 5 · <code class="i">20 % 7 * 2</code> = 12 · <code class="i">(3 + 4) * 2 - 10 / 4</code> = 12 · <code class="i">1 / 2 * 6.0</code> = 0 · <code class="i">6.0 * 1 / 2</code> = 3</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">קל</span> 2 ו־3: ספרות ושניות</summary>
+      <pre class="code xs">
+n % 10        // 2
+n / 10 % 10   // 9
+n / 100 % 10  // 3
+n / 1000      // 8
+      </pre>
+      <p class="small">9000 שניות: <code class="i">9000 / 3600 = 2</code> שעות, <code class="i">9000 % 3600 / 60 = 30</code> דקות, <code class="i">9000 % 60 = 0</code> שניות.</p>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 4 ו־6: עודף ושעה</summary>
+      <p class="small">מקבלים בחזרה <code class="i">200 - 64 = 136</code>: <code class="i">136 / 50 = 2</code> שני שטרות של 50, אחר כך <code class="i">136 % 50 / 20 = 1</code> שטר של 20, ואחר כך <code class="i">136 % 50 % 20 = 16</code> ש״ח בודדים.</p>
+      <p class="small">השעה: <code class="i">(22 + 5) % 24 = 3</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">קשה</span> 5 ו־7 ★</summary>
+      <p class="small">המעקב מסתיים ב־<code class="i">a = 7</code> ו־<code class="i">b = 4</code> (אחרי השורות: <code class="i">a = 8</code>, <code class="i">b = 1</code>, <code class="i">a = 7</code>, <code class="i">b = 4</code>).</p>
+      <p class="small">הסכום: <code class="i">w / 10 + w % 10</code> · המכפלה: <code class="i">w / 10 * (w % 10)</code></p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

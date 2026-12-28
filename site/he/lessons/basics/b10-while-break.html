@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>לולאת while ו־break</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="10">
+<meta name="lesson:id" content="B10">
+<meta name="lesson:unit" content="basics-4">
+<meta name="lesson:summary" content="לולאת while כשאיננו יודעים כמה פעמים לחזור: קריאה עד ערך סיום, מסנן קלט, break, לולאות על ספרות (ספירה / סכום / היפוך), מעקב אחר while בבחינה, עם do-while ושאלות הפוכות.">
+<meta name="lesson:minutes" content="65">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>לולאות <span class="en">while</span> ו־<span class="en">break</span></h1>
+  <div class="sub">חוזרים עד שמתקיים תנאי, גם אם איננו יודעים כמה פעמים</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B10</span><span class="pill">★ שכיח מאוד בבחינה</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>סכמו מספרים שהמשתמש מזין... עד שיכתוב 0</h2>
+  <p>כמה מספרים יוזנו? 3? 10? מאה? <b>איננו יודעים</b> מראש.</p>
+  <p class="fragment">לולאת <code class="i">for</code> מתאימה כשאנחנו <b>יודעים כמה סבבים</b> יהיו (מ־1 עד n). כאן אנחנו לא יודעים; אנחנו יודעים רק <b>מתי לעצור</b>.</p>
+  <div class="callout fragment"><b class="h">אבן בניין חדשה</b>«חזור <b>כל עוד</b> התנאי נכון». זו <span class="term">לולאת <span class="en">while loop</span></span>: היא נעצרת רק כשהתנאי שלה הופך <code class="i">false</code>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת לולאת <code class="i">while</code>, והמרת לולאת <code class="i">for</code> אליה ולהפך.</li>
+    <li class="fragment">קריאת מספרים עד <b>ערך סיום</b> (כמו 0), ובניית <b>מסנן קלט</b> ששואל שוב עד שהתשובה תקינה.</li>
+    <li class="fragment">שימוש ב־<code class="i">break</code> ליציאה, וב־<code class="i">while (true)</code> בבטחה.</li>
+    <li class="fragment">כתיבת לולאות על ספרות: ספירת הספרות, סכומן, והיפוך המספר.</li>
+    <li class="fragment">מעקב אחר לולאות <code class="i">while</code> בטבלת מעקב (בבחינה נקרא גם: מעקב אחר ההרצה), ופתרון שאלות «מה יודפס?» ו«מצאו את הקלט».</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SYNTAX ========== -->
+<section class="slide">
+  <h2>התחביר של <span class="en">while</span> והביצוע שלה</h2>
+  <pre class="code" data-walk="1|2-4|5"
+       data-caps="התנאי נבדק קודם, לפני כל סבב, גם לפני הסבב הראשון|כל עוד התנאי true מבצעים את כל הוראות הגוף|ואז חוזרים לבדיקת התנאי. וכשהוא הופך false ממשיכים למה שאחרי הלולאה">
+while (condition)
+{
+    // body
+}
+// after the loop
+  </pre>
+  <div class="flow">
+    <div class="st fragment">תנאי?<small>true / false</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">הגוף<small>ביצוע ההוראות</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">חזרה ל«תנאי?»</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">בגוף חייב להשתנות משהו</b>שישפיע על התנאי, אחרת החזרה לא תסתיים לעולם. <code class="i">while</code> לא מעדכנת דבר אוטומטית (בניגוד ל־<code class="i">i++</code> ב־<code class="i">for</code>).</div>
+</section>
+
+<!-- 5 ========== SMALLEST EXAMPLE ========== -->
+<section class="slide">
+  <h2>הדוגמה הקטנה ביותר: ספירה מ־1 עד 5</h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+int i = 1;
+while (i &lt;= 5)
+{
+    Console.Write(i + " ");
+    i++;
+}
+      </pre>
+      <div class="out fragment">1 2 3 4 5 </div>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt;= 5</th><th>מדפיס</th></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>4</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">5</td></tr>
+      <tr><td>6</td><td>false</td><td>-</td></tr>
+    </table>
+  </div>
+  <p class="small muted fragment">שלושת החלקים קיימים: <b>ההתחלה</b> לפני הלולאה, <b>התנאי</b> בראש הלולאה, <b>העדכון</b> בתוך הגוף.</p>
+</section>
+
+<!-- 6 ========== FOR VS WHILE ========== -->
+<section class="slide">
+  <h2><span class="en">for</span> או <span class="en">while</span>?</h2>
+  <table class="cmp">
+    <tr><th></th><th><code class="i">for</code></th><th><code class="i">while</code></th></tr>
+    <tr class="fragment"><td>מתי?</td><td>יודעים כמה סבבים (מ... עד...)</td><td>יודעים רק את תנאי העצירה</td></tr>
+    <tr class="fragment"><td>דוגמאות</td><td>הדפיסו 1..100, לוח כפל, הסכום עד n</td><td>קראו עד 0, חזרו על השאלה עד התשובה הנכונה, ספרות של מספר</td></tr>
+    <tr class="fragment"><td>ההתחלה והעדכון</td><td>בראש הלולאה</td><td>כותבים אותם בעצמנו (לפניה ובתוכה)</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">כלל אצבע</b>כל לולאת <code class="i">for</code> אפשר לכתוב עם <code class="i">while</code>, אבל ההפך <b>לא</b> תמיד קל (כמו קריאה עד 0). בחרו את הברור יותר.</div>
+</section>
+
+<!-- 7 ========== CONVERT ========== -->
+<section class="slide enrich">
+  <h2>המרה בין <span class="en">for</span> ל־<span class="en">while</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+            <pre class="code sm">
+for (int i = 10; i &gt; 0; i -= 3)
+{
+    Console.Write(i + " ");
+}
+      </pre>
+    </div>
+    <div class="fragment">
+            <pre class="code sm">
+int i = 10;
+while (i &gt; 0)
+{
+    Console.Write(i + " ");
+    i -= 3;
+}
+      </pre>
+    </div>
+  </div>
+  <div class="out fragment">10 7 4 1 </div>
+  <p class="small fragment"><b>המתכון:</b> ההתחלה לפני הלולאה, התנאי בסוגריים, והעדכון <b>בסוף</b> הגוף.</p>
+</section>
+
+<!-- 8 ========== SENTINEL: PROBLEM ========== -->
+<section class="slide">
+  <h2>דוגמה 1: קריאה עד אפס</h2>
+  <div class="callout"><b class="h">הבעיה</b>קראו מספרים שלמים עד שהמשתמש מזין <b>0</b> (ערך הסיום <span class="en">Sentinel</span>, ואינו נספר), ואז הדפיסו את סכומם.</div>
+  <p class="fragment"><b>האלגוריתם במילים:</b></p>
+  <ol>
+    <li class="fragment">סכום = 0. קרא מספר <code class="i">x</code>.</li>
+    <li class="fragment">כל עוד <code class="i">x</code> שונה מ־0: הוסף את <code class="i">x</code> לסכום, ואז קרא מספר חדש.</li>
+    <li class="fragment">הדפיסו את הסכום.</li>
+  </ol>
+  <div class="callout warn fragment"><b class="h">שימו לב לתבנית «קרא ← בדוק ← טפל ← קרא»</b>הקריאה הראשונה <b>לפני</b> הלולאה, והקריאה הבאה <b>בסוף</b> הגוף.</div>
+</section>
+
+<!-- 9 ========== SENTINEL: CODE ========== -->
+<section class="slide">
+  <h2>הקוד: סכום עד אפס</h2>
+  <pre class="code xs lnum" data-walk="1|2-3|4|5-9|10"
+       data-caps="הסכום מתחיל באפס|מבקשים את המספר הראשון וקוראים אותו לפני הלולאה|התנאי: כל עוד המספר אינו ערך הסיום|מוסיפים לסכום ואז קוראים את המספר הבא (משנה את x ולכן משפיע על התנאי)|אחרי היציאה מדפיסים את הסכום">
+int sum = 0;
+Console.Write("Number: ");
+int x = int.Parse(Console.ReadLine());
+while (x != 0)
+{
+    sum += x;
+    Console.Write("Number: ");
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Sum = " + sum);
+  </pre>
+</section>
+
+<!-- 10 ========== SENTINEL: TRACE ========== -->
+<section class="slide">
+  <h2>מעקב: הקלטים 4 ואז 5 ואז 3 ואז 0</h2>
+  <div class="cols">
+    <div class="out">Number: 4
+Number: 5
+Number: 3
+Number: 0
+Sum = 12</div>
+    <table class="trace">
+      <tr><th>x</th><th>x != 0</th><th>sum</th></tr>
+      <tr><td>4</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>5</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">12</td></tr>
+      <tr><td>0</td><td>false</td><td>12</td></tr>
+    </table>
+  </div>
+  <p class="small muted">(המספרים 4, 5, 3 ו־0 נכתבו על ידי המשתמש; השאר הודפס על ידי התוכנית.)</p>
+</section>
+
+<!-- 11 ========== SENTINEL: VARIATIONS ========== -->
+<section class="slide enrich">
+  <h2>בדקו: מקרים «מוזרים» <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הקלטים</th><th>מה קורה?</th><th>הפלט</th></tr>
+    <tr class="fragment"><td class="ltr">0</td><td>התנאי false מההתחלה: הגוף לא מתבצע לעולם</td><td class="ltr">Sum = 0</td></tr>
+    <tr class="fragment"><td class="ltr">7, −2, 0</td><td>מספרים שליליים מתקבלים (רק האפס מסיים)</td><td class="ltr">Sum = 5</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">שאלה</b>מה אם המשתמש יזין <code class="i">0</code> באמצע המספרים, כלומר «5, 0, 3»? הלולאה מסתיימת באפס הראשון: הסכום 5 ו־3 מתעלמים ממנו. זה מה שמשמעותו ערך סיום.</div>
+</section>
+
+<!-- 12 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>דוגמה 2: ממוצע ציונים (עד <span class="en">-1</span>)</h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int sum = 0, count = 0;
+Console.Write("Grade (-1 to stop): ");
+int g = int.Parse(Console.ReadLine());
+while (g != -1)
+{
+    sum += g;
+    count++;
+    Console.Write("Grade (-1 to stop): ");
+    g = int.Parse(Console.ReadLine());
+}
+if (count == 0)
+    Console.WriteLine("No grades");
+else
+    Console.WriteLine("Average = " +
+                      (double)sum / count);
+    </pre>
+    <div>
+      <div class="out fragment">Grade (-1 to stop): 85
+Grade (-1 to stop): 90
+Grade (-1 to stop): -1
+Average = 87.5</div>
+      <div class="out fragment">Grade (-1 to stop): -1
+No grades</div>
+    </div>
+  </div>
+  <p class="tiny muted fragment">אם לא הוזן דבר אז <code class="i">count = 0</code>: לא מחלקים באפס. ו־<code class="i">(double)sum</code> כדי שהחילוק לא יהיה חילוק שלמים.</p>
+</section>
+
+<!-- 13 ========== MAX ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 3: המספר הגדול ביותר עד אפס <span class="tag">העשרה</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int max = int.Parse(Console.ReadLine());
+int count = 0;
+int x = max;
+while (x != 0)
+{
+    if (x &gt; max) max = x;
+    count++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("count = " + count +
+                  ", max = " + max);
+    </pre>
+    <table class="trace sm">
+      <tr><th>x</th><th>x &gt; max</th><th>max</th><th>count</th></tr>
+      <tr><td>3</td><td>false</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>9</td><td>true</td><td class="chg">9</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>false</td><td>9</td><td class="chg">3</td></tr>
+      <tr><td>9</td><td>false</td><td>9</td><td class="chg">4</td></tr>
+      <tr><td>2</td><td>false</td><td>9</td><td class="chg">5</td></tr>
+      <tr><td>0</td><td>-</td><td>9</td><td>5</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">למה מתחילים עם max = המספר הראשון?</b>אילו התחלנו ב־<code class="i">max = 0</code> הקלטים <code class="i">-3 -8 -1 0</code> היו נותנים 0 בטעות, והנכון <code class="i">-1</code>.</div>
+</section>
+
+<!-- 14 ========== INPUT FILTER ========== -->
+<section class="slide">
+  <h2>מסנן קלט: חוזרים על השאלה עד שהתשובה תקינה</h2>
+  <p>קראו גיל בין 1 ל־120, וחזרו על השאלה אם הוא מחוץ לטווח.</p>
+  <div class="cols wide-r">
+    <pre class="code xs">
+Console.Write("Age (1-120): ");
+int age = int.Parse(Console.ReadLine());
+while (age &lt; 1 || age &gt; 120)
+{
+    Console.WriteLine("Invalid age!");
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+}
+Console.WriteLine("Age accepted: " + age);
+    </pre>
+    <div class="out fragment">Age (1-120): -5
+Invalid age!
+Age (1-120): 200
+Invalid age!
+Age (1-120): 0
+Invalid age!
+Age (1-120): 17
+Age accepted: 17</div>
+  </div>
+  <p class="tiny muted fragment">תנאי הלולאה הוא «הקלט שגוי» (שלילה של <code class="i">age &gt;= 1 &amp;&amp; age &lt;= 120</code>). ואם הגיל 30 כבר בפעם הראשונה, הלולאה לא מתבצעת.</p>
+</section>
+
+<!-- 15 ========== WHILE TRUE + BREAK ========== -->
+<section class="slide">
+  <h2><span class="en">while (true)</span> ו־<span class="en">break</span></h2>
+  <div class="cols wide-r">
+    <div><pre class="code xs" data-walk="1-2|4-5|6-7|8|10">
+int age;
+while (true)
+{
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+    if (age &gt;= 1 &amp;&amp; age &lt;= 120)
+        break;
+    Console.WriteLine("Invalid age!");
+}
+Console.WriteLine("Age accepted: " + age);
+    </pre></div>
+    <div>
+      <div class="callout"><b class="h">break</b> מסיים את הלולאה מיד ועובר למה שאחריה (שורה 10).</div>
+      <div class="callout ok fragment"><b class="h">היתרון</b>הקריאה כתובה <b>פעם אחת</b> בלבד (במקום פעמיים). אותו קלט (−5, 200, 0, 17) נותן <b>בדיוק אותו פלט</b>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">בטיחות</b>בגוף של כל <code class="i">while (true)</code> חייב להיות <code class="i">break</code> שאפשר להגיע אליו, אחרת היא לא מסתיימת.</div>
+</section>
+
+<!-- 16 ========== DO WHILE ========== -->
+<section class="slide">
+  <h2>לולאת <span class="en">do … while</span> <span class="tag">מתקדם</span></h2>
+  <p>ההבדל היחיד: התנאי נבדק <b>אחרי</b> הגוף, ולכן הגוף מתבצע <b>פעם אחת לפחות</b>. (תכנית הלימודים הרשמית לא דורשת אותה, אבל היא מופיעה בספרים רבים; כדאי שתדעו לקרוא אותה.)</p>
+  <div class="cols">
+    <pre class="code xs">
+int age;
+do
+{
+    Console.Write("Age (1-120): ");
+    age = int.Parse(Console.ReadLine());
+} while (age &lt; 1 || age &gt; 120);
+Console.WriteLine("Age accepted: " + age);
+    </pre>
+    <div class="out fragment">Age (1-120): -5
+Age (1-120): 17
+Age accepted: 17</div>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב ;</b>בסוף <code class="i">while (…)</code> כאן יש נקודה־פסיק (והיא <b>נכונה</b> רק ב־<code class="i">do-while</code>). כל מה שפותרים בה פותרים גם ב־<code class="i">while</code>, ובבחינה השתמשו ב־<code class="i">while</code>.</div>
+</section>
+
+<!-- 16b ========== DO WHILE vs WHILE ========== -->
+<section class="slide enrich">
+  <h2><span class="en">do … while</span> לעומת <span class="en">while</span> <span class="tag">העשרה</span></h2>
+  <p class="small">התנאי שגוי מההתחלה (<code class="i">x = 5</code>): מה קורה?</p>
+  <div class="cols">
+    <pre class="code xxs">
+int x = 5, c = 0;
+while (x &gt; 10)
+{
+    x -= 6;
+    c++;
+}
+    </pre>
+    <pre class="code xxs">
+int x = 5, c = 0;
+do
+{
+    x -= 6;
+    c++;
+} while (x &gt; 10);
+    </pre>
+  </div>
+  <div class="cols">
+    <div class="out fragment">while ← x = 5, c = 0</div>
+    <div class="out fragment">do-while ← x = -1, c = 1</div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">מתי זה שימושי?</b>כשרוצים שהגוף יתבצע פעם אחת לפחות, למשל ספירת ספרות של מספר גם עבור אפס: <code class="i">do { cnt++; n /= 10; } while (n &gt; 0);</code> נותנת <code class="i">cnt = 1</code> עבור המספר 0 (בעוד <code class="i">while</code> נותנת 0).</div>
+</section>
+
+<!-- 17 ========== DIGITS: IDEA ========== -->
+<section class="slide">
+  <h2>לולאות על ספרות: שני הכלים <span class="en">% 10</span> ו־<span class="en">/ 10</span></h2>
+  <p>משיעור פעולות החשבון, עם <code class="i">n = 4729</code>:</p>
+  <table class="cmp">
+    <tr class="fragment"><td><code class="i">n % 10</code></td><td class="ltr">9</td><td>הספרה האחרונה (האחדות)</td></tr>
+    <tr class="fragment"><td><code class="i">n / 10</code></td><td class="ltr">472</td><td>המספר אחרי הסרת הספרה האחרונה (חילוק שלמים)</td></tr>
+  </table>
+  <pre class="code sm fragment">
+while (n &gt; 0)
+{
+    int d = n % 10;   // take the last digit
+    // ... use d ...
+    n /= 10;          // remove it
+}
+  </pre>
+  <p class="small fragment">הלולאה מסתיימת כש־<code class="i">n = 0</code>. מספר הסבבים = מספר הספרות.</p>
+</section>
+
+<!-- 18 ========== DIGITS: COUNT & SUM ========== -->
+<section class="slide">
+  <h2>ספירת הספרות וסכומן (<span class="en">n = 4729</span>)</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 4729, cnt = 0, sum = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    cnt++;
+    sum += d;
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n &gt; 0</th><th>d</th><th>n אחרי /10</th><th>cnt</th><th>sum</th></tr>
+      <tr><td>true</td><td>9</td><td>472</td><td class="chg">1</td><td class="chg">9</td></tr>
+      <tr><td>true</td><td>2</td><td>47</td><td class="chg">2</td><td class="chg">11</td></tr>
+      <tr><td>true</td><td>7</td><td>4</td><td class="chg">3</td><td class="chg">18</td></tr>
+      <tr><td>true</td><td>4</td><td>0</td><td class="chg">4</td><td class="chg">22</td></tr>
+      <tr><td>false</td><td>-</td><td>0</td><td>4</td><td>22</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">cnt = 4, sum = 22</div>
+</section>
+
+<!-- 19 ========== DIGITS: REVERSE ========== -->
+<section class="slide">
+  <h2>היפוך מספר: <span class="en">rev = rev * 10 + d</span></h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 4729, rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    rev = rev * 10 + d;
+    n /= 10;
+}
+Console.WriteLine(rev);
+    </pre>
+    <table class="trace">
+      <tr><th>n</th><th>d</th><th>rev = rev*10 + d</th></tr>
+      <tr><td>4729</td><td>9</td><td class="chg">0*10 + 9 = 9</td></tr>
+      <tr><td>472</td><td>2</td><td class="chg">9*10 + 2 = 92</td></tr>
+      <tr><td>47</td><td>7</td><td class="chg">92*10 + 7 = 927</td></tr>
+      <tr><td>4</td><td>4</td><td class="chg">927*10 + 4 = 9274</td></tr>
+      <tr><td>0</td><td>-</td><td>9274</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>כל ספרה שלוקחים מימין מציבים ב«ימין» של המספר החדש: מזיזים את מה שקדם במקום אחד (×10) ואז מוסיפים אותה.</div>
+</section>
+
+<!-- 20 ========== DIGITS: EDGE CASES ========== -->
+<section class="slide enrich">
+  <h2>בדקו: מקרי גבול ללולאות על ספרות <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>n</th><th>cnt</th><th>sum</th><th>rev</th><th>הערה</th></tr>
+    <tr class="fragment"><td class="ltr">7</td><td>1</td><td>7</td><td>7</td><td>ספרה אחת: סבב אחד</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td>3</td><td>1</td><td>1</td><td>אפסים בסוף המספר נעלמים בהיפוך (001 = 1)</td></tr>
+    <tr class="fragment"><td class="ltr">0</td><td>0</td><td>0</td><td>0</td><td>התנאי <code class="i">n &gt; 0</code> הוא false מההתחלה ולכן מופיע «0 ספרות» (הנכון 1)</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>למספר 0: אם נדרש שמספר הספרות יהיה 1, טפלו בו בתנאי מיוחד לפני הלולאה. ומספרים שליליים: לוקחים קודם <code class="i">Math.Abs(n)</code> כי <code class="i">n &gt; 0</code> נכשל מיד.</div>
+</section>
+
+<!-- 21 ========== COLLATZ ========== -->
+<section class="slide enrich">
+  <h2>לולאת מעקב מפורסמת: סדרת קולץ <span class="tag">העשרה</span></h2>
+  <p class="small">זוגי: חלקו ב־2. אי־זוגי: הכפילו ב־3 והוסיפו 1. חזרו עד 1 וספרו את הצעדים.</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int n = 6, steps = 0;
+while (n != 1)
+{
+    if (n % 2 == 0) n = n / 2;
+    else n = 3 * n + 1;
+    steps++;
+}
+    </pre>
+    <table class="trace sm">
+      <tr><th>n (לפני)</th><th>זוגי?</th><th>n (אחרי)</th><th>steps</th></tr>
+      <tr><td>6</td><td>true</td><td>3</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>false</td><td>10</td><td class="chg">2</td></tr>
+      <tr><td>10</td><td>true</td><td>5</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>false</td><td>16</td><td class="chg">4</td></tr>
+      <tr><td>16, 8, 4, 2</td><td>true ×4</td><td>8, 4, 2, 1</td><td class="chg">8</td></tr>
+    </table>
+  </div>
+  <p class="tiny muted fragment">עבור 7: 16 צעדים. ועבור 27: <b>111 צעדים</b>! ואיש אינו יודע אם היא תמיד מגיעה ל־1.</p>
+</section>
+
+<!-- 22 ========== FIRST NUMBER ========== -->
+<section class="slide enrich">
+  <h2>מציאת המספר הראשון שמקיים תנאי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>1)</b> ה־<code class="i">n</code> הראשון שגורם ל־<code class="i">1+2+…+n &gt; 100</code></p>
+      <pre class="code xs">
+int n = 0, sum = 0;
+while (sum &lt;= 100)
+{
+    n++;
+    sum += n;
+}
+      </pre>
+      <div class="out fragment">n = 14, sum = 105</div>
+      <div class="tiny muted fragment">(ב־n=13 הסכום 91, וב־14 הוא הפך ל־105)</div>
+    </div>
+    <div>
+      <p class="small fragment"><b>2)</b> החזקה הראשונה של 2 שעוברת 1000</p>
+      <pre class="code xs fragment">
+int p = 1;
+while (p &lt;= 1000)
+    p *= 2;
+      </pre>
+      <div class="out fragment">p = 1024</div>
+      <p class="small fragment"><b>3)</b> הכפולה הראשונה של 7 אחרי 100</p>
+      <pre class="code xs fragment">
+int x = 101;
+while (x % 7 != 0)
+    x++;
+      </pre>
+      <div class="out fragment">x = 105</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== COMPOUND CONDITION ========== -->
+<section class="slide enrich">
+  <h2>תנאי מורכב: שתי לולאות בלולאה אחת <span class="tag">העשרה</span></h2>
+  <p>סכמו את ספרות המספר מימין <b>עד שהמספר נגמר או שהסכום מגיע ל־20</b> (<code class="i">n = 98765</code>).</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+int sum = 0;
+while (n &gt; 0 &amp;&amp; sum &lt; 20)
+{
+    sum += n % 10;
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n &gt; 0 &amp;&amp; sum &lt; 20</th><th>sum</th><th>n</th></tr>
+      <tr><td>true</td><td class="chg">5</td><td>9876</td></tr>
+      <tr><td>true</td><td class="chg">11</td><td>987</td></tr>
+      <tr><td>true</td><td class="chg">18</td><td>98</td></tr>
+      <tr><td>true</td><td class="chg">26</td><td>9</td></tr>
+      <tr><td>false (sum &lt; 20)</td><td>26</td><td>9</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">התוצאה: <code class="i">sum = 26</code> ו־<code class="i">n = 9</code>. הלולאה נמשכת כל עוד <b>שני התנאים</b> נכונים, ויוצאת כשאחד <b>מהם</b> נכשל. הסכום עבר את 20 כי הבדיקה מתבצעת לפני הסבב.</p>
+</section>
+
+<!-- 24 ========== INFINITE LOOPS ========== -->
+<section class="slide">
+  <h2>מלכודות <span class="en">while</span>: לולאות אינסופיות</h2>
+  <table class="cmp">
+    <tr class="fragment"><td class="ltr"><code class="i">while (i &lt; 5) { Console.WriteLine(i); }</code></td><td>שכחנו <code class="i">i++</code>: התנאי אף פעם לא משתנה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (i &lt; 5) { i--; }</code></td><td>העדכון בכיוון ההפוך</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (x != 0) { sum += x; }</code></td><td>שכחנו את הקריאה הבאה בתוך הלולאה: <code class="i">x</code> קבוע</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">while (n &gt; 0);</code></td><td>נקודה־פסיק הופכת את הגוף לריק ולכן <code class="i">n</code> לא משתנה</td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">לפני ההרצה שאלו</b>«איזה משתנה בתנאי משתנה בתוך הגוף? והאם הוא מתקרב להפוך את התנאי ל־false?» אם התשובה לא ← הלולאה לא מסתיימת.</div>
+</section>
+
+<!-- 25 ========== EXAM A ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">(א) עקבו בטבלה עם העמודות <code class="i">n</code> ו־<code class="i">c</code> ומה שנדרש, וכתבו מה מודפס. (ב) כתבו ערך <code class="i">n</code> (גדול מ־10) שהתוכנית מדפיסה עבורו <b>1</b> בשורה השנייה.</p>
+  <div class="cols">
+    <pre class="code xs">
+int n = 100;
+int c = 0;
+while (n &gt; 10)
+{
+    n = (int)Math.Sqrt(n) + n % 7;
+    c++;
+}
+Console.WriteLine(n);
+Console.WriteLine(c);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n &gt; 10</th><th>sqrt</th><th>n % 7</th><th>n חדש</th><th>c</th></tr>
+        <tr><td>100</td><td>true</td><td>10</td><td>2</td><td>12</td><td>1</td></tr>
+        <tr><td>12</td><td>true</td><td>3</td><td>5</td><td>8</td><td>2</td></tr>
+        <tr><td>8</td><td>false</td><td>-</td><td>-</td><td>-</td><td>2</td></tr>
+      </table>
+      <div class="small">מודפס: <b class="en">8</b> ואז <b class="en">2</b>.<br>(ב) למשל <code class="i">n = 50</code> ← 7 + 1 = 8 ← הלולאה מסתיימת אחרי סבב אחד ← מודפסים 8 ו־1. וכך גם <code class="i">n = 30</code> (מודפסים 7 ו־1).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 1 (לולאת while עם שורש וריבוע).</div>
+</section>
+
+<!-- 26 ========== EXAM B ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מה הקוד עושה?</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">(א) מה מודפס כש־<code class="i">n = 25791</code>? (ב) מהי מטרת הלולאה? (ג) תנו את המספר הקטן ביותר בן שלוש ספרות שמדפיס 3.</p>
+  <div class="cols">
+    <pre class="code xs">
+int c = 0;
+while (n &gt; 0)
+{
+    if (n % 10 % 2 == 1)
+        c++;
+    n /= 10;
+}
+Console.WriteLine(c);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n%10</th><th>אי־זוגי?</th><th>c</th></tr>
+        <tr><td>25791</td><td>1</td><td>true</td><td>1</td></tr>
+        <tr><td>2579</td><td>9</td><td>true</td><td>2</td></tr>
+        <tr><td>257</td><td>7</td><td>true</td><td>3</td></tr>
+        <tr><td>25</td><td>5</td><td>true</td><td>4</td></tr>
+        <tr><td>2</td><td>2</td><td>false</td><td>4</td></tr>
+      </table>
+      <div class="small">(א) 4. (ב) סופרת את הספרות <b>האי־זוגיות</b> במספר. (ג) נדרשות 3 ספרות, כולן אי־זוגיות: <b class="en">111</b>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «מה הקוד עושה?» ולולאות על ספרות, שאלון 899371, הפרק הראשון.</div>
+</section>
+
+<!-- 27 ========== EXAM C ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו תוכנית שקוראת מספרים שלמים עד הערך <b class="en">-1</b> (שאינו נספר). המספר הראשון הוא «מספר ההשוואה». הדפיסו כמה מהמספרים הבאים <b>גדולים</b> מהמספר הראשון.</p>
+  <div class="cols">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+int first = int.Parse(Console.ReadLine());
+int count = 0;
+int x = int.Parse(Console.ReadLine());
+while (x != -1)
+{
+    if (x &gt; first)
+        count++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(count);
+      </pre>
+    </details>
+    <details class="sol"><summary>בדיקות</summary>
+      <table class="trace sm" data-static>
+        <tr><th>הקלטים</th><th>מדפיס</th></tr>
+        <tr><td>5 8 2 9 5 -1</td><td>2</td></tr>
+        <tr><td>1 2 3 4 -1</td><td>3</td></tr>
+        <tr><td>5 -1</td><td>0</td></tr>
+      </table>
+      <div class="tiny muted">גבולי: אין מספרים אחרי הראשון. וערך שווה (5) אינו נספר.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «כתבו תוכנית» עם קריאה עד ערך סיום, שאלון 899371.</div>
+</section>
+
+<!-- 28 ========== EXAM D ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">מצאו את הקלט</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">אילו ערכים של <code class="i">n</code> (חיוביים) התוכנית מדפיסה עבורם <b>7</b>? ומה הלולאה מחשבת כפונקציה של <code class="i">n</code>?</p>
+  <div class="cols">
+    <pre class="code xs">
+int a = 0, b = 1;
+while (n &gt; 0)
+{
+    a = a + b;
+    b = b * 2;
+    n = n - 3;
+}
+Console.WriteLine(a);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n (התחלה)</th><th>סבבים</th><th>a</th></tr>
+        <tr><td>1 .. 3</td><td>1</td><td>1</td></tr>
+        <tr><td>4 .. 6</td><td>2</td><td>3</td></tr>
+        <tr><td>7 .. 9</td><td>3</td><td>7</td></tr>
+        <tr><td>10 .. 12</td><td>4</td><td>15</td></tr>
+      </table>
+      <div class="small">כל סבב מוסיף 1 ואז 2 ואז 4 ... ולכן <code class="i">a</code> = 2<sup>k</sup> − 1 כאשר k הוא מספר הסבבים. התשובה: <b class="en">n = 7, 8, 9</b>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות «מצאו את הקלט לפלט נתון», שאלון 899371.</div>
+</section>
+
+<!-- 28b ========== EXAM E ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 5 <span class="tag">מעקב + הפוכה</span> <span class="lvl l3">קשה</span> <span class="tag">העשרה</span></h2>
+  <p class="small">(א) מה מודפס עבור <code class="i">n = 5290</code>? (ב) כתבו ערך <code class="i">n</code> שהקוד מדפיס עבורו <b class="en">21</b>. האם יש ערכים אחרים?</p>
+  <div class="cols">
+    <pre class="code xs">
+int r = 0;
+while (n &gt; 0)
+{
+    r = r * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(r);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n % 10</th><th>r</th></tr>
+        <tr><td>5290</td><td>-</td><td>0</td></tr>
+        <tr><td>529</td><td>0</td><td>0</td></tr>
+        <tr><td>52</td><td>9</td><td>9</td></tr>
+        <tr><td>5</td><td>2</td><td>92</td></tr>
+        <tr><td>0</td><td>5</td><td>925</td></tr>
+      </table>
+      <div class="small">(א) <b class="en">925</b> (האפס האחרון נפל). (ב) הקוד הופך את המספר, ולכן הופכים את 21 ומקבלים <b class="en">12</b>. וכך גם <b class="en">120</b> ו־<b class="en">1200</b> (אפסים בסוף המספר לא מופיעים בהיפוך).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, הפרק הראשון, לולאה על ספרות עם סעיף הפוך</div>
+</section>
+
+<!-- 29 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה מודפס: <code class="i">int n = 100; int c = 0; while (n &gt; 0) { c++; n /= 10; }</code> ואז <code class="i">Console.WriteLine(c)</code> ?</div>
+    <button class="opt">2</button><button class="opt">4</button><button class="opt">3</button><button class="opt">100</button>
+    <div class="why callout ok">n: 100 ← 10 ← 1 ← 0. שלושה סבבים = שלוש ספרות.</div>
+  </div>
+</section>
+
+<!-- 29b ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2): <span class="en">do … while</span> <span class="lvl l2">בינוני</span> <span class="tag">העשרה</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">מה מודפס? <code class="i">int k = 5; do { Console.Write(k); k++; } while (k &lt; 3);</code></div>
+    <button class="opt ltr">5</button><button class="opt">כלום</button><button class="opt ltr">5 6 7</button>
+    <div class="why callout ok">הגוף מתבצע פעם אחת לפני כל בדיקה: מודפס 5 ואז <code class="i">k = 6</code>, והתנאי <code class="i">6 &lt; 3</code> שגוי ולכן יוצאים. (עם <code class="i">while</code> הרגילה לא מודפס כלום.)</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">while (תנאי) { גוף }</code>: התנאי נבדק לפני כל סבב, והגוף עשוי שלא להתבצע כלל. בגוף חייב להשתנות מה שמשפיע על התנאי.</li>
+    <li><b>for</b> אם יודעים את מספר הסבבים, <b>while</b> אם יודעים רק את תנאי העצירה. המרה: התחלה לפני, עדכון בסוף הגוף.</li>
+    <li>קריאה עד ערך סיום: <b>קרא ← while (≠ הערך) { טפל; קרא }</b>. ומסנן קלט: חזור כל עוד הקלט <b>שגוי</b>.</li>
+    <li><code class="i">break</code> יוצא מהלולאה. ולולאת ספרות: <code class="i">d = n % 10; n /= 10;</code> עד <code class="i">n == 0</code>.</li>
+    <li>תמיד בדקו: אפס סבבים, סבב אחד, המספר 0, וערך הגבול.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+  <ol>
+    <li><span class="lvl l1">קל</span> קראו מספרים עד 0 והדפיסו כמה מהם זוגיים.</li>
+    <li><span class="lvl l2">בינוני</span> קראו ציונים עד <span class="en">-1</span> והדפיסו את הציון הגבוה ביותר ואת הנמוך ביותר (שימו לב למקרה שאין ציונים).</li>
+    <li><span class="lvl l1">קל</span> קראו סיסמה (מספר) וחזרו עד שמוזן 1234, וספרו את הניסיונות.</li>
+    <li><span class="lvl l3">קשה</span> קראו מספר והדפיסו את סכום ספרותיו, ואם הוא «פלינדרום» (שווה להיפוכו).</li>
+    <li><span class="lvl l2">בינוני</span> עקבו בטבלה: <code class="i">int n = 345, s = 0; while (n &gt; 0) { s = s * 10 + n % 10 + 1; n /= 10; }</code></li>
+    <li><span class="lvl l2">בינוני</span> המירו כל לולאת <code class="i">for</code> בשיעורי הבית של השיעור הקודם ל־<code class="i">while</code>.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: קראו מספר חיובי וחזרו על «סכום הספרות» עד שהמספר הופך לבן ספרה אחת (למשל 98765 ← 35 ← 8). אל תשתמשו ב־<code class="i">break</code> אם אפשר.</li>
+  </ol>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2)</h2>
+  <div class="cols">
+    <details class="sol"><summary>1) כמה מספרים זוגיים (עד 0) <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+int cnt = 0;
+int x = int.Parse(Console.ReadLine());
+while (x != 0)
+{
+    if (x % 2 == 0) cnt++;
+    x = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(cnt);
+      </pre>
+      <div class="tiny muted ltr">4 7 0 → 1 · 0 → 0</div>
+    </details>
+    <details class="sol"><summary>2) הציון הגבוה והנמוך (עד −1) <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+int g = int.Parse(Console.ReadLine());
+if (g == -1) Console.WriteLine("No grades");
+else
+{
+    int hi = g, lo = g;
+    while (g != -1)
+    {
+        if (g &gt; hi) hi = g;
+        if (g &lt; lo) lo = g;
+        g = int.Parse(Console.ReadLine());
+    }
+    Console.WriteLine(hi + " " + lo);
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3, 4)</h2>
+  <div class="cols">
+    <details class="sol"><summary>3) הסיסמה וספירת הניסיונות <span class="lvl l1">קל</span></summary>
+      <pre class="code xxs">
+int tries = 1;
+int p = int.Parse(Console.ReadLine());
+while (p != 1234)
+{
+    tries++;
+    p = int.Parse(Console.ReadLine());
+}
+Console.WriteLine(tries);
+      </pre>
+      <div class="tiny muted ltr">1111 5555 1234 → 3</div>
+    </details>
+    <details class="sol"><summary>4) סכום הספרות והאם פלינדרום <span class="lvl l3">קשה</span></summary>
+      <pre class="code xxs">
+int n = int.Parse(Console.ReadLine());
+int orig = n, s = 0, rev = 0;
+while (n &gt; 0)
+{
+    s += n % 10;
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(s + " " + (rev == orig));
+      </pre>
+      <div class="tiny muted ltr">1221 → 6 True · 345 → 12 False</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (5)</h2>
+  <details class="sol"><summary>5) מעקב אחר <span class="en">s = s*10 + n%10 + 1</span> <span class="lvl l2">בינוני</span></summary>
+    <div class="cols">
+      <table class="trace sm" data-static>
+        <tr><th>n</th><th>n % 10</th><th>s</th></tr>
+        <tr><td>345</td><td>-</td><td>0</td></tr>
+        <tr><td>34</td><td>5</td><td>6</td></tr>
+        <tr><td>3</td><td>4</td><td>65</td></tr>
+        <tr><td>0</td><td>3</td><td>654</td></tr>
+      </table>
+      <div class="small">הערך הסופי של <code class="i">s</code>: <b class="en">654</b> (היפוך של 345 עם הוספת 1 לכל ספרה).</div>
+    </div>
+  </details>
+</section>
+
+<!-- HW SOLUTIONS 4 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (6, 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary>6) מ־<span class="en">for</span> עד <span class="en">while</span> <span class="lvl l2">בינוני</span></summary>
+      <pre class="code xxs">
+for (int i = 1; i &lt;= 10; i++)
+    sum += i;
+// ↓
+int i = 1;
+while (i &lt;= 10)
+{
+    sum += i;
+    i++;
+}
+      </pre>
+      <div class="tiny muted">ההתחלה לפני הלולאה, והעדכון בסוף הגוף.</div>
+    </details>
+    <details class="sol"><summary>7) ★ סכום ספרות עד ספרה אחת <span class="lvl l4">אתגר</span></summary>
+      <pre class="code xxs">
+while (n &gt;= 10)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    n = s;
+}
+Console.WriteLine(n);
+      </pre>
+      <div class="tiny muted"><span class="ltr">98765 → 35 → 8</span> (לולאה בתוך לולאה; בלי <code class="i">break</code>).</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

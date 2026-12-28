@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>אלגוריתמים על מערכים</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="17">
+<meta name="lesson:id" content="B17">
+<meta name="lesson:unit" content="basics-6">
+<meta name="lesson:summary" content="סכום וממוצע, המקסימום והאינדקס שלו, ספירה, חיפוש לינארי, היפוך, הזזה, השוואה, הוספה ומחיקה, ושאלות בסגנון הבחינה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>אלגוריתמים על מערכים</h1>
+  <div class="sub">סכום, מקסימום, חיפוש, היפוך, הזזה… בלולאות שכתבנו בעצמנו</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B17</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>מערך ציונים: מהו הציון הגבוה ביותר? ואיפה הוא?</h2>
+  <div data-array="72,95,64,88,95,70" data-name="marks"></div>
+  <p class="fragment">בעין אנחנו רואים את התשובה מיד. אבל המחשב לא «רואה»: הוא קורא תא אחד בכל פעם, ולא יודע דבר על שאר התאים.</p>
+  <p class="fragment">איך בונים אלגוריתם שמוצא את הגדול ביותר? ומה אם הציון הגבוה ביותר מופיע פעמיים?</p>
+  <div class="callout ok fragment"><b class="h">היום</b>נלמד כמה <b>תבניות</b> קטנות על מערכים. שאלות הבחינה כמעט תמיד הן וריאציה על התבניות האלה.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">לכתוב פעולות חיצוניות על מערך: סכום, ממוצע, מקסימום ומינימום ואינדקס המקסימום, ספירה לפי תנאי.</li>
+    <li class="fragment">לכתוב <span class="term">חיפוש לינארי<span class="en">linear search</span></span> בשתי דרכים: עם משתנה דגל ועם <code class="i">return</code> מוקדם.</li>
+    <li class="fragment">להפוך מערך במקומו, להזיז אותו, להעתיק ולהשוות מערכים, להוסיף ולמחוק איבר.</li>
+    <li class="fragment">לבדוק מקרי קצה: מערך עם תא אחד, או מערך ריק.</li>
+    <li class="fragment">לכתוב פעולה שמקבלת מערך ובונה מערך חדש (כמו בבחינה).</li>
+  </ul>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 4 ========== TEMPLATE ========== -->
+<section class="slide">
+  <h2>התבנית הכללית: פעולה על מערך</h2>
+  <pre class="code" data-walk="1|3|4-5|6" data-caps="שם + המערך כפרמטר + הטיפוס המוחזר|משתנה (או יותר) שמכינים לפני הלולאה|הסריקה: עוברים על כל האינדקסים ומעדכנים את המשתנה|אחרי הלולאה: מחזירים את התוצאה">
+static int Foo(int[] arr)
+{
+    int result = 0;                      // 1) prepare
+    for (int i = 0; i &lt; arr.Length; i++)   // 2) scan
+        result += arr[i];                // 3) update
+    return result;                       // 4) return
+}
+  </pre>
+  <div class="callout fragment"><b class="h">ארבעת השלבים</b>הכנה ← סריקה ← עדכון ← החזרה. כל האלגוריתמים של היום משנים רק את <b>ההכנה</b> ואת <b>העדכון</b>. ובשאלות הבחינה: כתבו את הפעולה כמו בצורה הזאת: <code class="i">static</code> + טיפוס + שם + <code class="i">(int[] arr)</code>.</div>
+</section>
+
+<!-- 5 ========== SUM ========== -->
+<section class="slide">
+  <h2>בעיה 1: הסכום <span class="tag">הצובר</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <pre class="code sm">
+static int Sum(int[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        sum += arr[i];
+    return sum;
+}
+      </pre>
+      <div data-array="4,9,2,7,5" data-name="arr"></div>
+    </div>
+    <div>
+      <div class="small">הקריאה <code class="i">Sum(arr)</code> מחזירה <b>27</b>.</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>sum</th></tr>
+        <tr><td>–</td><td>–</td><td>0</td></tr>
+        <tr><td>0</td><td>4</td><td class="chg">4</td></tr>
+        <tr><td>1</td><td>9</td><td class="chg">13</td></tr>
+        <tr><td>2</td><td>2</td><td class="chg">15</td></tr>
+        <tr><td>3</td><td>7</td><td class="chg">22</td></tr>
+        <tr><td>4</td><td>5</td><td class="chg">27</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== AVERAGE ========== -->
+<section class="slide enrich">
+  <h2>בעיה 2: הממוצע: שימו לב לחילוק <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+static double Average(int[] arr)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        sum += arr[i];
+    return (double)sum / arr.Length;
+}
+      </pre>
+    </div>
+    <div>
+      <p class="small">עבור <code class="i">{4, 9, 2, 7, 5}</code>: הסכום 27 ומספר האיברים 5.</p>
+      <table class="cmp">
+        <tr class="fragment"><td class="ltr"><code class="i">sum / arr.Length</code></td><td class="ltr">5 (חילוק שלמים: השבר אבד!)</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">(double)sum / arr.Length</code></td><td class="ltr">5.4</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מקרה קצה</b>במערך ריק <code class="i">arr.Length = 0</code> והתוצאה <code class="i">NaN</code> (לא מספר). בבחינה בדרך כלל כתוב «המערך אינו ריק», ולכן לא בודקים זאת.</div>
+</section>
+
+<!-- 7 ========== MAX IDEA ========== -->
+<section class="slide">
+  <h2>בעיה 3: המקסימום <span class="en">FindMax</span>: הרעיון</h2>
+  <p>חושבים כמו מי שמחזיק את «הציון הטוב ביותר עד עכשיו» ומשווה אותו לכל ציון חדש.</p>
+  <pre class="code sm" data-walk="3|4|5-6|7" data-caps="מתחילים מהתא הראשון: הוא הגדול ביותר עד כה|עוברים על השאר מאינדקס 1|אם מצאנו תא גדול יותר מעדכנים את max|אחרי הסריקה max הוא הגדול ביותר">
+static int FindMax(int[] arr)
+{
+    int max = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &gt; max)
+            max = arr[i];
+    return max;
+}
+  </pre>
+  <div class="callout bad fragment"><b class="h">מלכודת: <code class="i">int max = 0;</code></b>עבור <code class="i">{-8, -3, -5}</code> נותנת 0 (זה לא איבר במערך) במקום <b>-3</b>. לכן מתחילים מ־<code class="i">arr[0]</code>.</div>
+</section>
+
+<!-- 8 ========== MAX TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר <span class="en">FindMax</span> על <span class="en">{4, 9, 2, 7, 5}</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <div data-array="4,9,2,7,5" data-name="arr" data-tags="1:max"></div>
+      <p class="fragment small">הגדול ביותר נמצא באינדקס 1, ושאר האיברים קטנים ממנו, ולכן <code class="i">max</code> לא השתנה.</p>
+    </div>
+    <table class="trace">
+      <tr><th>i</th><th>arr[i]</th><th>arr[i] &gt; max</th><th>max</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>4</td></tr>
+      <tr><td>1</td><td>9</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>2</td><td>2</td><td>false</td><td>9</td></tr>
+      <tr><td>3</td><td>7</td><td>false</td><td>9</td></tr>
+      <tr><td>4</td><td>5</td><td>false</td><td>9</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">המינימום</b>אותו קוד בדיוק עם <code class="i">&lt;</code> במקום <code class="i">&gt;</code>. נסו: <code class="i">FindMin</code>.</div>
+</section>
+
+<!-- 9 ========== INDEX OF MAX ========== -->
+<section class="slide">
+  <h2>בעיה 4: אינדקס המקסימום <span class="en">IndexOfMax</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int IndexOfMax(int[] arr)
+{
+    int idx = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; arr[idx])
+            idx = i;
+    }
+    return idx;
+}
+    </pre>
+    <div>
+      <p class="small">שומרים את <b>האינדקס</b> ולא את הערך: את הערך מוציאים באמצעות <code class="i">arr[idx]</code>.</p>
+      <div data-array="72,95,64,88,95,70" data-name="marks" data-hl="1" data-tags="1:idx"></div>
+      <p class="small fragment">כאן הציון 95 מופיע פעמיים: בגלל התנאי <code class="i">&gt;</code> (ולא <code class="i">&gt;=</code>) מקבלים את ההופעה <b>הראשונה</b> (אינדקס 1). ובאמצעות <code class="i">&gt;=</code> מקבלים את ההופעה האחרונה (אינדקס 4).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== COUNT-IF / SUM-IF ========== -->
+<section class="slide">
+  <h2>בעיה 5: ספירה לפי תנאי, וסכום לפי תנאי</h2>
+  <div class="cols">
+    <pre class="code xs">
+static int CountEven(int[] arr)
+{
+    int count = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 == 0)
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <pre class="code xs">
+static int SumAbove(int[] arr, int limit)
+{
+    int sum = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; limit)
+            sum += arr[i];
+    }
+    return sum;
+}
+    </pre>
+  </div>
+  <div class="cols">
+    <div data-array="3,8,6,5,10" data-name="e"></div>
+    <div class="out fragment">CountEven(e) = 3  (8, 6, 10)
+SumAbove(e, 5) = 24  (8+6+10)</div>
+  </div>
+  <p class="small fragment">התבנית אחת: <b>תנאי בתוך הלולאה</b>. הספירה מגדילה ב־<code class="i">count++</code>, והסכום מוסיף <code class="i">sum += arr[i]</code>.</p>
+</section>
+
+<!-- 10b ========== FOREACH VERSIONS ========== -->
+<section class="slide enrich">
+  <h2>אותן תבניות עם <code class="i">foreach</code> (כשאין צורך באינדקס) <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountEven(int[] arr)
+{
+    int count = 0;
+    foreach (int v in arr)
+    {
+        if (v % 2 == 0)
+            count++;
+    }
+    return count;
+}
+    </pre>
+    <div>
+      <pre class="code xxs">
+static bool Contains(int[] arr, int x)
+{
+    foreach (int v in arr)
+    {
+        if (v == x)
+            return true;
+    }
+    return false;
+}
+      </pre>
+      <div class="out fragment">CountEven(e) = 3
+Contains(e, 6) = True</div>
+    </div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">מתי זה לא מתאים?</b>כשצריך את <b>האינדקס</b> (<code class="i">IndexOf</code>, <code class="i">IndexOfMax</code>), או משווים <code class="i">arr[i]</code> ל־<code class="i">arr[i+1]</code>, או <b>משנים</b> את האיברים (<code class="i">CS1656</code>): שם משתמשים ב־<code class="i">for</code>.</div>
+</section>
+
+<!-- 11 ========== LINEAR SEARCH IDEA ========== -->
+<section class="slide">
+  <h2>בעיה 6: חיפוש לינארי <span class="en">Linear Search</span></h2>
+  <p>הבעיה: האם המספר <code class="i">x = 6</code> נמצא במערך? ואיפה?</p>
+  <div class="cols c3">
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="0:i"></div></div>
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="1:i"></div></div>
+  <div class="fragment"><div data-array="3,8,6,5,10" data-tags="2:i" data-hl="2"></div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>בודקים את התאים <b>אחד אחרי השני</b>. מצאנו 6 באינדקס 2: עוצרים! ואם הגענו לסוף, המספר לא קיים.</div>
+</section>
+
+<!-- 12 ========== SEARCH: FLAG ========== -->
+<section class="slide">
+  <h2>חיפוש עם משתנה דגל <span class="en">(flag)</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="3|4-8|9">
+static bool Contains(int[] arr, int x)
+{
+    bool found = false;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] == x)
+            found = true;
+    }
+    return found;
+}
+      </pre>
+    </div>
+    <div>
+      <ul>
+        <li class="fragment">מרימים «דגל» <code class="i">found</code> שאומר: עוד לא מצאתי.</li>
+        <li class="fragment">כשמוצאים משנים אותו ל־<code class="i">true</code>.</li>
+        <li class="fragment">בסוף מחזירים את הדגל.</li>
+      </ul>
+      <div class="out fragment">Contains(e, 6) = True
+Contains(e, 7) = False</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">חיסרון</b>הלולאה ממשיכה עד הסוף גם אחרי שמצאנו. היא נכונה אבל איטית יותר. החלופה בשקופית הבאה.</div>
+</section>
+
+<!-- 13 ========== SEARCH: RETURN ========== -->
+<section class="slide">
+  <h2>חיפוש עם <span class="en">return</span> מוקדם: אינדקס או <span class="en">-1</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code sm">
+static int IndexOf(int[] arr, int x)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] == x)
+            return i;
+    }
+    return -1;
+}
+      </pre>
+      <div class="callout warn fragment"><b class="h">איפה <code class="i">return -1</code>?</b>אחרי הלולאה ולא בתוכה! אילו הייתה בתוך הלולאה, היא הייתה מחזירה <code class="i">-1</code> אחרי בדיקת התא הראשון בלבד.</div>
+    </div>
+    <div>
+      <div class="small">מעקב אחר <code class="i">IndexOf(e, 6)</code>:</div>
+      <div data-array="3,8,6" data-name="e"></div>
+      <table class="trace">
+        <tr><th>i</th><th>e[i]</th><th>e[i] == 6</th></tr>
+        <tr><td>0</td><td>3</td><td>false</td></tr>
+        <tr><td>1</td><td>8</td><td>false</td></tr>
+        <tr><td>2</td><td>6</td><td class="chg">true ← return 2</td></tr>
+      </table>
+      <div class="small fragment"><code class="i">IndexOf(e, 7)</code> עובר על כל התאים ואז מחזיר <b>-1</b> (כי -1 אינו אינדקס חוקי).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ========== ALL / ANY ========== -->
+<section class="slide">
+  <h2>בעיה 7: «האם כולם…?» ו«האם אחד מהם…?»</h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool AllEven(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] % 2 != 0)
+            return false;
+    }
+    return true;
+}
+static bool AnyNegative(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &lt; 0)
+            return true;
+    }
+    return false;
+}
+    </pre>
+    <div>
+      <div class="callout"><b class="h">הכלל</b><b>כולם</b>: מחפשים <b>מקרה שמפר</b> את התנאי ← <code class="i">return false</code>, ואם לא מצאנו מחזירים <code class="i">true</code>.<br><b>אחד מהם</b>: מחפשים <b>מקרה שמקיים</b> אותו ← <code class="i">return true</code>, ואחרת <code class="i">false</code>.</div>
+      <div class="out fragment">AllEven({2,4,6}) = True
+AllEven({3,8,6,5,10}) = False
+AnyNegative({1,-2,3}) = True</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14b ========== FLAG LOOP: IS EVERYBODY ========== -->
+<section class="slide">
+  <h2>תבנית הדגל ב«האם כולם…?» <span class="tag">נצטרך אותה במיון</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xxs">
+static bool AllPositive(int[] arr)
+{
+    bool ok = true;
+    for (int i = 0; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &lt;= 0)
+            ok = false;
+    }
+    return ok;
+}
+      </pre>
+      <div class="small fragment">מניחים «כן», ומשנים ל־<code class="i">false</code> ב<b>מפר הראשון</b>, ולא חוזרים ל־<code class="i">true</code>.</div>
+    </div>
+    <div>
+      <div class="small">מעקב על <code class="i">{3, -1, 4}</code>:</div>
+      <div data-array="3,-1,4" data-name="arr" data-size="sm"></div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>ok</th></tr>
+        <tr><td>–</td><td>–</td><td>true</td></tr>
+        <tr><td>0</td><td>3</td><td>true</td></tr>
+        <tr><td>1</td><td>-1</td><td class="chg">false</td></tr>
+        <tr><td>2</td><td>4</td><td>false</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout fragment small"><b class="h">התוצאה</b>על <code class="i">{3,-1,4}</code> מחזירה <code class="i">false</code>. במיון (B19) הדגל יענה: «האם הייתה החלפה בסבב?».</div>
+</section>
+
+<!-- 15 ========== IS SORTED ========== -->
+<section class="slide">
+  <h2>בעיה 8: האם המערך מסודר בסדר עולה?</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static bool IsSorted(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+    {
+        if (arr[i] &gt; arr[i + 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <div class="small fragment">משווים כל תא לשכן שלו, ולכן עוצרים ב־<code class="i">Length - 1</code> כדי ש־<code class="i">arr[i + 1]</code> לא יצא מהגבולות.</div>
+    </div>
+    <div>
+      <div data-array="1,5,4,9" data-name="q" data-hl="1,2"></div>
+      <table class="trace">
+        <tr><th>i</th><th>q[i]</th><th>q[i+1]</th><th>q[i] &gt; q[i+1]</th></tr>
+        <tr><td>0</td><td>1</td><td>5</td><td>false</td></tr>
+        <tr><td>1</td><td>5</td><td>4</td><td class="chg">true ← return false</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 16 ========== REVERSE: STATES ========== -->
+<section class="slide">
+  <h2>בעיה 9: היפוך מערך במקומו: הרעיון</h2>
+  <p class="small">שני אינדקסים: <code class="i">L</code> = <code class="i">left</code> מההתחלה ו־<code class="i">R</code> = <code class="i">right</code> מהסוף. מחליפים בין התאים שלהם ואז מתקרבים לאמצע.</p>
+  <div class="cols c3">
+  <div><div data-array="1,2,3,4,5" data-tags="0:L,4:R" data-hl="0,4"></div><div class="small center">התחלה</div></div>
+  <div class="fragment"><div data-array="5,2,3,4,1" data-tags="1:L,3:R" data-hl="1,3"></div><div class="small center">אחרי החלפה ראשונה</div></div>
+  <div class="fragment"><div data-array="5,4,3,2,1" data-tags="2:L=R" data-hl="2"></div><div class="small center">אחרי החלפה שנייה: נפגשו</div></div>
+  </div>
+  <div class="callout ok fragment"><b class="h">עוצרים</b>כששני האינדקסים נפגשים (<code class="i">left &lt; right</code> הופך לשקרי). התא האמצעי נשאר במקומו. לא צריך מערך שני.</div>
+</section>
+
+<!-- 17 ========== REVERSE: CODE ========== -->
+<section class="slide">
+  <h2>היפוך המערך: הקוד והמעקב</h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs" data-walk="3-4|5|7-9|10-11" data-caps="שני אינדקסים: התא הראשון והתא האחרון|חוזרים כל עוד left לפני right|החלפה באמצעות משתנה זמני temp|מקרבים את האינדקסים לאמצע">
+static void Reverse(int[] arr)
+{
+    int left = 0;
+    int right = arr.Length - 1;
+    while (left &lt; right)
+    {
+        int temp = arr[left];
+        arr[left] = arr[right];
+        arr[right] = temp;
+        left++;
+        right--;
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <div data-array="1,2,3,4,5" data-name="arr"></div>
+      <table class="trace">
+        <tr><th>left</th><th>right</th><th>arr אחרי ההחלפה</th></tr>
+        <tr><td>0</td><td>4</td><td class="chg">5 2 3 4 1</td></tr>
+        <tr><td>1</td><td>3</td><td class="chg">5 4 3 2 1</td></tr>
+        <tr><td>2</td><td>2</td><td>הלולאה הסתיימה</td></tr>
+      </table>
+      <div class="callout warn fragment"><b class="h">למה <code class="i">temp</code>?</b><code class="i">a[0]=a[1]; a[1]=a[0];</code> על <code class="i">{1, 2}</code> נותנת <code class="i">2 2</code>: הערך 1 אבד!</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 ========== COPY + COMPARE ========== -->
+<section class="slide enrich">
+  <h2>בעיה 10: העתקת מערך והשוואת שני מערכים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Copy(int[] arr)
+{
+    int[] res = new int[arr.Length];
+    for (int i = 0; i &lt; arr.Length; i++)
+        res[i] = arr[i];
+    return res;
+}
+static bool AreEqual(int[] a, int[] b)
+{
+    if (a.Length != b.Length)
+        return false;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        if (a[i] != b[i])
+            return false;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment"><code class="i">Copy</code>: מערך חדש ועצמאי (זכרו <code class="i">b = a</code>).</li>
+        <li class="fragment"><code class="i">AreEqual</code>: קודם הגודל, ואז איבר איבר. ההבדל הראשון ← <code class="i">false</code>.</li>
+      </ul>
+      <div class="out fragment">AreEqual({1,2}, {1,2}) = True
+AreEqual({1,2}, {1,3}) = False
+AreEqual({1,2}, {1,2,3}) = False</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== SHIFT LEFT ========== -->
+<section class="slide">
+  <h2>בעיה 11: הזזה של תא אחד שמאלה (סיבוב)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static void ShiftLeft(int[] arr)
+{
+    int first = arr[0];
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+        arr[i] = arr[i + 1];
+    arr[arr.Length - 1] = first;
+}
+      </pre>
+      <div data-array="1,2,3,4,5" data-name="לפני"></div>
+      <div data-array="2,3,4,5,1" data-name="אחרי" class="fragment" data-hl="4"></div>
+    </div>
+    <div>
+      <div class="small">צריך לשמור את <code class="i">first</code> לפני שהתא 0 נדרס.</div>
+      <table class="trace">
+        <tr><th>i</th><th>arr אחרי ההשמה</th></tr>
+        <tr><td>0</td><td>2 2 3 4 5</td></tr>
+        <tr><td>1</td><td>2 3 3 4 5</td></tr>
+        <tr><td>2</td><td>2 3 4 4 5</td></tr>
+        <tr><td>3</td><td>2 3 4 5 5</td></tr>
+        <tr><td>השורה האחרונה</td><td class="chg">2 3 4 5 1</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ========== SHIFT RIGHT ========== -->
+<section class="slide enrich">
+  <h2>הזזה ימינה: הכיוון חשוב! <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static void ShiftRight(int[] arr)
+{
+    int last = arr[arr.Length - 1];
+    for (int i = arr.Length - 1; i &gt; 0; i--)
+        arr[i] = arr[i - 1];
+    arr[0] = last;
+}
+      </pre>
+      <div class="callout bad fragment"><b class="h">אילו סרקנו מההתחלה</b><code class="i">arr[i+1] = arr[i]</code> עם <code class="i">i = 0, 1, …</code> על <code class="i">{1,2,3,4,5}</code> נותנת <code class="i">1 1 1 1 1</code>: כל תא מעתיק את מה שכתבנו זה עתה! <b>הכלל:</b> שמאלה ← סריקה קדימה, ימינה ← סריקה אחורה.</div>
+    </div>
+    <div>
+      <div data-array="1,2,3,4,5" data-name="arr"></div>
+      <table class="trace sm">
+        <tr><th>i</th><th>arr</th></tr>
+      <tr><td>4</td><td>1 2 3 4 4</td></tr>
+      <tr><td>3</td><td>1 2 3 3 4</td></tr>
+      <tr><td>2</td><td>1 2 2 3 4</td></tr>
+      <tr><td>1</td><td>1 1 2 3 4</td></tr>
+      <tr><td>השורה האחרונה</td><td class="chg">5 1 2 3 4</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- 21 ========== INSERT / DELETE ========== -->
+<section class="slide enrich">
+  <h2>בעיה 12: הוספת איבר ומחיקת איבר (מערך חדש) <span class="tag">העשרה</span></h2>
+  <p class="small">גודל המערך קבוע, ולכן בונים מערך בגודל חדש ומעתיקים אליו תוך הזזה.</p>
+  <div class="cols">
+    <pre class="code xs">
+static int[] Insert(int[] arr, int pos, int x)
+{
+    int[] res = new int[arr.Length + 1];
+    for (int i = 0; i &lt; pos; i++)
+        res[i] = arr[i];
+    res[pos] = x;
+    for (int i = pos; i &lt; arr.Length; i++)
+        res[i + 1] = arr[i];
+    return res;
+}
+    </pre>
+    <div>
+      <div class="small"><code class="i">Insert({10,20,30,40}, 2, 99)</code></div>
+      <div data-array="10,20,30,40" data-name="arr"></div>
+      <div data-array="10,20,99,30,40" data-name="res" data-hl="2" class="fragment"></div>
+      <div class="small fragment"><code class="i">Delete({10,20,30,40}, 1)</code> ← <code class="i">10 30 40</code> (מדלגים על התא 1 ומעתיקים את מה שאחריו לאינדקס הקודם).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== SECOND MAX ========== -->
+<section class="slide enrich">
+  <h2>בעיה 13: הערך השני בגודלו <span class="tag">חשיבה</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int SecondMax(int[] arr)
+{
+    int max = arr[0];
+    int second = int.MinValue;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; max)
+        {
+            second = max;
+            max = arr[i];
+        }
+        else if (arr[i] &gt; second &amp;&amp; arr[i] &lt; max)
+            second = arr[i];
+    }
+    return second;
+}
+    </pre>
+    <div>
+      <div class="small">עבור <code class="i">{3, 8, 6, 5, 10}</code>:</div>
+      <div data-array="3,8,6,5,10" data-name="arr"></div>
+      <table class="trace">
+        <tr><th>i</th><th>arr[i]</th><th>max</th><th>second</th></tr>
+        <tr><td>–</td><td>–</td><td>3</td><td>MinValue</td></tr>
+        <tr><td>1</td><td>8</td><td>8</td><td class="chg">3</td></tr>
+        <tr><td>2</td><td>6</td><td>8</td><td class="chg">6</td></tr>
+        <tr><td>3</td><td>5</td><td>8</td><td>6</td></tr>
+        <tr><td>4</td><td>10</td><td class="chg">10</td><td class="chg">8</td></tr>
+      </table>
+      <div class="small fragment">מקסימום חדש מוריד את הישן להיות «שני».</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22b ========== SECOND MAX DUPLICATES ========== -->
+<section class="slide enrich">
+  <h2>השני בגודלו: מה אם המקסימום חוזר? <code class="i">{5, 5}</code> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <table class="cmp">
+      <tr><th>המערך</th><th>הקוד הקודם</th></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{5, 5}</code></td><td class="ltr"><b><code class="i">-2147483648</code></b> (<code class="i">int.MinValue</code>)</td></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{3, 8, 8}</code></td><td class="ltr">3</td></tr>
+      <tr class="fragment"><td class="ltr"><code class="i">{3, 8, 6, 5, 10}</code></td><td class="ltr">8</td></tr>
+    </table>
+    <div>
+      <div class="callout warn fragment small"><b class="h">למה?</b><code class="i">arr[i] &lt; max</code> מתעלם מאיבר השווה למקסימום, ולכן אין «שני» ב־<code class="i">{5, 5}</code>.</div>
+      <div class="small fragment"><b>מחליטים</b> מהו «השני»: ערך <b>שונה</b> (הקוד הקודם) או «האיבר השני כולל כפילויות»:</div>
+    </div>
+  </div>
+  <pre class="code xs fragment">
+else if (arr[i] &gt; second)      // instead of: arr[i] &gt; second &amp;&amp; arr[i] &lt; max
+    second = arr[i];
+  </pre>
+  <div class="callout ok fragment small"><b class="h">עם התיקון</b><code class="i">{5, 5}</code> ← 5 , <code class="i">{3, 8, 8}</code> ← 8. קראו היטב: האם הכוונה לערך שונה?</div>
+</section>
+
+<!-- 22c ========== DISTINCT 1 ========== -->
+<section class="slide">
+  <h2>בעיה 14: הסרת כפילויות <span class="en">Distinct</span> <span class="tag">מתקדם</span></h2>
+  <p class="small">כתבו פעולה <code class="i">Distinct</code> שמקבלת מערך של מספרים שלמים ומחזירה מערך <b>חדש</b> שבו המספרים המקוריים <b>ללא כפילויות</b>. שמרו על המערך המקורי; אין חובה לסדר מסוים בתוצאה.</p>
+  <div data-array="-8,13,2,0,5,-8,2,10,0" data-name="arr"></div>
+  <p class="small fragment">הפלט הנדרש: <code class="i">{-8, 13, 2, 0, 5, 10}</code></p>
+  <div class="cols">
+    <ul class="small">
+      <li class="fragment">בונים מערך <b>עזר</b> <code class="i">temp</code> בגודל <code class="i">arr</code>, ומונה <code class="i">size</code> למספר התאים שבשימוש בו.</li>
+      <li class="fragment">עוברים על <code class="i">arr</code>: אם האיבר לא קיים ב־<code class="i">temp</code> מוסיפים אותו.</li>
+      <li class="fragment">בסוף בונים <code class="i">res</code> בגודל <code class="i">size</code> הנכון ומחזירים אותה.</li>
+    </ul>
+    <div>
+      <pre class="code xs fragment">
+static bool Contains(int[] arr, int size, int x)
+{
+    for (int i = 0; i &lt; size; i++)
+        if (arr[i] == x) return true;
+    return false;
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+<!-- 22d ========== DISTINCT 2 ========== -->
+<section class="slide">
+  <h2><span class="en">Distinct</span> עם מערך עזר: הקוד והמעקב <span class="tag">מתקדם</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xxs" data-walk="3-4|5-10|11-13" data-caps="מערך עזר ומונה|לכל איבר: אם הוא לא נמצא ב־size התאים הראשונים של temp מוסיפים אותו ומגדילים את size|מעתיקים את size התאים הראשונים למערך בגודל הנכון">
+static int[] Distinct(int[] arr)
+{
+    int[] temp = new int[arr.Length];
+    int size = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (!Contains(temp, size, arr[i]))
+        {
+            temp[size] = arr[i];
+            size++;
+        }
+    int[] res = new int[size];
+    for (int i = 0; i &lt; size; i++)
+        res[i] = temp[i];
+    return res;
+}
+    </pre>
+    <div>
+      <div data-array="-8,13,2,0,5,-8,2,10,0" data-name="arr" data-size="sm"></div>
+      <table class="trace xs">
+      <tr><th>i</th><th>arr[i]</th><th>קיים?</th><th>size</th><th>temp (החלק שבשימוש)</th></tr>
+      <tr><td>0</td><td>-8</td><td>false</td><td class="chg">1</td><td class="ltr">-8</td></tr>
+      <tr><td>1</td><td>13</td><td>false</td><td class="chg">2</td><td class="ltr">-8 13</td></tr>
+      <tr><td>2</td><td>2</td><td>false</td><td class="chg">3</td><td class="ltr">-8 13 2</td></tr>
+      <tr><td>3</td><td>0</td><td>false</td><td class="chg">4</td><td class="ltr">-8 13 2 0</td></tr>
+      <tr><td>4</td><td>5</td><td>false</td><td class="chg">5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>5</td><td>-8</td><td>true</td><td>5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>6</td><td>2</td><td>true</td><td>5</td><td class="ltr">-8 13 2 0 5</td></tr>
+      <tr><td>7</td><td>10</td><td>false</td><td class="chg">6</td><td class="ltr">-8 13 2 0 5 10</td></tr>
+      <tr><td>8</td><td>0</td><td>true</td><td>6</td><td class="ltr">-8 13 2 0 5 10</td></tr>
+      </table>
+      <div class="callout bad small fragment"><b class="h">למה <code class="i">size</code>?</b>ערך התאים שלא בשימוש הוא <code class="i">0</code>, ואם נחפש בהם יימחק <code class="i">0</code> מהפלט בטעות.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22e ========== DISTINCT 3 ========== -->
+<section class="slide">
+  <h2><span class="en">Distinct</span> בלי מערך עזר, וכמה צעדים? <span class="tag">מתקדם</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Count(int[] arr, int x, int pos)
+{   // appearances of x from index pos on
+    int c = 0;
+    for (int i = pos; i &lt; arr.Length; i++)
+        if (arr[i] == x) c++;
+    return c;
+}
+static int[] Distinct(int[] arr)
+{
+    int n = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (Count(arr, arr[i], i) == 1) n++;
+    int[] res = new int[n];
+    int k = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (Count(arr, arr[i], i) == 1)
+        { res[k] = arr[i]; k++; }
+    return res;
+}
+    </pre>
+    <div>
+      <p class="small">שומרים את האיבר <code class="i">arr[i]</code> רק אם הוא לא מופיע <b>אחרי</b> מקומו (כלומר זו ההופעה האחרונה שלו).</p>
+      <div class="out fragment">13 5 -8 2 10 0</div>
+      <p class="small fragment">הפלט נכון בסדר אחר (שומר את ההופעה האחרונה במקום הראשונה): אין חובה לסדר מסוים.</p>
+      <table class="cmp small fragment">
+        <tr><th>מספר האיברים n</th><th>10</th><th>100</th><th>1000</th></tr>
+        <tr><td>השוואות בשיטה 1 (כולם שונים)</td><td>45</td><td>4950</td><td>499500</td></tr>
+      </table>
+      <p class="small fragment">כש־<code class="i">n</code> גדל פי עשרה מספר הצעדים גדל בערך פי <b>100</b>: זמן הריצה «ריבועי» (<code class="i">n × n</code>). שתי השיטות כך.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 ========== EDGE CASES ========== -->
+<section class="slide enrich">
+  <h2>מקרי קצה: מה אם…? <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>מערך עם תא אחד</th><th>מערך ריק</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Sum</code></td><td>הערך היחיד שלו</td><td>0 (נכון)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">FindMax</code></td><td>האיבר עצמו (הלולאה לא רצה)</td><td>שגיאה: <code class="i">arr[0]</code> לא קיים (<code class="i">IndexOutOfRangeException</code>)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">IsSorted</code></td><td><code class="i">true</code></td><td><code class="i">true</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">AllEven</code></td><td>לפי הערך</td><td><code class="i">true</code> (אין מקרה שמפר את התנאי)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">ShiftLeft</code></td><td>ללא שינוי</td><td>שגיאה כמו <code class="i">FindMax</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">עצה</b>לפני שמגישים את הפתרון: נסו אותו על מערך בן תא אחד, ועל מערך שבו התשובה בתחילתו ובסופו.</div>
+</section>
+
+<!-- 24 ========== MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות באלגוריתמים על מערכים <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">int max = 0;</code></td><td>להתחיל מ־<code class="i">arr[0]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">sum / arr.Length</code> לממוצע</td><td><code class="i">(double)sum / arr.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">return -1</code> בתוך הלולאה</td><td>אחרי הלולאה. וגם <code class="i">return false</code> לחיפוש</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">arr[i+1]</code> עם <code class="i">i &lt; Length</code></td><td>הלולאה עד <code class="i">Length - 1</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">a[0]=a[1]; a[1]=a[0];</code></td><td>משתנה <code class="i">temp</code> להחלפה</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">foreach (int v in a) v = 0;</code></td><td><code class="i">CS1656</code>: לשינוי משתמשים ב־<code class="i">for</code> ו־<code class="i">a[i] = 0</code></td></tr>
+    <tr class="fragment"><td>שינוי המערך המקורי בזמן שהשאלה מבקשת מערך חדש</td><td>קראו את ההערות: «אל תשנו את המערך» פירושו: בנו מערך חדש</td></tr>
+  </table>
+</section>
+
+<!-- 25 ========== EXAM 1: TRACE ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">מעקב</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">עקבו אחר <code class="i">What(k)</code> בטבלה וכתבו מה היא מחזירה, ואז מהי מטרת הפעולה? <code class="i">k = {3, 5, 4, 4, 8, 9, 1}</code></p>
+  <div class="cols">
+    <div>
+    <div data-array="3,5,4,4,8,9,1" data-name="k" data-size="sm"></div>
+    <pre class="code xs">
+static int What(int[] arr)
+{
+    int c = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+    {
+        if (arr[i] &gt; arr[i - 1])
+            c++;
+    }
+    return c;
+}
+    </pre>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>i</th><th>k[i]</th><th>k[i-1]</th><th>c</th></tr>
+        <tr><td>1</td><td>5</td><td>3</td><td>1</td></tr>
+        <tr><td>2</td><td>4</td><td>5</td><td>1</td></tr>
+        <tr><td>3</td><td>4</td><td>4</td><td>1</td></tr>
+        <tr><td>4</td><td>8</td><td>4</td><td>2</td></tr>
+        <tr><td>5</td><td>9</td><td>8</td><td>3</td></tr>
+        <tr><td>6</td><td>1</td><td>9</td><td>3</td></tr>
+      </table>
+      <div class="small">מחזירה <b>3</b>: מספר הפעמים שבהן האיבר היה <b>גדול</b> מהאיבר שלפניו (העליות).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2025, שאלה 1</div>
+</section>
+
+<!-- 26 ========== EXAM 2: WRITE (new array) ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">כתיבה</span> מערך חדש <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מערך <code class="i">temps</code> מכיל טמפרטורות של ימים רצופים (גודלו לפחות 2). כתבו <code class="i">Diffs</code> שמחזירה מערך חדש קטן באיבר אחד, ובו ההפרש בין כל יום ליום שלפניו. אל תשנו את <code class="i">temps</code>.</p>
+  <div class="cols">
+    <div>
+      <div data-array="20,23,19,25,25" data-name="temps"></div>
+      <div data-array="3,-4,6,0" data-name="res" class="fragment"></div>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static int[] Diffs(int[] temps)
+{
+    int[] res = new int[temps.Length - 1];
+    for (int i = 0; i &lt; res.Length; i++)
+        res[i] = temps[i + 1] - temps[i];
+    return res;
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 2 (בניית מערך מתוך מערך)</div>
+</section>
+
+<!-- 27 ========== EXAM 3: WRITE bool with helper ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 3 <span class="tag">כתיבה</span> ספירה והחלטה <span class="lvl l3">קשה</span></h2>
+  <p class="small">ציוני התלמידים במערך <code class="i">marks</code>. כתבו <code class="i">MoreThanHalf(marks, limit)</code> שמחזירה <code class="i">true</code> אם יותר ממחצית הציונים <b>גדולים</b> מ־<code class="i">limit</code>, ואחרת <code class="i">false</code>.</p>
+  <div class="cols">
+    <div class="small">דוגמה <code class="i">limit = 70</code>:<br><code class="i">{80,55,90,60,75}</code> ← <code class="i">true</code> (3 מתוך 5)<br><code class="i">{80,55,90,60}</code> ← <code class="i">false</code> (2 מתוך 4 אינם יותר ממחצית)</div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static bool MoreThanHalf(int[] marks, int limit)
+{
+    int count = 0;
+    for (int i = 0; i &lt; marks.Length; i++)
+    {
+        if (marks[i] &gt; limit)
+            count++;
+    }
+    return count * 2 &gt; marks.Length;   // no division
+}
+      </pre>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 2 (הפעולה <span class="en">MostFined</span>)</div>
+</section>
+
+<!-- 28 ========== EXAM 4: MIRROR ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 4 <span class="tag">כתיבה</span> שני אינדקסים <span class="tag">העשרה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו <code class="i">IsMirror(arr)</code> שמחזירה <code class="i">true</code> אם המערך נקרא אותו דבר משני הצדדים (האיבר הראשון שווה לאחרון, השני שווה ללפני האחרון…).</p>
+  <div class="cols">
+    <div class="small">
+      <code class="i">{1,2,3,2,1}</code> ← <code class="i">true</code><br>
+      <code class="i">{1,2,3,4}</code> ← <code class="i">false</code><br>
+      <code class="i">{5}</code> ← <code class="i">true</code>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+static bool IsMirror(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length / 2; i++)
+    {
+        if (arr[i] != arr[arr.Length - 1 - i])
+            return false;
+    }
+    return true;
+}
+      </pre>
+    </details>
+  </div>
+</section>
+
+<!-- 29 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">מה מחזירה <code class="i">IndexOf(arr, 7)</code> אם 7 אינו במערך?</div>
+    <button class="opt ltr">0</button><button class="opt ltr">-1</button><button class="opt ltr">arr.Length</button><button class="opt ltr">IndexOutOfRangeException</button>
+    <div class="why callout ok">מחזירים <code class="i">-1</code> כי זה לא אינדקס חוקי. החזרת 0 תובן כ«נמצא בתא 0».</div>
+  </div>
+</section>
+
+<!-- 30 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>התבנית: <b>הכנה ← סריקה ← עדכון ← החזרה</b>. הסכום והספירה מתחילים מ־0, והמקסימום מתחיל מ־<code class="i">arr[0]</code>.</li>
+    <li>הממוצע: <code class="i">(double)sum / arr.Length</code>. אינדקס המקסימום: שומרים <code class="i">idx</code> ומשווים <code class="i">arr[i] &gt; arr[idx]</code>.</li>
+    <li>חיפוש לינארי: דגל, או <code class="i">return i</code> בתוך הלולאה ו־<code class="i">return -1</code> אחריה. «כולם» ← <code class="i">return false</code> בהפרה הראשונה.</li>
+    <li>ההיפוך באמצעות שני אינדקסים ו־<code class="i">temp</code>; ההזזה שומרת קודם את התא שיוצא, והכיוון לפי כיוון ההזזה.</li>
+    <li>מערך חדש: <code class="i">new int[...]</code> + לולאה + <code class="i">return</code>. תמיד נסו תא אחד ומקרי קצה.</li>
+  </ul>
+</section>
+
+<!-- 31 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">FindMin</code> ו־<code class="i">IndexOfMin</code>, ועקבו אחריהן על <code class="i">{6, 2, 9, 2, 7}</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">CountGreater(arr, x)</code> ו־<code class="i">AverageOfEven(arr)</code> (ממוצע האיברים הזוגיים בלבד; מה אם אין זוגי?).</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">LastIndexOf(arr, x)</code>: האינדקס האחרון שמופיע בו <code class="i">x</code> או <code class="i">-1</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">IsAscendingStrict</code> (קטן ממש) ו־<code class="i">IsConstant</code> (כל האיברים שווים).</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">ShiftRightBy(arr, k)</code> שמזיזה <code class="i">k</code> תאים בחזרה על <code class="i">ShiftRight</code></li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">int[] Evens(int[] arr)</code> שמחזירה מערך חדש שבו רק האיברים הזוגיים (רמז: ספרו אותם קודם).</li>
+    <li><span class="lvl l4">אתגר</span> (מתקדם) כתבו <code class="i">CountDistinct(arr)</code> (מספר הערכים השונים) ו־<code class="i">Common(a, b)</code> (הערכים המשותפים בלי כפילויות).</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">MaxJump(arr)</code>: ההפרש המוחלט הגדול ביותר בין שני איברים סמוכים (מערך של שני תאים לפחות).</li>
+  </ol>
+</section>
+
+<!-- HW SOL 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int FindMin(int[] arr)
+{
+    int m = arr[0];
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &lt; m) m = arr[i];
+    return m;
+}
+static int IndexOfMin(int[] arr)
+{
+    int idx = 0;
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] &lt; arr[idx]) idx = i;
+    return idx;
+}
+    </pre>
+    <pre class="code xxs">
+static int CountGreater(int[] arr, int x)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] &gt; x) c++;
+    return c;
+}
+static int LastIndexOf(int[] arr, int x)
+{
+    for (int i = arr.Length - 1; i &gt;= 0; i--)
+        if (arr[i] == x) return i;
+    return -1;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b>על <code class="i">{6,2,9,2,7}</code>: <code class="i">FindMin = 2</code>, <code class="i">IndexOfMin = 1</code> (הופעה ראשונה), <code class="i">CountGreater(a,5) = 3</code>, <code class="i">LastIndexOf(a,2) = 3.</code></div>
+</section>
+
+<!-- HW SOL 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static double AverageOfEven(int[] arr)
+{
+    int s = 0, c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) { s += arr[i]; c++; }
+    if (c == 0) return 0;   // no even elements
+    return (double)s / c;
+}
+    </pre>
+    <pre class="code xxs">
+static bool IsAscendingStrict(int[] arr)
+{
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+        if (arr[i] &gt;= arr[i + 1]) return false;
+    return true;
+}
+static bool IsConstant(int[] arr)
+{
+    for (int i = 1; i &lt; arr.Length; i++)
+        if (arr[i] != arr[0]) return false;
+    return true;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">AverageOfEven({6,2,9,2,7}) = 3.33</code>… ו־<code class="i">AverageOfEven({3,5}) = 0</code> (סיכמנו שמחזירים 0). <code class="i">IsAscendingStrict({1,2,2}) = False</code>, <code class="i">IsConstant({4,4,4}) = True.</code></div>
+</section>
+
+<!-- HW SOL 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static void ShiftRightBy(int[] arr, int k)
+{
+    for (int j = 0; j &lt; k; j++) ShiftRight(arr);
+}
+static int[] Evens(int[] arr)
+{
+    int c = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) c++;
+    int[] res = new int[c]; int p = 0;
+    for (int i = 0; i &lt; arr.Length; i++)
+        if (arr[i] % 2 == 0) { res[p] = arr[i]; p++; }
+    return res;
+}
+    </pre>
+    <pre class="code xxs">
+static int MaxJump(int[] arr)   // ★
+{
+    int best = 0;
+    for (int i = 0; i &lt; arr.Length - 1; i++)
+    {
+        int d = arr[i + 1] - arr[i];
+        if (d &lt; 0) d = -d;
+        if (d &gt; best) best = d;
+    }
+    return best;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">ShiftRightBy({1,2,3,4,5}, 2)</code> ← <code class="i">4 5 1 2 3</code> , <code class="i">Evens({3,8,6,5,10})</code> ← <code class="i">8 6 10</code> , <code class="i">MaxJump({4,10,3,5})</code> ← 7.</div>
+</section>
+
+<!-- HW SOL 4 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4) <span class="tag">מתקדם</span> <span class="lvl l4">אתגר</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int CountDistinct(int[] arr)
+{
+    int[] d = Distinct(arr);
+    return d.Length;
+}
+    </pre>
+    <pre class="code xxs">
+static int[] Common(int[] a, int[] b)
+{
+    int[] t = new int[a.Length];
+    int n = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        if (Contains(b, b.Length, a[i]) &amp;&amp; !Contains(t, n, a[i]))
+        { t[n] = a[i]; n++; }
+    int[] res = new int[n];
+    for (int i = 0; i &lt; n; i++)
+        res[i] = t[i];
+    return res;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות (נוסו)</b><code class="i">CountDistinct({4,4,4}) = 1</code>. <code class="i">Common({1,5,2,5,7,1}, {5,7,9,5,1})</code> ← <code class="i">1 5 7</code>. הרעיון: מוסיפים את <code class="i">a[i]</code> אם הוא נמצא ב־<code class="i">b</code> ולא הוספנו אותו קודם. (<code class="i">Contains</code> ו־<code class="i">Distinct</code> מהשקופיות הקודמות.)</div>
+</section>
+
+</body>
+</html>

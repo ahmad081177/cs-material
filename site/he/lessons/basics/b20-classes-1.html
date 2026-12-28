@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מחלקות I: עצמים ותכונות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="20">
+<meta name="lesson:id" content="B20">
+<meta name="lesson:unit" content="basics-7">
+<meta name="lesson:summary" content="מהם מחלקה ועצם? תכונות פרטיות, הכמסה, פעולות Get/Set, פעולות המחלקה, הפניות, null.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מחלקות I: עצמים ותכונות</h1>
+  <div class="sub">יוצרים טיפוסים חדשים של נתונים: <span class="en">class</span> ו־<span class="en">object</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B20</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>רוצים לשמור נתונים של 3 תלמידים: שם וציון</h2>
+  <p>עם מה שלמדנו עד עכשיו נצטרך שני מערכים מקבילים:</p>
+  <pre class="code sm">
+string[] names = { "Sara", "Omar", "Lina" };
+int[]    grades = { 90, 75, 62 };
+  </pre>
+  <p class="fragment">אחר כך נוסיף גיל, כיתה, דוא״ל... ויהיו 5 מערכים שצריך למיין יחד, וטעות במיון של אחד מהם תקלקל את כולם!</p>
+  <div class="callout fragment"><b class="h">הרעיון</b>למה לא ליצור טיפוס בשם <code class="i">Student</code> שאוסף את כל מה ששייך לתלמיד ב«קופסה» אחת? זה בדיוק מה ש<b>המחלקה</b> עושה.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">ההבדל בין <b>מחלקה</b> (התבנית) ל<b>עצם</b> (הדבר שנוצר ממנה), וציור העצם בזיכרון.</li>
+    <li class="fragment">כתיבת מחלקה עם תכונות <code class="i">private</code>, פעולות <code class="i">Get/Set</code> ופעולות שמשתמשות בתכונות.</li>
+    <li class="fragment">יצירת עצמים בעזרת <code class="i">new</code>, קריאה לפעולות שלהם, ומעקב אחר קוד שמשתמש בעצמים.</li>
+    <li class="fragment">הבנה ששני משתנים יכולים להצביע על אותו עצם, ומהי המשמעות של <code class="i">null</code>.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== CLASS VS OBJECT ========== -->
+<section class="slide">
+  <h2>המחלקה היא תבנית, והעצם הוא דבר ממשי</h2>
+  <div class="cols">
+    <div>
+      <div class="callout"><b class="h"><span class="term">מחלקה<span class="en">class</span></span> = תבנית</b>מתארת <b>מה אנחנו יודעים</b> על כל תלמיד: יש לו שם ויש לו ציון. אין בה נתונים של תלמיד מסוים.</div>
+      <div class="callout ok fragment"><b class="h"><span class="term">עצם<span class="en">object</span></span> = דבר שנוצר</b>תלמיד אמיתי עם שם וציון בפועל. קוראים לו גם <span class="term">מופע<span class="en">instance</span></span> של המחלקה. ממחלקה אחת יוצרים הרבה עצמים.</div>
+    </div>
+    <div>
+      <div class="viz" style="gap:14px;justify-content:center">
+        <div class="frame"><b>Student</b><br>name<br>grade</div>
+      </div>
+      <p class="muted small" style="text-align:center">התבנית (המחלקה)</p>
+      <div class="viz fragment" style="gap:14px;justify-content:center">
+        <div class="frame cur"><b>Student</b><br>name = "Sara"<br>grade = 90</div>
+        <div class="frame cur"><b>Student</b><br>name = "Omar"<br>grade = 75</div>
+      </div>
+      <p class="muted small fragment" style="text-align:center">שני עצמים מאותה מחלקה</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== CLASS DECLARATION ========== -->
+<section class="slide">
+  <h2>כתיבת מחלקה: תכונות פרטיות</h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|3|4|1-5"
+         data-caps="המילה class ושם המחלקה (מתחילים באות גדולה)|תכונה בשם x מטיפוס int|תכונה שנייה בשם y|המחלקה Point: כל עצם ממנה נושא x ו־y משלו">
+class Point
+{
+    private int x;
+    private int y;
+}
+    </pre>
+    </div>
+    <table class="cmp">
+      <tr><td class="ltr"><code class="i">private</code></td><td>פרטית: רק קוד המחלקה עצמה יכול לגשת אליה</td></tr>
+      <tr><td class="ltr"><code class="i">int</code></td><td>טיפוס התכונה</td></tr>
+      <tr><td class="ltr"><code class="i">x</code></td><td>שם התכונה (<span class="term">תכונה<span class="en">field</span></span>)</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">איפה כותבים אותה?</b>המחלקה <code class="i">Point</code> בבלוק <code class="i">class</code> נפרד <b>לצד</b> המחלקה <code class="i">Program</code> (ולא בתוכה).</div>
+</section>
+
+<!-- 7 ========== NEW ========== -->
+<section class="slide">
+  <h2>יצירת עצם: <span class="en">new</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="1|1|1"
+         data-caps="Point p: מגדירים משתנה p שמחזיק הפניה (reference) לעצם מטיפוס Point|new Point(): יוצר עצם חדש בזיכרון|סימן = מקשר את ההפניה p לעצם">
+Point p = new Point();
+    </pre>
+    <div class="callout fragment"><b class="h">שלושה שלבים בשורה אחת</b>טיפוס המשתנה ← העצם החדש ← הקישור ביניהם.</div>
+    </div>
+    <div>
+      <div class="viz fragment" style="gap:6px;align-items:center;justify-content:center">
+        <div class="box"><small>p</small>●</div>
+        <div class="larr">→</div>
+        <div class="frame cur"><b>Point</b><br>x = 0<br>y = 0</div>
+      </div>
+      <p class="small muted fragment" style="text-align:center">המשתנה <code class="i">p</code> אינו מכיל את העצם, אלא <b>חץ</b> שמצביע אליו.</p>
+      <div class="callout ok fragment small"><b class="h">ערכים התחלתיים (ניסינו)</b><code class="i">int</code> ו־<code class="i">double</code>: <code class="i">0</code><br><code class="i">bool</code>: <code class="i">false</code> &nbsp;&nbsp; <code class="i">string</code>: <code class="i">null</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ========== PRIVATE ERROR ========== -->
+<section class="slide enrich">
+  <h2>ניסינו לגשת לתכונה פרטית מתוך <span class="en">Main</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+class Point
+{
+    private int x;
+}
+class Program
+{
+    static void Main()
+    {
+        Point p = new Point();
+        p.x = 5;
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">error CS0122: 'Point.x' is inaccessible due to its protection level</div>
+      <div class="callout warn fragment"><b class="h">למה?</b>התכונה <code class="i">private</code> נעולה בפני כל קוד שמחוץ למחלקה. לכן אנחנו צריכים «דלת» רשמית כדי לטפל בה.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ========== ENCAPSULATION ========== -->
+<section class="slide">
+  <h2>הכמסה: למה הופכים תכונות לפרטיות?</h2>
+  <div class="callout"><b class="h"><span class="term">הכמסה<span class="en">Encapsulation</span></span></b>מחביאים את התכונות בתוך המחלקה, ומאפשרים לחוץ לטפל בהן <b>רק</b> דרך פעולות שאנחנו כותבים.</div>
+  <p class="fragment"><b>דוגמת הכספומט:</b> לא מכניסים יד לכספת, אלא לוחצים על כפתורים, והמכונה בודקת את הבקשה: «האם יש מספיק כסף בחשבון?».</p>
+  <ul>
+    <li class="fragment">מגנה על הערכים משינוי שגוי (ציון 500, יתרה שלילית...).</li>
+    <li class="fragment">אפשר לשנות את דרך האחסון בתוך המחלקה בלי לשבור את הקוד של אחרים.</li>
+    <li class="fragment">התוכנית קלה יותר להבנה: אנחנו יודעים שרק קוד המחלקה משנה את התכונה.</li>
+  </ul>
+</section>
+
+<!-- 11 ========== GET/SET ========== -->
+<section class="slide">
+  <h2>פעולות הקריאה והכתיבה: <span class="en">Get</span> ו־<span class="en">Set</span></h2>
+  <div class="cols wide-l">
+    <div>
+    <pre class="code" data-walk="3-4|5|6|6"
+         data-caps="התכונות פרטיות|פעולת קריאה: מחזירה את הערך של x. טיפוס ההחזרה שלה int והיא לא מקבלת כלום|פעולת כתיבה: לא מחזירה כלום (void) ומקבלת ערך חדש|this.x היא תכונת העצם, ו־x לבדה היא הפרמטר">
+class Point
+{
+    private int x;
+    private int y;
+    public int GetX() { return x; }
+    public void SetX(int x) { this.x = x; }
+}
+    </pre>
+    </div>
+    <div>
+      <div class="callout ok fragment"><b class="h">פעולה ציבורית <code class="i">public</code></b>כל קוד יכול לקרוא לה.</div>
+      <p class="small fragment">המינוח בבחינה: <code class="i">GetX</code> ו־<code class="i">SetX</code> (פעולות רגילות, ולא <code class="i">property</code>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== THIS ========== -->
+<section class="slide">
+  <h2><span class="en">this</span>: «העצם הזה»</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+public void SetX(int x)
+{
+    this.x = x;
+}
+      </pre>
+      <ul class="small">
+        <li class="fragment"><code class="i">this.x</code> ← תכונה של <b>העצם הזה</b>.</li>
+        <li class="fragment"><code class="i">x</code> לבדה ← הפרמטר (הקרוב ביותר).</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <div class="callout bad"><b class="h">טעות נפוצה</b>שכחו את <code class="i">this</code>:</div>
+      <pre class="code sm">
+public void SetX(int x)
+{
+    x = x;   // x = x !
+}
+      </pre>
+      <div class="out">p.SetX(7); GetX() ← 0</div>
+    </div>
+  </div>
+  <div class="callout warn fragment">שני ה־<code class="i">x</code> כאן הם הפרמטר, ולכן שום דבר לא מגיע לתכונה. (או שנקרא לפרמטר בשם אחר, למשל <code class="i">v</code>, ונכתוב <code class="i">x = v;</code>.)</div>
+</section>
+
+<!-- 13 ========== USING GET/SET: TRACE ========== -->
+<section class="slide">
+  <h2>השימוש ב־<span class="en">Main</span> וטבלת מעקב</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+Point p = new Point();
+p.SetX(3);
+p.SetY(4);
+Console.WriteLine(p.GetX() + " " + p.GetY());
+p.SetX(p.GetX() + 10);
+Console.WriteLine(p.GetX());
+    </pre>
+    <table class="trace">
+      <tr><th>השורה</th><th>x</th><th>y</th><th>מה יודפס</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+      <tr><td>2</td><td class="chg">3</td><td>0</td><td></td></tr>
+      <tr><td>3</td><td>3</td><td class="chg">4</td><td></td></tr>
+      <tr><td>4</td><td>3</td><td>4</td><td>3 4</td></tr>
+      <tr><td>5</td><td class="chg">13</td><td>4</td><td></td></tr>
+      <tr><td>6</td><td>13</td><td>4</td><td>13</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">הנקודה</b>כותבים את העצם, אחריו נקודה ואחריה הפעולה: <code class="i">p.SetX(3)</code>. כדי לשנות לפי הערך הישן קוראים בעזרת <code class="i">Get</code> וכותבים בעזרת <code class="i">Set</code> (שורה 5).</div>
+</section>
+
+<!-- 14 ========== FULL PROGRAM ========== -->
+<section class="slide">
+  <h2>תוכנית שלמה: מחלקה + <span class="en">Program</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+using System;
+class Point
+{
+    private int x;
+    public int GetX() { return x; }
+    public void SetX(int x) { this.x = x; }
+}
+class Program
+{
+    static void Main()
+    {
+        Point p = new Point();
+        p.SetX(3);
+        Console.WriteLine(p.GetX());
+    }
+}
+    </pre>
+    <div>
+      <div class="out fragment">3</div>
+      <div class="callout fragment"><b class="h">מבנה התוכנית</b>מחלקה (או יותר) שמתארת את העצמים, ואחריה <code class="i">Program</code> שבה <code class="i">Main</code> שיוצרת את העצמים ומשתמשת בהם. (קיצרנו את התכונה <code class="i">y</code> בגלל חוסר מקום.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ========== METHODS USING FIELDS ========== -->
+<section class="slide">
+  <h2>פעולות שמשתמשות בתכונות: <span class="en">Area()</span></h2>
+  <div class="cols wide-l">
+    <div>
+      <pre class="code xs">
+class Rectangle
+{
+    private int width;
+    private int height;
+    // Get/Set ...
+    public int Area()
+    {
+        return width * height;
+    }
+    public int Perimeter()
+    {
+        return 2 * (width + height);
+    }
+}
+      </pre>
+    </div>
+    <div>
+      <pre class="code xs fragment">
+Rectangle r = new Rectangle();
+r.SetWidth(5);
+r.SetHeight(3);
+Console.WriteLine(r.Area());
+Console.WriteLine(r.Perimeter());
+      </pre>
+      <div class="out fragment">15
+16</div>
+    </div>
+  </div>
+  <p class="small fragment">הפעולה קוראת את <code class="i">width</code> ו־<code class="i">height</code> ישירות, כי היא <b>בתוך</b> המחלקה: אין צורך ב־<code class="i">Get</code>, ואין פרמטרים.</p>
+</section>
+
+<!-- 16 ========== RECT TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר עצם: איך התכונות שלו משתנות?</h2>
+  <div class="cols wide-l">
+    <pre class="code sm lnum">
+Rectangle r = new Rectangle();
+r.SetWidth(5);
+Console.WriteLine(r.Area());
+r.SetHeight(3);
+Console.WriteLine(r.Area());
+r.SetWidth(10);
+Console.WriteLine(r.Area());
+    </pre>
+    <table class="trace">
+      <tr><th>השורה</th><th>width</th><th>height</th><th>מה יודפס</th></tr>
+      <tr><td>1</td><td class="chg">0</td><td class="chg">0</td><td></td></tr>
+      <tr><td>2</td><td class="chg">5</td><td>0</td><td></td></tr>
+      <tr><td>3</td><td>5</td><td>0</td><td>0</td></tr>
+      <tr><td>4</td><td>5</td><td class="chg">3</td><td></td></tr>
+      <tr><td>5</td><td>5</td><td>3</td><td>15</td></tr>
+      <tr><td>6</td><td class="chg">10</td><td>3</td><td></td></tr>
+      <tr><td>7</td><td>10</td><td>3</td><td>30</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">שורה 3: השטח 0 כי הגובה עדיין 0 (ערכו ההתחלתי).</p>
+</section>
+
+<!-- 18 ========== BANK ACCOUNT ========== -->
+<section class="slide enrich">
+  <h2>דוגמה: חשבון בנק <span class="en">BankAccount</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class BankAccount
+{
+    private int balance;
+    public int GetBalance() { return balance; }
+    public void Deposit(int amount)
+    {
+        balance = balance + amount;
+    }
+    public bool Withdraw(int amount)
+    {
+        if (amount &gt; balance) return false;
+        balance = balance - amount;
+        return true;
+    }
+}
+    </pre>
+    <div>
+      <p class="small">אין <code class="i">SetBalance</code> בכוונה: אנחנו לא רוצים שמישהו ישנה את היתרה כרצונו.</p>
+      <table class="trace">
+        <tr><th>השורה ב־Main</th><th>balance</th><th>מה יודפס</th></tr>
+        <tr><td class="ltr"><code class="i">Deposit(100)</code></td><td class="chg">100</td><td></td></tr>
+        <tr><td class="ltr"><code class="i">Withdraw(30)</code></td><td class="chg">70</td><td>True</td></tr>
+        <tr><td class="ltr"><code class="i">Withdraw(500)</code></td><td>70</td><td>False</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 19 ========== STUDENT ========== -->
+<section class="slide">
+  <h2>דוגמה: תלמיד <span class="en">Student</span> ופעולה <span class="en">IsPassing</span></h2>
+  <div class="cols wide-r">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    // GetName, SetName, GetGrade, SetGrade ...
+    public bool IsPassing()
+    {
+        return grade &gt;= 55;
+    }
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student();
+Console.WriteLine(s.GetName() + "|" + s.GetGrade() + "|" + s.IsPassing());
+s.SetName("Sara");
+s.SetGrade(80);
+Console.WriteLine(s.GetName() + " " + s.IsPassing());
+      </pre>
+      <div class="out fragment">|0|False
+Sara True</div>
+    </div>
+  </div>
+  <p class="small fragment">לפני כל <code class="i">Set</code> השם <code class="i">null</code> (נראה כרווח בהדפסה) והציון 0. פעולה בוליאנית כמו <code class="i">IsPassing</code> מחזירה <code class="i">bool</code> ישירות מביטוי.</p>
+</section>
+
+<!-- 19b PRINT CONVENTION -->
+<section class="slide">
+  <h2>המוסכמה שלנו: פעולת <span class="en">Print()</span> ופעולת <span class="en">SetGrade</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+class Student
+{
+    private string name;
+    private int grade;
+    public void SetName(string name) { this.name = name; }
+    public void SetGrade(int grade) { this.grade = grade; }
+    public void Print()
+    {
+        Console.WriteLine(name + ": " + grade);
+    }
+}
+</pre>
+    <div>
+      <pre class="code xs fragment">
+Student s = new Student();
+s.SetName("Sara");
+s.SetGrade(80);
+s.Print();
+</pre>
+      <div class="out fragment">Sara: 80</div>
+    </div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">SetGrade</code> היא פעולת כתיבה רגילה: <code class="i">void</code> מקבלת ערך חדש ושמה אותו בתכונה. (בשיעור הבא נוסיף בדיקת ערך בתוך <code class="i">Set</code>.)</li>
+    <li class="fragment"><code class="i">Print()</code> היא פעולת <code class="i">void</code> בלי פרמטרים שמדפיסה בעצמה את מצב העצם. נשתמש בה בשיעור B22 כדי להדפיס עצמים של מערך: <code class="i">arr[i].Print()</code>.</li>
+  </ul>
+</section>
+
+<!-- 20 ========== MANY OBJECTS ========== -->
+<section class="slide">
+  <h2>לכל עצם יש תכונות משלו</h2>
+  <div class="cols">
+    <pre class="code sm">
+Point a = new Point();
+Point b = new Point();
+a.SetX(1);
+a.SetY(2);
+b.SetX(10);
+b.SetY(20);
+    </pre>
+    <div class="viz fragment" style="flex-direction:column;gap:14px;align-items:flex-start">
+      <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>a</small>●</div><div class="larr">→</div><div class="frame cur"><b>Point</b> x = 1, y = 2</div></div>
+      <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>b</small>●</div><div class="larr">→</div><div class="frame cur"><b>Point</b> x = 10, y = 20</div></div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">אותה פעולה, עצמים שונים</b><code class="i">a.GetX()</code> מחזירה 1 ו־<code class="i">b.GetX()</code> מחזירה 10. הפעולה פועלת על העצם שקראו לה עליו.</div>
+</section>
+
+<!-- 21 ========== ALIASING ========== -->
+<section class="slide">
+  <h2>שתי הפניות לעצם אחד (<span class="en">Aliasing</span>)</h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm" data-walk="1-2|3|4|5"
+           data-caps="a הפניה לעצם x = 1|q = a מעתיקה רק את ההפניה: אין עצם חדש|q.SetX(9) משנה את העצם ששניהם מצביעים אליו|a.GetX() מחזירה גם היא 9">
+Point a = new Point();
+a.SetX(1);
+Point q = a;
+q.SetX(9);
+Console.WriteLine(a.GetX());
+      </pre>
+      <div class="out fragment">9</div>
+    </div>
+    <div class="viz fragment" style="gap:8px;align-items:center;justify-content:flex-start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>a</small>●</div><div class="larr">↘</div></div>
+        <div class="viz" style="gap:6px;align-items:center"><div class="box"><small>q</small>●</div><div class="larr">↗</div></div>
+      </div>
+      <div class="frame cur"><b>Point</b><br>x = 9<br>y = 0</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">השמה בין שני עצמים אינה מעתיקה את העצם</b>אלא מעתיקה רק את החץ. (העתקת עצם אמיתי דורשת «פעולה בונה מעתיקה» בשיעור הבא.)</div>
+</section>
+
+<!-- 22 ========== EQUALITY OF REFERENCES ========== -->
+<section class="slide enrich">
+  <h2><code class="i">==</code> בין שני עצמים: האם זה אותו עצם? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Point a = new Point();
+Point q = a;
+Point c1 = new Point();
+Point c2 = new Point();
+Console.WriteLine(a == q);
+Console.WriteLine(c1 == c2);
+    </pre>
+    <div class="out fragment">True
+False</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מה <code class="i">==</code> משווה?</b>משווה בין <b>שני החיצים</b>: האם הם מצביעים על עצם אחד? שני עצמים נפרדים עם אותן תכונות: <code class="i">False</code>. כדי להשוות תכונות כותבים פעולה בעצמנו (בשיעור הבא).</div>
+</section>
+
+<!-- 23 ========== OBJECT TO METHOD ========== -->
+<section class="slide enrich">
+  <h2>עצם כפרמטר בפעולה: המקור משתנה <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+static void Move5(Point pt)
+{
+    pt.SetX(pt.GetX() + 5);
+}
+// in Main:
+Point p = new Point();
+p.SetX(4);
+Move5(p);
+Console.WriteLine(p.GetX());
+    </pre>
+    <div>
+      <div class="out fragment">9</div>
+      <div class="callout fragment"><b class="h">למה <code class="i">p</code> השתנה?</b><b>ההפניה</b> מועתקת אל <code class="i">pt</code>, ולכן שניהם מצביעים על אותו עצם. בניגוד ל־<code class="i">int</code> שערכו מועתק.</div>
+    </div>
+  </div>
+  <p class="small fragment">הפעולה החיצונית <code class="i">static</code> משתמשת ב־<code class="i">Get</code> וב־<code class="i">Set</code>, כי היא מחוץ למחלקה ואינה רואה את התכונות הפרטיות.</p>
+</section>
+
+<!-- 24 ========== RETURN OBJECT ========== -->
+<section class="slide enrich">
+  <h2>פעולה שמחזירה עצם <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code xs">
+static Rectangle Bigger(Rectangle a, Rectangle b)
+{
+    if (a.Area() &gt;= b.Area())
+        return a;
+    return b;
+}
+// in Main:
+Rectangle r1 = new Rectangle();
+r1.SetWidth(5); r1.SetHeight(3);
+Rectangle r2 = new Rectangle();
+r2.SetWidth(2); r2.SetHeight(9);
+Rectangle big = Bigger(r1, r2);
+Console.WriteLine(big.GetWidth() + "x" + big.GetHeight());
+    </pre>
+    <div>
+      <div class="out fragment">2x9</div>
+      <div class="callout ok fragment"><b class="h">טיפוס ההחזרה</b>הטיפוס כאן <code class="i">Rectangle</code>. מחזירים <b>הפניה</b> לאחד משני העצמים הקיימים, ולא עצם חדש. (השטחים שלהם 15 ו־18.)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 ========== NULL ========== -->
+<section class="slide enrich">
+  <h2><code class="i">null</code> והשגיאה <span class="en">NullReferenceException</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+Point p = null;
+Console.WriteLine("before");
+Console.WriteLine(p.GetX());
+      </pre>
+      <div class="viz" style="gap:6px;align-items:center;justify-content:flex-start">
+        <div class="box"><small>p</small>●</div><div class="larr">→</div><span class="lnull">null</span>
+      </div>
+    </div>
+    <div>
+      <div class="out fragment">before
+Unhandled exception.
+System.NullReferenceException:
+Object reference not set to
+an instance of an object.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">המשמעות</b><code class="i">null</code> = ההפניה לא מצביעה על עצם. קריאה לפעולה עליה היא שגיאה ב<b>זמן ריצה</b>. הפתרון: צרו את העצם בעזרת <code class="i">new</code> לפני השימוש בו, או בדקו <code class="i">if (p != null)</code>.</div>
+</section>
+
+<!-- 26 ========== INSTANCE VS STATIC ========== -->
+<section class="slide enrich">
+  <h2>פעולות העצם אינן <span class="en">static</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Point p = new Point();
+Console.WriteLine(GetX());
+      </pre>
+      <div class="out fragment small">error CS0103: The name 'GetX' does not exist in the current context</div>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+Point.SetX(7);
+      </pre>
+      <div class="out small">error CS0120: An object reference is required for the non-static field, method, or property 'Point.SetX(int)'</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b>פעולות המחלקה (<code class="i">GetX</code>, <code class="i">Area</code>...) <b>שייכות לעצם</b>: לא כותבים <code class="i">static</code> לפניהן, וקוראים להן על עצם <code class="i">p.GetX()</code>. לעומת זאת <code class="i">Main</code> ו־<code class="i">Move5</code> הן פעולות <code class="i">static</code> שאינן שייכות לעצם.</div>
+</section>
+
+<!-- 27 ========== TOSTRING ========== -->
+<section class="slide">
+  <h2><code class="i">ToString</code>: איך מדפיסים עצם? <span class="tag">מתקדם</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+Point p = new Point();
+p.SetX(3);
+p.SetY(4);
+Console.WriteLine(p);
+      </pre>
+      <div class="out fragment">Point</div>
+      <p class="small fragment">בלי תוספת מודפס רק שם המחלקה.</p>
+    </div>
+    <div class="fragment">
+      <pre class="code xs">
+// inside class Point
+public override string ToString()
+{
+    return "(" + x + "," + y + ")";
+}
+      </pre>
+      <div class="out fragment">(3,4)</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הערה</b>המילה <code class="i">override</code> פירושה «מחליפים את ההתנהגות המוכנה». בעת <code class="i">WriteLine(p)</code> או <code class="i">"P=" + p</code> נקראת <code class="i">ToString()</code> אוטומטית. בבחינות קודמות מופיעה פעולה כזו כבר מוכנה, ומספיק להבין שהיא «מחזירה טקסט שמתאר את העצם».</div>
+</section>
+
+<!-- 28 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות במחלקות</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>התוצאה</th><th>הנכון</th></tr>
+    <tr class="fragment"><td>שכחו <code class="i">new</code></td><td><code class="i">null</code> ← חריגה</td><td><code class="i">Point p = new Point();</code></td></tr>
+    <tr class="fragment"><td>גישה לתכונה פרטית <code class="i">p.x</code></td><td>שגיאת הידור CS0122</td><td><code class="i">p.GetX()</code></td></tr>
+    <tr class="fragment"><td><code class="i">x = x;</code> ב־<code class="i">Set</code></td><td>שום דבר לא משתנה</td><td><code class="i">this.x = x;</code></td></tr>
+    <tr class="fragment"><td>חשבו ש־<code class="i">q = a</code> מעתיק את העצם</td><td>עצם אחד עם שני שמות</td><td>השיעור הבא</td></tr>
+    <tr class="fragment"><td>קריאה בלי עצם <code class="i">GetX()</code></td><td>שגיאת הידור</td><td><code class="i">p.GetX()</code></td></tr>
+  </table>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 1 <span class="tag">כתיבת פעולות</span> <span class="lvl l1">קל</span></h2>
+  <p class="small">נתונה המחלקה <code class="i">Product</code> עם התכונות <code class="i">price</code> (<code class="i">double</code>) ו־<code class="i">quantity</code> (<code class="i">int</code>), וקיימות פעולות <code class="i">Get/Set</code> עבורן. כתבו בתוך המחלקה: א) <code class="i">Total()</code> שמחזירה <code class="i">price * quantity</code>. ב) <code class="i">IsBulk()</code> שמחזירה <code class="i">true</code> אם הכמות היא 10 או יותר. ג) <code class="i">Restock(int n)</code> שמוסיפה n יחידות לכמות.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+public double Total()
+{
+    return price * quantity;
+}
+public bool IsBulk()
+{
+    return quantity &gt;= 10;
+}
+    </pre>
+    <pre class="code xs">
+public void Restock(int n)
+{
+    quantity = quantity + n;
+}
+// test: price 2.5, quantity 8
+// Total = 20,  IsBulk = False
+// Restock(4): quantity 12, Total = 30, IsBulk = True
+    </pre></div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 4 (מחלקה ופעולות בתוכה).</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 2 <span class="tag">מעקב אחר עצמים</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">מה יודפס? ציירו את העצמים וההפניות.</p>
+  <div class="cols">
+    <pre class="code xs">
+Rectangle r1 = new Rectangle();
+r1.SetWidth(4);
+r1.SetHeight(2);
+Rectangle r2 = r1;
+r2.SetWidth(10);
+Rectangle r3 = new Rectangle();
+r3.SetWidth(r1.GetWidth());
+r3.SetHeight(r1.GetHeight());
+r3.SetHeight(7);
+Console.WriteLine(r1.Area() + " "
+    + r2.Area() + " " + r3.Area());
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">• <code class="i">r2 = r1</code>: עצם אחד, ולכן שינוי הרוחב ל־10 נראה בשניהם: 10×2 = <b>20</b>.</p>
+      <p class="small">• <code class="i">r3</code> עצם חדש שהעתקנו אליו 10 ו־2 ואז שינינו את גובהו ל־7: 10×7 = <b>70</b>, ו־<code class="i">r1</code> לא הושפע.</p>
+      <div class="out">20 20 70</div>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה 3 <span class="tag">כתיבת מחלקה</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו מחלקה <code class="i">Temperature</code> עם תכונה פרטית <code class="i">celsius</code> (<code class="i">double</code>) ועם <code class="i">Get/Set</code>, פעולה <code class="i">ToFahrenheit()</code> שמחזירה <code class="i">celsius * 9 / 5 + 32</code>, ופעולה <code class="i">IsFreezing()</code> שמחזירה <code class="i">true</code> אם הדרגה היא 0 או פחות.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+class Temperature
+{
+    private double celsius;
+    public double GetCelsius()
+    {
+        return celsius;
+    }
+    public void SetCelsius(double celsius)
+    {
+        this.celsius = celsius;
+    }
+    ...
+    </pre>
+    <pre class="code xs">
+    public double ToFahrenheit()
+    {
+        return celsius * 9 / 5 + 32;
+    }
+    public bool IsFreezing()
+    {
+        return celsius &lt;= 0;
+    }
+}
+// 100 → 212 False ;  -5 → 23 True
+    </pre></div>
+  </details>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה 4 <span class="tag">העשרה</span><span class="tag">פעולה שמקבלת עצם אחר</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">במחלקה <code class="i">Rectangle</code> כתבו פעולה <code class="i">SameArea(Rectangle other)</code> שמחזירה <code class="i">true</code> אם שטח המלבן שווה לשטח של <code class="i">other</code>. אחר כך כתבו פעולה חיצונית <code class="i">static bool IsSquare(Rectangle r)</code>.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols"><pre class="code xs">
+// inside class Rectangle
+public bool SameArea(Rectangle other)
+{
+    return Area() == other.Area();
+}
+// a: 6x2, b: 3x4  ← a.SameArea(b) = True
+    </pre>
+    <pre class="code xs">
+// outside the class (in Program)
+static bool IsSquare(Rectangle r)
+{
+    return r.GetWidth() == r.GetHeight();
+}
+    </pre></div>
+    <div class="tiny muted">בתוך המחלקה אפשר גם לכתוב <code class="i">other.width</code> ישירות (פרטי שייך למחלקה ולא לעצם), אבל מחוצה לה חייבים <code class="i">Get</code>.</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 5 (פעולה פנימית שמשווה לעצם אחר).</div>
+</section>
+
+<!-- 33 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">אחרי <code class="i ltr">Point a = new Point(); Point b = a; b.SetX(5);</code> מה מחזירה <code class="i">a.GetX()</code> ?</div>
+    <button class="opt">0</button><button class="opt">5</button><button class="opt">שגיאת הידור</button><button class="opt">NullReferenceException</button>
+    <div class="why callout ok">שני המשתנים מצביעים על עצם אחד, ולכן שינוי העצם דרך <code class="i">b</code> נראה דרך <code class="i">a</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>המחלקה</b> היא תבנית (תכונות + פעולות), ו<b>העצם</b> הוא דבר שנוצר בעזרת <code class="i">new</code>. המשתנה מחזיק <b>הפניה</b> (חץ) לעצם.</li>
+    <li><b>הכמסה</b>: התכונות <code class="i">private</code>, והטיפול בהן דרך פעולות <code class="i">public</code>: <code class="i">GetX()</code> ו־<code class="i">SetX(int x)</code>.</li>
+    <li>הפעולות בתוך המחלקה קוראות את התכונות ישירות, וקוראים להן על עצם: <code class="i">p.Area()</code> (בלי <code class="i">static</code>).</li>
+    <li><code class="i">q = a</code> לא מעתיק את העצם, ו־<code class="i">==</code> משווה בין שתי ההפניות. ועצם שהוא פרמטר משתנה במקורו.</li>
+    <li><code class="i">null</code> = אין עצם: קריאה לפעולה עליו זורקת <code class="i">NullReferenceException</code>.</li>
+  </ul>
+</section>
+
+<!-- 35 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol class="small">
+    <li><span class="lvl l1">קל</span> כתבו מחלקה <code class="i">Circle</code> עם תכונה <code class="i">radius</code> עם <code class="i">Get/Set</code> ופעולה <code class="i">Area()</code> (השתמשו ב־<code class="i">Math.PI</code>).</li>
+    <li><span class="lvl l1">קל</span> כתבו מחלקה <code class="i">Counter</code> עם תכונה <code class="i">count</code> ופעולות <code class="i">Increment()</code> ו־<code class="i">Reset()</code> ו־<code class="i">GetCount()</code>, ועקבו אחר 5 קריאות.</li>
+    <li><span class="lvl l2">בינוני</span> ב־<code class="i">BankAccount</code> הוסיפו פעולה <code class="i">AddInterest(int percent)</code> שמוסיפה אחוז מסוים מהיתרה.</li>
+    <li><span class="lvl l2">בינוני</span> ציירו את העצמים וההפניות בשאלת בחינה 2 אחרי שינוי שורה <code class="i">Rectangle r2 = r1;</code> ל־<code class="i">new Rectangle()</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו מחלקה <code class="i">Student</code> עם התכונות <code class="i">name</code> ו־<code class="i">grade</code>, ופעולה חיצונית <code class="i">Better(Student a, Student b)</code> שמחזירה את התלמיד עם הציון הגבוה ביותר.</li>
+    <li><span class="lvl l3">קשה</span> כתבו מחלקה <code class="i">Time</code> עם תכונות השעה והדקה, ופעולה <code class="i">AddMinutes(int m)</code> שמכוונת את השעה והדקה אחרי ההוספה.</li>
+  </ol>
+  <p class="tiny muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 36 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) עד (3)</h2>
+  <div class="cols">
+    <pre class="code xxs">
+class Circle
+{
+    private double radius;
+    public double GetRadius() { return radius; }
+    public void SetRadius(double radius)
+    {
+        this.radius = radius;
+    }
+    public double Area()
+    {
+        return Math.PI * radius * radius;
+    }
+}
+class Counter
+{
+    private int count;
+    public void Increment() { count++; }
+    public void Reset() { count = 0; }
+    public int GetCount() { return count; }
+}
+</pre>
+    <div>
+      <pre class="code xxs">
+// inside BankAccount
+public void AddInterest(int percent)
+{
+    balance = balance + balance * percent / 100;
+}
+</pre>
+      <p class="small">רדיוס 2: <code class="i">Area()</code> = <span class="en">12.566370614359172</span>.</p>
+      <p class="small"><code class="i">Counter</code>: שלוש <code class="i">Increment()</code>, ואז <code class="i">GetCount()</code> = <b class="en">3</b>; אחרי <code class="i">Reset()</code> ועוד אחת = <b class="en">1</b>.</p>
+      <p class="small">יתרה 100, משיכה 30 (70), ואז <code class="i">AddInterest(10)</code> ← <b class="en">77</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 37 HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4) עד (★)</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><b>(4)</b> <span class="lvl l2">בינוני</span> עם <code class="i">r2 = new Rectangle()</code> הופך <code class="i">r2</code> לעצם עצמאי. <code class="i">r1</code> נשאר 4×2 (שטחו 8), ו־<code class="i">r2</code> הוא 10×0 (שטחו 0), ו־<code class="i">r3</code> מקבל רוחב 4 ואז גובה 7 (שטחו 28).</p>
+      <div class="out">8 0 28</div>
+      <pre class="code xxs">
+// (5)
+static Student Better(Student a, Student b)
+{
+    if (a.GetGrade() &gt;= b.GetGrade())
+        return a;
+    return b;
+}
+</pre>
+    </div>
+    <div>
+      <pre class="code xxs">
+// (★) inside class Time
+public void AddMinutes(int m)
+{
+    int total = hour * 60 + minute + m;
+    hour = total / 60 % 24;
+    minute = total % 60;
+}
+</pre>
+      <p class="small">ניסוי: <span class="en">10:45</span> + 30 דקות ← <span class="en">11:15</span>, ואז הוספת 14 שעות ← <span class="en">1:15</span>.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

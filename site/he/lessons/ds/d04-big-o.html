@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מבוא ליעילות: סיבוכיות זמן ריצה (Big-O)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="ds">
+<meta name="lesson:order" content="4">
+<meta name="lesson:id" content="D04">
+<meta name="lesson:unit" content="ds-2">
+<meta name="lesson:summary" content="איך מודדים את מהירות האלגוריתם בלי שעון? ספירת צעדים, הסדרים O(1) ו־O(log n) ו־O(n) ו־O(n²), המקרה הטוב והגרוע ביותר, סיבוכיות בלולאות מקוננות וברקורסיה, ושאלות «מהי סיבוכיות זמן הריצה של הפעולה?» בבחינה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מבוא ליעילות</h1>
+  <div class="sub">סיבוכיות זמן ריצה <span class="en">Big-O</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899271</span><span class="pill">שיעור D04</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>ספר טלפונים עם מיליון שמות</h2>
+  <p>אתם רוצים למצוא את השם «סלמה». יש לכם שתי דרכים:</p>
+  <div class="cols">
+    <div class="callout"><b class="h">דרך 1: מהדף הראשון</b>בודקים את השמות אחד אחרי השני עד שמוצאים את סלמה. במקרה הגרוע: <b>1,000,000</b> בדיקות.</div>
+    <div class="callout ok fragment"><b class="h">דרך 2: פותחים באמצע</b>השמות מסודרים, ולכן אחרי כל בדיקה מוותרים על חצי מהספר. במקרה הגרוע: רק <b>20</b> בדיקות!</div>
+  </div>
+  <p class="fragment">שתי הדרכים נותנות את התשובה הנכונה. ההבדל הוא ב<b>יעילות</b>. בשיעור הזה נלמד איך מודדים אותה ומדברים עליה בשפה מדויקת.</p>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">הסבר למה מודדים יעילות במספר צעדים ולא בשניות, ומה פירוש גודל הקלט <code class="i">n</code>.</li>
+    <li class="fragment">ספירת מספר הביצועים של גוף לולאה (פשוטה, מקוננת, מחלקת ב־2) והמרתם לסדר גודל.</li>
+    <li class="fragment">הבחנה בין <code class="i">O(1)</code> ל־<code class="i">O(log n)</code> ול־<code class="i">O(n)</code> ול־<code class="i">O(n²)</code>.</li>
+    <li class="fragment">הבחנה בין המקרה הטוב ביותר למקרה הגרוע ביותר (חיפוש לינארי וחיפוש בינארי).</li>
+    <li class="fragment">מענה על השאלה «מהי סיבוכיות זמן הריצה של הפעולה? נמקו» כפי שהיא נשאלת בבחינה.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== SECTION 1 ========== -->
+<section class="slide section">
+  <div class="num">1</div>
+  <h2>איך מודדים יעילות?</h2>
+</section>
+
+<!-- 5 ========== NOT SECONDS ========== -->
+<section class="slide enrich">
+  <h2>למה לא מודדים בשניות? <span class="tag">העשרה</span></h2>
+  <ul>
+    <li class="fragment">מחשב ישן איטי ממחשב חדש, ואותה תוכנית נותנת זמן שונה בכל מכשיר.</li>
+    <li class="fragment">הזמן משתנה לפי מה שהמכשיר עושה באותו רגע.</li>
+    <li class="fragment">אנחנו רוצים מדד <b>שאינו תלוי במכשיר</b>, אלא באלגוריתם עצמו.</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>סופרים את <b>מספר הצעדים הבסיסיים</b> (פעולה חשבונית, השוואה, השמה, קריאת תא) כפונקציה של <b>גודל הקלט</b> <code class="i">n</code>: מספר איברי המערך, מספר איברי המחסנית, או ערך המספר.</div>
+  <div class="callout fragment"><b class="h">מינוח</b>נקרא «<b>סיבוכיות זמן ריצה</b>» (כמו בבחינה) (<span class="en">Time Complexity</span>) לאופן שבו מספר הצעדים <b>גדל</b> כש־<code class="i">n</code> גדל.</div>
+</section>
+
+<!-- 6 ========== COUNT LOOP BODY ========== -->
+<section class="slide">
+  <h2>הדוגמה הפשוטה ביותר: כמה פעמים מתבצע גוף הלולאה?</h2>
+  <div class="cols wide-r">
+    <pre class="code sm lnum">
+static int Count(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+    {
+        c++;
+    }
+    return c;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>i &lt; 4</th><th>c</th></tr>
+      <tr><td>0</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>1</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">4</td></tr>
+      <tr><td>4</td><td>false</td><td>4</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment">עבור הקלט <code class="i">n = 4</code> הגוף מתבצע <b>4</b> פעמים. ובאופן כללי <b><code class="i">n</code> פעמים</b>. מספר הצעדים פרופורציוני ל־<code class="i">n</code>.</div>
+</section>
+
+<!-- 7 ========== GROWTH TABLE F1 ========== -->
+<section class="slide enrich">
+  <h2>מריצים וסופרים: המספר גדל עם <span class="en">n</span> <span class="tag">העשרה</span></h2>
+  <p class="small">הרצנו את <code class="i">Count(n)</code> עם כמה ערכים, וזה מספר הפעמים שהגוף התבצע:</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr class="fragment"><td>מספר הפעמים</td><td class="ltr">4</td><td class="ltr">8</td><td class="ltr">16</td><td class="ltr">100</td><td class="ltr">1000</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">התצפית</b>אם מכפילים את <code class="i">n</code> המספר מוכפל. זו צמיחה <b>לינארית</b> שאותה כותבים <code class="i">O(n)</code> וקוראים «סדר <code class="i">n</code>».</div>
+  <div class="callout warn fragment"><b class="h">המספר המדויק לא מעניין אותנו</b>מעניינת אותנו <b>צורת הצמיחה</b>: מה קורה למספר כש־<code class="i">n</code> גדל מאוד.</div>
+</section>
+
+<!-- 8 ========== DROP CONSTANTS ========== -->
+<section class="slide">
+  <h2>מתעלמים מקבועים ומאיברים קטנים</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Goo(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; 3 * n + 5; i++)
+        c++;
+    return c;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>מספר הפעמים</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">17</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">53</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">305</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">3005</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>המספר הוא <code class="i">3n + 5</code>. כש־<code class="i">n</code> גדל, <code class="i">5</code> הופך לחסר חשיבות, ו־<code class="i">3</code> הוא רק מקדם. הצמיחה עדיין לינארית: <b><code class="i">O(n)</code></b>.</div>
+</section>
+
+<!-- 9 ========== RULES ========== -->
+<section class="slide">
+  <h2>כללי פישוט (<span class="en">Big-O</span>)</h2>
+  <table class="cmp">
+    <tr><th>המספר המדויק של הצעדים</th><th>הסדר</th><th>מה עשינו?</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">7</code></td><td class="ltr"><code class="i">O(1)</code></td><td>מספר קבוע שאינו תלוי ב־<code class="i">n</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">3n + 5</code></td><td class="ltr"><code class="i">O(n)</code></td><td>מחקנו את הקבוע <code class="i">5</code> ואת המקדם <code class="i">3</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n² + 10n</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>השארנו רק את האיבר ש<b>צומח הכי מהר</b></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">n(n-1)/2</code></td><td class="ltr"><code class="i">O(n²)</code></td><td>האיבר הגדול ביותר <code class="i">n²/2</code> ואז מחיקת <code class="i">1/2</code></td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">בקיצור</b>כותבים את סדר הגודל בצורה הפשוטה ביותר: בלי מקדמים, ורק עם האיבר החזק ביותר.</div>
+</section>
+
+<!-- 10 ========== SECTION 2 ========== -->
+<section class="slide section">
+  <div class="num">2</div>
+  <h2>הסדרים הנפוצים</h2>
+</section>
+
+<!-- 11 ========== O(1) ========== -->
+<section class="slide">
+  <h2><span class="en">O(1)</span>: מספר קבוע של צעדים</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int First(int[] a)
+{
+    return a[0];
+}
+
+static void Swap(int[] a, int i, int j)
+{
+    int t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+}
+    </pre>
+    <div>
+      <ul>
+        <li class="fragment">גם אם המערך גדל (10 או מיליון איברים) מספר הצעדים <b>זהה</b>.</li>
+        <li class="fragment">קריאת <code class="i">a[i]</code> וכתיבתו: <code class="i">O(1)</code>.</li>
+        <li class="fragment">פעולות של מחסנית ותור <code class="i">Push, Pop, Top, Insert, Remove, Head, IsEmpty</code>: <code class="i">O(1)</code> (בשני השיעורים הבאים).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== O(n) MAX ========== -->
+<section class="slide">
+  <h2><span class="en">O(n)</span>: מעבר אחד על הקלט</h2>
+  <div class="cols wide-r">
+    <pre class="code sm">
+static int Max(int[] a)
+{
+    int m = a[0];
+    for (int i = 1; i &lt; a.Length; i++)
+    {
+        if (a[i] &gt; m)
+            m = a[i];
+    }
+    return m;
+}
+    </pre>
+    <div>
+      <p><code class="i">Max(new int[]{4, 9, 2, 7})</code></p>
+      <div class="out fragment">9</div>
+      <p class="fragment small">הלולאה מסתובבת <code class="i">n - 1</code> פעמים, ובכל סבב מספר קבוע של צעדים.</p>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">התוצאה</b>הזמן <code class="i">(n-1)·c</code> ← <b><code class="i">O(n)</code></b>. כל לולאת <code class="i">for</code> שעוברת פעם אחת על כל איברי המערך ועושה <code class="i">O(1)</code> בסבב היא <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 13 ========== STEP SIZE ========== -->
+<section class="slide enrich">
+  <h2>קפיצות קבועות: עדיין <span class="en">O(n)</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i += 2)
+{
+    c++;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>מספר הביצועים</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">2</td></tr>
+      <tr class="fragment"><td class="ltr">8</td><td class="ltr">4</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">50</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">500</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><b class="h">היזהרו</b>המספר <code class="i">n/2</code> הוא חצי מהגודל, אבל הוא עדיין <b>פרופורציוני ל־<code class="i">n</code></b> ולכן הסדר <code class="i">O(n)</code>. הצעד <code class="i">i += 2</code> או <code class="i">i += 5</code> אינו משנה את הסדר. (ההבדל מתגלה ב־<code class="i">i *= 2</code>, עוד מעט.)</div>
+</section>
+
+<!-- 14 ========== SEQUENTIAL ========== -->
+<section class="slide">
+  <h2>שתי לולאות עוקבות: מחברים</h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i++)
+    c++;
+for (int j = 0; j &lt; n; j++)
+    c++;
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>מספר הביצועים</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">8</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">32</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">2000</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>לולאות <b>עוקבות</b> מחברים: <code class="i">n + n = 2n</code> ← <code class="i">O(n)</code>. ואם אחת מהן <code class="i">n</code> והשנייה <code class="i">n²</code> הסכום הוא <code class="i">n + n²</code> (תוצאות הרצה: 20 עבור <code class="i">n=4</code>, ו־1,001,000 עבור <code class="i">n=1000</code>) ← <code class="i">O(n²)</code> כי החזק גובר.</div>
+</section>
+
+<!-- 15 ========== NESTED ========== -->
+<section class="slide">
+  <h2><span class="en">O(n²)</span>: לולאה בתוך לולאה</h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|1-3" data-caps="הלולאה החיצונית: n סבבים|הפנימית: n סבבים לכל סבב חיצוני|הגוף מתבצע פעמים רבות|הסך הכול: n · n">
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        c++;
+    </pre>
+    <div>
+      <p class="small"><code class="i">n = 3</code> ← הזוגות <code class="i">(i,j)</code> שבוצעו (מהרצה בפועל), והשורה האחרונה היא מספר הזוגות:</p>
+      <div class="out fragment">(0,0) (0,1) (0,2)
+(1,0) (1,1) (1,2)
+(2,0) (2,1) (2,2)
+9</div>
+    </div>
+  </div>
+  <table class="cmp fragment">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr><td>השלבים</td><td class="ltr">16</td><td class="ltr">64</td><td class="ltr">256</td><td class="ltr">10000</td><td class="ltr">1000000</td></tr>
+  </table>
+</section>
+
+<!-- 16 ========== DEPENDENT NESTED ========== -->
+<section class="slide">
+  <h2>לולאה פנימית שתלויה בחיצונית</h2>
+  <div class="cols">
+    <pre class="code sm">
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; i; j++)
+        c++;
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>מספר הביצועים</th></tr>
+      <tr class="fragment"><td class="ltr">4</td><td class="ltr">6</td></tr>
+      <tr class="fragment"><td class="ltr">8</td><td class="ltr">28</td></tr>
+      <tr class="fragment"><td class="ltr">16</td><td class="ltr">120</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">4950</td></tr>
+      <tr class="fragment"><td class="ltr">1000</td><td class="ltr">499500</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">למה?</b>הפנימית מסתובבת <code class="i">0, 1, 2, …, n-1</code> פעמים, והסכום <code class="i">n(n-1)/2</code> (ושימו לב ש־4950 = 100·99/2). מוחקים את <code class="i">1/2</code> ולכן הסדר <b><code class="i">O(n²)</code></b>, כלומר חצי מהריבוע עדיין ריבועי.</div>
+</section>
+
+<!-- 17 ========== SECTION 3 ========== -->
+<section class="slide section">
+  <div class="num">3</div>
+  <h2>חילוק ב־2: לוגריתם</h2>
+</section>
+
+<!-- 18 ========== HALVING ========== -->
+<section class="slide">
+  <h2>לולאה שמחלקת ב־2 בכל סבב</h2>
+  <div class="cols wide-r">
+    <pre class="code sm lnum">
+static int Half(int n)
+{
+    int c = 0;
+    while (n &gt; 1)
+    {
+        n = n / 2;
+        c++;
+    }
+    return c;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>n (אחרי החילוק)</th><th>c</th></tr>
+      <tr><td>16 (לפני)</td><td>0</td></tr>
+      <tr><td>8</td><td class="chg">1</td></tr>
+      <tr><td>4</td><td class="chg">2</td></tr>
+      <tr><td>2</td><td class="chg">3</td></tr>
+      <tr><td>1</td><td class="chg">4</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">הרעיון</b>בכל סבב <code class="i">n</code> קטן לחצי, ולכן צריך מספר קטן מאוד של סבבים: <code class="i">Half(16) = 4</code> כי <code class="i">2⁴ = 16</code>.</div>
+</section>
+
+<!-- 19 ========== LOG TABLE ========== -->
+<section class="slide enrich">
+  <h2>מספר הסבבים גדל לאט מאוד <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">4</th><th class="ltr">8</th><th class="ltr">16</th><th class="ltr">100</th><th class="ltr">1000</th></tr>
+    <tr class="fragment"><td>חילוק ב־2: <code class="i">while (n &gt; 1) n /= 2</code></td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">6</td><td class="ltr">9</td></tr>
+    <tr class="fragment"><td>הכפלה ב־2: <code class="i">for (i = 1; i &lt; n; i *= 2)</code></td><td class="ltr">2</td><td class="ltr">3</td><td class="ltr">4</td><td class="ltr">7</td><td class="ltr">10</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h"><code class="i">O(log n)</code></b>מספר הסבבים בערך <code class="i">log₂ n</code>: כמה פעמים מחלקים את <code class="i">n</code> ב־2 עד שמגיעים ל־1. הכפלת <code class="i">n</code> מוסיפה סבב <b>אחד</b> בלבד!</div>
+  <div class="callout warn fragment"><b class="h">לולאה שמכפילה או מחלקת</b>(<code class="i">i *= 2</code> או <code class="i">n /= 2</code> או <code class="i">n /= 10</code>) היא <code class="i">O(log n)</code>, ולא <code class="i">O(n)</code>.</div>
+</section>
+
+<!-- 20 ========== BINARY SEARCH TRACE ========== -->
+<section class="slide">
+  <h2>חיפוש בינארי: חצי מהטווח בכל צעד <span class="tag">מתקדם</span></h2>
+  <div data-array="3,8,15,16,23,42,50,61" data-name="a"></div>
+  <div class="cols wide-r">
+    <pre class="code xs">
+int lo = 0, hi = a.Length - 1;
+while (lo &lt;= hi)
+{
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] &lt; x) lo = mid + 1;
+    else hi = mid - 1;
+}
+return -1;
+    </pre>
+    <table class="trace sm">
+      <tr><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th></tr>
+      <tr><td>0</td><td>7</td><td>3</td><td>16</td></tr>
+      <tr><td>4</td><td>7</td><td>5</td><td>42</td></tr>
+      <tr><td>6</td><td>7</td><td>6</td><td>50</td></tr>
+      <tr><td>7</td><td>7</td><td>7</td><td class="chg">61 ✓</td></tr>
+    </table>
+  </div>
+  <p class="small fragment">חיפוש אחר <code class="i">x = 61</code>: הטווח הצטמצם מ־8 איברים ל־4, אחר כך ל־2 ול־1: ארבע בדיקות.</p>
+</section>
+
+<!-- 21 ========== LINEAR VS BINARY ========== -->
+<section class="slide enrich">
+  <h2>המקרה הגרוע: לינארי מול בינארי <span class="tag">העשרה</span></h2>
+  <p class="small">מספר הבדיקות במקרה <b>הגרוע</b> (הערך לא קיים), מהרצה בפועל על מערכים מסודרים:</p>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th>חיפוש לינארי <code class="i">O(n)</code></th><th>חיפוש בינארי <code class="i">O(log n)</code></th></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">10</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">100</td><td class="ltr">7</td></tr>
+    <tr class="fragment"><td class="ltr">1000</td><td class="ltr">1000</td><td class="ltr">10</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1,000,000</td><td class="ltr">20</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">חזרה לספר הטלפונים</b>מיליון שמות: 20 בדיקות במקום מיליון. אבל החיפוש הבינארי דורש שהמערך יהיה <b>מסודר</b>.</div>
+</section>
+
+<!-- 22 ========== BEST WORST AVG ========== -->
+<section class="slide">
+  <h2>המקרה הטוב, המקרה הגרוע והממוצע</h2>
+  <p class="small">אותה פעולה עשויה לקחת זמן שונה לפי <b>הקלט</b> ולא רק לפי גודלו. חיפוש לינארי אחר <code class="i">x</code> ב־<code class="i">{3, 8, 15, 16, 23, 42, 50, 61}</code> (<code class="i">n = 8</code>):</p>
+  <table class="cmp">
+    <tr><th>x</th><th>המקרה</th><th>מספר הבדיקות</th></tr>
+    <tr class="fragment"><td class="ltr">3</td><td>המקרה הטוב: בתא הראשון</td><td class="ltr">1 &nbsp; <code class="i">O(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr">16</td><td>מקרה רגיל: בערך באמצע</td><td class="ltr">4</td></tr>
+    <tr class="fragment"><td class="ltr">61</td><td>המקרה הגרוע: בתא האחרון</td><td class="ltr">8 &nbsp; <code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr">7</td><td>המקרה הגרוע: לא קיים</td><td class="ltr">8 &nbsp; <code class="i">O(n)</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">בבחינה</b>אם לא נקבע אחרת, «סיבוכיות זמן ריצה» משמעה סיבוכיות של <b>המקרה הגרוע</b>. ציינו זאת בנימוק.</div>
+</section>
+
+<!-- 23 ========== SECTION 4 ========== -->
+<section class="slide section">
+  <div class="num">4</div>
+  <h2>סיבוכיות ברקורסיה</h2>
+</section>
+
+<!-- 24 ========== FACT ========== -->
+<section class="slide">
+  <h2>פעולה רקורסיבית לינארית: <span class="en">Fact</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Fact(int n)
+{
+    if (n &lt;= 1)
+        return 1;
+    return n * Fact(n - 1);
+}
+    </pre>
+    <div>
+      <table class="cmp">
+        <tr><th class="ltr">n</th><th>מספר הקריאות</th></tr>
+        <tr class="fragment"><td class="ltr">5</td><td class="ltr">5</td></tr>
+        <tr class="fragment"><td class="ltr">10</td><td class="ltr">10</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">השיטה</b>(מספר הקריאות) × (העבודה בכל קריאה). כאן <code class="i">n</code> קריאות, וכל קריאה <code class="i">O(1)</code> ← <b><code class="i">O(n)</code></b>. (חזרו ל־D01–D02.)</div>
+</section>
+
+<!-- 25 ========== FIB ========== -->
+<section class="slide enrich">
+  <h2>שתי קריאות בכל פעם: <span class="en">Fib</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Fib(int n)
+{
+    if (n &lt;= 1)
+        return n;
+    return Fib(n - 1) + Fib(n - 2);
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>מספר הקריאות</th></tr>
+      <tr class="fragment"><td class="ltr">5</td><td class="ltr">15</td></tr>
+      <tr class="fragment"><td class="ltr">10</td><td class="ltr">177</td></tr>
+      <tr class="fragment"><td class="ltr">20</td><td class="ltr">21,891</td></tr>
+      <tr class="fragment"><td class="ltr">30</td><td class="ltr">2,692,537</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">צמיחה מתפוצצת</b>הגדלת <code class="i">n</code> מ־20 ל־30 הכפילה את המספר בערך פי 123 (מ־21,891 ל־2,692,537). זו צמיחה <b>מעריכית</b> (exponential), הרבה יותר גרועה מ־<code class="i">O(n²)</code>. בבחינה מספיק לדעת שהיא «איטית מאוד» ושהסיבה היא חישוב חוזר של אותם ערכים.</div>
+</section>
+
+<!-- 25b ========== RECURSION SUMMARY ========== -->
+<section class="slide enrich">
+  <h2>סיבוכיות של הפעולות הרקורסיביות בשיעורים הקודמים <span class="tag">העשרה</span></h2>
+  <p class="small">הכלל: <b>מספר הקריאות × העבודה בכל קריאה</b>. (המספרים מהרצה בפועל.)</p>
+  <table class="cmp">
+    <tr><th>הפעולה</th><th>מספר הקריאות</th><th>עבודת הקריאה</th><th>הסיבוכיות</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Sum(n)</code>, <code class="i">Fact(n)</code>, <code class="i">SumArr</code></td><td>כ־<code class="i">n</code> (<code class="i">n</code> או <code class="i">n + 1</code> לפי תנאי העצירה: <code class="i">Fact(5)</code> בתנאי <code class="i">n &lt;= 1</code> ← 5)</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Power(m, n)</code></td><td class="ltr">n + 1</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">PowerFast(m, n)</code></td><td><code class="i">6</code> ב־<code class="i">n = 30</code></td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">CountDigits(n)</code></td><td>מספר הספרות של <code class="i">n</code></td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">BinSearch</code></td><td>20 לכל היותר למיליון איברים</td><td class="ltr">O(1)</td><td class="ltr"><code class="i">O(log n)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Tri(n)</code> (לולאה בתוכה)</td><td class="ltr">n + 1</td><td>עד <code class="i">O(n)</code></td><td class="ltr"><code class="i">O(n²)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">Fib(n)</code>, <code class="i">What(n)</code></td><td><code class="i">2<sup>n+1</sup> - 1</code> (לפעולה What)</td><td class="ltr">O(1)</td><td>מעריכית</td></tr>
+  </table>
+</section>
+
+<!-- X1 ========== RECURSION + HELPER ========== -->
+<section class="slide enrich">
+  <h2>רקורסיה שקוראת לפעולת עזר: מה העלות? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Total(int n)
+{
+    if (n == 0)
+        return 0;
+    return Count(n) + Total(n - 1);
+}
+static int Count(int n)
+{
+    int c = 0;
+    for (int i = 0; i &lt; n; i++)
+        c++;
+    return c;
+}
+    </pre>
+    <table class="cmp">
+      <tr><th class="ltr">n</th><th>קריאות <span class="en">Total</span></th><th>צעדי לולאה <span class="en">Count</span></th></tr>
+      <tr class="fragment"><td class="ltr">5</td><td class="ltr">6</td><td class="ltr">15</td></tr>
+      <tr class="fragment"><td class="ltr">10</td><td class="ltr">11</td><td class="ltr">55</td></tr>
+      <tr class="fragment"><td class="ltr">20</td><td class="ltr">21</td><td class="ltr">210</td></tr>
+      <tr class="fragment"><td class="ltr">40</td><td class="ltr">41</td><td class="ltr">820</td></tr>
+      <tr class="fragment"><td class="ltr">100</td><td class="ltr">101</td><td class="ltr">5050</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment"><span class="small"><b>לא אומרים «כל קריאה <code class="i" dir="ltr">O(1)</code>»:</b> קריאה מספר <code class="i" dir="ltr">k</code> קוראת ל־<code class="i" dir="ltr">Count(k)</code> שעלותה <code class="i" dir="ltr">k</code> צעדים. הסכום <code class="i" dir="ltr">n + (n-1) + ... + 1</code> ← <b><code class="i" dir="ltr">O(n²)</code></b>. אילו פעולת העזר הייתה <code class="i" dir="ltr">O(1)</code> הייתה נשארת <code class="i" dir="ltr">O(n)</code>. (הטבלה מהרצה בפועל.)</span></div>
+</section>
+
+<!-- X2 ========== EXAM RECURSION + HELPER ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה: רקורסיה עם פעולת עזר <span class="tag">העשרה</span> <span class="tag">סיבוכיות</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols wide-r">
+    <div>
+      <p class="small"><code class="i" dir="ltr">Loop(n)</code> לולאה שמבצעת <code class="i" dir="ltr">n</code> צעדים, ו־<code class="i" dir="ltr">Const(n)</code> מבצעת תמיד 3 צעדים. מהי סיבוכיות כל פעולה כפונקציה של <code class="i" dir="ltr">n</code>? נמקו.</p>
+      <pre class="code xxs">
+static int F3(int n, int m)   // call: F3(k, k)
+{
+    if (n == 0) return Loop(m);
+    return F3(n - 1, m);
+}
+static int F4(int n)
+{
+    if (n &lt;= 1) return 0;
+    return Loop(n) + F4(n / 2);
+}
+static int F6(int n)
+{
+    if (n &lt;= 1) return 0;
+    return Const(n) + F6(n / 2);
+}
+      </pre>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small"><b>F3:</b> <code class="i" dir="ltr">k + 1</code> קריאות ואז <code class="i" dir="ltr">Loop(k)</code> <b>פעם אחת</b> בסוף: <code class="i" dir="ltr">k + k</code> ← <code class="i" dir="ltr">O(n)</code>. (מההרצה: <code class="i" dir="ltr">k = 64</code> ← 65 קריאות ו־64 צעדים.)</p>
+      <p class="small"><b>F4:</b> הקריאות מחצות את <code class="i" dir="ltr">n</code> אבל כל אחת מבצעת <code class="i" dir="ltr">Loop(n)</code>: הצעדים <code class="i" dir="ltr">n + n/2 + n/4 + ...</code> סכומם קטן מ־<code class="i" dir="ltr">2n</code> ולכן <code class="i" dir="ltr">O(n)</code>, ולא <code class="i" dir="ltr">O(n log n)</code>. מההרצה: <code class="i" dir="ltr">n = 1000</code> ← 1993 צעדים.</p>
+      <p class="small"><b>F6:</b> מספר הקריאות <code class="i" dir="ltr">log n</code> (10 ב־<code class="i" dir="ltr">n = 1000</code>) וכל אחת <code class="i" dir="ltr">O(1)</code> (27 צעדים) ← <code class="i" dir="ltr">O(log n)</code>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2024, שאלה 3 (<span class="en">What / Guess</span>): סיבוכיות של פעולה רקורסיבית שקוראת לפעולה אחרת.</div>
+</section>
+
+<!-- 26 ========== GROWTH COMPARISON ========== -->
+<section class="slide enrich">
+  <h2>מה קורה כש־<span class="en">n</span> גדל? <span class="tag">העשרה</span></h2>
+  <table class="cmp">
+    <tr><th class="ltr">n</th><th class="ltr">O(1)</th><th class="ltr">O(log n)</th><th class="ltr">O(n)</th><th class="ltr">O(n²)</th></tr>
+    <tr class="fragment"><td class="ltr">10</td><td class="ltr">1</td><td class="ltr">≈ 3</td><td class="ltr">10</td><td class="ltr">100</td></tr>
+    <tr class="fragment"><td class="ltr">100</td><td class="ltr">1</td><td class="ltr">≈ 7</td><td class="ltr">100</td><td class="ltr">10,000</td></tr>
+    <tr class="fragment"><td class="ltr">1,000</td><td class="ltr">1</td><td class="ltr">≈ 10</td><td class="ltr">1,000</td><td class="ltr">1,000,000</td></tr>
+    <tr class="fragment"><td class="ltr">1,000,000</td><td class="ltr">1</td><td class="ltr">≈ 20</td><td class="ltr">1,000,000</td><td class="ltr">10¹²</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">סדר מהמהיר לאיטי</b><span class="ltr"><code class="i">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code></span></div>
+  <p class="small fragment">במחשב שמבצע מיליארד צעדים בשנייה: <code class="i">O(n²)</code> עם מיליון איברים דורשת כ־17 דקות, ו־<code class="i">O(n)</code> דורשת אלפית שנייה.</p>
+</section>
+
+<!-- 27 ========== RECIPE ========== -->
+<section class="slide">
+  <h2>מתכון: איך מוצאים סיבוכיות?</h2>
+  <ol>
+    <li class="fragment"><b>קבעו את <code class="i">n</code></b>: מהו גודל הקלט? (אורך המערך, ערך מספר, מספר איברי המחסנית).</li>
+    <li class="fragment"><b>ספרו</b> כמה פעמים מתבצע החלק החוזר העמוק ביותר (גוף הלולאה הפנימית).</li>
+    <li class="fragment">מקוננות ← <b>מכפילים</b>. עוקבות ← <b>מחברים</b>. מחלקים/מכפילים בקבוע בכל סבב ← <code class="i">log n</code>.</li>
+    <li class="fragment"><b>פשטו</b>: מחקו קבועים ומקדמים והשאירו את האיבר החזק ביותר.</li>
+    <li class="fragment"><b>נמקו במשפט</b>: «הלולאה מסתובבת <code class="i">n</code> פעמים ובכל סבב <code class="i">O(1)</code> ולכן <code class="i">O(n)</code>».</li>
+  </ol>
+  <div class="callout fragment small"><b class="h">למחסנית ולתור</b>הגודל <code class="i">n</code> הוא מספר האיברים, וכל <code class="i">Push, Pop, Insert, Remove</code> היא <code class="i">O(1)</code>. לכן לולאה שמסובבת את התור (מוציאה את הראש ומכניסה אותו מחדש) חוזרת מספר פעמים, ונחשב את סיבוכיותה כמו בשאלת הבחינה בשיעור <span class="en">D07</span>.</div>
+</section>
+
+<!-- 28 ========== MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בסיבוכיות <span class="tag">העשרה</span></h2>
+  <div class="callout bad fragment"><b class="h">1. «שתי לולאות = O(n²)»</b>רק אם הן <b>מקוננות</b>. שתי לולאות עוקבות <code class="i">O(n)</code>.</div>
+  <div class="callout bad fragment"><b class="h">2. «<code class="i">i += 2</code> נותן <code class="i">O(n/2)</code>»</b>לא כותבים <code class="i">O(n/2)</code>; הסדר <code class="i">O(n)</code>. וגם «לולאת הכפלה/חילוק = <code class="i">O(n)</code>» היא טעות: היא <code class="i">O(log n)</code>.</div>
+  <div class="callout bad fragment"><b class="h">3. ספירת שורות קוד</b>סופרים <b>ביצועים</b> ולא שורות. שלוש שורות מחוץ לכל לולאה = <code class="i">O(1)</code>. ולפעמים שוכחים את המקרה הגרוע: הסיבוכיות מחושבת לקלט הגרוע ביותר גם אם הפעולה מסתיימת מוקדם.</div>
+</section>
+
+<!-- 29 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">מטרת הפעולה + סיבוכיותה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Foo(int[] a)
+{
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+    {
+        for (int j = i + 1; j &lt; a.Length; j++)
+        {
+            if (a[i] == a[j])
+                c++;
+        }
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(א) מה מחזירה <code class="i">Foo(new int[]{1,2,1,3,1})</code>? (ב) מהי מטרת הפעולה? (ג) מהי סיבוכיות זמן הריצה? נמקו.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) מחזירה <b class="en">3</b> (הזוגות: התאים <code class="i">0,2</code> ו־<code class="i">0,4</code> ו־<code class="i">2,4</code>, כולם 1).</p>
+      <p class="small">(ב) מחשבת את <b>מספר זוגות האיברים השווים</b> במערך.</p>
+      <p class="small">(ג) <code class="i">O(n²)</code>: החיצונית <code class="i">n</code> סבבים, הפנימית עד <code class="i">n-1</code>, ולכן הסך הכול <code class="i">n(n-1)/2</code>, ובכל סבב <code class="i">O(1)</code>.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899271, קיץ 2025, שאלה 2 (מהי סיבוכיות זמן הריצה של הפעולה?)</div>
+</section>
+
+<!-- 30 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">לולאה מחלקת</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Goo(int n)
+{
+    int c = 0;
+    while (n &gt; 0)
+    {
+        c++;
+        n = n / 10;
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(א) ערך <code class="i">Goo(90517)</code> ואחר כך <code class="i">Goo(1000000)</code>? (ב) מטרת הפעולה? (ג) הסיבוכיות כפונקציה של <code class="i">n</code> (ערך המספר)?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <b class="en">5</b> ואחר כך <b class="en">7</b>.</p>
+      <p class="small">(ב) מחשבת את <b>מספר הספרות</b> של המספר.</p>
+      <p class="small">(ג) בכל סבב מחלקים את <code class="i">n</code> ב־10 ולכן הלולאה מסתובבת כמספר הספרות שלו, כלומר בערך <code class="i">log₁₀ n</code> ← <b><code class="i">O(log n)</code></b>. (כפונקציה של <b>מספר הספרות</b> <code class="i">d</code> זה <code class="i">O(d)</code>.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 31 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 3 <span class="tag">מקרה טוב וגרוע</span> <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static bool Sod(int[] a)
+{
+    for (int i = 0; i &lt; a.Length - 1; i++)
+    {
+        if (a[i] &gt; a[i + 1])
+            return false;
+    }
+    return true;
+}
+      </pre>
+      <p class="small">(א) מה היא מחזירה עבור כל אחד מ־<code class="i">{2,4,4,9}</code> ו־<code class="i">{5,1,2,3}</code> ו־<code class="i">{1,2,3,0}</code>? (ב) מטרתה? (ג) מהי סיבוכיות המקרה הטוב והמקרה הגרוע? תנו דוגמה לכל אחד.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <code class="i">true</code> ואחר כך <code class="i">false</code> ואחר כך <code class="i">false</code>.</p>
+      <p class="small">(ב) האם המערך <b>מסודר בסדר עולה</b> (לא יורד)?</p>
+      <p class="small">(ג) מקרה טוב <code class="i">O(1)</code>: <code class="i">{5,1,2,3}</code> נעצרת בהשוואה הראשונה. מקרה גרוע <code class="i">O(n)</code>: מערך מסודר, או הפרה בשני התאים האחרונים כמו <code class="i">{1,2,3,0}</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 32 ========== EXAM 4 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 4 <span class="tag">מתקדם</span> <span class="tag">לולאות מעורבות</span> <span class="lvl l4">אתגר</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Mmm(int n)
+{
+    int s = 0;
+    for (int i = 1; i &lt;= n; i *= 2)
+    {
+        for (int j = 0; j &lt; i; j++)
+            s++;
+    }
+    return s;
+}
+      </pre>
+      <p class="small">(א) ערך <code class="i">Mmm(4)</code> ו־<code class="i">Mmm(8)</code> ו־<code class="i">Mmm(16)</code>? (ב) מהי הסיבוכיות? נמקו.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <b class="en">7</b> ואחר כך <b class="en">15</b> ואחר כך <b class="en">31</b>.</p>
+      <p class="small">(ב) הלולאה הפנימית מסתובבת <code class="i">i</code> פעמים כאשר <code class="i">i = 1, 2, 4, …, n</code>. הסכום <code class="i">1+2+4+…+n ≈ 2n</code> ← <b><code class="i">O(n)</code></b>.</p>
+      <p class="small warn">לא <code class="i">O(n log n)</code>: הפנימית אינה מסתובבת תמיד <code class="i">n</code> סבבים.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33 ========== QUIZ 1 ========== -->
+<section class="slide">
+  <h2>חידון קצר (1) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מהי הסיבוכיות של <code class="i">for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; 7; j++) c++;</code> ?</div>
+    <button class="opt ltr">O(1)</button>
+    <button class="opt ltr">O(n²)</button>
+    <button class="opt ltr">O(n)</button>
+    <button class="opt ltr">O(7)</button>
+    <div class="why callout ok">הלולאה הפנימית מתבצעת 7 סבבים בכל סבב של הלולאה החיצונית, ללא קשר ל־<code class="i">n</code>. לכן הסך הכול <code class="i">7n</code> ← <code class="i">O(n)</code>.</div>
+  </div>
+</section>
+
+<!-- 34 ========== QUIZ 2 ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר (2) <span class="tag">העשרה</span> <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">מערך מסודר עם מיליון איברים. איזו שיטת חיפוש בודקת פחות במקרה הגרוע?</div>
+    <button class="opt">הלינארי: מיליון בדיקות</button>
+    <button class="opt">הבינארי: כ־20 בדיקות</button>
+    <button class="opt">שתיהן אותו מספר</button>
+    <div class="why callout ok">החיפוש הבינארי <code class="i">O(log n)</code>, ולכן מגיע לכ־20 בדיקות (הרצה בפועל: 20).</div>
+  </div>
+</section>
+
+<!-- 35 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>מודדים יעילות במספר <b>צעדים</b> כפונקציה של גודל הקלט <code class="i">n</code>, ולא בשניות.</li>
+    <li>מפשטים: מוחקים קבועים ומשאירים את האיבר החזק ביותר: <code class="i">3n+5 → O(n)</code>.</li>
+    <li>הסדרים: <code class="i">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code>. מקוננות מכפילים, עוקבות מחברים, חילוק בקבוע = <code class="i">log n</code>.</li>
+    <li>הסיבוכיות היא כברירת מחדל של המקרה הגרוע; אפשר לבקש גם את המקרה הטוב.</li>
+    <li>בבחינה: ספרו את מספר ביצועי הגוף, ואז כתבו את הסדר <b>ונמקו במשפט</b>.</li>
+    <li>רקורסיה שקוראת לפעולת עזר: (מספר הקריאות) × (עלות העזר ב<b>כל</b> קריאה). עזר <code class="i">O(n)</code> בתוך <code class="i">n</code> קריאות נותן <code class="i">O(n²)</code>.</li>
+  </ul>
+</section>
+
+<!-- 36 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> מצאו את הסיבוכיות של כל אחת מ: (א) <code class="i">for (i = 0; i &lt; n; i += 5) c++;</code> (ב) <code class="i">for (i = n; i &gt;= 1; i /= 3) c++;</code> (ג) <code class="i">for i&lt;n { for j&lt;5 { c++; } }</code></li>
+    <li><span class="lvl l2">בינוני</span> הפעולה <code class="i">CountPairs(a)</code> סופרת את הזוגות <code class="i">(i, j)</code> עם <code class="i">i &lt; j</code> שסכומם אפס. כתבו אותה ומצאו את סיבוכיותה.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">HasDuplicate(a)</code> (<code class="i">true</code> אם קיימים שני איברים שווים). מהם המקרה הטוב והמקרה הגרוע?</li>
+    <li><span class="lvl l3">קשה</span> ★ מערך בגודל <code class="i">n</code>: פעולה שמוצאת את האיבר הגדול ביותר ואחר כך את השני בגודלו בשני מעברים עוקבים. מהי סיבוכיותה? והאם אפשר במעבר אחד?</li>
+  </ol>
+  <div class="callout"><b class="h">הפתרונות</b>בשקף הבא, נסו לפני שמציצים.</div>
+  <p class="tiny">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 38 ========== HW SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית</h2>
+  <div class="cols">
+    <div>
+      <p class="small"><span class="lvl l1">קל</span> <b>1.</b> (א) כ־<code class="i">n/5</code> סבבים ← <code class="i">O(n)</code>. (ב) מחלקים ב־3 בכל סבב ← <code class="i">O(log n)</code>. (ג) <code class="i">5n</code> ← <code class="i">O(n)</code>.</p>
+      <p class="small"><span class="lvl l2">בינוני</span> <b>2.</b> שתי לולאות מקוננות ← <code class="i">O(n²)</code> (הקוד משמאל, הראשונה).</p>
+      <p class="small"><span class="lvl l2">בינוני</span> <b>3.</b> מקרה טוב: שני האיברים הראשונים שווים ← <code class="i">O(1)</code>. מקרה גרוע (אין כפילות): <code class="i">O(n²)</code>.</p>
+      <p class="small"><span class="lvl l3">קשה</span> <b>4.</b> שני מעברים: <code class="i">n + n = 2n</code> ← <code class="i">O(n)</code>. ואפשר במעבר אחד: שני משתנים <code class="i">max1, max2</code> מתעדכנים בכל סבב, והסדר <code class="i">O(n)</code> גם כן (עם קבוע קטן יותר).</p>
+    </div>
+    <div>
+      <pre class="code xxs">
+static int CountPairs(int[] a)
+{
+    int c = 0;
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] + a[j] == 0)
+                c++;
+    return c;
+}
+static bool HasDuplicate(int[] a)
+{
+    for (int i = 0; i &lt; a.Length; i++)
+        for (int j = i + 1; j &lt; a.Length; j++)
+            if (a[i] == a[j])
+                return true;
+    return false;
+}
+      </pre>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

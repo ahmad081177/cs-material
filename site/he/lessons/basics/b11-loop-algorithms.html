@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>אלגוריתמים קלאסיים בלולאות</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="11">
+<meta name="lesson:id" content="B11">
+<meta name="lesson:unit" content="basics-4">
+<meta name="lesson:summary" content="מונה, צובר, גדול/קטן ביותר, דגל ופירוק ספרות, ואחר כך פיבונאצ'י, מספרים ראשוניים ומושלמים, ארמסטרונג והמחלק המשותף המקסימלי.">
+<meta name="lesson:minutes" content="65">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>אלגוריתמים קלאסיים בלולאות</h1>
+  <div class="sub">מונה, צובר, הגדול ביותר, דגל ופירוק ספרות</div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B11</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>הרבה שאלות, מעט מתכונים</h2>
+  <p>למדתם <code class="i">for</code> ו־<code class="i">while</code>. אבל מה עושים בהם?</p>
+  <ul>
+    <li class="fragment">כמה מספרים זוגיים יש בין 1 ל־100?</li>
+    <li class="fragment">מה סכום ספרות המספר <code class="i">4075</code>?</li>
+    <li class="fragment">האם <code class="i">97</code> הוא מספר ראשוני?</li>
+    <li class="fragment">מהו המספר הגדול ביותר שהמשתמש הזין?</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">החדשות הטובות</b>שאלות הבחינה בנויות מ<b>מתכונים (תבניות) מעטים</b> שחוזרים. היום לומדים את התבניות ונותנים להן שמות, כדי שנזהה אותן מיד כשנראה אותן.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת לולאה בתבנית <b>המונה</b>, <b>הצובר</b>, <b>הגדול/הקטן ביותר</b> ו<b>הדגל</b>, תוך בחירת ערך התחלתי נכון.</li>
+    <li class="fragment">פירוק ספרות של מספר בעזרת <code class="i">% 10</code> ו־<code class="i">/ 10</code>, וחישוב מספר הספרות, סכומן והיפוך המספר.</li>
+    <li class="fragment">כתיבת אלגוריתמים קלאסיים: פיבונאצ'י, מספר ראשוני, מחלקים, מספר מושלם, מספר ארמסטרונג, מחלק משותף מקסימלי.</li>
+    <li class="fragment">מעקב אחר כל אלגוריתם בטבלת מעקב (בבחינה נקרא גם: מעקב אחר ההרצה) וניחוש <b>מטרת</b> קוד לא מוכר.</li>
+  </ul>
+</section>
+
+<!-- 6 ========== COUNTER IDEA ========== -->
+<section class="slide">
+  <h2>תבנית המונה: כמה פעמים?</h2>
+  <p>כמה מספרים בין 1 ל־10 מתחלקים ב־3?</p>
+  <div class="cols">
+    <pre class="code sm">
+int count = 0;
+for (int i = 1; i &lt;= 10; i++)
+{
+    if (i % 3 == 0)
+        count++;
+}
+Console.WriteLine(count);
+    </pre>
+    <div class="out fragment">3</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">המונה מתחיל מ־0</b>ואם אין שאלה «איזה מספר?» (כמה פעמים הלולאה חזרה?) מציבים <code class="i">count++</code> בלי <code class="i">if</code>. התנאי הוא שמשתנה: <code class="i">i % 2 == 0</code> (זוגי), <code class="i">i % 10 == 7</code> (ספרת האחדות 7).</div>
+</section>
+
+<!-- 7 ========== COUNTER TRACE ========== -->
+<section class="slide">
+  <h2>מעקב אחר המונה</h2>
+  <pre class="code xs">
+int count = 0;
+for (int i = 1; i &lt;= 10; i++)
+{
+    if (i % 3 == 0)
+        count++;
+}
+  </pre>
+  <div class="cols">
+    <table class="trace">
+      <tr><th>i</th><th>i % 3 == 0</th><th>count</th></tr>
+      <tr><td>1</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>false</td><td>0</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>4</td><td>false</td><td>1</td></tr>
+      <tr><td>5</td><td>false</td><td>1</td></tr>
+    </table>
+    <table class="trace">
+      <tr><th>i</th><th>i % 3 == 0</th><th>count</th></tr>
+      <tr><td>6</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>7</td><td>false</td><td>2</td></tr>
+      <tr><td>8</td><td>false</td><td>2</td></tr>
+      <tr><td>9</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>10</td><td>false</td><td>3</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 10 ========== ACCUMULATOR ========== -->
+<section class="slide">
+  <h2>תבנית הצובר: סכום ומכפלה</h2>
+  <div class="cols">
+    <pre class="code sm fragment">
+int s = 0;
+int p = 1;
+for (int i = 1; i &lt;= 5; i++)
+{
+    s += i;
+    p *= i;
+}
+Console.WriteLine(s);
+Console.WriteLine(p);
+    </pre>
+    <table class="trace fragment" data-static>
+      <tr><th>i</th><th>s</th><th>p</th></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>3</td><td>2</td></tr>
+      <tr><td>3</td><td>6</td><td>6</td></tr>
+      <tr><td>4</td><td>10</td><td>24</td></tr>
+      <tr><td>5</td><td>15</td><td>120</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">הצובר <span class="en">Accumulator</span>: צובר את התוצאה. הדפסה: 15 ואז 120. ערך התחלתי</b>החיבור מתחיל מ־0 (<code class="i">0 + x = x</code>) והכפל מ־<b>1</b>. אילו המכפלה התחילה מ־0 התוצאה הייתה תמיד 0.</div>
+</section>
+
+<!-- 12 ========== POWER ========== -->
+<section class="slide enrich">
+  <h2>חזקה בכפל חוזר <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int b = 2, e = 10;
+int res = 1;
+for (int i = 1; i &lt;= e; i++)
+{
+    res *= b;
+}
+Console.WriteLine(res);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>res</th></tr>
+      <tr><td>1</td><td>2</td></tr>
+      <tr><td>2</td><td>4</td></tr>
+      <tr><td>3</td><td>8</td></tr>
+      <tr><td>4</td><td>16</td></tr>
+      <tr><td>…</td><td>…</td></tr>
+      <tr><td>10</td><td class="chg">1024</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">1024</div>
+</section>
+
+<!-- 13 ========== AVERAGE ========== -->
+<section class="slide">
+  <h2>הממוצע: צובר ואחר כך חילוק</h2>
+  <div class="cols">
+    <pre class="code sm">
+int sum = 0;
+int n = 4;
+for (int i = 1; i &lt;= n; i++)
+    sum += i;
+Console.WriteLine(sum / n);
+Console.WriteLine((double)sum / n);
+    </pre>
+    <div class="out fragment">2
+2.5</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מלכודת חילוק השלמים</b>הסכום 10 והמספר 4. <code class="i">10 / 4</code> בין שני מספרים שלמים נותן <b class="en">2</b> והשברים הולכים לאיבוד. המירו אחד מהם ל־<code class="i">double</code> <b>לפני</b> החילוק.</div>
+  <p class="fragment">גם: <code class="i">double avg = sum / n;</code> נותן <b class="en">2</b> כי החילוק מתבצע קודם כחילוק שלמים.</p>
+</section>
+
+<!-- 14 ========== SEQUENCE SUMS ========== -->
+<section class="slide enrich">
+  <h2>סכומי סדרות: <span class="en">1 + 1/2 + 1/3 + …</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+double sr = 0;
+for (int i = 1; i &lt;= 5; i++)
+{
+    sr += 1.0 / i;
+}
+Console.WriteLine(sr);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>1.0 / i</th><th>sr</th></tr>
+      <tr><td>1</td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>0.5</td><td>1.5</td></tr>
+      <tr><td>3</td><td>0.333…</td><td>1.8333333333333333</td></tr>
+      <tr><td>4</td><td>0.25</td><td>2.083333333333333</td></tr>
+      <tr><td>5</td><td>0.2</td><td class="chg">2.283333333333333</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment"><b class="h">שגיאה</b><code class="i">sr += 1 / i;</code> נותן <code class="i">1</code> ב־<code class="i">i = 1</code> ו־<code class="i">0</code> בכל <code class="i">i</code> גדול יותר (חילוק שלמים). התוצאה הסופית רק 1. כתבו <code class="i">1.0</code>.</div>
+</section>
+
+<!-- 17 ========== MAX ========== -->
+<section class="slide">
+  <h2>תבנית הגדול ביותר: שומרים את הערך הטוב ביותר</h2>
+  <p>קראו 5 מספרים והדפיסו את הגדול ביותר. הקלטים: <code class="i">4 9 2 7 5</code></p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int max = int.Parse(Console.ReadLine());
+for (int k = 2; k &lt;= 5; k++)
+{
+    int x = int.Parse(Console.ReadLine());
+    if (x &gt; max)
+        max = x;
+}
+Console.WriteLine(max);
+    </pre>
+    <table class="trace">
+      <tr><th>k</th><th>x</th><th>x &gt; max</th><th>max</th></tr>
+      <tr><td>–</td><td>–</td><td>–</td><td>4</td></tr>
+      <tr><td>2</td><td>9</td><td>true</td><td class="chg">9</td></tr>
+      <tr><td>3</td><td>2</td><td>false</td><td>9</td></tr>
+      <tr><td>4</td><td>7</td><td>false</td><td>9</td></tr>
+      <tr><td>5</td><td>5</td><td>false</td><td>9</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 18 ========== MAX INIT PITFALL ========== -->
+<section class="slide">
+  <h2>איפה הטעות? הערך ההתחלתי של הגדול ביותר</h2>
+  <p>הקלטים: <code class="i">-3 -8 -1 -6</code>. מהו הגדול ביותר? <b class="en">-1</b>. אבל...</p>
+  <div class="cols">
+    <div>
+      <div class="callout bad"><b class="h">התחלה שגויה: 0</b></div>
+      <pre class="code sm">
+int max = 0;
+// ... כל הקלטים שליליים
+// if (x &gt; max) לעולם לא מתקיים
+      </pre>
+      <div class="out fragment">0</div>
+      <div class="small fragment">0 אינו אחד הקלטים! התשובה שגויה.</div>
+    </div>
+    <div class="fragment">
+      <div class="callout ok"><b class="h">התחלה נכונה</b></div>
+      <pre class="code sm">
+int max = int.MinValue;
+// או: הערך הראשון שנקרא
+      </pre>
+      <div class="out">-1</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">לקטן ביותר</b>ההפך: מתחילים מ־<code class="i">int.MaxValue</code> (הערך הגדול ביותר האפשרי) או מהערך הראשון. שניהם נותנים את הערך הקטן הנכון.</div>
+</section>
+
+<!-- 21 ========== FLAG ========== -->
+<section class="slide">
+  <h2>תבנית הדגל: האם הספרה 7 קיימת במספר?</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 7747;
+bool found = false;
+while (n &gt; 0)
+{
+    if (n % 10 == 7)
+        found = true;
+    n /= 10;
+}
+Console.WriteLine(found);
+    </pre>
+    <div>
+      <div class="out fragment">True</div>
+      <div class="small fragment">ועם <code class="i">n = 123</code> הדגל נשאר <code class="i">false</code> ומודפס <b>False</b>.</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">כלל</b>הדגל מתחיל ב«לא נמצא» והופך פעם אחת ל«נמצא». <b>אל תכתבו</b> <code class="i">else found = false</code> בתוך הלולאה: זה ימחק את מה שגיליתם!</div>
+</section>
+
+<!-- 23 ========== DIGIT IDEA ========== -->
+<section class="slide">
+  <h2>הרעיון: קח את הספרה האחרונה ואז הסר אותה</h2>
+  <div class="cols">
+    <div class="callout"><b class="h">הספרה האחרונה</b><code class="i">n % 10</code><br>דוגמה: <code class="i">4075 % 10 = 5</code></div>
+    <div class="callout ok fragment"><b class="h">הסרת הספרה האחרונה</b><code class="i">n / 10</code> (חילוק שלמים)<br>דוגמה: <code class="i">4075 / 10 = 407</code></div>
+  </div>
+  <p class="fragment"><b>תבנית פירוק ספרות:</b></p>
+  <pre class="code sm fragment">
+while (n &gt; 0)
+{
+    int d = n % 10;   // קח את הספרה האחרונה והשתמש בה
+    n /= 10;          // הסר אותה
+}
+  </pre>
+  <p class="fragment small">הלולאה נעצרת כש־<code class="i">n = 0</code>, כלומר אחרי שעברנו על <b>כל</b> הספרות.</p>
+</section>
+
+<!-- 24 ========== COUNT + SUM DIGITS ========== -->
+<section class="slide">
+  <h2>מספר הספרות וסכומן (<span class="en">4075</span>)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 4075;
+int cnt = 0, sd = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    sd += d;     // accumulator
+    cnt++;       // counter
+    n /= 10;
+}
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>n</th><th>cnt</th><th>sd</th></tr>
+      <tr><td>5</td><td>407</td><td>1</td><td>5</td></tr>
+      <tr><td>7</td><td>40</td><td>2</td><td>12</td></tr>
+      <tr><td>0</td><td>4</td><td>3</td><td>12</td></tr>
+      <tr><td>4</td><td>0</td><td class="chg">4</td><td class="chg">16</td></tr>
+    </table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">מקרה מיוחד: n = 0</b>הלולאה אינה מתבצעת כלל ומודפס 0 ספרות. טפלו בזה עם <code class="i">if (n == 0)</code> או עם <code class="i">do { cnt++; n /= 10; } while (n &gt; 0);</code> (מבצעת את הגוף פעם אחת לפחות, ראו שיעור B10) ואז מתקבל 1 עבור האפס.</div>
+</section>
+
+<!-- 26 ========== REVERSE ========== -->
+<section class="slide enrich">
+  <h2>היפוך מספר: <span class="en">1234 ← 4321</span> <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 1234;
+int rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    rev = rev * 10 + d;
+    n /= 10;
+}
+Console.WriteLine(rev);
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>rev</th><th>n</th></tr>
+      <tr><td>4</td><td>4</td><td>123</td></tr>
+      <tr><td>3</td><td>43</td><td>12</td></tr>
+      <tr><td>2</td><td>432</td><td>1</td></tr>
+      <tr><td>1</td><td class="chg">4321</td><td>0</td></tr>
+    </table>
+  </div>
+  <div class="callout fragment"><b class="h">הסוד</b><code class="i">rev * 10</code> מזיז את הספרות הקודמות מקום אחד שמאלה, ואז מוסיפים את הספרה החדשה במקום האחדות.</div>
+</section>
+
+<!-- 27 ========== PALINDROME ========== -->
+<section class="slide enrich">
+  <h2>מספר פלינדרום (<span class="en">Palindrome</span>) <span class="tag">העשרה</span></h2>
+  <p class="small">נקרא באותה צורה משני הכיוונים (<code class="i">12321</code>): הופכים אותו ומשווים למקור.</p>
+  <div class="cols wide-l">
+  <pre class="code xs fragment">
+int n = 12321;
+int original = n;     // מעתיקים את n לפני שהוא נהרס
+int rev = 0;
+while (n &gt; 0)
+{
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+Console.WriteLine(rev == original);
+  </pre>
+  <div class="out fragment">True</div>
+  </div>
+  <div class="callout warn fragment small"><b class="h">שימו לב</b>הלולאה מאפסת את <code class="i">n</code>: אילו כתבתם <code class="i">rev == n</code> הייתם משווים ל־0. שמרו את המקור. (ועם <code class="i">1231</code> מודפס False.)</div>
+</section>
+
+<!-- 28 ========== ALL DIGITS EVEN ========== -->
+<section class="slide">
+  <h2>האם כל ספרות המספר זוגיות? (דגל + ספרות)</h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 2476;
+bool allEven = true;
+while (n &gt; 0)
+{
+    if ((n % 10) % 2 != 0)
+        allEven = false;
+    n /= 10;
+}
+Console.WriteLine(allEven);
+    </pre>
+    <div>
+      <div class="out fragment">False</div>
+      <div class="small fragment">עם <code class="i">2486</code> מודפס <b>True</b>.</div>
+    </div>
+  </div>
+  <div class="callout ok fragment"><b class="h">דגל הפוך</b>כאן הדגל מתחיל ב־<code class="i">true</code> («כל הספרות זוגיות עד כה») והופך ל־<code class="i">false</code> כשנתקלים בראשונה שאינה כזו. שאלות מהסוג «האם כל…?» מתחילות ב־true, ו«האם קיים…?» מתחילות ב־false.</div>
+</section>
+
+<!-- 30 ========== FIBONACCI ========== -->
+<section class="slide enrich">
+  <h2>פיבונאצ'י בלולאה <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int a = 1, b = 1;
+Console.Write(a + " " + b);
+for (int i = 3; i &lt;= 7; i++)
+{
+    int next = a + b;
+    a = b;
+    b = next;
+    Console.Write(" " + b);
+}
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>next</th><th>a</th><th>b</th></tr>
+      <tr><td>–</td><td>–</td><td>1</td><td>1</td></tr>
+      <tr><td>3</td><td>2</td><td>1</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>3</td><td>2</td><td class="chg">3</td></tr>
+      <tr><td>5</td><td>5</td><td>3</td><td class="chg">5</td></tr>
+      <tr><td>6</td><td>8</td><td>5</td><td class="chg">8</td></tr>
+      <tr><td>7</td><td>13</td><td>8</td><td class="chg">13</td></tr>
+    </table>
+  </div>
+  <div class="callout bad fragment small"><b class="h">מדפיס: 1 1 2 3 5 8 13</b>הסדר חשוב: <code class="i">next</code> ואז <code class="i">a = b</code> ואז <code class="i">b = next</code>. אילו החלפתם בין שתי הראשונות, הערך הישן של <code class="i">a</code> היה אובד.</div>
+</section>
+
+<!-- 32 ========== PRIME ========== -->
+<section class="slide">
+  <h2>מספר ראשוני: חילוק ניסיוני עד √n</h2>
+  <p class="small">מנסים <code class="i">d = 2, 3, …</code> ואם לא מצאנו מחלק לפני ש־<code class="i">d*d &gt; n</code>, המספר ראשוני.</p>
+  <div class="cols wide-l">
+  <pre class="code xs fragment">
+int n = 97;
+bool prime = n &gt; 1;                   // הדגל
+for (int d = 2; d * d &lt;= n; d++)
+{
+    if (n % d == 0)
+    {
+        prime = false;
+        break;
+    }
+}
+Console.WriteLine(prime);
+  </pre>
+  <div class="out fragment">True</div>
+  </div>
+  <div class="callout fragment small"><b class="h">למה √n מספיק?</b>אם <code class="i">n = d * e</code> אז אחד הגורמים אינו עולה על √n. (או כתבו <code class="i">d &lt;= Math.Sqrt(n)</code>.)</div>
+</section>
+
+<!-- 33 ========== PRIME TRACE ========== -->
+<section class="slide enrich">
+  <h2>מעקב אחר בדיקת ראשוניות: 29 ו־91 <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <h3>n = 29</h3>
+      <table class="trace">
+        <tr><th>d</th><th>d*d</th><th>n % d</th></tr>
+        <tr><td>2</td><td>4</td><td>1</td></tr>
+        <tr><td>3</td><td>9</td><td>2</td></tr>
+        <tr><td>4</td><td>16</td><td>1</td></tr>
+        <tr><td>5</td><td>25</td><td>4</td></tr>
+        <tr><td>6</td><td>36</td><td>עצירה</td></tr>
+      </table>
+      <div class="callout ok fragment small">אין מחלק לפני ש־<code class="i">d*d</code> עובר את 29: <b>ראשוני</b>.</div>
+    </div>
+    <div class="fragment">
+      <h3>n = 91</h3>
+      <table class="trace">
+        <tr><th>d</th><th>d*d</th><th>n % d</th></tr>
+        <tr><td>2</td><td>4</td><td>1</td></tr>
+        <tr><td>3</td><td>9</td><td>1</td></tr>
+        <tr><td>4</td><td>16</td><td>3</td></tr>
+        <tr><td>5</td><td>25</td><td>1</td></tr>
+        <tr><td>6</td><td>36</td><td>1</td></tr>
+        <tr><td>7</td><td>49</td><td class="chg">0</td></tr>
+      </table>
+      <div class="callout warn fragment small"><code class="i">break</code>: <b>91 אינו ראשוני</b> (7 × 13).</div>
+    </div>
+  </div>
+</section>
+
+<!-- 35 ========== PERFECT ========== -->
+<section class="slide enrich">
+  <h2>מספר מושלם <span class="tag">העשרה</span></h2>
+  <p>מספר ששווה לסכום מחלקיו <b>הקטנים ממנו</b>. דוגמה: <code class="i">6 = 1 + 2 + 3</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 6;
+int sum = 0;
+for (int d = 1; d &lt; n; d++)
+{
+    if (n % d == 0)
+        sum += d;
+}
+Console.WriteLine(sum == n);
+    </pre>
+    <table class="trace">
+      <tr><th>d</th><th>n % d == 0</th><th>sum</th></tr>
+      <tr><td>1</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>2</td><td>true</td><td class="chg">3</td></tr>
+      <tr><td>3</td><td>true</td><td class="chg">6</td></tr>
+      <tr><td>4</td><td>false</td><td>6</td></tr>
+      <tr><td>5</td><td>false</td><td>6</td></tr>
+    </table>
+  </div>
+  <p class="fragment small">המחלקים: סופרים במונה או מסכמים בצובר (כמו כאן). למספר ראשוני יש רק שני מחלקים. התוצאה <b>True</b>. והמספרים המושלמים עד 1000 הם: <code class="i">6, 28, 496</code> (נסו בלולאה ותקבלו אותם).</p>
+</section>
+
+<!-- 36 ========== ARMSTRONG 3-DIGIT ========== -->
+<section class="slide enrich">
+  <h2>מספר ארמסטרונג (שלוש ספרות) <span class="tag">העשרה</span></h2>
+  <p>סכום <b>הקוביות</b> של ספרותיו שווה למספר עצמו: <code class="i">153 = 1*1*1 + 5*5*5 + 3*3*3</code>.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int n = 153, q = n, sum = 0;
+while (q &gt; 0)
+{
+    int d = q % 10;
+    sum += d * d * d;
+    q /= 10;
+}
+Console.WriteLine(sum == n);
+    </pre>
+    <table class="trace">
+      <tr><th>q</th><th>d</th><th>d*d*d</th><th>sum</th></tr>
+      <tr><td>153</td><td>3</td><td>27</td><td>27</td></tr>
+      <tr><td>15</td><td>5</td><td>125</td><td>152</td></tr>
+      <tr><td>1</td><td>1</td><td>1</td><td class="chg">153</td></tr>
+      <tr><td>0</td><td colspan="3">הלולאה הסתיימה: <b>True</b></td></tr>
+    </table>
+  </div>
+  <p class="fragment small">והעותק <code class="i">q</code> הוא שנהרס, ואילו <code class="i">n</code> נשאר להשוואה. מספרים נוספים: <code class="i">370, 371, 407</code>.</p>
+</section>
+
+<!-- 37 ========== ARMSTRONG GENERAL ========== -->
+<section class="slide">
+  <h2>ארמסטרונג לכל מספר ספרות <span class="tag">מתקדם</span></h2>
+  <p class="small">החזקה = <b>מספר הספרות</b>: <code class="i">9474 = 9^4 + 4^4 + 7^4 + 4^4</code>. לולאה לספירה, ולולאה לפירוק ובתוכה לולאת החזקה.</p>
+  <pre class="code xs">
+int n = 9474, k = 0, t = n;
+while (t &gt; 0) { k++; t /= 10; }            // k = מספר הספרות
+int q = n, sum = 0;
+while (q &gt; 0)
+{
+    int d = q % 10;
+    int pw = 1;
+    for (int j = 1; j &lt;= k; j++) pw *= d;   // d בחזקת k
+    sum += pw;
+    q /= 10;
+}
+Console.WriteLine(sum == n);
+  </pre>
+  <div class="small fragment">מדפיס True: <code class="i">256 + 2401 + 256 + 6561 = 9474</code>. מספרי ארמסטרונג עד 10000: <code class="i">1…9, 153, 370, 371, 407, 1634, 8208, 9474</code>. (דומה ל«מספר נרקיסיסטי» בבחינת 2025.)</div>
+</section>
+
+<!-- 38 ========== GCD ========== -->
+<section class="slide enrich">
+  <h2>המחלק המשותף המקסימלי (אוקלידס) <span class="tag">העשרה</span></h2>
+  <p>הכלל: <code class="i">gcd(a, b) = gcd(b, a % b)</code> עד שהשני הופך ל־0, והתשובה היא הראשון.</p>
+  <div class="cols wide-l">
+    <pre class="code sm">
+int a = 48, b = 18;
+while (b != 0)
+{
+    int r = a % b;
+    a = b;
+    b = r;
+}
+Console.WriteLine(a);
+    </pre>
+    <table class="trace">
+      <tr><th>r</th><th>a</th><th>b</th></tr>
+      <tr><td>–</td><td>48</td><td>18</td></tr>
+      <tr><td>12</td><td>18</td><td>12</td></tr>
+      <tr><td>6</td><td>12</td><td>6</td></tr>
+      <tr><td>0</td><td class="chg">6</td><td>0</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">6</div>
+</section>
+
+<!-- 39 ========== PATTERN SUMMARY ========== -->
+<section class="slide">
+  <h2>באיזו תבנית להשתמש? מדריך מהיר</h2>
+  <table class="cmp">
+    <tr class="fragment"><td>«כמה...?»</td><td>תבנית המונה, מתחיל מ־0</td></tr>
+    <tr class="fragment"><td>«סכום...» / «ממוצע»</td><td>תבנית הצובר, מתחיל מ־0 (ואז חילוק ב־<code class="i">double</code>)</td></tr>
+    <tr class="fragment"><td>«מכפלת...» / «עצרת» / «חזקה»</td><td>תבנית הצובר, מתחיל מ־1</td></tr>
+    <tr class="fragment"><td>«הגדול ביותר...» / «הקטן ביותר...»</td><td>תבנית הגדול ביותר, מתחיל מהערך הראשון או מ־<code class="i">int.MinValue</code></td></tr>
+    <tr class="fragment"><td>«האם קיים...?» / «האם כל...?»</td><td>תבנית הדגל (false ואז true / true ואז false)</td></tr>
+    <tr class="fragment"><td>«ספרות המספר...»</td><td>תבנית פירוק ספרות (<code class="i">% 10</code> ו־<code class="i">/ 10</code>)</td></tr>
+  </table>
+</section>
+
+<!-- 40 ========== COMMON MISTAKES ========== -->
+<section class="slide">
+  <h2>טעויות נפוצות</h2>
+  <ol>
+    <li class="fragment"><b>ערך התחלתי שגוי:</b> מכפלה שמתחילה מ־0, או הגדול ביותר שמתחיל מ־0 עם מספרים שליליים.</li>
+    <li class="fragment"><b>שכחו לאתחל בתוך הלולאה החיצונית:</b> הצובר חייב להתאפס בכל סבב חדש אם לכל מספר יש סכום משלו.</li>
+    <li class="fragment"><b>חילוק שלמים:</b> <code class="i">1 / i</code> ו־<code class="i">sum / n</code>. השתמשו ב־<code class="i">1.0</code> או ב־<code class="i">(double)</code>.</li>
+    <li class="fragment"><b>השמדת המשתנה:</b> אחרי פירוק <code class="i">n</code> לא נשאר ממנו דבר. העתיקו אותו לפני הלולאה.</li>
+    <li class="fragment"><b>גבולות הלולאה:</b> <code class="i">d &lt; n</code> או <code class="i">d &lt;= n</code>? (המושלם: <code class="i">&lt;</code>, כל המחלקים: <code class="i">&lt;=</code>).</li>
+    <li class="fragment"><b>נקודה־פסיק אחרי</b> <code class="i">while (n &gt; 0);</code> הופכת אותה ללולאה ריקה שלא מסתיימת.</li>
+  </ol>
+</section>
+
+<!-- 41 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">מעקב + מטרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int n = 5271;
+int x = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d &gt; x)
+        x = d;
+    n /= 10;
+}
+Console.WriteLine(x);
+      </pre>
+      <p class="small">(א) עקבו אחר הקוד בטבלה (<code class="i">n, d, x</code>) וכתבו מה הוא מדפיס. (ב) מהי מטרת הקוד? (ג) כתבו מספר בן 3 ספרות שהקוד מדפיס עבורו <b class="en">9</b>.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>n</th><th>d</th><th>x</th></tr>
+        <tr><td>527</td><td>1</td><td>1</td></tr>
+        <tr><td>52</td><td>7</td><td>7</td></tr>
+        <tr><td>5</td><td>2</td><td>7</td></tr>
+        <tr><td>0</td><td>5</td><td>7</td></tr>
+      </table>
+      <p class="small">(א) מדפיס <b class="en">7</b>. (ב) <b>הספרה הגדולה ביותר</b> במספר (תבנית הגדול ביותר + פירוק ספרות). (ג) למשל <code class="i">904</code> או <code class="i">129</code>: מספיק שתהיה בו הספרה 9.</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 1 (מעקב אחר לולאה עם סעיף הפוך: מציאת קלט מתאים)</div>
+</section>
+
+<!-- 42 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">מה הקוד מחשב?</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int n = 12;
+int c = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (n % i == 0)
+        c++;
+}
+Console.WriteLine(c == 2);
+      </pre>
+      <p class="small">(א) מה מודפס? עקבו אחר <code class="i">i, c</code>. (ב) עבור אילו ערכי <code class="i">n</code> מודפס <b>True</b>? (ג) מהי מטרת הקוד?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+        <tr><th>i</th><th>c</th></tr>
+        <tr><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>2</td></tr>
+        <tr><td>3</td><td>3</td></tr>
+        <tr><td>4</td><td>4</td></tr>
+        <tr><td>6</td><td>5</td></tr>
+        <tr><td>12</td><td>6</td></tr>
+      </table>
+      <p class="tiny muted">(כתבנו שורה רק כש־<code class="i">c</code> משתנה.)</p>
+      <p class="small">(א) <b>False</b> (c = 6). (ב) כשיש ל־<code class="i">n</code> רק שני מחלקים, כמו 2, 7, 13. (ג) האם <code class="i">n</code> הוא <b>מספר ראשוני</b>? (מחלקיו 1 ועצמו.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 43 ========== EXAM Q3 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 3 <span class="tag">שני משתנים + מטרה</span> <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code sm">
+int a = 2, b = 3, k = 0;
+while (b &lt; 40)
+{
+    int t = a + b;
+    a = b;
+    b = t;
+    k++;
+}
+Console.WriteLine(a + " " + b + " " + k);
+      </pre>
+      <p class="small">(א) עקבו בטבלה (<code class="i">t, a, b, k</code>) וכתבו את המודפס. (ב) לאיזו תבנית הלולאה דומה? ומהו האיבר הראשון ששווה ל־<code class="i">40</code> או יותר?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace xs" data-static>
+        <tr><th>t</th><th>a</th><th>b</th><th>k</th></tr>
+        <tr><td>-</td><td>2</td><td>3</td><td>0</td></tr>
+        <tr><td>5</td><td>3</td><td>5</td><td>1</td></tr>
+        <tr><td>8</td><td>5</td><td>8</td><td>2</td></tr>
+        <tr><td>13</td><td>8</td><td>13</td><td>3</td></tr>
+        <tr><td>21</td><td>13</td><td>21</td><td>4</td></tr>
+        <tr><td>34</td><td>21</td><td>34</td><td>5</td></tr>
+        <tr><td>55</td><td>34</td><td>55</td><td>6</td></tr>
+      </table>
+      <p class="small">(א) <b class="en">34 55 6</b>. (ב) תבנית פיבונאצ'י שמתחילה ב־2 וב־3: כל איבר הוא סכום שני הקודמים. האיבר הראשון ≥ 40 הוא <b class="en">55</b> (הבדיקה האחרונה: <code class="i">55 &lt; 40</code> שגוי).</p>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, פרק ראשון, מעקב אחר לולאה עם שני משתנים</div>
+</section>
+
+<!-- 44 ========== EXAM Q4 WRITE ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 4 <span class="tag">כתבו</span> <span class="tag">העשרה</span> <span class="lvl l3">קשה</span></h2>
+  <p>המספר החיובי <code class="i">n</code> הוא «עולה» אם ספרותיו משמאל לימין <b>אינן יורדות</b>: <code class="i">1239</code> ו־<code class="i">55</code> עולים, ו־<code class="i">1329</code> לא. כתבו קוד שמדפיס <code class="i">true</code> אם <code class="i">n</code> עולה ו־<code class="i">false</code> אחרת.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l">
+      <pre class="code xs">
+int prev = n % 10;           // הספרה האחרונה (הגדולה)
+n /= 10;
+bool ok = true;              // דגל
+while (n &gt; 0)
+{
+    int d = n % 10;
+    if (d &gt; prev)            // השמאלית גדולה יותר: לא עולה
+        ok = false;
+    prev = d;
+    n /= 10;
+}
+Console.WriteLine(ok);
+      </pre>
+      <div class="small">מפרקים מימין, ולכן כל ספרה חייבת להיות <b>קטנה או שווה</b> לספרה שמימינה. בדיקה: <code class="i">1239</code> True, <code class="i">1329</code> False, <code class="i">55</code> True.</div>
+    </div>
+  </details>
+</section>
+
+<!-- 45 ========== EXAM Q5 WRITE ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 5 <span class="tag">כתבו</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">כתבו קוד שקורא את המספר החיובי <code class="i">n</code> ואת הספרה <code class="i">d</code>, ומדפיס <b>כמה פעמים</b> הספרה <code class="i">d</code> מופיעה ב־<code class="i">n</code>. (תבנית: מונה + פירוק ספרות.)</p>
+  <div class="cols wide-l">
+    <details class="sol"><summary>פתרון</summary>
+      <pre class="code xs">
+int n = int.Parse(Console.ReadLine());
+int d = int.Parse(Console.ReadLine());
+int c = 0;
+while (n &gt; 0)
+{
+    if (n % 10 == d)
+        c++;
+    n /= 10;
+}
+Console.WriteLine(c);
+      </pre>
+    </details>
+    <details class="sol"><summary>בדיקות</summary>
+      <table class="trace sm" data-static>
+        <tr><th>n, d</th><th>מדפיס</th></tr>
+        <tr><td>1213, 1</td><td>2</td></tr>
+        <tr><td>5555, 5</td><td>4</td></tr>
+        <tr><td>407, 9</td><td>0</td></tr>
+        <tr><td>7, 7</td><td>1</td></tr>
+      </table>
+      <div class="tiny muted">הערה: עם <code class="i">d = 0</code> ו־<code class="i">n = 1000</code> מתקבל 3 (והמספר 0 עצמו נותן 0).</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, הפרק הראשון, «כתבו קוד» עם ספרות המספר</div>
+</section>
+
+<!-- 47 ========== QUIZ 2 ========== -->
+<section class="slide">
+  <h2>חידון קצר (2) <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">מה מודפס: <code class="i">double s = 0; for (int i = 1; i &lt;= 3; i++) s += 1 / i; Console.WriteLine(s);</code></div>
+    <button class="opt ltr">1.8333333333333333</button><button class="opt ltr">0</button><button class="opt ltr">1</button>
+    <div class="why callout ok"><code class="i">1 / i</code> חילוק שלמים: <code class="i">1/1 = 1</code> ואז <code class="i">1/2 = 0</code> ו־<code class="i">1/3 = 0</code>. הסכום 1.</div>
+  </div>
+</section>
+
+<!-- 47b ========== QUIZ 3 ========== -->
+<section class="slide">
+  <h2>חידון קצר (3): הערך ההתחלתי <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q">מה מודפס? <code class="i">int p = 0; for (int i = 1; i &lt;= 4; i++) p *= i; Console.WriteLine(p);</code></div>
+    <button class="opt ltr">0</button><button class="opt ltr">24</button><button class="opt ltr">10</button>
+    <div class="why callout ok">המכפלה חייבת להתחיל מ־1. אילו התחילה מ־0 כל כפל היה נותן 0 והתוצאה הסופית 0 (ולא 24).</div>
+  </div>
+</section>
+
+<!-- 48 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>המונה</b> מתחיל מ־0 וגדל כשהתנאי מתקיים. <b>הצובר</b> מתחיל מ־0 (חיבור) או מ־1 (כפל).</li>
+    <li><b>הגדול/הקטן ביותר:</b> מתחילים מהערך הראשון (או <code class="i">int.MinValue / MaxValue</code>) ולא מ־0. <b>הדגל:</b> מתחיל ב«לא נמצא» והופך פעם אחת.</li>
+    <li><b>פירוק ספרות:</b> <code class="i">n % 10</code> ואז <code class="i">n /= 10</code> עד <code class="i">n == 0</code>. העתיקו את <code class="i">n</code> אם צריך אותו אחרי הלולאה.</li>
+    <li>הקלאסיקות: פיבונאצ'י (שלושה משתנים), ראשוני (<code class="i">d*d &lt;= n</code>), מושלם, ארמסטרונג, אוקלידס.</li>
+    <li>בכל שאלה: עקבו עם קלט קטן ואז נחשו את המטרה.</li>
+  </ul>
+</section>
+
+<!-- 49 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> כתבו קוד שקורא <code class="i">n</code> ומדפיס את סכום המספרים הזוגיים מ־1 עד <code class="i">n</code>, ואחר כך את מספר המספרים האי־זוגיים.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו קוד שקורא 10 מספרים ומדפיס את הגדול והקטן <b>וכמה פעמים</b> הופיע הגדול.</li>
+    <li><span class="lvl l3">קשה</span> כתבו קוד שקורא <code class="i">n</code> ומדפיס את מספר ספרותיו, את סכומן, את הספרה הגדולה ביותר ואת היפוכו.</li>
+    <li><span class="lvl l3">קשה</span> כתבו קוד שמדפיס את כל המספרים הראשוניים בין 1 ל־100, ואז ספרו אותם.</li>
+    <li><span class="lvl l2">בינוני</span> עקבו בטבלה: <code class="i">gcd(84, 36)</code> באוקלידס, ואז כתבו קוד לחישוב הכפולה המשותפת המינימלית <code class="i">a * b / gcd</code>.</li>
+    <li><span class="lvl l1">קל</span> כתבו קוד שמחשב <code class="i">1 + 1/4 + 1/9 + … + 1/(n*n)</code> ומדפיס אותו עבור <code class="i">n = 10</code>.</li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: כתבו קוד שמדפיס את כל המספרים המושלמים עד 10000 (לולאה בתוך לולאה), ובדקו שמספרם 4.</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- HW SOLUTIONS 1 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1, 2)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 1) סכום הזוגיים ומספר האי־זוגיים</summary>
+      <pre class="code xxs">
+int se = 0, odd = 0;
+for (int i = 1; i &lt;= n; i++)
+{
+    if (i % 2 == 0) se += i;
+    else odd++;
+}
+Console.WriteLine(se + " " + odd);
+      </pre>
+      <div class="tiny muted ltr">n = 10 → 30 5</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 2) הגדול והקטן וחזרת הגדול</summary>
+      <pre class="code xxs">
+int x = int.Parse(Console.ReadLine());
+int max = x, min = x, cm = 1;
+for (int k = 2; k &lt;= 10; k++)
+{
+    x = int.Parse(Console.ReadLine());
+    if (x &gt; max) { max = x; cm = 1; }
+    else if (x == max) cm++;
+    if (x &lt; min) min = x;
+}
+      </pre>
+      <div class="tiny muted"><span class="ltr">4 9 2 9 7 1 9 3 5 8 → 9 1 3</span>. כשמופיע גדול חדש המונה חוזר ל־1.</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3, 5, 6)</h2>
+  <details class="sol"><summary><span class="lvl l3">קשה</span> 3) מספר הספרות, סכומן, הגדולה והיפוך</summary>
+    <div class="cols wide-l">
+      <pre class="code xxs">
+int cnt = 0, s = 0, mx = 0, rev = 0;
+while (n &gt; 0)
+{
+    int d = n % 10;
+    cnt++; s += d;
+    if (d &gt; mx) mx = d;
+    rev = rev * 10 + d; n /= 10;
+}
+      </pre>
+      <div class="tiny ltr">4729 → 4 22 9 9274 · 7 → 1 7 7 7</div>
+    </div>
+  </details>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 5) אוקלידס עבור (84, 36)</summary>
+      <div class="small ltr">(84, 36) → (36, 12) → (12, 0): gcd = 12, lcm = 252</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">קל</span> 6) <span class="en">1 + 1/4 + 1/9 + …</span></summary>
+      <pre class="code xxs">
+double s = 0;
+for (int i = 1; i &lt;= 10; i++)
+    s += 1.0 / (i * i);
+Console.WriteLine(s);
+      </pre>
+      <div class="tiny muted">מדפיס <code class="i">1.5497677311665408</code> (עם <code class="i">1 / (i*i)</code> הופך ל־1).</div>
+    </details>
+  </div>
+</section>
+
+<!-- HW SOLUTIONS 3 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (4, 7)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l3">קשה</span> 4) הראשוניים מ־1 עד 100</summary>
+      <pre class="code xxs">
+int c = 0;
+for (int n = 2; n &lt;= 100; n++)
+{
+    bool prime = true;
+    for (int d = 2; d * d &lt;= n; d++)
+        if (n % d == 0) { prime = false; break; }
+    if (prime) { Console.Write(n + " "); c++; }
+}
+Console.WriteLine(c);
+      </pre>
+      <div class="tiny muted">מדפיס <code class="i">2 3 5 7 … 97</code> ואז <code class="i">25</code>.</div>
+    </details>
+    <details class="sol"><summary><span class="lvl l4">אתגר</span> 7) ★ המספרים המושלמים עד 10000</summary>
+      <pre class="code xxs">
+int cnt = 0;
+for (int n = 1; n &lt;= 10000; n++)
+{
+    int s = 0;
+    for (int d = 1; d &lt; n; d++)
+        if (n % d == 0) s += d;
+    if (s == n) { Console.Write(n + " "); cnt++; }
+}
+      </pre>
+      <div class="tiny muted ltr">6 28 496 8128 → 4</div>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מחרוזות (string)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="5">
+<meta name="lesson:id" content="B05">
+<meta name="lesson:unit" content="basics-2">
+<meta name="lesson:summary" content="מחרוזת כרצף של תווים: Length, אינדקס התו s[i], IndexOf, LastIndexOf, Contains, שרשור והשוואה, ToUpper ו־ToLower להשוואה בלי הבחנה בין אותיות גדולות לקטנות, ואז Substring ולולאה על מחרוזת (מתקדם).">
+<meta name="lesson:minutes" content="50">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 TITLE -->
+<section class="slide title">
+  <h1>מחרוזות</h1>
+  <div class="sub">עבודה עם טקסט: <span class="en">string</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B05</span></div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <h2>איך שואלים את המחשב על מילה?</h2>
+  <p>יש לנו מילה <code class="i">"Hello"</code> ששמורה במשתנה. אנחנו רוצים לדעת:</p>
+  <ul>
+    <li class="fragment">כמה תווים יש בה?</li>
+    <li class="fragment">מהו התו הראשון? ומהו האחרון?</li>
+    <li class="fragment">האם יש בה את האות <code class="i">l</code>? ובאיזה מקום?</li>
+    <li class="fragment">האם היא שווה למילה <code class="i">"hello"</code>?</li>
+  </ul>
+  <div class="callout ok fragment"><b class="h">היום</b>נלמד את הכלים שעונים על השאלות האלה. והם מהנושאים שנשאלים עליהם הכי הרבה בבחינה.</div>
+</section>
+
+<!-- 3 GOALS -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">ההבדל בין התו <code class="i">char</code> למחרוזת <code class="i">string</code> (<code class="i">'a'</code> לעומת <code class="i">"a"</code>).</li>
+    <li class="fragment">שימוש ב־<code class="i">Length</code> ובאינדקס <code class="i">s[i]</code> (מתחיל מ־0) וחישוב האינדקס האחרון.</li>
+    <li class="fragment">שימוש ב־<code class="i">IndexOf</code>, <code class="i">LastIndexOf</code> ו־<code class="i">Contains</code> ופירוש התוצאה <code class="i">-1</code>.</li>
+    <li class="fragment">שרשור מחרוזות והשוואתן באמצעות <code class="i">==</code>, והכרת שגיאת זמן ריצה בחריגה מגבולות המחרוזת.</li>
+    <li class="fragment">השוואת מחרוזות בלי הבחנה בין אותיות גדולות לקטנות באמצעות <code class="i">ToLower()</code> ו־<code class="i">ToUpper()</code>.</li>
+    <li class="fragment">מעקב וכתיבה של קטעים קצרים שמשתמשים ב־<code class="i">Substring</code> (מתקדם).</li>
+  </ul>
+</section>
+
+<!-- 4 STRING AS SEQUENCE -->
+<section class="slide">
+  <h2>מחרוזת = רצף של תווים ממוספרים מ־0</h2>
+  <p><span class="term">מחרוזת<span class="en">string</span></span> היא רצף של <span class="term">תווים<span class="en">char</span></span>. לכל תו יש מספר מקום שנקרא <span class="term">אינדקס<span class="en">index</span></span>.</p>
+  <div data-array="H,e,l,l,o" data-name="s" data-tags="0:first,4:last"></div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>הספירה מתחילה מ־<b>0</b> ולא מ־1. ב־<code class="i">"Hello"</code> יש חמישה תווים, והאינדקסים שלהם: <code class="i">0 1 2 3 4</code>.</div>
+  <pre class="code fragment">
+string s = "Hello";
+  </pre>
+</section>
+
+<!-- 5 LENGTH -->
+<section class="slide">
+  <h2>התכונה <span class="en">Length</span>: מספר התווים</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="שומרים מחרוזת של 5 תווים|Length נותנת את מספר התווים|גם רווח הוא תו שנספר|אורך המחרוזת הריקה הוא 0">
+string s = "Hello";
+Console.WriteLine(s.Length);
+Console.WriteLine("a b".Length);
+Console.WriteLine("".Length);
+    </pre>
+    <div class="out fragment">5
+3
+0</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b><code class="i">Length</code> בלי סוגריים <code class="i">()</code>, והיא נכתבת אחרי נקודה: <code class="i">s.Length</code>. והיא <b>מספר</b> התווים ולא אינדקס התו האחרון.</div>
+</section>
+
+<!-- 6 INDEXER -->
+<section class="slide">
+  <h2>גישה לתו: <span class="en">s[i]</span></h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="s היא מחרוזת של 5 תווים|התו הראשון באינדקס 0|התו האחרון באינדקס 4|התו האחרון תמיד נמצא ב־s.Length - 1">
+string s = "Hello";
+Console.WriteLine(s[0]);
+Console.WriteLine(s[4]);
+Console.WriteLine(s[s.Length - 1]);
+    </pre>
+    <div class="out fragment">H
+o
+o</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">הכלל</b>האינדקסים התקינים הם מ־<code class="i">0</code> עד <code class="i">s.Length - 1</code>. התוצאה של <code class="i">s[i]</code> היא מהטיפוס <code class="i">char</code>.</div>
+</section>
+
+<!-- 7 INDEXER WITH VARIABLE -->
+<section class="slide enrich">
+  <h2>האינדקס יכול להיות משתנה או ביטוי <span class="tag">העשרה</span></h2>
+  <p>נחשו מה יהיה הפלט לפני שתראו אותו:</p>
+  <div class="cols">
+  <pre class="code">
+string s = "Hello";
+int i = 1;
+Console.WriteLine(s[i]);
+Console.WriteLine(s[i + 2]);
+Console.WriteLine(s[s.Length - 2]);
+  </pre>
+  <div class="out fragment">e
+l
+l</div></div>
+  <div class="callout fragment"><b class="h">איך?</b><code class="i">s[1]='e'</code> ואז <code class="i">s[3]='l'</code> ואז <code class="i">s[5-2]=s[3]='l'</code>. מחשבים קודם את הביטוי שבתוך הסוגריים.</div>
+</section>
+
+<!-- 7b MIDDLE CHAR -->
+<section class="slide enrich">
+  <h2>דוגמה: התו האמצעי <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="מחרוזת של 5 תווים|5 / 2 = 2 (חילוק שלם) ולכן לוקחים את s[2]|מחרוזת של 4 תווים|4 / 2 = 2 ולכן לוקחים את s[2]: התו השלישי">
+string a = "Hello";
+Console.WriteLine(a[a.Length / 2]);
+string b = "Sara";
+Console.WriteLine(b[b.Length / 2]);
+    </pre>
+    <div class="out fragment">l
+r</div>
+  </div>
+  <div data-array="H,e,l,l,o" data-name="a" data-hl="2" class="fragment"></div>
+  <div class="callout ok fragment"><b class="h">קשר לשיעור החילוק</b>האינדקס חייב להיות <code class="i">int</code>, ו־<code class="i">Length / 2</code> הוא חילוק שלם שחותך את השבר. באורך אי־זוגי מקבלים בדיוק את התו האמצעי.</div>
+</section>
+
+<!-- 8 CHAR VS STRING -->
+<section class="slide">
+  <h2>תו או מחרוזת? <span class="en">'a'</span> לעומת <span class="en">"a"</span></h2>
+  <table class="cmp">
+    <tr><th>הכתיבה</th><th>טיפוס</th><th>מה הוא מכיל?</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">'a'</code></td><td><code class="i">char</code></td><td>תו אחד בדיוק (גרש בודד)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">"a"</code></td><td><code class="i">string</code></td><td>מחרוזת (מרכאות כפולות) גם אם יש בה תו אחד</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">""</code></td><td><code class="i">string</code></td><td>מחרוזת ריקה, אורכה 0 (אין <code class="i">''</code> ריק)</td></tr>
+  </table>
+  <div class="cols fragment">
+    <pre class="code sm">
+char c = "H";
+    </pre>
+    <div class="out">error CS0029: Cannot implicitly convert type 'string' to 'char'</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">לכן</b><code class="i">s[0]</code> הוא תו, ולכן משווים אותו ל־<code class="i">'H'</code> ולא ל־<code class="i">"H"</code>.</div>
+</section>
+
+<!-- 9 OUT OF RANGE -->
+<section class="slide">
+  <h2>שגיאת זמן ריצה: מחוץ לגבולות המחרוזת</h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2" data-caps="אורך המחרוזת 5, והאינדקסים שלה מ־0 עד 4|האינדקס 5 לא קיים!">
+string s = "Hello";
+Console.WriteLine(s[5]);
+    </pre>
+    <div class="out fragment">Unhandled exception.
+System.IndexOutOfRangeException:
+Index was outside the bounds of the array.</div>
+  </div>
+  <div class="callout bad fragment"><b class="h">שגיאת ״אחד יותר מדי״ (off-by-one)</b>השגיאה הנפוצה ביותר: <code class="i">s[s.Length]</code> במקום <code class="i">s[s.Length - 1]</code>. ההידור מצליח, והתוכנית נעצרת בהרצה. וכך גם <code class="i">s[-1]</code> וכל אינדקס על מחרוזת ריקה <code class="i">""</code>.</div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="slide">
+  <h2>בוחן קצר: אינדקסים <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">אם <code class="i">string s = "Sara";</code> מה נותן <code class="i">s[s.Length - 1]</code> ?</div>
+    <button class="opt ltr">'S'</button><button class="opt ltr">'r'</button><button class="opt ltr">'a'</button><button class="opt">שגיאת זמן ריצה</button>
+    <div class="why callout ok">האורך 4, ולכן האינדקס האחרון הוא 3 והוא התו <code class="i">'a'</code>. ואילו <code class="i">s[s.Length]</code> הוא <code class="i">s[4]</code> וגורם לשגיאה.</div>
+  </div>
+</section>
+
+<!-- 11 INDEXOF -->
+<section class="slide">
+  <h2><span class="en">IndexOf</span>: איפה זה נמצא?</h2>
+  <p>נותנת את <b>האינדקס של ההופעה הראשונה</b> של תו או של תת־מחרוזת בתוך המחרוזת, ונותנת <code class="i">-1</code> אם לא מצאה.</p>
+  <div data-array="H,e,l,l,o" data-name="s" data-hl="2,3"></div>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3" data-caps="l הראשון באינדקס 2|תת־המחרוזת lo מתחילה באינדקס 3|z לא קיים ולכן התוצאה -1">
+Console.WriteLine(s.IndexOf('l'));
+Console.WriteLine(s.IndexOf("lo"));
+Console.WriteLine(s.IndexOf('z'));
+    </pre>
+    <div class="out fragment">2
+3
+-1</div>
+  </div>
+</section>
+
+<!-- 12 INDEXOF MORE -->
+<section class="slide">
+  <h2><span class="en">IndexOf</span> ו־<span class="en">LastIndexOf</span></h2>
+  <table class="cmp">
+    <tr><th>הביטוי (על <code class="i">"Hello"</code>)</th><th>התוצאה</th><th>הסבר</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf('l')</code></td><td class="ltr">2</td><td>ההופעה הראשונה משמאל</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.LastIndexOf('l')</code></td><td class="ltr">3</td><td>ההופעה האחרונה (חיפוש מהסוף)</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf("ll")</code></td><td class="ltr">2</td><td>אינדקס <b>ההתחלה</b> של תת־המחרוזת</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.LastIndexOf('H')</code></td><td class="ltr">0</td><td>הופעה אחת: הראשונה והאחרונה זהות</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.IndexOf('h')</code></td><td class="ltr">-1</td><td>האותיות רגישות לגודל: <code class="i">h</code> שונה מ־<code class="i">H</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">זכרו</b>שתיהן מחזירות תמיד אינדקס מההתחלה (מ־0), ומחזירות <code class="i">-1</code> כשאין.</div>
+</section>
+
+<!-- 13 -1 USE -->
+<section class="slide enrich">
+  <h2>ניצול של <span class="en">-1</span> <span class="tag">העשרה</span></h2>
+  <p>התוצאה <code class="i">-1</code> מודיעה לנו שהתו לא קיים. (התנאי <code class="i">if</code> בשיעור B07.)</p>
+  <div class="cols">
+  <pre class="code sm" data-walk="1|2-3|4|5" data-caps="מיקום ה־a הראשון|מיקום ה־a האחרון, ומדפיסים אותם|a לא קיים: -1|אינדקס ההתחלה של na">
+int pos = "banana".IndexOf('a');
+int last = "banana".LastIndexOf('a');
+Console.WriteLine(pos + " " + last);
+Console.WriteLine("banana".IndexOf('x'));
+Console.WriteLine("banana".IndexOf("na"));
+  </pre>
+  <div class="out fragment">1 5
+-1
+2</div></div>
+  <p class="fragment small">אזהרה: <code class="i">s[s.IndexOf('x')]</code> גורם לשגיאה אם האות לא קיימת (האינדקס -1).</p>
+</section>
+
+<!-- 14 CONTAINS -->
+<section class="slide">
+  <h2><span class="en">Contains</span>: האם מכיל?</h2>
+  <div class="cols wide-l">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="תת־מחרוזת קיימת: true|לא קיימת: false|האותיות הגדולות והקטנות חשובות|תוצאת Contains היא מהטיפוס bool ואפשר לשלב אותה עם &&">
+Console.WriteLine("Hello".Contains("ell"));
+Console.WriteLine("Hello".Contains("z"));
+Console.WriteLine("Hello".Contains("L"));
+Console.WriteLine("Hello".Contains("el") && "Hello".Contains("lo"));
+    </pre>
+    <div class="out fragment">True
+False
+False
+True</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">ההבדל מ־IndexOf</b><code class="i">Contains</code> עונה כן/לא, ו־<code class="i">IndexOf</code> עונה באיזה מקום: <code class="i">s.Contains(x)</code> שווה ל־<code class="i">s.IndexOf(x) != -1</code>.</div>
+</section>
+
+<!-- 15 CONCAT -->
+<section class="slide">
+  <h2>שרשור מחרוזות באופרטור <span class="en">+</span></h2>
+  <div class="cols">
+    <pre class="code" data-walk="1|2|3|4" data-caps="שתי מחרוזות|שרשור ישיר בלי רווח|מוסיפים רווח כמחרוזת ביניהן|מוסיפים תו">
+string a = "Ab", b = "cd";
+Console.WriteLine(a + b);
+Console.WriteLine(a + " " + b);
+Console.WriteLine(a + '!');
+    </pre>
+    <div class="out fragment">Abcd
+Ab cd
+Ab!</div>
+  </div>
+  <div class="callout fragment"><b class="h">רעיון</b>השרשור יוצר מחרוזת <b>חדשה</b> ולא משנה את שתי המחרוזות המקוריות. (והמחרוזת המשולבת <code class="i">$"…"</code> משיעור B04 עושה אותו דבר.)</div>
+</section>
+
+<!-- 16 CONCAT TRAP -->
+<section class="slide">
+  <h2>מלכודת השרשור: מחרוזת עם מספרים ותווים</h2>
+  <div class="cols">
+  <pre class="code sm">
+Console.WriteLine("n" + 5 + 3);
+Console.WriteLine("n" + (5 + 3));
+Console.WriteLine(5 + 3 + "n");
+Console.WriteLine('a' + 'b');
+Console.WriteLine("" + 'a' + 'b');
+  </pre>
+  <div class="out fragment">n53
+n8
+8n
+195
+ab</div></div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>הביצוע משמאל לימין, ועם <code class="i">string</code> התוצאה מחרוזת. ואילו <code class="i">char + char</code> הוא חיבור של מספרים (97 + 98). התחכום: התחילו ב־<code class="i">""</code>.</div>
+</section>
+
+<!-- 17 EQUALITY -->
+<section class="slide">
+  <h2>השוואת מחרוזות באמצעות <span class="en">==</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="שתי מחרוזות זהות לגמרי|אותיות גדולות וקטנות שונות זו מזו|משתמשים ב־!= לשוני|תו עם תו משווים בגרש בודד">
+Console.WriteLine("abc" == "abc");
+Console.WriteLine("abc" == "ABC");
+Console.WriteLine("abc" != "abd");
+Console.WriteLine("Hello"[0] == 'H');
+    </pre>
+    <div class="out fragment">True
+False
+True
+True</div>
+  </div>
+  <div class="callout fragment"><b class="h">התוצאה</b>ביטוי בוליאני (<code class="i">true</code> או <code class="i">false</code>). שוויון דורש אותם תווים, אותו סדר ואותן אותיות (גדולות/קטנות).</div>
+</section>
+
+<!-- 17b TOUPPER/TOLOWER -->
+<section class="slide">
+  <h2><span class="en">ToUpper</span> ו־<span class="en">ToLower</span>: שינוי גודל האותיות</h2>
+  <p>שתי הפעולות מחזירות <b>מחרוזת חדשה</b> שכל אותיותיה גדולות (<code class="i">ToUpper</code>) או קטנות (<code class="i">ToLower</code>). ספרות, רווחים וסימנים לא משתנים.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="מחרוזת עם אותיות גדולות וקטנות|כל האותיות גדולות|כל האותיות קטנות|המחרוזת המקורית לא השתנתה!|ספרות וסימנים נשארים כפי שהם">
+string s = "Hello World";
+Console.WriteLine(s.ToUpper());
+Console.WriteLine(s.ToLower());
+Console.WriteLine(s);
+Console.WriteLine("abc123!".ToUpper());
+    </pre>
+    <div class="out fragment">HELLO WORLD
+hello world
+Hello World
+ABC123!</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">שימו לב</b>כתיבת <code class="i">s.ToUpper();</code> לבדה לא עושה כלום, כי המחרוזת לא משתנה מבפנים. שמרו את התוצאה: <code class="i">s = s.ToUpper();</code> וזכרו את הסוגריים <code class="i">()</code>.</div>
+</section>
+
+<!-- 17c CASE-INSENSITIVE COMPARE -->
+<section class="slide">
+  <h2>השוואה בלי הבחנה בין אותיות גדולות לקטנות</h2>
+  <p>האם <code class="i">"Haifa"</code> ו־<code class="i">"hAIFA"</code> הן אותה מילה? באופרטור <code class="i">==</code> לא. התחכום: ממירים את שתיהן לאותו גודל אותיות ואז משווים.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="שתי מחרוזות שנבדלות רק בגודל האותיות|השוואה ישירה|ממירים את שתיהן לאותיות קטנות ואז משווים|ניקוי הקלט: קוראים וממירים מיד|ועכשיו ההשוואה עם yes מצליחה">
+string a = "Haifa", b = "hAIFA";
+Console.WriteLine(a == b);
+Console.WriteLine(a.ToLower() == b.ToLower());
+string ans = Console.ReadLine().ToLower();
+Console.WriteLine(ans == "yes");
+    </pre>
+    <div class="out fragment">False
+True
+<span class="in">YeS</span>
+True</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">תבנית ״איחוד האותיות״ (normalising)</b>כשקוראים תשובה מהמשתמש ממירים אותה קודם לאותיות קטנות, ואז לא משנה אם הוא כתב <code class="i">YES</code> או <code class="i">Yes</code> או <code class="i">yes</code>.</div>
+</section>
+
+<!-- 18 IMMUTABLE -->
+<section class="slide enrich">
+  <h2>מחרוזת לא משתנה מבפנים <span class="tag">העשרה</span> <span class="tag">רעיון</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+string s = "Hello";
+s[0] = 'J';
+    </pre>
+    <div class="out fragment">error CS0200: ... 'string.this[int]'
+cannot be assigned to -- it is read only</div>
+  </div>
+  <p class="fragment small">הפתרון: בונים מחרוזת חדשה ושמים אותה במשתנה.</p>
+  <div class="cols">
+  <pre class="code sm fragment">
+string t = s;
+s = "J" + s.Substring(1);
+Console.WriteLine(s + " " + t);
+  </pre>
+  <div class="out fragment">Jello Hello</div></div>
+</section>
+
+<!-- 19 CHAR ARITHMETIC -->
+<section class="slide">
+  <h2>התו הוא מספר: <code class="i">'a'=97</code> ו־<code class="i">'0'=48</code></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="קוד התו a|התו הבא: ממירים את התוצאה ל־char|בלי ההמרה התוצאה היא מספר|תו ספרה פחות '0' נותן את ערכו|הקוד של התו '7' הוא 55">
+char c = 'a';
+Console.WriteLine((char)(c + 1));
+Console.WriteLine(c + 1);
+Console.WriteLine('7' - '0');
+Console.WriteLine((int)'7');
+    </pre>
+    <div class="out fragment">b
+98
+7
+55</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">לזכור</b><code class="i">c - '0'</code> ממירה תו ספרה לערכו, ו־<code class="i">(char)(c + 1)</code> נותנת את התו הבא.</div>
+</section>
+
+<!-- 19b CHAR ALPHABET -->
+<section class="slide enrich">
+  <h2>דוגמאות: האותיות מסודרות כמו מספרים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="האות שרחוקה 3 מ־a|האות הגדולה האחרונה: A + 25|המרחק של c מ־a באלף־בית|האות שאחרי התו הראשון של Hello">
+Console.WriteLine((char)('a' + 3));
+Console.WriteLine((char)('A' + 25));
+Console.WriteLine('c' - 'a');
+Console.WriteLine((char)("Hello"[0] + 1));
+    </pre>
+    <div class="out fragment">d
+Z
+2
+I</div>
+  </div>
+  <div class="callout fragment"><b class="h">הרעיון</b>האותיות הקטנות רצופות בטבלה (<code class="i">a</code> ואחריה <code class="i">b</code> ...) וכך גם הגדולות. לכן ההפרש בין שתי אותיות נותן את <b>מספר המקומות</b> ביניהן, וחיבור מספר לאות ואחר כך <code class="i">(char)</code> נותן אות חדשה.</div>
+</section>
+
+<!-- 20 MISTAKES -->
+<section class="slide">
+  <h2>שגיאות נפוצות בשיעור הזה</h2>
+  <table class="cmp">
+    <tr><th>הטעות</th><th>למה?</th><th>הנכון</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[s.Length]</code></td><td>האינדקס האחרון הוא האורך פחות 1</td><td class="ltr"><code class="i">s[s.Length-1]</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.Length()</code></td><td>Length היא תכונה בלי סוגריים</td><td class="ltr"><code class="i">s.Length</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] == "H"</code></td><td>השוואת char עם string</td><td class="ltr"><code class="i">s[0] == 'H'</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s[0] = 'J'</code></td><td>אי אפשר לשנות מחרוזת</td><td class="ltr"><code class="i">s = "J" + s.Substring(1)</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">s.ToUpper();</code></td><td>המחרוזת לא משתנה והתוצאה אבדה</td><td class="ltr"><code class="i">s = s.ToUpper();</code></td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">'a' + 'b'</code></td><td>חיבור מספרים (195)</td><td class="ltr"><code class="i">"" + 'a' + 'b'</code></td></tr>
+  </table>
+</section>
+
+<!-- 21 SECTION -->
+<section class="slide section enrich">
+  <div class="num">מתקדם</div>
+  <h2>חיתוך חלק מהמחרוזת: <span class="en">Substring</span></h2>
+</section>
+
+<!-- 22 SUBSTRING 1 -->
+<section class="slide">
+  <h2><span class="en">Substring</span>: חיתוך חלק מהמחרוזת <span class="tag">מתקדם</span></h2>
+  <div data-array="H,e,l,l,o" data-name="s" data-hl="1,2,3"></div>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="מאינדקס 1 עד הסוף|מאינדקס 1 באורך 3 תווים (הארגומנט השני הוא האורך ולא אינדקס הסיום)|התחלה 0 ואורך 1: התו הראשון כמחרוזת|מאינדקס 3 עד הסוף: שני התווים האחרונים">
+Console.WriteLine(s.Substring(1));
+Console.WriteLine(s.Substring(1, 3));
+Console.WriteLine(s.Substring(0, 1));
+Console.WriteLine(s.Substring(3));
+    </pre>
+    <div class="out fragment">ello
+ell
+H
+lo</div>
+  </div>
+</section>
+
+<!-- 23 SUBSTRING EDGE -->
+<section class="slide">
+  <h2>גבולות <span class="en">Substring</span> <span class="tag">מתקדם</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+string s = "Hello";
+Console.WriteLine("[" + s.Substring(5) + "]");
+Console.WriteLine(s.Substring(3, 5));
+    </pre>
+    <div>
+      <div class="out fragment">[]</div>
+      <div class="out fragment">Unhandled exception.
+System.ArgumentOutOfRangeException:
+Index and length must refer to a location
+within the string. (Parameter 'length')</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">הכלל</b>חייב להתקיים <code class="i">start + len &lt;= s.Length</code>. התחלה השווה לאורך נותנת מחרוזת ריקה, ויותר מזה (או אורך גדול מדי) גורם ל־<code class="i">ArgumentOutOfRangeException</code>. וזו גם שגיאת זמן ריצה.</div>
+</section>
+
+<!-- 24 EMAIL -->
+<section class="slide">
+  <h2>דוגמה: הפרדת שם המשתמש מהדומיין <span class="tag">מתקדם</span></h2>
+  <p>מחפשים את הסימן <code class="i">@</code> ואז חותכים את מה שלפניו ואת מה שאחריו.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4" data-caps="כתובת דוא״ל|אינדקס הסימן @ (כאן 4)|מה שלפניו: מ־0 באורך at|מה שאחריו: מ־at+1 עד הסוף">
+string m = "dana@mail.com";
+int at = m.IndexOf('@');
+Console.WriteLine(m.Substring(0, at));
+Console.WriteLine(m.Substring(at + 1));
+    </pre>
+    <div class="out fragment">dana
+mail.com</div>
+  </div>
+  <div class="callout fragment"><b class="h">תבנית שימושית</b>אותו רעיון להפרדת שם פרטי משם משפחה: <code class="i">full = "Sara Omar"</code> מחפשים את הרווח <code class="i">' '</code> והוא נתן לנו את התוצאה <code class="i">Sara</code> ו־<code class="i">Omar</code>.</div>
+</section>
+
+<!-- 24b CAPITALISE -->
+<section class="slide">
+  <h2>דוגמה: הפיכת האות הראשונה לגדולה <span class="tag">מתקדם</span></h2>
+  <p>רוצים להפוך את <code class="i">"aHMAD"</code> ל־<code class="i">"Ahmad"</code>: התו הראשון גדול והשאר קטנות. מחברים את <code class="i">Substring</code> עם <code class="i">ToUpper</code> ו־<code class="i">ToLower</code>.</p>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5" data-caps="השם כפי שהמשתמש הקליד|התו הראשון כמחרוזת, ממירים אותו לאות גדולה|השאר מאינדקס 1, ממירים לקטנות|משרשרים את שני החלקים|התוצאה">
+string n = "aHMAD";
+string first = n.Substring(0, 1).ToUpper();
+string rest = n.Substring(1).ToLower();
+string res = first + rest;
+Console.WriteLine(res);
+    </pre>
+    <div class="out fragment">Ahmad</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">למה <code class="i">Substring(0, 1)</code> ולא <code class="i">n[0]</code>?</b>כי <code class="i">n[0]</code> הוא תו (<code class="i">char</code>) ואין לו <code class="i">ToUpper()</code> בלי ארגומנט: <code class="i">n[0].ToUpper()</code> היא שגיאת תחביר <code class="i">CS1501</code>. ו־<code class="i">Substring(0, 1)</code> נותנת מחרוזת באורך 1. ועל מחרוזת ריקה <code class="i">""</code> גורם לשגיאת זמן ריצה.</div>
+</section>
+
+<!-- 25 LOOP PREVIEW -->
+<section class="slide">
+  <h2>הצצה: מעבר על כל תווי המחרוזת <span class="tag">מתקדם</span></h2>
+  <p>הלולאה <code class="i">for</code> (B09) והתנאי <code class="i">if</code> (B07) נלמד בהמשך בפירוט. כאן רואים רק את הרעיון: האינדקס <code class="i">i</code> משתנה מ־0 עד התו האחרון.</p>
+  <div class="cols wide-r">
+    <pre class="code sm">
+string t = "hello";
+int count = 0;
+for (int i = 0; i &lt; t.Length; i++)
+{
+    if (t[i] == 'l') count++;
+}
+Console.WriteLine(count);
+    </pre>
+    <table class="trace">
+      <tr><th>i</th><th>t[i]</th><th>t[i]=='l'</th><th>count</th></tr>
+      <tr><td>0</td><td>h</td><td>false</td><td>0</td></tr>
+      <tr><td>1</td><td>e</td><td>false</td><td>0</td></tr>
+      <tr><td>2</td><td>l</td><td>true</td><td class="chg">1</td></tr>
+      <tr><td>3</td><td>l</td><td>true</td><td class="chg">2</td></tr>
+      <tr><td>4</td><td>o</td><td>false</td><td>2</td></tr>
+    </table>
+  </div>
+  <div class="out fragment">2</div>
+</section>
+
+<!-- 25b COUNT IGNORING CASE -->
+<section class="slide">
+  <h2>דוגמה: ספירת אות בלי הבחנה בין גדולה לקטנה <span class="tag">מתקדם</span></h2>
+  <p>כמה פעמים מופיעה האות <code class="i">e</code> (גדולה או קטנה) ב־<code class="i">"Eve ate Eggs"</code>? ממירים את המחרוזת קודם לאותיות קטנות ואז סופרים.</p>
+  <div class="cols">
+    <pre class="code xs">
+string w = "Eve ate Eggs";
+string t = w.ToLower();
+int c1 = 0, c2 = 0;
+for (int i = 0; i &lt; w.Length; i++)
+{
+    if (w[i] == 'e') c1++;
+    if (t[i] == 'e') c2++;
+}
+Console.WriteLine(c1 + " " + c2);
+    </pre>
+    <div>
+      <div class="out fragment">2 4</div>
+      <div class="callout fragment"><b class="h">למה?</b><code class="i">t</code> הוא <code class="i">"eve ate eggs"</code>. ב־<code class="i">w</code> האותיות הגדולות <code class="i">'E'</code> לא שוות ל־<code class="i">'e'</code>, ולכן מתעלמים מהן ב־<code class="i">c1</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 EXAM 1 -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון בחינה <span class="tag">העשרה</span> <span class="tag">מעקב</span> <span class="lvl l3">קשה</span></h2>
+  <p>מה מדפיס הקוד הבא? (כתבו כל שורת פלט.)</p>
+  <div class="cols">
+    <pre class="code sm">
+string w = "banana";
+int a = w.IndexOf('a');
+int b = w.LastIndexOf('a');
+int c = w.IndexOf("na");
+int d = w.IndexOf('x');
+Console.WriteLine(a + b);
+Console.WriteLine(w.Substring(c, 2) + d);
+Console.WriteLine(w[a] + "" + w[b - 1]);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">6
+na-1
+an</div>
+      <div class="small">ערכים: <code class="i">a=1, b=5, c=2, d=-1</code>. השורה הראשונה היא חיבור מספרים 1+5. השנייה <code class="i">"na"+(-1)</code>. השלישית <code class="i">w[1]='a'</code> ו־<code class="i">w[4]='n'</code>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלון 899371, שאלות ״מה מדפיס הקוד?״ בפרק הראשון</div>
+</section>
+
+<!-- 27 EXAM 2 -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">תו ומספר</span> <span class="lvl l2">בינוני</span></h2>
+  <p>במשתנה <code class="i">s</code> יש מספר בחינה. מה מדפיסה כל שורה? ומה ההבדל בין השורה השנייה לשלישית?</p>
+  <div class="cols">
+    <pre class="code sm">
+string s = "exam2026";
+Console.WriteLine(s.Length);
+Console.WriteLine(s[4] + s[5]);
+Console.WriteLine("" + s[4] + s[5]);
+Console.WriteLine(s[s.Length - 1] - '0');
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">8
+98
+20
+6</div>
+      <div class="small"><code class="i">'2'+'0'</code> חיבור של הערכים המספריים של שני התווים 50 ו־48 = 98. ואילו השרשור עם <code class="i">""</code> נותן <code class="i">"20"</code>. השורה האחרונה: <code class="i">'6' - '0'</code> נותנת את המספר 6.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 28 EXAM 3 -->
+<section class="slide exam enrich">
+  <h2>כתבו תוכנית <span class="tag">העשרה</span> <span class="tag">כתיבה</span> <span class="lvl l3">קשה</span></h2>
+  <p>המשתנה <code class="i">email</code> מכיל כתובת דוא״ל, כמו <code class="i">"dana@mail.com"</code>. כתבו קטע שמדפיס שתי שורות: <code class="i">User: …</code> ו־<code class="i">Domain: …</code>.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string email = "dana@mail.com";
+int at = email.IndexOf('@');
+Console.WriteLine("User: " + email.Substring(0, at));
+Console.WriteLine("Domain: " + email.Substring(at + 1));
+    </pre>
+    <div class="out">User: dana
+Domain: mail.com</div></div>
+    <div class="small">בדקו את המקרה המיוחד: מה קורה אם <code class="i">@</code> לא קיימת? (<code class="i">at = -1</code> וזה גורם לשגיאה <code class="i">Substring(0, -1)</code>.)</div>
+  </details>
+</section>
+
+<!-- 28b EXAM 4 -->
+<section class="slide exam enrich">
+  <h2>כתבו תוכנית <span class="tag">העשרה</span> <span class="tag">כתיבה</span> <span class="lvl l1">קל</span></h2>
+  <p>כתבו תוכנית שקוראת שם ומדפיסה בשלוש שורות: התו הראשון, התו האחרון ומספר התווים.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string name = Console.ReadLine();
+Console.WriteLine("First: " + name[0]);
+Console.WriteLine("Last: " + name[name.Length - 1]);
+Console.WriteLine("Length: " + name.Length);
+    </pre>
+    <div class="out"><span class="in">Sara</span>
+First: S
+Last: a
+Length: 4</div></div>
+    <div class="small muted">הסוגריים כאן לא נחוצים כי <code class="i">name.Length</code> הוא מספר שמודבק למחרוזת.</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, שאלה 3 (עיבוד מחרוזת פשוט)</div>
+</section>
+
+<!-- 28c EXAM 5 -->
+<section class="slide exam">
+  <h2>כתבו תוכנית <span class="tag">ToLower / ToUpper</span> <span class="lvl l2">בינוני</span></h2>
+  <p>התוכנית קוראת מילה ומדפיסה <code class="i">True</code> אם התו הראשון בה שווה לתו האחרון (בלי הבחנה בין גדולות לקטנות), ואחרת מדפיסה <code class="i">False</code>. (הדפיסו ישירות את תוצאת ההשוואה; התנאי <code class="i">if</code> בשיעור B07.)</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+string w = Console.ReadLine().ToLower();
+Console.WriteLine(w[0] == w[w.Length - 1]);
+    </pre>
+    <div class="out"><span class="in">Level</span>
+True</div></div>
+    <div class="small">אילו השווינו <code class="i">"Level"[0]</code> עם <code class="i">"Level"[4]</code> בלי <code class="i">ToLower()</code> היינו מקבלים <code class="i">False</code> (התווים <code class="i">'L'</code> ו־<code class="i">'l'</code> שונים). המרנו את המחרוזת <b>לפני</b> שלקחנו את התווים.</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, עיבוד מחרוזת פשוט</div>
+</section>
+
+<!-- 29 QUIZ 2 -->
+<section class="slide">
+  <h2>בוחן קצר: מה יודפס? <span class="lvl l2">בינוני</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q"><code class="i">Console.WriteLine("Level"[0] == "Level"[4]);</code> מה הפלט?</div>
+    <button class="opt ltr">False</button><button class="opt ltr">True</button><button class="opt">שגיאת תחביר</button>
+    <div class="why callout ok">התווים <code class="i">'L'</code> (אינדקס 0) ו־<code class="i">'l'</code> (אינדקס 4) שונים בגודל האות, ולכן התוצאה False. הגודל תמיד חשוב.</div>
+  </div>
+</section>
+
+<!-- 30 RECAP -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li>מחרוזת היא רצף תווים והאינדקסים שלה <code class="i">0 … s.Length-1</code>. <code class="i">s[i]</code> הוא תו מהטיפוס <code class="i">char</code>.</li>
+    <li><code class="i">'a'</code> הוא תו, <code class="i">"a"</code> הוא מחרוזת. חריגה מהגבולות גורמת ל־<code class="i">IndexOutOfRangeException</code>.</li>
+    <li><code class="i">IndexOf</code> ו־<code class="i">LastIndexOf</code> מחזירות אינדקס או <code class="i">-1</code>. <code class="i">Contains</code> מחזירה <code class="i">bool</code>.</li>
+    <li>שרשור באמצעות <code class="i">+</code> יוצר מחרוזת חדשה. השוואה באמצעות <code class="i">==</code>. מחרוזת לא משתנה מבפנים.</li>
+    <li><code class="i">ToLower()</code> ו־<code class="i">ToUpper()</code> מחזירות מחרוזת חדשה; משתמשים בהן לפני השוואה או ספירה כדי להתעלם מגודל האותיות.</li>
+    <li>(מתקדם) <code class="i">Substring(start)</code> ו־<code class="i">Substring(start, len)</code>, ומעבר על המחרוזת בלולאת <code class="i">for</code>.</li>
+  </ul>
+</section>
+
+<!-- 31 HOMEWORK -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> עבור <code class="i">string s = "Programming";</code> כתבו במעקב: <code class="i">s.Length</code>, <code class="i">s[0]</code>, <code class="i">s[s.Length - 1]</code>, <code class="i">s.IndexOf('g')</code> ו־<code class="i">s.LastIndexOf('g')</code>.</li>
+    <li><span class="lvl l1">קל</span> הדפיסו את התו הראשון והאחרון של מחרוזת, ואת אורכה.</li>
+    <li><span class="lvl l2">בינוני</span> מה ההבדל בין <code class="i">"3" + 4</code>, <code class="i">'3' + 4</code> ו־<code class="i">'3' - '0' + 4</code>? נסו והסבירו.</li>
+    <li><span class="lvl l3">קשה</span> (מתקדם) הפרידו את <code class="i">"Sara Omar"</code> לשם פרטי ולשם משפחה עם <code class="i">IndexOf</code> ו־<code class="i">Substring</code>.</li>
+    <li><span class="lvl l1">קל</span> הדפיסו <code class="i">True</code> אם הקלט שווה ל־<code class="i">"Bagrut"</code> בלי קשר לגודל האותיות.</li>
+    <li><span class="lvl l2">בינוני</span> (מתקדם) המירו את <code class="i">"sARA"</code> ל־<code class="i">"Sara"</code> (התו הראשון גדול, השאר קטנות).</li>
+    <li><span class="lvl l3">קשה</span> הדפיסו אם התו הראשון שווה לאחרון (כמו <code class="i">"level"</code>), בלי לולאות.</li>
+  </ol>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 33 HOMEWORK SOLUTIONS -->
+<section class="slide">
+  <h2>פתרונות שיעורי הבית (לבדיקה אחרי ניסיון)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 1: Programming</summary>
+      <p class="small"><code class="i">Length</code> = 11 · <code class="i">s[0]</code> = <code class="i">'P'</code> · <code class="i">s[s.Length - 1]</code> = <code class="i">'g'</code> · <code class="i">IndexOf('g')</code> = 3 · <code class="i">LastIndexOf('g')</code> = 10</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">קל</span> 2: תו ראשון, תו אחרון ואורך</summary>
+      <pre class="code xxs">
+string s = "Hello";
+Console.WriteLine(s[0]);
+Console.WriteLine(s[s.Length - 1]);
+Console.WriteLine(s.Length);
+      </pre>
+    </details>
+  </div>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 3: שלוש השוואות</summary>
+      <p class="small"><code class="i">"3" + 4</code> ← מחרוזת <code class="i">34</code> · <code class="i">'3' + 4</code> ← <code class="i">51 + 4 = 55</code> (התו הוא מספר) · <code class="i">'3' - '0' + 4</code> ← <code class="i">3 + 4 = 7</code></p>
+    </details>
+    <details class="sol"><summary><span class="lvl l3">קשה</span> 4 (מתקדם) ו־7 ★</summary>
+      <pre class="code xxs">
+string full = "Sara Omar";
+int sp = full.IndexOf(' ');
+Console.WriteLine(full.Substring(0, sp));
+Console.WriteLine(full.Substring(sp + 1));
+Console.WriteLine(full[0] == full[full.Length - 1]);
+      </pre>
+      <p class="small">מדפיס <code class="i">Sara</code> ואחר כך <code class="i">Omar</code> ואחר כך <code class="i">False</code>. (עבור <code class="i">"level"</code> מדפיס <code class="i">True</code>.)</p>
+    </details>
+  </div>
+</section>
+
+<!-- 33b HOMEWORK SOLUTIONS 2 -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (המשך)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l1">קל</span> 5: השוואה בלי הבחנת אותיות</summary>
+      <pre class="code xxs">
+string x = Console.ReadLine();
+Console.WriteLine(x.ToLower() == "bagrut");
+      </pre>
+      <p class="small">עבור הקלט <code class="i">BaGrUt</code> מדפיס <code class="i">True</code>.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 6 (מתקדם): אות ראשונה גדולה</summary>
+      <pre class="code xxs">
+string n = "sARA";
+n = n.Substring(0, 1).ToUpper()
+  + n.Substring(1).ToLower();
+Console.WriteLine(n);
+      </pre>
+      <p class="small">מדפיס <code class="i">Sara</code>.</p>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>פעולות חיצוניות (static methods)</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="13">
+<meta name="lesson:id" content="B13">
+<meta name="lesson:unit" content="basics-5">
+<meta name="lesson:summary" content="פעולות חיצוניות: ארבעת הסוגים, קריאה וזרימת הביצוע, פרמטרים וערך מוחזר, העברה לפי ערך, פעולות עזר, וכתיבת פעולה מתוך נוסח הבעיה.">
+<meta name="lesson:minutes" content="60">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>פעולות חיצוניות</h1>
+  <div class="sub">כותבים פעם אחת, וקוראים לה כמה פעמים שרוצים <span class="en">(static methods)</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B13</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>מעתיקים ומדביקים? זה מעצבן מתכנתים</h2>
+  <p class="small">אנחנו רוצים את סכום הספרות של <code class="i">4075</code> ואז את סכום הספרות של <code class="i">982</code>:</p>
+  <pre class="code xs">
+int n1 = 4075, s1 = 0;
+while (n1 &gt; 0) { s1 += n1 % 10; n1 /= 10; }
+
+int n2 = 982, s2 = 0;          // העתקה והדבקה עם שינוי שמות!
+while (n2 &gt; 0) { s2 += n2 % 10; n2 /= 10; }
+  </pre>
+  <div class="callout warn fragment small"><b class="h">הבעיה</b>קוד ארוך וחוזר על עצמו, ואם מצאנו שגיאה צריך לתקן אותה בכל עותק.</div>
+  <div class="callout ok fragment small"><b class="h">הפתרון</b>נותנים לקוד <b>שם</b> וקוראים לו: <code class="i">SumDigits(4075)</code> מחזירה 16, ו־<code class="i">SumDigits(982)</code> מחזירה 19. זו <b>הפעולה</b>.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">כתיבת ארבעת סוגי הפעולות החיצוניות: בלי פרמטרים או איתם, מחזירות ערך או לא מחזירות.</li>
+    <li class="fragment">מעקב אחר קריאה לפעולה: הקפיצה לפעולה והחזרה, וההשפעה של <b>העברה לפי ערך</b> על משתני הקורא.</li>
+    <li class="fragment">שימוש ב־<code class="i">return</code> (גם ליציאה מוקדמת), ופעולות עזר שקוראות זו לזו.</li>
+    <li class="fragment">כתיבת פעולה מתיאור מילולי («כתבו פעולה חיצונית…») עם הטיפוסים והשמות הנכונים.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== ANALOGY ========== -->
+<section class="slide">
+  <h2>הפעולה כמכונה: קלטים ופלט</h2>
+  <p>מכונת מיצים: מכניסים פרי (<b>קלט</b>) ויוצא מיץ (<b>פלט</b>). לא מעניין אתכם איך המכונה פועלת מבפנים.</p>
+  <div class="flow">
+    <div class="st fragment">הקלטים<small>arguments</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">הפעולה<small>Method (מתכון שיש לו שם)</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">הערך המוחזר<small>return value</small></div>
+  </div>
+  <div class="callout fragment small"><b class="h">דוגמאות שאנחנו מכירים</b><code class="i">Math.Sqrt(25)</code> מקבלת 25 ומחזירה 5. ו־<code class="i">Console.WriteLine("Hi")</code> מקבלת מחרוזת ולא מחזירה כלום. היום אנחנו כותבים פעולות משלנו.</div>
+</section>
+
+<!-- 5 ========== ANATOMY ========== -->
+<section class="slide">
+  <h2>התוכנית הראשונה שלנו עם פעולה: ההרכבה</h2>
+  <div class="cols wide-l">
+    <pre class="code xs lnum">
+using System;
+class Program
+{
+    static void Hello()
+    {
+        Console.WriteLine("Hello!");
+        Console.WriteLine("Welcome to methods.");
+    }
+    static void Main()
+    {
+        Hello();
+        Hello();
+    }
+}
+    </pre>
+    <div>
+      <ol class="small">
+        <li class="fragment"><code class="i">static</code>: פעולה חיצונית שקוראים לה ישירות בשמה.</li>
+        <li class="fragment"><code class="i">void</code>: לא מחזירה ערך.</li>
+        <li class="fragment"><code class="i">Hello</code>: שמה (PascalCase). והסוגריים <code class="i">()</code> לפרמטרים (כאן אין).</li>
+        <li class="fragment">הגוף בין <code class="i">{ }</code>, ואנחנו מציבים אותה בתוך <code class="i">class Program</code> לצד <code class="i">Main</code>.</li>
+      </ol>
+      <div class="out fragment">Hello!
+Welcome to methods.
+Hello!
+Welcome to methods.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ========== FLOW ========== -->
+<section class="slide">
+  <h2>זרימת הביצוע: קופצים לפעולה וחוזרים</h2>
+  <div class="cols">
+    <pre class="code sm lnum">
+static void Hello()
+{
+    Console.WriteLine("Hello!");
+}
+static void Main()
+{
+    Console.WriteLine("Start");
+    Hello();
+    Console.WriteLine("End");
+}
+    </pre>
+    <table class="trace">
+  <tr><th>הצעד</th><th>השורה</th><th>מה קורה?</th></tr>
+  <tr><td>1</td><td>7</td><td><span dir="rtl">מדפיס <span class="en">Start</span></span></td></tr>
+  <tr><td>2</td><td>8</td><td class="chg"><span dir="rtl">קריאה: קופצים ל־<span class="en">Hello</span></span></td></tr>
+  <tr><td>3</td><td class="chg">3</td><td><span dir="rtl">מדפיס <span class="en">Hello!</span></span></td></tr>
+  <tr><td>4</td><td>9</td><td class="chg"><span dir="rtl">חוזרים ל־<span class="en">Main</span>: מדפיס <span class="en">End</span></span></td></tr>
+</table>
+  </div>
+  <div class="callout fragment small"><b class="h">שימו לב</b>הביצוע מתחיל תמיד מ־<code class="i">Main</code> (לא מהפעולה הראשונה בקובץ). והחזרה היא ל<b>שורה הבאה</b> אחרי הקריאה.</div>
+</section>
+
+<!-- 7 ========== FOUR KINDS ========== -->
+<section class="slide">
+  <h2>ארבעת הסוגים של פעולות חיצוניות</h2>
+  <table class="cmp">
+    <tr><th>הסוג</th><th>ההגדרה</th><th>הקריאה</th></tr>
+    <tr class="fragment"><td>1) <span class="en">void</span> בלי פרמטרים</td><td class="ltr"><code class="i">static void Hello()</code></td><td class="ltr"><code class="i">Hello();</code></td></tr>
+    <tr class="fragment"><td>2) <span class="en">void</span> עם פרמטרים</td><td class="ltr"><code class="i">static void PrintStars(int n)</code></td><td class="ltr"><code class="i">PrintStars(5);</code></td></tr>
+    <tr class="fragment"><td>3) מחזירה ערך, בלי פרמטרים</td><td class="ltr"><code class="i">static int GetAnswer()</code></td><td class="ltr"><code class="i">int a = GetAnswer();</code></td></tr>
+    <tr class="fragment"><td>4) מחזירה ערך, עם פרמטרים</td><td class="ltr"><code class="i">static int Max(int a, int b)</code></td><td class="ltr"><code class="i">int m = Max(3, 9);</code></td></tr>
+  </table>
+  <div class="callout fragment small"><b class="h">הכלל</b>הטיפוס שלפני השם הוא טיפוס <b>הערך המוחזר</b> (<code class="i">void</code> = כלום). ובין הסוגריים: פרמטרים, לכל אחד טיפוס ושם.</div>
+</section>
+
+<!-- 8 ========== VOID WITH PARAMS ========== -->
+<section class="slide">
+  <h2>סוג 2: <span class="en">void</span> עם פרמטרים</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintStars(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+        Console.Write("*");
+    Console.WriteLine();
+}
+// ב־Main:
+PrintStars(3);
+PrintStars(5);
+    </pre>
+    <div class="out fragment">***
+*****</div>
+  </div>
+  <div class="callout fragment small"><b class="h">שני מונחים</b><b>פרמטר</b> (parameter): <code class="i">int n</code> בהגדרה, משתנה מקומי של הפעולה. <b>ארגומנט</b> (argument): הערך שמעבירים בקריאה, <code class="i">3</code> או <code class="i">5</code>.</div>
+</section>
+
+<!-- 9 ========== PARAM ORDER ========== -->
+<section class="slide enrich">
+  <h2>יותר מפרמטר אחד: הסדר חשוב <span class="tag">העשרה</span></h2>
+  <pre class="code sm">
+static void PrintRect(int w, int h)
+{
+    for (int r = 1; r &lt;= h; r++)
+        PrintStars(w);              // פעולה שקוראת לפעולה
+}
+  </pre>
+  <div class="cols">
+    <div><code class="i">PrintRect(4, 2);</code> <span class="small">כאן w=4 ו־h=2</span><div class="out fragment">****
+****</div></div>
+    <div class="fragment"><code class="i">PrintRect(2, 4);</code> <span class="small">כאן w=2 ו־h=4</span><div class="out">**
+**
+**
+**</div></div>
+  </div>
+  <p class="small">הארגומנטים מוצבים לפי <b>הסדר</b>, ומספרם וטיפוסיהם חייבים להתאים להגדרה.</p>
+</section>
+
+<!-- 10 ========== RETURN TYPES ========== -->
+<section class="slide">
+  <h2>סוגים 3 ו־4: פעולות שמחזירות ערך</h2>
+  <table class="cmp">
+    <tr><th>ההגדרה</th><th>הקריאה</th><th>הערך</th><th>הטיפוס</th></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static int GetAnswer() { return 42; }</code></td><td class="ltr"><code class="i">GetAnswer()</code></td><td class="ltr">42</td><td>int</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static double Half(double x) { return x / 2; }</code></td><td class="ltr"><code class="i">Half(7)</code></td><td class="ltr">3.5</td><td>double</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static bool IsEven(int n) { return n % 2 == 0; }</code></td><td class="ltr"><code class="i">IsEven(7)</code></td><td class="ltr">False</td><td>bool</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static char Grade(int s) { … return 'B'; }</code></td><td class="ltr"><code class="i">Grade(81)</code></td><td class="ltr">B</td><td>char</td></tr>
+    <tr class="fragment"><td class="ltr"><code class="i">static string Label(int n) { … return "negative"; }</code></td><td class="ltr"><code class="i">Label(-4)</code></td><td class="ltr">negative</td><td>string</td></tr>
+  </table>
+  <div class="callout fragment small">הטיפוס שאחרי <code class="i">return</code> חייב להתאים לטיפוס שכתוב לפני שם הפעולה.</div>
+</section>
+
+<!-- 11 ========== MAX ========== -->
+<section class="slide">
+  <h2>שימוש בערך המוחזר</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Max(int a, int b)
+{
+    if (a &gt; b)
+        return a;
+    else
+        return b;
+}
+// ב־Main:
+Console.WriteLine(Max(3, 9));
+Console.WriteLine(Max(3, 9) + 1);
+int m = Max(Max(4, 8), 6);
+Console.WriteLine(m);
+    </pre>
+    <div>
+      <div class="out fragment">9
+10
+8</div>
+      <p class="small fragment">קריאה לפעולה היא <b>ביטוי</b> שיש לו ערך: מדפיסים אותו, מחברים אותו, שומרים אותו במשתנה, או מעבירים אותו לפעולה אחרת. ב־<code class="i">Max(Max(4, 8), 6)</code> הקריאה הפנימית מתבצעת קודם ומחזירה 8.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ========== EARLY RETURN ========== -->
+<section class="slide">
+  <h2><span class="en">return</span> מסיים את הפעולה מיד</h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Sign(int n)
+{
+    if (n &gt; 0)
+        return 1;
+    if (n &lt; 0)
+        return -1;
+    return 0;
+}
+    </pre>
+    <table class="trace">
+  <tr><th>הקריאה</th><th>n &gt; 0</th><th>n &lt; 0</th><th>מחזירה</th></tr>
+  <tr><td>Sign(12)</td><td>true</td><td>–</td><td>1</td></tr>
+  <tr><td>Sign(-5)</td><td>false</td><td>true</td><td>-1</td></tr>
+  <tr><td>Sign(0)</td><td>false</td><td>false</td><td>0</td></tr>
+</table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">דוגמאות הרצה</b><code class="i">Sign(-5) + " " + Sign(0) + " " + Sign(12)</code> מדפיסה <b class="en">-1 0 1</b>. ב־<code class="i">return</code> הראשון הביצוע יוצא מהפעולה ולא ממשיך לשורות הבאות, ולכן אין צורך ב־<code class="i">else</code>.</div>
+</section>
+
+<!-- 13 ========== MISSING RETURN ========== -->
+<section class="slide enrich">
+  <h2>שגיאה: לא כל המסלולים מחזירים ערך <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int Bad(int n)
+{
+    if (n &gt; 0)
+    {
+        return 1;
+    }
+}
+    </pre>
+    <p class="small fragment">ומה אם <code class="i">n</code> שלילי? אין <code class="i">return</code>! המהדר דורש ערך <b>בכל מסלול</b>.</p>
+  </div>
+  <div class="out fragment">error CS0161: 'Program.Bad(int)': not all code paths return a value</div>
+  <div class="callout ok fragment small"><b class="h">התיקון</b>הוסיפו <code class="i">else</code> עם <code class="i">return</code> (<code class="i">return 0;</code>), או <code class="i">return</code> אחרון אחרי כל <code class="i">if</code> כמו ב־<code class="i">Sign</code>.</div>
+</section>
+
+<!-- 14 ========== CALL BY VALUE ========== -->
+<section class="slide">
+  <h2>העברה לפי ערך: הפעולה עובדת על <b>עותק</b></h2>
+  <div class="cols">
+    <pre class="code sm">
+static void AddTen(int x)
+{
+    x = x + 10;
+}
+// ב־Main:
+int n = 5;
+AddTen(n);
+Console.WriteLine(n);
+    </pre>
+    <table class="trace">
+  <tr><th>האירוע</th><th>n (ב־Main)</th><th>x (ב־AddTen)</th></tr>
+  <tr><td>int n = 5</td><td>5</td><td>–</td></tr>
+  <tr><td>AddTen(n)</td><td>5</td><td class="chg">5</td></tr>
+  <tr><td>x = x + 10</td><td>5</td><td class="chg">15</td></tr>
+  <tr><td><span dir="rtl">חזרה ל־<span class="en">Main</span></span></td><td>5</td><td><span dir="rtl">נעלם</span></td></tr>
+</table>
+  </div>
+  <div class="callout warn fragment small"><b class="h">מודפס <span class="en">5</span> ולא 15</b>בקריאה הועתק הערך של <code class="i">n</code> ל־<code class="i">x</code>. שינוי של <code class="i">x</code> לא נוגע ב־<code class="i">n</code>, ובחזרה <code class="i">x</code> נעלם.</div>
+</section>
+
+<!-- 15 ========== CBV SWAP ========== -->
+<section class="slide">
+  <h2>המלכודת המפורסמת ביותר: <span class="en">Swap</span> לא מחליפה!</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void Swap(int a, int b)
+{
+    int t = a;
+    a = b;
+    b = t;
+    Console.WriteLine("inside: a=" + a + " b=" + b);
+}
+// ב־Main:
+int p = 1, q = 2;
+Swap(p, q);
+Console.WriteLine("main p=" + p + " q=" + q);
+    </pre>
+    <div>
+      <div class="out fragment">inside: a=2 b=1
+main p=1 q=2</div>
+      <div class="callout warn fragment small"><b class="h">למה?</b>רק העותקים <code class="i">a</code> ו־<code class="i">b</code> הוחלפו. <code class="i">p</code> ו־<code class="i">q</code> לא השתנו.</div>
+    </div>
+  </div>
+  <div class="callout ok fragment small"><b class="h">איך משנים משתנה של הקורא?</b>מחזירים את הערך ומציבים אותו: <code class="i">n = AddTen(n);</code> (ואז הוא 15). והפעולה מחזירה ערך אחד בלבד.</div>
+</section>
+
+<!-- 16 ========== SCOPE ========== -->
+<section class="slide enrich">
+  <h2>תחום ההכרה: משתנים מקומיים <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static void Show()
+{
+    Console.WriteLine(n);
+}
+static void Main()
+{
+    int n = 5;
+    Show();
+}
+    </pre>
+    <p class="small fragment"><code class="i">n</code> מוגדר רק בתוך <code class="i">Main</code>.</p>
+  </div>
+  <div class="out fragment">error CS0103: The name 'n' does not exist in the current context</div>
+  <div class="callout fragment small">כל משתנה (וגם פרמטר) חי רק בתוך הפעולה שלו, ולכן שתי פעולות יכולות להשתמש בשם <code class="i">n</code> בלי התנגשות. והעבירו את מה שאתם צריכים כ<b>פרמטר</b>.</div>
+</section>
+
+<!-- 17 ========== VOID VS RETURN ========== -->
+<section class="slide">
+  <h2>הדפסה אינה החזרה!</h2>
+  <div class="cols">
+    <pre class="code sm">
+static void PrintSquare(int x)
+{
+    Console.WriteLine(x * x);
+}
+    </pre>
+    <pre class="code sm fragment">
+static int Square(int x)
+{
+    return x * x;
+}
+    </pre>
+  </div>
+  <div class="small fragment"><code class="i">int y = PrintSquare(5);</code> גורמת לשגיאת הידור:</div>
+  <div class="out fragment">error CS0029: Cannot implicitly convert type 'void' to 'int'</div>
+  <div class="callout warn fragment small"><b class="h">מתי מדפיסים ומתי מחזירים?</b>«<b>מחזירה</b>» ← <code class="i">return</code> (ו־<code class="i">Square(5)</code> נותנת <b class="en">25</b>, ו־<code class="i">Square(Square(2))</code> נותנת <b class="en">16</b>). «<b>מדפיסה</b>» ← <code class="i">WriteLine</code> ובדרך כלל <code class="i">void</code>.</div>
+</section>
+
+<!-- 18 ========== LOOP INSIDE ========== -->
+<section class="slide">
+  <h2>פעולה שיש בה לולאה: <span class="en">SumDigits</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+static int SumDigits(int n)
+{
+    int s = 0;
+    while (n &gt; 0)
+    {
+        s += n % 10;
+        n /= 10;
+    }
+    return s;
+}
+    </pre>
+    <table class="trace">
+  <tr><th>בתוך SumDigits(4075)</th><th>n</th><th>s</th></tr>
+  <tr><td>התחלה</td><td>4075</td><td>0</td></tr>
+  <tr><td>סבב 1</td><td class="chg">407</td><td class="chg">5</td></tr>
+  <tr><td>סבב 2</td><td class="chg">40</td><td class="chg">12</td></tr>
+  <tr><td>סבב 3</td><td class="chg">4</td><td>12</td></tr>
+  <tr><td>סבב 4</td><td class="chg">0</td><td class="chg">16</td></tr>
+</table>
+  </div>
+  <div class="callout ok fragment small"><b class="h">מחזירה 16</b>(ו־<code class="i">SumDigits(982)</code> מחזירה 19). תבנית פירוק ספרות וצובר משיעור B11, אבל עכשיו «קופסה» שקוראים לה בלי לשכפל קוד. הפרמטר <code class="i">n</code> הוא עותק, ולכן שינוי שלו בטוח.</div>
+</section>
+
+<!-- 19 ========== ISPRIME ========== -->
+<section class="slide enrich">
+  <h2><span class="en">IsPrime</span>: פעולה בוליאנית עם כמה <span class="en">return</span> <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static bool IsPrime(int n)
+{
+    if (n &lt; 2)
+        return false;
+    for (int d = 2; d * d &lt;= n; d++)
+    {
+        if (n % d == 0)
+            return false;
+    }
+    return true;
+}
+    </pre>
+    <div>
+      <pre class="code xs fragment">
+// ב־Main:
+for (int i = 1; i &lt;= 30; i++)
+    if (IsPrime(i))
+        Console.Write(i + " ");
+      </pre>
+      <div class="out fragment">2 3 5 7 11 13 17 19 23 29 </div>
+    </div>
+  </div>
+  <div class="callout fragment small"><b>בלי דגל:</b> <code class="i">return false</code> במחלק הראשון, ואם הלולאה הסתיימה מגיעים ל־<code class="i">return true</code>.</div>
+</section>
+
+<!-- 20 ========== HELPERS ========== -->
+<section class="slide">
+  <h2>פעולות שקוראות לפעולות (פעולות עזר)</h2>
+  <pre class="code xs">
+static int SumDivisors(int n)
+{
+    int s = 0;
+    for (int d = 1; d &lt; n; d++)
+        if (n % d == 0) s += d;
+    return s;
+}
+static bool IsPerfect(int n) { return SumDivisors(n) == n; }
+static void PrintPerfectUpTo(int m)
+{
+    for (int i = 2; i &lt;= m; i++)
+        if (IsPerfect(i)) Console.Write(i + " ");
+}
+  </pre>
+  <div class="callout ok fragment small"><b>PrintPerfectUpTo ← IsPerfect ← SumDivisors.</b> <code class="i">PrintPerfectUpTo(1000)</code> מדפיסה <span class="en">6 28 496</span>. כל פעולה מבצעת משימה קטנה, ובבחינה מבקשים הרבה פעמים «השתמשו בפעולה מהסעיף הקודם».</div>
+</section>
+
+<!-- 21 ========== FROM STATEMENT ========== -->
+<section class="slide">
+  <h2>איך כותבים פעולה מתוך נוסח הבעיה?</h2>
+  <ol class="small">
+    <li class="fragment"><b>השם:</b> ניתן (כמו <code class="i">GetStatus</code>). והפעולה החיצונית נכתבת <code class="i">static</code>.</li>
+    <li class="fragment"><b>הפרמטרים:</b> כל ערך «שניתן» לפעולה: הטיפוס והשם שלו כמו בנוסח.</li>
+    <li class="fragment"><b>הטיפוס המוחזר:</b> «מחזירה…» ← הטיפוס שלו; «מדפיסה…» ← <code class="i">void</code>.</li>
+    <li class="fragment"><b>הגוף:</b> התנאים והלולאות הנחוצים, ו־<code class="i">return</code> בכל מסלול.</li>
+  </ol>
+  <div class="cols">
+    <div class="fragment"><div class="small"><b>דוגמה:</b> «ממוצע של שלושה ציונים (מספר ממשי)»</div>
+    <pre class="code xs">
+static double Average3(int a, int b, int c)
+{
+    return (a + b + c) / 3.0;
+}
+    </pre></div>
+    <div class="fragment callout warn small"><b class="h">מלכודת</b><code class="i">Average3(80, 91, 70)</code> מחזירה <b class="en">80.33333333333333</b>. אבל אילו כתבנו <code class="i">/ 3</code> (חילוק שלמים) היא הייתה מחזירה רק <b class="en">80</b>.</div>
+  </div>
+</section>
+
+<!-- 21b ========== STRING METHODS ========== -->
+<section class="slide enrich">
+  <h2>פעולות שמקבלות מחרוזת ומחזירות תוצאה <span class="tag">העשרה</span></h2>
+  <p class="small">הפרמטר יכול להיות <code class="i">string</code>, ואיתו משתמשים ב־<code class="i">ToLower</code> ו־<code class="i">ToUpper</code> ו־<code class="i">Substring</code> משיעור B05.</p>
+  <div class="cols">
+    <pre class="code xs">
+static bool SameWord(string a, string b)
+{
+    return a.ToLower() == b.ToLower();
+}
+static string Capitalize(string s)
+{
+    return s.Substring(0, 1).ToUpper()
+         + s.Substring(1).ToLower();
+}
+    </pre>
+    <div>
+      <table class="cmp small">
+        <tr><th>הקריאה</th><th>הפלט</th></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">SameWord("Haifa", "HAIFA")</code></td><td class="ltr">True</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">SameWord("Haifa", "Hafia")</code></td><td class="ltr">False</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">Capitalize("aHMAD")</code></td><td class="ltr">Ahmad</td></tr>
+        <tr class="fragment"><td class="ltr"><code class="i">Capitalize("x")</code></td><td class="ltr">X</td></tr>
+      </table>
+      <div class="callout warn small fragment"><b class="h">טענת כניסה</b><code class="i">Capitalize("")</code> גורם לשגיאת זמן ריצה (<code class="i">ArgumentOutOfRangeException</code>): מניחים שהמחרוזת אינה ריקה.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 ========== LAYOUT ========== -->
+<section class="slide enrich">
+  <h2>איפה מציבים את הפעולות ואיך קוראים להן? <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+using System;
+class Program
+{
+    static int Max(int a, int b)
+    {
+        if (a &gt; b)
+            return a;
+        return b;
+    }
+    static bool IsEven(int n)
+    {
+        return n % 2 == 0;
+    }
+    static void Main()
+    {
+        Console.WriteLine(Max(3, 9));
+    }
+}
+    </pre>
+    <ul class="small">
+      <li class="fragment">כל הפעולות בתוך <code class="i">class Program</code> ומחוץ ל־<code class="i">Main</code>, והסדר ביניהן לא חשוב.</li>
+      <li class="fragment">השמות <b>PascalCase</b> מתארים את הפעולה: <code class="i">IsPrime</code>. ובבחינה כותבים לרוב <code class="i">public static</code> (מקובל).</li>
+      <li class="fragment">שכחת <code class="i">static</code> גורמת ל: <code class="i">CS0120: An object reference is required…</code> (כי <code class="i">Main</code> סטטית).</li>
+      <li class="fragment"><b>הערה:</b> <code class="i">static</code> רק לפעולות ה«עצמאיות» האלה. פעולות של מחלקות (B20 ו־B21) <b>אינן</b> <code class="i">static</code>: הן פועלות על עצם.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM 1 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 1 <span class="tag">כתבו פעולה חיצונית</span> <span class="lvl l2">בינוני</span></h2>
+  <p class="small">(א) כתבו פעולה <code class="i">Grade</code> שמקבלת ציון <code class="i">score</code> (0–100) ומחזירה את תו הציון: <code class="i">'A'</code> לציון 90 ומעלה, <code class="i">'B'</code> ל־75 ומעלה, <code class="i">'C'</code> ל־60 ומעלה, ואחרת <code class="i">'F'</code>. (ב) כתבו פעולה <code class="i">CountA</code> שמקבלת שלושה ציונים ומחזירה כמה מהם דירוגם <code class="i">'A'</code> (השתמשו בפעולה מסעיף א).</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static char Grade(int score)
+{
+    if (score &gt;= 90) return 'A';
+    if (score &gt;= 75) return 'B';
+    if (score &gt;= 60) return 'C';
+    return 'F';
+}
+      </pre>
+      <pre class="code xs">
+static int CountA(int s1, int s2, int s3)
+{
+    int c = 0;
+    if (Grade(s1) == 'A') c++;
+    if (Grade(s2) == 'A') c++;
+    if (Grade(s3) == 'A') c++;
+    return c;
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: Grade(95..) = A, 75 = B, 60 = C, 59 = F, 89 = B; CountA(95, 70, 90) = 2</div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, קיץ 2026, שאלה 2 (GetStatus ו־GetAllStatus)</div>
+</section>
+
+<!-- 24 ========== EXAM 2 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 2 <span class="tag">פעולה + פעולה שמשתמשת בה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">(א) פעולה <code class="i">CountDigit(n, d)</code> שמחזירה כמה פעמים מופיעה הספרה <code class="i">d</code> במספר החיובי <code class="i">n</code>. (ב) פעולה <code class="i">SameCount(a, b, d)</code> שמחזירה <code class="i">true</code> אם <code class="i">d</code> מופיעה אותו מספר פעמים ב־<code class="i">a</code> וב־<code class="i">b</code> (השתמשו בסעיף א). <span class="muted">(בסגנון: שאלון 899371, קיץ 2025, שאלה 3)</span></p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static int CountDigit(int n, int d)
+{
+    int c = 0;
+    while (n &gt; 0)
+    {
+        if (n % 10 == d) c++;
+        n /= 10;
+    }
+    return c;
+}
+      </pre>
+      <pre class="code xs">
+static bool SameCount(int a, int b, int d)
+{
+    return CountDigit(a, d) == CountDigit(b, d);
+}
+      </pre>
+    </div>
+    <div class="tiny ltr">test: CountDigit(7747, 7) = 3, SameCount(1232, 2021, 2) = True, SameCount(1232, 2011, 2) = False</div>
+  </details>
+</section>
+
+<!-- 25 ========== EXAM 3 ========== -->
+<section class="slide exam">
+  <h2>שאלת בחינה 3 <span class="tag">מעקב אחר קריאה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Foo(int a, int b)
+{
+    a = a + b;
+    b = a - b;
+    return a * b;
+}
+static void Main()
+{
+    int x = 4, y = 3;
+    int z = Foo(x, y);
+    Console.WriteLine(x + " " + y + " " + z);
+}
+      </pre>
+      <p class="small">עקבו אחר הקריאה בטבלה (<code class="i">a, b</code> בתוך <code class="i">Foo</code>) וכתבו מה מודפס.</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <table class="trace" data-static>
+  <tr><th>האירוע</th><th>a</th><th>b</th></tr>
+  <tr><td>Foo(4, 3)</td><td>4</td><td>3</td></tr>
+  <tr><td>a = a + b</td><td>7</td><td>3</td></tr>
+  <tr><td>b = a - b</td><td>7</td><td>4</td></tr>
+  <tr><td>return a * b</td><td>28</td><td></td></tr>
+</table>
+      <p class="small">מחזירה 28 ולכן הוא הופך ל־<code class="i">z = 28</code>. ואילו <code class="i">x</code> ו־<code class="i">y</code> לא השתנו (העברה לפי ערך). הפלט: <code class="i">4 3 28</code>.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 26 ========== EXAM 4 ========== -->
+<section class="slide exam enrich">
+  <h2>שאלת בחינה 4 <span class="tag">מהי מטרת הפעולה?</span> <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <div>
+      <pre class="code xs">
+static int Mmm(int n)
+{
+    int c = 0;
+    for (int i = 1; i &lt;= n; i++)
+    {
+        if (n % i == 0)
+            c++;
+    }
+    return c;
+}
+      </pre>
+      <p class="small">(א) מה מחזירות <code class="i">Mmm(28)</code> ו־<code class="i">Mmm(13)</code>? (ב) מהי מטרת הפעולה? (ג) איך משתמשים בה כדי לבדוק אם <code class="i">n</code> הוא מספר ראשוני?</p>
+    </div>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">(א) <code class="i">Mmm(28)</code> מחזירה <b class="en">6</b> (המחלקים 1, 2, 4, 7, 14, 28) ו־<code class="i">Mmm(13)</code> מחזירה <b class="en">2</b> (ו־<code class="i">Mmm(1)</code> מחזירה 1).</p>
+      <p class="small">(ב) מחזירה את <b>מספר המחלקים</b> של <code class="i">n</code>.</p>
+      <p class="small">(ג) <code class="i">Mmm(n) == 2</code>: למספר ראשוני יש שני מחלקים בלבד.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 26b ========== EXAM 5 (string, ToLower) ========== -->
+<section class="slide exam enrich">
+  <h2>שאלה בסגנון הבחינה 5 <span class="tag">מחרוזת</span> <span class="tag">העשרה</span> <span class="lvl l3">קשה</span></h2>
+  <p class="small">כתבו פעולה <code class="i">IsPalindrome(string s)</code> שמחזירה <code class="i">true</code> אם המחרוזת נקראת באותו אופן משני הצדדים, <b>בלי להתחשב באותיות גדולות וקטנות</b>. למשל <code class="i">"Level"</code> ו־<code class="i">"Radar"</code> כן, ו־<code class="i">"Hello"</code> לא.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols">
+      <pre class="code xs">
+static bool IsPalindrome(string s)
+{
+    string t = s.ToLower();
+    for (int i = 0; i &lt; t.Length / 2; i++)
+        if (t[i] != t[t.Length - 1 - i])
+            return false;
+    return true;
+}
+      </pre>
+      <div class="small">משווים את התו הראשון לאחרון, ואז את השני לזה שלפני האחרון… עד אמצע המחרוזת בלבד (<code class="i">Length / 2</code> סבבים). עוברים ל־<code class="i">false</code> בהבדל הראשון. נבדק: <code class="i">Level</code> True, <code class="i">Radar</code> True, <code class="i">Hello</code> False, <code class="i">Aa</code> True, והמחרוזת הריקה True.</div>
+    </div>
+  </details>
+  <div class="src">בסגנון: שאלון 899371, פעולה חיצונית על מחרוזת</div>
+</section>
+
+<!-- 27 ========== MISTAKES ========== -->
+<section class="slide enrich">
+  <h2>טעויות נפוצות בפעולות <span class="tag">העשרה</span></h2>
+  <ol class="small">
+    <li class="fragment"><b>שכחת <code class="i">return</code></b> במסלול כלשהו (<code class="i">CS0161</code>), או כתיבת <code class="i">void</code> ואז ניסיון להחזיר.</li>
+    <li class="fragment"><b>הדפסה במקום החזרה</b> (ו־<code class="i">CS0029</code> כשמשתמשים בפעולה <code class="i">void</code> כערך).</li>
+    <li class="fragment"><b>ציפייה שהפעולה תשנה משתנה של הקורא</b> (העברה לפי ערך).</li>
+    <li class="fragment"><b>מספר, סדר או טיפוס הארגומנטים שגויים:</b> <code class="i">Square("5")</code> ← <code class="i">CS1503</code>, ו־<code class="i">Square(1, 2)</code> ← <code class="i">CS1501</code>.</li>
+    <li class="fragment"><b>שימוש במשתנה מפעולה אחרת</b> (<code class="i">CS0103</code>), ו<b>שכחת</b> <code class="i">static</code> (<code class="i">CS0120</code>).</li>
+    <li class="fragment"><b>התעלמות מהערך המוחזר:</b> <code class="i">Square(5);</code> לבדה לא עושה דבר מועיל. צריך להדפיס אותה או לשמור אותה.</li>
+  </ol>
+</section>
+
+<!-- 28 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון מהיר <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="1">
+    <div class="q"><code class="i">static void Inc(int x) { x++; }</code> ואז ב־<code class="i">Main</code>: <code class="i">int a = 3; Inc(a); Console.WriteLine(a);</code> מה מודפס?</div>
+    <button class="opt ltr">3</button><button class="opt ltr">4</button><button class="opt ltr">error</button>
+    <div class="why callout ok"><code class="i">a</code> מועבר לפי ערך: <code class="i">x</code> עותק שנעשה 4 ואז נעלם, ו־<code class="i">a</code> נשאר 3.</div>
+  </div>
+</section>
+
+<!-- 29 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><code class="i">static טיפוס_מוחזר Name(טיפוס פרמטר, …)</code> בתוך <code class="i">class Program</code>. הביצוע מתחיל מ־<code class="i">Main</code>, ובקריאה קופצים ואז חוזרים לשורה הבאה.</li>
+    <li>ארבעת הסוגים: <code class="i">void</code> או מחזירה ערך, בלי פרמטרים או איתם. <code class="i">return</code> מסיים את הפעולה, ונחוץ בכל מסלול.</li>
+    <li><b>העברה לפי ערך:</b> הפרמטר הוא עותק, ושינוי שלו אינו משנה את משתנה הקורא. מחזירים את הערך ומציבים אותו.</li>
+    <li>המשתנים מקומיים לפעולה. מעבירים את מה שנחוץ כפרמטר.</li>
+    <li>מפרקים את הבעיה לפעולות עזר קטנות (כמו <code class="i">SumDigits</code>) וקוראים להן.</li>
+  </ul>
+</section>
+
+<!-- 30 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l1">קל</span> כתבו <code class="i">Min3</code> שמחזירה את הקטן משלושה מספרים, ו־<code class="i">IsOdd</code> שמחזירה <code class="i">true</code> לאי־זוגי.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">PrintTriangle(int n)</code> שמדפיסה משולש כוכביות (שורה 1: כוכבית אחת, …, שורה n: n) בעזרת <code class="i">PrintStars</code>.</li>
+    <li><span class="lvl l2">בינוני</span> כתבו <code class="i">Reverse(int n)</code> שמחזירה את המספר ההפוך, ו־<code class="i">IsPalindrome(int n)</code> שמשתמשת בה.</li>
+    <li><span class="lvl l3">קשה</span> כתבו <code class="i">Gcd(int a, int b)</code> (אוקלידס) ו־<code class="i">Lcm(int a, int b)</code> שמשתמשת בה.</li>
+    <li><span class="lvl l1">קל</span> עקבו: <code class="i">static int F(int x) { x = x * 2; return x + 1; }</code> ב־<code class="i">int a = 4; int b = F(a); Console.WriteLine(a + " " + b);</code></li>
+    <li><span class="lvl l4">אתגר</span> אתגר ★: כתבו <code class="i">PrintArmstrongUpTo(int m)</code> שמשתמשת ב־<code class="i">IsArmstrong(int n)</code> וב־<code class="i">CountDigits(int n)</code>.</li>
+  </ol>
+  <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 31 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (1) <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code xs">
+static int Min3(int a, int b, int c)
+{
+    int m = a;
+    if (b &lt; m) m = b;
+    if (c &lt; m) m = c;
+    return m;
+}
+static bool IsOdd(int n) { return n % 2 != 0; }
+static void PrintTriangle(int n)
+{
+    for (int i = 1; i &lt;= n; i++)
+        PrintStars(i);
+}
+    </pre>
+    <pre class="code xs">
+static int Reverse(int n)
+{
+    int r = 0;
+    while (n &gt; 0) { r = r * 10 + n % 10; n /= 10; }
+    return r;
+}
+static bool IsPalindrome(int n)
+{
+    return Reverse(n) == n;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">Min3(7,2,5)=2 · Reverse(1204)=4021 · IsPalindrome(1221)=True</code>. סעיף 5: <b class="en">4 9</b> (<code class="i">a</code> קבוע).</div>
+</section>
+
+<!-- 32 ========== HOMEWORK SOLUTIONS 2 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (2) <span class="lvl l3">קשה</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static int Gcd(int a, int b)
+{
+    while (b != 0)
+    {
+        int t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+static int Lcm(int a, int b)
+{
+    return a / Gcd(a, b) * b;
+}
+    </pre>
+    <pre class="code xxs">
+static int CountDigits(int n)
+{
+    int c = 0;
+    do { c++; n /= 10; } while (n &gt; 0);
+    return c;
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><b class="h">תוצאות</b><code class="i">Gcd(12,18)=6 · Lcm(4,6)=12</code> (<code class="i">Lcm</code> משתמשת ב־<code class="i">Gcd</code>).</div>
+</section>
+
+<!-- 33 ========== HOMEWORK SOLUTIONS 3 ========== -->
+<section class="slide">
+  <h2>פתרון שיעורי הבית (3) ★ <span class="lvl l4">אתגר</span></h2>
+  <div class="cols">
+    <pre class="code xxs">
+static bool IsArmstrong(int n)
+{
+    int k = CountDigits(n), s = 0, t = n;
+    while (t &gt; 0)
+    {
+        int p = 1;
+        for (int i = 0; i &lt; k; i++)
+            p *= t % 10;
+        s += p;
+        t /= 10;
+    }
+    return s == n;
+}
+    </pre>
+    <pre class="code xxs">
+static void PrintArmstrongUpTo(int m)
+{
+    for (int i = 1; i &lt;= m; i++)
+        if (IsArmstrong(i))
+            Console.Write(i + " ");
+}
+    </pre>
+  </div>
+  <div class="callout ok small"><code class="i">PrintArmstrongUpTo(1000)</code> ← <code class="i">1 2 3 4 5 6 7 8 9 153 370 371 407</code>.</div>
+</section>
+
+</body>
+</html>
