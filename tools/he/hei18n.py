@@ -307,7 +307,7 @@ def tm_path(rel):
 
 
 def read_src(rel):
-    return (SITE / rel).read_bytes().decode("utf-8")
+    return (SITE / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
 def load_tm(rel):
@@ -389,7 +389,7 @@ def build_page(rel):
     if problems["errors"]:
         return False, "verify failed: " + "; ".join(problems["errors"][:5])
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if not dst.exists() or dst.read_bytes().decode("utf-8") != out:
+    if not dst.exists() or dst.read_bytes().decode("utf-8").replace("\r\n", "\n") != out:
         dst.write_bytes(out.encode("utf-8"))
     return True, ("; ".join(problems["warnings"][:3]) if problems["warnings"] else "ok")
 
@@ -397,6 +397,9 @@ def build_page(rel):
 H2 = re.compile(r"<h2\b[^>]*>(.*?)</h2>", re.S)
 AR_SOL = re.compile(r"^\s*(حلول|حلّ?)(?![\u0621-\u0652])")
 HE_SOL = re.compile(r"^\s*(?:פתרון|פתרונות)(?![\u05D0-\u05EA])")
+
+
+GLOSSARY = json.loads((Path(__file__).with_name("glossary.json")).read_text(encoding="utf-8")) if Path(__file__).with_name("glossary.json").exists() else {}
 
 
 def verify_text(rel, out):
@@ -409,6 +412,10 @@ def verify_text(rel, out):
         errors.append("Arabic letters left in an inline <script>")
     if not re.search(r"<html\b[^>]*\blang=[\"']he[\"']", out):
         errors.append('missing <html lang="he">')
+    for t in GLOSSARY.get("terms", []):
+        for pat in t.get("forbid", []):
+            if re.search(r"(?<![\u05D0-\u05EA])[\u05D0-\u05EA]?" + pat, re.sub(r"<[^>]+>", " ", stripped)):
+                errors.append(f"forbidden term «{pat}» (use «{t['use']}»; see tools/he/glossary.json)")
     # solution-slide predicate parity (slides.js hides slides by title pattern)
     src = read_src(rel)
     a = [bool(AR_SOL.search(re.sub(r"<[^>]+>", "", m))) for m in H2.findall(src)]

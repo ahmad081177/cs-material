@@ -39,6 +39,16 @@
   if (cur === 'ar' && want === 'he' && exact('he')) { location.replace(url('he')); return; }
   if (cur === 'he' && q && q[1] === 'ar') { location.replace(url('ar')); return; }
 
+  // <link rel="alternate" hreflang> for search engines (added early, in <head>; only when both versions exist)
+  (function () {
+    var a = exact('ar'), h = exact('he');
+    if (!a || !h) return;
+    [['ar', a], ['he', h], ['x-default', a]].forEach(function (x) {
+      var l = document.createElement('link'); l.rel = 'alternate'; l.hreflang = x[0]; l.href = x[1];
+      document.head.appendChild(l);
+    });
+  })();
+
   function wire(root) {
     Array.prototype.forEach.call((root || document).querySelectorAll('[data-lang-switch]'), function (a) {
       if (a._lw) return; a._lw = 1;

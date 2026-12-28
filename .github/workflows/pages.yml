@@ -3,7 +3,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "i18n/**", "tools/he/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hebrew-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Hebrew pages are complete, verified and up to date with the Arabic source
+        run: |
+          python tools/he/hei18n.py build --all
+          python tools/he/hei18n.py verify --all
+          git diff --exit-code -- site/he site/assets/manifest.he.js site/assets/langmap.js
+
   deploy:
+    needs: hebrew-check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
