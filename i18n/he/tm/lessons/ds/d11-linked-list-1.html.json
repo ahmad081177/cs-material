@@ -1,0 +1,1489 @@
+{
+ "page": "lessons/ds/d11-linked-list-1.html",
+ "segments": [
+  {
+   "id": "b8813a6de8",
+   "kind": "html",
+   "q": "",
+   "ar": "القائمة المترابطة I",
+   "he": ""
+  },
+  {
+   "id": "941d6a8d40",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "القائمة المترابطة (سلسلة حلقات): المرور، الطول، المجموع، البحث، الحلقة الأخيرة، النسخ التراجعية، الإضافة في البداية والنهاية وبعد حلقة، والحذف.",
+   "he": ""
+  },
+  {
+   "id": "a27fbfe1b8",
+   "kind": "html",
+   "q": "",
+   "ar": "المرور، البحث، الإضافة والحذف على سلسلة حلقات <span class=\"en\">Node&lt;T&gt;</span>",
+   "he": ""
+  },
+  {
+   "id": "f6cdc2671a",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271</span><span class=\"pill\">الدرس D11</span>",
+   "he": ""
+  },
+  {
+   "id": "9bb5bfc887",
+   "kind": "html",
+   "q": "",
+   "ar": "كم حلقة في السلسلة؟",
+   "he": ""
+  },
+  {
+   "id": "bb9c6508a8",
+   "kind": "html",
+   "q": "",
+   "ar": "لا توجد <code class=\"i\">Length</code> (ولا <code class=\"i\">Size</code>) ولا <code class=\"i\">lst[i]</code> (D10)؛ لا نملك إلا التوجيه الأول و <code class=\"i\">GetNext()</code>.",
+   "he": ""
+  },
+  {
+   "id": "f113d636cd",
+   "kind": "html",
+   "q": "",
+   "ar": "إذن لمعرفة الطول: نمشي على الحلقات واحدة واحدة ونعدّها.",
+   "he": ""
+  },
+  {
+   "id": "51606753c8",
+   "kind": "html",
+   "q": "",
+   "ar": "وللجمع، وللبحث، ولإيجاد الأخيرة... كلها بالمشي نفسه.",
+   "he": ""
+  },
+  {
+   "id": "b674a22d8d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>تعلّموا <b>نمط المرور</b> مرة واحدة، فتحلّون به معظم أسئلة القوائم في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "48bc9627d8",
+   "kind": "html",
+   "q": "",
+   "ar": "المرور على <span class=\"term\">قائمة مترابطة<span class=\"en\">linked list</span></span> بحلقة تكرار وبعملية تراجعية، وكتابة: الطول، المجموع، البحث، الأكبر، الأخيرة.",
+   "he": ""
+  },
+  {
+   "id": "9745b96dff",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة حلقة في البداية، وفي النهاية، وبعد حلقة معيّنة، ومعرفة لماذا نُرجع الرأس.",
+   "he": ""
+  },
+  {
+   "id": "b3058d80b7",
+   "kind": "html",
+   "q": "",
+   "ar": "حذف الأولى، والأخيرة، وحلقة بقيمة معيّنة مع الحالات الحدّية (فارغة، حلقة واحدة).",
+   "he": ""
+  },
+  {
+   "id": "834fb9f080",
+   "kind": "html",
+   "q": "",
+   "ar": "رسم التوجيهات خطوة بخطوة، وتتبّع عملية مجهولة، وتحديد التعقيد.",
+   "he": ""
+  },
+  {
+   "id": "1fd52d581c",
+   "kind": "html",
+   "q": "",
+   "ar": "مستوى الصعوبة: <span class=\"lvl l1\">سهل</span> · <span class=\"lvl l2\">متوسط</span> · <span class=\"lvl l3\">صعب</span> · <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": "רמת קושי: <span class=\"lvl l1\">קל</span> · <span class=\"lvl l2\">בינוני</span> · <span class=\"lvl l3\">קשה</span> · <span class=\"lvl l4\">אתגר</span>"
+  },
+  {
+   "id": "df7d4643f2",
+   "kind": "html",
+   "q": "",
+   "ar": "تذكير من D10 وعُرف الدرس <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "a0ce93a2be",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة: <code class=\"i\">GetValue, GetNext, SetValue, SetNext, HasNext</code>.",
+   "he": ""
+  },
+  {
+   "id": "03aec05a8e",
+   "kind": "html",
+   "q": "",
+   "ar": "القائمة تُعرَف بتوجيه إلى <b>أولى</b> حلقاتها، وتنتهي بـ <code class=\"i\">null</code>.",
+   "he": ""
+  },
+  {
+   "id": "68cc7d898c",
+   "kind": "html",
+   "q": "",
+   "ar": "القائمة <b>الفارغة</b>: <code class=\"i\">lst == null</code>.",
+   "he": ""
+  },
+  {
+   "id": "5d3feca552",
+   "kind": "html",
+   "q": "",
+   "ar": "قائمة فارغة",
+   "he": ""
+  },
+  {
+   "id": "ab5b53c41f",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">اصطلاح</b>نقول «قائمة مترابطة» (أو «سلسلة حلقات»)، ونكتب عمليات خارجية تستقبل <code class=\"i\">Node&lt;int&gt; lst</code> (التوجيه الأول) وكثيرًا ما <b>تُرجع</b> التوجيه الأول الجديد. كل الأمثلة من النمط <code class=\"i\">int</code>.",
+   "he": ""
+  },
+  {
+   "id": "c20d2914be",
+   "kind": "html",
+   "q": "",
+   "ar": "خريطة العمليات الجاهزة (<span class=\"en\">Node-Utils</span>) وأسماؤها <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "8365c6b602",
+   "kind": "html",
+   "q": "",
+   "ar": "المجموعة",
+   "he": ""
+  },
+  {
+   "id": "c1c3cdd2e0",
+   "kind": "html",
+   "q": "",
+   "ar": "العمليات",
+   "he": ""
+  },
+  {
+   "id": "5c22a8e9a7",
+   "kind": "html",
+   "q": "",
+   "ar": "التعقيد",
+   "he": ""
+  },
+  {
+   "id": "8659512046",
+   "kind": "html",
+   "q": "",
+   "ar": "مرور وقراءة",
+   "he": ""
+  },
+  {
+   "id": "aa31ce0d52",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة",
+   "he": ""
+  },
+  {
+   "id": "4120c79453",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">AddFirst</code> (<code class=\"i\">O(1)</code>)، <code class=\"i\">AddLast</code>، <code class=\"i\">InsertInOrder</code>",
+   "he": ""
+  },
+  {
+   "id": "9b523ce87e",
+   "kind": "html",
+   "q": "",
+   "ar": "حذف",
+   "he": ""
+  },
+  {
+   "id": "733e582c95",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">RemoveFirst</code> (<code class=\"i\">O(1)</code>)، <code class=\"i\">RemoveLast</code>، <code class=\"i\">Remove</code>، <code class=\"i\">RemoveAll</code>",
+   "he": ""
+  },
+  {
+   "id": "0b59c69589",
+   "kind": "html",
+   "q": "",
+   "ar": "بناء ونسخ",
+   "he": ""
+  },
+  {
+   "id": "7c59fb06bd",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">ToNode</code> (= <code class=\"i\">FromArray</code>)، <code class=\"i\">GetChainOfOdds</code>، <code class=\"i\">Reverse</code>",
+   "he": ""
+  },
+  {
+   "id": "8b734fa235",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الأسماء</b><code class=\"i\">Size</code> = <code class=\"i\">Length</code>، <code class=\"i\">Exists</code> = <code class=\"i\">Contains</code> = <code class=\"i\">IsExist</code>، <code class=\"i\">Search</code> = <code class=\"i\">GetPos</code>، <code class=\"i\">Last</code> = <code class=\"i\">GetLastPos</code>، <code class=\"i\">ElementAt</code> = <code class=\"i\">Get</code>. والمتغيّر المساعد: <code class=\"i\">pos</code> عند الأستاذ، <code class=\"i\">p</code> عندنا (كلاهما صحيح).",
+   "he": ""
+  },
+  {
+   "id": "ad1c8c1054",
+   "kind": "html",
+   "q": "",
+   "ar": "المرور على القائمة",
+   "he": ""
+  },
+  {
+   "id": "35568956ef",
+   "kind": "html",
+   "q": "",
+   "ar": "نمط المرور وطباعة الحلقات",
+   "he": ""
+  },
+  {
+   "id": "986579c20a",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "ننسخ التوجيه الأول إلى p (لا نحرّك lst نفسها!)|ما دامت p تشير إلى حلقة موجودة|نعالج الحلقة الحالية (هنا: نطبع قيمتها)|نتقدّم إلى الحلقة التالية|عندما تصير p == null انتهت القائمة",
+   "he": ""
+  },
+  {
+   "id": "d8305d3e8c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نمط المرور</b> (1) <code class=\"i\">p = lst</code> (2) <code class=\"i\">while (p != null)</code> (3) عالج <code class=\"i\">p</code> (4) <code class=\"i\">p = p.GetNext()</code>. (جُرّبت على <code class=\"i\">4&gt;8&gt;2&gt;6</code>)",
+   "he": ""
+  },
+  {
+   "id": "e0e410b7b2",
+   "kind": "html",
+   "q": "",
+   "ar": "حالة <code class=\"i\">p</code> في كل دورة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "4ca332b2db",
+   "kind": "html",
+   "q": "",
+   "ar": "p = lst ← يطبع 4",
+   "he": ""
+  },
+  {
+   "id": "e1765b0eb4",
+   "kind": "html",
+   "q": "",
+   "ar": "← يطبع 8",
+   "he": ""
+  },
+  {
+   "id": "51e434ef39",
+   "kind": "html",
+   "q": "",
+   "ar": "← يطبع 2",
+   "he": ""
+  },
+  {
+   "id": "0187b94301",
+   "kind": "html",
+   "q": "",
+   "ar": "← يطبع 6",
+   "he": ""
+  },
+  {
+   "id": "314a13d5d3",
+   "kind": "html",
+   "q": "",
+   "ar": "p == null ← تنتهي حلقة التكرار",
+   "he": ""
+  },
+  {
+   "id": "166b88f49d",
+   "kind": "html",
+   "q": "",
+   "ar": "حالات حدّية: فارغة وحلقة واحدة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "db47a333e7",
+   "kind": "html",
+   "q": "",
+   "ar": "فارغة: <code class=\"i\">p == null</code> من البداية ← لا دورة، لا خطأ",
+   "he": ""
+  },
+  {
+   "id": "b47542fe0d",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة واحدة: دورة واحدة ثم <code class=\"i\">p == null</code>",
+   "he": ""
+  },
+  {
+   "id": "7ac0bde8a5",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحظوا</b>نمط المرور بـ <code class=\"i\">p != null</code> <b>آمن</b> على القائمة الفارغة. أما إذا بدأنا بـ <code class=\"i\">lst.GetValue()</code> فنقع في <code class=\"i\">NullReferenceException</code>. اسألوا دائمًا: ماذا لو كانت القائمة فارغة؟",
+   "he": ""
+  },
+  {
+   "id": "9b0ab6412e",
+   "kind": "html",
+   "q": "",
+   "ar": "الطول: <span class=\"en\">Size</span> (aka Length) (عدّاد)",
+   "he": ""
+  },
+  {
+   "id": "0f57f9ad2e",
+   "kind": "html",
+   "q": "",
+   "ar": "p (قيمة الحلقة)",
+   "he": ""
+  },
+  {
+   "id": "692a6eb9f6",
+   "kind": "html",
+   "q": "",
+   "ar": "يُرجع 4 على <code class=\"i\">4&gt;8&gt;2&gt;6</code> و 0 على الفارغة (جُرّبت). هذا «نمط العدّاد» الذي عرفناه في B11 و B17 على المصفوفات.",
+   "he": ""
+  },
+  {
+   "id": "0865880e43",
+   "kind": "html",
+   "q": "",
+   "ar": "المجموع: <span class=\"en\">Sum</span> (مُجمِّع)",
+   "he": ""
+  },
+  {
+   "id": "834cb1cc01",
+   "kind": "html",
+   "q": "",
+   "ar": "يُرجع 20، وعلى الفارغة 0 (جُرّبت). أضيفوا شرط <code class=\"i\">if</code> قبل <code class=\"i\">s += ...</code> لتحسبوا «مجموع الأعداد الزوجية» وغيره.",
+   "he": ""
+  },
+  {
+   "id": "b226eccaca",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث: <span class=\"en\">Exists</span> (aka Contains)",
+   "he": ""
+  },
+  {
+   "id": "796a2fb96c",
+   "kind": "html",
+   "q": "",
+   "ar": "القيمة == x",
+   "he": ""
+  },
+  {
+   "id": "9501c23c1c",
+   "kind": "html",
+   "q": "",
+   "ar": "true ← يُرجع true",
+   "he": ""
+  },
+  {
+   "id": "307131952b",
+   "kind": "html",
+   "q": "",
+   "ar": "كلها false",
+   "he": ""
+  },
+  {
+   "id": "a81fa7f362",
+   "kind": "html",
+   "q": "",
+   "ar": "يُرجع false",
+   "he": ""
+  },
+  {
+   "id": "e849cb19fe",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا <code class=\"i\">return false</code> بعد حلقة التكرار؟</b>لا نستطيع أن نقول «غير موجود» قبل أن نفحص <b>كل</b> الحلقات (البحث الخطّي، كما في B17). جُرّبت: <code class=\"i\">Exists(lst, 2)</code> ← <code class=\"i\">True</code>، <code class=\"i\">Exists(lst, 5)</code> ← <code class=\"i\">False</code>.",
+   "he": ""
+  },
+  {
+   "id": "6fbd10890b",
+   "kind": "html",
+   "q": "",
+   "ar": "عدّ تكرارات قيمة، وأكبر قيمة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "900a2ef284",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">جُرّبت</b><code class=\"i\">CountOf(3&gt;5&gt;3&gt;3, 3)</code> ← 3؛ <code class=\"i\">Max(4&gt;8&gt;2&gt;6)</code> ← 8. وبما أن <code class=\"i\">Max</code> تبدأ بـ <code class=\"i\">lst.GetValue()</code> فهي تفترض قائمة <b>غير فارغة</b> (ادعاء الدخول)؛ على <code class=\"i\">null</code> ترمي <code class=\"i\">NullReferenceException</code>.",
+   "he": ""
+  },
+  {
+   "id": "6ece95fbcc",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة الأخيرة: نتوقّف قبل <code class=\"i\">null</code>",
+   "he": ""
+  },
+  {
+   "id": "a83e627076",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">while (p != null)</code> ← تنتهي على null",
+   "he": ""
+  },
+  {
+   "id": "425fe3370c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">while (p.HasNext())</code> ← تنتهي على الأخيرة",
+   "he": ""
+  },
+  {
+   "id": "70f2dc17e2",
+   "kind": "html",
+   "q": "",
+   "ar": "تُرجع الحلقة ذات القيمة 6 (<code class=\"i\">Last(lst).GetValue()</code> ← 6، جُرّبت). تفترض قائمة غير فارغة: على <code class=\"i\">null</code> تنهار.",
+   "he": ""
+  },
+  {
+   "id": "af0b1ef419",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة رقم <code class=\"i\">k</code> (عدّاد خطوات) <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "b04ae508a0",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "نبدأ من الأولى|نتقدّم k مرة|الحلقة رقم k (العدّ من 0 كالمصفوفات)",
+   "he": ""
+  },
+  {
+   "id": "00f79fae04",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">جُرّبت</b><code class=\"i\">Get(4&gt;8&gt;2&gt;6, 2)</code> ← <code class=\"i\">2</code> (بشرط <code class=\"i\">0 ≤ k &lt; الطول</code>).",
+   "he": ""
+  },
+  {
+   "id": "119b01c9f8",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">خارج الحدود</b><code class=\"i\">Get(lst, 9)</code> تمشي حتى <code class=\"i\">null</code> ثم تستدعي <code class=\"i\">GetNext()</code> عليه ← <code class=\"i\">NullReferenceException</code> (جُرّبت). تكلفتها <code class=\"i\">O(k)</code> لا <code class=\"i\">O(1)</code> كالمصفوفة.",
+   "he": ""
+  },
+  {
+   "id": "d815f2df08",
+   "kind": "html",
+   "q": "",
+   "ar": "أن نُرجع <b>الحلقة</b> لا القيمة: <span class=\"en\">MaxNode, Search, Index</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "cf962866ab",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">MaxNode</code> تُرجع <b>توجيهًا</b> إلى الحلقة الأكبر: <code class=\"i\">MaxNode(lst).SetValue(0)</code> على <code class=\"i\">4&gt;8&gt;2&gt;8&gt;6</code> تعطي <code class=\"i\">4&gt;0&gt;2&gt;8&gt;6</code> (الأولى عند التعادل).",
+   "he": ""
+  },
+  {
+   "id": "8148305310",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Search(4&gt;8&gt;2&gt;6, 5)</code> ← <code class=\"i\">null</code>. <code class=\"i\">Index</code>: <code class=\"i\">6</code> ← 3، <code class=\"i\">4</code> ← 0، <code class=\"i\">9</code> ← <code class=\"i\">-1</code>. كلها <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "b1b71775d2",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة في المرور <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "92d2bb5c8a",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطأ",
+   "he": ""
+  },
+  {
+   "id": "5ecde5fe69",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة / الصواب",
+   "he": ""
+  },
+  {
+   "id": "a6000f9a69",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">p = p.GetNext()</code>",
+   "he": ""
+  },
+  {
+   "id": "e9ba1c675d",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة تكرار لا تنتهي (نفس الحلقة دائمًا)",
+   "he": ""
+  },
+  {
+   "id": "5e89e0424e",
+   "kind": "html",
+   "q": "",
+   "ar": "التحرّك بـ <code class=\"i\">lst = lst.GetNext()</code>",
+   "he": ""
+  },
+  {
+   "id": "b4a40fc5f2",
+   "kind": "html",
+   "q": "",
+   "ar": "نفقد بداية القائمة. استعملوا <code class=\"i\">p</code> منسوخة من <code class=\"i\">lst</code>",
+   "he": ""
+  },
+  {
+   "id": "9f1a0acc27",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">while (p.GetNext() != null)</code> ومعالجة <code class=\"i\">p</code> في الجسم",
+   "he": ""
+  },
+  {
+   "id": "7d1a0dea24",
+   "kind": "html",
+   "q": "",
+   "ar": "تتجاهل الحلقة الأخيرة (تتوقف عندها قبل معالجتها)",
+   "he": ""
+  },
+  {
+   "id": "305b5a33ae",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">p.GetNext().GetValue()</code> دون فحص <code class=\"i\">HasNext()</code>",
+   "he": ""
+  },
+  {
+   "id": "ac50c60ab5",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">NullReferenceException</code> عند الأخيرة",
+   "he": ""
+  },
+  {
+   "id": "b8bdabea69",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان الفارغة: <code class=\"i\">lst.GetValue()</code> أولًا",
+   "he": ""
+  },
+  {
+   "id": "def34d8f80",
+   "kind": "html",
+   "q": "",
+   "ar": "انهيار على <code class=\"i\">null</code>. افحصوا <code class=\"i\">lst == null</code>",
+   "he": ""
+  },
+  {
+   "id": "abb4f14b26",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة <code class=\"i\">p == x</code> (حلقة مع عدد)",
+   "he": ""
+  },
+  {
+   "id": "584d3d81db",
+   "kind": "html",
+   "q": "",
+   "ar": "لا تُترجَم؛ قارنوا <code class=\"i\">p.GetValue() == x</code>",
+   "he": ""
+  },
+  {
+   "id": "2cda36f0de",
+   "kind": "html",
+   "q": "",
+   "ar": "المرور التراجعي (Recursive)",
+   "he": ""
+  },
+  {
+   "id": "12a5c39cad",
+   "kind": "html",
+   "q": "",
+   "ar": "القائمة = حلقة أولى + <b>قائمة</b> أصغر",
+   "he": ""
+  },
+  {
+   "id": "39c01734c4",
+   "kind": "html",
+   "q": "",
+   "ar": "ما بعد الأولى هو <b>قائمة</b> أيضًا: <code class=\"i\">lst.GetNext()</code>. فنكلّف الاستدعاء الذاتي بالباقي (كما في D01–D03).",
+   "he": ""
+  },
+  {
+   "id": "cd622c0b42",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>شرط التوقّف:</b> <code class=\"i\">lst == null</code> (القائمة الفارغة) ← الجواب معروف مباشرة.",
+   "he": ""
+  },
+  {
+   "id": "14d73f88fc",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>الخطوة:</b> الجواب = (ما نفعله للحلقة الأولى) مع (جواب الباقي).",
+   "he": ""
+  },
+  {
+   "id": "8cad3bd5db",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Size</span> بالاستدعاء الذاتي",
+   "he": ""
+  },
+  {
+   "id": "54eee0c105",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء (قيم القائمة)",
+   "he": ""
+  },
+  {
+   "id": "821693b9ef",
+   "kind": "html",
+   "q": "",
+   "ar": "يُرجع",
+   "he": ""
+  },
+  {
+   "id": "9c47d46b02",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة 4 (جُرّبت). أول خمسة أسطر: «الهبوط»؛ والأربعة الأخيرة: «الصعود» (إرجاع النتائج).",
+   "he": ""
+  },
+  {
+   "id": "f99d0bae4f",
+   "kind": "html",
+   "q": "",
+   "ar": "المجموع والبحث بالاستدعاء الذاتي <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "a79419a54e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">جُرّبت</b>على <code class=\"i\">4&gt;8&gt;2&gt;6</code>: <code class=\"i\">SumR</code> ← 20، <code class=\"i\">ExistsR(lst, 8)</code> ← <code class=\"i\">True</code>، <code class=\"i\">ExistsR(lst, 9)</code> ← <code class=\"i\">False</code>. نفس نتائج النسخ التكرارية.",
+   "he": ""
+  },
+  {
+   "id": "10fea2eb60",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحظوا</b>شرط التوقّف الثاني في <code class=\"i\">ExistsR</code> (وجدنا القيمة) يقطع الاستدعاءات مبكرًا، مثل <code class=\"i\">return true</code> داخل حلقة التكرار.",
+   "he": ""
+  },
+  {
+   "id": "424a4a8a0a",
+   "kind": "html",
+   "q": "",
+   "ar": "ذهاب وإياب: طباعة أمامية وخلفية <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "484787f2fc",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الطباعة قبل الاستدعاء أم بعده؟</b>قبله ← أثناء <b>الذهاب</b> (الترتيب العادي)، وبعده ← أثناء <b>الإياب</b> (الترتيب المعكوس، كما في D02). نقرأ القائمة معكوسة دون بناء شيء إضافي، لأن راصة الاستدعاءات هي التي تتذكّر.",
+   "he": ""
+  },
+  {
+   "id": "904e0c43ff",
+   "kind": "html",
+   "q": "",
+   "ar": "الإضافة",
+   "he": ""
+  },
+  {
+   "id": "f33e64b9aa",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة في البداية: <span class=\"en\">AddFirst</span>",
+   "he": ""
+  },
+  {
+   "id": "21c9a7794f",
+   "kind": "html",
+   "q": "",
+   "ar": "قبل (x = 1)",
+   "he": ""
+  },
+  {
+   "id": "a7423645df",
+   "kind": "html",
+   "q": "",
+   "ar": "الجديدة تشير للرأس القديم",
+   "he": ""
+  },
+  {
+   "id": "148df7af65",
+   "kind": "html",
+   "q": "",
+   "ar": "تعمل على الفارغة أيضًا: <code class=\"i\">AddFirst(null, 1)</code> ← <code class=\"i\">1</code> (جُرّبت). التعقيد <code class=\"i\">O(1)</code>: لا مرور.",
+   "he": ""
+  },
+  {
+   "id": "8c693047e2",
+   "kind": "html",
+   "q": "",
+   "ar": "فخّ: لماذا نُرجع الرأس؟",
+   "he": ""
+  },
+  {
+   "id": "0937a5649c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">السبب</b>البارامتر <code class=\"i\">lst</code> <b>نسخة</b> من التوجيه (تمرير بالقيمة، B13). الإسناد <code class=\"i\">lst = ...</code> يغيّر النسخة فقط، فيبقى <code class=\"i\">a</code> يشير إلى 5. الصحيح أن نُرجع الرأس ونكتب <code class=\"i\">a = AddFirst(a, 1);</code> (جُرّبت النتيجتان).",
+   "he": ""
+  },
+  {
+   "id": "d378379952",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قاعدة</b>عملية قد تغيّر <b>الرأس</b> (إضافة/حذف في البداية، أو قائمة فارغة) ← تُرجع <code class=\"i\">Node&lt;int&gt;</code>. أما تغيير الحلقات <i>داخل</i> القائمة فيظهر في الخارج دون إرجاع (توجيه).",
+   "he": ""
+  },
+  {
+   "id": "cc16eda8c1",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة في النهاية: <span class=\"en\">AddLast</span>",
+   "he": ""
+  },
+  {
+   "id": "861beb6200",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الحلقة الجديدة (تالية = null)|إذا كانت القائمة فارغة فالجديدة هي الرأس|ثم نمشي إلى الأخيرة|نربط الأخيرة بالجديدة|نُرجع الرأس (لم يتغيّر)",
+   "he": ""
+  },
+  {
+   "id": "5511a1472a",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبت: <code class=\"i\">1&gt;2&gt;3&gt;4</code>؛ وعلى الفارغة <code class=\"i\">AddLast(null, 9)</code> ← <code class=\"i\">9</code>. التعقيد <code class=\"i\">O(n)</code> بسبب المشي إلى الأخيرة.",
+   "he": ""
+  },
+  {
+   "id": "201146adb5",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة بعد حلقة: <span class=\"en\">InsertAfter</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "b30017a25a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الترتيب</b>الحلقة الجديدة تحفظ أولًا ما بعد <code class=\"i\">p</code> (في العملية البنائية)، ثم نربط <code class=\"i\">p</code> بها. لو عكسنا ضاعت بقية القائمة (D10).",
+   "he": ""
+  },
+  {
+   "id": "16168a1711",
+   "kind": "html",
+   "q": "",
+   "ar": "p على 2، x = 3",
+   "he": ""
+  },
+  {
+   "id": "2439c03f2a",
+   "kind": "html",
+   "q": "",
+   "ar": "الجديدة تشير إلى 4",
+   "he": ""
+  },
+  {
+   "id": "5e719d7b4b",
+   "kind": "html",
+   "q": "",
+   "ar": "p تشير إلى الجديدة",
+   "he": ""
+  },
+  {
+   "id": "e2841ae1a0",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبت: <code class=\"i\">1&gt;2&gt;3&gt;4</code>، وإضافة 9 بعد الأخيرة تعطي <code class=\"i\">1&gt;2&gt;3&gt;4&gt;9</code>. الرأس لا يتغيّر ← <code class=\"i\">void</code>، والتعقيد <code class=\"i\">O(1)</code> بعد الوصول إلى <code class=\"i\">p</code>.",
+   "he": ""
+  },
+  {
+   "id": "ad57d71555",
+   "kind": "html",
+   "q": "",
+   "ar": "بناء قائمة من مصفوفة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "888b9fb09e",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "مصفوفة فارغة ← قائمة فارغة|الحلقة الأولى + last تشير إلى آخر حلقة|لكل عنصر: حلقة جديدة نربطها بالأخيرة ثم نحرّك last|نُرجع الرأس",
+   "he": ""
+  },
+  {
+   "id": "afae3963e7",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبت: <code class=\"i\">6&gt;1&gt;9</code>، وعلى مصفوفة فارغة تُرجع القائمة الفارغة. وجود <code class=\"i\">last</code> يمنع المشي من البداية في كل دورة: <code class=\"i\">O(n)</code> بدل <code class=\"i\">O(n²)</code> لو استعملنا <code class=\"i\">AddLast</code> في كل دورة.",
+   "he": ""
+  },
+  {
+   "id": "6bd122c31e",
+   "kind": "html",
+   "q": "",
+   "ar": "تصفية إلى سلسلة جديدة: <span class=\"en\">GetChainOfOdds</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "c7b1905ad5",
+   "kind": "html",
+   "q": "",
+   "ar": "فردي؟",
+   "he": ""
+  },
+  {
+   "id": "63777db1fd",
+   "kind": "html",
+   "q": "",
+   "ar": "التتبّع على <code class=\"i\">4&gt;7&gt;2&gt;9&gt;5</code> (جُرّب): الناتج <code class=\"i\">7&gt;9&gt;5</code> والأصل <b>لم يتغيّر</b>؛ وعلى <code class=\"i\">2&gt;4</code> أو الفارغة تُرجع <code class=\"i\">null</code>.",
+   "he": ""
+  },
+  {
+   "id": "6b3ff08c81",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">odds</code> الرأس و <code class=\"i\">last</code> آخر حلقة: لا نمشي من البداية كل مرة ← <code class=\"i\">O(n)</code>. الحلقة الأولى حالة خاصة (<code class=\"i\">odds == null</code>)، وفي D12 نتخلّص منها بالحلقة الوهمية.",
+   "he": ""
+  },
+  {
+   "id": "9a5a7ed83a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحذف",
+   "he": ""
+  },
+  {
+   "id": "f9c9c9d4ae",
+   "kind": "html",
+   "q": "",
+   "ar": "حذف الأولى والأخيرة",
+   "he": ""
+  },
+  {
+   "id": "4251907ea5",
+   "kind": "html",
+   "q": "",
+   "ar": "(جُرّبت) <code class=\"i\">RemoveFirst</code> ← <code class=\"i\">2&gt;3</code>، وعلى حلقة واحدة أو الفارغة ← فارغة. <code class=\"i\">RemoveLast</code> ← <code class=\"i\">1&gt;2</code>، وعلى حلقة واحدة أو الفارغة ← فارغة. نقف عند <b>قبل الأخيرة</b>.",
+   "he": ""
+  },
+  {
+   "id": "4134760b60",
+   "kind": "html",
+   "q": "",
+   "ar": "حذف حلقة بقيمة: نحتاج «السابقة» <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "d70b1af905",
+   "kind": "html",
+   "q": "",
+   "ar": "لحذف الحلقة <code class=\"i\">p</code> يجب تغيير توجيه الحلقة <b>التي قبلها</b>، ولا طريق للرجوع! فنحتفظ بمتغيّر ثانٍ <code class=\"i\">prev</code> يتبع <code class=\"i\">p</code> بخطوة.",
+   "he": ""
+  },
+  {
+   "id": "5c8211e0b2",
+   "kind": "html",
+   "q": "",
+   "ar": "حذف 7",
+   "he": ""
+  },
+  {
+   "id": "1a9ba5ae94",
+   "kind": "html",
+   "q": "",
+   "ar": "p لم تجد 7 ← تتقدّم الاثنتان",
+   "he": ""
+  },
+  {
+   "id": "8ca9bfc5b3",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحظوا</b>الحلقة 7 لم تعد مرتبطة بالقائمة. الحالة الخاصة: إن كانت المحذوفة هي <b>الأولى</b> فليس لها سابقة، فنُرجع <code class=\"i\">lst.GetNext()</code>.",
+   "he": ""
+  },
+  {
+   "id": "12b423cc8e",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Remove</span>: حذف أول ظهور لقيمة",
+   "he": ""
+  },
+  {
+   "id": "b6b073d853",
+   "kind": "html",
+   "q": "",
+   "ar": "قبل الحلقة",
+   "he": ""
+  },
+  {
+   "id": "09fdd4ad54",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد دورة",
+   "he": ""
+  },
+  {
+   "id": "fdf6feb4c1",
+   "kind": "html",
+   "q": "",
+   "ar": "يخرج، ثم نربط 5 بالتالية لـ 7 (أي 9)",
+   "he": ""
+  },
+  {
+   "id": "ea69403019",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة (جُرّبت): <code class=\"i\">3&gt;5&gt;9</code>. لاحظوا ترتيب شرط الحلقة: <code class=\"i\">p != null</code> <b>أولًا</b> وإلا نقع في <code class=\"i\">NullReferenceException</code> عند <code class=\"i\">p.GetValue()</code>.",
+   "he": ""
+  },
+  {
+   "id": "a609f958fa",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار <span class=\"en\">Remove</span> على كل الحالات <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "69d7b71423",
+   "kind": "html",
+   "q": "",
+   "ar": "القائمة، x",
+   "he": ""
+  },
+  {
+   "id": "da930f25c2",
+   "kind": "html",
+   "q": "",
+   "ar": "الحالة",
+   "he": ""
+  },
+  {
+   "id": "b352ff83e4",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة (جُرّبت)",
+   "he": ""
+  },
+  {
+   "id": "24336b81da",
+   "kind": "html",
+   "q": "",
+   "ar": "الأولى",
+   "he": ""
+  },
+  {
+   "id": "c858a9d0b3",
+   "kind": "html",
+   "q": "",
+   "ar": "الأخيرة",
+   "he": ""
+  },
+  {
+   "id": "2e51ebbbfd",
+   "kind": "html",
+   "q": "",
+   "ar": "غير موجودة",
+   "he": ""
+  },
+  {
+   "id": "24c9776ef1",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">3&gt;5&gt;7</code> (لا تغيير)",
+   "he": ""
+  },
+  {
+   "id": "a42a72efd9",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة واحدة",
+   "he": ""
+  },
+  {
+   "id": "a7b3bc3a55",
+   "kind": "html",
+   "q": "",
+   "ar": "فارغة (<code class=\"i\">null</code>)",
+   "he": ""
+  },
+  {
+   "id": "1d0a077ff4",
+   "kind": "html",
+   "q": "",
+   "ar": "فارغة",
+   "he": ""
+  },
+  {
+   "id": "c6f3cb0455",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قاعدة الامتحان</b>اختبروا حلّكم دائمًا على: الأولى، الأخيرة، غير موجودة، حلقة واحدة، فارغة. هذه هي الحالات التي تسقط فيها الإجابات.",
+   "he": ""
+  },
+  {
+   "id": "8fc5d66013",
+   "kind": "html",
+   "q": "",
+   "ar": "ملخّص الواجهة: العمليات الست <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "08ed636778",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية (ثابتة)",
+   "he": ""
+  },
+  {
+   "id": "89e71a601b",
+   "kind": "html",
+   "q": "",
+   "ar": "تُرجع",
+   "he": ""
+  },
+  {
+   "id": "49ed2e9c0e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ملاحظات</b>التراجعية: نفس <code class=\"i\">O(n)</code> مع <code class=\"i\">n</code> إطارات. التمارين: الشرائح 36 و 37 و 38 هنا، والثلاثة الباقية في D12.",
+   "he": ""
+  },
+  {
+   "id": "6a76afe9d7",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 1: <span class=\"en\">Size</span> <span class=\"tag\">إثراء</span> <span class=\"tag\">تمرين</span> <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "92513c8e55",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المطلوب:</b> <code class=\"i\">static int Size(Node&lt;int&gt; lst)</code> تُرجع عدد الحلقات. اكتبوها بحلقة تكرار ثم تراجعيًا. ماذا تُرجع على الفارغة وعلى حلقة واحدة؟",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "949fd9cdc4",
+   "kind": "html",
+   "q": "",
+   "ar": "c بعد الدورة",
+   "he": ""
+  },
+  {
+   "id": "274055c307",
+   "kind": "html",
+   "q": "",
+   "ar": "يُرجع 4",
+   "he": ""
+  },
+  {
+   "id": "d6451d0897",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبتا: <code class=\"i\">Size(4&gt;8&gt;2&gt;6)</code> ← <code class=\"i\">4</code>، <code class=\"i\">Size(9)</code> ← <code class=\"i\">1</code>، <code class=\"i\">Size(null)</code> ← <code class=\"i\">0</code>. التعقيد <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "f0e8fbb762",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 2: <span class=\"en\">Exists</span> <span class=\"tag\">إثراء</span> <span class=\"tag\">تمرين</span> <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "782712ba97",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المطلوب:</b> <code class=\"i\">static bool Exists(Node&lt;int&gt; lst, int x)</code> تُرجع <code class=\"i\">true</code> إن وُجدت حلقة قيمتها <code class=\"i\">x</code>. اكتبوها تكراريًا وتراجعيًا، واختبروا الفارغة.",
+   "he": ""
+  },
+  {
+   "id": "c3458be5a3",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبتا: <code class=\"i\">Exists(lst, 6)</code> ← <code class=\"i\">True</code>، <code class=\"i\">Exists(lst, 5)</code> ← <code class=\"i\">False</code>، <code class=\"i\">Exists(null, 5)</code> ← <code class=\"i\">False</code>. أسوأ حالة <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "37e22baef5",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 3: <span class=\"en\">AddFirst</span> <span class=\"tag\">إثراء</span> <span class=\"tag\">تمرين</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "1cb85620fa",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المطلوب:</b> <code class=\"i\">static Node&lt;int&gt; AddFirst(Node&lt;int&gt; lst, int x)</code> تضيف حلقة قيمتها <code class=\"i\">x</code> في بداية السلسلة وتُرجع الرأس الجديد. هل تعمل على الفارغة؟ ولماذا نُرجع؟",
+   "he": ""
+  },
+  {
+   "id": "b7904d5c8f",
+   "kind": "html",
+   "q": "",
+   "ar": "lst قبل",
+   "he": ""
+  },
+  {
+   "id": "52d32cc251",
+   "kind": "html",
+   "q": "",
+   "ar": "عادية (x = 1)",
+   "he": ""
+  },
+  {
+   "id": "c1722bbfa9",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبت. <code class=\"i\">O(1)</code>: لا مرور. الإرجاع ضروري لأن الرأس تغيّر: <code class=\"i\">lst = AddFirst(lst, 1)</code> (انظروا «فخّ: لماذا نُرجع الرأس؟»).",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "cac233b309",
+   "kind": "html",
+   "q": "",
+   "ar": "أي حلقة تكرار تجعل <code class=\"i\">p</code> تقف على <b>الحلقة الأخيرة</b> (قائمة غير فارغة)؟",
+   "he": ""
+  },
+  {
+   "id": "66cb91dea1",
+   "kind": "html",
+   "q": "",
+   "ar": "الأولى تنتهي على <code class=\"i\">null</code>، والثالثة تقف قبل الأخيرة بحلقة (وتنهار على قائمة من حلقة). <code class=\"i\">p.HasNext()</code> خاطئة فقط عند الأخيرة.",
+   "he": ""
+  },
+  {
+   "id": "d8eb423ccf",
+   "kind": "html",
+   "q": "",
+   "ar": "تدريبان: مؤشّران على سلسلة أو سلسلتين <span class=\"tag\">إثراء</span> <span class=\"tag\">تدريب</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "07034eee10",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">HasDuplicates(lst)</code>: هل في السلسلة قيمة مكرّرة؟ (مؤشّران متداخلان)",
+   "he": ""
+  },
+  {
+   "id": "83370a0854",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Equal(a, b)</code>: هل السلسلتان متساويتان (القيم والترتيب والطول)؟",
+   "he": ""
+  },
+  {
+   "id": "1f59b7e17a",
+   "kind": "html",
+   "q": "",
+   "ar": "جُرّبت: <code class=\"i\">HasDuplicates</code> ← true على <code class=\"i\">3&gt;5&gt;7&gt;5</code> و false على <code class=\"i\">3&gt;5&gt;7</code> وعلى الفارغة؛ تعقيدها <code class=\"i\">O(n²)</code>. و <code class=\"i\">Equal</code> ← true على سلسلتين <code class=\"i\">1&gt;2&gt;3</code>، و false مع <code class=\"i\">1&gt;2</code> أو <code class=\"i\">1&gt;9&gt;3</code>؛ تعقيدها <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "40f98c76f3",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان <span class=\"tag\">تتبّع</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "cd1bdbff2a",
+   "kind": "html",
+   "q": "",
+   "ar": "أ) تتبّعوا <code class=\"i\">Mmm(lst)</code> على <code class=\"i\">3&gt;5&gt;2&gt;8&gt;8&gt;1</code> بجدول. ب) ما هدف العملية؟ ج) ما تعقيدها؟",
+   "he": ""
+  },
+  {
+   "id": "22cf66e580",
+   "kind": "html",
+   "q": "",
+   "ar": "التالية",
+   "he": ""
+  },
+  {
+   "id": "1b0d03067a",
+   "kind": "html",
+   "q": "",
+   "ar": "p &lt; التالية",
+   "he": ""
+  },
+  {
+   "id": "a90e1c561e",
+   "kind": "html",
+   "q": "",
+   "ar": "لا تالية ← يخرج. يُرجع <b>2</b>",
+   "he": ""
+  },
+  {
+   "id": "a5e4038c02",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) تعدّ الأزواج المتجاورة التي الثاني فيها <b>أكبر قطعًا</b> من الأول («الصعودات»). ج) <code class=\"i\">O(n)</code>: مرور واحد.",
+   "he": ""
+  },
+  {
+   "id": "b588055a1e",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، سؤال تتبّع عملية على قائمة (النتيجة جُرّبت)",
+   "he": ""
+  },
+  {
+   "id": "5034073b69",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان <span class=\"tag\">كتابة</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "3b6ffa2cf7",
+   "kind": "html",
+   "q": "",
+   "ar": "اكتبوا <code class=\"i\">static bool IsSorted(Node&lt;int&gt; lst)</code> التي تُرجع <code class=\"i\">true</code> إذا كانت القيم غير متناقصة من البداية إلى النهاية (الفارغة وذات الحلقة الواحدة مرتّبتان). ثم: ما تعقيدها؟",
+   "he": ""
+  },
+  {
+   "id": "4b657a9939",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">طريقة التفكير</b>نقارن كل حلقة بتاليتها؛ زوج مخالف واحد يكفي لـ <code class=\"i\">false</code>، ولا نقول <code class=\"i\">true</code> إلا بعد فحص كل الأزواج. الشرط <code class=\"i\">p.HasNext()</code> يحمينا من <code class=\"i\">null</code>. التعقيد <code class=\"i\">O(n)</code>. جُرّبت: <code class=\"i\">1&gt;3&gt;3&gt;7</code> ← True، <code class=\"i\">1&gt;4&gt;2</code> ← False، والواحدة والفارغة ← True.",
+   "he": ""
+  },
+  {
+   "id": "cf42b634db",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، أسئلة المرور على قائمة بمقارنة متجاورات",
+   "he": ""
+  },
+  {
+   "id": "21ffb5b086",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان <span class=\"tag\">إثراء</span> <span class=\"tag\">(أ)(ب)</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "492229478c",
+   "kind": "html",
+   "q": "",
+   "ar": "أ) اكتبوا <code class=\"i\">static Node&lt;int&gt; RemoveLast(Node&lt;int&gt; lst)</code> التي تحذف الحلقة الأخيرة وتُرجع الرأس. ب) باستعمال (أ) اكتبوا <code class=\"i\">RemoveLastK(Node&lt;int&gt; lst, int k)</code> التي تحذف آخر <code class=\"i\">k</code> حلقات (أو كلها إن كانت أقل). ج) ما تعقيد (ب)؟",
+   "he": ""
+  },
+  {
+   "id": "3fe6f4cf71",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ملاحظات</b>(أ) الشريحة 31، مع الحالات الحدّية. (ب) <code class=\"i\">RemoveLast(null)</code> تُرجع <code class=\"i\">null</code> فلا خطأ عندما يكون <code class=\"i\">k</code> أكبر من الطول. (ج) كل استدعاء <code class=\"i\">O(n)</code> ويتكرّر <code class=\"i\">k</code> مرة ← <code class=\"i\">O(k·n)</code>. جُرّبت: <code class=\"i\">1&gt;2&gt;3&gt;4&gt;5</code> و k = 2 ← <code class=\"i\">1&gt;2&gt;3</code>؛ و <code class=\"i\">1&gt;2</code> و k = 5 ← فارغة.",
+   "he": ""
+  },
+  {
+   "id": "4fd95db5ee",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2025، سؤال 1 (إعادة استعمال عملية من البند أ)",
+   "he": ""
+  },
+  {
+   "id": "755570ccc5",
+   "kind": "html",
+   "q": "",
+   "ar": "سلسلة كائنات (على نمط مادة الأستاذ) <span class=\"tag\">إثراء</span> <span class=\"tag\">سؤال</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "79f92256c2",
+   "kind": "html",
+   "q": "",
+   "ar": "للفئة <code class=\"i\">Student</code> العمليات <code class=\"i\">GetName, GetGender, GetGrades</code> (مصفوفة <code class=\"i\">int</code>). اكتبوا (أ) <code class=\"i\">static double Avg(Student s)</code>. (ب) <code class=\"i\">static Student FindMax(Node&lt;Student&gt; lst)</code> التي تُرجع صاحب أعلى معدّل (<code class=\"i\">null</code> للفارغة). (ج) تعقيدها إن كان لكل طالب <code class=\"i\">m</code> علامات؟",
+   "he": ""
+  },
+  {
+   "id": "79d8e880a3",
+   "kind": "html",
+   "q": "",
+   "ar": "القيمة في الحلقة <b>كائن</b>: <code class=\"i\">pos.GetValue()</code> ثم عملية الفئة. (ج) <code class=\"i\">O(n·m)</code> (و <code class=\"i\">O(n)</code> إن كان <code class=\"i\">m</code> ثابتًا). جُرّبت على 4 طلاب: معدّلاتهم 90 و 88.33 و 96.67 و 60، فتُرجع صاحب 96.67.",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "2b3d908f66",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>نمط المرور:</b> <code class=\"i\">p = lst; while (p != null) { … p = p.GetNext(); }</code> وعليه: الطول، المجموع، البحث، العدّ، الأكبر.",
+   "he": ""
+  },
+  {
+   "id": "40ce839ac8",
+   "kind": "html",
+   "q": "",
+   "ar": "للأخيرة: <code class=\"i\">while (p.HasNext())</code> (قائمة غير فارغة). للسابقة: متغيّر <code class=\"i\">prev</code>.",
+   "he": ""
+  },
+  {
+   "id": "8eb6c3d102",
+   "kind": "html",
+   "q": "",
+   "ar": "تراجعيًا: شرط التوقّف <code class=\"i\">lst == null</code>، والخطوة تعالج الأولى وتستدعي <code class=\"i\">lst.GetNext()</code>.",
+   "he": ""
+  },
+  {
+   "id": "8a85a12e14",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية قد تغيّر الرأس ← <b>تُرجع</b> الرأس الجديد (<code class=\"i\">lst = AddFirst(lst, x)</code>).",
+   "he": ""
+  },
+  {
+   "id": "75fb3a1f27",
+   "kind": "html",
+   "q": "",
+   "ar": "الإضافة: <code class=\"i\">new Node(x, ما بعد)</code> ثم <code class=\"i\">SetNext</code>. الحذف: <code class=\"i\">prev.SetNext(p.GetNext())</code>. اختبروا الحالات الحدّية.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "4990dc4016",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا <code class=\"i\">static int CountEven(Node&lt;int&gt; lst)</code> (تكراريًا ثم تراجعيًا).",
+   "he": ""
+  },
+  {
+   "id": "c934530d1c",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">static double Average(Node&lt;int&gt; lst)</code> وانتبهوا للقائمة الفارغة.",
+   "he": ""
+  },
+  {
+   "id": "b1fd796ba3",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">static int Min(Node&lt;int&gt; lst)</code> و <code class=\"i\">static int IndexOf(Node&lt;int&gt; lst, int x)</code> (أو <code class=\"i\">-1</code>).",
+   "he": ""
+  },
+  {
+   "id": "2e97ebe962",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> اكتبوا <code class=\"i\">static Node&lt;int&gt; AddAt(Node&lt;int&gt; lst, int k, int x)</code> التي تُدخل <code class=\"i\">x</code> في الموقع <code class=\"i\">k</code> (<code class=\"i\">k = 0</code> ← البداية).",
+   "he": ""
+  },
+  {
+   "id": "df1860ab00",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> تتبّعوا <code class=\"i\">Remove(lst, 5)</code> على <code class=\"i\">5&gt;5&gt;1</code>. هل تحذف كل الـ 5؟ عدّلوا العملية لتحذف <b>كل</b> الظهورات (تمهيد D12، حيث نحذف أيضًا «أول n ظهورات»).",
+   "he": ""
+  },
+  {
+   "id": "b3ad51ee9a",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l4\">تحدٍّ</span> ★ اكتبوا <code class=\"i\">static Node&lt;int&gt; Reverse(Node&lt;int&gt; lst)</code> تعكس القائمة بتغيير التوجيهات فقط <span class=\"tag\">متقدّم</span>",
+   "he": ""
+  },
+  {
+   "id": "738d9899e8",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (مختصر)",
+   "he": ""
+  },
+  {
+   "id": "d335a77a0b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ملاحظة</b>في <code class=\"i\">Reverse</code> نحفظ <code class=\"i\">next</code> قبل <code class=\"i\">SetNext</code>. <code class=\"i\">Remove(lst, 5)</code> على <code class=\"i\">5&gt;5&gt;1</code> ← <code class=\"i\">5&gt;1</code> (الأولى فقط).",
+   "he": ""
+  },
+  {
+   "id": "dd32225aef",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (2 و 3 و 5)",
+   "he": ""
+  },
+  {
+   "id": "24a28bb537",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>2.</b> <code class=\"i\">Average(4&gt;8&gt;2&gt;6)</code> تعطي 5، و <code class=\"i\">Average(1&gt;2)</code> تعطي 1.5 (التحويل <code class=\"i\">(double)</code> يمنع القسمة الصحيحة)، والفارغة 0 (جُرّبت).",
+   "he": ""
+  },
+  {
+   "id": "5f7b74f746",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>3.</b> <code class=\"i\">IndexOf(4&gt;8&gt;2&gt;6, 2)</code> تعطي 2، والقيمة 5 تعطي <code class=\"i\">-1</code>. <code class=\"i\">Min</code> مثل <code class=\"i\">Max</code> (شريحة «عدّ تكرارات قيمة، وأكبر قيمة») بالشرط <code class=\"i\">&lt;</code>، وتعطي 2 (جُرّبت).",
+   "he": ""
+  },
+  {
+   "id": "e44ea16125",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>5.</b> على <code class=\"i\">5&gt;5&gt;1</code> تحذف <code class=\"i\">Remove</code> الأولى فقط فتبقى <code class=\"i\">5&gt;1</code>. ولحذف الكل: حلقة رأس ثم <code class=\"i\">prev</code> كما في D12، فتبقى <code class=\"i\">1</code> (جُرّبت).",
+   "he": ""
+  }
+ ]
+}

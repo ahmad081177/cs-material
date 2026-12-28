@@ -1,0 +1,1391 @@
+{
+ "page": "lessons/ds/d06-stack.html",
+ "segments": [
+  {
+   "id": "58fd5f79f3",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة Stack",
+   "he": ""
+  },
+  {
+   "id": "99d50c96d0",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الراصة Stack: آخر من يدخل أول من يخرج (LIFO). العمليات Push و Pop و Top و IsEmpty، الاستثناء عند الراصة الفارغة، وأنماط الامتحان: الطباعة والنسخ والعكس والمجموع وتوازن الأقواس.",
+   "he": ""
+  },
+  {
+   "id": "8ad0c9ce89",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة",
+   "he": ""
+  },
+  {
+   "id": "f374967ead",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Stack&lt;T&gt;</span>: آخر من يدخل هو أول من يخرج",
+   "he": ""
+  },
+  {
+   "id": "28f5263233",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271</span><span class=\"pill\">الدرس D06</span>",
+   "he": ""
+  },
+  {
+   "id": "acfcc73b4e",
+   "kind": "html",
+   "q": "",
+   "ar": "أين تقابلون «الراصة» كل يوم؟",
+   "he": ""
+  },
+  {
+   "id": "c6a9b1858d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>صحون فوق بعضها:</b> نضع الصحن الجديد في الأعلى، ونأخذ أيضًا من الأعلى.",
+   "he": ""
+  },
+  {
+   "id": "f76bb525a3",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>زرّ «تراجع» (Undo)</b> في برنامج الكتابة: يلغي آخر عمل قمتم به أولًا.",
+   "he": ""
+  },
+  {
+   "id": "a3bea1f648",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>زرّ «رجوع» في المتصفّح:</b> يعيدكم إلى آخر صفحة زرتموها.",
+   "he": ""
+  },
+  {
+   "id": "393ddd14ab",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاسم المشترك</b>نصل فقط إلى <b>آخر عنصر وُضع</b>. لا نستطيع أن نسحب صحنًا من منتصف الكومة! هذا هو مبنى المعطيات <span class=\"term\">راصة<span class=\"en\">Stack</span></span>.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "fa248b3b8e",
+   "kind": "html",
+   "q": "",
+   "ar": "شرح قاعدة <b>LIFO</b> ورسم الراصة بعد كل عملية.",
+   "he": ""
+  },
+  {
+   "id": "7948e001fa",
+   "kind": "html",
+   "q": "",
+   "ar": "استعمال <code class=\"i\">Push, Pop, Top, IsEmpty</code> وتتبّع محتوى الراصة في جدول.",
+   "he": ""
+  },
+  {
+   "id": "4d0f21a728",
+   "kind": "html",
+   "q": "",
+   "ar": "معرفة متى يحدث خطأ زمن التشغيل (<code class=\"i\">Pop</code> أو <code class=\"i\">Top</code> على راصة فارغة) وتجنّبه.",
+   "he": ""
+  },
+  {
+   "id": "dfce03be38",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة عمليات على راصة: مسح/جمع/نسخ/عكس/أكبر حدّ، مع استعادة الراصة عند الحاجة.",
+   "he": ""
+  },
+  {
+   "id": "9fe27c0d4a",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ مسألة توازن الأقواس، وتحديد تعقيدات زمن التشغيل.",
+   "he": ""
+  },
+  {
+   "id": "e16e0867b2",
+   "kind": "html",
+   "q": "",
+   "ar": "ما هي الراصة؟",
+   "he": ""
+  },
+  {
+   "id": "bbf8aa0f5a",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة: <span class=\"en\">LIFO</span>",
+   "he": ""
+  },
+  {
+   "id": "9ebc075c8f",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">التعريف</b><span class=\"term\">الراصة<span class=\"en\">Stack</span></span> مجموعة حدود مرتّبة، نُضيف ونحذف ونقرأ <b>من طرف واحد فقط</b> هو «القمّة» (Top).",
+   "he": ""
+  },
+  {
+   "id": "571f840655",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>LIFO</b> = Last In, First Out: آخر من دخل أول من يخرج.",
+   "he": ""
+  },
+  {
+   "id": "cd629a8004",
+   "kind": "html",
+   "q": "",
+   "ar": "الحدّ الظاهر الوحيد هو القمّة.",
+   "he": ""
+  },
+  {
+   "id": "7425f1cc16",
+   "kind": "html",
+   "q": "",
+   "ar": "الأسفل: 5 (أقدم) &nbsp; القمّة: 3 (أحدث)",
+   "he": ""
+  },
+  {
+   "id": "2b5cdfbd05",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الرسم في الامتحان</b>نرسم الراصة عموديًّا، الحدّ الأحدث في الأعلى وعليه علامة <code class=\"i\">Top</code>. وفي هذا الدرس سنقرأ الأعداد دائمًا «من الأسفل إلى القمّة».",
+   "he": ""
+  },
+  {
+   "id": "867fbc1f9f",
+   "kind": "html",
+   "q": "",
+   "ar": "عمليات الراصة <span class=\"en\">Stack&lt;T&gt;</span>",
+   "he": ""
+  },
+  {
+   "id": "270bd4491e",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية",
+   "he": ""
+  },
+  {
+   "id": "3064605066",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا تعمل؟",
+   "he": ""
+  },
+  {
+   "id": "0e02fb2b13",
+   "kind": "html",
+   "q": "",
+   "ar": "ما ترجعه",
+   "he": ""
+  },
+  {
+   "id": "e71f9e98c8",
+   "kind": "html",
+   "q": "",
+   "ar": "تنشئ راصة فارغة",
+   "he": ""
+  },
+  {
+   "id": "35c31a53d0",
+   "kind": "html",
+   "q": "",
+   "ar": "هل الراصة فارغة؟",
+   "he": ""
+  },
+  {
+   "id": "af5176014f",
+   "kind": "html",
+   "q": "",
+   "ar": "تضع <code class=\"i\">v</code> في القمّة",
+   "he": ""
+  },
+  {
+   "id": "dc4e972ea5",
+   "kind": "html",
+   "q": "",
+   "ar": "لا شيء (<code class=\"i\">void</code>)",
+   "he": ""
+  },
+  {
+   "id": "2e1ce30a46",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>تُخرج</b> حدّ القمّة وتحذفه",
+   "he": ""
+  },
+  {
+   "id": "433fa1fa9b",
+   "kind": "html",
+   "q": "",
+   "ar": "قيمة الحدّ",
+   "he": ""
+  },
+  {
+   "id": "6e765b21bf",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>تقرأ</b> حدّ القمّة دون حذفه",
+   "he": ""
+  },
+  {
+   "id": "abb2284c37",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لا توجد عملية</b>تعطيكم الحدّ رقم 3، أو حجم الراصة، أو تقرأ من المنتصف. إذا احتجتم ذلك فعليكم أن تبنوه بأنفسكم بالعمليات الخمس.",
+   "he": ""
+  },
+  {
+   "id": "89b5bee478",
+   "kind": "html",
+   "q": "",
+   "ar": "خطوة بخطوة: الإنشاء و <span class=\"en\">Push</span>",
+   "he": ""
+  },
+  {
+   "id": "f05153fb8f",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "إنشاء راصة أعداد صحيحة فارغة|الراصة فارغة الآن: IsEmpty() ترجع true|Push(5): نضع 5 في القمّة|Push(8): نضع 8 فوق 5",
+   "he": ""
+  },
+  {
+   "id": "08a61ec71f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Push</span>: حالة الراصة بعد كل تعليمة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "d57ca4c6e1",
+   "kind": "html",
+   "q": "",
+   "ar": "بدأنا براصة فارغة. تتبّعوا بصريًّا (حالة جديدة في كل خطوة):",
+   "he": ""
+  },
+  {
+   "id": "0791558088",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ملاحظة</b>كل <code class=\"i\">Push</code> يضيف حدًّا في الأعلى ويصبح هو القمّة. الحدود القديمة لا تتحرّك.",
+   "he": ""
+  },
+  {
+   "id": "a0b091020d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Pop</span>: يُخرج حدّ القمّة ويعيده",
+   "he": ""
+  },
+  {
+   "id": "c340adec37",
+   "kind": "html",
+   "q": "",
+   "ar": "نبدأ من الراصة <code class=\"i\">5, 8, 3</code> (القمّة 3):",
+   "he": ""
+  },
+  {
+   "id": "e6337738f6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الترتيب معكوس</b>دخلت 5 ثم 8 ثم 3، وخرجت 3 ثم 8: عكس ترتيب الدخول. تذكّروا هذه الخاصية، فهي أساس «عكس» الأعداد بالراصة.",
+   "he": ""
+  },
+  {
+   "id": "2adc100af8",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Top</span> أم <span class=\"en\">Pop</span>؟",
+   "he": ""
+  },
+  {
+   "id": "593f8f2ef4",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "راصة: 5 ثم 8 ثم 3 (القمّة 3)|Top تقرأ 3 دون حذفه: الراصة كما هي|Pop تُرجع 3 وتحذفه: صار 8 في القمّة",
+   "he": ""
+  },
+  {
+   "id": "e4fa1bf8d2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفرق</b><code class=\"i\">Top()</code> «تنظر فقط». <code class=\"i\">Pop()</code> «تأخذ». استدعاء <code class=\"i\">Pop()</code> مرّتين متتاليتين يخرج حدّين!",
+   "he": ""
+  },
+  {
+   "id": "88360d93dc",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع سلسلة تعليمات <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "a9f310148d",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر",
+   "he": ""
+  },
+  {
+   "id": "14c7e32ee7",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة (من الأسفل إلى القمّة)",
+   "he": ""
+  },
+  {
+   "id": "42d7840e3c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحظوا السطر 7</b>في <code class=\"i\">q.Pop() + q.Pop()</code> يخرج 15 ثم 14، ومجموعهما 29، وتبقى 4.",
+   "he": ""
+  },
+  {
+   "id": "bd75dd4ba5",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ: <span class=\"en\">Pop</span> على راصة فارغة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "cd74d93a4b",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "راصة فارغة|IsEmpty ترجع true|Pop: لا يوجد حدّ نُخرجه!",
+   "he": ""
+  },
+  {
+   "id": "f5795424ad",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">استثناء (Exception) في زمن التشغيل</b>البرنامج يتوقّف. نفس الشيء مع <code class=\"i\">Top()</code> على راصة فارغة. (نص الرسالة يتبع المكتبة؛ الامتحان يكتفي بأن «يحدث استثناء».)",
+   "he": ""
+  },
+  {
+   "id": "13a2cae728",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>قبل أيّ <code class=\"i\">Pop</code> أو <code class=\"i\">Top</code> تأكّدوا أن الراصة <b>ليست فارغة</b>.",
+   "he": ""
+  },
+  {
+   "id": "46058fcd64",
+   "kind": "html",
+   "q": "",
+   "ar": "الحارس: <span class=\"en\">IsEmpty</span>",
+   "he": ""
+  },
+  {
+   "id": "102ab7abc5",
+   "kind": "html",
+   "q": "",
+   "ar": "الشرط <code class=\"i\">!st.IsEmpty()</code> يُقرأ «الراصة <b>ليست فارغة</b>».",
+   "he": ""
+  },
+  {
+   "id": "ad29aa211d",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة <code class=\"i\">while (!st.IsEmpty())</code> هي <b>القالب الأساسي</b> لتفريغ الراصة. ستكتبونها في كل سؤال.",
+   "he": ""
+  },
+  {
+   "id": "dbf47d3dce",
+   "kind": "html",
+   "q": "",
+   "ar": "عند الخروج منها تكون الراصة فارغة.",
+   "he": ""
+  },
+  {
+   "id": "64c11392f0",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة العامّة: <span class=\"en\">Stack&lt;int&gt;</span> و <span class=\"en\">Stack&lt;string&gt;</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "452885ae72",
+   "kind": "html",
+   "q": "",
+   "ar": "النمط بين <code class=\"i\">&lt; &gt;</code> هو نمط <b>كل الحدود</b> (عندنا «الجنريكس»).",
+   "he": ""
+  },
+  {
+   "id": "e4126c6f61",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة واحدة = نمط واحد: لا نخلط أعدادًا ونصوصًا.",
+   "he": ""
+  },
+  {
+   "id": "83b0143cb5",
+   "kind": "html",
+   "q": "",
+   "ar": "هذا خطأ المترجم عند كتابة <code class=\"i\">nums.Push(\"a\");</code>: الراصة <code class=\"i\">Stack&lt;int&gt;</code> لا تقبل نصًّا.",
+   "he": ""
+  },
+  {
+   "id": "b1e0e28b49",
+   "kind": "html",
+   "q": "",
+   "ar": "أنماط الامتحان على الراصة",
+   "he": ""
+  },
+  {
+   "id": "ec8b8b73de",
+   "kind": "html",
+   "q": "",
+   "ar": "النمط 1: المسح بتفريغ الراصة",
+   "he": ""
+  },
+  {
+   "id": "f8ba176e71",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "Print تستقبل راصة|ما دامت ليست فارغة: نُخرج حدًّا ونطبعه|سطر جديد في النهاية",
+   "he": ""
+  },
+  {
+   "id": "2bbba9b8bc",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاء <code class=\"i\">Print</code> على راصة <code class=\"i\">4, 7, 2, 9</code> (القمّة 9):",
+   "he": ""
+  },
+  {
+   "id": "f35b14fa53",
+   "kind": "html",
+   "q": "",
+   "ar": "تُطبَع من القمّة إلى الأسفل.",
+   "he": ""
+  },
+  {
+   "id": "c710f8928c",
+   "kind": "html",
+   "q": "",
+   "ar": "النمط 2: مجموع حدود الراصة",
+   "he": ""
+  },
+  {
+   "id": "d6a48141f6",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة قبل",
+   "he": ""
+  },
+  {
+   "id": "1d0a077ff4",
+   "kind": "html",
+   "q": "",
+   "ar": "فارغة",
+   "he": ""
+  },
+  {
+   "id": "277277edd7",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة</b><code class=\"i\">Sum</code> ترجع <b class=\"en\">22</b> (تشغيل فعليّ). نفس القالب يعطي العدّ والأكبر والأصغر والمتوسّط.",
+   "he": ""
+  },
+  {
+   "id": "016496865f",
+   "kind": "html",
+   "q": "",
+   "ar": "المشكلة: الراصة «ضاعت» بعد المسح! <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "1f24c08c0d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا؟</b>كل <code class=\"i\">Pop</code> حذف حدًّا، وبعد <code class=\"i\">Print</code> صارت الراصة <b>فارغة</b>. إذا استعملتم الراصة بعد ذلك لن يبقى فيها شيء.",
+   "he": ""
+  },
+  {
+   "id": "a822fa4844",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الحلّ</b>ننقل الحدود إلى <b>راصة مساعدة</b> أثناء المسح، ثم نعيدها. وهذا ما سنراه الآن.",
+   "he": ""
+  },
+  {
+   "id": "93ddf8b6a1",
+   "kind": "html",
+   "q": "",
+   "ar": "النقل بين راصتين يعكس الترتيب",
+   "he": ""
+  },
+  {
+   "id": "fbc990b376",
+   "kind": "html",
+   "q": "",
+   "ar": "ننقل من <code class=\"i\">src</code> إلى <code class=\"i\">dst</code> بالتكرار: <code class=\"i\">dst.Push(src.Pop())</code>",
+   "he": ""
+  },
+  {
+   "id": "d5d1aad9ff",
+   "kind": "html",
+   "q": "",
+   "ar": "البداية",
+   "he": "התחלה"
+  },
+  {
+   "id": "112ab469ae",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد نقل حدّين",
+   "he": ""
+  },
+  {
+   "id": "3887b45787",
+   "kind": "html",
+   "q": "",
+   "ar": "النهاية",
+   "he": ""
+  },
+  {
+   "id": "d39d781e42",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قاعدة ذهبية</b><b>نقلة واحدة = عكس.</b> نقلتان = الترتيب الأصلي. هذا هو سرّ النسخ والاستعادة.",
+   "he": ""
+  },
+  {
+   "id": "277a146ee3",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال: عكس راصة (مع الحفاظ على الأصلية) <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "319c5b5341",
+   "kind": "html",
+   "q": "",
+   "ar": "الأصلية بعد الاستعادة",
+   "he": ""
+  },
+  {
+   "id": "a7b4a66efb",
+   "kind": "html",
+   "q": "",
+   "ar": "المعكوسة",
+   "he": ""
+  },
+  {
+   "id": "8865171dc2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا <code class=\"i\">tmp</code>؟</b>الأولى تفرغ <code class=\"i\">s</code>، والثانية تعيدها بنقلة ثانية فتعود كما كانت.",
+   "he": ""
+  },
+  {
+   "id": "ce97b50fcc",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال: نسخ راصة",
+   "he": ""
+  },
+  {
+   "id": "c5db8ec7aa",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "النقلة الأولى: نفرغ s في t (الترتيب معكوس)|النقلة الثانية: نُعيد من t إلى s ونملأ النسخة c معًا|نرجع النسخة",
+   "he": ""
+  },
+  {
+   "id": "c8a5c75196",
+   "kind": "html",
+   "q": "",
+   "ar": "تجربة: <code class=\"i\">f = 6, 2, 9, 4</code> ثم <code class=\"i\">c = Copy(f); c.Push(100);</code>",
+   "he": ""
+  },
+  {
+   "id": "50449d1bcd",
+   "kind": "html",
+   "q": "",
+   "ar": "الأصلية لم تتغيّر، والنسخة مستقلّة (تشغيل فعليّ).",
+   "he": ""
+  },
+  {
+   "id": "333cf5be99",
+   "kind": "html",
+   "q": "",
+   "ar": "أكبر حدّ، وعدد مرّات قيمة (مع استعادة الراصة)",
+   "he": ""
+  },
+  {
+   "id": "4556060a08",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج تشغيل</b><code class=\"i\">Max</code> على <code class=\"i\">6, 2, 9, 4</code> ← <b class=\"en\">9</b>. و<code class=\"i\">Count</code> للقيمة 3 في <code class=\"i\">3, 1, 3, 3, 2</code> ← <b class=\"en\">3</b>. <b>النمط</b> واحد: تفريغ + معالجة + استعادة.",
+   "he": ""
+  },
+  {
+   "id": "b33a8f549c",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة تُمرَّر كتوجيه: العملية تغيّرها!",
+   "he": ""
+  },
+  {
+   "id": "ff7456e93d",
+   "kind": "html",
+   "q": "",
+   "ar": "تشغيل فعليّ: بعد <code class=\"i\">Change(z)</code> تحتوي <code class=\"i\">z</code> على 99. على عكس <code class=\"i\">int</code> الذي يُمرَّر بالقيمة (B13).",
+   "he": ""
+  },
+  {
+   "id": "7162a2b47f",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتيجة</b>كل عملية تستقبل راصة وتُفرغها <b>تُفرغ راصة المستدعي نفسها</b> (توجيه). لذلك استعيدوها، أو انسخوها قبل أن تفرغوها.",
+   "he": ""
+  },
+  {
+   "id": "bffae25ede",
+   "kind": "html",
+   "q": "",
+   "ar": "برنامج كامل: عكس نصّ بالراصة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "17c69905d7",
+   "kind": "html",
+   "q": "",
+   "ar": "ندفع الرموز بالترتيب، فتخرج بالعكس. وهذا يحلّ سؤال <b>الكلمة المتناظرة</b>: نقارن النصّ بعكسه.",
+   "he": ""
+  },
+  {
+   "id": "453a2a48e5",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين: أدخلوا قيمة في راصة مرتّبة <span class=\"tag\">إثراء</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "9c2d97b71e",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "ننقل إلى temp كل حدّ أكبر من val (الحارس IsEmpty أوّلًا)|نضع val في مكانه|نُعيد الحدود من temp بترتيبها",
+   "he": ""
+  },
+  {
+   "id": "4f9ce815b9",
+   "kind": "html",
+   "q": "",
+   "ar": "قبل: مرتّبة (الأكبر في القمّة)",
+   "he": ""
+  },
+  {
+   "id": "f6f63eb6f8",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد إدخال <code class=\"i\" dir=\"ltr\">7</code>",
+   "he": ""
+  },
+  {
+   "id": "cbfcad8e61",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج تشغيل</b><span class=\"small\"><code class=\"i\" dir=\"ltr\">val = 20</code> ← لا يُنقَل شيء. <code class=\"i\" dir=\"ltr\">val = 1</code> ← تُنقَل كل الحدود ثم تعود. إدخال <code class=\"i\" dir=\"ltr\">5, 2, 9, 7</code> بالترتيب في راصة فارغة يعطي <code class=\"i\" dir=\"ltr\">2,5,7,9</code> (فرز بالإدخال).</span>",
+   "he": ""
+  },
+  {
+   "id": "fc41a04b10",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين: أخرجوا العدد الأكبر من الراصة <span class=\"tag\">إثراء</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "63b0ac9174",
+   "kind": "html",
+   "q": "",
+   "ar": "قبل",
+   "he": ""
+  },
+  {
+   "id": "faadaff043",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد",
+   "he": ""
+  },
+  {
+   "id": "8d6a2c688b",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"small\"><b>ادعاء الدخول:</b> الراصة ليست فارغة. حُذفت <b>النسختان</b> من 9 (تشغيل فعليّ)؛ لنسخة واحدة نستعمل متغيّرًا <code class=\"i\" dir=\"ltr\">removed</code>. التعقيد <code class=\"i\" dir=\"ltr\">O(n)</code> (حلقتان)</span>",
+   "he": ""
+  },
+  {
+   "id": "9c63cec9a5",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين: إزاحة الراصة (القمّة تذهب إلى القاع) <span class=\"tag\">إثراء</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "29710fe625",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "نحتفظ بالقمّة في متغيّر|ننقل الباقي إلى temp (ينعكس الترتيب)|نضع القمّة أوّلًا فتصير في القاع|نُعيد الباقي من temp فوقها بترتيبه الأصلي",
+   "he": ""
+  },
+  {
+   "id": "76bb41111f",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد إزاحة",
+   "he": ""
+  },
+  {
+   "id": "27b141c10f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"small\"><b>إزاحة <code class=\"i\" dir=\"ltr\">k</code> مرّات</b> بحلقة <code class=\"i\" dir=\"ltr\">for</code>: مرّتان ← <code class=\"i\" dir=\"ltr\">4,5,1,2,3</code>، و5 مرّات تعيد الراصة كما كانت (تشغيل فعليّ). التعقيد <code class=\"i\" dir=\"ltr\">O(k·n)</code>، أمّا تدوير الدور (D07) فـ <code class=\"i\" dir=\"ltr\">O(1)</code>.</span>",
+   "he": ""
+  },
+  {
+   "id": "d5b3ee9587",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين: هل كل حدود <span class=\"en\">a</span> موجودة في <span class=\"en\">b</span>؟ <span class=\"tag\">إثراء</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "78be43e8fc",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">تشغيل فعليّ (والراصتان تبقيان كما كانتا)</b><span class=\"small\"><code class=\"i\" dir=\"ltr\">Exists</code> للقيمة 8 في <code class=\"i\" dir=\"ltr\">3,8,1</code>: <code class=\"i\" dir=\"ltr\">true</code>، وللقيمة 5: <code class=\"i\" dir=\"ltr\">false</code>. <code class=\"i\" dir=\"ltr\">IsIncluded</code> مع <code class=\"i\" dir=\"ltr\">a = 3,1</code> و<code class=\"i\" dir=\"ltr\">b = 1,4,3,3</code>: <code class=\"i\" dir=\"ltr\">true</code>؛ ومع <code class=\"i\" dir=\"ltr\">a = 3,6</code> و<code class=\"i\" dir=\"ltr\">b = 1,4,3</code>: <code class=\"i\" dir=\"ltr\">false</code>؛ و<code class=\"i\" dir=\"ltr\">a</code> فارغة: <code class=\"i\" dir=\"ltr\">true</code>. التعقيد <code class=\"i\" dir=\"ltr\">O(n·m)</code>.</span>",
+   "he": ""
+  },
+  {
+   "id": "85fa38b503",
+   "kind": "html",
+   "q": "",
+   "ar": "التراجعية على الراصة: ثلاثة أجزاء <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "2780cb821c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>شرط التوقّف:</b> الراصة فارغة.",
+   "he": ""
+  },
+  {
+   "id": "344337be72",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>النداء:</b> على الراصة <b>بدون</b> القمّة.",
+   "he": ""
+  },
+  {
+   "id": "8092a1c053",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>الربط:</b> بعد العودة نضع <code class=\"i\" dir=\"ltr\">top * top</code> فوق ما أُنجز.",
+   "he": ""
+  },
+  {
+   "id": "b8d8fbeb6c",
+   "kind": "html",
+   "q": "",
+   "ar": "المرحلة",
+   "he": ""
+  },
+  {
+   "id": "1430c71934",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة (القاع ← القمّة)",
+   "he": ""
+  },
+  {
+   "id": "b0955e24a2",
+   "kind": "html",
+   "q": "",
+   "ar": "نزول",
+   "he": ""
+  },
+  {
+   "id": "1f5eeb1f43",
+   "kind": "html",
+   "q": "",
+   "ar": "عودة",
+   "he": ""
+  },
+  {
+   "id": "b6f28dcb24",
+   "kind": "html",
+   "q": "",
+   "ar": "الجدول من تشغيل فعليّ على الراصة <code class=\"i\" dir=\"ltr\">1, 2, 3, 4</code>: الحدود تنتظر في راصة الاستدعاءات أثناء النزول (D01–D03) وتُدفَع عند العودة.",
+   "he": ""
+  },
+  {
+   "id": "82b2388156",
+   "kind": "html",
+   "q": "",
+   "ar": "تراجعية على الراصة: حذف أوّل ظهور ومجموع <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "1c8a18d738",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج تشغيل</b><span class=\"small\"><code class=\"i\" dir=\"ltr\">RemoveFirst</code> للقيمة 3 على <code class=\"i\" dir=\"ltr\">7,3,5,3,8</code> (القمّة 8) تُعطي <code class=\"i\" dir=\"ltr\">7,3,5,8</code>: حُذفت النسخة الأقرب إلى القمّة. <code class=\"i\" dir=\"ltr\">SumRec</code> على <code class=\"i\" dir=\"ltr\">4,1,6</code> تُرجع <b class=\"en\">11</b>. <b>القاعدة:</b> كل حدّ نُخرجه قبل النداء نُعيده بعده (<code class=\"i\" dir=\"ltr\">s.Push(top)</code>) وإلا ضاعت الراصة. <code class=\"i\" dir=\"ltr\">O(n)</code>.</span>",
+   "he": ""
+  },
+  {
+   "id": "5e8d73038c",
+   "kind": "html",
+   "q": "",
+   "ar": "تطبيق: توازن الأقواس <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "51051b7f71",
+   "kind": "html",
+   "q": "",
+   "ar": "هل الأقواس متوازنة؟",
+   "he": ""
+  },
+  {
+   "id": "1c6232fafe",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>كل قوس <b>يُغلَق</b> يجب أن يطابق <b>آخر</b> قوس <b>فُتح</b> لم يُغلق بعد: وهذه بالضبط LIFO.",
+   "he": ""
+  },
+  {
+   "id": "5e1ee1bb9a",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع <span class=\"en\">\"(()[])\"</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "cc840717f6",
+   "kind": "html",
+   "q": "",
+   "ar": "كل رمز: <b>فتح</b> ← نضعه. <b>إغلاق</b> ← نُخرج القمّة ونقارن.",
+   "he": ""
+  },
+  {
+   "id": "a1f7db6d04",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة</b>بعد آخر رمز الراصة <b>فارغة</b> ← <code class=\"i\">true</code> (تشغيل فعليّ).",
+   "he": ""
+  },
+  {
+   "id": "7096920d6c",
+   "kind": "html",
+   "q": "",
+   "ar": "الرمز",
+   "he": ""
+  },
+  {
+   "id": "dfb4c4291b",
+   "kind": "html",
+   "q": "",
+   "ar": "الفعل",
+   "he": ""
+  },
+  {
+   "id": "a2ebe60aed",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة بعده",
+   "he": ""
+  },
+  {
+   "id": "777082d244",
+   "kind": "html",
+   "q": "",
+   "ar": "الحالات الفاشلة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "053ef7f0b4",
+   "kind": "html",
+   "q": "",
+   "ar": "النص",
+   "he": ""
+  },
+  {
+   "id": "edae62297c",
+   "kind": "html",
+   "q": "",
+   "ar": "الناتج",
+   "he": ""
+  },
+  {
+   "id": "29adb0e776",
+   "kind": "html",
+   "q": "",
+   "ar": "السبب",
+   "he": ""
+  },
+  {
+   "id": "acb7438767",
+   "kind": "html",
+   "q": "",
+   "ar": "بقيت أقواس مفتوحة (الراصة غير فارغة)",
+   "he": ""
+  },
+  {
+   "id": "fbe7d26ac2",
+   "kind": "html",
+   "q": "",
+   "ar": "إغلاق والراصة فارغة",
+   "he": ""
+  },
+  {
+   "id": "a15f9b7a39",
+   "kind": "html",
+   "q": "",
+   "ar": "لا أقواس: متوازن",
+   "he": ""
+  },
+  {
+   "id": "23dc2fd61c",
+   "kind": "html",
+   "q": "",
+   "ar": "متوازنة",
+   "he": ""
+  },
+  {
+   "id": "d120e4c6c6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">حالتان حدّيّتان</b>(1) إغلاق دون فتح ← الراصة فارغة <b>قبل</b> <code class=\"i\">Pop</code>. (2) فتح دون إغلاق ← <b>بعد</b> الحلقة الراصة ليست فارغة. لذلك السطر الأخير <code class=\"i\">return st.IsEmpty()</code>.",
+   "he": ""
+  },
+  {
+   "id": "50c6f8519c",
+   "kind": "html",
+   "q": "",
+   "ar": "تعقيدات زمن التشغيل مع الراصة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "5c22a8e9a7",
+   "kind": "html",
+   "q": "",
+   "ar": "التعقيد",
+   "he": ""
+  },
+  {
+   "id": "04f8756607",
+   "kind": "html",
+   "q": "",
+   "ar": "تعمل في القمّة فقط (نفترضها ثابتة الزمن)",
+   "he": ""
+  },
+  {
+   "id": "11294204f1",
+   "kind": "html",
+   "q": "",
+   "ar": "كل حدّ يخرج مرّة ويُعالَج <code class=\"i\">O(1)</code>",
+   "he": ""
+  },
+  {
+   "id": "9abd6da681",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقتان متتاليتان: <code class=\"i\">n + n = 2n</code>",
+   "he": ""
+  },
+  {
+   "id": "bd191fd022",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">n</code> رموز، وكل رمز <code class=\"i\">O(1)</code>",
+   "he": ""
+  },
+  {
+   "id": "5225ac21e0",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا</b>الحلقة <code class=\"i\">while (!s.IsEmpty())</code> داخل حلقة <code class=\"i\">for</code> على <code class=\"i\">n</code> من الحدود (تفريغ كامل في كل دورة) يعطي <code class=\"i\">O(n²)</code>. (راجعوا D04.)",
+   "he": ""
+  },
+  {
+   "id": "e85a29696b",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة مع الراصة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "e04db3a3d1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">1. <code class=\"i\">Pop</code>/<code class=\"i\">Top</code> على راصة فارغة</b>استثناء. اسألوا دائمًا: هل الراصة ليست فارغة؟ (مثال: <code class=\"i\">Pop</code> مرّتين في حلقة تفرغ مرّة واحدة.)",
+   "he": ""
+  },
+  {
+   "id": "eb32eae5d2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">2. نسيان الاستعادة</b>بعد <code class=\"i\">Max</code> أو <code class=\"i\">Count</code> يجب أن تعود الراصة كما كانت (إلا إذا قال السؤال غير ذلك).",
+   "he": ""
+  },
+  {
+   "id": "ccdf3a2820",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">3. استعادة بترتيب خاطئ</b>نقلة واحدة تعكس! نحتاج نقلتين لإعادة الترتيب الأصلي.",
+   "he": ""
+  },
+  {
+   "id": "90701d173e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">4. الخلط بين <code class=\"i\">Top</code> و <code class=\"i\">Pop</code></b>و<code class=\"i\">while (st.Top() &gt; 0) …</code> بلا حارس <code class=\"i\">IsEmpty</code> ينهار حين تفرغ الراصة.",
+   "he": ""
+  },
+  {
+   "id": "aeaacf7d74",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 1 <span class=\"tag\">تتبّع وهدف العملية</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "0e573440a6",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة <code class=\"i\">g</code> من الأسفل: <code class=\"i\">4, 7, 2, 9, 6</code>. (أ) تتبّعوا. (ب) القيمة المُرجَعة ومحتوى <code class=\"i\">g</code> بعدها؟ (ج) الهدف؟ (د) التعقيد؟",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "c1fed0677d",
+   "kind": "html",
+   "q": "",
+   "ar": "(ب) ترجع <b class=\"en\">12</b>، و<code class=\"i\">g</code> = <code class=\"i\">7, 9</code> (القمّة 9).",
+   "he": ""
+  },
+  {
+   "id": "247d7b52b3",
+   "kind": "html",
+   "q": "",
+   "ar": "(ج) تحسب <b>مجموع الأعداد الزوجية</b> وتحذفها من الراصة، وتُبقي الفردية بنفس ترتيبها.",
+   "he": ""
+  },
+  {
+   "id": "e80e3489e7",
+   "kind": "html",
+   "q": "",
+   "ar": "(د) <code class=\"i\">O(n)</code>: حلقتان متتاليتان.",
+   "he": ""
+  },
+  {
+   "id": "007c640249",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2025، سؤال 2 (عملية غامضة: تتبّع وهدف وتعقيد؛ هناك على دور)",
+   "he": ""
+  },
+  {
+   "id": "a6d644e0ae",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 2 <span class=\"tag\">اكتبوا عملية + تستعمل سابقتها</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "d7cfef2693",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) اكتبوا <code class=\"i\">Reverse(s)</code> تُرجِع راصة معكوسة جديدة وتُبقي <code class=\"i\">s</code> كما هي. (ب) اكتبوا <code class=\"i\">IsPal(s)</code>: <code class=\"i\">true</code> إذا قُرئت الحدود بالتساوي من الجهتين (استعملوا (أ) وعملية نسخ). مثال: <code class=\"i\">1,2,3,2,1</code> ← <code class=\"i\">true</code>.",
+   "he": ""
+  },
+  {
+   "id": "37f9587d31",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">a</code> نسخة بنفس الترتيب و<code class=\"i\">b</code> معكوسة: نُخرج منهما معًا ونقارن. الحجمان متساويان فلا <code class=\"i\">Pop</code> على فارغة. التعقيد <code class=\"i\">O(n)</code>. (تشغيلنا: <code class=\"i\">true</code> ثم <code class=\"i\">false</code>.)",
+   "he": ""
+  },
+  {
+   "id": "ee2aec8a85",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 1 (بند ب يستعمل العملية المكتوبة في بند أ؛ هناك على دور)",
+   "he": ""
+  },
+  {
+   "id": "5163e05095",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 3 <span class=\"tag\">إثراء</span> <span class=\"tag\">ماذا تعمل العملية؟</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "1a797ab4cb",
+   "kind": "html",
+   "q": "",
+   "ar": "لراصة <code class=\"i\">h</code> من الأسفل: <code class=\"i\">3, 3, 5, 5, 5, 3, 1, 1</code>: ما محتوى الراصة المُرجَعة؟ وما حال <code class=\"i\">h</code>؟ ما هدف العملية؟",
+   "he": ""
+  },
+  {
+   "id": "a55be5dc0e",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">h</code> صارت <b>فارغة</b> (تشغيل فعليّ).",
+   "he": ""
+  },
+  {
+   "id": "819aa15967",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>الهدف:</b> تحذف الحدود المتتالية المكرَّرة (تُبقي حدًّا واحدًا من كل مجموعة متتالية متساوية)، والناتج <b>معكوس</b> الترتيب لأننا نقلنا من راصة إلى أخرى.",
+   "he": ""
+  },
+  {
+   "id": "ebebe29144",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبروا العمليات الثلاث بأنفسكم على ورقة قبل رؤية الحل.",
+   "he": ""
+  },
+  {
+   "id": "44ea50d872",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (1) <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "2452b88808",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Push(1); Push(2); Pop(); Push(3);</code> ثم ماذا ترجع <code class=\"i\">Top()</code>؟",
+   "he": ""
+  },
+  {
+   "id": "17e23cdbea",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">1</button>\r\n    <button class=\"opt\">2</button>\r\n    <button class=\"opt\">3</button>\r\n    <button class=\"opt\">استثناء</button>",
+   "he": ""
+  },
+  {
+   "id": "6199c18883",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد <code class=\"i\">Pop()</code> بقي <code class=\"i\">1</code>، ثم دُفع 3 فصارت الراصة <code class=\"i\">1, 3</code> والقمّة 3 (تشغيل فعليّ: 3).",
+   "he": ""
+  },
+  {
+   "id": "f017d9dbdf",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (2) <span class=\"tag\">إثراء</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "920229d074",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة <code class=\"i\">8, 3, 5</code> (القمّة 5). نُنفّذ <code class=\"i\">x = Pop(); Push(x + 1); Push(Pop() * 2);</code> ما محتوى الراصة (من الأسفل)؟",
+   "he": ""
+  },
+  {
+   "id": "2b95030889",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">x = 5</code>؛ دفعنا 6 فصارت <code class=\"i\">8, 3, 6</code>؛ ثم <code class=\"i\">Pop()</code> أخرج 6 وضُرب بـ 2 ودُفع 12: <code class=\"i\">8, 3, 12</code> (تشغيل فعليّ).",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "907f44e842",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة <b>LIFO</b>: نعمل في القمّة فقط. عملياتها: <code class=\"i\">Push, Pop, Top, IsEmpty</code>.",
+   "he": ""
+  },
+  {
+   "id": "bfc30f0333",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Pop</code> تُخرج وتحذف، <code class=\"i\">Top</code> تقرأ فقط. كلتاهما تُسبّب استثناء إذا كانت الراصة فارغة.",
+   "he": ""
+  },
+  {
+   "id": "4d8b547d5e",
+   "kind": "html",
+   "q": "",
+   "ar": "القالب: <code class=\"i\">while (!s.IsEmpty())</code>. المسح يفرغ الراصة، فنستعيدها بنقلتين.",
+   "he": ""
+  },
+  {
+   "id": "8930eae1a1",
+   "kind": "html",
+   "q": "",
+   "ar": "نقلة واحدة بين راصتين = <b>عكس</b>؛ نقلتان = الترتيب الأصلي.",
+   "he": ""
+  },
+  {
+   "id": "ca9e0bfe7c",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة تُمرَّر كتوجيه، وتعقيد الأنماط كلها <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "010c79b806",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا <code class=\"i\">Size(Stack&lt;int&gt; s)</code> تُرجِع عدد الحدود وتُبقي الراصة كما هي.",
+   "he": ""
+  },
+  {
+   "id": "ee4d3130e2",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">RemoveAll(Stack&lt;int&gt; s, int x)</code> تحذف كل الحدود التي تساوي <code class=\"i\">x</code> وتُبقي الباقي بنفس الترتيب.",
+   "he": ""
+  },
+  {
+   "id": "f7d5ccf126",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">IsSortedUp(Stack&lt;int&gt; s)</code>: <code class=\"i\">true</code> إذا كانت الحدود تتزايد من القمّة نحو الأسفل (القمّة أصغر حدّ). وأبقوا الراصة كما هي.",
+   "he": ""
+  },
+  {
+   "id": "269806ef51",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> ★ عدّلوا <code class=\"i\">Bal</code> لتقبل أيضًا الأقواس <code class=\"i\">{ }</code>.",
+   "he": ""
+  },
+  {
+   "id": "28316669e8",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> اكتبوا <code class=\"i\">SumAll(Stack&lt;int&gt;[] a)</code> مجموع حدود كل الراصات في المصفوفة (بعضها قد يكون فارغًا)، و<code class=\"i\">SumLongest(a)</code> مجموع حدود <b>الراصة الأطول</b>. استعملوا عمليتَي <code class=\"i\">Sum</code> و<code class=\"i\">Size</code> من الدرس.",
+   "he": ""
+  },
+  {
+   "id": "0a9fd0e02a",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l4\">تحدٍّ</span> اكتبوا <code class=\"i\">ChangeHalf(Stack&lt;char&gt; s)</code> (عدد حدودها زوجي) تُبدّل النصف الأعلى بالنصف الأسفل مع بقاء ترتيب كل نصف.",
+   "he": ""
+  },
+  {
+   "id": "86d1bc1fe7",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الحلول</b>في الشرائح الثلاث التالية (جرّبوا قبل أن تنظروا).",
+   "he": ""
+  },
+  {
+   "id": "1fd52d581c",
+   "kind": "html",
+   "q": "",
+   "ar": "مستوى الصعوبة: <span class=\"lvl l1\">سهل</span> · <span class=\"lvl l2\">متوسط</span> · <span class=\"lvl l3\">صعب</span> · <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": "רמת קושי: <span class=\"lvl l1\">קל</span> · <span class=\"lvl l2\">בינוני</span> · <span class=\"lvl l3\">קשה</span> · <span class=\"lvl l4\">אתגר</span>"
+  },
+  {
+   "id": "e90770382c",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (1، 2)",
+   "he": ""
+  },
+  {
+   "id": "fcb1d1b400",
+   "kind": "html",
+   "q": "",
+   "ar": "تشغيل فعليّ على <code class=\"i\">4, 7, 4, 2, 4</code>: <code class=\"i\">Size</code> ← 5، وبعد <code class=\"i\">RemoveAll(a, 4)</code> الراصة <code class=\"i\">7, 2</code>.",
+   "he": ""
+  },
+  {
+   "id": "30af02f0a8",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (3، 4)",
+   "he": ""
+  },
+  {
+   "id": "841eaf6ee1",
+   "kind": "html",
+   "q": "",
+   "ar": "نقارن كل حدّ جديد بالحدّ السابق له (قمّة <code class=\"i\">t</code>). نتائج تشغيل: <code class=\"i\">9,7,4,1</code> (القمّة 1) ← <code class=\"i\">true</code>؛ <code class=\"i\">1,5,3</code> ← <code class=\"i\">false</code>.",
+   "he": ""
+  },
+  {
+   "id": "ac6c17be5e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>4.</b> نضيف <code class=\"i\">'{'</code> للفتح و<code class=\"i\">'}'</code> للإغلاق: <code class=\"i\">(c == '}' &amp;&amp; o != '{')</code>. نتائج: <code class=\"i\">\"{[()]}\"</code> ← <code class=\"i\">true</code>، <code class=\"i\">\"{[}]\"</code> ← <code class=\"i\">false</code>.",
+   "he": ""
+  },
+  {
+   "id": "793ebf3528",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (5، 6)",
+   "he": ""
+  },
+  {
+   "id": "ac07754ad5",
+   "kind": "html",
+   "q": "",
+   "ar": "نستعمل <code class=\"i\">Sum</code> و<code class=\"i\">Size</code> من الدرس (لراصة أعداد). <b>انتبهوا:</b> <code class=\"i\">Sum</code> تُفرغ الراصة، وهذا مقبول هنا لأن السؤال لا يطلب الحفاظ عليها. و<code class=\"i\">Size</code> مكتوبة لـ <code class=\"i\">Stack&lt;int&gt;</code> فقط، لذلك تعدّ <code class=\"i\">ChangeHalf</code> حدود راصة الرموز بنفسها. تشغيل فعليّ على راصات (من القاع) <code class=\"i\">1,2,3</code> و<code class=\"i\">5</code> وفارغة و<code class=\"i\">4,4,4</code>: <code class=\"i\">SumAll</code> ← <b class=\"en\">23</b>، و<code class=\"i\">SumLongest</code> ← <b class=\"en\">6</b> (أوّل أطول راصة).",
+   "he": ""
+  },
+  {
+   "id": "ede0e6211a",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">ChangeHalf</code>: من <code class=\"i\">A,B,C,D,E,F</code> ← <code class=\"i\">D,E,F,A,B,C</code>، ومن <code class=\"i\">A,B,C,D</code> ← <code class=\"i\">C,D,A,B</code>.",
+   "he": ""
+  }
+ ]
+}

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../../assets/langmap.js"></script><script src="../../../assets/lang.js"></script>
+<title>מבוא: אלגוריתמים והתוכנית הראשונה</title>
+<!-- Lesson metadata: read by tools/build_index.py (do not remove) -->
+<meta name="lesson:track" content="basics">
+<meta name="lesson:order" content="1">
+<meta name="lesson:id" content="B01">
+<meta name="lesson:unit" content="basics-1">
+<meta name="lesson:summary" content="מהו אלגוריתם? איך הופכים אותו לתוכנית? התוכנית הראשונה בשפת C# וסוגי השגיאות.">
+<meta name="lesson:minutes" content="55">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/slides.css">
+<script src="../../../assets/manifest.he.js"></script>
+<script src="../../../assets/slides.js" defer></script>
+</head>
+<body>
+
+<!-- 1 ========== TITLE ========== -->
+<section class="slide title">
+  <h1>מבוא לתכנות</h1>
+  <div class="sub">אלגוריתמים והתוכנית הראשונה בשפת <span class="en">C#</span></div>
+  <div class="meta"><span class="pill">מדעי המחשב</span><span class="pill">שאלון 899371</span><span class="pill">שיעור B01</span></div>
+</section>
+
+<!-- 2 ========== HOOK ========== -->
+<section class="slide">
+  <h2>דמיינו רובוט שמבצע כל מה שאומרים לו, מילה במילה</h2>
+  <p>אמרתם לו: «הכן לי כוס תה».</p>
+  <p class="fragment"><b>מה הוא יעשה?</b> שום דבר! הוא לא יודע מהי כוס, איפה המים ומאיפה מתחילים.</p>
+  <p class="fragment">עליכם לתת לו <b>צעדים קטנים, ברורים ומסודרים</b>.</p>
+  <div class="callout fragment"><b class="h">המחשב הוא הרובוט הזה</b>הוא לא מבין ולא מנחש. הוא מבצע בדיוק את מה שכתבנו לו, בסדר שבו כתבנו.</div>
+</section>
+
+<!-- 3 ========== GOALS ========== -->
+<section class="slide">
+  <h2>מטרות השיעור</h2>
+  <p>בסוף השיעור התלמיד יוכל:</p>
+  <ul>
+    <li class="fragment">להסביר מהו <span class="term">אלגוריתם<span class="en">Algorithm</span></span>, לכתוב אלגוריתם פשוט במילים ולעקוב אחריו בטבלה.</li>
+    <li class="fragment">לתאר את המבנה הבסיסי של תוכנית ב־C#: <span class="term">מחלקה<span class="en">class</span></span> ופעולה <code class="i">Main</code>.</li>
+    <li class="fragment">לכתוב תוכנית שמדפיסה למסך טקסט וחישוב באמצעות <code class="i">Console.WriteLine</code>.</li>
+    <li class="fragment">לקרוא תוכנית פשוטה ולהסביר במילים שלו מה היא עושה.</li>
+    <li class="fragment">להבחין בין שגיאות תחביר, שגיאות זמן ריצה ושגיאות לוגיות.</li>
+  </ul>
+</section>
+
+<!-- 4 ========== ALGORITHM: DEFINITION ========== -->
+<section class="slide">
+  <h2>מהו אלגוריתם?</h2>
+  <div class="callout"><b class="h">הגדרה</b><b>אלגוריתם (Algorithm)</b> הוא סדרה <b>מסודרת</b> של צעדים <b>ברורים</b> לפתרון בעיה.</div>
+  <h3 class="fragment">אלגוריתם טוב הוא:</h3>
+  <ul>
+    <li class="fragment"><b>ברור:</b> לכל צעד יש משמעות אחת בלבד, ואין צורך לנחש.</li>
+    <li class="fragment"><b>מסודר:</b> שינוי סדר הצעדים משנה את התוצאה (ועלול לקלקל אותה).</li>
+    <li class="fragment"><b>סופי:</b> הוא נעצר אחרי מספר סופי של צעדים ונותן תוצאה.</li>
+  </ul>
+</section>
+
+<!-- 5 ========== EXAMPLE A ========== -->
+<section class="slide">
+  <h2>דוגמה 1: הכנת כוס תה</h2>
+  <ol>
+    <li class="fragment">הרתיחו מים.</li>
+    <li class="fragment">הניחו שקית תה בכוס.</li>
+    <li class="fragment">שפכו את המים החמים לכוס.</li>
+    <li class="fragment">המתינו שלוש דקות.</li>
+    <li class="fragment">הוציאו את שקית התה והוסיפו סוכר.</li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">תבנית «הוראות ברצף»</b>הצעדים מתבצעים בזה אחר זה, מלמעלה למטה, בלי לדלג.</div>
+</section>
+
+<!-- 6 ========== EXAMPLE B ========== -->
+<section class="slide">
+  <h2>דוגמה 2: המספר הגדול מבין שניים</h2>
+  <ol>
+    <li class="fragment">קראו את שני המספרים <b class="en">a</b> ו־<b class="en">b</b>.</li>
+    <li class="fragment"><b>אם</b> <b class="en">a</b> גדול מ־<b class="en">b</b>: התוצאה היא <b class="en">a</b>.</li>
+    <li class="fragment"><b>אחרת</b>: התוצאה היא <b class="en">b</b>.</li>
+    <li class="fragment">הדפיסו את התוצאה.</li>
+  </ol>
+  <div class="callout ok fragment"><b class="h">תבנית «תנאי»</b>בוחרים בין שתי דרכים לפי המצב. למשל: a = 7 ו־b = 4 ← הפלט 7.</div>
+</section>
+
+<!-- 7 ========== EXAMPLE C ========== -->
+<section class="slide">
+  <h2>דוגמה 3: סכום מספרים עד אפס</h2>
+  <div class="cols wide-l">
+    <ol>
+      <li class="fragment">קבעו סכום = 0.</li>
+      <li class="fragment">קראו מספר.</li>
+      <li class="fragment">אם המספר הוא 0: עברו לצעד 6.</li>
+      <li class="fragment">הוסיפו את המספר לסכום.</li>
+      <li class="fragment">חזרו לצעד 2.</li>
+      <li class="fragment">הדפיסו את הסכום.</li>
+    </ol>
+    <div class="callout ok fragment"><b class="h">תבנית «חזרה»</b>צעדים 2–5 חוזרים על עצמם. אם הוזנו 4, אחר כך 5, אחר כך 3 ואחר כך 0, הפלט הוא <b class="en">12</b>.</div>
+  </div>
+</section>
+
+<!-- 7b ========== TRACE OF EXAMPLE C ========== -->
+<section class="slide">
+  <h2>עוקבים בעצמנו אחר דוגמה 3</h2>
+  <p>המשתמש הזין את המספרים <b class="en">4</b>, אחר כך <b class="en">5</b>, אחר כך <b class="en">3</b> ואחר כך <b class="en">0</b>. נכתוב בטבלה מה קורה בכל סבב:</p>
+  <table class="trace sm">
+    <tr><th>סבב</th><th>המספר שנקרא</th><th>הסכום אחרי ההוספה</th></tr>
+    <tr><td>התחלה</td><td>-</td><td class="chg">0</td></tr>
+    <tr><td>1</td><td>4</td><td class="chg">4</td></tr>
+    <tr><td>2</td><td>5</td><td class="chg">9</td></tr>
+    <tr><td>3</td><td>3</td><td class="chg">12</td></tr>
+    <tr><td>4</td><td>0 (עצירה)</td><td>12</td></tr>
+  </table>
+  <div class="callout ok fragment"><b class="h">טבלת המעקב</b>היא הכלי החשוב ביותר שלנו: הולכים על האלגוריתם צעד אחר צעד וכותבים את הערכים. את זה ידרשו מכם הרבה בבחינה.</div>
+</section>
+
+<!-- 7c ========== EXAMPLE D: COUNT 1..5 ========== -->
+<section class="slide enrich">
+  <h2>דוגמה 4: ספירה מ־1 עד 5 <span class="tag">העשרה</span></h2>
+  <div class="cols wide-l">
+    <ol>
+      <li>קבעו <b class="en">n</b> = 1.</li>
+      <li>הדפיסו <b class="en">n</b>.</li>
+      <li>הגדילו את <b class="en">n</b> ב־1.</li>
+      <li>אם <b class="en">n</b> קטן מ־6, חזרו לצעד 2, אחרת עצרו.</li>
+    </ol>
+    <table class="trace xs">
+      <tr><th>מה שהודפס</th><th>n אחרי צעד 3</th><th>חוזרים?</th></tr>
+      <tr><td>1</td><td class="chg">2</td><td>כן</td></tr>
+      <tr><td>2</td><td class="chg">3</td><td>כן</td></tr>
+      <tr><td>3</td><td class="chg">4</td><td>כן</td></tr>
+      <tr><td>4</td><td class="chg">5</td><td>כן</td></tr>
+      <tr><td>5</td><td class="chg">6</td><td>לא: עצירה</td></tr>
+    </table>
+  </div>
+  <div class="callout ok fragment"><b class="h">תבנית «חזרה»</b>צעדים 2–4 חוזרים 5 פעמים, ואלמלא תנאי העצירה הם היו נמשכים לנצח.</div>
+</section>
+
+<!-- 8 ========== THE THREE BUILDING BLOCKS ========== -->
+<section class="slide">
+  <h2>שלושה אבני בניין לכל אלגוריתם</h2>
+  <div class="cols c3">
+    <div class="callout"><b class="h">1) רצף</b>צעד אחרי צעד.<br>דוגמה 1 (התה).<div class="small muted">משתמשים בו כבר מהיום</div></div>
+    <div class="callout warn fragment"><b class="h">2) תנאי</b>אם… אחרת…<br>דוגמה 2 (הגדול).<div class="small muted"><code class="i">if / else</code></div></div>
+    <div class="callout ok fragment"><b class="h">3) חזרה</b>חוזרים על צעדים כמה פעמים.<br>דוגמה 3 (הסכום).<div class="small muted"><code class="i">for / while</code></div></div>
+  </div>
+  <p class="fragment">כל התוכנות בעולם, גדולות ככל שיהיו, בנויות משלושת אבני הבניין האלה. ואותם נלמד כולם בקורס הזה.</p>
+</section>
+
+<!-- 9 ========== QUIZ ========== -->
+<section class="slide">
+  <h2>חידון קצר: הסדר חשוב <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="2">
+    <div class="q">איזה סדר נכון באלגוריתם «סכום שני מספרים»?</div>
+    <button class="opt">הדפסת הסכום ← קריאת שני המספרים ← חישוב הסכום</button>
+    <button class="opt">קריאת שני המספרים ← חישוב הסכום ← הדפסת הסכום</button>
+    <button class="opt">חישוב הסכום ← הדפסת הסכום ← קריאת שני המספרים</button>
+    <div class="why callout ok">אי אפשר לחשב את הסכום לפני שמכירים את שני המספרים, ואי אפשר להדפיס אותו לפני שחישבנו אותו.</div>
+  </div>
+</section>
+
+<!-- 9b ========== ALGORITHM WITH A MISTAKE 1 ========== -->
+<section class="slide exam">
+  <h2>אלגוריתם עם טעות (1) <span class="tag">איפה הטעות?</span> <span class="lvl l2">בינוני</span></h2>
+  <p>זהו האלגוריתם «סכום מספרים עד אפס». הוזנו <b class="en">4</b>, אחר כך <b class="en">5</b> ואחר כך <b class="en">0</b>. מה קורה? איפה הטעות?</p>
+  <div class="cols">
+    <ol>
+      <li>קבעו סכום = 0.</li>
+      <li>קראו מספר.</li>
+      <li>אם המספר הוא 0: עברו לצעד 6.</li>
+      <li>הוסיפו את המספר לסכום.</li>
+      <li>חזרו לצעד 3.</li>
+      <li>הדפיסו את הסכום.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">צעד 5 חוזר ל־3 ולא ל־2, ולכן לא נקרא מספר חדש. המספר 4 נשאר ואנחנו מוסיפים אותו שוב ושוב: הסכום גדל בלי הפסקה ולעולם לא מגיעים לאפס.</p>
+      <div class="callout ok small"><b class="h">תיקון</b>צעד 5: «חזרו לצעד <b class="en">2</b>».</div>
+    </details>
+  </div>
+</section>
+
+<!-- 9c ========== ALGORITHM WITH A MISTAKE 2 ========== -->
+<section class="slide exam enrich">
+  <h2>אלגוריתם עם טעות (2) <span class="tag">העשרה</span> <span class="tag">שגיאה לוגית</span> <span class="lvl l1">קל</span></h2>
+  <p>נדרש: להדפיס את המספר <b>הגדול</b> מבין שני מספרים. נסו את האלגוריתם על <b class="en">a = 7</b> ו־<b class="en">b = 4</b>.</p>
+  <div class="cols">
+    <ol>
+      <li>קראו את שני המספרים <b class="en">a</b> ו־<b class="en">b</b>.</li>
+      <li>אם <b class="en">a</b> קטן מ־<b class="en">b</b>: התוצאה היא <b class="en">a</b>.</li>
+      <li>אחרת: התוצאה היא <b class="en">b</b>.</li>
+      <li>הדפיסו את התוצאה.</li>
+    </ol>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">7 אינו קטן מ־4, לכן מבצעים את «אחרת» והתוצאה היא <b class="en">4</b>. האלגוריתם הדפיס את המספר <b>הקטן</b>!</p>
+      <div class="callout ok small"><b class="h">תיקון</b>כותבים «גדול מ־» במקום «קטן מ־» בצעד 2 (או מחליפים בין שתי התוצאות). זו שגיאה <b>לוגית</b>: אין הודעה, אבל התשובה שגויה.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 9d ========== QUIZ 1b ========== -->
+<section class="slide enrich">
+  <h2>חידון קצר: מהו סוג השגיאה? <span class="tag">העשרה</span> <span class="lvl l1">קל</span></h2>
+  <div class="quiz" data-correct="3">
+    <div class="q">התוכנית אמורה להדפיס את הפלט <code class="i">10</code> עבור החישוב 2 × 5, אבל כתבנו <code class="i">Console.WriteLine("2 * 5");</code> ופלט <code class="i">2 * 5</code> הופיע. מהו סוג השגיאה?</div>
+    <button class="opt">שגיאת תחביר</button>
+    <button class="opt">שגיאת זמן ריצה</button>
+    <button class="opt">שגיאה לוגית</button>
+    <div class="why callout ok">התוכנית עברה הידור ורצה בלי להיעצר, אבל התוצאה אינה הרצויה: זו שגיאה לוגית. (הפתרון: למחוק את שתי המרכאות כדי שהכפל יחושב.)</div>
+  </div>
+</section>
+
+<!-- 10 ========== LANGUAGE / COMPILER ========== -->
+<section class="slide">
+  <h2>מאלגוריתם לתוכנית</h2>
+  <p>המחשב לא מבין לא עברית ולא אנגלית, אלא רק <b>0 ו־1</b>. לכן כותבים את האלגוריתם ב<span class="term">שפת תכנות<span class="en">Programming language</span></span> (אנחנו נשתמש ב־<b class="en">C#</b>), ו<span class="term">המהדר<span class="en">Compiler</span></span> מתרגם אותו.</p>
+  <div class="flow">
+    <div class="st fragment">קוד מקור<small>Source code</small></div><div class="ar fragment">←</div>
+    <div class="st fragment cur">מהדר<small>Compiler</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">תוכנית להרצה<small>0 ו־1</small></div><div class="ar fragment">←</div>
+    <div class="st fragment">הרצה<small>Run</small></div>
+  </div>
+  <div class="callout warn fragment"><b class="h">מחזור העבודה</b>כותבים ← מהדרים ← מריצים ← בודקים את הפלט ← מתקנים וחוזרים. אם המהדר מוצא שגיאה, הוא נותן לנו הודעה ולא מריץ את התוכנית.</div>
+</section>
+
+<!-- 11 ========== FIRST PROGRAM: CODE WALK ========== -->
+<section class="slide">
+  <h2>התוכנית הראשונה שלנו</h2>
+  <pre class="code lnum" data-walk="1|3-4,9|5-6,8|7"
+       data-caps="משתמשים בספרייה System שבה נמצא Console|כל תוכנית נמצאת בתוך מחלקה (class) בשם Program|הפעולה Main: מכאן מתחילה ריצת התוכנית|הוראה שמדפיסה את הטקסט למסך">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Hello, World!");
+    }
+}
+  </pre>
+  <div class="out fragment">Hello, World!</div>
+</section>
+
+<!-- 12 ========== ANATOMY ========== -->
+<section class="slide">
+  <h2>חלקי התוכנית</h2>
+  <table class="cmp">
+    <tr><td class="ltr"><code class="i">using System;</code></td><td>מייבאים את הספרייה שמכילה את <code class="i">Console</code>.</td></tr>
+    <tr><td class="ltr"><code class="i">class Program { }</code></td><td>המחלקה: ה«מכל» שבתוכו שמים את התוכנית.</td></tr>
+    <tr><td class="ltr"><code class="i">static void Main()</code></td><td>הפעולה שממנה מתחילה הריצה, והוראותיה מתבצעות לפי הסדר.</td></tr>
+    <tr><td class="ltr"><code class="i">{ }</code></td><td>מסמנות את תחילת הבלוק ואת סופו.</td></tr>
+    <tr><td class="ltr"><code class="i">;</code></td><td>סוף כל <b>הוראה</b> (Statement).</td></tr>
+  </table>
+  <div class="callout fragment"><b class="h">בינתיים: התייחסו לזה כאל תבנית קבועה</b>את המשמעות של <code class="i">static</code> ושל <code class="i">void</code> נבין לעומק בשיעור על פעולות. מה שחשוב לנו היום הוא מה שכותבים בתוך <code class="i">Main</code>.</div>
+</section>
+
+<!-- 13 ========== WRITELINE: SEVERAL LINES ========== -->
+<section class="slide">
+  <h2>הדפסה: כל <span class="en">WriteLine</span> מדפיסה שורה</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine("My name is Sara");
+Console.WriteLine("I am 16 years old");
+Console.WriteLine("I love programming");
+    </pre>
+    <div class="out fragment">My name is Sara
+I am 16 years old
+I love programming</div>
+  </div>
+  <div class="callout fragment"><b class="h">שימו לב</b>אחרי כל <code class="i">WriteLine</code> ההדפסה עוברת לשורה חדשה. והטקסט שרוצים להדפיס נכתב בין מרכאות <code class="i">" "</code>.</div>
+</section>
+
+<!-- 14 ========== TEXT VS CALCULATION ========== -->
+<section class="slide">
+  <h2>טקסט או חישוב?</h2>
+  <div class="cols">
+    <pre class="code">
+Console.WriteLine("3 + 4");
+Console.WriteLine(3 + 4);
+Console.WriteLine(10 - 4);
+Console.WriteLine(2 * 5);
+    </pre>
+    <div class="out fragment">3 + 4
+7
+6
+10</div>
+  </div>
+  <div class="callout warn fragment"><b class="h">הכלל</b>מה שבין המרכאות מודפס <b>כמו שהוא</b>. ומה שאינו בין מרכאות מחושב קודם, ואז התוצאה מודפסת. (כפל כותבים <code class="i">*</code>.)</div>
+</section>
+
+<!-- 15 ========== ORDER OF EXECUTION ========== -->
+<section class="slide enrich">
+  <h2>ביצוע לפי הסדר: מלמעלה למטה <span class="tag">העשרה</span></h2>
+  <pre class="code lnum" data-walk="1|2|3"
+       data-caps="מדפיס: Start|מחשב 5 * 2 ואז מדפיס: 10|מדפיס: End">
+Console.WriteLine("Start");
+Console.WriteLine(5 * 2);
+Console.WriteLine("End");
+  </pre>
+  <div class="out fragment">Start
+10
+End</div>
+</section>
+
+<!-- 16 ========== COMMENTS ========== -->
+<section class="slide">
+  <h2>הערות: הערות לקורא בלבד</h2>
+  <div class="cols">
+    <pre class="code">
+// This line is a comment
+Console.WriteLine("A"); // prints A
+// Console.WriteLine("B");
+Console.WriteLine("C");
+    </pre>
+    <div class="out fragment">A
+C</div>
+  </div>
+  <div class="callout fragment"><b class="h">הערה</b>כל מה שבא אחרי <code class="i">//</code> בשורה המחשב מתעלם ממנו. משתמשים בה כדי להסביר את הקוד, או כדי לבטל שורה זמנית (השורה שמדפיסה B לא התבצעה).</div>
+</section>
+
+<!-- 17 ========== PREDICT ========== -->
+<section class="slide enrich">
+  <h2>קראו וחזו: מה יודפס? <span class="tag">העשרה</span> <span class="lvl l1">קל</span></h2>
+  <pre class="code">
+Console.WriteLine("2 * 3");
+Console.WriteLine(2 * 3);
+Console.WriteLine("= 6");
+  </pre>
+  <p class="fragment">חשבו דקה: איזו שורה מחושבת ואיזו מודפסת כמו שהיא?</p>
+  <div class="out fragment">2 * 3
+6
+= 6</div>
+  <div class="callout ok fragment">השורה הראשונה והשלישית הן טקסטים בין מרכאות, והשנייה היא חישוב שתוצאתו 6.</div>
+</section>
+
+<!-- 17b ========== EMPTY LINE + BOX ========== -->
+<section class="slide enrich">
+  <h2>שורה ריקה וכרטיס מסודר <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm" data-walk="1|2|3|4|5">
+Console.WriteLine("+--------+");
+Console.WriteLine("| Hello  |");
+Console.WriteLine("+--------+");
+Console.WriteLine();
+Console.WriteLine("Bye");
+    </pre>
+    <div class="out fragment">+--------+
+| Hello  |
++--------+
+
+Bye</div>
+  </div>
+  <div class="callout fragment"><b class="h">WriteLine בלי כלום בין הסוגריים</b>מדפיסה <b>שורה ריקה</b>. מדפיסים צורות שורה אחרי שורה, וסופרים בעצמנו את מספר הרווחים כדי שייראו מסודרות.</div>
+</section>
+
+<!-- 17c ========== STARS ========== -->
+<section class="slide enrich">
+  <h2>מציירים בכוכביות: משולש של ארבע שורות <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("*");
+Console.WriteLine("**");
+Console.WriteLine("***");
+Console.WriteLine("****");
+    </pre>
+    <div class="out fragment">*
+**
+***
+****</div>
+  </div>
+  <div class="callout ok fragment"><b class="h">חשבו</b>איך משנים את התוכנית כך שתדפיס את המשולש הפוך (ארבע כוכביות, אחר כך שלוש, אחר כך שתיים ואחר כך אחת)? <b>משנים רק את סדר השורות.</b> ואחרי השיעור על לולאות נכתוב את הצורה הזו בשורה אחת בתוך לולאה.</div>
+</section>
+
+<!-- 17d ========== PREDICT 2 ========== -->
+<section class="slide enrich">
+  <h2>קראו וחזו (2) <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.Write("*");
+Console.Write("*");
+Console.WriteLine("*");
+Console.WriteLine("#");
+Console.Write("-");
+Console.WriteLine();
+Console.WriteLine(2 + 3);
+    </pre>
+    <div class="out fragment">***
+#
+-
+5</div>
+  </div>
+  <ul class="small">
+    <li class="fragment"><code class="i">Write</code> לא יורדת שורה: שלוש השורות הראשונות נותנות <code class="i">***</code> בשורה אחת.</li>
+    <li class="fragment"><code class="i">Write("-")</code> ואחר כך <code class="i">WriteLine()</code>: המקף ואז מעבר לשורה חדשה (לא מופיעה שורה ריקה).</li>
+  </ul>
+</section>
+
+<!-- 17e ========== PREDICT 3 ========== -->
+<section class="slide enrich">
+  <h2>קראו וחזו (3): טקסט או חישוב? <span class="tag">העשרה</span> <span class="lvl l2">בינוני</span></h2>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("Total");
+Console.WriteLine(4 * 5);
+Console.WriteLine("4 * 5 =");
+Console.WriteLine(4 * 5 - 2);
+Console.WriteLine(9 / 3);
+    </pre>
+    <div class="out fragment">Total
+20
+4 * 5 =
+18
+3</div>
+  </div>
+  <div class="callout fragment"><b class="h">עקבו אחר השורות</b>שורות 1 ו־3 הן טקסטים. שורות 2, 4 ו־5 הן חישובים: <code class="i">20</code> ו־<code class="i">20 - 2 = 18</code> ו־<code class="i">9 ÷ 3 = 3</code>. (כפל קודם לחיסור.)</div>
+</section>
+
+<!-- 18 ========== THREE KINDS OF ERRORS ========== -->
+<section class="slide">
+  <h2>שלושה סוגי שגיאות</h2>
+  <table class="cmp">
+    <tr><th>הסוג</th><th>מתי מופיעה?</th><th>דוגמה</th></tr>
+    <tr class="fragment"><td>שגיאת תחביר<br><span class="en tiny">Syntax error</span></td><td>בזמן ההידור. המהדר דוחה את התוכנית.</td><td>שכחנו <code class="i">;</code></td></tr>
+    <tr class="fragment"><td>שגיאת זמן ריצה<br><span class="en tiny">Runtime error</span></td><td>בזמן ההרצה. התוכנית נעצרת בפתאומיות.</td><td>חילוק באפס</td></tr>
+    <tr class="fragment"><td>שגיאה לוגית<br><span class="en tiny">Logic error</span></td><td>אין הודעה! התוכנית רצה אבל התוצאה שגויה.</td><td>כתבנו <code class="i">*</code> במקום <code class="i">+</code></td></tr>
+  </table>
+  <div class="callout warn fragment"><b class="h">הכי קשה לגילוי</b>השגיאה הלוגית, כי אף אחד לא מודיע לנו עליה. לכן אנחנו לומדים <b>לעקוב</b> אחר התוכנית בעצמנו.</div>
+</section>
+
+<!-- 19 ========== SYNTAX ERRORS ========== -->
+<section class="slide">
+  <h2>שגיאות תחביר נפוצות</h2>
+  <div class="cols">
+    <div>
+      <h3>1) שכחנו נקודה־פסיק</h3>
+      <pre class="code sm">
+Console.WriteLine("Hi")
+      </pre>
+      <div class="out fragment">error CS1002: ; expected</div>
+    </div>
+    <div>
+      <h3 class="fragment">2) אותיות גדולות וקטנות</h3>
+      <pre class="code sm fragment">
+console.WriteLine("Hi");
+      </pre>
+      <div class="out fragment">error CS0103: The name 'console'
+does not exist in the current context</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h"><span class="en">C#</span> רגישה לאותיות גדולות וקטנות</b><code class="i">Console</code> אינו <code class="i">console</code>. וזכרו גם לסגור כל <code class="i">{</code> ב־<code class="i">}</code> וכל <code class="i">"</code> ב־<code class="i">"</code>.</div>
+</section>
+
+<!-- 19b ========== MORE SYNTAX ERRORS ========== -->
+<section class="slide enrich">
+  <h2>שגיאות תחביר נוספות <span class="tag">העשרה</span></h2>
+  <div class="cols">
+    <div>
+      <h3>3) חסרות מרכאות</h3>
+      <pre class="code sm">
+Console.WriteLine("Bye);
+      </pre>
+      <div class="out fragment">error CS1010: Newline in constant</div>
+    </div>
+    <div>
+      <h3 class="fragment">4) שם הפעולה עם אות שגויה</h3>
+      <pre class="code sm fragment">
+Console.Writeline("Hi");
+      </pre>
+      <div class="out fragment">error CS0117: 'Console' does not contain a definition for 'Writeline'</div>
+    </div>
+  </div>
+  <div class="callout warn fragment"><b class="h">איך קוראים הודעת שגיאה?</b>חפשו את <b>מספר השורה</b> בהודעה, והסתכלו על השורה ועל זו שלפניה. המהדר אומר בערך «איפה», ואנחנו מגלים «מה».</div>
+</section>
+
+<!-- 20 ========== RUNTIME + LOGIC ========== -->
+<section class="slide">
+  <h2>שגיאת זמן ריצה ושגיאה לוגית</h2>
+  <div class="cols">
+    <div>
+      <h3>זמן ריצה</h3>
+      <pre class="code sm">
+int zero = 0;
+Console.WriteLine(10 / zero);
+      </pre>
+      <div class="small muted">(<code class="i">int zero = 0;</code> הוא משתנה, ונלמד אותו בשיעור הבא)</div>
+      <div class="out fragment">DivideByZeroException:
+Attempted to divide by zero.</div>
+    </div>
+    <div>
+      <h3 class="fragment">לוגית</h3>
+      <div class="small fragment">נדרש: להדפיס את הסכום של 3 ו־4.</div>
+      <pre class="code sm fragment">
+Console.WriteLine(3 * 4);
+      </pre>
+      <div class="out fragment">12</div>
+    </div>
+  </div>
+  <div class="callout fragment"><b class="h">ההבדל</b>בראשונה התוכנית נעצרה. בשנייה היא רצה בשלום אבל ענתה לא נכון (נדרש 7).</div>
+</section>
+
+<!-- 21 ========== EXAM Q1 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">מעקב</span> <span class="lvl l1">קל</span></h2>
+  <p>קראו את הקוד וכתבו בדיוק מה הוא מדפיס.</p>
+  <div class="cols">
+    <pre class="code sm">
+Console.WriteLine("Math");
+Console.WriteLine(8 - 3);
+Console.WriteLine("8 - 3");
+Console.WriteLine(2 * 4);
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <div class="out">Math
+5
+8 - 3
+8</div>
+      <div class="small">הראשון והשלישי הם טקסטים שמודפסים כמו שהם. השני והרביעי הם חישובים: <code class="i">8 - 3 = 5</code> ו־<code class="i">2 * 4 = 8</code>.</div>
+    </details>
+  </div>
+  <div class="src">בסגנון שאלות הקריאה והמעקב בפרק הראשון של שאלון 899371.</div>
+</section>
+
+<!-- 22 ========== EXAM Q2 ========== -->
+<section class="slide exam">
+  <h2>שאלה בסגנון בחינה <span class="tag">שגיאות</span> <span class="lvl l2">בינוני</span></h2>
+  <p>בתוכנית הבאה יש <b>שתי שגיאות תחביר</b>. איפה הן? ואיך מתקנים אותן?</p>
+  <div class="cols">
+    <pre class="code lnum xs">
+using System;
+class Program
+{
+    static void Main()
+    {
+        console.WriteLine("Hi")
+        Console.WriteLine("Bye");
+    }
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">שורה 6: <code class="i">console</code> צריך להיות <code class="i">Console</code> (אות גדולה), וחסרה לו <code class="i">;</code> בסוף.</p>
+      <div class="tiny muted">המהדר מציג קודם את שגיאות הנקודה־פסיק, ואחרי תיקונן הוא מציג את שגיאת השם <code class="i">console</code>.</div>
+    </details>
+  </div>
+</section>
+
+<!-- 23 ========== EXAM Q3 / WRITE ========== -->
+<section class="slide exam">
+  <h2>כתבו תוכנית <span class="tag">כתיבה</span> <span class="lvl l1">קל</span></h2>
+  <p>כתבו תוכנית שמדפיסה «כרטיס זהות» של שלוש שורות: שם, גיל, עיר.</p>
+  <details class="sol"><summary>פתרון</summary>
+    <div class="cols wide-l"><pre class="code xs">
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Name: Sara");
+        Console.WriteLine("Age: 16");
+        Console.WriteLine("City: Haifa");
+    }
+}
+    </pre>
+    <div class="out">Name: Sara
+Age: 16
+City: Haifa</div></div>
+  </details>
+</section>
+
+<!-- 23b ========== EXAM: CLASSIFY ERRORS ========== -->
+<section class="slide exam enrich">
+  <h2>סווגו את השגיאה <span class="tag">העשרה</span> <span class="tag">שגיאות</span> <span class="lvl l2">בינוני</span></h2>
+  <p>בכל מקרה: שגיאת תחביר, שגיאת זמן ריצה או שגיאה לוגית?</p>
+  <div class="cols">
+    <table class="cmp">
+      <tr><td>א</td><td class="ltr"><code class="i">Console.WriteLine("Hi);</code></td></tr>
+      <tr><td>ב</td><td>נדרש הסכום של 3 ו־4 וכתבנו <code class="i">WriteLine(3 - 4);</code></td></tr>
+      <tr><td>ג</td><td class="ltr"><code class="i">int z = 0; Console.WriteLine(5 / z);</code></td></tr>
+      <tr><td>ד</td><td class="ltr"><code class="i">console.WriteLine("x");</code></td></tr>
+    </table>
+    <details class="sol"><summary>פתרון</summary>
+      <ul class="small">
+        <li><b>א</b> תחביר (חסרות מרכאות).</li>
+        <li><b>ב</b> לוגית (התוצאה <code class="i">-1</code> במקום 7).</li>
+        <li><b>ג</b> זמן ריצה (חילוק באפס).</li>
+        <li><b>ד</b> תחביר (<code class="i">console</code> באות קטנה).</li>
+      </ul>
+    </details>
+  </div>
+  <div class="src">בסגנון: שאלות מושגי יסוד בפרק הראשון של שאלון 899371</div>
+</section>
+
+<!-- 23c ========== EXAM: FILL THE BLANKS ========== -->
+<section class="slide exam enrich">
+  <h2>השלימו את החסר <span class="tag">העשרה</span> <span class="tag">השלמה</span> <span class="lvl l1">קל</span></h2>
+  <p>השלימו את התוכנית כך שתדפיס <code class="i">Welcome</code>.</p>
+  <div class="cols">
+    <pre class="code xs">
+_____ System;
+class Program
+{
+    static void _____()
+    {
+        Console._____("Welcome");
+    }
+}
+    </pre>
+    <details class="sol"><summary>פתרון</summary>
+      <p class="small">החסרים לפי הסדר: <code class="i">using</code> , <code class="i">Main</code> , <code class="i">WriteLine</code>.</p>
+      <div class="out">Welcome</div>
+    </details>
+  </div>
+</section>
+
+<!-- 24 ========== RECAP ========== -->
+<section class="slide recap">
+  <h2>סיכום</h2>
+  <ul>
+    <li><b>אלגוריתם</b>: צעדים ברורים, מסודרים וסופיים. אבני הבניין שלו: <b>רצף, תנאי, חזרה</b>.</li>
+    <li>כותבים בשפת תכנות (<span class="en">C#</span>), ו<b>המהדר</b> מתרגם אותה ל־0 ו־1 ואז מריצים.</li>
+    <li>התוכנית: <code class="i">using System;</code> + מחלקה <code class="i">Program</code> + פעולה <code class="i">Main</code>. כל הוראה מסתיימת ב־<code class="i">;</code></li>
+    <li><code class="i">WriteLine</code> מדפיסה שורה: הטקסט שבין מרכאות מודפס כמו שהוא, וכל השאר מחושב.</li>
+    <li>שגיאות: <b>תחביר</b> (לפני ההרצה), <b>זמן ריצה</b> (עצירה), <b>לוגית</b> (תוצאה שגויה).</li>
+  </ul>
+</section>
+
+<!-- 25 ========== HOMEWORK ========== -->
+<section class="slide">
+  <h2>שיעורי בית</h2>
+  <ol>
+    <li><span class="lvl l2">בינוני</span> כתבו במילים אלגוריתם ל«נטילת ידיים», וציינו אילו מצעדיו הם רצף, אילו תנאי ואילו חזרה.</li>
+    <li><span class="lvl l1">קל</span> כתבו במילים אלגוריתם לחישוב מחיר מוצר אחרי הנחה של 10%.</li>
+    <li><span class="lvl l1">קל</span> כתבו והריצו תוכנית שמדפיסה את שמכם בשורה אחת ואת הכיתה שלכם בשורה אחרת.</li>
+    <li><span class="lvl l1">קל</span> כתבו תוכנית שמדפיסה את התוצאה של <code class="i">7 * 6</code> ואת הטקסט <code class="i">"7 * 6"</code> בשתי שורות נפרדות.</li>
+    <li><span class="lvl l3">קשה</span> הכניסו בכוונה שגיאת תחביר, ושגיאה לוגית, לתוכנית של צעד 3, וכתבו מה קרה בכל מקרה.</li>
+  </ol>
+  <p class="small muted">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
+</section>
+
+<!-- 26 ========== HOMEWORK SOLUTIONS ========== -->
+<section class="slide">
+  <h2>פתרונות שיעורי הבית (לבדיקה אחרי ניסיון)</h2>
+  <div class="cols">
+    <details class="sol"><summary><span class="lvl l2">בינוני</span> 1 ו־2: אלגוריתמים (דוגמה לתשובה)</summary>
+      <p class="small"><b>נטילת ידיים:</b> פתחו את הברז (רצף) ← הרטיבו את הידיים ← הוסיפו סבון ← שפשפו אותן <b>20 שניות</b> (חזרה) ← <b>אם</b> נשאר לכלוך שפשפו שוב (תנאי) ← שטפו ← יבשו.</p>
+      <p class="small"><b>הנחה של 10%:</b> קראו את המחיר ← הכפילו את המחיר ב־10 וחלקו ב־100 (זו ההנחה) ← הפחיתו את ההנחה מהמחיר ← הדפיסו את התוצאה.</p>
+    </details>
+    <details class="sol"><summary><span class="lvl l1">קל</span> 3 ו־4: שתי התוכניות</summary>
+      <p class="small"><code class="i">WriteLine("Sara");</code> ואחר כך <code class="i">WriteLine("Grade 10");</code></p>
+      <p class="small"><code class="i">WriteLine(7 * 6);</code> ואחר כך <code class="i">WriteLine("7 * 6");</code> ← מדפיס <code class="i">42</code> ואחר כך <code class="i">7 * 6</code></p>
+    </details>
+  </div>
+  <details class="sol"><summary><span class="lvl l3">קשה</span> 5 ★: האתגר</summary>
+    <p class="small">שגיאת תחביר: מחיקת <code class="i">;</code> ← ההידור נכשל עם הודעה <code class="i">error CS1002: ; expected</code> והתוכנית לא רצה. שגיאה לוגית: כתבנו <code class="i">WriteLine(7 + 6)</code> במקום כפל ← התוכנית רצה ומדפיסה <code class="i">13</code> בלי שום הודעה.</p>
+  </details>
+</section>
+
+</body>
+</html>

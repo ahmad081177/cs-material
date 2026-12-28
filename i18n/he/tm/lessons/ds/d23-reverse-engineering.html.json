@@ -1,0 +1,1083 @@
+{
+ "page": "lessons/ds/d23-reverse-engineering.html",
+ "segments": [
+  {
+   "id": "3dbcfeed18",
+   "kind": "html",
+   "q": "",
+   "ar": "من الفئة الوارثة إلى الفئة الأساس: أسئلة الاستنتاج",
+   "he": ""
+  },
+  {
+   "id": "0a9eabf17f",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "نقرأ شيفرة الفئة الوارثة فنستنتج صفات الفئة الأساس ورؤوس عملياتها ومعدّلات الوصول، ونكتب العمليات البنائية و ToString التي تُنتج مخرجًا معطى مع عدّاد static.",
+   "he": ""
+  },
+  {
+   "id": "a8e0ab69d3",
+   "kind": "html",
+   "q": "",
+   "ar": "من الفئة الوارثة إلى الفئة الأساس",
+   "he": ""
+  },
+  {
+   "id": "2c93a16462",
+   "kind": "html",
+   "q": "",
+   "ar": "أسئلة الاستنتاج: نرى <span class=\"en\">BBB</span> ونكتب <span class=\"en\">AAA</span>",
+   "he": ""
+  },
+  {
+   "id": "49a2218b4e",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271 · الفصل الثاني</span><span class=\"pill\">الدرس D23</span>",
+   "he": ""
+  },
+  {
+   "id": "bc75ccf2a3",
+   "kind": "html",
+   "q": "",
+   "ar": "لم نرَ الفئة <span class=\"en\">Pet</span>... لكننا نعرف عنها الكثير",
+   "he": ""
+  },
+  {
+   "id": "a4358b956d",
+   "kind": "html",
+   "q": "",
+   "ar": "هذه الشيفرة تُترجَم بنجاح. ماذا <b>يجب</b> أن يكون في <code class=\"i\">Pet</code> ؟",
+   "he": ""
+  },
+  {
+   "id": "4aa8e34b59",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية بنائية تأخذ <code class=\"i\">string</code>: <code class=\"i\">public Pet(string n)</code>",
+   "he": ""
+  },
+  {
+   "id": "235b04d1c5",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية <code class=\"i\">public virtual string Sound()</code>",
+   "he": ""
+  },
+  {
+   "id": "ed36bc20c5",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة <code class=\"i\">age</code> غير خاصة: <code class=\"i\">protected</code>",
+   "he": ""
+  },
+  {
+   "id": "6984fb1d7d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">في الامتحان (سؤال 11)</b>بند «ج» (≈8 نقاط): «اكتبوا في <span class=\"en\">AAA</span> الصفات مع معدّلات الوصول ورؤوس العمليات اللازمة لكي تكون <span class=\"en\">BBB</span> سليمة». وبند «أ» (≈9 نقاط): «اكتبوا العمليات البنائية و <span class=\"en\">ToString</span> لكي يُطبع المخرج المعطى».",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "6caaa679bc",
+   "kind": "html",
+   "q": "",
+   "ar": "استعمال <b>قائمة فحص</b> لاستنتاج العمليات البنائية التي تحتاجها الفئة الأساس من <code class=\"i\">base(...)</code> ومن غيابها.",
+   "he": ""
+  },
+  {
+   "id": "dcc8b74bda",
+   "kind": "html",
+   "q": "",
+   "ar": "تحديد معدّل الوصول (<code class=\"i\">protected</code>) و <code class=\"i\">static</code> و <code class=\"i\">virtual</code> ونمط الإرجاع لكل صفة وعملية تستعملها الفئة الوارثة.",
+   "he": ""
+  },
+  {
+   "id": "364fa1563c",
+   "kind": "html",
+   "q": "",
+   "ar": "قراءة مخرج معطى سطرًا سطرًا واستنتاج القيم الافتراضية وزيادات العدّاد وسلسلة <code class=\"i\">this(...)</code> / <code class=\"i\">base(...)</code>.",
+   "he": ""
+  },
+  {
+   "id": "53c1c79851",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة العمليات البنائية و <code class=\"i\">override ToString()</code> والتحقّق منها بجدول تتبّع للعدّاد.",
+   "he": ""
+  },
+  {
+   "id": "2b4febc463",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نعتمد على</b>الدروس <span class=\"en\">D18–D22</span>: التوريث، <code class=\"i\">base</code>، <code class=\"i\">virtual / override</code>، الصفات <code class=\"i\">static</code>، و <code class=\"i\">ToString</code>.",
+   "he": ""
+  },
+  {
+   "id": "07e03b4597",
+   "kind": "html",
+   "q": "",
+   "ar": "الفحص 1: العمليات البنائية",
+   "he": ""
+  },
+  {
+   "id": "edf9a3785e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(1)</b> <code class=\"i\">base(s, d * 2)</code>: الأول <code class=\"i\">string</code> والثاني <code class=\"i\">double</code> ← في <span class=\"en\">AAA</span>:<br><code class=\"i\">public AAA(string a, double b)</code>",
+   "he": ""
+  },
+  {
+   "id": "af508ebf8c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(2)</b> <code class=\"i\">BBB()</code> بلا <code class=\"i\">: base(...)</code> ← المترجم يضيف <code class=\"i\">: base()</code> بصمت ← في <span class=\"en\">AAA</span>:<br><code class=\"i\">public AAA()</code>",
+   "he": ""
+  },
+  {
+   "id": "cf9e580642",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا</b>عملية بنائية تبدأ بـ <code class=\"i\">: this(...)</code> لا تستدعي <span class=\"en\">AAA</span> مباشرة. نتبع السلسلة داخل <span class=\"en\">BBB</span> حتى نصل إلى العملية التي تستدعي <span class=\"en\">AAA</span>.",
+   "he": ""
+  },
+  {
+   "id": "b836c6227a",
+   "kind": "html",
+   "q": "",
+   "ar": "وإذا لم تكتب <span class=\"en\">BBB</span> أي عملية بنائية، يضيف المترجم <code class=\"i\">BBB()</code> خفيّة تستدعي <code class=\"i\">base()</code>، فنحتاج <code class=\"i\">AAA()</code> أيضًا.",
+   "he": ""
+  },
+  {
+   "id": "a91dbebe1c",
+   "kind": "html",
+   "q": "",
+   "ar": "الفحص 2: الصفات (اسم مباشر، اسم الفئة، أو عملية <span class=\"en\">Get</span>)",
+   "he": ""
+  },
+  {
+   "id": "2f10fd50c1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(1)</b> <code class=\"i\">num</code> بالاسم وغير معرَّفة في <span class=\"en\">BBB</span> ← صفة في <span class=\"en\">AAA</span> <b>ليست</b> <code class=\"i\">private</code>: <code class=\"i\">protected int num;</code>",
+   "he": ""
+  },
+  {
+   "id": "e3afc103cf",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(2)</b> <code class=\"i\">AAA.c</code> (اسم الفئة ثم نقطة) ← صفة <code class=\"i\">static</code>: <code class=\"i\">protected static int c;</code>",
+   "he": ""
+  },
+  {
+   "id": "7be22e36d2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(3)</b> <code class=\"i\">GetName()</code> عملية وليست صفة ← <code class=\"i\">public string GetName()</code>. الصفة نفسها (مثلًا <code class=\"i\">name</code>) يمكن أن تبقى <code class=\"i\">private</code>.",
+   "he": ""
+  },
+  {
+   "id": "3fa03ac27f",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النمط من الاستعمال</b><code class=\"i\">num + 1</code> تُرجَع من عملية <code class=\"i\">int</code> ← نختار <code class=\"i\">int</code>.",
+   "he": ""
+  },
+  {
+   "id": "9bf0ec30cc",
+   "kind": "html",
+   "q": "",
+   "ar": "الفحص 3: العمليات (<span class=\"en\">override</span>، <span class=\"en\">base.M</span>، تحميل زائد)",
+   "he": ""
+  },
+  {
+   "id": "0639aaeb8b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(1)</b> <code class=\"i\">override</code> ← في <span class=\"en\">AAA</span> عملية افتراضية بالاسم والبارامترات ونمط الإرجاع ومعدّل الوصول نفسها: <code class=\"i\">public virtual int Calc(int v)</code>",
+   "he": ""
+  },
+  {
+   "id": "fdf058d10d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(2)</b> <code class=\"i\">base.Calc(v)</code> ← <code class=\"i\">Calc(int)</code> موجودة في <span class=\"en\">AAA</span> (هي نفسها من (1)).",
+   "he": ""
+  },
+  {
+   "id": "baf40a41de",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(3)</b> <code class=\"i\">this.Size(3)</code>: في <span class=\"en\">BBB</span> توجد <code class=\"i\">Size()</code> <b>بلا</b> بارامترات فقط ← في <span class=\"en\">AAA</span> <span class=\"term\">تحميل زائد<span class=\"en\">overload</span></span> <code class=\"i\">Size(int)</code>.",
+   "he": ""
+  },
+  {
+   "id": "ddb40236b7",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(4)</b> نتيجتها تُرجَع من عملية <code class=\"i\">bool</code> ← <code class=\"i\">public bool Size(int k)</code> (وليس <code class=\"i\">int</code> مثل <code class=\"i\">Size()</code>!).",
+   "he": ""
+  },
+  {
+   "id": "ded59fc021",
+   "kind": "html",
+   "q": "",
+   "ar": "قائمة الفحص كاملة: ما نراه في <span class=\"en\">BBB</span> ← ما نكتبه في <span class=\"en\">AAA</span>",
+   "he": ""
+  },
+  {
+   "id": "0373d56478",
+   "kind": "html",
+   "q": "",
+   "ar": "ما نراه في <span class=\"en\">BBB</span>",
+   "he": ""
+  },
+  {
+   "id": "60985df874",
+   "kind": "html",
+   "q": "",
+   "ar": "ما نكتبه في <span class=\"en\">AAA</span>",
+   "he": ""
+  },
+  {
+   "id": "a1bd709aa7",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية بنائية بأنماط البارامترات نفسها وبالترتيب نفسه",
+   "he": ""
+  },
+  {
+   "id": "f400e4a2a3",
+   "kind": "html",
+   "q": "",
+   "ar": "بنائية بلا <code class=\"i\">base</code> ولا <code class=\"i\">this</code> (أو لا بنائية أبدًا)",
+   "he": ""
+  },
+  {
+   "id": "2134a286d9",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة تُستعمل باسمها",
+   "he": ""
+  },
+  {
+   "id": "01f84a1249",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">protected</code> + النمط من الاستعمال",
+   "he": ""
+  },
+  {
+   "id": "9067acd49f",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">static</code> (صفة <code class=\"i\">protected static</code> أو عملية <code class=\"i\">public static</code>)",
+   "he": ""
+  },
+  {
+   "id": "e732b53d14",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base.M(...)</code> أو <code class=\"i\">M(...)</code> غير معرَّفة في <span class=\"en\">BBB</span>",
+   "he": ""
+  },
+  {
+   "id": "07bfcfce76",
+   "kind": "html",
+   "q": "",
+   "ar": "رأس <code class=\"i\">M</code> بالبارامترات المناسبة",
+   "he": ""
+  },
+  {
+   "id": "0c50551b6e",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاء لا يطابق بارامترات عملية <span class=\"en\">BBB</span>",
+   "he": ""
+  },
+  {
+   "id": "49029b1333",
+   "kind": "html",
+   "q": "",
+   "ar": "تحميل زائد في <span class=\"en\">AAA</span>",
+   "he": ""
+  },
+  {
+   "id": "b6020921fc",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نمط الإرجاع من الاستعمال</b>داخل <code class=\"i\">if</code> أو مع <code class=\"i\">&amp;&amp;</code> أو يُرجَع من عملية <code class=\"i\">bool</code> ← <code class=\"i\">bool</code>. يُسنَد إلى <code class=\"i\">int</code> أو يُقارَن بـ <code class=\"i\">&gt;</code> ← <code class=\"i\">int</code>. ما يُستدعى بلا استعمال للنتيجة ← <code class=\"i\">void</code> مقبول.",
+   "he": ""
+  },
+  {
+   "id": "8d89f83a53",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 1: ماذا يجب أن يكون في <span class=\"en\">PPP</span>؟ <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "0cf828d224",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "base(x) و x من نوع int ← PPP(int)|QQQ() بلا base ← تُستدعى PPP() ضمنيًّا|override int Calc() ← في PPP: public virtual int Calc()|base.Calc() ← هي نفسها Calc() الافتراضية في PPP|a غير معرَّفة في QQQ وتُستعمل بالاسم ← protected int a في PPP|PPP.max ← static، والناتج int ← protected static int max",
+   "he": ""
+  },
+  {
+   "id": "507969feef",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">جرّبوا قبل أن نكشف</b>مرّوا على الأسطر واحدًا واحدًا بقائمة الفحص، واكتبوا في الدفتر: الصفات، العمليات البنائية، رؤوس العمليات.",
+   "he": ""
+  },
+  {
+   "id": "85501cc069",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 1: الحل",
+   "he": ""
+  },
+  {
+   "id": "10db2a046d",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر في <span class=\"en\">QQQ</span>",
+   "he": ""
+  },
+  {
+   "id": "29b7fe027b",
+   "kind": "html",
+   "q": "",
+   "ar": "ما أضفناه",
+   "he": ""
+  },
+  {
+   "id": "9a14ec050e",
+   "kind": "html",
+   "q": "",
+   "ar": "8: بلا <code class=\"i\">base</code>",
+   "he": ""
+  },
+  {
+   "id": "5c092b207f",
+   "kind": "html",
+   "q": "",
+   "ar": "9 + 11: <code class=\"i\">override</code>، <code class=\"i\">base.Calc()</code>",
+   "he": ""
+  },
+  {
+   "id": "44f1bb0e33",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لا حاجة إلى</b>تنفيذ العمليات (الجسم <code class=\"i\">{...}</code> يكفي)، ولا إلى صفات لا تستعملها <span class=\"en\">QQQ</span>. لكن كل ما تستعمله يجب أن يكون موجودًا.",
+   "he": ""
+  },
+  {
+   "id": "de4587f0eb",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 2: سلسلة <span class=\"en\">this</span> وعملية <span class=\"en\">static</span> وتحميل زائد <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "90f54072cf",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "base(s, 0) ← XXX(string, int)|this(...) تذهب إلى السطر 4 الذي يستدعي base ← لا نحتاج XXX()|override void Show(int) ← public virtual void Show(int n)|name.Length ← name صفة protected من نوع string|GetId() عملية تُقارَن بعدد ← public int GetId()|XXX.Total() يُسنَد إلى int ← public static int Total()|Price(t) داخل if وفي YYY توجد Price() فقط ← public bool Price(int x)",
+   "he": ""
+  },
+  {
+   "id": "6d27c36a48",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ثلاثة أشياء جديدة</b>(1) بنائية تبدأ بـ <code class=\"i\">this(...)</code>.<br>(2) استدعاء <code class=\"i\">XXX.Total()</code> باسم الفئة.<br>(3) <code class=\"i\">Price</code> باسم موجود في <span class=\"en\">YYY</span> لكن ببارامتر.",
+   "he": ""
+  },
+  {
+   "id": "89f021fe13",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 2: الحل والفخاخ",
+   "he": ""
+  },
+  {
+   "id": "9ca0c55dc8",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">فخ 1: لا نضيف <code class=\"i\">XXX()</code></b><code class=\"i\">YYY(double)</code> تستدعي <code class=\"i\">this(\"none\", rate)</code>، وهذه تستدعي <code class=\"i\">base(s, 0)</code>. لا توجد بنائية في <span class=\"en\">YYY</span> تستدعي <code class=\"i\">base()</code>.",
+   "he": ""
+  },
+  {
+   "id": "90a347d134",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">فخ 2: <code class=\"i\">GetId()</code> وليست صفة</b><span class=\"en\">YYY</span> لا تلمس <code class=\"i\">id</code> مباشرة، فيمكن أن تبقى <code class=\"i\">private</code>. المطلوب هو العملية.",
+   "he": ""
+  },
+  {
+   "id": "55b2a4b366",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">فخ 3: <code class=\"i\">Price(int)</code> تُرجِع <code class=\"i\">bool</code></b>مع أن <code class=\"i\">Price()</code> في <span class=\"en\">YYY</span> تُرجِع <code class=\"i\">double</code>. التحميل الزائد يسمح بأنماط إرجاع مختلفة.",
+   "he": ""
+  },
+  {
+   "id": "576cbd8db2",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة في أسئلة «اكتبوا رؤوس <span class=\"en\">AAA</span>»",
+   "he": ""
+  },
+  {
+   "id": "92d2bb5c8a",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطأ",
+   "he": ""
+  },
+  {
+   "id": "7b546fc668",
+   "kind": "html",
+   "q": "",
+   "ar": "لماذا لا تُترجَم <span class=\"en\">BBB</span>؟",
+   "he": ""
+  },
+  {
+   "id": "c4cdad43cf",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">private int num;</code> مع أن <span class=\"en\">BBB</span> تكتب <code class=\"i\">num</code>",
+   "he": ""
+  },
+  {
+   "id": "7848e59830",
+   "kind": "html",
+   "q": "",
+   "ar": "الصفة الخاصة موجودة في الكائن لكن لا يُسمح باسمها في الفئة الوارثة ← <code class=\"i\">protected</code>",
+   "he": ""
+  },
+  {
+   "id": "a90a554374",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">public AAA()</code>",
+   "he": ""
+  },
+  {
+   "id": "1102cb72c3",
+   "kind": "html",
+   "q": "",
+   "ar": "بنائية في <span class=\"en\">BBB</span> بلا <code class=\"i\">base(...)</code> تستدعي <code class=\"i\">AAA()</code> ضمنيًّا",
+   "he": ""
+  },
+  {
+   "id": "ae1acaf54e",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">public int Size(int k)</code> وهي تُستعمل في <code class=\"i\">return</code> من عملية <code class=\"i\">bool</code>",
+   "he": ""
+  },
+  {
+   "id": "f46e7d09cf",
+   "kind": "html",
+   "q": "",
+   "ar": "لا تحويل ضمني من <code class=\"i\">int</code> إلى <code class=\"i\">bool</code>",
+   "he": ""
+  },
+  {
+   "id": "a29c0ac69f",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">protected int c;</code> و <span class=\"en\">BBB</span> تكتب <code class=\"i\">AAA.c</code>",
+   "he": ""
+  },
+  {
+   "id": "3893366db9",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة غير <code class=\"i\">static</code> تحتاج كائنًا ← <code class=\"i\">protected static int c;</code>",
+   "he": ""
+  },
+  {
+   "id": "35e79f0f34",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">virtual</code>، أو <code class=\"i\">protected virtual</code> مقابل <code class=\"i\">public override</code>",
+   "he": ""
+  },
+  {
+   "id": "a320c8eec2",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">override</code> يحتاج عملية افتراضية بالرأس نفسه ومعدّل الوصول نفسه",
+   "he": ""
+  },
+  {
+   "id": "fab6106320",
+   "kind": "html",
+   "q": "",
+   "ar": "الجزء الثاني: «معطى الكود والمخرج، اكتبوا البنائيات و <span class=\"en\">ToString</span>»",
+   "he": ""
+  },
+  {
+   "id": "19301c26e2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>لكل <code class=\"i\">new</code></b>: أيّ عملية بنائية يستدعي (عدد البارامترات وأنماطها)؟",
+   "he": ""
+  },
+  {
+   "id": "084a520356",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>لكل سطر مخرج</b>: قيمة ظهرت ولم نمرّرها ← <b>قيمة افتراضية</b> نكتبها في البنائية (مثلًا 10).",
+   "he": ""
+  },
+  {
+   "id": "0656c3c15d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>العدّاد <code class=\"i\">static</code></b>: هل زاد بعد هذا الـ <code class=\"i\">new</code>؟ نعم ← السلسلة تمرّ بالبنائية التي تزيده. لا ← تتجنّبها.",
+   "he": ""
+  },
+  {
+   "id": "273083a166",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>السلسلة</b>: <code class=\"i\">this(...)</code> داخل الفئة نفسها، <code class=\"i\">base(...)</code> إلى الأساس. عدّاد <code class=\"i\">private static</code> لا يتغيّر إلا داخل الأساس.",
+   "he": ""
+  },
+  {
+   "id": "9d53c4aec2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b><code class=\"i\">ToString</code> الوارثة</b>: <code class=\"i\">base.ToString()</code> + الجزء الجديد، بالمسافات والفواصل حرفًا بحرف.",
+   "he": ""
+  },
+  {
+   "id": "912e298617",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>التحقّق</b>: جدول تتبّع للعدّاد على الكود المعطى، مرة ثانية من البداية.",
+   "he": ""
+  },
+  {
+   "id": "a0d175d1a9",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قاعدة الامتحان</b>لا نضيف عمليات أخرى ولا نغيّر ما هو معطى (إجابة فيها عمليات إضافية لا تأخذ نقاطًا).",
+   "he": ""
+  },
+  {
+   "id": "9f8ac24aaf",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 3: <span class=\"en\">Box</span> و <span class=\"en\">GiftBox</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "a3d9ed3bfd",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 3: نقرأ المخرج سطرًا سطرًا (جدول العدّاد)",
+   "he": ""
+  },
+  {
+   "id": "489411edc0",
+   "kind": "html",
+   "q": "",
+   "ar": "الأمر",
+   "he": ""
+  },
+  {
+   "id": "332c15f048",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا نقرأ من المخرج؟",
+   "he": ""
+  },
+  {
+   "id": "dbfcbe48e8",
+   "kind": "html",
+   "q": "",
+   "ar": "سلسلة البنائيات",
+   "he": ""
+  },
+  {
+   "id": "7f3092d60c",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد زاد، و <code class=\"i\">size=10</code> لم نمرّرها ← قيمة افتراضية 10",
+   "he": ""
+  },
+  {
+   "id": "8f32562b2b",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد زاد ← <code class=\"i\">Box(int)</code> تزيده",
+   "he": ""
+  },
+  {
+   "id": "fddcd562c1",
+   "kind": "html",
+   "q": "",
+   "ar": "زاد، <code class=\"i\">size=6</code> ← نمرّر 6 إلى الأساس",
+   "he": ""
+  },
+  {
+   "id": "a87b829231",
+   "kind": "html",
+   "q": "",
+   "ar": "زاد، <code class=\"i\">size=10</code> افتراضية",
+   "he": ""
+  },
+  {
+   "id": "2d1c7fed3d",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">#4</code> وليس <code class=\"i\">#1</code>: العدّاد <b>واحد</b> لكل الكائنات",
+   "he": ""
+  },
+  {
+   "id": "9d6458d366",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا الزيادة في <code class=\"i\">Box(int)</code>؟</b>كل الكائنات الأربعة زادت العدّاد، وكل السلاسل تنتهي في <code class=\"i\">Box(int)</code>. ثم إن <code class=\"i\">count</code> صفة <code class=\"i\">private</code> فلا تستطيع <span class=\"en\">GiftBox</span> أن تزيدها.",
+   "he": ""
+  },
+  {
+   "id": "05ffed4a59",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 3: الحل",
+   "he": ""
+  },
+  {
+   "id": "8ead62c30f",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ آخر صحيح: <code class=\"i\">Box() { size = 10; count++; }</code> دون سلسلة. المهم أن يزيد العدّاد مرة <b>واحدة</b> لكل كائن.",
+   "he": ""
+  },
+  {
+   "id": "24b6d9be8d",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base.ToString()</code> تطبع <code class=\"i\">count</code> الخاصة نيابةً عنّا: لا نستطيع كتابة <code class=\"i\">count</code> في <span class=\"en\">GiftBox</span>.",
+   "he": ""
+  },
+  {
+   "id": "5d9f286fb8",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 4: عدّاد لا يزيد دائمًا <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "972822936d",
+   "kind": "html",
+   "q": "",
+   "ar": "لاحظوا: بعد <code class=\"i\">new Player(5)</code> بقي العدّاد 0!",
+   "he": ""
+  },
+  {
+   "id": "4917dadc53",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 4: جدول العدّاد والقرارات",
+   "he": ""
+  },
+  {
+   "id": "35b6a8e87f",
+   "kind": "html",
+   "q": "",
+   "ar": "القرار",
+   "he": ""
+  },
+  {
+   "id": "22d6b77d74",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد لم يزد",
+   "he": ""
+  },
+  {
+   "id": "75525b6855",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Player(int)</code> <b>لا</b> تزيد العدّاد",
+   "he": ""
+  },
+  {
+   "id": "59f64a1251",
+   "kind": "html",
+   "q": "",
+   "ar": "زاد، و <code class=\"i\">goals=0</code>",
+   "he": ""
+  },
+  {
+   "id": "efc810c3a4",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Player()</code> تزيده، و <code class=\"i\">goals</code> تبقى 0",
+   "he": ""
+  },
+  {
+   "id": "7a56b6bc74",
+   "kind": "html",
+   "q": "",
+   "ar": "لم يزد، و <code class=\"i\">goals=8</code>",
+   "he": ""
+  },
+  {
+   "id": "430245ea7e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفخ</b>لو كتبنا <code class=\"i\">Captain(char team) : this(0, team)</code> لمرّت السلسلة بـ <code class=\"i\">Player(0)</code> التي لا تزيد العدّاد، فيُطبع <code class=\"i\">total=1</code> في السطر الرابع بدل <code class=\"i\">total=2</code>.",
+   "he": ""
+  },
+  {
+   "id": "7e989f312b",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال 4: الحل",
+   "he": ""
+  },
+  {
+   "id": "8616f4301d",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Player()</code>: تُنفَّذ <code class=\"i\">Player(0)</code> أولًا ثم <code class=\"i\">total++</code>. (ويصحّ أيضًا <code class=\"i\">{ goals = 0; total++; }</code>.)",
+   "he": ""
+  },
+  {
+   "id": "50e4325934",
+   "kind": "html",
+   "q": "",
+   "ar": "في <code class=\"i\">Captain(char)</code> يمكن حذف <code class=\"i\">: base()</code>: المترجم يضيفه. نكتبه ليظهر قرارنا للمصحّح.",
+   "he": ""
+  },
+  {
+   "id": "b0ac4bce16",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة في أسئلة «اكتبوا البنائيات لهذا المخرج»",
+   "he": ""
+  },
+  {
+   "id": "5d69946aea",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة",
+   "he": ""
+  },
+  {
+   "id": "00b96b697c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">count++</code> في <code class=\"i\">Box()</code> <b>و</b> في <code class=\"i\">Box(int)</code> مع <code class=\"i\">Box() : this(10)</code>",
+   "he": ""
+  },
+  {
+   "id": "689d8737c0",
+   "kind": "html",
+   "q": "",
+   "ar": "الكائن يُعدّ مرتين",
+   "he": ""
+  },
+  {
+   "id": "3d3494c886",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">count++</code> في بنائية الفئة الوارثة",
+   "he": ""
+  },
+  {
+   "id": "44494edb05",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد <code class=\"i\">private</code> في الأساس ← خطأ برمجيّ (ولا نغيّر المعطى)",
+   "he": ""
+  },
+  {
+   "id": "bc3876273b",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">this(...)</code> بدل <code class=\"i\">base(...)</code> أو العكس دون فحص العدّاد",
+   "he": ""
+  },
+  {
+   "id": "ba69bb2e7c",
+   "kind": "html",
+   "q": "",
+   "ar": "السلسلة تمرّ ببنائية خاطئة ← رقم خاطئ في المخرج",
+   "he": ""
+  },
+  {
+   "id": "e2728d9250",
+   "kind": "html",
+   "q": "",
+   "ar": "إعادة كتابة <code class=\"i\">ToString</code> الوارثة كاملة بدل <code class=\"i\">base.ToString()</code>",
+   "he": ""
+  },
+  {
+   "id": "cb7276438b",
+   "kind": "html",
+   "q": "",
+   "ar": "لا نستطيع الوصول إلى <code class=\"i\">count</code> الخاصة",
+   "he": ""
+  },
+  {
+   "id": "d45dbe7d88",
+   "kind": "html",
+   "q": "",
+   "ar": "مسافة أو فاصلة ناقصة: <code class=\"i\">\"color=\"</code> بدل <code class=\"i\">\" color=\"</code>",
+   "he": ""
+  },
+  {
+   "id": "144647ad6b",
+   "kind": "html",
+   "q": "",
+   "ar": "المخرج لا يطابق حرفًا بحرف",
+   "he": ""
+  },
+  {
+   "id": "b5cf239653",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 1 <span class=\"tag\">بجروت</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "e7f26674ca",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة <code class=\"i\">KKK</code> ترث من <code class=\"i\">JJJ</code>. اكتبوا في <code class=\"i\">JJJ</code> الصفات (مع معدّلات الوصول) ورؤوس العمليات اللازمة لكي تكون <code class=\"i\">KKK</code> سليمة. لا حاجة لتنفيذ العمليات.",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "6d80f74788",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">tag.Length</code> عدد ← <code class=\"i\">JJJ(int)</code>. <code class=\"i\">this.Ok(tag)</code> مع <code class=\"i\">&amp;&amp;</code> ← <code class=\"i\">bool Ok(string)</code>. <code class=\"i\">Sum(3) / 2</code> يُرجَع من عملية <code class=\"i\">int</code> ← <code class=\"i\">int Sum(int)</code>.",
+   "he": ""
+  },
+  {
+   "id": "11c630f31e",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 11 ج.",
+   "he": ""
+  },
+  {
+   "id": "85e5a3a362",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 2 <span class=\"tag\">بجروت</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "489f11e3e2",
+   "kind": "html",
+   "q": "",
+   "ar": "اكتبوا العمليات البنائية في الفئتين و <code class=\"i\">ToString</code> في <code class=\"i\">Vip</code> لكي يُطبع المخرج المكتوب في التعليقات. لا تضيفوا عمليات أخرى.",
+   "he": ""
+  },
+  {
+   "id": "adc33f805e",
+   "kind": "html",
+   "q": "",
+   "ar": "كل كائن زاد العدّاد ← الزيادة في <code class=\"i\">Ticket(int)</code> التي تنتهي عندها كل السلاسل. 20 و 100 قيم افتراضية.",
+   "he": ""
+  },
+  {
+   "id": "35e15506b2",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 11 أ.",
+   "he": ""
+  },
+  {
+   "id": "60cb1a0879",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 3: صحّحوا إجابة طالب <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "0bc543a073",
+   "kind": "html",
+   "q": "",
+   "ar": "كتب طالب الفئة <code class=\"i\">MMM</code> لكي تُترجَم <code class=\"i\">NNN</code>. جدوا <b>خمسة</b> أخطاء وصحّحوها.",
+   "he": ""
+  },
+  {
+   "id": "d2b7d4b271",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">private int x</code> ← <code class=\"i\">protected int x</code> (تُستعمل بالاسم).",
+   "he": ""
+  },
+  {
+   "id": "1254876fb8",
+   "kind": "html",
+   "q": "",
+   "ar": "ينقص <code class=\"i\">public MMM()</code> (لأجل <code class=\"i\">NNN()</code>).",
+   "he": ""
+  },
+  {
+   "id": "50d62faf98",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">bool G(int k)</code> ← <code class=\"i\">int G(int k)</code>: النتيجة تُقارَن بـ <code class=\"i\">&gt; 0</code>، والمقارنة هي التي تعطي <code class=\"i\">bool</code>.",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "ebd659e9dc",
+   "kind": "html",
+   "q": "",
+   "ar": "في <code class=\"i\">AAA</code> عملية بنائية واحدة فقط: <code class=\"i\">public AAA(int n)</code>. وفي <code class=\"i\">BBB : AAA</code> كتبنا <code class=\"i\">public BBB() { }</code>. ماذا يحدث؟",
+   "he": ""
+  },
+  {
+   "id": "5f92ab8ee5",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">تُترجَم وتعمل، و <code class=\"i\">n</code> تأخذ 0</button>\r\n    <button class=\"opt\">خطأ برمجيّ: <code class=\"i\">BBB()</code> تستدعي <code class=\"i\">AAA()</code> ضمنيًّا وهي غير موجودة</button>\r\n    <button class=\"opt\">تُترجَم، لكن يحدث خطأ أثناء التشغيل</button>",
+   "he": ""
+  },
+  {
+   "id": "2f85599241",
+   "kind": "html",
+   "q": "",
+   "ar": "بنائية بلا <code class=\"i\">: base(...)</code> تعني <code class=\"i\">: base()</code>. لا توجد <code class=\"i\">AAA()</code> ← خطأ برمجيّ. الحل: <code class=\"i\">: base(0)</code> في <span class=\"en\">BBB</span>، أو إضافة <code class=\"i\">AAA()</code>.",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "f987653aad",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base(x, y)</code> ← بنائية في الأساس بالأنماط نفسها. بنائية بلا <code class=\"i\">base</code> ولا <code class=\"i\">this</code> ← <code class=\"i\">AAA()</code>. ونتبع سلاسل <code class=\"i\">this(...)</code> حتى النهاية.",
+   "he": ""
+  },
+  {
+   "id": "00814183a0",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة باسمها ← <code class=\"i\">protected</code>. <code class=\"i\">AAA.x</code> ← <code class=\"i\">static</code>. عملية <code class=\"i\">GetX()</code> ← الصفة قد تبقى <code class=\"i\">private</code>.",
+   "he": ""
+  },
+  {
+   "id": "78b9ad73d8",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">override</code> ← <code class=\"i\">virtual</code> بالرأس نفسه. استدعاء ببارامترات أخرى ← تحميل زائد، ونمط إرجاعه من طريقة استعماله.",
+   "he": ""
+  },
+  {
+   "id": "e4fb292bbb",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال المخرج: لكل سطر نقرأ القيم الافتراضية وتغيّر العدّاد، فنقرّر <code class=\"i\">this(...)</code> أم <code class=\"i\">base(...)</code>.",
+   "he": ""
+  },
+  {
+   "id": "c21b3bf169",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">ToString</code> الوارثة = <code class=\"i\">base.ToString()</code> + الجزء الجديد. ونتحقّق دائمًا بجدول للعدّاد.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "15f201ba3d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا في <code class=\"i\">SSS</code> الصفات ورؤوس العمليات اللازمة لكي تُترجَم <code class=\"i\">TTT</code> (جانبًا).",
+   "he": ""
+  },
+  {
+   "id": "f1f1cb3b6d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> في المثال 4 نكتب <code class=\"i\">Captain(char team) : this(0, team)</code>. ماذا يُطبع في السطر الرابع؟",
+   "he": ""
+  },
+  {
+   "id": "5c261482be",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> في نهاية المثال 3 نضيف <code class=\"i\">new GiftBox(2, \"green\")</code> ثم <code class=\"i\">Console.WriteLine(b2)</code>. ماذا يُطبع؟",
+   "he": ""
+  },
+  {
+   "id": "4b907c51df",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> في المثال 2 نحذف <code class=\"i\">: this(\"none\", rate)</code>. ماذا يجب أن نضيف إلى <code class=\"i\">XXX</code>؟",
+   "he": ""
+  },
+  {
+   "id": "838a941e5d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> اكتبوا فئة <code class=\"i\">Z : W</code> تُجبر <code class=\"i\">W</code> على: <code class=\"i\">protected double w</code>، <code class=\"i\">protected static int n</code>، <code class=\"i\">W(double)</code>، <code class=\"i\">virtual int Speed()</code>، <code class=\"i\">bool Speed(int)</code>.",
+   "he": ""
+  },
+  {
+   "id": "59a1145749",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(1)</b> <code class=\"i\">protected int n; protected static int k; public SSS(int x, string s); public virtual bool Check()</code>. لا حاجة إلى <code class=\"i\">SSS()</code>.",
+   "he": ""
+  },
+  {
+   "id": "5c05c0d259",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(2)</b> <code class=\"i\">total=1 goals=0 team=C</code> (السلسلة تمرّ بـ <code class=\"i\">Player(0)</code>).",
+   "he": ""
+  }
+ ]
+}

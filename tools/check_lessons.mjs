@@ -2,6 +2,7 @@
 //
 //   node tools/check_lessons.mjs site/lessons/basics/b02-variables.html [more.html ...]   # overflow + console errors
 //   node tools/check_lessons.mjs --shots 3,7,12 site/lessons/basics/b02-variables.html    # also screenshots of slides 3,7,12
+//   node tools/check_lessons.mjs --all-he   (Hebrew lessons under site/he/lessons; or pass site/he/lessons/... paths)
 //   node tools/check_lessons.mjs --all                                                      # every lesson under site/lessons
 //
 // Reports per lesson: slide count, overflowing slides (measured with ALL steps revealed and ALL <details> open),
@@ -26,9 +27,10 @@ if (si >= 0) {
   args.splice(si, 2);
 }
 let files = args.filter(a => !a.startsWith('--'));
-if (args.includes('--all')) {
+if (args.includes('--all') || args.includes('--all-he')) {
+  const sub = args.includes('--all-he') ? path.join('he', 'lessons') : 'lessons';   // --all-he = the generated Hebrew lessons
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-  files = walk(path.join(SITE, 'lessons')).filter(f => f.endsWith('.html') && !path.basename(f).startsWith('_'));
+  files = walk(path.join(SITE, sub)).filter(f => f.endsWith('.html') && !path.basename(f).startsWith('_'));
 }
 if (!files.length) { console.error('no lesson files given'); process.exit(2); }
 

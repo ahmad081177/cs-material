@@ -154,3 +154,10 @@ Edit `slides.css` / `slides.js` **once** (never per-lesson CSS/JS), document it 
 - **Bidi gotcha:** `span.en` is fine for a single English word/identifier, but a *sequence of numbers or an expression* (`2 5 8`, `3 == 5`, `8 - 3 = 5`) inside Arabic text can render reversed — put those in `<code class="i">…</code>`. Avoid Arabic comments inside code blocks (write comments in English).
 
 - **Difficulty badge (every exercise / exam-style / homework item title):** `<h2>… <span class="lvl l1">سهل</span></h2>`; classes `l1` سهل (easy), `l2` متوسط (medium), `l3` صعب (hard), `l4` تحدٍّ (very hard / challenge ★). For homework lists put the badge at the start of each item: `<li><span class="lvl l2">متوسط</span> …</li>`. Rating = how a typical Bagrut student fares: l1 = direct application of one idea from this lesson; l2 = two ideas or a trace of ~10 steps; l3 = exam-level (design + edge cases); l4 = beyond a typical exam / needs insight.
+
+## Hebrew version (read before editing an existing lesson)
+Every Arabic page in `site/` has a Hebrew twin in `site/he/` that is **generated** from it (never edit `site/he/` by hand).
+After you change a page's Arabic text: `python tools/he/hei18n.py status` lists the segments that became pending; translate them
+(see `i18n/he/README.md`) and run `python tools/he/hei18n.py build <page>`. New pages must load `assets/langmap.js` + `assets/lang.js`
+in `<head>` (the template has them; `python tools/he/add_lang_tags.py` adds them to hand-made pages) — that is what powers the language switch.
+Slide titles: a *solution* slide title starts with bare «حل…»; teaching slides use «الحل…» (the Hebrew twin relies on the same distinction: «פתרון» vs «הפתרון»).

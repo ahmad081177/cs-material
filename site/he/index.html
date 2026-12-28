@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../assets/langmap.js"></script><script src="../assets/lang.js"></script>
+<title>מדעי המחשב — חומרי לימוד</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/slides.css">
+<script src="../assets/manifest.he.js"></script>
+</head>
+<body class="index">
+<header class="hero">
+  <a class="lang-btn" data-lang-switch></a>
+  <h1>מדעי המחשב</h1>
+  <p>שקופיות לימוד להכנה לבחינת הבגרות — <span class="en">C#</span></p>
+  <nav class="track-nav" aria-label="מסלולי הלימוד">
+    <a href="#basics">יסודות מדעי המחשב</a>
+    <a href="#ds">מבני נתונים</a>
+    <a href="#mocks">בחינות לדוגמה</a>
+    <a href="teacher.html">מדריך למורה</a>
+  </nav>
+</header>
+<main class="wrap" id="app"></main>
+<section class="wrap track" id="mocks">
+  <h2>בחינות לדוגמה <small class="muted">(להדפסה; מפתח ההערכה נמצא ב״מצב מורה״)</small></h2>
+  <div class="ulist">
+    <div class="lrow"><a class="lcard" href="mock/m371-1.html"><span class="no">371·1</span><span class="tx"><b>בחינה לדוגמה 1 — שאלון 899371</b><span>6 שאלות בשני פרקים · שעתיים וחצי</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m371-2.html"><span class="no">371·2</span><span class="tx"><b>בחינה לדוגמה 2 — שאלון 899371</b><span>6 שאלות בשני פרקים · שעתיים וחצי</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m271-1.html"><span class="no">271·1</span><span class="tx"><b>בחינה לדוגמה 1 — שאלון 899271, הפרק הראשון</b><span>3 שאלות (לענות על שתיים) · מבני נתונים</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/m271-2.html"><span class="no">271·2</span><span class="tx"><b>בחינה לדוגמה 2 — שאלון 899271, הפרק הראשון</b><span>3 שאלות (לענות על שתיים) · מבני נתונים</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/moop-1.html"><span class="no">OOP·1</span><span class="tx"><b>בחינה לדוגמה 1 — הפרק השני: תכנות מונחה עצמים</b><span>שאלות 10–12 (לענות על שתיים)</span></span></a></div>
+    <div class="lrow"><a class="lcard" href="mock/moop-2.html"><span class="no">OOP·2</span><span class="tx"><b>בחינה לדוגמה 2 — הפרק השני: תכנות מונחה עצמים</b><span>שאלות 10–12 (לענות על שתיים)</span></span></a></div>
+  </div>
+</section>
+<script>
+(function () {
+  var TRACKS = [
+    { id: 'basics', title: 'מסלול ראשון: יסודות מדעי המחשב', sub: 'שאלון 899371' },
+    { id: 'ds', title: 'מסלול שני: מבני נתונים', sub: 'שאלון 899271' }
+  ];
+  var L = window.LESSONS || [], U = window.UNITS || [], app = document.getElementById('app');
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  // Lessons without a homework sheet: banks (…X) and the three exam workshops.
+  var NO_HW = { B25: 1, D17: 1, D24: 1 };
+  var card = function (l) {
+    var bank = /X$/.test(l.id);
+    var a = '<a class="lcard' + (bank ? ' bank' : '') + '" href="' + l.file + '"><span class="no">' + esc(l.id || l.order) + '</span><span class="tx"><b>' + esc(l.title) + '</b><span>' + esc(l.summary) + (l.minutes ? ' · ' + l.minutes + ' דקות' : '') + '</span></span></a>';
+    var hw = (!bank && l.id && !NO_HW[l.id]) ? '<a class="hw" href="homework/' + l.id.toLowerCase() + '-homework.html" title="דף שיעורי בית להדפסה (10 שאלות עם פתרונות מוסתרים)">דף<br>שיעורי בית</a>' : '';
+    return '<div class="lrow">' + a + hw + '</div>';
+  };
+  app.innerHTML = TRACKS.map(function (t) {
+    var items = L.filter(function (l) { return l.track === t.id; });
+    var units = U.filter(function (u) { return u.track === t.id; });
+    var loose = items.filter(function (l) { return !units.some(function (u) { return u.id === l.unit; }); });
+    var body = units.map(function (u) {
+      var ls = items.filter(function (l) { return l.unit === u.id; });
+      if (!ls.length) return '';
+      var ids = ls.filter(function (l) { return !/X$/.test(l.id); }).map(function (l) { return l.id; });
+      var range = ids.length > 1 ? ids[0] + '–' + ids[ids.length - 1] : (ids[0] || '');
+      var n = ids.length, cnt = n === 1 ? 'שיעור אחד' : n === 2 ? 'שני שיעורים' : n + ' שיעורים';
+      if (ls.length > n) cnt += ' + בנק תרגילים';
+      return '<details class="unit" id="unit-' + u.id + '" open><summary><span class="uno">יחידה ' + u.no + '</span><b>' + esc(u.title) + '</b>' +
+        '<small class="muted"><span class="en">' + esc(range) + '</span> · ' + cnt + '</small></summary>' +
+        '<div class="ulist">' + ls.map(card).join('') + '</div></details>';
+    }).join('') + loose.map(card).join('');
+    return '<section class="track" id="' + t.id + '"><h2>' + t.title + ' <small class="muted">(' + t.sub + ')</small></h2>' +
+      (items.length ? body : '<p class="muted">בקרוב…</p>') + '</section>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

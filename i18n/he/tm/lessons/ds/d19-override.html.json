@@ -1,0 +1,831 @@
+{
+ "page": "lessons/ds/d19-override.html",
+ "segments": [
+  {
+   "id": "f42dfa3d27",
+   "kind": "html",
+   "q": "",
+   "ar": "إعادة التعريف: virtual و override و ToString",
+   "he": ""
+  },
+  {
+   "id": "81ba1e8965",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الفئة الوارثة تغيّر سلوك عملية بواسطة virtual و override وتوسّعه بـ base.Method()، ونكتب ToString ونعدّ الكائنات بصفة static مشتركة، لنحلّ سؤال «اكتبوا العمليات البنائية و ToString حسب المخرجات».",
+   "he": ""
+  },
+  {
+   "id": "028a4ac5a1",
+   "kind": "html",
+   "q": "",
+   "ar": "إعادة التعريف: <span class=\"en\">virtual</span> و <span class=\"en\">override</span> و <span class=\"en\">ToString</span>",
+   "he": ""
+  },
+  {
+   "id": "c2064d73f6",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة الوارثة تتصرّف بطريقتها، والصفة <span class=\"en\">static</span> يتشاركها الجميع",
+   "he": ""
+  },
+  {
+   "id": "8ad9ae2570",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271 · الفصل الثاني</span><span class=\"pill\">الدرس D19</span>",
+   "he": ""
+  },
+  {
+   "id": "ae146b63ff",
+   "kind": "html",
+   "q": "",
+   "ar": "تذكير من D18: ماذا يطبع هذا؟",
+   "he": ""
+  },
+  {
+   "id": "904a4bc688",
+   "kind": "html",
+   "q": "",
+   "ar": "في D18: <code class=\"i\">Car</code> ترث من <code class=\"i\">Vehicle</code> الصفتين المحميّتين <code class=\"i\">plate</code> و <code class=\"i\">wheels</code>، و <code class=\"i\">: base(plate, 4)</code> تشغّل العملية البنائية للأساس أولًا.",
+   "he": ""
+  },
+  {
+   "id": "9ed9a02b1c",
+   "kind": "html",
+   "q": "",
+   "ar": "يُطبع <b>اسم الفئة</b> فقط (وإن كانت داخل <span class=\"en\">namespace</span> يظهر اسمه قبلها، مثل <code class=\"i\">MyApp.Car</code>)، لا اللوحة ولا المقاعد!",
+   "he": ""
+  },
+  {
+   "id": "273f734fc1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">سؤال الدرس</b>كيف نجعل <code class=\"i\">Console.WriteLine(c)</code> يطبع <code class=\"i\">CD-22 (4 wheels), 5 seats</code>؟ وكيف تتصرّف السيارة بشكل يختلف عن الشاحنة؟",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "086c435f0a",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة عملية <span class=\"en\">virtual</span> في الفئة الأساس وإعادة تعريفها بـ <span class=\"en\">override</span> في الفئة الوارثة، وتوسيعها بـ <code class=\"i\">base.Method()</code>.",
+   "he": ""
+  },
+  {
+   "id": "c70cff3a45",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة <code class=\"i\">override string ToString()</code> في هرمية فئات، ومعرفة متى تُستدعى تلقائيًا.",
+   "he": ""
+  },
+  {
+   "id": "b7c09b4619",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع صفة <span class=\"en\">static</span> (عدّاد) يزداد في العملية البنائية للأساس، بواسطة جدول تتبّع.",
+   "he": ""
+  },
+  {
+   "id": "fe6c21682e",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ سؤال بجروت: «معطاة شيفرة ومخرجاتها، اكتبوا العمليات البنائية و <span class=\"en\">ToString</span>».",
+   "he": ""
+  },
+  {
+   "id": "107ccb3971",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا هذا مهم؟</b>هذا بالضبط سؤال 11 (أ) في الفصل الثاني من نموذج 899271 (حوالي 9 نقاط)، وهو أساس أسئلة التتبّع في سؤال 12.",
+   "he": ""
+  },
+  {
+   "id": "e23242aa6c",
+   "kind": "html",
+   "q": "",
+   "ar": "إعادة التعريف: <span class=\"en\">virtual</span> و <span class=\"en\">override</span>",
+   "he": ""
+  },
+  {
+   "id": "7c7705cc29",
+   "kind": "html",
+   "q": "",
+   "ar": "نفس العملية، سلوك مختلف: نبدأ من الأساس",
+   "he": ""
+  },
+  {
+   "id": "70aa1544ee",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الصفات المحميّة من D18: تراها الفئات الوارثة|العملية البنائية Vehicle(plate, wheels) كما في D18|عملية تصف المركبة: تُرجِع نصًّا|الكلمة virtual: «مسموح للفئات الوارثة أن تعيد تعريفي»",
+   "he": ""
+  },
+  {
+   "id": "4dff9fb881",
+   "kind": "html",
+   "q": "",
+   "ar": "السيارة تريد وصفًا آخر: <code class=\"i\">Car CD-22, 5 seats</code>. العملية نفسها (الاسم نفسه)، لكن <b>سلوك مختلف</b>.",
+   "he": ""
+  },
+  {
+   "id": "4f66ab895c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">المصطلح</b>في الأساس نكتب <span class=\"term\">عملية افتراضية<span class=\"en\">virtual</span></span>، وفي الوارثة نكتب <span class=\"term\">إعادة تعريف<span class=\"en\">override</span></span> لها.",
+   "he": ""
+  },
+  {
+   "id": "905ba12e9c",
+   "kind": "html",
+   "q": "",
+   "ar": "بدون <code class=\"i\">virtual</code> في الأساس لا يُسمح بـ <code class=\"i\">override</code> في الوارثة (خطأ برمجيّ، نراه بعد قليل).",
+   "he": ""
+  },
+  {
+   "id": "8304ae26c9",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">override</span> في الفئة الوارثة <span class=\"en\">Car</span>",
+   "he": ""
+  },
+  {
+   "id": "dceb78bfa5",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "override + الترويسة نفسها تمامًا: public string Describe()|نفس الاسم، نفس البارامترات (لا شيء)، نفس نمط الإرجاع string|جسم جديد: يستعمل plate (محميّة، موروثة) و seats",
+   "he": ""
+  },
+  {
+   "id": "0bd2407e15",
+   "kind": "html",
+   "q": "",
+   "ar": "كل كائن يشغّل <b>نسخته</b>: الكائن من نوع <code class=\"i\">Car</code> يشغّل <code class=\"i\">Car.Describe()</code>.",
+   "he": ""
+  },
+  {
+   "id": "54002d086e",
+   "kind": "html",
+   "q": "",
+   "ar": "وإذا لم تُعِد الوارثة التعريف؟ الشاحنة <span class=\"en\">Truck</span>",
+   "he": ""
+  },
+  {
+   "id": "bd33742e17",
+   "kind": "html",
+   "q": "",
+   "ar": "أيّ <code class=\"i\">Describe()</code> يعمل؟ توقّعوا قبل الكشف:",
+   "he": ""
+  },
+  {
+   "id": "e1a313d9a4",
+   "kind": "html",
+   "q": "",
+   "ar": "الكائن",
+   "he": ""
+  },
+  {
+   "id": "8b26890ff9",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية التي تعمل",
+   "he": ""
+  },
+  {
+   "id": "271a803fc0",
+   "kind": "html",
+   "q": "",
+   "ar": "تُرجِع",
+   "he": ""
+  },
+  {
+   "id": "ecccc5d454",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Vehicle.Describe</code> (موروثة)",
+   "he": ""
+  },
+  {
+   "id": "7c554a9c21",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>الوارثة التي لا تكتب <code class=\"i\">override</code> تَرِث العملية كما هي من الأساس. إعادة التعريف <b>اختيارية</b>.",
+   "he": ""
+  },
+  {
+   "id": "9c91c46139",
+   "kind": "html",
+   "q": "",
+   "ar": "نوسّع بدل أن نستبدل: <code class=\"i\">base.Describe()</code>",
+   "he": ""
+  },
+  {
+   "id": "626347e806",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الشاحنة الآن تعيد تعريف Describe|base.Describe() تشغّل نسخة Vehicle، ثم نضيف إلى نتيجتها",
+   "he": ""
+  },
+  {
+   "id": "673c212542",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">استبدال أم توسيع؟</b><code class=\"i\">Car</code> كتبت النصّ كلّه من جديد (<b>استبدال</b>). <code class=\"i\">Truck</code> أخذت نصّ الأساس وأضافت إليه (<b>توسيع</b>): إذا تغيّر الأساس يوما، تتغيّر الشاحنة معه.",
+   "he": ""
+  },
+  {
+   "id": "45c6226339",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا</b>بدون <code class=\"i\">base.</code>، أي <code class=\"i\">return Describe() + ...</code>، تستدعي العملية نفسها بلا نهاية ← <code class=\"i\">StackOverflowException</code>.",
+   "he": ""
+  },
+  {
+   "id": "bace028428",
+   "kind": "html",
+   "q": "",
+   "ar": "ملاحظة: <code class=\"i\">load</code> من نوع <code class=\"i\">double</code> وقيمته 8، فيُطبع <code class=\"i\">8</code> (لا <code class=\"i\">8.0</code>).",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "a57944e4f2",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يُطبع؟",
+   "he": ""
+  },
+  {
+   "id": "a869c7dea5",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base.Describe()</code> تشغّل نسخة <code class=\"i\">Vehicle</code> فتُرجِع <code class=\"i\">Vehicle CD-22</code>، ثم نضيف <code class=\"i\">\" (5)\"</code>.",
+   "he": ""
+  },
+  {
+   "id": "3cbd3f5f3c",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية <span class=\"en\">ToString</span>: كيف «يقدّم» الكائن نفسه",
+   "he": ""
+  },
+  {
+   "id": "9ad5b3776c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">override string ToString()</code> في <span class=\"en\">Vehicle</span>",
+   "he": ""
+  },
+  {
+   "id": "68ddda6d73",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "override وليس virtual: ToString موجودة أصلًا (virtual) في الفئة object التي ترث منها كل فئة|تُرجِع نصًّا يمثّل الكائن، ولا تطبع شيئًا",
+   "he": ""
+  },
+  {
+   "id": "28124bb41e",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Console.WriteLine(v)</code> تستدعي <code class=\"i\">v.ToString()</code> تلقائيًا.",
+   "he": ""
+  },
+  {
+   "id": "ee6d3b4472",
+   "kind": "html",
+   "q": "",
+   "ar": "الربط بنصّ <code class=\"i\">\"My: \" + v</code> يستدعيها تلقائيًا أيضًا.",
+   "he": ""
+  },
+  {
+   "id": "5c85edb5d7",
+   "kind": "html",
+   "q": "",
+   "ar": "ويمكن استدعاؤها صراحةً: <code class=\"i\">v.ToString()</code>.",
+   "he": ""
+  },
+  {
+   "id": "2d0008a8bf",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">ToString</span> في الهرمية: الوارثة تعيد استعمال <code class=\"i\">base.ToString()</code>",
+   "he": ""
+  },
+  {
+   "id": "002f6ea2a2",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base.ToString()</code> ← <code class=\"i\">CD-22 (4 wheels)</code> (عدد العجلات 4 جاء من <code class=\"i\">: base(plate, 4)</code>)، ثم تضيف <code class=\"i\">Car</code> ما يخصّها.",
+   "he": ""
+  },
+  {
+   "id": "fd206e7d4a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النمط</b>ToString في الوارثة = <code class=\"i\">base.ToString()</code> + الصفات الجديدة. هكذا لا نكرّر ولا نحتاج الوصول إلى صفات <code class=\"i\">private</code> في الأساس.",
+   "he": ""
+  },
+  {
+   "id": "b8a2b3fa66",
+   "kind": "html",
+   "q": "",
+   "ar": "توجيه من نوع الأساس إلى سيارة <span class=\"tag\">نظرة مسبقة: D20</span>",
+   "he": ""
+  },
+  {
+   "id": "186c893574",
+   "kind": "html",
+   "q": "",
+   "ar": "الكائن نفسه سيارة، و <code class=\"i\">ToString</code> عملية افتراضية، لذلك تعمل <b>نسخة <code class=\"i\">Car</code></b> حتى لو كتبنا <code class=\"i\">Vehicle v</code>.",
+   "he": ""
+  },
+  {
+   "id": "aa571c1c1b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحقًا</b>قواعد نوع التوجيه ونوع الكائن والتحويل بينهما في D20. والفرق بين التحميل الزائد وإعادة التعريف في التتبّع (سؤال 12) في D21.",
+   "he": ""
+  },
+  {
+   "id": "9e785baa01",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة <span class=\"en\">static</span>: نسخة واحدة للفئة كلّها",
+   "he": ""
+  },
+  {
+   "id": "30175fdd0c",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة الكائن وصفة الفئة",
+   "he": ""
+  },
+  {
+   "id": "812c40d549",
+   "kind": "html",
+   "q": "",
+   "ar": "الصفة العادية (<code class=\"i\">plate</code>، <code class=\"i\">wheels</code>): لكل كائن نسخة خاصة به. أمّا <span class=\"term\">الصفة الخارجية<span class=\"en\">static field</span></span> فتابعة <b>للفئة</b>: نسخة واحدة يتشاركها كل الكائنات، ومنها كائنات الفئات الوارثة.",
+   "he": ""
+  },
+  {
+   "id": "154a680cbc",
+   "kind": "html",
+   "q": "",
+   "ar": "نسخة واحدة فقط، خارج الكائنات",
+   "he": ""
+  },
+  {
+   "id": "fe162aecfa",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">تشبيه</b>لكل طالب دفتر خاص (صفة عادية)، لكن اللوح في الصف واحد يراه الجميع (صفة <code class=\"i\">static</code>).",
+   "he": ""
+  },
+  {
+   "id": "5734c4068c",
+   "kind": "html",
+   "q": "",
+   "ar": "عدّاد <span class=\"en\">static</span> في العملية البنائية للأساس",
+   "he": ""
+  },
+  {
+   "id": "cca4f1d27e",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "صفة الفئة: نسخة واحدة، تبدأ من 0 مرة واحدة فقط|كل كائن جديد يمرّ هنا: يزيد العدّاد المشترك|عملية خارجية (static): نستدعيها باسم الفئة Vehicle.GetCount()",
+   "he": ""
+  },
+  {
+   "id": "d2f9885ea1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا يعدّ السيارات أيضًا؟</b><code class=\"i\">new Car(...)</code> تبدأ بـ <code class=\"i\">: base(plate, 4)</code>، أي تشغّل العملية البنائية لـ <code class=\"i\">Vehicle</code> أولًا، فيُنفَّذ <code class=\"i\">count++</code>.",
+   "he": ""
+  },
+  {
+   "id": "8590ae973e",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">count</code> هنا <code class=\"i\">private</code>: <code class=\"i\">Car</code> لا تستطيع كتابة <code class=\"i\">count++</code> بنفسها، ولا تحتاج إلى ذلك.",
+   "he": ""
+  },
+  {
+   "id": "1ea44d812c",
+   "kind": "html",
+   "q": "",
+   "ar": "جدول تتبّع: العدّاد المشترك",
+   "he": ""
+  },
+  {
+   "id": "a9f310148d",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر",
+   "he": ""
+  },
+  {
+   "id": "9b6cea5100",
+   "kind": "html",
+   "q": "",
+   "ar": "العمليات البنائية (بالترتيب)",
+   "he": ""
+  },
+  {
+   "id": "79ed534af7",
+   "kind": "html",
+   "q": "",
+   "ar": "يُطبع",
+   "he": ""
+  },
+  {
+   "id": "4d362a4fda",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة",
+   "he": ""
+  },
+  {
+   "id": "92d2bb5c8a",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطأ",
+   "he": ""
+  },
+  {
+   "id": "5d69946aea",
+   "kind": "html",
+   "q": "",
+   "ar": "النتيجة",
+   "he": ""
+  },
+  {
+   "id": "32c2b3eebe",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">virtual</code> في الأساس، ثم <code class=\"i\">override</code> في الوارثة",
+   "he": ""
+  },
+  {
+   "id": "9e0add9972",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا يمكن إعادة تعريف عملية غير <span class=\"en\">virtual</span>",
+   "he": ""
+  },
+  {
+   "id": "385b16fdf4",
+   "kind": "html",
+   "q": "",
+   "ar": "ترويسة مختلفة: <code class=\"i\">override string Tostring()</code> أو <code class=\"i\">override string Describe(int x)</code>",
+   "he": ""
+  },
+  {
+   "id": "31f8d558a5",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا توجد عملية مناسبة لإعادة تعريفها",
+   "he": ""
+  },
+  {
+   "id": "ebedb5028d",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">override</code>: <code class=\"i\">public string ToString()</code>",
+   "he": ""
+  },
+  {
+   "id": "3af5357fdf",
+   "kind": "html",
+   "q": "",
+   "ar": "تحذير من المترجم، و <code class=\"i\">Console.WriteLine(c)</code> يطبع اسم الفئة فقط",
+   "he": ""
+  },
+  {
+   "id": "05d0eb9c4c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Describe()</code> بدل <code class=\"i\">base.Describe()</code> داخل الإعادة",
+   "he": ""
+  },
+  {
+   "id": "42363e181c",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاء ذاتي بلا نهاية ← <code class=\"i\">StackOverflowException</code>",
+   "he": ""
+  },
+  {
+   "id": "a33415337d",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد بدون <code class=\"i\">static</code>: <code class=\"i\">private int count</code>",
+   "he": ""
+  },
+  {
+   "id": "b74c5be53e",
+   "kind": "html",
+   "q": "",
+   "ar": "لكل كائن عدّاد خاص قيمته 1 دائمًا",
+   "he": ""
+  },
+  {
+   "id": "096d8d8939",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">ToString</span> تُرجِع نصًّا ولا تطبع",
+   "he": ""
+  },
+  {
+   "id": "f44b125bd2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">خطأ</b>تطبع بدل أن تُرجِع",
+   "he": ""
+  },
+  {
+   "id": "6f75596f5e",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: العملية Vehicle.ToString() لا تُرجِع قيمة",
+   "he": ""
+  },
+  {
+   "id": "0390fa0ad5",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">صحيح</b>تُرجِع، والمستدعي هو الذي يطبع",
+   "he": ""
+  },
+  {
+   "id": "e0d93d2206",
+   "kind": "html",
+   "q": "",
+   "ar": "الترويسة ثابتة دائمًا: <code class=\"i\">public override string ToString()</code>، بلا بارامترات، ونمط الإرجاع <code class=\"i\">string</code> (وليس <code class=\"i\">void</code>).",
+   "he": ""
+  },
+  {
+   "id": "06021af1ab",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال «شيفرة + مخرجات ← اكتبوا العمليات البنائية»: طريقة الحلّ",
+   "he": ""
+  },
+  {
+   "id": "bc5d21e1af",
+   "kind": "html",
+   "q": "",
+   "ar": "اقرأوا المخرجات سطرًا سطرًا: أيّ قيمة جاءت من <b>بارامتر</b>، وأيّ قيمة <b>ثابتة</b> لا تظهر في الاستدعاء؟ (قيمة افتراضية).",
+   "he": ""
+  },
+  {
+   "id": "aef60de40c",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّاد <span class=\"en\">static</span>: في أيّ سطر زاد؟ إذن أيّ عملية بنائية تنفّذ <code class=\"i\">count++</code>؟ (عادةً عملية واحدة في الأساس، وتصل إليها الأخرى بـ <code class=\"i\">this(...)</code> أو <code class=\"i\">base(...)</code>.)",
+   "he": ""
+  },
+  {
+   "id": "152d114496",
+   "kind": "html",
+   "q": "",
+   "ar": "القيمة الافتراضية ← <code class=\"i\">: this(قيمة)</code> داخل الفئة نفسها. الوارثة ← <code class=\"i\">: base(...)</code>.",
+   "he": ""
+  },
+  {
+   "id": "d751c52fbc",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">ToString</span> الوارثة = <code class=\"i\">base.ToString()</code> + الجزء الجديد، بالفواصل والمسافات <b>تمامًا</b> كما في المخرجات.",
+   "he": ""
+  },
+  {
+   "id": "905ecdbe41",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">مثال صغير</b><code class=\"i\">new Car(\"GH-55\")</code> يطبع <code class=\"i\">GH-55 (4 wheels), 5 seats</code>. الرقم 5 غير موجود في الاستدعاء ← <code class=\"i\">public Car(string plate) : this(plate, 5) { }</code>",
+   "he": ""
+  },
+  {
+   "id": "b5cf239653",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 1 <span class=\"tag\">بجروت</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "deaabe887c",
+   "kind": "html",
+   "q": "",
+   "ar": "أكملوا العمليات البنائية في الفئتين و <code class=\"i\">ToString</code> في <code class=\"i\">VipTicket</code> (دون إضافة عمليات أخرى) بحيث تُطبع المخرجات المعطاة.",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "357450f7fa",
+   "kind": "html",
+   "q": "",
+   "ar": "الزيادة <code class=\"i\">sold++</code> في مكان واحد فقط؛ كل العمليات الأخرى تصل إليه بـ <code class=\"i\">this</code>/<code class=\"i\">base</code>. (مقبول أيضًا: <code class=\"i\">Ticket() { price = 20; sold++; }</code>.)",
+   "he": ""
+  },
+  {
+   "id": "2d124d6008",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 11 (أ).",
+   "he": ""
+  },
+  {
+   "id": "1c3b396ac7",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 2 <span class=\"tag\">تتبّع</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "e18c6efbe2",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يطبع الكود التالي؟",
+   "he": ""
+  },
+  {
+   "id": "1e9efa1986",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">id</code> صفة لكل كائن (تُحسب لحظة صنعه)، أمّا <code class=\"i\">n</code> فمشتركة: عند الطباعة الثانية لـ <code class=\"i\">a</code> صارت 3. في <code class=\"i\">new Q()</code> يعمل <code class=\"i\">P()</code> أولًا (id = 20) ثم جسم <code class=\"i\">Q()</code> (id = 21).",
+   "he": ""
+  },
+  {
+   "id": "9a3f72d768",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 3 <span class=\"tag\">أخطاء</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "815ac60309",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة <code class=\"i\">Bike</code> ترث من <code class=\"i\">Vehicle</code> (مع العدّاد <code class=\"i\">private static int count</code>). جدوا 3 أخطاء برمجيّة وصحّحوها، بحيث يطبع <code class=\"i\">Console.WriteLine(new Bike(\"BK-1\", true))</code> السطر <code class=\"i\">BK-1 (2 wheels) e=True</code>.",
+   "he": ""
+  },
+  {
+   "id": "104c996c17",
+   "kind": "html",
+   "q": "",
+   "ar": "• السطر 7: <code class=\"i\">count</code> خاصّة بـ <code class=\"i\">Vehicle</code>، وهي تزداد أصلًا في <code class=\"i\">base(plate, 2)</code>: نحذف السطر.<br>\r\n      • السطر 9: <code class=\"i\">Tostring</code> ليست موجودة في الأساس: نكتب <code class=\"i\">ToString</code>.<br>\r\n      • السطر 11: تطبع ولا تُرجِع: نكتب <code class=\"i\">return</code>.",
+   "he": ""
+  },
+  {
+   "id": "5ab8178aaa",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">bool</code> يُطبع <code class=\"i\">True</code> بحرف كبير في <span class=\"en\">C#</span>.",
+   "he": ""
+  },
+  {
+   "id": "1ee48782c2",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">0: لم ننشئ أيّ <span class=\"en\">Vehicle</span></button>\r\n      <button class=\"opt\">1: لكل فئة عدّاد خاص بها</button>\r\n      <button class=\"opt\">2</button>",
+   "he": ""
+  },
+  {
+   "id": "00c1349eac",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية البنائية لكل من <code class=\"i\">Car</code> و <code class=\"i\">Truck</code> تستدعي <code class=\"i\">base(...)</code>، فيزيد العدّاد المشترك الوحيد مرتين.",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "8507d9273c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">virtual</code> في الأساس + <code class=\"i\">override</code> في الوارثة، بالترويسة <b>نفسها تمامًا</b>. كل كائن يشغّل نسخة فئته؛ والوارثة التي لا تعيد التعريف تَرِث نسخة الأساس.",
+   "he": ""
+  },
+  {
+   "id": "7119876b64",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">base.Method()</code> داخل الإعادة: نوسّع نتيجة الأساس بدل أن نكتبها من جديد.",
+   "he": ""
+  },
+  {
+   "id": "2ac55a41fc",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">public override string ToString()</code> <b>تُرجِع</b> نصًّا؛ <code class=\"i\">Console.WriteLine(obj)</code> والربط <code class=\"i\">\"...\" + obj</code> يستدعيانها تلقائيًا.",
+   "he": ""
+  },
+  {
+   "id": "19f82cd87a",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة <code class=\"i\">static</code>: نسخة واحدة للفئة؛ عدّاد يزداد في بنائية الأساس يعدّ كائنات الوارثة أيضًا، وقيمته عند الطباعة هي قيمته <b>الآن</b>.",
+   "he": ""
+  },
+  {
+   "id": "3fac29b2c2",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال 11 (أ): من المخرجات نستنتج القيم الافتراضية (<code class=\"i\">this(...)</code>)، الأساس (<code class=\"i\">base(...)</code>)، ومكان <code class=\"i\">count++</code>.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "f6d7b13535",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> أعيدوا تعريف <code class=\"i\">Describe()</code> في <code class=\"i\">Truck</code> لتُرجِع <code class=\"i\">\"Truck \" + plate + \", load \" + load</code>. ماذا يُطبع لـ <code class=\"i\">new Truck(\"TR-9\", 3)</code>؟",
+   "he": ""
+  },
+  {
+   "id": "d6c003283a",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> ما مخرجات <code class=\"i\">Console.WriteLine(new Truck(\"TR-9\", 3))</code> مع <span class=\"en\">ToString</span> من الشريحة 12؟",
+   "he": ""
+  },
+  {
+   "id": "5efdade5cc",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">Bus : Vehicle</code> (صفة <code class=\"i\">int passengers</code>، 6 عجلات دائمًا) مع عملية بنائية و <span class=\"en\">ToString</span> يطبع مثلًا <code class=\"i\">BS-7 (6 wheels), 40 passengers</code>.",
+   "he": ""
+  },
+  {
+   "id": "a4ee1c76a2",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> تتبّعوا: <code class=\"i\">Car a = new Car(\"A1\", 5); Truck b = new Truck(\"B2\", 4);</code> ثم <code class=\"i\">Console.WriteLine(Vehicle.GetCount() + \" \" + a);</code> ثم <code class=\"i\">new Vehicle(\"C3\", 2);</code> ثم <code class=\"i\">Console.WriteLine(Vehicle.GetCount());</code>",
+   "he": ""
+  },
+  {
+   "id": "a473d69b5f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> <code class=\"i\">Lamp</code> (<code class=\"i\">private static int made = 0; protected int watt;</code>، <span class=\"en\">ToString</span> يُرجِع <code class=\"i\">\"made=\" + made + \", watt=\" + watt</code>) و <code class=\"i\">SmartLamp : Lamp</code> (<code class=\"i\">string room</code>). اكتبوا <code class=\"i\">Lamp()</code>، <code class=\"i\">Lamp(int)</code>، <code class=\"i\">SmartLamp(int, string)</code>، <code class=\"i\">SmartLamp(string)</code> و <span class=\"en\">ToString</span> بحيث تطبع <code class=\"i\">new Lamp()</code>، <code class=\"i\">new SmartLamp(9, \"kitchen\")</code>، <code class=\"i\">new SmartLamp(\"hall\")</code> بالترتيب: <code class=\"i\">made=1, watt=60</code> / <code class=\"i\">made=2, watt=9, room=kitchen</code> / <code class=\"i\">made=3, watt=12, room=hall</code>.",
+   "he": ""
+  },
+  {
+   "id": "f3c7db4822",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l4\">تحدٍّ</span> أضيفوا إلى <code class=\"i\">Car</code> عدّادًا <code class=\"i\">static</code> للسيارات فقط. بعد سيارتين وشاحنة، اطبعوا العدّادين: يجب أن يُطبع <code class=\"i\">3 2</code>.",
+   "he": ""
+  },
+  {
+   "id": "75f77310a8",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلول",
+   "he": ""
+  },
+  {
+   "id": "bed6aba495",
+   "kind": "html",
+   "q": "",
+   "ar": "(1) <code class=\"i\">Truck TR-9, load 3</code> · (2) <code class=\"i\">TR-9 (6 wheels), load 3</code> · (3) <code class=\"i\">: base(plate, 6)</code> و <code class=\"i\">return base.ToString() + \", \" + passengers + \" passengers\";</code> · (4) <code class=\"i\">2 A1 (4 wheels), 5 seats</code> ثم <code class=\"i\">3</code> · (6) في <code class=\"i\">Car</code>: <code class=\"i\">private static int cars = 0;</code> و <code class=\"i\">cars++;</code> في بنائيتها و <code class=\"i\">public static int GetCars()</code>، ثم <code class=\"i\">Vehicle.GetCount() + \" \" + Car.GetCars()</code>.",
+   "he": ""
+  }
+ ]
+}

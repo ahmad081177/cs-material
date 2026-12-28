@@ -8,6 +8,16 @@
   var Q = new URLSearchParams(location.search);
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  /* UI strings + the language-specific title patterns. Page language = <html lang>. Arabic is the default. */
+  var LANG = document.documentElement.getAttribute('lang') === 'he' ? 'he' : 'ar';
+  var T = {
+    ar: { show: 'إظهار الحل ▾', hide: 'إخفاء الحل ▴', core: 'أساسي', coreT: 'الدرس الأساسي فقط (إخفاء الشرائح المتقدّمة)', tch: 'المعلّم', tchT: 'وضع المعلّم: كل الحلول مفتوحة',
+          home: '☰ الرئيسية', homeAria: 'القائمة الرئيسية',
+          adv: /متقد/, sol: /^\s*(حلول|حلّ?)(?![\u0621-\u0652])/, solOnly: /^\s*(ال)?حلّ?\s*:?\s*$/ },
+    he: { show: 'הצג פתרון ▾', hide: 'הסתר פתרון ▴', core: 'בסיסי', coreT: 'השיעור הבסיסי בלבד (הסתרת שקופיות מתקדמות)', tch: 'מורה', tchT: 'מצב מורה: כל הפתרונות פתוחים',
+          home: '☰ ראשי', homeAria: 'התפריט הראשי',
+          adv: /מתקדם/, sol: /^\s*(?:פתרון|פתרונות)(?![\u05D0-\u05EA])/, solOnly: /^\s*(ה)?פתרון\s*:?\s*$/ }
+  }[LANG];
   var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
   var el = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -240,7 +250,7 @@
     return {
       prev: j > 0 ? mk(same[j - 1], '→ ' + esc(same[j - 1].title), 'previous') : '',
       next: j >= 0 && j < same.length - 1 ? mk(same[j + 1], esc(same[j + 1].title) + ' ←', 'next') : '',
-      home: '<a class="home-link" href="' + base + 'index.html' + (i >= 0 && L[i].unit ? '#unit-' + L[i].unit : '') + '" aria-label="القائمة الرئيسية">☰ الرئيسية</a>'
+      home: '<a class="home-link" href="' + base + 'index.html' + (i >= 0 && L[i].unit ? '#unit-' + L[i].unit : '') + '" aria-label="' + T.homeAria + '">' + T.home + '</a>'
     };
   }
 
@@ -250,7 +260,7 @@
     var sects = $$('section.slide');
     if (core) sects = sects.filter(function (s) {
       var h = s.querySelector('h2'), tg = h && h.querySelector('.tag');
-      var adv = s.classList.contains('enrich') || !!(tg && /متقد/.test(h.textContent));
+      var adv = s.classList.contains('enrich') || !!(tg && T.adv.test(h.textContent));
       if (adv) s.parentNode.removeChild(s);
       return !adv;
     });
@@ -269,10 +279,11 @@
 
     var nav = lessonNav();
     var hud = el('div', 'hud', nav.home + nav.prev + '<span class="ttl">' + esc(document.title) + '</span><div class="bar"><i></i></div><span class="cnt"></span>' + nav.next +
-      '<button data-a="core" class="mode' + (core ? ' on' : '') + '" title="الدرس الأساسي فقط (إخفاء الشرائح المتقدّمة)">أساسي</button>' +
-      '<button data-a="tch" class="mode' + (teacher ? ' on' : '') + '" title="وضع المعلّم: كل الحلول مفتوحة">المعلّم</button>' +
+      '<a data-lang-switch class="mode lang"></a><button data-a="core" class="mode' + (core ? ' on' : '') + '" title="' + T.coreT + '">' + T.core + '</button>' +
+      '<button data-a="tch" class="mode' + (teacher ? ' on' : '') + '" title="' + T.tchT + '">' + T.tch + '</button>' +
       '<button data-a="ov" title="O">▦</button><button data-a="fs" title="F">⛶</button><button data-a="th" title="D">◐</button>');
     document.body.appendChild(hud);
+    if (window.LangSwitch) window.LangSwitch.wire(hud);
     document.body.appendChild(el('div', 'grid'));
     hud.addEventListener('click', function (e) {
       var a = e.target.dataset && e.target.dataset.a;
@@ -309,7 +320,7 @@
     // and «الحل…» titles are NOT matched on purpose: they are teaching slides («الحل: دور دائري», «الحل التراجعي»).
     $$('section.slide').forEach(function (s) {
       var h = s.querySelector(':scope > h2');
-      if (!h || !/^\s*(حلول|حلّ?)(?![\u0621-\u0652])/.test(h.textContent) || s.querySelector('details.sol')) return;
+      if (!h || !T.sol.test(h.textContent) || s.querySelector('details.sol')) return;
       var d = el('details', 'sol auto'); d.appendChild(el('summary'));
       while (h.nextSibling) d.appendChild(h.nextSibling);
       $$('.fragment', d).forEach(function (f) { f.classList.remove('fragment'); }); // whole solution appears on click
@@ -319,10 +330,10 @@
       d.open = teacher;
       var sm = d.querySelector(':scope > summary');
       if (!sm) { sm = el('summary'); d.insertBefore(sm, d.firstChild); }
-      if (/^\s*(ال)?حلّ?\s*:?\s*$/.test(sm.textContent)) sm.textContent = '';
+      if (T.solOnly.test(sm.textContent)) sm.textContent = '';
       var b = el('span', 'sol-btn');
       sm.insertBefore(b, sm.firstChild);
-      var label = function () { b.textContent = d.open ? 'إخفاء الحل ▴' : 'إظهار الحل ▾'; };
+      var label = function () { b.textContent = d.open ? T.hide : T.show; };
       label(); d.addEventListener('toggle', label);
     });
   }

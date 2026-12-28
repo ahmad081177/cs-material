@@ -1,0 +1,992 @@
+{
+ "page": "lessons/ds/d18-inheritance.html",
+ "segments": [
+  {
+   "id": "50afd6a9db",
+   "kind": "html",
+   "q": "",
+   "ar": "التوريث: فئة أساس وفئة وارثة",
+   "he": ""
+  },
+  {
+   "id": "bf66831b3b",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "التوريث في C#: فئة أساس وفئة وارثة، علاقة «هو» مقابل الاحتواء، الصفات المحميّة protected، العمليات البنائية مع base(...) وترتيب تنفيذها، والمخطّط الهرميّ.",
+   "he": ""
+  },
+  {
+   "id": "8339d3c9ea",
+   "kind": "html",
+   "q": "",
+   "ar": "نكتب الصفات المشتركة مرة واحدة: <span class=\"en\">class Car : Vehicle</span>",
+   "he": ""
+  },
+  {
+   "id": "88c56bbdc2",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271 · الفصل الثاني</span><span class=\"pill\">الدرس D18</span>",
+   "he": ""
+  },
+  {
+   "id": "a471e9805c",
+   "kind": "html",
+   "q": "",
+   "ar": "فئتان... ونصف الشيفرة مكرّر",
+   "he": ""
+  },
+  {
+   "id": "c2650b76be",
+   "kind": "html",
+   "q": "",
+   "ar": "ما المكرّر؟ الصفتان <code class=\"i\">plate</code> و <code class=\"i\">wheels</code> وعمليتا القراءة. ولو أضفنا حافلة ودرّاجة نارية لكرّرناها أربع مرات، وكل تعديل يجب أن يتمّ في أربعة أماكن.",
+   "he": ""
+  },
+  {
+   "id": "34388d6e41",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>نكتب ما هو مشترك <b>مرة واحدة</b> في فئة عامة <code class=\"i\">Vehicle</code> (مركبة)، وكل فئة خاصة «ترثه» وتضيف ما يميّزها فقط. هذا هو <span class=\"term\">التوريث<span class=\"en\">Inheritance</span></span>.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "6596398a79",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة فئة وارثة <code class=\"i\">class Car : Vehicle</code> تضيف صفات وعمليات خاصة بها.",
+   "he": ""
+  },
+  {
+   "id": "713c08d7b4",
+   "kind": "html",
+   "q": "",
+   "ar": "التمييز بين علاقة «هو» (توريث) وعلاقة «يحتوي» (احتواء)، ورسم <b>المخطّط الهرميّ</b> كما في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "144a7c014e",
+   "kind": "html",
+   "q": "",
+   "ar": "اختيار <code class=\"i\">private</code> أو <code class=\"i\">protected</code> لصفات الفئة الأساس، وتعليل الاختيار.",
+   "he": ""
+  },
+  {
+   "id": "d0ed09cc26",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة عمليات بنائية مع <code class=\"i\">: base(...)</code> وتتبّع ترتيب تنفيذها، حتى في توريث من عدّة مستويات.",
+   "he": ""
+  },
+  {
+   "id": "65c66dfd46",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا هذا مهم؟</b>في الفصل الثاني من نموذج 899271: السؤال 10 يبدأ برسم المخطّط الهرميّ وكتابة عناوين الفئات وصفاتها، والسؤال 11 يطلب كتابة عمليات بنائية تُنتج مخرجات معطاة.",
+   "he": ""
+  },
+  {
+   "id": "e5d9849b74",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المصطلحات:</b> الفئة الأساس، الفئة الوارثة، إعادة تعريف (override)، تحميل زائد… مصطلحات تعليمية؛ في الامتحان تظهر هذه الأفكار في الكود فقط. أمّا كلمات الامتحان فهي: توريث، احتواء، مخطّط هرميّ، عناوين الفئات وصفاتها، نوع الكائن ونوع التوجيه، الكود سليم/غير سليم.",
+   "he": ""
+  },
+  {
+   "id": "7c283d1e39",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة الأساس والفئة الوارثة",
+   "he": ""
+  },
+  {
+   "id": "79d97a2be7",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Vehicle</code> هي <span class=\"term\">الفئة الأساس<span class=\"en\">Base class</span></span>، و <code class=\"i\">Car</code> هي <span class=\"term\">الفئة الوارثة<span class=\"en\">Derived class</span></span>.",
+   "he": ""
+  },
+  {
+   "id": "d6f8b05d76",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "Car : Vehicle تعني: Car ترث من Vehicle (تُقرأ «Car هي Vehicle»)|تضيف صفة خاصة بها فقط: seats. أمّا plate و wheels فموروثتان|تستدعي العملية البنائية للأساس (نشرحها بعد قليل)|تضيف عملية خاصة بها: GetSeats",
+   "he": ""
+  },
+  {
+   "id": "c0404441f6",
+   "kind": "html",
+   "q": "",
+   "ar": "لم نكتب في <code class=\"i\">Car</code> الصفتين <code class=\"i\">plate</code> و <code class=\"i\">wheels</code> ولا <code class=\"i\">GetPlate()</code>: كلها موجودة فيها بالتوريث.",
+   "he": ""
+  },
+  {
+   "id": "78f86f0212",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا ترث الفئة الوارثة؟",
+   "he": ""
+  },
+  {
+   "id": "95e7cf5ec6",
+   "kind": "html",
+   "q": "",
+   "ar": "نضيف <code class=\"i\">Truck : Vehicle</code> بصفة <code class=\"i\">load</code> (حمولة) وعمليتها البنائية <code class=\"i\">Truck(string plate, double load) : base(plate, 6)</code> (للشاحنة دائمًا 6 عجلات).",
+   "he": ""
+  },
+  {
+   "id": "1d7daa716d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>تُورَث:</b> كل الصفات وكل العمليات. نستدعي <code class=\"i\">c.GetPlate()</code> على كائن <code class=\"i\">Car</code> كأنها كُتبت فيه.",
+   "he": ""
+  },
+  {
+   "id": "bcfd59426a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>لا تُورَث:</b> العمليات البنائية. لكل فئة عملياتها البنائية الخاصة.",
+   "he": ""
+  },
+  {
+   "id": "1cbc7c9244",
+   "kind": "html",
+   "q": "",
+   "ar": "علاقة «هو» أم علاقة «يحتوي»؟",
+   "he": ""
+  },
+  {
+   "id": "2237f0cb6a",
+   "kind": "html",
+   "q": "",
+   "ar": "الجملة",
+   "he": ""
+  },
+  {
+   "id": "15bb437810",
+   "kind": "html",
+   "q": "",
+   "ar": "العلاقة",
+   "he": ""
+  },
+  {
+   "id": "a895751e33",
+   "kind": "html",
+   "q": "",
+   "ar": "في <span class=\"en\">C#</span>",
+   "he": ""
+  },
+  {
+   "id": "88c80174c5",
+   "kind": "html",
+   "q": "",
+   "ar": "السيارة <b>هي</b> مركبة",
+   "he": ""
+  },
+  {
+   "id": "9117b60eec",
+   "kind": "html",
+   "q": "",
+   "ar": "توريث",
+   "he": ""
+  },
+  {
+   "id": "5ec529536b",
+   "kind": "html",
+   "q": "",
+   "ar": "الشاحنة <b>هي</b> مركبة",
+   "he": ""
+  },
+  {
+   "id": "6fa24dbafd",
+   "kind": "html",
+   "q": "",
+   "ar": "الكراج <b>يحتوي</b> مركبات",
+   "he": ""
+  },
+  {
+   "id": "1a5324b373",
+   "kind": "html",
+   "q": "",
+   "ar": "احتواء",
+   "he": ""
+  },
+  {
+   "id": "df92e484c1",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Vehicle[] arr</code> صفة في <code class=\"i\">Garage</code>",
+   "he": ""
+  },
+  {
+   "id": "7f78129642",
+   "kind": "html",
+   "q": "",
+   "ar": "المركبة <b>لها</b> لوحة",
+   "he": ""
+  },
+  {
+   "id": "cb7e843b3d",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة",
+   "he": ""
+  },
+  {
+   "id": "d85587051d",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الاختبار</b>إذا صحّت الجملة «كل X <b>هو</b> Y» فهي <span class=\"term\">علاقة «هو»<span class=\"en\">is-a</span></span>: توريث <code class=\"i\">X : Y</code>. وإذا قلنا «X <b>يحتوي</b> Y» فهذا <span class=\"term\">الاحتواء<span class=\"en\">containment, has-a</span></span>: صفة من النمط Y داخل X. الكراج ليس مركبة!",
+   "he": ""
+  },
+  {
+   "id": "41bded11c7",
+   "kind": "html",
+   "q": "",
+   "ar": "المخطّط الهرميّ",
+   "he": ""
+  },
+  {
+   "id": "ac87cf152d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"term\">المخطّط الهرميّ<span class=\"en\">hierarchy diagram</span></span> يرسم الفئات والعلاقات بينها، كما يُطلب في السؤال 10.",
+   "he": ""
+  },
+  {
+   "id": "0321f39e9e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>توريث:</b> سهم يخرج <b>من الفئة الوارثة</b> ويشير <b>إلى الفئة الأساس</b> (من <code class=\"i\">Car</code> إلى <code class=\"i\">Vehicle</code>).",
+   "he": ""
+  },
+  {
+   "id": "332ae3cb50",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>احتواء:</b> خطّ مختلف، عليه معيّن عند <b>الفئة التي تحتوي</b> (<code class=\"i\">Garage</code>).",
+   "he": ""
+  },
+  {
+   "id": "d9585c0573",
+   "kind": "html",
+   "q": "",
+   "ar": "الأساس في الأعلى، والوارثات تحته. فئتان ترثان الأساس نفسه = سهمان إليه.",
+   "he": ""
+  },
+  {
+   "id": "79f14ce9aa",
+   "kind": "html",
+   "q": "",
+   "ar": "يحتوي",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "6dc6044697",
+   "kind": "html",
+   "q": "",
+   "ar": "أيّ زوج من الفئات يمثّله <b>التوريث</b>؟",
+   "he": ""
+  },
+  {
+   "id": "f37a008e26",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">مكتبة <span class=\"en\">Library</span> وكتاب <span class=\"en\">Book</span></button>\r\n    <button class=\"opt\">طالب <span class=\"en\">Student</span> وشخص <span class=\"en\">Person</span></button>\r\n    <button class=\"opt\">سيارة <span class=\"en\">Car</span> ومحرّك <span class=\"en\">Engine</span></button>",
+   "he": ""
+  },
+  {
+   "id": "c1919b00d8",
+   "kind": "html",
+   "q": "",
+   "ar": "«كل طالب <b>هو</b> شخص» ← <code class=\"i\">class Student : Person</code>. أمّا المكتبة فتحتوي كتبًا، والسيارة تحتوي محرّكًا: احتواء.",
+   "he": ""
+  },
+  {
+   "id": "63d7ecfa6e",
+   "kind": "html",
+   "q": "",
+   "ar": "لماذا <code class=\"i\">protected</code> وليس <code class=\"i\">private</code>؟",
+   "he": ""
+  },
+  {
+   "id": "1574d172b6",
+   "kind": "html",
+   "q": "",
+   "ar": "إذا كانت <code class=\"i\">plate</code> في <code class=\"i\">Vehicle</code> صفة <code class=\"i\">private</code>:",
+   "he": ""
+  },
+  {
+   "id": "ff1de9a8bf",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: الصفة Vehicle.plate غير متاحة (private)",
+   "he": ""
+  },
+  {
+   "id": "e29c7acf76",
+   "kind": "html",
+   "q": "",
+   "ar": "مع <code class=\"i\">protected</code> تُترجَم، و <code class=\"i\">c.Info()</code> تُرجِع:",
+   "he": ""
+  },
+  {
+   "id": "c172408536",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>الصفة <code class=\"i\">private</code> <b>موجودة</b> في كائن <code class=\"i\">Car</code> لكن لا يمكن ذكر اسمها في <code class=\"i\">Car</code>. الصفة <span class=\"term\">المحميّة<span class=\"en\">protected</span></span> تفتح الباب للفئات الوارثة فقط، وتبقى مغلقة أمام بقية البرنامج.",
+   "he": ""
+  },
+  {
+   "id": "6d417639aa",
+   "kind": "html",
+   "q": "",
+   "ar": "من يستطيع الوصول؟ ثلاثة <span class=\"term\">محدِّدات وصول<span class=\"en\">access modifiers</span></span>",
+   "he": ""
+  },
+  {
+   "id": "cb7af2f9a1",
+   "kind": "html",
+   "q": "",
+   "ar": "داخل <code class=\"i\">Vehicle</code>",
+   "he": ""
+  },
+  {
+   "id": "8f10ed552f",
+   "kind": "html",
+   "q": "",
+   "ar": "داخل <code class=\"i\">Car</code> (وارثة)",
+   "he": ""
+  },
+  {
+   "id": "04a9d41f61",
+   "kind": "html",
+   "q": "",
+   "ar": "من <code class=\"i\">Main</code> (فئة أخرى)",
+   "he": ""
+  },
+  {
+   "id": "325e401560",
+   "kind": "html",
+   "q": "",
+   "ar": "من <code class=\"i\">Main</code>: <code class=\"i\">c.plate</code> ← خطأ برمجيّ، حتى لو كانت <code class=\"i\">protected</code>. نستعمل <code class=\"i\">c.GetPlate()</code>.",
+   "he": ""
+  },
+  {
+   "id": "1b11f5a216",
+   "kind": "html",
+   "q": "",
+   "ar": "القاعدة في هذا المسار: صفات الأساس التي ستحتاجها الوارثات ← <code class=\"i\">protected</code>؛ صفات الوارثة الأخيرة ← <code class=\"i\">private</code>.",
+   "he": ""
+  },
+  {
+   "id": "be007dd0c9",
+   "kind": "html",
+   "q": "",
+   "ar": "إذا بقيت صفة الأساس <code class=\"i\">private</code>، تصل إليها الوارثة عبر عملية عامة: <code class=\"i\">GetPlate()</code>.",
+   "he": ""
+  },
+  {
+   "id": "ab49643894",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية البنائية في الوارثة: <code class=\"i\">: base(...)</code>",
+   "he": ""
+  },
+  {
+   "id": "aa446ba80b",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "new Car(...) تستدعي العملية البنائية لـ Car|قبل تنفيذ جسم Car: الجزء base(plate, 4) يستدعي العملية البنائية لـ Vehicle|عملية Vehicle تملأ plate و wheels|ثم نعود وننفّذ جسم Car: seats = 5",
+   "he": ""
+  },
+  {
+   "id": "34fbfac4ae",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>العملية البنائية للأساس تعمل <b>دائمًا أولًا</b>: الجزء الموروث يُبنى قبل الجزء الجديد.",
+   "he": ""
+  },
+  {
+   "id": "9072fc346f",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">: base(...)</code> تُكتب بعد رأس العملية، كما كتبنا <code class=\"i\">: this(...)</code> في B22.",
+   "he": ""
+  },
+  {
+   "id": "81997fbc75",
+   "kind": "html",
+   "q": "",
+   "ar": "القيم الممرّرة: بارامترات (<code class=\"i\">plate</code>) أو ثوابت (<code class=\"i\">4</code>).",
+   "he": ""
+  },
+  {
+   "id": "28180923e5",
+   "kind": "html",
+   "q": "",
+   "ar": "هي التي تختار <b>أيّ</b> عملية بنائية للأساس ستعمل.",
+   "he": ""
+  },
+  {
+   "id": "e752458013",
+   "kind": "html",
+   "q": "",
+   "ar": "نرى الترتيب بأعيننا: نضيف سطر طباعة",
+   "he": ""
+  },
+  {
+   "id": "45c7eee553",
+   "kind": "html",
+   "q": "",
+   "ar": "توقّعوا قبل أن نكشف: أيّ سطر يُطبع أولًا؟",
+   "he": ""
+  },
+  {
+   "id": "bfdf51e623",
+   "kind": "html",
+   "q": "",
+   "ar": "تنويع: <code class=\"i\">new Truck(\"44-555-66\", 20)</code> (لا طباعة في جسم <code class=\"i\">Truck</code>):",
+   "he": ""
+  },
+  {
+   "id": "1442150241",
+   "kind": "html",
+   "q": "",
+   "ar": "جدول تتبّع: <code class=\"i\">new Car(\"11-222-33\", 5)</code>",
+   "he": ""
+  },
+  {
+   "id": "3dd31ef790",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يحدث؟",
+   "he": ""
+  },
+  {
+   "id": "79ed534af7",
+   "kind": "html",
+   "q": "",
+   "ar": "يُطبع",
+   "he": ""
+  },
+  {
+   "id": "00a190ad1c",
+   "kind": "html",
+   "q": "",
+   "ar": "يُحجَز الكائن بقيم ابتدائية",
+   "he": ""
+  },
+  {
+   "id": "13c6af5ef6",
+   "kind": "html",
+   "q": "",
+   "ar": "تُستدعى <code class=\"i\">Car(...)</code> ← تقفز فورًا إلى <code class=\"i\">base(\"11-222-33\", 4)</code>",
+   "he": ""
+  },
+  {
+   "id": "66470eeae3",
+   "kind": "html",
+   "q": "",
+   "ar": "طباعة في <code class=\"i\">Vehicle</code>",
+   "he": ""
+  },
+  {
+   "id": "6018865618",
+   "kind": "html",
+   "q": "",
+   "ar": "العودة إلى جسم <code class=\"i\">Car</code>: <code class=\"i\">this.seats = seats</code>",
+   "he": ""
+  },
+  {
+   "id": "46faa9eeed",
+   "kind": "html",
+   "q": "",
+   "ar": "طباعة في <code class=\"i\">Car</code>",
+   "he": ""
+  },
+  {
+   "id": "33ee267c56",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النمط</b>«نصعد» إلى الأساس أولًا، ثم «ننزل» لننهي جسم الوارثة.",
+   "he": ""
+  },
+  {
+   "id": "13a71b4940",
+   "kind": "html",
+   "q": "",
+   "ar": "نسينا <code class=\"i\">: base(...)</code>؟ تُستدعى العملية البنائية بلا بارامترات",
+   "he": ""
+  },
+  {
+   "id": "3bdeafc37c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>إذا لم نكتب <code class=\"i\">: base(...)</code> يضيف المترجم <code class=\"i\">: base()</code> بنفسه، أي يستدعي العملية البنائية للأساس <b>التي بلا بارامترات</b>. الأساس يعمل أولًا في كل الأحوال.",
+   "he": ""
+  },
+  {
+   "id": "74350864c1",
+   "kind": "html",
+   "q": "",
+   "ar": "... وإذا لم تكن للأساس عملية بنائية بلا بارامترات؟",
+   "he": ""
+  },
+  {
+   "id": "371cf3c652",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا توجد عملية بنائية Vehicle() بلا بارامترات، والعملية Vehicle(string, int) تحتاج قيمًا",
+   "he": ""
+  },
+  {
+   "id": "0a6b1d31b6",
+   "kind": "html",
+   "q": "",
+   "ar": "الكود غير سليم: المترجم يحاول <code class=\"i\">: base()</code> ولا يجد <code class=\"i\">Vehicle()</code>. (يحدث الخطأ نفسه إذا لم نكتب في <code class=\"i\">Car</code> أيّ عملية بنائية، لأن الخفيّة تستدعي <code class=\"i\">base()</code> أيضًا.)",
+   "he": ""
+  },
+  {
+   "id": "4d4e0baa98",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">إصلاحان</b>1) نكتب صراحةً <code class=\"i\">public Car(int seats) : base(\"none\", 4)</code>. 2) أو نضيف إلى <code class=\"i\">Vehicle</code> عملية بنائية بلا بارامترات.",
+   "he": ""
+  },
+  {
+   "id": "b2d2b39357",
+   "kind": "html",
+   "q": "",
+   "ar": "الوارثة تضيف عمليات خاصة بها",
+   "he": ""
+  },
+  {
+   "id": "932d026235",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">IsHeavy</code> تستعمل <code class=\"i\">wheels</code> الموروثة مباشرة (لأنها <code class=\"i\">protected</code>). (العمليات البنائية هنا بلا أسطر طباعة.)",
+   "he": ""
+  },
+  {
+   "id": "a9bf3c2926",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الاتجاه المعاكس لا يعمل</b>الأساس لا يعرف ما أضافته الوارثات: <code class=\"i\">Vehicle v = new Vehicle(\"77-888-99\", 2);</code> ثم <code class=\"i\">v.GetLoad()</code> ← خطأ برمجيّ: لا توجد في <code class=\"i\">Vehicle</code> عملية <code class=\"i\">GetLoad</code>.",
+   "he": ""
+  },
+  {
+   "id": "e514fbaf44",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"term\">توريث متعدّد المستويات<span class=\"en\">multi-level</span></span>: <code class=\"i\">A ← B ← C</code>",
+   "he": ""
+  },
+  {
+   "id": "97144ff518",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>كل فئة تستدعي عملية <b>أبيها المباشر</b> فقط: <code class=\"i\">C</code> تستدعي <code class=\"i\">B</code>، و <code class=\"i\">B</code> تستدعي <code class=\"i\">A</code>. فتُطبع من الأعلى إلى الأسفل: الجدّ، ثم الأب، ثم الابن. وكائن <code class=\"i\">C</code> يحمل صفات الثلاثة.",
+   "he": ""
+  },
+  {
+   "id": "4d362a4fda",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة",
+   "he": ""
+  },
+  {
+   "id": "92d2bb5c8a",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطأ",
+   "he": ""
+  },
+  {
+   "id": "28d31ee770",
+   "kind": "html",
+   "q": "",
+   "ar": "الصحيح / النتيجة",
+   "he": ""
+  },
+  {
+   "id": "09156a3073",
+   "kind": "html",
+   "q": "",
+   "ar": "هذا <span class=\"en\">Java</span>. في <span class=\"en\">C#</span>: <code class=\"i\">class Car : Vehicle</code>",
+   "he": ""
+  },
+  {
+   "id": "5ef57dbe41",
+   "kind": "html",
+   "q": "",
+   "ar": "تكرار <code class=\"i\">plate</code> و <code class=\"i\">wheels</code> في <code class=\"i\">Car</code>",
+   "he": ""
+  },
+  {
+   "id": "9d2349f8d2",
+   "kind": "html",
+   "q": "",
+   "ar": "هما موروثتان أصلًا؛ التكرار يصنع صفة ثانية بالاسم نفسه. لا تكرّروا",
+   "he": ""
+  },
+  {
+   "id": "b248503ac3",
+   "kind": "html",
+   "q": "",
+   "ar": "نسيان <code class=\"i\">: base(...)</code> والأساس بلا عملية بنائية بلا بارامترات",
+   "he": ""
+  },
+  {
+   "id": "b65b3488ad",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا توجد <code class=\"i\">Vehicle()</code>",
+   "he": ""
+  },
+  {
+   "id": "9ca8813e1e",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة <code class=\"i\">base(plate, 4);</code> <b>داخل</b> الجسم",
+   "he": ""
+  },
+  {
+   "id": "db60519d1b",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ. مكانها بعد الرأس: <code class=\"i\">... ) : base(plate, 4)</code>",
+   "he": ""
+  },
+  {
+   "id": "29104f9708",
+   "kind": "html",
+   "q": "",
+   "ar": "صفة الأساس <code class=\"i\">private</code> واستعمالها في الوارثة",
+   "he": ""
+  },
+  {
+   "id": "f3c115f127",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: نجعلها <code class=\"i\">protected</code> أو نستعمل <code class=\"i\">Get</code>",
+   "he": ""
+  },
+  {
+   "id": "3e414810f1",
+   "kind": "html",
+   "q": "",
+   "ar": "الكراج ليس مركبة! احتواء: <code class=\"i\">Vehicle[] arr</code>",
+   "he": ""
+  },
+  {
+   "id": "5c73cf6f53",
+   "kind": "html",
+   "q": "",
+   "ar": "«جسم الوارثة يعمل أولًا»",
+   "he": ""
+  },
+  {
+   "id": "e5877f7a31",
+   "kind": "html",
+   "q": "",
+   "ar": "العكس: الأساس أولًا دائمًا",
+   "he": ""
+  },
+  {
+   "id": "f15921103b",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "734795a409",
+   "kind": "html",
+   "q": "",
+   "ar": "للفئة <code class=\"i\">Vehicle</code> عملية بنائية واحدة فقط: <code class=\"i\">Vehicle(string plate, int wheels)</code>. أيّ عملية بنائية في <code class=\"i\">Car</code> <b>تُترجَم</b>؟",
+   "he": ""
+  },
+  {
+   "id": "748aa6e2f9",
+   "kind": "html",
+   "q": "",
+   "ar": "الأولى: المترجم يضيف <code class=\"i\">: base()</code> ولا توجد <code class=\"i\">Vehicle()</code> ← خطأ برمجيّ. الثالثة: <code class=\"i\">base(...)</code> لا تُكتب داخل الجسم. الثانية صحيحة.",
+   "he": ""
+  },
+  {
+   "id": "b5cf239653",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 1 <span class=\"tag\">بجروت</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "abdf1271f3",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Vehicle</code>: صفتان <code class=\"i\">protected</code>: <code class=\"i\">plate</code>، <code class=\"i\">wheels</code>. عمليتان بنائيتان: <code class=\"i\">Vehicle()</code> و <code class=\"i\">Vehicle(string plate, int wheels)</code>. والعملية <code class=\"i\">Describe()</code> تُرجِع <code class=\"i\">plate + \",\" + wheels</code>.",
+   "he": ""
+  },
+  {
+   "id": "848a820688",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Car : Vehicle</code>: صفة <code class=\"i\">private int seats</code>. عمليتان بنائيتان: <code class=\"i\">Car(string plate, int seats)</code> و <code class=\"i\">Car(int seats)</code>. والعملية <code class=\"i\">CarInfo()</code> تُرجِع <code class=\"i\">Describe() + \",\" + seats</code>.",
+   "he": ""
+  },
+  {
+   "id": "e70b02dfed",
+   "kind": "html",
+   "q": "",
+   "ar": "اكتبوا العمليات البنائية الأربع بحيث تُطبَع المخرجات المعطاة. لا تضيفوا عمليات أخرى.",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "d557777a76",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر الثاني في المخرجات يكشف أن <code class=\"i\">wheels</code> هي 4 دائمًا للسيارة. يمكن حذف <code class=\"i\">: base()</code> (يُضاف تلقائيًا).",
+   "he": ""
+  },
+  {
+   "id": "35e15506b2",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 11 أ.",
+   "he": ""
+  },
+  {
+   "id": "9a71381ff1",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 2 <span class=\"tag\">ترتيب التنفيذ</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "1cc74c9e77",
+   "kind": "html",
+   "q": "",
+   "ar": "أ) ماذا يُطبع عند <code class=\"i\">new Third();</code>؟<br>ب) وعند <code class=\"i\">new Second(1);</code>؟<br>ج) ماذا يحدث إذا حذفنا <code class=\"i\">: base(5)</code> من <code class=\"i\">Third</code>؟",
+   "he": ""
+  },
+  {
+   "id": "1565ce30ff",
+   "kind": "html",
+   "q": "",
+   "ar": "أ) <code class=\"i\">Third</code> ← <code class=\"i\">Second(5)</code> ← <code class=\"i\">First(10)</code>. في <code class=\"i\">Second</code> الاسم <code class=\"i\">x</code> هو البارامتر (5)، وفي <code class=\"i\">Third</code> هو الصفة الموروثة (10).",
+   "he": ""
+  },
+  {
+   "id": "05d34e3ba8",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) <code class=\"i\">First 2</code> ثم <code class=\"i\">Second 1</code>. ج) خطأ برمجيّ: لا توجد <code class=\"i\">Second()</code> بلا بارامترات.",
+   "he": ""
+  },
+  {
+   "id": "42b4ed69b3",
+   "kind": "html",
+   "q": "",
+   "ar": "صياغة جديدة على نمط أسئلة العمليات البنائية في نموذج 899271 (سؤال 11).",
+   "he": ""
+  },
+  {
+   "id": "c2a0d38195",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 3 <span class=\"tag\">المخطّط الهرميّ</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "d009890b75",
+   "kind": "html",
+   "q": "",
+   "ar": "في نظام مدرسة: <code class=\"i\">Person</code> (شخص) له اسم <code class=\"i\">name</code> ورقم هوية <code class=\"i\">id</code> (نصّان). <code class=\"i\">Student</code> (طالب) شخص له أيضًا علامة <code class=\"i\">grade</code> (عدد صحيح). <code class=\"i\">Teacher</code> (معلّم) شخص له أيضًا موضوع <code class=\"i\">subject</code> (نص). <code class=\"i\">School</code> (مدرسة) فيها مصفوفة أشخاص <code class=\"i\">arr</code> وعددهم <code class=\"i\">count</code>.",
+   "he": ""
+  },
+  {
+   "id": "9b012dbd42",
+   "kind": "html",
+   "q": "",
+   "ar": "1) ارسموا مخطّطًا هرميًّا (توريث بسهم، واحتواء بمعيّن). 2) اكتبوا رؤوس الفئات وصفاتها.",
+   "he": ""
+  },
+  {
+   "id": "eec382cda9",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 10 أ (قصة جديدة).",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "8891e0c43a",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">class Car : Vehicle</code>: الوارثة تأخذ كل صفات الأساس وعملياته (لا العمليات البنائية) وتضيف ما يميّزها.",
+   "he": ""
+  },
+  {
+   "id": "711007280e",
+   "kind": "html",
+   "q": "",
+   "ar": "«هو» ← توريث (سهم من الوارثة إلى الأساس). «يحتوي» ← احتواء: صفة مثل <code class=\"i\">Vehicle[] arr</code> (معيّن عند الفئة التي تحتوي).",
+   "he": ""
+  },
+  {
+   "id": "8b27962e94",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">protected</code>: متاحة للأساس وللوارثات، ومغلقة أمام <code class=\"i\">Main</code>. <code class=\"i\">private</code>: موجودة لكن غير متاحة بالاسم في الوارثة.",
+   "he": ""
+  },
+  {
+   "id": "f7c9e50138",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">: base(...)</code> تختار عملية الأساس، والأساس يعمل <b>أولًا</b>. بدونها ← <code class=\"i\">base()</code> (وخطأ برمجيّ إن لم توجد).",
+   "he": ""
+  },
+  {
+   "id": "c603432b93",
+   "kind": "html",
+   "q": "",
+   "ar": "في <code class=\"i\">A ← B ← C</code>: <code class=\"i\">new C()</code> يبني A ثم B ثم C.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "5ce8a991a1",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا <code class=\"i\">Bus : Vehicle</code> بصفة <code class=\"i\">passengers</code> (عدد صحيح)، وعملية بنائية <code class=\"i\">Bus(string plate, int passengers)</code> (للحافلة دائمًا 6 عجلات)، و <code class=\"i\">GetPassengers()</code>.",
+   "he": ""
+  },
+  {
+   "id": "3d36d425d3",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> توريث أم احتواء؟ <code class=\"i\">Teacher</code>/<code class=\"i\">Person</code>، <code class=\"i\">Library</code>/<code class=\"i\">Book</code>، <code class=\"i\">Square</code>/<code class=\"i\">Shape</code>، <code class=\"i\">Car</code>/<code class=\"i\">Engine</code>.",
+   "he": ""
+  },
+  {
+   "id": "4eaf73eb29",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> مع أسطر الطباعة في الشريحة 12، أضفنا إلى نهاية جسم <code class=\"i\">Truck</code> السطر <code class=\"i\">Console.WriteLine(\"Truck: \" + load);</code>. ماذا يطبع <code class=\"i\">new Truck(\"12-121-12\", 30)</code>؟",
+   "he": ""
+  },
+  {
+   "id": "36e2e9c0b0",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> لماذا لا تُترجَم <code class=\"i\">public Car(int seats) { this.seats = seats; }</code> إذا كانت لـ <code class=\"i\">Vehicle</code> العملية <code class=\"i\">Vehicle(string, int)</code> فقط؟ اقترحوا إصلاحين.",
+   "he": ""
+  },
+  {
+   "id": "dc93c11cbb",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> <code class=\"i\">Taxi : Car</code> بصفة <code class=\"i\">private int num</code> وعملية <code class=\"i\">Taxi(string plate, int seats, int num) : base(plate, seats)</code> تضع <code class=\"i\">num</code> ثم تطبع <code class=\"i\">\"Taxi: \" + num</code>. مع طباعة الشريحة 12: ماذا يطبع <code class=\"i\">new Taxi(\"10-200-30\", 3, 77)</code>؟",
+   "he": ""
+  },
+  {
+   "id": "d149f9a43c",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> مكتبة: <code class=\"i\">Item</code> (عنوان <code class=\"i\">title</code>، سنة <code class=\"i\">year</code>)، <code class=\"i\">Book</code> مادة لها عدد صفحات <code class=\"i\">pages</code>، <code class=\"i\">Dvd</code> مادة لها مدة بالدقائق <code class=\"i\">minutes</code>، و <code class=\"i\">Library</code> فيها مصفوفة مواد وعددها. ارسموا الهرمية، واكتبوا الرؤوس والصفات والعملية البنائية لـ <code class=\"i\">Book</code>.",
+   "he": ""
+  },
+  {
+   "id": "94da3f2e4f",
+   "kind": "html",
+   "q": "",
+   "ar": "حلول الواجب البيتي",
+   "he": ""
+  },
+  {
+   "id": "4b1292c8d7",
+   "kind": "html",
+   "q": "",
+   "ar": "حلول 1–3",
+   "he": ""
+  },
+  {
+   "id": "2ed7dfb9a8",
+   "kind": "html",
+   "q": "",
+   "ar": "(2) توريث، احتواء، توريث، احتواء.",
+   "he": ""
+  },
+  {
+   "id": "a8d5d2dad6",
+   "kind": "html",
+   "q": "",
+   "ar": "(3) الأساس أولًا ثم جسم <code class=\"i\">Truck</code>:",
+   "he": ""
+  },
+  {
+   "id": "f9b9b2f978",
+   "kind": "html",
+   "q": "",
+   "ar": "حلول 4–6",
+   "he": ""
+  },
+  {
+   "id": "3517efb960",
+   "kind": "html",
+   "q": "",
+   "ar": "(4) المترجم يضيف <code class=\"i\">: base()</code> ولا توجد <code class=\"i\">Vehicle()</code> ← خطأ برمجيّ. الإصلاح: <code class=\"i\">: base(\"none\", 4)</code>، أو إضافة <code class=\"i\">Vehicle()</code>.",
+   "he": ""
+  },
+  {
+   "id": "bc4d623b47",
+   "kind": "html",
+   "q": "",
+   "ar": "(5) <code class=\"i\">Vehicle</code> ثم <code class=\"i\">Car</code> ثم <code class=\"i\">Taxi</code>:",
+   "he": ""
+  }
+ ]
+}

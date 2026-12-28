@@ -1,0 +1,831 @@
+{
+ "page": "lessons/ds/d03-recursion-3.html",
+ "segments": [
+  {
+   "id": "bdcddf98b2",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء الذاتي (Recursion) III: المصفوفات، البحث الثنائي، والاستدعاء المتبادل",
+   "he": ""
+  },
+  {
+   "id": "d523b01fb0",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الاستدعاء الذاتي III: عمليات تراجعية على المصفوفات (مجموع، أكبر عنصر، بحث، تناظر، بحث ثنائي)، الاستدعاء المتبادل Foo وGoo، وعمليات فيها شروط وحلقات تكرار. (فيبوناتشي وأكرمان في الدرس D05.)",
+   "he": ""
+  },
+  {
+   "id": "9a6ce94f22",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء الذاتي (3)",
+   "he": ""
+  },
+  {
+   "id": "62e06667ed",
+   "kind": "html",
+   "q": "",
+   "ar": "المصفوفات، البحث الثنائي، والاستدعاء المتبادل <span class=\"en\">(Recursion)</span>",
+   "he": ""
+  },
+  {
+   "id": "7d8c424f1e",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271</span><span class=\"pill\">الدرس D03</span>",
+   "he": ""
+  },
+  {
+   "id": "8e49ad9162",
+   "kind": "html",
+   "q": "",
+   "ar": "مجموع مصفوفة بلا حلقة تكرار؟",
+   "he": ""
+  },
+  {
+   "id": "9c619b5603",
+   "kind": "html",
+   "q": "",
+   "ar": "في B15 جمعنا عناصر مصفوفة بحلقة <code class=\"i\">for</code>. تعلّمنا في D01 و D02 أن نختزل المسألة. كيف نختزل مصفوفة؟",
+   "he": ""
+  },
+  {
+   "id": "ee3225d04a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>مجموع المصفوفة = <b>العنصر الأول</b> + مجموع <b>بقية</b> العناصر. والبقية تبدأ من المؤشر التالي <code class=\"i\">i + 1</code>. فالمصفوفة نفسها لا تتغيّر، والذي يتحرّك هو المؤشر <code class=\"i\">i</code>.",
+   "he": ""
+  },
+  {
+   "id": "4bb071d35a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">وسنرى اليوم</b>تراجعًا على المصفوفات، والبحث الثنائي، وعمليتين تستدعي كل منهما الأخرى (<code class=\"i\">Foo</code> و <code class=\"i\">Goo</code>). وفي الدرس التالي (D05) نروي قصة فيبوناتشي وأكرمان.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "2cb833bc7e",
+   "kind": "html",
+   "q": "",
+   "ar": "كتابة وتتبّع عمليات تراجعية على مصفوفة بمؤشر <code class=\"i\">i</code>: المجموع، أكبر عنصر، البحث، العدّ، الفحص (مرتّبة؟)، والبحث الثنائي <span class=\"tag\">متقدّم</span>.",
+   "he": ""
+  },
+  {
+   "id": "b9053a922b",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع استدعاء <b>متبادل</b>: <code class=\"i\">Foo</code> تستدعي <code class=\"i\">Goo</code> و <code class=\"i\">Goo</code> تستدعي <code class=\"i\">Foo</code>.",
+   "he": ""
+  },
+  {
+   "id": "f957957a12",
+   "kind": "html",
+   "q": "",
+   "ar": "قراءة عمليات تراجعية فيها شروط وحلقات تكرار ومصفوفات وعمليات مساعِدة، وتحديد «ما هدفها؟».",
+   "he": ""
+  },
+  {
+   "id": "5beada46c3",
+   "kind": "html",
+   "q": "",
+   "ar": "التراجع على المصفوفات",
+   "he": ""
+  },
+  {
+   "id": "fc1f8a1edd",
+   "kind": "html",
+   "q": "",
+   "ar": "مجموع عناصر المصفوفة: <span class=\"en\">SumArr</span>",
+   "he": ""
+  },
+  {
+   "id": "ceb4c9afec",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "نمرّر المصفوفة a والمؤشر i (من أين نبدأ)|شرط التوقّف: تجاوزنا آخر عنصر (لا عناصر متبقية)، المجموع 0|العنصر الحالي + مجموع البقية|SumArr(a, 0) هو مجموع المصفوفة كلها",
+   "he": ""
+  },
+  {
+   "id": "7c6ab805b0",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية <code class=\"i\">Sum(a)</code> «غلاف» (wrapper): تخفي المؤشر وتبدأ من 0. وهي عملية مساعِدة وجب تنفيذها في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "34579ab044",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع <span class=\"en\">SumArr(a, 0)</span> على <span class=\"en\">{4, 9, 2, 7}</span>",
+   "he": ""
+  },
+  {
+   "id": "c84a75b10b",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء",
+   "he": ""
+  },
+  {
+   "id": "7a96dbc668",
+   "kind": "html",
+   "q": "",
+   "ar": "يعيد",
+   "he": ""
+  },
+  {
+   "id": "f7118a32b7",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">عودة: <span class=\"en\">(a, 3)</span></span>",
+   "he": ""
+  },
+  {
+   "id": "11a5c57370",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">عودة: <span class=\"en\">(a, 2)</span></span>",
+   "he": ""
+  },
+  {
+   "id": "a14bd18114",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">عودة: <span class=\"en\">(a, 1)</span></span>",
+   "he": ""
+  },
+  {
+   "id": "789c544f5b",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">عودة: <span class=\"en\">(a, 0)</span></span>",
+   "he": ""
+  },
+  {
+   "id": "315829853b",
+   "kind": "html",
+   "q": "",
+   "ar": "أكبر عنصر: <span class=\"en\">MaxItem</span>",
+   "he": ""
+  },
+  {
+   "id": "2b86cc0a46",
+   "kind": "html",
+   "q": "",
+   "ar": "آخر عنصر؟",
+   "he": ""
+  },
+  {
+   "id": "4ba974593d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">عودة</span>",
+   "he": ""
+  },
+  {
+   "id": "6416a67603",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">شرط توقّف مختلف</b>لا يصلح «0» (قد يكون الأكبر سالبًا)، فنتوقّف عند <b>آخر عنصر</b>. <code class=\"i\">MaxItem(a, 0) = 9</code> (جُرّبت).",
+   "he": ""
+  },
+  {
+   "id": "6860cfec8c",
+   "kind": "html",
+   "q": "",
+   "ar": "خطر: المصفوفة الفارغة",
+   "he": ""
+  },
+  {
+   "id": "3d0e913114",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا؟</b>شرط التوقّف <code class=\"i\">0 == e.Length - 1</code> خاطئ (-1)، فنتابع ونقرأ <code class=\"i\">a[0]</code> في مصفوفة بلا عناصر. لا يوجد «أكبر عنصر» لمصفوفة فارغة أصلًا، والامتحان يقول عادة «مصفوفة غير فارغة».",
+   "he": ""
+  },
+  {
+   "id": "27fad5dde1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قارنوا</b><code class=\"i\">SumArr</code> (شرط <code class=\"i\">i == a.Length</code>) تتحمّل الفارغة وتعيد 0. أمّا شروط «آخر عنصر» فتفترض عنصرًا واحدًا على الأقل.",
+   "he": ""
+  },
+  {
+   "id": "d94ab4605f",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث الخطّي التراجعي: <span class=\"en\">Contains</span> و <span class=\"en\">IndexOf</span>",
+   "he": ""
+  },
+  {
+   "id": "dfb4c4291b",
+   "kind": "html",
+   "q": "",
+   "ar": "الفعل",
+   "he": ""
+  },
+  {
+   "id": "70e9cf5786",
+   "kind": "html",
+   "q": "",
+   "ar": "== 2 ← يعيد 2",
+   "he": ""
+  },
+  {
+   "id": "d1c093075e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">جُرّبت</b><code class=\"i\">Contains(a, 2, 0) = True</code> و <code class=\"i\">Contains(a, 5, 0) = False</code> و <code class=\"i\">IndexOf(a, 2, 0) = 2</code> و <code class=\"i\">IndexOf(a, 5, 0) = -1</code> (لا يمكن أن يكون مؤشرًا).",
+   "he": ""
+  },
+  {
+   "id": "97b40dcfd2",
+   "kind": "html",
+   "q": "",
+   "ar": "العدّ وفحص الترتيب",
+   "he": ""
+  },
+  {
+   "id": "a83da80f7c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج (جُرّبت)</b><code class=\"i\">CountX({3,1,3,3,8}, 3, 0) = 3</code>. و <code class=\"i\">IsSorted</code>: <code class=\"i\">{1,3,3,8}</code> ← True، <code class=\"i\">{1,5,3,8}</code> ← False (عند <code class=\"i\">i = 1</code>)، و<code class=\"i\">{7}</code> والفارغة ← True.",
+   "he": ""
+  },
+  {
+   "id": "a990bf0bb6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لاحظوا</b>نقارن <code class=\"i\">a[i]</code> مع <code class=\"i\">a[i + 1]</code>، فنتوقّف عند <code class=\"i\">i &gt;= a.Length - 1</code>.",
+   "he": ""
+  },
+  {
+   "id": "255e3f6d1e",
+   "kind": "html",
+   "q": "",
+   "ar": "مؤشّران: هل النص «متناظر»؟",
+   "he": ""
+  },
+  {
+   "id": "dd17ce5ad2",
+   "kind": "html",
+   "q": "",
+   "ar": "متساويان ← (1, 2)",
+   "he": ""
+  },
+  {
+   "id": "249cac1f82",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">مختلفان ← <span class=\"en\">false</span></span>",
+   "he": ""
+  },
+  {
+   "id": "ac535b5e79",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج (جُرّبت)</b><code class=\"i\">IsPal(\"level\", 0, 4) = True</code> و <code class=\"i\">IsPal(\"noon\", 0, 3) = True</code> و <code class=\"i\">IsPal(\"abca\", 0, 3) = False</code>. نتحرّك من الطرفين نحو الوسط، والمسألة تصغر بعنصرين. شرط التوقّف: تلاقى المؤشران أو تجاوز أحدهما الآخر (<code class=\"i\">l &gt;= r</code>).",
+   "he": ""
+  },
+  {
+   "id": "d8bb4244c6",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث الثنائي <span class=\"tag\">متقدّم</span>",
+   "he": ""
+  },
+  {
+   "id": "f030159d61",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث الثنائي: نصف المسألة كل مرّة",
+   "he": ""
+  },
+  {
+   "id": "ea9dad3ece",
+   "kind": "html",
+   "q": "",
+   "ar": "في مصفوفة <b>مرتّبة</b>: نقارن مع العنصر الأوسط <code class=\"i\">a[mid]</code>: إن كان أصغر نبحث يمينًا، وإن كان أكبر نبحث يسارًا.",
+   "he": ""
+  },
+  {
+   "id": "97bc27996b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">استدعاء</b><code class=\"i\">BinSearch(a, x, 0, a.Length - 1)</code>. شرط التوقّف الأول: النطاق فارغ (<code class=\"i\">lo &gt; hi</code>) فالعنصر غير موجود. والمسألة تصغر إلى النصف في كل استدعاء ذاتي.",
+   "he": ""
+  },
+  {
+   "id": "f8e982d15d",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع البحث الثنائي",
+   "he": ""
+  },
+  {
+   "id": "5a06d1cc4a",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة 1",
+   "he": ""
+  },
+  {
+   "id": "e1ca6664eb",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة 2",
+   "he": ""
+  },
+  {
+   "id": "9fdb1107e0",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة 3",
+   "he": ""
+  },
+  {
+   "id": "8af1cfee0e",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاء 4",
+   "he": ""
+  },
+  {
+   "id": "a9f4a5e6d4",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة (جُرّبت)</b>مصفوفة من 9 عناصر: 3 مقارنات فقط للعدد 23 (الخطّي يحتاج 6)، والعدد 7 غير موجود بعد 3 مقارنات (ثم <code class=\"i\">lo &gt; hi</code>). في D04 سنربط هذا بالتعقيد.",
+   "he": ""
+  },
+  {
+   "id": "e2889c62a1",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء المتبادل",
+   "he": ""
+  },
+  {
+   "id": "562e7b1202",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">Foo</span> تستدعي <span class=\"en\">Goo</span> و <span class=\"en\">Goo</span> تستدعي <span class=\"en\">Foo</span>",
+   "he": ""
+  },
+  {
+   "id": "65e17bfee6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة</b>العدد زوجي إذا كان السابق له فرديًّا. <code class=\"i\">IsEven(3) = False</code> (جُرّبت: <code class=\"i\">IsEven(4) = True</code>).",
+   "he": ""
+  },
+  {
+   "id": "9df9609336",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع متبادل بقيم: <span class=\"en\">Foo(4)</span>",
+   "he": ""
+  },
+  {
+   "id": "769b96049b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة (جُرّبت)</b><code class=\"i\">Foo(4) = 8</code>. اكتبوا في كل صف اسم العملية الصحيحة: الخلط بين <code class=\"i\">Foo</code> و <code class=\"i\">Goo</code> خطأ شائع.",
+   "he": ""
+  },
+  {
+   "id": "9c84ce683f",
+   "kind": "html",
+   "q": "",
+   "ar": "تراجعية تستدعي عملية تراجعية أخرى <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "59bb3d5af8",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Hoo(n)</code> تجمع «مجموع أرقام» كل عدد من 1 إلى <code class=\"i\">n</code>، وتستعمل <code class=\"i\">SumDigits</code> من D02 (وهي بنفسها تراجعية):",
+   "he": ""
+  },
+  {
+   "id": "6f0b2fd1a7",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">الناتج</span>",
+   "he": ""
+  },
+  {
+   "id": "c7346db14c",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج (جُرّبت)</b><code class=\"i\">Hoo(12) = 51</code> و <code class=\"i\">Hoo(10) = 46</code> و <code class=\"i\">Hoo(3) = 6</code>. عند تتبّع <code class=\"i\">Hoo</code> نعامل <code class=\"i\">SumDigits(n)</code> كـ «صندوق أسود» (نثق بقيمته)، ولا نتتبّعه داخليًّا إلا إذا طُلب.",
+   "he": ""
+  },
+  {
+   "id": "47d3eda079",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة تكرار <b>داخل</b> عملية تراجعية <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "8069639ddd",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة تطبع",
+   "he": ""
+  },
+  {
+   "id": "bcead95315",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا</b>الحلقة تعمل <b>كاملةً</b> في كل استدعاء، ثم يحدث الاستدعاء الذاتي. مخرجات <code class=\"i\">Tri(3)</code> (جُرّبت): <b class=\"en\">*** / ** / *</b> في ثلاثة أسطر. لو وُضع الاستدعاء <b>قبل</b> الحلقة لانعكس الترتيب (D02).",
+   "he": ""
+  },
+  {
+   "id": "15b738b9a9",
+   "kind": "html",
+   "q": "",
+   "ar": "مصفوفة وشروط: <span class=\"en\">Sod</span>",
+   "he": ""
+  },
+  {
+   "id": "4bafa2ed6d",
+   "kind": "html",
+   "q": "",
+   "ar": "على {4, 9, 2, 7, 6}",
+   "he": ""
+  },
+  {
+   "id": "023cf5a2ca",
+   "kind": "html",
+   "q": "",
+   "ar": "4 زوجي",
+   "he": ""
+  },
+  {
+   "id": "612708fb87",
+   "kind": "html",
+   "q": "",
+   "ar": "9 فردي",
+   "he": ""
+  },
+  {
+   "id": "a30c6d71e1",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\"><span class=\"en\">Sod(a, 3)</span> (نقفز 2)</span>",
+   "he": ""
+  },
+  {
+   "id": "828eeba3ed",
+   "kind": "html",
+   "q": "",
+   "ar": "7 فردي",
+   "he": ""
+  },
+  {
+   "id": "1f402d323e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة (جُرّبت)</b><code class=\"i\">Sod({4,9,2,7,6}, 0) = 4 + 0 = 4</code>: العنصر 2 و 6 «قُفزَا». وعلى <code class=\"i\">{2,4,6}</code> تعيد 12، وعلى <code class=\"i\">{1,2,3,4}</code> تعيد 0. المؤشر لا يزيد دائمًا بـ 1!",
+   "he": ""
+  },
+  {
+   "id": "4d362a4fda",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة",
+   "he": ""
+  },
+  {
+   "id": "533bd4ad96",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>شرط توقّف في المصفوفة:</b> <code class=\"i\">i == a.Length - 1</code> للأكبر (ينبغي عنصر)، و <code class=\"i\">i == a.Length</code> للمجموع. والخلط يعطي <code class=\"i\">IndexOutOfRangeException</code> أو يُهمِل العنصر الأخير.",
+   "he": ""
+  },
+  {
+   "id": "915b124700",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>نسيان تحريك المؤشر:</b> <code class=\"i\">SumArr(a, i)</code> بدل <code class=\"i\">SumArr(a, i + 1)</code> ← لا ينتهي.",
+   "he": ""
+  },
+  {
+   "id": "6fe7820e68",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>البحث الثنائي على مصفوفة غير مرتّبة</b> يعطي جوابًا خاطئًا.",
+   "he": ""
+  },
+  {
+   "id": "e8a42a71be",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>التبادل:</b> نقص شرط التوقّف في إحدى العمليتين ← تناوب إلى الأبد (فيض الراصة).",
+   "he": ""
+  },
+  {
+   "id": "38d8091639",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>التتبّع:</b> الخلط بين <code class=\"i\">Foo</code> و <code class=\"i\">Goo</code>، أو نسيان كتابة الوسائط الجديدة في كل صفّ من جدول التتبّع.",
+   "he": ""
+  },
+  {
+   "id": "44ea50d872",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (1) <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "662b100f5b",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا تعيد <code class=\"i\">MaxItem(new int[]{ 5 }, 0)</code> (مصفوفة بعنصر واحد)؟",
+   "he": ""
+  },
+  {
+   "id": "562953d8ad",
+   "kind": "html",
+   "q": "",
+   "ar": "المؤشر <code class=\"i\">0</code> هو آخر عنصر (<code class=\"i\">0 == a.Length - 1</code>) فنعيد <code class=\"i\">a[0] = 5</code> دون أي استدعاء ذاتي.",
+   "he": ""
+  },
+  {
+   "id": "f0ef3fee85",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (2) <span class=\"tag\">إثراء</span> <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "9e0ff021e7",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا تعيد <code class=\"i\">IsSorted(new int[]{1, 5, 3, 8}, 0)</code> ؟ وعند أي <code class=\"i\">i</code> تتوقّف؟",
+   "he": ""
+  },
+  {
+   "id": "9220da670c",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">True عند i = 3</button><button class=\"opt\">False عند i = 0</button><button class=\"opt\">False عند i = 1</button>",
+   "he": ""
+  },
+  {
+   "id": "be0e49c298",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">i = 0</code>: 1 ≤ 5 فنتابع. <code class=\"i\">i = 1</code>: <code class=\"i\">5 &gt; 3</code> ← <b>false</b> فورًا.",
+   "he": ""
+  },
+  {
+   "id": "ece2c625a8",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 1 <span class=\"tag\">تتبّعوا على مصفوفة</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "ed0345e001",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) تتبّعوا <code class=\"i\">Mmm(a, 0)</code> حيث <code class=\"i\">a = {5, 8, 2, 9, 5, 7}</code>. (ب) ما هدف العملية؟ (ج) ماذا تعيد على <code class=\"i\">{3}</code>؟",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "d974357130",
+   "kind": "html",
+   "q": "",
+   "ar": "لا",
+   "he": ""
+  },
+  {
+   "id": "9f7adcb4d1",
+   "kind": "html",
+   "q": "",
+   "ar": "نعم",
+   "he": "כן"
+  },
+  {
+   "id": "fd2b38851a",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) 3 (العناصر 8 و 9 و 7). (ب) تعدّ العناصر الأكبر من <b>العنصر الأول</b>. (ج) <code class=\"i\">0</code> (جُرّبت).",
+   "he": ""
+  },
+  {
+   "id": "3161415229",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، 2024–2026، أسئلة تتبّع عملية تراجعية",
+   "he": ""
+  },
+  {
+   "id": "d2d993054e",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 2 <span class=\"tag\">اكتبوا عملية على مصفوفة</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "b54e4184db",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) اكتبوا عملية تراجعية <code class=\"i\">MinItem(int[] a, int i)</code> تعيد أصغر عنصر من المؤشر <code class=\"i\">i</code> حتى النهاية (مصفوفة غير فارغة، <code class=\"i\">i</code> صحيح). (ب) اكتبوا عملية <code class=\"i\">IsMinFirst(int[] a)</code> تعيد <code class=\"i\">true</code> إذا كان العنصر الأول هو الأصغر (استعملوا البند أ).",
+   "he": ""
+  },
+  {
+   "id": "d2263d8089",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 3 <span class=\"tag\">استدعاء متبادل</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "d74f02389d",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّعوا <code class=\"i\">Aaa(6)</code> واكتبوا قيمتها. ثم قيمة <code class=\"i\">Aaa(5)</code>.",
+   "he": ""
+  },
+  {
+   "id": "1b06c695c7",
+   "kind": "html",
+   "q": "",
+   "ar": "العودة: <code class=\"i\">Bbb(2) = 0</code> ← <code class=\"i\">Aaa(3) = 1</code> ← <code class=\"i\">Bbb(5) = 2</code> ← <code class=\"i\">Aaa(6) = 3</code>. وبالمثل <code class=\"i\">Aaa(5) = 7</code> (جُرّبت: 3 و 7).",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "954668d8c1",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المصفوفات:</b> نمرّر مؤشرًا <code class=\"i\">i</code> يتقدّم (أو يتراجع)، وشرط التوقّف: <code class=\"i\">i == a.Length</code> (مجموع، عدّ، بحث) أو آخر عنصر (أكبر/أصغر). وعملية «غلاف» تبدأ من 0.",
+   "he": ""
+  },
+  {
+   "id": "5ee57eaffa",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>مؤشّران</b> (<code class=\"i\">l</code> و <code class=\"i\">r</code>) للتناظر، و<b>البحث الثنائي</b> يُنصّف المجال (يحتاج مصفوفة مرتّبة).",
+   "he": ""
+  },
+  {
+   "id": "73139edcf2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>الاستدعاء المزدوج</b> (فيبوناتشي) و<b>أكرمان</b>: في الدرس التالي <b>D05</b>، مع القصة والشجرة والأعداد الهائلة.",
+   "he": ""
+  },
+  {
+   "id": "12136f6894",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المتبادل:</b> <code class=\"i\">Foo ↔ Goo</code>، لكل منهما شرط توقّف. نكتب اسم العملية الصحيحة في كل صفّ.",
+   "he": ""
+  },
+  {
+   "id": "83f805b26d",
+   "kind": "html",
+   "q": "",
+   "ar": "الامتحان: شروط ومصفوفات وعمليات مساعِدة وحلقات تكرار. تتبّعوا بجدول، ثم خمّنوا الهدف، ثم اختبروا حالة حدّية.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "682c4fa832",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا <code class=\"i\">CountEven(int[] a, int i)</code> تعيد كم عنصرًا زوجيًّا من <code class=\"i\">i</code> حتى النهاية.",
+   "he": ""
+  },
+  {
+   "id": "555afc677f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">PrintRev(int[] a, int i)</code> (<code class=\"i\">void</code>) تطبع العناصر بترتيب معكوس بلا حلقة تكرار. أين تضعون <code class=\"i\">Console.Write</code>؟",
+   "he": ""
+  },
+  {
+   "id": "e9209ba7f1",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا <code class=\"i\">LastIndexOf(int[] a, int x, int i)</code> تبدأ من <code class=\"i\">i = a.Length - 1</code> وتتراجع، وتعيد آخر مؤشر للعدد <code class=\"i\">x</code> أو <code class=\"i\">-1</code>.",
+   "he": ""
+  },
+  {
+   "id": "8eb46f6951",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> تتبّعوا <code class=\"i\">P(4)</code>: العملية <code class=\"i\">P(n)</code> تعيد 1 إذا <code class=\"i\">n &lt;= 0</code> وإلا <code class=\"i\">Q(n-1) + 2</code>، والعملية <code class=\"i\">Q(n)</code> تعيد 0 إذا <code class=\"i\">n &lt;= 0</code> وإلا <code class=\"i\">P(n-1) * 2</code>.",
+   "he": ""
+  },
+  {
+   "id": "1ef9a51c90",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> تتبّعوا <code class=\"i\">Foo(3)</code> من مثال <code class=\"i\">Foo</code> و <code class=\"i\">Goo</code> في الشريحة السابقة، واكتبوا جدول التتبّع كاملًا (ثم <code class=\"i\">Goo(3)</code>).",
+   "he": ""
+  },
+  {
+   "id": "a6d24f9b07",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> اكتبوا <code class=\"i\">IsPalArr(int[] a, int l, int r)</code> تعيد <code class=\"i\">true</code> إذا كانت المصفوفة تُقرأ نفسها معكوسةً.",
+   "he": ""
+  },
+  {
+   "id": "1fd52d581c",
+   "kind": "html",
+   "q": "",
+   "ar": "مستوى الصعوبة: <span class=\"lvl l1\">سهل</span> · <span class=\"lvl l2\">متوسط</span> · <span class=\"lvl l3\">صعب</span> · <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": "רמת קושי: <span class=\"lvl l1\">קל</span> · <span class=\"lvl l2\">בינוני</span> · <span class=\"lvl l3\">קשה</span> · <span class=\"lvl l4\">אתגר</span>"
+  },
+  {
+   "id": "4fa9e2dd24",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (1)",
+   "he": ""
+  },
+  {
+   "id": "571641e11b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نتائج (جُرّبت)</b><code class=\"i\">CountEven = 2</code> · <code class=\"i\">PrintRev</code> تطبع <b class=\"en\">7 2 9 4</b> · <code class=\"i\">LastIndexOf = 3</code> · <code class=\"i\">IsPalArr = True</code>.",
+   "he": ""
+  },
+  {
+   "id": "8f2efc684a",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (2)",
+   "he": ""
+  },
+  {
+   "id": "2ebb87e8af",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء (البند 4)",
+   "he": ""
+  },
+  {
+   "id": "cd26927581",
+   "kind": "html",
+   "q": "",
+   "ar": "<span dir=\"rtl\">العودة</span>",
+   "he": ""
+  },
+  {
+   "id": "5529e259cb",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستدعاء (البند 5)",
+   "he": ""
+  },
+  {
+   "id": "a15009eeac",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">تحقّق (جُرّبت)</b><code class=\"i\">P(4) = 10</code> و <code class=\"i\">Foo(3) = 7</code> و <code class=\"i\">Goo(3) = 4</code>.",
+   "he": ""
+  }
+ ]
+}

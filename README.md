@@ -21,6 +21,20 @@ After adding or renaming a lesson, update the lesson list:
 python tools\build_index.py
 ```
 
+## Hebrew version / language switch
+
+The site is Arabic by default; every page has a Hebrew twin under `site/he/` (same file names) and a language button
+(«עברית» / «العربية») — on the index pages, in the slide bottom bar and in the homework/mock toolbars. The choice is kept in
+`localStorage` (key `cs-lang`) and returning Hebrew readers are redirected from Arabic URLs; `?lang=he|ar` forces it.
+
+`site/he/` is **generated** (Arabic page + translation memory in `i18n/he/tm/`). Progress checklist: `i18n/he/PROGRESS.md`.
+How to translate / resume in a new session: `i18n/he/README.md`. Short version:
+
+```powershell
+python tools/he/hei18n.py status --next 8     # what is left (also rewrites PROGRESS.md)
+python tools/he/hei18n.py build --all         # regenerate every Hebrew page that is fully translated
+```
+
 ## Teaching modes (buttons in the bottom bar of every lesson)
 
 - **Solutions are hidden** behind a green «إظهار الحل» button (click to show, click again to hide).

@@ -1,0 +1,1083 @@
+{
+ "page": "lessons/ds/d20-reference-types.html",
+ "segments": [
+  {
+   "id": "68da952583",
+   "kind": "html",
+   "q": "",
+   "ar": "نوع التوجيه ونوع الكائن: التحويل بين الأنواع و is",
+   "he": ""
+  },
+  {
+   "id": "8196a17579",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "توجيه من نوع الفئة الأساس قد يشير إلى كائن من فئة وارثة: ماذا يُسمح باستدعائه، التحويل الضمني والصريح، الخطأ البرمجيّ مقابل InvalidCastException، العامل is، واستنتاج المخطّط الهرميّ من أسطر تُترجَم وتعمل.",
+   "he": ""
+  },
+  {
+   "id": "60996d1731",
+   "kind": "html",
+   "q": "",
+   "ar": "نوع التوجيه ونوع الكائن",
+   "he": ""
+  },
+  {
+   "id": "9b6ea6b235",
+   "kind": "html",
+   "q": "",
+   "ar": "التحويل بين الأنواع و <span class=\"en\">is</span>",
+   "he": ""
+  },
+  {
+   "id": "0d468416c4",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271 · الفصل الثاني</span><span class=\"pill\">الدرس D20</span>",
+   "he": ""
+  },
+  {
+   "id": "91e81f9e90",
+   "kind": "html",
+   "q": "",
+   "ar": "لغز: ماذا يطبع هذا البرنامج؟",
+   "he": ""
+  },
+  {
+   "id": "645fe749ae",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر 2: في D19 رأينا أن <code class=\"i\">Console.WriteLine(v)</code> يستدعي <code class=\"i\">ToString()</code> الخاصة بالكائن الحقيقي، أي <code class=\"i\">Car</code>.",
+   "he": ""
+  },
+  {
+   "id": "cad568ac5e",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر 3: المترجم يرفضه! <code class=\"i\">v</code> من نوع <code class=\"i\">Vehicle</code>، وليس في <code class=\"i\">Vehicle</code> عملية <code class=\"i\">GetSeats()</code>.",
+   "he": ""
+  },
+  {
+   "id": "363e17a73e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة</b>البرنامج <b>لا يُترجَم أصلًا</b>، فلا يُطبع شيء. إذا حذفنا السطر 3 يُطبع <code class=\"i\">C1 (4 wheels), 5 seats</code>. كيف يكون <code class=\"i\">v</code> «سيارة» و«ليس سيارة» معًا؟ هذا موضوع الدرس.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "28bf7d918a",
+   "kind": "html",
+   "q": "",
+   "ar": "التمييز بين <span class=\"term\">نوع التوجيه<span class=\"en\">reference type</span></span> و<span class=\"term\">نوع الكائن<span class=\"en\">object type</span></span>، ورسم صورة الذاكرة.",
+   "he": ""
+  },
+  {
+   "id": "99544eaf93",
+   "kind": "html",
+   "q": "",
+   "ar": "الحكم على كل سطر: هل يُترجَم؟ هل يعمل؟ ماذا يطبع أو أيّ استثناء يحدث؟",
+   "he": ""
+  },
+  {
+   "id": "88237ec81a",
+   "kind": "html",
+   "q": "",
+   "ar": "استعمال <code class=\"i\">is</code> مع التحويل الصريح لمعالجة مصفوفة <code class=\"i\">Vehicle[]</code> حسب نوع كل كائن.",
+   "he": ""
+  },
+  {
+   "id": "af7fe03e38",
+   "kind": "html",
+   "q": "",
+   "ar": "استنتاج <span class=\"term\">المخطّط الهرميّ<span class=\"en\">hierarchy diagram</span></span> الممكن من أسطر تُترجَم وتعمل (سؤال 11 ب).",
+   "he": ""
+  },
+  {
+   "id": "547af68235",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا هذا مهم؟</b>سؤال 11 ب (نحو 8 نقاط) مبنيّ على هذا الدرس، وسؤالا 10 و 12 يستعملانه أيضًا.",
+   "he": ""
+  },
+  {
+   "id": "0e87d427d1",
+   "kind": "html",
+   "q": "",
+   "ar": "تذكير: الفئات من D18 و D19",
+   "he": ""
+  },
+  {
+   "id": "bd3468986a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">وأيضًا</b><code class=\"i\">Truck : Vehicle</code> مثل <code class=\"i\">Car</code>: صفة <code class=\"i\">double load</code>، <code class=\"i\">base(plate, 6)</code>، <code class=\"i\">GetLoad()</code>، و <code class=\"i\">ToString()</code> تُرجِع <code class=\"i\">base.ToString() + \", load \" + load</code>، مثلًا <code class=\"i\">T1 (6 wheels), load 10</code>. والفئة <code class=\"i\">Garage</code> <b>تحتوي</b> <code class=\"i\">Vehicle[] arr</code> و <code class=\"i\">int count</code> (<span class=\"term\">الاحتواء<span class=\"en\">has-a</span></span>، لا توريث).",
+   "he": ""
+  },
+  {
+   "id": "9a0c5999f1",
+   "kind": "html",
+   "q": "",
+   "ar": "توجيه من نوع الأساس يشير إلى كائن وارث",
+   "he": ""
+  },
+  {
+   "id": "533ab9ac36",
+   "kind": "html",
+   "q": "",
+   "ar": "التوجيه",
+   "he": ""
+  },
+  {
+   "id": "5619cd3a18",
+   "kind": "html",
+   "q": "",
+   "ar": "نوع التوجيه",
+   "he": ""
+  },
+  {
+   "id": "cdfbdf8276",
+   "kind": "html",
+   "q": "",
+   "ar": "نوع الكائن",
+   "he": ""
+  },
+  {
+   "id": "efb98d1de6",
+   "kind": "html",
+   "q": "",
+   "ar": "كل سيارة هي مركبة (<span class=\"en\">is-a</span>)، لذلك الإسناد مسموح بلا كتابة شيء: هذا <span class=\"term\">تحويل إلى أعلى<span class=\"en\">upcasting</span></span>. السطر 2 لا يصنع كائنًا جديدًا: صُنع كائنان فقط، فقيمة <code class=\"i\">count</code> هي 2.",
+   "he": ""
+  },
+  {
+   "id": "1151511213",
+   "kind": "html",
+   "q": "",
+   "ar": "يسار: التوجيهات ونوعها · يمين: الكائنات ونوعها الحقيقي",
+   "he": ""
+  },
+  {
+   "id": "0764b09c01",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يمكن أن نستدعي عبر توجيه <span class=\"en\">Vehicle</span>؟",
+   "he": ""
+  },
+  {
+   "id": "16de8f7add",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "توجيه Vehicle إلى كائن Car|GetPlate موجودة في Vehicle: مسموح|ToString موجودة في Vehicle، والكائن Car فتعمل إعادة التعريف في Car|GetSeats غير موجودة في Vehicle: خطأ برمجيّ",
+   "he": ""
+  },
+  {
+   "id": "7e80f8486a",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا توجد في Vehicle عملية GetSeats",
+   "he": ""
+  },
+  {
+   "id": "b17c6146fd",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">المترجم (ترجمة)</b>ينظر إلى <b>نوع التوجيه</b> فقط: هل في <code class=\"i\">Vehicle</code> عملية بهذا الاسم؟",
+   "he": ""
+  },
+  {
+   "id": "f45b7d1a0b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">التشغيل</b>إذا كانت العملية <span class=\"term\">افتراضية<span class=\"en\">virtual</span></span> تعمل <span class=\"term\">إعادة التعريف<span class=\"en\">override</span></span> في <b>نوع الكائن</b> (كما في D19).",
+   "he": ""
+  },
+  {
+   "id": "a4a30df9d4",
+   "kind": "html",
+   "q": "",
+   "ar": "المخرجات أعلاه بعد حذف السطر 4 (وإلّا لا يُترجَم البرنامج كله).",
+   "he": ""
+  },
+  {
+   "id": "1ab43fbf9e",
+   "kind": "html",
+   "q": "",
+   "ar": "من <span class=\"en\">Vehicle</span> إلى <span class=\"en\">Car</span>: تحويل صريح",
+   "he": ""
+  },
+  {
+   "id": "3183f61d9b",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا يمكن تحويل Vehicle إلى Car ضمنيًّا (ينقص تحويل صريح)",
+   "he": ""
+  },
+  {
+   "id": "cd4b57cdef",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر 2: ليست كل مركبة سيارة، فالمترجم لا يقبل الإسناد وحده.",
+   "he": ""
+  },
+  {
+   "id": "924f69a200",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر 3: نكتب <span class=\"term\">تحويلًا صريحًا<span class=\"en\">casting</span></span> <code class=\"i\">(Car)v</code>: «أنا أعد أن الكائن سيارة». هذا <span class=\"term\">تحويل إلى أسفل<span class=\"en\">downcasting</span></span>.",
+   "he": ""
+  },
+  {
+   "id": "801fdb6d98",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر 5: الأقواس الخارجية ضرورية: أولًا نحوّل، ثم نستدعي.",
+   "he": ""
+  },
+  {
+   "id": "46ff248da8",
+   "kind": "html",
+   "q": "",
+   "ar": "المخرجات بعد حذف السطر 2.",
+   "he": ""
+  },
+  {
+   "id": "e94f9395a1",
+   "kind": "html",
+   "q": "",
+   "ar": "الوعد كاذب: <span class=\"en\">InvalidCastException</span>",
+   "he": ""
+  },
+  {
+   "id": "1a8ee5bc4d",
+   "kind": "html",
+   "q": "",
+   "ar": "استثناء وقت التشغيل: InvalidCastException (الكائن Truck وليس Car)",
+   "he": ""
+  },
+  {
+   "id": "223b9d0d12",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>وقت الترجمة:</b> <code class=\"i\">Car</code> ترث من <code class=\"i\">Vehicle</code>، فقد يكون في <code class=\"i\">v</code> سيارة: يُترجَم.",
+   "he": ""
+  },
+  {
+   "id": "6a2a931935",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>وقت التشغيل:</b> يُفحَص نوع الكائن: شاحنة وليست سيارة ← <span class=\"term\">استثناء<span class=\"en\">exception</span></span> ويتوقّف البرنامج. السطر 3 لا يُنفَّذ.",
+   "he": ""
+  },
+  {
+   "id": "c74d5e6dc4",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">وأيضًا</b><code class=\"i\">Vehicle v = new Vehicle(\"V1\", 2);</code> ثم <code class=\"i\">(Car)v</code> ← الاستثناء نفسه: مركبة عادية ليست سيارة.",
+   "he": ""
+  },
+  {
+   "id": "505cc222a1",
+   "kind": "html",
+   "q": "",
+   "ar": "فئتان بلا علاقة توريث: خطأ برمجيّ",
+   "he": ""
+  },
+  {
+   "id": "5438a2576e",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: لا يمكن تحويل Car إلى Truck",
+   "he": ""
+  },
+  {
+   "id": "47c5883095",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Car</code> و <code class=\"i\">Truck</code> «شقيقتان»: توجيه <code class=\"i\">Car</code> لا يمكن أبدًا أن يشير إلى شاحنة، فالمترجم يرفض. وكذلك <code class=\"i\">(Garage)c</code>.",
+   "he": ""
+  },
+  {
+   "id": "fb55661364",
+   "kind": "html",
+   "q": "",
+   "ar": "العلاقة بين النوعين",
+   "he": ""
+  },
+  {
+   "id": "f193d43f29",
+   "kind": "html",
+   "q": "",
+   "ar": "ترجمة",
+   "he": ""
+  },
+  {
+   "id": "08d376d165",
+   "kind": "html",
+   "q": "",
+   "ar": "تشغيل",
+   "he": ""
+  },
+  {
+   "id": "3c3c20213e",
+   "kind": "html",
+   "q": "",
+   "ar": "إلى أعلى (<code class=\"i\">Vehicle v = c;</code>)",
+   "he": ""
+  },
+  {
+   "id": "7ca6d6e47c",
+   "kind": "html",
+   "q": "",
+   "ar": "✓ بلا تحويل",
+   "he": ""
+  },
+  {
+   "id": "f780d906d1",
+   "kind": "html",
+   "q": "",
+   "ar": "✓ دائمًا",
+   "he": ""
+  },
+  {
+   "id": "54f771fa42",
+   "kind": "html",
+   "q": "",
+   "ar": "إلى أسفل بلا تحويل (<code class=\"i\">Car c = v;</code>)",
+   "he": ""
+  },
+  {
+   "id": "83abe36bf2",
+   "kind": "html",
+   "q": "",
+   "ar": "✗ خطأ برمجيّ",
+   "he": ""
+  },
+  {
+   "id": "0543c4e8e4",
+   "kind": "html",
+   "q": "",
+   "ar": "إلى أسفل مع تحويل (<code class=\"i\">(Car)v</code>)",
+   "he": ""
+  },
+  {
+   "id": "c0836f18b4",
+   "kind": "html",
+   "q": "",
+   "ar": "✓ إذا كان الكائن <code class=\"i\">Car</code> (أو يرث منها)، وإلّا <span class=\"en\">InvalidCastException</span>",
+   "he": ""
+  },
+  {
+   "id": "60dfce5edd",
+   "kind": "html",
+   "q": "",
+   "ar": "بلا علاقة توريث (<code class=\"i\">(Truck)c</code>)",
+   "he": ""
+  },
+  {
+   "id": "91c90ba848",
+   "kind": "html",
+   "q": "",
+   "ar": "يُترجَم؟ يعمل؟ ماذا يحدث؟",
+   "he": ""
+  },
+  {
+   "id": "688ae0f1c0",
+   "kind": "html",
+   "q": "",
+   "ar": "كل سطر يُفحَص وحده (كأن الأسطر الأخرى في الجدول غير موجودة). في الامتحان: «هل الكود سليم أم غير سليم؟ إذا لم يكن سليمًا، اشرحوا لماذا».",
+   "he": ""
+  },
+  {
+   "id": "a9f310148d",
+   "kind": "html",
+   "q": "",
+   "ar": "السطر",
+   "he": ""
+  },
+  {
+   "id": "58bda5f5fa",
+   "kind": "html",
+   "q": "",
+   "ar": "يُترجَم؟",
+   "he": ""
+  },
+  {
+   "id": "2f24981716",
+   "kind": "html",
+   "q": "",
+   "ar": "يعمل؟",
+   "he": ""
+  },
+  {
+   "id": "1063599136",
+   "kind": "html",
+   "q": "",
+   "ar": "المخرجات / السبب",
+   "he": ""
+  },
+  {
+   "id": "169b5a6196",
+   "kind": "html",
+   "q": "",
+   "ar": "إلى أعلى",
+   "he": ""
+  },
+  {
+   "id": "8db4c98227",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: ينقص تحويل صريح",
+   "he": ""
+  },
+  {
+   "id": "b7d9981859",
+   "kind": "html",
+   "q": "",
+   "ar": "الكائن <code class=\"i\">Car</code>",
+   "he": ""
+  },
+  {
+   "id": "5153ef0341",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">InvalidCastException</span> (الكائن <code class=\"i\">Truck</code>)",
+   "he": ""
+  },
+  {
+   "id": "4753258185",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: بلا علاقة توريث",
+   "he": ""
+  },
+  {
+   "id": "b29b36487b",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: ليست في <code class=\"i\">Vehicle</code>",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "3b6df25aa3",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يحدث في السطر الثاني؟",
+   "he": ""
+  },
+  {
+   "id": "5beaa16d3d",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">خطأ برمجيّ</button>\r\n    <button class=\"opt\">يعمل بنجاح، و <code class=\"i\">c</code> تشير إلى الكائن</button>\r\n    <button class=\"opt\"><span class=\"en\">InvalidCastException</span> عند التشغيل</button>",
+   "he": ""
+  },
+  {
+   "id": "3f23b9b16f",
+   "kind": "html",
+   "q": "",
+   "ar": "يُترجَم لأن <code class=\"i\">Car</code> ترث من <code class=\"i\">Vehicle</code>. لكن نوع الكائن <code class=\"i\">Vehicle</code> وليس <code class=\"i\">Car</code>، فيُرمى الاستثناء عند التشغيل.",
+   "he": ""
+  },
+  {
+   "id": "725054838b",
+   "kind": "html",
+   "q": "",
+   "ar": "العامل <span class=\"en\">is</span>: ما هو الكائن فعلًا؟",
+   "he": ""
+  },
+  {
+   "id": "2063da960a",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الكائن Car: صحيح|Car ترث من Vehicle: صحيح أيضًا|الكائن Truck وليس Car: خطأ|null ليس كائنًا: خطأ دائمًا",
+   "he": ""
+  },
+  {
+   "id": "c6ccf2661a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b><code class=\"i\">x is T</code> صحيح إذا كان <b>نوع الكائن</b> هو <code class=\"i\">T</code> أو يرث من <code class=\"i\">T</code>. ولـ <code class=\"i\">null</code> دائمًا <code class=\"i\">False</code>.",
+   "he": ""
+  },
+  {
+   "id": "f23125d9d9",
+   "kind": "html",
+   "q": "",
+   "ar": "الفحص وقت <b>التشغيل</b> وعلى الكائن، لا على نوع التوجيه: <code class=\"i\">v1</code> و <code class=\"i\">v2</code> كلاهما <code class=\"i\">Vehicle</code> لكن الجواب مختلف.",
+   "he": ""
+  },
+  {
+   "id": "7146078560",
+   "kind": "html",
+   "q": "",
+   "ar": "نمط «افحص ثم حوِّل»: <span class=\"en\">is</span> + تحويل صريح",
+   "he": ""
+  },
+  {
+   "id": "c06d7bc0e3",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "نفحص أولًا: هل الكائن سيارة؟|الآن التحويل آمن: لن يُرمى استثناء|عبر c نصل إلى GetSeats|ليس سيارة: نستعمل ما في Vehicle فقط",
+   "he": ""
+  },
+  {
+   "id": "7aae4ac383",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">احفظوا النمط</b>كلما احتجنا عملية موجودة في الفئة الوارثة فقط: <code class=\"i\">is</code> ثم <code class=\"i\">(Car)</code>. هكذا يُكتب الحل في سؤال 10.",
+   "he": ""
+  },
+  {
+   "id": "c48735fd72",
+   "kind": "html",
+   "q": "",
+   "ar": "مصفوفة <span class=\"en\">Vehicle[]</span> فيها كائنات مختلفة",
+   "he": ""
+  },
+  {
+   "id": "d57f8efdbf",
+   "kind": "html",
+   "q": "",
+   "ar": "في المرآب <code class=\"i\">count = 4</code>: سيارة (5 مقاعد)، شاحنة، سيارة (4 مقاعد)، مركبة عادية.",
+   "he": ""
+  },
+  {
+   "id": "511385d8aa",
+   "kind": "html",
+   "q": "",
+   "ar": "تُرجِع 9",
+   "he": ""
+  },
+  {
+   "id": "2b0abdd83c",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 1 <span class=\"tag\">is + تحويل</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "99e2060ffc",
+   "kind": "html",
+   "q": "",
+   "ar": "في الفئة <code class=\"i\">Garage</code> الصفتان <code class=\"i\">Vehicle[] arr</code> و <code class=\"i\">int count</code>.",
+   "he": ""
+  },
+  {
+   "id": "c58ff8e46e",
+   "kind": "html",
+   "q": "",
+   "ar": "أ) اكتبوا العملية <code class=\"i\">double MaxLoad()</code> التي تُرجِع أكبر حمولة بين الشاحنات في المرآب، أو 0 إن لم تكن فيه شاحنة (الحمولة موجبة دائمًا).",
+   "he": ""
+  },
+  {
+   "id": "da10c3889d",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) ماذا تُرجِع العملية للمرآب في الشريحة السابقة؟",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "fe3e882005",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) فيه شاحنة واحدة <code class=\"i\">T1</code> حمولتها 10 ← تُرجِع <b class=\"en\">10</b>.",
+   "he": ""
+  },
+  {
+   "id": "1ec5eafe47",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 10 (عملية في فئة حاوية تمسح مصفوفة توجيهات من نوع الأساس).",
+   "he": ""
+  },
+  {
+   "id": "6b6c4c16ec",
+   "kind": "html",
+   "q": "",
+   "ar": "استنتاج الهرمية من أسطر قانونية: الطريقة",
+   "he": ""
+  },
+  {
+   "id": "6c9c8a5022",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">X x = new Y();</code> يُترجَم ← <code class=\"i\">Y</code> ترث من <code class=\"i\">X</code> (مباشرة أو غير مباشرة). نكتب: <code class=\"i\">Y ⊂ X</code>.",
+   "he": ""
+  },
+  {
+   "id": "b065f74d73",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">X x = (X)r;</code> <b>يعمل</b> بنجاح ← <b>الكائن</b> الذي في <code class=\"i\">r</code> من نوع <code class=\"i\">X</code> أو يرث منها. نبحث أين صُنع ذلك الكائن (<code class=\"i\">new ...</code>)، لا عن نوع <code class=\"i\">r</code>.",
+   "he": ""
+  },
+  {
+   "id": "eecfec178d",
+   "kind": "html",
+   "q": "",
+   "ar": "في <span class=\"en\">C#</span> لكل فئة <b>فئة أساس مباشرة واحدة</b> فقط: يخرج من كل مربّع سهم واحد على الأكثر (السهم من الوارثة إلى الأساس).",
+   "he": ""
+  },
+  {
+   "id": "38a8668398",
+   "kind": "html",
+   "q": "",
+   "ar": "لكل مخطّط: نمرّ على كل علاقة <code class=\"i\">Y ⊂ X</code> ونصعد بالأسهم من <code class=\"i\">Y</code>. هل نصل إلى <code class=\"i\">X</code>؟ علاقة واحدة تفشل ← <b>غير ممكن</b>، ونذكر السطر الذي يفشل.",
+   "he": ""
+  },
+  {
+   "id": "298d0ce3ba",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">مثال</b><code class=\"i\">C c1 = new B();</code> ← <code class=\"i\">B ⊂ C</code>، أي <code class=\"i\">B</code> تحت <code class=\"i\">C</code> في المخطّط (ليس العكس!).",
+   "he": ""
+  },
+  {
+   "id": "a050caedcc",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال محلول: أيّ المخطّطات ممكن؟",
+   "he": ""
+  },
+  {
+   "id": "cba6cb4c03",
+   "kind": "html",
+   "q": "",
+   "ar": "العلاقات: <code class=\"i\">B ⊂ A</code>، <code class=\"i\">C ⊂ B</code>، <code class=\"i\">D ⊂ A</code>.",
+   "he": ""
+  },
+  {
+   "id": "f5315920ff",
+   "kind": "html",
+   "q": "",
+   "ar": "ممكن: كل العلاقات تتحقّق.",
+   "he": ""
+  },
+  {
+   "id": "e5baf7b5dc",
+   "kind": "html",
+   "q": "",
+   "ar": "غير ممكن: من <code class=\"i\">C</code> نصل إلى <code class=\"i\">A</code> فقط، لا إلى <code class=\"i\">B</code> (السطر 2).",
+   "he": ""
+  },
+  {
+   "id": "9dbce5e1de",
+   "kind": "html",
+   "q": "",
+   "ar": "غير ممكن: <code class=\"i\">B</code> فوق <code class=\"i\">A</code>، والمطلوب العكس (السطر 1).",
+   "he": ""
+  },
+  {
+   "id": "f94b3fa208",
+   "kind": "html",
+   "q": "",
+   "ar": "ممكن: <code class=\"i\">D</code> تصل إلى <code class=\"i\">A</code> عبر <code class=\"i\">C</code> و <code class=\"i\">B</code>.",
+   "he": ""
+  },
+  {
+   "id": "474cc5dc8d",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال محلول (تكملة): أضفنا تحويلًا يعمل",
+   "he": ""
+  },
+  {
+   "id": "32ebb8e734",
+   "kind": "html",
+   "q": "",
+   "ar": "يُترجَم: <code class=\"i\">B</code> ترث من <code class=\"i\">A</code> (نوع <code class=\"i\">a2</code>).",
+   "he": ""
+  },
+  {
+   "id": "2e8e0f2f0f",
+   "kind": "html",
+   "q": "",
+   "ar": "يعمل: إذن <b>الكائن</b> في <code class=\"i\">a2</code> هو <code class=\"i\">B</code> أو يرث منها. وقد صُنع بـ <code class=\"i\">new D()</code> ← علاقة جديدة: <code class=\"i\">D ⊂ B</code>.",
+   "he": ""
+  },
+  {
+   "id": "c9b7fc7340",
+   "kind": "html",
+   "q": "",
+   "ar": "مخطّط (1): من <code class=\"i\">D</code> نصل إلى <code class=\"i\">A</code> فقط ← <b>أصبح غير ممكن</b>.",
+   "he": ""
+  },
+  {
+   "id": "ddfdb68a08",
+   "kind": "html",
+   "q": "",
+   "ar": "مخطّط (4): <code class=\"i\">D</code> ← <code class=\"i\">C</code> ← <code class=\"i\">B</code> ✓ ← <b>بقي ممكنًا</b>. إذن الجواب يتغيّر.",
+   "he": ""
+  },
+  {
+   "id": "95b7622663",
+   "kind": "html",
+   "q": "",
+   "ar": "لو رمى السطر 4 استثناءً لاستنتجنا العكس: <code class=\"i\">D</code> <b>لا</b> ترث من <code class=\"i\">B</code>.",
+   "he": ""
+  },
+  {
+   "id": "81881c89db",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 2 <span class=\"tag\">استنتاج الهرمية</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "ffbe884fd7",
+   "kind": "html",
+   "q": "",
+   "ar": "الأسطر التالية في <code class=\"i\">Main</code> تُترجَم وتعمل. أ) لكل مخطّط: هل هو ممكن؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "3a3d7bc947",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) أُضيف في النهاية سطر يعمل أيضًا:",
+   "he": ""
+  },
+  {
+   "id": "13ece6ef89",
+   "kind": "html",
+   "q": "",
+   "ar": "هل يتغيّر جوابكم في (أ)؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "35ea1c95ae",
+   "kind": "html",
+   "q": "",
+   "ar": "العلاقات: <code class=\"i\">A ⊂ C</code>، <code class=\"i\">D ⊂ B</code>، <code class=\"i\">B ⊂ C</code>. (1) ممكن. (2) ممكن (<code class=\"i\">A</code> تصل إلى <code class=\"i\">C</code> عبر <code class=\"i\">B</code>). (3) غير ممكن: <code class=\"i\">D</code> لا تصل إلى <code class=\"i\">B</code> (السطر 2). (4) غير ممكن: <code class=\"i\">B</code> فوق <code class=\"i\">C</code> والمطلوب <code class=\"i\">B ⊂ C</code> (السطر 3).",
+   "he": ""
+  },
+  {
+   "id": "394f18388a",
+   "kind": "html",
+   "q": "",
+   "ar": "ب) نعم. الكائن في <code class=\"i\">c1</code> صُنع بـ <code class=\"i\">new A()</code>، والتحويل نجح ← <code class=\"i\">A ⊂ B</code>. في (1) تصل <code class=\"i\">A</code> إلى <code class=\"i\">C</code> فقط ← أصبح غير ممكن. يبقى (2) وحده ممكنًا.",
+   "he": ""
+  },
+  {
+   "id": "fe405b354b",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2026، سؤال 11 ب.",
+   "he": ""
+  },
+  {
+   "id": "36838d1b70",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان 3 <span class=\"tag\">ارسموا المخطّط</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "3c48fac7b4",
+   "kind": "html",
+   "q": "",
+   "ar": "في البرنامج أربع فئات فقط <code class=\"i\">A, B, C, D</code>. الأسطر التالية تُترجَم وتعمل:",
+   "he": ""
+  },
+  {
+   "id": "c822a88844",
+   "kind": "html",
+   "q": "",
+   "ar": "ارسموا <b>كل</b> مخطّطات الهرمية الممكنة، وعلّلوا لماذا لا يوجد غيرها.",
+   "he": ""
+  },
+  {
+   "id": "6225aa8ddf",
+   "kind": "html",
+   "q": "",
+   "ar": "العلاقات: <code class=\"i\">C ⊂ A</code>، <code class=\"i\">D ⊂ A</code>، <code class=\"i\">D ⊂ C</code>، ومن السطر 4 (الكائن في <code class=\"i\">a1</code> هو <code class=\"i\">C</code>): <code class=\"i\">C ⊂ B</code>. للفئة <code class=\"i\">C</code> أساس مباشر واحد، فـ <code class=\"i\">A</code> و <code class=\"i\">B</code> على خط واحد فوقها، و <code class=\"i\">D</code> تحت <code class=\"i\">C</code>. مخطّطان فقط:",
+   "he": ""
+  },
+  {
+   "id": "86dc77c64b",
+   "kind": "html",
+   "q": "",
+   "ar": "في المخطّط الثاني <code class=\"i\">(B)a1</code> تحويل إلى أعلى: يُترجَم ويعمل دائمًا.",
+   "he": ""
+  },
+  {
+   "id": "951f30cac5",
+   "kind": "html",
+   "q": "",
+   "ar": "إعادة تعريف <span class=\"en\">Equals(object)</span> <span class=\"tag\">متقدّم</span>",
+   "he": ""
+  },
+  {
+   "id": "26db04d237",
+   "kind": "html",
+   "q": "",
+   "ar": "البارامتر من نوع <code class=\"i\">object</code>: قد يصل أيّ كائن، لذلك نفحص بـ <code class=\"i\">is</code> قبل التحويل. صيغة مختصرة (ظهرت في امتحان 2025):",
+   "he": ""
+  },
+  {
+   "id": "b8346e824a",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Equals</code> تقارن اللوحة، و <code class=\"i\">==</code> تقارن التوجيهين (كائنان مختلفان). النصّ <code class=\"i\">\"C1\"</code> ليس <code class=\"i\">Vehicle</code>. و <code class=\"i\">&amp;&amp;</code> لا تُنفّذ التحويل إذا كان الفحص <code class=\"i\">false</code>.",
+   "he": ""
+  },
+  {
+   "id": "4d362a4fda",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة",
+   "he": ""
+  },
+  {
+   "id": "92d2bb5c8a",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطأ",
+   "he": ""
+  },
+  {
+   "id": "535c7491c8",
+   "kind": "html",
+   "q": "",
+   "ar": "الصحيح",
+   "he": ""
+  },
+  {
+   "id": "d8ccf12d7b",
+   "kind": "html",
+   "q": "",
+   "ar": "«<code class=\"i\">v</code> من نوع <code class=\"i\">Vehicle</code>، إذن الكائن <code class=\"i\">Vehicle</code>»",
+   "he": ""
+  },
+  {
+   "id": "b59f9723e6",
+   "kind": "html",
+   "q": "",
+   "ar": "الكائن يبقى <code class=\"i\">Car</code>: إعادة التعريف في <code class=\"i\">Car</code> هي التي تعمل.",
+   "he": ""
+  },
+  {
+   "id": "3a526bd5f6",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">v.GetSeats()</code> عبر توجيه <code class=\"i\">Vehicle</code>",
+   "he": ""
+  },
+  {
+   "id": "14089c6751",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: نكتب <code class=\"i\">((Car)v).GetSeats()</code> بعد فحص <code class=\"i\">is</code>.",
+   "he": ""
+  },
+  {
+   "id": "efc1fd638a",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ: يلزم <code class=\"i\">(Car)v</code>.",
+   "he": ""
+  },
+  {
+   "id": "2f8da9b0d7",
+   "kind": "html",
+   "q": "",
+   "ar": "«التحويل الصريح يُترجَم، إذن يعمل»",
+   "he": ""
+  },
+  {
+   "id": "404835ecb0",
+   "kind": "html",
+   "q": "",
+   "ar": "قد يُرمى <span class=\"en\">InvalidCastException</span> عند التشغيل إذا لم يكن الكائن من النوع.",
+   "he": ""
+  },
+  {
+   "id": "44c258ff0a",
+   "kind": "html",
+   "q": "",
+   "ar": "تحويل بين فئتين شقيقتين <code class=\"i\">(Truck)c</code>",
+   "he": ""
+  },
+  {
+   "id": "2599fc5b4e",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ برمجيّ، وليس استثناءً.",
+   "he": ""
+  },
+  {
+   "id": "3f68fc25b6",
+   "kind": "html",
+   "q": "",
+   "ar": "في الاستنتاج: النظر إلى نوع التوجيه في <code class=\"i\">(B)a2</code>",
+   "he": ""
+  },
+  {
+   "id": "20872525e0",
+   "kind": "html",
+   "q": "",
+   "ar": "ننظر إلى <b>الكائن</b> في <code class=\"i\">a2</code> (أين صُنع؟). ونقرأ <code class=\"i\">C c = new B();</code> كـ <code class=\"i\">B ⊂ C</code>.",
+   "he": ""
+  },
+  {
+   "id": "f15921103b",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "5d927c2e19",
+   "kind": "html",
+   "q": "",
+   "ar": "أيّ سطر يسبّب <b>خطأ برمجيّ</b>؟",
+   "he": ""
+  },
+  {
+   "id": "4017ca8d26",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">GetSeats</code> ليست في <code class=\"i\">Vehicle</code> (نوع التوجيه). الباقي يُترجَم: التحويل إلى <code class=\"i\">Car</code> مسموح، و <code class=\"i\">v is Truck</code> يُترجَم ويُعطي <code class=\"i\">False</code>.",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "409720e069",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Vehicle v = new Car(...)</code>: نوع التوجيه <code class=\"i\">Vehicle</code>، نوع الكائن <code class=\"i\">Car</code>.",
+   "he": ""
+  },
+  {
+   "id": "79d57fbf71",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>المترجم</b> ينظر إلى نوع التوجيه (ماذا يُسمح باستدعائه). <b>التشغيل</b> ينظر إلى نوع الكائن (أيّ <code class=\"i\">override</code> يعمل، هل ينجح التحويل).",
+   "he": ""
+  },
+  {
+   "id": "6f02bccdb7",
+   "kind": "html",
+   "q": "",
+   "ar": "إلى أعلى: ضمنيًا. إلى أسفل: <code class=\"i\">(Car)v</code>، وقد يرمي <span class=\"en\">InvalidCastException</span>. بلا علاقة توريث: خطأ برمجيّ.",
+   "he": ""
+  },
+  {
+   "id": "f9a98fd8e1",
+   "kind": "html",
+   "q": "",
+   "ar": "نمط «افحص ثم حوِّل»: <code class=\"i\">if (v is Car) { Car c = (Car)v; ... }</code>",
+   "he": ""
+  },
+  {
+   "id": "47e5a89ce2",
+   "kind": "html",
+   "q": "",
+   "ar": "الاستنتاج: <code class=\"i\">X x = new Y()</code> ← <code class=\"i\">Y ⊂ X</code>؛ تحويل ناجح يخبرنا عن الكائن؛ سهم واحد يخرج من كل فئة.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "92d847d583",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> معطى <code class=\"i\">Vehicle v = new Truck(\"T2\", 8); Car c = new Car(\"C5\", 2);</code>. لكل سطر: يُترجَم؟ يعمل؟ ماذا يطبع؟ (أ) <code class=\"i\">Truck t = v;</code> (ب) <code class=\"i\">Truck t = (Truck)v;</code> (ج) <code class=\"i\">Car c2 = (Car)v;</code> (د) <code class=\"i\">Vehicle w = c;</code> (هـ) <code class=\"i\">Console.WriteLine(v);</code>",
+   "he": ""
+  },
+  {
+   "id": "b3991d3bed",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> اكتبوا في <code class=\"i\">Garage</code> العملية <code class=\"i\">int CountCars()</code>.",
+   "he": ""
+  },
+  {
+   "id": "0bc9c69d83",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا في <code class=\"i\">Garage</code> العملية <code class=\"i\">Car BiggestCar()</code> التي تُرجِع السيارة ذات أكبر عدد مقاعد، أو <code class=\"i\">null</code> إن لم تكن سيارة.",
+   "he": ""
+  },
+  {
+   "id": "b0d411cd3f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> في المخطّط <code class=\"i\">B</code> و <code class=\"i\">C</code> ترثان من <code class=\"i\">A</code>. معطى <code class=\"i\">A a2 = new C();</code>. هل <code class=\"i\">B b = (B)a2;</code> يُترجَم؟ هل يعمل؟",
+   "he": ""
+  },
+  {
+   "id": "33b288d067",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l4\">تحدٍّ</span> ★ الأسطر <code class=\"i\">B b1 = new A(); C c1 = new B(); D d1 = new A();</code> تُترجَم (أربع فئات فقط). كم مخطّطًا ممكنًا يوجد؟ ارسموها.",
+   "he": ""
+  },
+  {
+   "id": "951d74a816",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> أعيدوا تعريف <code class=\"i\">Equals(object other)</code> في <code class=\"i\">Car</code>: سيارتان متساويتان إذا تساوت اللوحة وعدد المقاعد.",
+   "he": ""
+  },
+  {
+   "id": "94da3f2e4f",
+   "kind": "html",
+   "q": "",
+   "ar": "حلول الواجب البيتي",
+   "he": ""
+  },
+  {
+   "id": "75f77310a8",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلول",
+   "he": ""
+  },
+  {
+   "id": "07de07ed14",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>(1)</b> (أ) خطأ برمجيّ: ينقص تحويل صريح. (ب) ✓ ✓. (ج) يُترجَم، ثم <span class=\"en\">InvalidCastException</span>. (د) ✓ ✓. (هـ) يطبع <code class=\"i\">T2 (6 wheels), load 8</code>.\r\n    <b>(2)</b> مثل <code class=\"i\">TotalSeats</code> مع <code class=\"i\">n++</code> بدل الجمع (للمرآب في الدرس: 2).\r\n    <b>(4)</b> يُترجَم (<code class=\"i\">B</code> ترث من <code class=\"i\">A</code>)، لكن الكائن <code class=\"i\">C</code> ← <span class=\"en\">InvalidCastException</span>.\r\n    <b>(5)</b> <code class=\"i\">A ⊂ B</code>، <code class=\"i\">B ⊂ C</code>، <code class=\"i\">A ⊂ D</code>: فوق <code class=\"i\">A</code> خطّ واحد فيه <code class=\"i\">B, C, D</code> و <code class=\"i\">B</code> تحت <code class=\"i\">C</code> ← ثلاثة: <code class=\"i\">A→B→C→D</code>، <code class=\"i\">A→B→D→C</code>، <code class=\"i\">A→D→B→C</code>.",
+   "he": ""
+  }
+ ]
+}

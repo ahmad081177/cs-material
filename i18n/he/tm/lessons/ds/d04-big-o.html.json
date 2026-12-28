@@ -1,0 +1,1265 @@
+{
+ "page": "lessons/ds/d04-big-o.html",
+ "segments": [
+  {
+   "id": "62a7524dea",
+   "kind": "html",
+   "q": "",
+   "ar": "مقدّمة في الكفاءة: تعقيدات زمن التشغيل (Big-O)",
+   "he": ""
+  },
+  {
+   "id": "e5af6f5978",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "كيف نقيس سرعة الخوارزمية دون ساعة؟ عدّ الخطوات، الرتب O(1) و O(log n) و O(n) و O(n²)، أفضل وأسوأ حالة، التعقيد في الحلقات المتداخلة والاستدعاء الذاتي، وأسئلة «ما تعقيدات زمن التشغيل للعملية؟» في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "828ef9f252",
+   "kind": "html",
+   "q": "",
+   "ar": "مقدّمة في الكفاءة",
+   "he": ""
+  },
+  {
+   "id": "0e10acc49d",
+   "kind": "html",
+   "q": "",
+   "ar": "تعقيدات زمن التشغيل <span class=\"en\">Big-O</span>",
+   "he": ""
+  },
+  {
+   "id": "056ead2699",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271</span><span class=\"pill\">الدرس D04</span>",
+   "he": ""
+  },
+  {
+   "id": "f8adf21386",
+   "kind": "html",
+   "q": "",
+   "ar": "دليل هاتف فيه مليون اسم",
+   "he": ""
+  },
+  {
+   "id": "b84fee6a9f",
+   "kind": "html",
+   "q": "",
+   "ar": "تريدون العثور على اسم «سلمى». عندكم طريقتان:",
+   "he": ""
+  },
+  {
+   "id": "6e9e79a632",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الطريقة 1: من أوّل صفحة</b>نفحص الأسماء واحدًا بعد الآخر حتى نجد سلمى. في الأسوأ: <b>1,000,000</b> فحص.",
+   "he": ""
+  },
+  {
+   "id": "8282ec7c25",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الطريقة 2: نفتح في الوسط</b>الأسماء مرتّبة، فنُهمل نصف الدليل بعد كل فحص. في الأسوأ: <b>20</b> فحصًا فقط!",
+   "he": ""
+  },
+  {
+   "id": "ccd3141dc2",
+   "kind": "html",
+   "q": "",
+   "ar": "كلتا الطريقتين تعطيان الجواب الصحيح. الفرق في <b>الكفاءة</b>. في هذا الدرس نتعلّم كيف نقيسها ونتكلّم عنها بلغة دقيقة.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "c59138d426",
+   "kind": "html",
+   "q": "",
+   "ar": "شرح لماذا نقيس الكفاءة بعدد الخطوات بدل الثواني، وما معنى حجم المُدخَل <code class=\"i\">n</code>.",
+   "he": ""
+  },
+  {
+   "id": "8bca637a9a",
+   "kind": "html",
+   "q": "",
+   "ar": "عدّ مرّات تنفيذ جسم حلقة تكرار (بسيطة، متداخلة، تقسم على 2) وتحويلها إلى رتبة نمو.",
+   "he": ""
+  },
+  {
+   "id": "2e188f7e69",
+   "kind": "html",
+   "q": "",
+   "ar": "التمييز بين <code class=\"i\">O(1)</code> و <code class=\"i\">O(log n)</code> و <code class=\"i\">O(n)</code> و <code class=\"i\">O(n²)</code>.",
+   "he": ""
+  },
+  {
+   "id": "b785e0c9ba",
+   "kind": "html",
+   "q": "",
+   "ar": "التمييز بين أفضل حالة وأسوأ حالة (البحث الخطّي والبحث الثنائي).",
+   "he": ""
+  },
+  {
+   "id": "39d1ecf1dd",
+   "kind": "html",
+   "q": "",
+   "ar": "الإجابة عن سؤال «ما تعقيدات زمن التشغيل للعملية؟ علّلوا» كما يُطرح في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "0053aa31d3",
+   "kind": "html",
+   "q": "",
+   "ar": "كيف نقيس الكفاءة؟",
+   "he": ""
+  },
+  {
+   "id": "91c0d935b3",
+   "kind": "html",
+   "q": "",
+   "ar": "لماذا لا نقيس بالثواني؟ <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "75877e48e3",
+   "kind": "html",
+   "q": "",
+   "ar": "الحاسوب القديم أبطأ من الجديد، والبرنامج نفسه يعطي زمنًا مختلفًا على كل جهاز.",
+   "he": ""
+  },
+  {
+   "id": "074fd4b993",
+   "kind": "html",
+   "q": "",
+   "ar": "الزمن يتغيّر مع ما يعمله الجهاز في اللحظة نفسها.",
+   "he": ""
+  },
+  {
+   "id": "4027359b14",
+   "kind": "html",
+   "q": "",
+   "ar": "نريد مقياسًا <b>لا يتعلّق بالجهاز</b>، بل بالخوارزمية نفسها.",
+   "he": ""
+  },
+  {
+   "id": "addd74f724",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>نعدّ <b>عدد الخطوات الأساسية</b> (عملية حسابية، مقارنة، إسناد، قراءة خانة) كدالّة في <b>حجم المُدخَل</b> <code class=\"i\">n</code>: عدد حدود المصفوفة، أو عدد حدود الراصة، أو قيمة العدد.",
+   "he": ""
+  },
+  {
+   "id": "3f85abd892",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">اصطلاح</b>سنسمّي «<b>تعقيدات زمن التشغيل</b>» (كما في الامتحان) (<span class=\"en\">Time Complexity</span>) كيف <b>يكبر</b> عدد الخطوات حين يكبر <code class=\"i\">n</code>.",
+   "he": ""
+  },
+  {
+   "id": "826da41e10",
+   "kind": "html",
+   "q": "",
+   "ar": "أبسط مثال: كم مرّة يُنفَّذ جسم الحلقة؟",
+   "he": ""
+  },
+  {
+   "id": "7ec0bd265b",
+   "kind": "html",
+   "q": "",
+   "ar": "للمُدخَل <code class=\"i\">n = 4</code> يُنفَّذ الجسم <b>4</b> مرّات. وعمومًا <b><code class=\"i\">n</code> مرّة</b>. عدد الخطوات يتناسب مع <code class=\"i\">n</code>.",
+   "he": ""
+  },
+  {
+   "id": "ccd30e0f3f",
+   "kind": "html",
+   "q": "",
+   "ar": "نشغّل ونعدّ: العدد ينمو مع <span class=\"en\">n</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "7613ba9a0d",
+   "kind": "html",
+   "q": "",
+   "ar": "شغّلنا <code class=\"i\">Count(n)</code> بعدّة قيم، وهذه عدد مرّات تنفيذ الجسم:",
+   "he": ""
+  },
+  {
+   "id": "215e39b42f",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد المرّات",
+   "he": ""
+  },
+  {
+   "id": "8f0d079ba3",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الملاحظة</b>إذا ضاعفنا <code class=\"i\">n</code> تضاعف العدد. هذا النمو <b>الخطّي</b> نكتبه <code class=\"i\">O(n)</code> ونقرأ «رتبة <code class=\"i\">n</code>».",
+   "he": ""
+  },
+  {
+   "id": "bac68273b9",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لا يهمّنا العدد الدقيق</b>يهمّنا <b>شكل النمو</b>: ماذا يحدث للعدد حين يكبر <code class=\"i\">n</code> كثيرًا.",
+   "he": ""
+  },
+  {
+   "id": "73c2741c06",
+   "kind": "html",
+   "q": "",
+   "ar": "نهمل الثوابت والحدود الصغيرة",
+   "he": ""
+  },
+  {
+   "id": "4a113442e3",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>العدد هو <code class=\"i\">3n + 5</code>. حين يكبر <code class=\"i\">n</code> يصبح <code class=\"i\">5</code> بلا قيمة، و <code class=\"i\">3</code> مجرّد معامل. النمو ما زال خطّيًا: <b><code class=\"i\">O(n)</code></b>.",
+   "he": ""
+  },
+  {
+   "id": "cc4df276ef",
+   "kind": "html",
+   "q": "",
+   "ar": "قواعد التبسيط (<span class=\"en\">Big-O</span>)",
+   "he": ""
+  },
+  {
+   "id": "681ba063bd",
+   "kind": "html",
+   "q": "",
+   "ar": "العدد الدقيق للخطوات",
+   "he": ""
+  },
+  {
+   "id": "76a5dbad6f",
+   "kind": "html",
+   "q": "",
+   "ar": "الرتبة",
+   "he": ""
+  },
+  {
+   "id": "6a607d02e9",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا فعلنا؟",
+   "he": ""
+  },
+  {
+   "id": "262cd9333f",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد ثابت لا يتعلّق بـ <code class=\"i\">n</code>",
+   "he": ""
+  },
+  {
+   "id": "b7734ca7aa",
+   "kind": "html",
+   "q": "",
+   "ar": "حذفنا الثابت <code class=\"i\">5</code> والمعامل <code class=\"i\">3</code>",
+   "he": ""
+  },
+  {
+   "id": "01b59d450a",
+   "kind": "html",
+   "q": "",
+   "ar": "أبقينا الحدّ <b>الأكبر نموًّا</b> فقط",
+   "he": ""
+  },
+  {
+   "id": "81bb2fec49",
+   "kind": "html",
+   "q": "",
+   "ar": "الحدّ الأكبر <code class=\"i\">n²/2</code> ثم حذف <code class=\"i\">1/2</code>",
+   "he": ""
+  },
+  {
+   "id": "77bf14433e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">باختصار</b>نكتب رتبة النمو بأبسط صورة: بلا معاملات، وبالحدّ الأقوى فقط.",
+   "he": ""
+  },
+  {
+   "id": "b6400b737e",
+   "kind": "html",
+   "q": "",
+   "ar": "الرتب الشائعة",
+   "he": ""
+  },
+  {
+   "id": "8b2d5751ea",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">O(1)</span>: عدد ثابت من الخطوات",
+   "he": ""
+  },
+  {
+   "id": "50bd7925e8",
+   "kind": "html",
+   "q": "",
+   "ar": "مهما كبرت المصفوفة (10 أو مليون حدّ) عدد الخطوات <b>نفسه</b>.",
+   "he": ""
+  },
+  {
+   "id": "26c3178d91",
+   "kind": "html",
+   "q": "",
+   "ar": "قراءة <code class=\"i\">a[i]</code> وكتابتها: <code class=\"i\">O(1)</code>.",
+   "he": ""
+  },
+  {
+   "id": "524c4a967c",
+   "kind": "html",
+   "q": "",
+   "ar": "أعمال الراصة والدور <code class=\"i\">Push, Pop, Top, Insert, Remove, Head, IsEmpty</code>: <code class=\"i\">O(1)</code> (في الدرسين القادمين).",
+   "he": ""
+  },
+  {
+   "id": "d024df2ff0",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">O(n)</span>: مرور واحد على المُدخَل",
+   "he": ""
+  },
+  {
+   "id": "de90a917b4",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة تدور <code class=\"i\">n - 1</code> مرّة، وفي كل دورة عدد ثابت من الخطوات.",
+   "he": ""
+  },
+  {
+   "id": "056958a332",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">النتيجة</b>الزمن <code class=\"i\">(n-1)·c</code> ← <b><code class=\"i\">O(n)</code></b>. أيّ حلقة <code class=\"i\">for</code> تمرّ على كل حدود المصفوفة مرّة واحدة وتعمل <code class=\"i\">O(1)</code> في الدورة هي <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "6b8f0603b4",
+   "kind": "html",
+   "q": "",
+   "ar": "قفزات ثابتة: ما زالت <span class=\"en\">O(n)</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "bda7ce18f7",
+   "kind": "html",
+   "q": "",
+   "ar": "مرّات التنفيذ",
+   "he": ""
+  },
+  {
+   "id": "63903480ae",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا</b>العدد <code class=\"i\">n/2</code> نصف الحجم، لكنه ما زال <b>يتناسب مع <code class=\"i\">n</code></b> فالرتبة <code class=\"i\">O(n)</code>. الخطوة <code class=\"i\">i += 2</code> أو <code class=\"i\">i += 5</code> لا تغيّر الرتبة. (الفرق يظهر عند <code class=\"i\">i *= 2</code>، بعد قليل.)",
+   "he": ""
+  },
+  {
+   "id": "16b1bcfffc",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقتان متتاليتان: نجمع",
+   "he": ""
+  },
+  {
+   "id": "9bf72877a5",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>الحلقات <b>المتتالية</b> تُجمَع: <code class=\"i\">n + n = 2n</code> ← <code class=\"i\">O(n)</code>. وإذا كانت إحداهما <code class=\"i\">n</code> والثانية <code class=\"i\">n²</code> فالمجموع <code class=\"i\">n + n²</code> (نتائج التشغيل: 20 لـ <code class=\"i\">n=4</code>، و 1,001,000 لـ <code class=\"i\">n=1000</code>) ← <code class=\"i\">O(n²)</code> لأن الأقوى يطغى.",
+   "he": ""
+  },
+  {
+   "id": "82d9bdaf51",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"en\">O(n²)</span>: حلقة داخل حلقة",
+   "he": ""
+  },
+  {
+   "id": "40ee77d315",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "الحلقة الخارجية: n دورة|الداخلية: n دورة لكل دورة خارجية|الجسم ينفَّذ مرّات كثيرة|المجموع: n · n",
+   "he": ""
+  },
+  {
+   "id": "2e4a54db2c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">n = 3</code> ← الأزواج <code class=\"i\">(i,j)</code> المُنفَّذة (من تشغيل فعليّ)، وآخر سطر عدد الأزواج:",
+   "he": ""
+  },
+  {
+   "id": "5971f20e3e",
+   "kind": "html",
+   "q": "",
+   "ar": "الخطوات",
+   "he": ""
+  },
+  {
+   "id": "3ccd63c42d",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة داخلية تعتمد على الخارجية",
+   "he": ""
+  },
+  {
+   "id": "5d0bb70c70",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا؟</b>الداخلية تدور <code class=\"i\">0, 1, 2, …, n-1</code> مرّة، والمجموع <code class=\"i\">n(n-1)/2</code> (ولاحظوا أن 4950 = 100·99/2). نحذف <code class=\"i\">1/2</code> فالرتبة <b><code class=\"i\">O(n²)</code></b>، أي أن نصف المربّع ما زال تربيعيًّا.",
+   "he": ""
+  },
+  {
+   "id": "84e4f7f818",
+   "kind": "html",
+   "q": "",
+   "ar": "القسمة على 2: اللوغاريتم",
+   "he": ""
+  },
+  {
+   "id": "c9bcad2efd",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة تقسم على 2 في كل دورة",
+   "he": ""
+  },
+  {
+   "id": "cbc4e57688",
+   "kind": "html",
+   "q": "",
+   "ar": "n (بعد القسمة)",
+   "he": ""
+  },
+  {
+   "id": "6426a8057f",
+   "kind": "html",
+   "q": "",
+   "ar": "16 (قبل)",
+   "he": ""
+  },
+  {
+   "id": "fdd3a2de9e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الفكرة</b>في كل دورة يصغر <code class=\"i\">n</code> إلى النصف، فنحتاج عددًا قليلًا جدًّا من الدورات: <code class=\"i\">Half(16) = 4</code> لأن <code class=\"i\">2⁴ = 16</code>.",
+   "he": ""
+  },
+  {
+   "id": "e1df2c9b55",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد الدورات ينمو ببطء شديد <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "827e703f8a",
+   "kind": "html",
+   "q": "",
+   "ar": "القسمة على 2: <code class=\"i\">while (n &gt; 1) n /= 2</code>",
+   "he": ""
+  },
+  {
+   "id": "0ec7c2fca3",
+   "kind": "html",
+   "q": "",
+   "ar": "الضرب في 2: <code class=\"i\">for (i = 1; i &lt; n; i *= 2)</code>",
+   "he": ""
+  },
+  {
+   "id": "933ae1a436",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\"><code class=\"i\">O(log n)</code></b>عدد الدورات تقريبًا <code class=\"i\">log₂ n</code>: كم مرّة نقسم <code class=\"i\">n</code> على 2 حتى نصل إلى 1. تضاعف <code class=\"i\">n</code> يضيف دورة <b>واحدة</b> فقط!",
+   "he": ""
+  },
+  {
+   "id": "80eef42877",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الحلقة التي تضرب أو تقسم</b>(<code class=\"i\">i *= 2</code> أو <code class=\"i\">n /= 2</code> أو <code class=\"i\">n /= 10</code>) هي <code class=\"i\">O(log n)</code>، وليست <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "31f011a6ee",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث الثنائي: نصف المجال في كل خطوة <span class=\"tag\">متقدّم</span>",
+   "he": ""
+  },
+  {
+   "id": "bacc07fef2",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث عن <code class=\"i\">x = 61</code>: المجال انحصر من 8 حدود إلى 4 ثم 2 ثم 1: أربع فحوص.",
+   "he": ""
+  },
+  {
+   "id": "d40e0862af",
+   "kind": "html",
+   "q": "",
+   "ar": "أسوأ حالة: خطّي مقابل ثنائي <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "f54ab28363",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد الفحوص في <b>أسوأ</b> حالة (القيمة غير موجودة)، من تشغيل فعليّ على مصفوفات مرتّبة:",
+   "he": ""
+  },
+  {
+   "id": "1b942c25f6",
+   "kind": "html",
+   "q": "",
+   "ar": "بحث خطّي <code class=\"i\">O(n)</code>",
+   "he": ""
+  },
+  {
+   "id": "9737cea517",
+   "kind": "html",
+   "q": "",
+   "ar": "بحث ثنائي <code class=\"i\">O(log n)</code>",
+   "he": ""
+  },
+  {
+   "id": "124d938f82",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">عودة إلى دليل الهاتف</b>مليون اسم: 20 فحصًا بدل مليون. لكن البحث الثنائي يشترط أن تكون المصفوفة <b>مرتّبة</b>.",
+   "he": ""
+  },
+  {
+   "id": "20c2056ac5",
+   "kind": "html",
+   "q": "",
+   "ar": "أفضل حالة وأسوأ حالة ومتوسّط",
+   "he": ""
+  },
+  {
+   "id": "7c613e33d5",
+   "kind": "html",
+   "q": "",
+   "ar": "نفس العملية قد تأخذ زمنًا مختلفًا حسب <b>المُدخَل</b> وليس حسب حجمه فقط. البحث الخطّي عن <code class=\"i\">x</code> في <code class=\"i\">{3, 8, 15, 16, 23, 42, 50, 61}</code> (<code class=\"i\">n = 8</code>):",
+   "he": ""
+  },
+  {
+   "id": "da930f25c2",
+   "kind": "html",
+   "q": "",
+   "ar": "الحالة",
+   "he": ""
+  },
+  {
+   "id": "7c80831322",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد الفحوص",
+   "he": ""
+  },
+  {
+   "id": "876ab946bb",
+   "kind": "html",
+   "q": "",
+   "ar": "أفضل حالة: في الخانة الأولى",
+   "he": ""
+  },
+  {
+   "id": "e2751be025",
+   "kind": "html",
+   "q": "",
+   "ar": "حالة عادية: في المنتصف تقريبًا",
+   "he": ""
+  },
+  {
+   "id": "eab7cdee8d",
+   "kind": "html",
+   "q": "",
+   "ar": "أسوأ حالة: في الخانة الأخيرة",
+   "he": ""
+  },
+  {
+   "id": "fd48fc2b26",
+   "kind": "html",
+   "q": "",
+   "ar": "أسوأ حالة: غير موجودة",
+   "he": ""
+  },
+  {
+   "id": "6bc1f20614",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">في الامتحان</b>إذا لم يُحدَّد غير ذلك، «تعقيدات زمن التشغيل» تعني تعقيد <b>أسوأ حالة</b>. اذكروا ذلك في التعليل.",
+   "he": ""
+  },
+  {
+   "id": "604ab096de",
+   "kind": "html",
+   "q": "",
+   "ar": "التعقيد مع الاستدعاء الذاتي",
+   "he": ""
+  },
+  {
+   "id": "88c7ff71cb",
+   "kind": "html",
+   "q": "",
+   "ar": "عملية تراجعية خطّية: <span class=\"en\">Fact</span>",
+   "he": ""
+  },
+  {
+   "id": "4ca9605345",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد الاستدعاءات",
+   "he": ""
+  },
+  {
+   "id": "432345b7d8",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الطريقة</b>(عدد الاستدعاءات) × (عمل كل استدعاء). هنا <code class=\"i\">n</code> استدعاء، وكل استدعاء <code class=\"i\">O(1)</code> ← <b><code class=\"i\">O(n)</code></b>. (راجعوا D01–D02.)",
+   "he": ""
+  },
+  {
+   "id": "a54badc0cb",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاءان في كل مرّة: <span class=\"en\">Fib</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "5073b0524a",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">نمو انفجاري</b>زيادة <code class=\"i\">n</code> من 20 إلى 30 ضربت العدد بنحو 123 (من 21,891 إلى 2,692,537). هذا نمو <b>أُسّي</b> (exponential)، أسوأ بكثير من <code class=\"i\">O(n²)</code>. في الامتحان يكفي أن تعرفوا أنه «بطيء جدًّا» وأن السبب تكرار حساب نفس القيم.",
+   "he": ""
+  },
+  {
+   "id": "fe65b93c5b",
+   "kind": "html",
+   "q": "",
+   "ar": "تعقيد العمليات التراجعية في الدروس السابقة <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "e08ea7d745",
+   "kind": "html",
+   "q": "",
+   "ar": "القاعدة: <b>عدد الاستدعاءات × عمل كل استدعاء</b>. (الأعداد من تشغيل فعليّ.)",
+   "he": ""
+  },
+  {
+   "id": "270bd4491e",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية",
+   "he": ""
+  },
+  {
+   "id": "519def5e39",
+   "kind": "html",
+   "q": "",
+   "ar": "عمل الاستدعاء",
+   "he": ""
+  },
+  {
+   "id": "5c22a8e9a7",
+   "kind": "html",
+   "q": "",
+   "ar": "التعقيد",
+   "he": ""
+  },
+  {
+   "id": "ef0f63edc1",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Sum(n)</code>، <code class=\"i\">Fact(n)</code>، <code class=\"i\">SumArr</code>",
+   "he": ""
+  },
+  {
+   "id": "c186377f0e",
+   "kind": "html",
+   "q": "",
+   "ar": "نحو <code class=\"i\">n</code> (<code class=\"i\">n</code> أو <code class=\"i\">n + 1</code> حسب شرط التوقّف: <code class=\"i\">Fact(5)</code> بشرط <code class=\"i\">n &lt;= 1</code> ← 5)",
+   "he": ""
+  },
+  {
+   "id": "de23caac3e",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">6</code> عند <code class=\"i\">n = 30</code>",
+   "he": ""
+  },
+  {
+   "id": "0cd7ad1b77",
+   "kind": "html",
+   "q": "",
+   "ar": "عدد أرقام <code class=\"i\">n</code>",
+   "he": ""
+  },
+  {
+   "id": "96004e47a0",
+   "kind": "html",
+   "q": "",
+   "ar": "20 على الأكثر لمليون حدّ",
+   "he": ""
+  },
+  {
+   "id": "ee697c2a7d",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Tri(n)</code> (حلقة داخلها)",
+   "he": ""
+  },
+  {
+   "id": "2ee37090e9",
+   "kind": "html",
+   "q": "",
+   "ar": "حتى <code class=\"i\">O(n)</code>",
+   "he": ""
+  },
+  {
+   "id": "d78a381dcd",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Fib(n)</code>، <code class=\"i\">What(n)</code>",
+   "he": ""
+  },
+  {
+   "id": "8ac540daeb",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">2<sup>n+1</sup> - 1</code> (للعملية What)",
+   "he": ""
+  },
+  {
+   "id": "77b2231417",
+   "kind": "html",
+   "q": "",
+   "ar": "أُسّي",
+   "he": ""
+  },
+  {
+   "id": "4b5db8c1a8",
+   "kind": "html",
+   "q": "",
+   "ar": "تراجعية تستدعي عملية مساعدة: كم الكلفة؟ <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "ce157d0e1e",
+   "kind": "html",
+   "q": "",
+   "ar": "استدعاءات <span class=\"en\">Total</span>",
+   "he": ""
+  },
+  {
+   "id": "5622d3eb85",
+   "kind": "html",
+   "q": "",
+   "ar": "خطوات حلقة <span class=\"en\">Count</span>",
+   "he": ""
+  },
+  {
+   "id": "af09635769",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"small\"><b>لا نقول «كل استدعاء <code class=\"i\" dir=\"ltr\">O(1)</code>»:</b> الاستدعاء رقم <code class=\"i\" dir=\"ltr\">k</code> يستدعي <code class=\"i\" dir=\"ltr\">Count(k)</code> التي تكلّف <code class=\"i\" dir=\"ltr\">k</code> خطوة. المجموع <code class=\"i\" dir=\"ltr\">n + (n-1) + ... + 1</code> ← <b><code class=\"i\" dir=\"ltr\">O(n²)</code></b>. لو كانت المساعدة <code class=\"i\" dir=\"ltr\">O(1)</code> لبقيت <code class=\"i\" dir=\"ltr\">O(n)</code>. (الجدول من تشغيل فعليّ.)</span>",
+   "he": ""
+  },
+  {
+   "id": "18c5521097",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان: التراجعية مع المساعِدة <span class=\"tag\">إثراء</span> <span class=\"tag\">تعقيد</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "8bc974eb2f",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\" dir=\"ltr\">Loop(n)</code> حلقة تنفّذ <code class=\"i\" dir=\"ltr\">n</code> خطوة، و<code class=\"i\" dir=\"ltr\">Const(n)</code> تنفّذ 3 خطوات دائمًا. ما تعقيد كل عملية بدلالة <code class=\"i\" dir=\"ltr\">n</code>؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "db16cb607b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>F3:</b> <code class=\"i\" dir=\"ltr\">k + 1</code> استدعاءً ثم <code class=\"i\" dir=\"ltr\">Loop(k)</code> <b>مرّة واحدة</b> في النهاية: <code class=\"i\" dir=\"ltr\">k + k</code> ← <code class=\"i\" dir=\"ltr\">O(n)</code>. (من التشغيل: <code class=\"i\" dir=\"ltr\">k = 64</code> ← 65 استدعاءً و64 خطوة.)",
+   "he": ""
+  },
+  {
+   "id": "eac03b9358",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>F4:</b> الاستدعاءات تنصّف <code class=\"i\" dir=\"ltr\">n</code> لكن كل منها يُجري <code class=\"i\" dir=\"ltr\">Loop(n)</code>: الخطوات <code class=\"i\" dir=\"ltr\">n + n/2 + n/4 + ...</code> مجموعها أقلّ من <code class=\"i\" dir=\"ltr\">2n</code> إذن <code class=\"i\" dir=\"ltr\">O(n)</code>، وليس <code class=\"i\" dir=\"ltr\">O(n log n)</code>. من التشغيل: <code class=\"i\" dir=\"ltr\">n = 1000</code> ← 1993 خطوة.",
+   "he": ""
+  },
+  {
+   "id": "d909449761",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>F6:</b> عدد الاستدعاءات <code class=\"i\" dir=\"ltr\">log n</code> (10 عند <code class=\"i\" dir=\"ltr\">n = 1000</code>) وكل منها <code class=\"i\" dir=\"ltr\">O(1)</code> (27 خطوة) ← <code class=\"i\" dir=\"ltr\">O(log n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "f3b842fee9",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2024، سؤال 3 (<span class=\"en\">What / Guess</span>): تعقيد عملية تراجعية تستدعي عملية أخرى.",
+   "he": ""
+  },
+  {
+   "id": "3c716d741e",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا يحدث عندما <span class=\"en\">n</span> يكبر؟ <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "ef92960c02",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الترتيب من الأسرع إلى الأبطأ</b><span class=\"ltr\"><code class=\"i\">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code></span>",
+   "he": ""
+  },
+  {
+   "id": "4eb11d292e",
+   "kind": "html",
+   "q": "",
+   "ar": "بحاسوب ينفّذ مليار خطوة في الثانية: <code class=\"i\">O(n²)</code> مع مليون حدّ تحتاج نحو 17 دقيقة، و <code class=\"i\">O(n)</code> تحتاج جزءًا من ألف من الثانية.",
+   "he": ""
+  },
+  {
+   "id": "72c91fa0f5",
+   "kind": "html",
+   "q": "",
+   "ar": "وصفة: كيف أجد التعقيد؟",
+   "he": ""
+  },
+  {
+   "id": "862be9b410",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>حدّدوا <code class=\"i\">n</code></b>: ما حجم المُدخَل؟ (طول المصفوفة، قيمة عدد، عدد حدود الراصة).",
+   "he": ""
+  },
+  {
+   "id": "f0481b4669",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>عدّوا</b> كم مرّة يُنفَّذ الجزء المتكرّر الأعمق (جسم الحلقة الداخلية).",
+   "he": ""
+  },
+  {
+   "id": "54b34ade4f",
+   "kind": "html",
+   "q": "",
+   "ar": "متداخلة ← <b>نضرب</b>. متتالية ← <b>نجمع</b>. نقسم/نضرب بثابت في كل دورة ← <code class=\"i\">log n</code>.",
+   "he": ""
+  },
+  {
+   "id": "a1075c0665",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>بسّطوا</b>: احذفوا الثوابت والمعاملات وأبقوا الحدّ الأقوى.",
+   "he": ""
+  },
+  {
+   "id": "a2a3bda917",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>علّلوا بجملة</b>: «الحلقة تدور <code class=\"i\">n</code> مرّة وفي كل دورة <code class=\"i\">O(1)</code> لذلك <code class=\"i\">O(n)</code>».",
+   "he": ""
+  },
+  {
+   "id": "4c69a98ed5",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">للراصة والدور</b>الحجم <code class=\"i\">n</code> هو عدد الحدود، وكل <code class=\"i\">Push, Pop, Insert, Remove</code> هي <code class=\"i\">O(1)</code>. فحلقة تدوّر الدور (تُخرج الرأس وتُدخله من جديد) تتكرّر عددًا من المرّات، وسنحسب تعقيدها كما في سؤال الامتحان في الدرس <span class=\"en\">D07</span>.",
+   "he": ""
+  },
+  {
+   "id": "d231b85baa",
+   "kind": "html",
+   "q": "",
+   "ar": "أخطاء شائعة في التعقيد <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "e28aaeee13",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">1. «حلقتان = O(n²)»</b>فقط إذا كانتا <b>متداخلتين</b>. المتتاليتان <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "74ca1125d0",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">2. «<code class=\"i\">i += 2</code> تعطي <code class=\"i\">O(n/2)</code>»</b>لا نكتب <code class=\"i\">O(n/2)</code>؛ الرتبة <code class=\"i\">O(n)</code>. و«حلقة ضرب/قسمة = <code class=\"i\">O(n)</code>» خطأ أيضًا: هي <code class=\"i\">O(log n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "3383be4d9b",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">3. عدّ أسطر الكود</b>نعدّ <b>مرّات التنفيذ</b> لا الأسطر. ثلاثة أسطر خارج أي حلقة = <code class=\"i\">O(1)</code>. وننسى أحيانًا الأسوأ حالة: التعقيد يُحسب لأسوأ مُدخَل ولو انتهت العملية مبكّرًا.",
+   "he": ""
+  },
+  {
+   "id": "572e26634f",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 1 <span class=\"tag\">هدف العملية + تعقيدها</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "7020f4939f",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) ماذا تُرجِع <code class=\"i\">Foo(new int[]{1,2,1,3,1})</code>؟ (ب) ما هدف العملية؟ (ج) ما تعقيدات زمن التشغيل للعملية؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "cce90cc209",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) تُرجِع <b class=\"en\">3</b> (الأزواج: الخانات <code class=\"i\">0,2</code> و <code class=\"i\">0,4</code> و <code class=\"i\">2,4</code>، كلها 1).",
+   "he": ""
+  },
+  {
+   "id": "909754b53c",
+   "kind": "html",
+   "q": "",
+   "ar": "(ب) تحسب <b>عدد أزواج الحدود المتساوية</b> في المصفوفة.",
+   "he": ""
+  },
+  {
+   "id": "3339eaab7a",
+   "kind": "html",
+   "q": "",
+   "ar": "(ج) <code class=\"i\">O(n²)</code>: الحلقة الخارجية <code class=\"i\">n</code> دورة، والداخلية حتى <code class=\"i\">n-1</code> دورة، فالمجموع <code class=\"i\">n(n-1)/2</code>، وفي كل دورة <code class=\"i\">O(1)</code>.",
+   "he": ""
+  },
+  {
+   "id": "07f3cbc9d2",
+   "kind": "html",
+   "q": "",
+   "ar": "على نمط: نموذج 899271، صيف 2025، سؤال 2 (ما تعقيدات زمن التشغيل للعملية؟)",
+   "he": ""
+  },
+  {
+   "id": "04e9ebf1d0",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 2 <span class=\"tag\">حلقة تقسم</span> <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "67a432dc11",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) قيمة <code class=\"i\">Goo(90517)</code> ثم <code class=\"i\">Goo(1000000)</code>؟ (ب) هدف العملية؟ (ج) التعقيد بدلالة <code class=\"i\">n</code> (قيمة العدد)؟",
+   "he": ""
+  },
+  {
+   "id": "87e813937f",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) <b class=\"en\">5</b> ثم <b class=\"en\">7</b>.",
+   "he": ""
+  },
+  {
+   "id": "11b71364d0",
+   "kind": "html",
+   "q": "",
+   "ar": "(ب) تحسب <b>عدد أرقام</b> العدد.",
+   "he": ""
+  },
+  {
+   "id": "8b2210e363",
+   "kind": "html",
+   "q": "",
+   "ar": "(ج) في كل دورة نقسم <code class=\"i\">n</code> على 10 فالحلقة تدور بعدد أرقامه، أي نحو <code class=\"i\">log₁₀ n</code> ← <b><code class=\"i\">O(log n)</code></b>. (بدلالة <b>عدد الأرقام</b> <code class=\"i\">d</code> تكون <code class=\"i\">O(d)</code>.)",
+   "he": ""
+  },
+  {
+   "id": "c775c352cc",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 3 <span class=\"tag\">أفضل وأسوأ حالة</span> <span class=\"lvl l3\">صعب</span>",
+   "he": ""
+  },
+  {
+   "id": "336b08c71e",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) ماذا تُرجِع لكل من <code class=\"i\">{2,4,4,9}</code> و <code class=\"i\">{5,1,2,3}</code> و <code class=\"i\">{1,2,3,0}</code>؟ (ب) هدفها؟ (ج) تعقيد أفضل حالة وأسوأ حالة؟ أعطوا مثالًا لكلٍّ.",
+   "he": ""
+  },
+  {
+   "id": "055fa65bcb",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) <code class=\"i\">true</code> ثم <code class=\"i\">false</code> ثم <code class=\"i\">false</code>.",
+   "he": ""
+  },
+  {
+   "id": "616c1a6b01",
+   "kind": "html",
+   "q": "",
+   "ar": "(ب) هل المصفوفة <b>مرتّبة تصاعديًّا</b> (غير متناقصة)؟",
+   "he": ""
+  },
+  {
+   "id": "2e13f25e9f",
+   "kind": "html",
+   "q": "",
+   "ar": "(ج) أفضل حالة <code class=\"i\">O(1)</code>: <code class=\"i\">{5,1,2,3}</code> تتوقّف عند أوّل مقارنة. أسوأ حالة <code class=\"i\">O(n)</code>: مصفوفة مرتّبة، أو خلل في آخر خانتين مثل <code class=\"i\">{1,2,3,0}</code>.",
+   "he": ""
+  },
+  {
+   "id": "8b48799a47",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال امتحان 4 <span class=\"tag\">متقدّم</span> <span class=\"tag\">حلقات مختلطة</span> <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": ""
+  },
+  {
+   "id": "5d46ea7526",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) قيمة <code class=\"i\">Mmm(4)</code> و <code class=\"i\">Mmm(8)</code> و <code class=\"i\">Mmm(16)</code>؟ (ب) ما التعقيد؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "358d4e5f7a",
+   "kind": "html",
+   "q": "",
+   "ar": "(أ) <b class=\"en\">7</b> ثم <b class=\"en\">15</b> ثم <b class=\"en\">31</b>.",
+   "he": ""
+  },
+  {
+   "id": "ce9d47e122",
+   "kind": "html",
+   "q": "",
+   "ar": "(ب) الحلقة الداخلية تدور <code class=\"i\">i</code> مرّة حيث <code class=\"i\">i = 1, 2, 4, …, n</code>. المجموع <code class=\"i\">1+2+4+…+n ≈ 2n</code> ← <b><code class=\"i\">O(n)</code></b>.",
+   "he": ""
+  },
+  {
+   "id": "9d580a5462",
+   "kind": "html",
+   "q": "",
+   "ar": "ليست <code class=\"i\">O(n log n)</code>: الداخلية ليست <code class=\"i\">n</code> دورة دائمًا.",
+   "he": ""
+  },
+  {
+   "id": "44ea50d872",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (1) <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "cd3c0fe5ab",
+   "kind": "html",
+   "q": "",
+   "ar": "ما تعقيد <code class=\"i\">for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; 7; j++) c++;</code> ؟",
+   "he": ""
+  },
+  {
+   "id": "7431fe6b5b",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة التكرار الداخلية تُنفَّذ 7 دورات في كل دورة من الحلقة الخارجية، بغضّ النظر عن <code class=\"i\">n</code>. إذن المجموع <code class=\"i\">7n</code> ← <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "f0ef3fee85",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع (2) <span class=\"tag\">إثراء</span> <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "12310388ba",
+   "kind": "html",
+   "q": "",
+   "ar": "مصفوفة مرتّبة فيها مليون حدّ. أيّ طريقة بحث تفحص أقل في أسوأ حالة؟",
+   "he": ""
+  },
+  {
+   "id": "353f6a0cfd",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">الخطّي: مليون فحص</button>\r\n    <button class=\"opt\">الثنائي: نحو 20 فحصًا</button>\r\n    <button class=\"opt\">كلتاهما نفس العدد</button>",
+   "he": ""
+  },
+  {
+   "id": "8854a03579",
+   "kind": "html",
+   "q": "",
+   "ar": "البحث الثنائي <code class=\"i\">O(log n)</code>، فيصل إلى نحو 20 فحصًا (تشغيل فعليّ: 20).",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "76bddbb555",
+   "kind": "html",
+   "q": "",
+   "ar": "نقيس الكفاءة بعدد <b>الخطوات</b> كدالة في حجم المُدخَل <code class=\"i\">n</code>، وليس بالثواني.",
+   "he": ""
+  },
+  {
+   "id": "132ee9e9a1",
+   "kind": "html",
+   "q": "",
+   "ar": "نبسّط: نحذف الثوابت ونُبقي الحدّ الأقوى: <code class=\"i\">3n+5 → O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "d0072c06fc",
+   "kind": "html",
+   "q": "",
+   "ar": "الرتب: <code class=\"i\">O(1) &lt; O(log n) &lt; O(n) &lt; O(n²)</code>. متداخلة تُضرَب، متتالية تُجمَع، القسمة على ثابت = <code class=\"i\">log n</code>.",
+   "he": ""
+  },
+  {
+   "id": "7491b0d30a",
+   "kind": "html",
+   "q": "",
+   "ar": "التعقيد بشكل افتراضي لأسوأ حالة؛ ويمكن تحديد أفضل حالة.",
+   "he": ""
+  },
+  {
+   "id": "dc4f86b599",
+   "kind": "html",
+   "q": "",
+   "ar": "في الامتحان: عدّوا مرّات تنفيذ الجسم، ثم اكتبوا الرتبة <b>وعلّلوا بجملة</b>.",
+   "he": ""
+  },
+  {
+   "id": "264f98a819",
+   "kind": "html",
+   "q": "",
+   "ar": "تراجعية تستدعي عملية مساعدة: (عدد الاستدعاءات) × (كلفة المساعدة في <b>كل</b> استدعاء). مساعدة <code class=\"i\">O(n)</code> داخل <code class=\"i\">n</code> استدعاءً تعطي <code class=\"i\">O(n²)</code>.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "8bf8242605",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> جدوا تعقيد كلٍّ من: (أ) <code class=\"i\">for (i = 0; i &lt; n; i += 5) c++;</code> (ب) <code class=\"i\">for (i = n; i &gt;= 1; i /= 3) c++;</code> (ج) <code class=\"i\">for i&lt;n { for j&lt;5 { c++; } }</code>",
+   "he": ""
+  },
+  {
+   "id": "0b626c8999",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> عملية <code class=\"i\">CountPairs(a)</code> تعدّ الأزواج <code class=\"i\">(i, j)</code> مع <code class=\"i\">i &lt; j</code> التي مجموعها صفر. اكتبوها وجدوا تعقيدها.",
+   "he": ""
+  },
+  {
+   "id": "033856c033",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا عملية <code class=\"i\">HasDuplicate(a)</code> (<code class=\"i\">true</code> إن وُجد حدّان متساويان). ما أفضل وأسوأ حالة؟",
+   "he": ""
+  },
+  {
+   "id": "aa4f9e980b",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> ★ مصفوفة بحجم <code class=\"i\">n</code>: عملية تجد الحدّ الأكبر ثم الثاني الأكبر بمروريْن متتاليين. ما تعقيدها؟ وهل يمكن بمرور واحد؟",
+   "he": ""
+  },
+  {
+   "id": "fbbd2053b8",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الحلول</b>في الشريحة التالية، حاولوا قبل أن تنظروا.",
+   "he": ""
+  },
+  {
+   "id": "1fd52d581c",
+   "kind": "html",
+   "q": "",
+   "ar": "مستوى الصعوبة: <span class=\"lvl l1\">سهل</span> · <span class=\"lvl l2\">متوسط</span> · <span class=\"lvl l3\">صعب</span> · <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": "רמת קושי: <span class=\"lvl l1\">קל</span> · <span class=\"lvl l2\">בינוני</span> · <span class=\"lvl l3\">קשה</span> · <span class=\"lvl l4\">אתגר</span>"
+  },
+  {
+   "id": "9ff573a636",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي",
+   "he": ""
+  },
+  {
+   "id": "3cd1b5d9ec",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> <b>1.</b> (أ) نحو <code class=\"i\">n/5</code> دورة ← <code class=\"i\">O(n)</code>. (ب) نقسم على 3 كل دورة ← <code class=\"i\">O(log n)</code>. (ج) <code class=\"i\">5n</code> ← <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "8d71b37cc0",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> <b>2.</b> حلقتان متداخلتان ← <code class=\"i\">O(n²)</code> (الشيفرة على اليسار، الأولى).",
+   "he": ""
+  },
+  {
+   "id": "657791c235",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> <b>3.</b> أفضل حالة: الحدّان الأوّلان متساويان ← <code class=\"i\">O(1)</code>. أسوأ حالة (لا تكرار): <code class=\"i\">O(n²)</code>.",
+   "he": ""
+  },
+  {
+   "id": "1832b2fd41",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l3\">صعب</span> <b>4.</b> مروران: <code class=\"i\">n + n = 2n</code> ← <code class=\"i\">O(n)</code>. ويمكن بمرور واحد: متغيّران <code class=\"i\">max1, max2</code> يُحدَّثان في كل دورة، والرتبة <code class=\"i\">O(n)</code> أيضًا (بثابت أصغر).",
+   "he": ""
+  }
+ ]
+}

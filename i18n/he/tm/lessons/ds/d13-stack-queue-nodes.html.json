@@ -1,0 +1,964 @@
+{
+ "page": "lessons/ds/d13-stack-queue-nodes.html",
+ "segments": [
+  {
+   "id": "97ddd749ed",
+   "kind": "html",
+   "q": "",
+   "ar": "تطبيق: الراصة والدور بسلسلة حلقات",
+   "he": ""
+  },
+  {
+   "id": "42a356fe6a",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "تطبيق على سلسلة الحلقات: تنفيذ الراصة (top) والدور (head و tail) بالحلقات، تتبّعهما، أخطاء الدور الفارغ، ومقارنة كل التنفيذات بمصفوفة وبحلقات في الكفاءة.",
+   "he": ""
+  },
+  {
+   "id": "91d9acfd40",
+   "kind": "html",
+   "q": "",
+   "ar": "بعد أن تعلّمنا الحلقة <span class=\"en\">Node</span>: تنفيذ جديد للراصة والدور بلا سعة محدودة",
+   "he": ""
+  },
+  {
+   "id": "04c9d997d4",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"pill\">علوم الحاسوب</span><span class=\"pill\">نموذج 899271</span><span class=\"pill\">الدرس D13</span>",
+   "he": ""
+  },
+  {
+   "id": "d003032330",
+   "kind": "html",
+   "q": "",
+   "ar": "عدنا إلى الراصة والدور... لماذا؟",
+   "he": ""
+  },
+  {
+   "id": "749991ac98",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة والدور بمصفوفة<small>D09</small>",
+   "he": ""
+  },
+  {
+   "id": "39f577bf6d",
+   "kind": "html",
+   "q": "",
+   "ar": "سلسلة الحلقات <span class=\"en\">Node</span><small>D10–D12</small>",
+   "he": ""
+  },
+  {
+   "id": "684fa79447",
+   "kind": "html",
+   "q": "",
+   "ar": "نجمع الاثنين<small>D13: اليوم</small>",
+   "he": ""
+  },
+  {
+   "id": "4052d45719",
+   "kind": "html",
+   "q": "",
+   "ar": "في D09 كتبنا الراصة والدور <b>بمصفوفة</b> ورأينا حدودها. ومنذ ذلك الحين تعلّمنا أداة جديدة: <b>سلسلة الحلقات</b>. اليوم نطبّق ما تعلّمناه: <b>نفس الواجهة</b>، والتنفيذ بالحلقات.",
+   "he": ""
+  },
+  {
+   "id": "018a77d880",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">وفي الامتحان</b>كثيرًا ما تُعطى فئة صفتها سلسلة حلقات (<code class=\"i\">head</code>، أحيانًا <code class=\"i\">tail</code>)، ويُطلب كتابة عملية فيها ، مثل العملية <code class=\"i\">Remove(n, pr)</code> في امتحان صيف 2025. هذا الدرس تدريب مباشر على ذلك.",
+   "he": ""
+  },
+  {
+   "id": "6fec167c11",
+   "kind": "html",
+   "q": "",
+   "ar": "أهداف الدرس",
+   "he": "מטרות השיעור"
+  },
+  {
+   "id": "7bff40ec79",
+   "kind": "html",
+   "q": "",
+   "ar": "في نهاية الدرس سيكون الطالب قادرًا على:",
+   "he": "בסוף השיעור התלמיד יוכל:"
+  },
+  {
+   "id": "ff1f9e2b1b",
+   "kind": "html",
+   "q": "",
+   "ar": "تنفيذ <span class=\"term\">راصة<span class=\"en\">Stack</span></span> بسلسلة حلقات: القمة = رأس السلسلة <code class=\"i\">top</code>.",
+   "he": ""
+  },
+  {
+   "id": "4e752dcf62",
+   "kind": "html",
+   "q": "",
+   "ar": "تنفيذ <span class=\"term\">دور<span class=\"en\">Queue</span></span> بسلسلة حلقات بتوجيهين <code class=\"i\">head</code> و <code class=\"i\">tail</code>، مع حالة الدور الفارغ.",
+   "he": ""
+  },
+  {
+   "id": "e31902340b",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع السلسلة بعد كل عملية ورسمها كما في الامتحان.",
+   "he": ""
+  },
+  {
+   "id": "c3b4153661",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة <b>كل</b> التنفيذات (مصفوفة مقابل حلقات) في الكفاءة، وكتابة عمليات إضافية على فئة معطاة.",
+   "he": ""
+  },
+  {
+   "id": "a1f3e72b3c",
+   "kind": "html",
+   "q": "",
+   "ar": "تذكير من D09: الواجهة والتنفيذ وحدود المصفوفة",
+   "he": ""
+  },
+  {
+   "id": "d8887d6c0a",
+   "kind": "html",
+   "q": "",
+   "ar": "برنامجنا<small>يستدعي Push / Pop</small>",
+   "he": ""
+  },
+  {
+   "id": "f1c6450754",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجهة<small>Interface: أسماء العمليات وما تفعله</small>",
+   "he": ""
+  },
+  {
+   "id": "862ae3ce29",
+   "kind": "html",
+   "q": "",
+   "ar": "التنفيذ<small>Implementation: مصفوفة؟ حلقات؟</small>",
+   "he": ""
+  },
+  {
+   "id": "30c4e67eb0",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>الواجهة</b> ثابتة: <code class=\"i\">IsEmpty / Push / Pop / Top</code> للراصة، و <code class=\"i\">IsEmpty / Insert / Remove / Head</code> للدور. <b>التنفيذ</b> يتغيّر دون أن يلاحظ البرنامج.",
+   "he": ""
+  },
+  {
+   "id": "a5b9493122",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة بمصفوفة: <code class=\"i\">data</code> و <code class=\"i\">count</code>، كل العمليات <b class=\"en\">O(1)</b>، لكن <b>السعة ثابتة</b>: عند الامتلاء استثناء، أو ننشئ مصفوفة أكبر وننسخ كل الحدود بتعقيد <b class=\"en\">O(n)</b> في تلك المرّة.",
+   "he": ""
+  },
+  {
+   "id": "c57c361950",
+   "kind": "html",
+   "q": "",
+   "ar": "دور بمصفوفة: الإزاحة الساذجة <b class=\"en\">O(n)</b> لكل <code class=\"i\">Remove</code>؛ الدور الدائري <b class=\"en\">O(1)</b> لكنه ما زال محدود السعة.",
+   "he": ""
+  },
+  {
+   "id": "9fcc0e1aa0",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">السؤال</b>هل يمكن بنية تكبر حدًّا حدًّا، بلا سعة وبلا نسخ ولا إزاحة؟ نعم: سلسلة الحلقات.",
+   "he": ""
+  },
+  {
+   "id": "e452445142",
+   "kind": "html",
+   "q": "",
+   "ar": "تذكير: الحلقة <span class=\"en\">Node&lt;T&gt;</span>",
+   "he": ""
+  },
+  {
+   "id": "270bd4491e",
+   "kind": "html",
+   "q": "",
+   "ar": "العملية",
+   "he": ""
+  },
+  {
+   "id": "c7b1731e6f",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا تفعل",
+   "he": ""
+  },
+  {
+   "id": "80a1d49a4c",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة قيمتها <code class=\"i\">v</code> والتالية <code class=\"i\">null</code>",
+   "he": ""
+  },
+  {
+   "id": "050722b080",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة قيمتها <code class=\"i\">v</code> والتالية <code class=\"i\">nxt</code>",
+   "he": ""
+  },
+  {
+   "id": "3e16060a16",
+   "kind": "html",
+   "q": "",
+   "ar": "قيمة الحلقة",
+   "he": ""
+  },
+  {
+   "id": "a43c4a1feb",
+   "kind": "html",
+   "q": "",
+   "ar": "قراءة / تغيير التوجيه إلى التالية",
+   "he": ""
+  },
+  {
+   "id": "e96842ba5d",
+   "kind": "html",
+   "q": "",
+   "ar": "هل توجد حلقة تالية؟",
+   "he": ""
+  },
+  {
+   "id": "6915fee546",
+   "kind": "html",
+   "q": "",
+   "ar": "الإضافة <b>في بداية</b> السلسلة سطر واحد وبلا مسح: <b class=\"en\">O(1)</b>. هذه هي الفكرة التي سنبني عليها الراصة.",
+   "he": ""
+  },
+  {
+   "id": "fed5810c6c",
+   "kind": "html",
+   "q": "",
+   "ar": "الراصة بواسطة سلسلة حلقات",
+   "he": ""
+  },
+  {
+   "id": "37691fa983",
+   "kind": "html",
+   "q": "",
+   "ar": "الفكرة: القمة = رأس السلسلة",
+   "he": ""
+  },
+  {
+   "id": "7e9e44a560",
+   "kind": "html",
+   "q": "",
+   "ar": "لا حاجة إلى سعة محدّدة: كل حدّ جديد حلقة جديدة. الصفة الوحيدة <code class=\"i\">top</code> (توجيه إلى الحلقة العليا).<code class=\"i\">Push(9)</code> تضيف حلقة <b>في البداية</b>:",
+   "he": ""
+  },
+  {
+   "id": "63b0ac9174",
+   "kind": "html",
+   "q": "",
+   "ar": "قبل",
+   "he": ""
+  },
+  {
+   "id": "11c2398d01",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لماذا البداية؟</b>الإضافة في البداية بلا مسح: <b class=\"en\">O(1)</b>. الإضافة في النهاية تحتاج مسح السلسلة كلها: <b class=\"en\">O(n)</b>.",
+   "he": ""
+  },
+  {
+   "id": "289fa6eb28",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة <span class=\"en\">ListStack</span>",
+   "he": ""
+  },
+  {
+   "id": "ad31e175be",
+   "kind": "attr",
+   "q": "\"",
+   "ar": "صفة واحدة: توجيه إلى الحلقة العليا (null = فارغة)|الراصة فارغة إذا لم توجد حلقة|حلقة جديدة تشير إلى القديمة وتصبح هي القمة|القمة: قيمة الحلقة الأولى|نحفظ القيمة ثم ننتقل إلى الحلقة التالية ونُرجع ما حفظناه",
+   "he": ""
+  },
+  {
+   "id": "946c888a8e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">لا نغيّر الترتيب في <code class=\"i\">Pop</code></b>لو كتبنا <code class=\"i\">top = top.GetNext()</code> أولًا لضاعت القيمة التي نريد إرجاعها.",
+   "he": ""
+  },
+  {
+   "id": "23b0f7e576",
+   "kind": "html",
+   "q": "",
+   "ar": "ما الذي يحدث لـ <code class=\"i\">top == null</code> في <code class=\"i\">Top()</code>؟ <code class=\"i\">NullReferenceException</code> (الراصة فارغة). والراصة الجاهزة أيضًا لا تسمح بـ <code class=\"i\">Top</code> على راصة فارغة، فنفترض دائمًا أننا فحصنا <code class=\"i\">IsEmpty()</code> قبلها.",
+   "he": ""
+  },
+  {
+   "id": "0c0fb1d136",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع: <span class=\"en\">ListStack</span>",
+   "he": ""
+  },
+  {
+   "id": "1db2e77fc3",
+   "kind": "html",
+   "q": "",
+   "ar": "الدور بواسطة سلسلة حلقات",
+   "he": ""
+  },
+  {
+   "id": "6c29611d41",
+   "kind": "html",
+   "q": "",
+   "ar": "الدور يحتاج توجيهين: <span class=\"en\">head</span> و <span class=\"en\">tail</span>",
+   "he": ""
+  },
+  {
+   "id": "078f88f08a",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Remove</code> من البداية: <code class=\"i\">head = head.GetNext()</code> — سهل.",
+   "he": ""
+  },
+  {
+   "id": "4c61e3d44c",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Insert</code> في <b>النهاية</b>: لو احتفظنا بـ <code class=\"i\">head</code> فقط لاضطررنا لمسح السلسلة كل مرة: <b class=\"en\">O(n)</b>.",
+   "he": ""
+  },
+  {
+   "id": "83330d776b",
+   "kind": "html",
+   "q": "",
+   "ar": "لذلك نحتفظ أيضًا بـ <code class=\"i\">tail</code> = توجيه إلى <b>الحلقة الأخيرة</b>: <code class=\"i\">tail.SetNext(n); tail = n;</code> فتصير الإضافة <b class=\"en\">O(1)</b>.",
+   "he": ""
+  },
+  {
+   "id": "bc1ad6f271",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة <span class=\"en\">ListQueue</span>",
+   "he": ""
+  },
+  {
+   "id": "e53ea7cec2",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ثلاث حالات</b>فارغ ← فيه حلقة واحدة ← فيه عدة حلقات. تأكّدوا أن كل عملية تعمل في الثلاث.",
+   "he": ""
+  },
+  {
+   "id": "d823349f5e",
+   "kind": "html",
+   "q": "",
+   "ar": "تتبّع: <span class=\"en\">ListQueue</span>",
+   "he": ""
+  },
+  {
+   "id": "7065a106a2",
+   "kind": "html",
+   "q": "",
+   "ar": "السلسلة من head",
+   "he": ""
+  },
+  {
+   "id": "271a803fc0",
+   "kind": "html",
+   "q": "",
+   "ar": "تُرجِع",
+   "he": ""
+  },
+  {
+   "id": "baf2883763",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">انتبهوا للسطر الأخير</b>بعد إخراج الحلقة الأخيرة صار <code class=\"i\">head == null</code> ويجب أن تصير <code class=\"i\">tail == null</code> أيضًا.",
+   "he": ""
+  },
+  {
+   "id": "074b799ecd",
+   "kind": "html",
+   "q": "",
+   "ar": "خطأ شائع: نسيان <span class=\"en\">tail = null</span>",
+   "he": ""
+  },
+  {
+   "id": "783e5e576c",
+   "kind": "html",
+   "q": "",
+   "ar": "أدخلنا 2 ومع ذلك يقول إن الدور فارغ! لأن <code class=\"i\">tail</code> بقيت تشير إلى الحلقة القديمة المحذوفة، فربطنا 2 بها وبقيت <code class=\"i\">head</code> تساوي <code class=\"i\">null</code>.",
+   "he": ""
+  },
+  {
+   "id": "19bfb0d39e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">القاعدة</b>كلما صار الدور فارغًا: <code class=\"i\">head</code> و <code class=\"i\">tail</code> كلتاهما <code class=\"i\">null</code>. (جُرّب الخطأ فعلًا: النتيجة <code class=\"i\">True</code>.)",
+   "he": ""
+  },
+  {
+   "id": "f06e5e716c",
+   "kind": "html",
+   "q": "",
+   "ar": "مقارنة كل التنفيذات في الكفاءة",
+   "he": ""
+  },
+  {
+   "id": "4d77f4e122",
+   "kind": "html",
+   "q": "",
+   "ar": "التنفيذ",
+   "he": ""
+  },
+  {
+   "id": "09de87b404",
+   "kind": "html",
+   "q": "",
+   "ar": "ملاحظة",
+   "he": ""
+  },
+  {
+   "id": "1deb20e587",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة بمصفوفة (D09)",
+   "he": ""
+  },
+  {
+   "id": "9b96eaa5c0",
+   "kind": "html",
+   "q": "",
+   "ar": "سعة محدودة، أو نسخ <code class=\"i\">O(n)</code> عند التكبير",
+   "he": ""
+  },
+  {
+   "id": "8bd2470462",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة بحلقات",
+   "he": ""
+  },
+  {
+   "id": "62c55eb306",
+   "kind": "html",
+   "q": "",
+   "ar": "بلا سعة، وكل حدّ يأخذ توجيهًا إضافيًا",
+   "he": ""
+  },
+  {
+   "id": "91379cbdfb",
+   "kind": "html",
+   "q": "",
+   "ar": "دور بمصفوفة ساذج (D09)",
+   "he": ""
+  },
+  {
+   "id": "bf31beba1f",
+   "kind": "html",
+   "q": "",
+   "ar": "إزاحة كل الحدود",
+   "he": ""
+  },
+  {
+   "id": "e7c9205291",
+   "kind": "html",
+   "q": "",
+   "ar": "دور دائري بمصفوفة (D09)",
+   "he": ""
+  },
+  {
+   "id": "091bf1cca9",
+   "kind": "html",
+   "q": "",
+   "ar": "سعة ثابتة",
+   "he": ""
+  },
+  {
+   "id": "6d44f7217b",
+   "kind": "html",
+   "q": "",
+   "ar": "دور من راصتين (D09)",
+   "he": ""
+  },
+  {
+   "id": "eaa79727e2",
+   "kind": "html",
+   "q": "",
+   "ar": "أسوأ حالة <code class=\"i\">O(n)</code>",
+   "he": ""
+  },
+  {
+   "id": "5e95e3040d",
+   "kind": "html",
+   "q": "",
+   "ar": "يعتمد على <span class=\"en\">Stack</span> الجاهزة",
+   "he": ""
+  },
+  {
+   "id": "046c469818",
+   "kind": "html",
+   "q": "",
+   "ar": "دور بحلقات (<span class=\"en\">head</span> فقط)",
+   "he": ""
+  },
+  {
+   "id": "ee61bb0f89",
+   "kind": "html",
+   "q": "",
+   "ar": "مسح السلسلة للوصول إلى آخرها",
+   "he": ""
+  },
+  {
+   "id": "db81c7e0d7",
+   "kind": "html",
+   "q": "",
+   "ar": "دور بحلقات (<span class=\"en\">head, tail</span>)",
+   "he": ""
+  },
+  {
+   "id": "57ff30f261",
+   "kind": "html",
+   "q": "",
+   "ar": "بلا سعة؛ انتبهوا لحالة الفراغ",
+   "he": ""
+  },
+  {
+   "id": "edfac9964e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">قاعدة الامتحان</b>عمليات <code class=\"i\">Stack</code> و <code class=\"i\">Queue</code> الجاهزة كلها <b class=\"en\">O(1)</b>؛ احسبوا التعقيد بعدد مرات استدعائها.",
+   "he": ""
+  },
+  {
+   "id": "f39ef582df",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان <span class=\"tag\">كتابة</span> سلسلة الحلقات <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "b653ee84f3",
+   "kind": "html",
+   "q": "",
+   "ar": "في <code class=\"i\">ListQueue</code> (الشريحة 12) أضيفوا: <b>أ.</b> <code class=\"i\">public int Size()</code> تُرجِع عدد الحدود. <b>ب.</b> <code class=\"i\">public void Clear()</code> تُفرغ الدور. <b>ج.</b> ما تعقيد كلٍّ منهما؟ وكيف نجعل <code class=\"i\">Size</code> بتعقيد <b class=\"en\">O(1)</b>؟",
+   "he": ""
+  },
+  {
+   "id": "b603511c7a",
+   "kind": "html",
+   "q": "",
+   "ar": "الحل",
+   "he": "פתרון"
+  },
+  {
+   "id": "c29e14184f",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Size</code>: <b class=\"en\">O(n)</b> (مسح كل الحلقات). <code class=\"i\">Clear</code>: <b class=\"en\">O(1)</b> — نقطع الرابط فقط ويتكفّل النظام بالباقي. لجعل <code class=\"i\">Size</code> بتعقيد <b class=\"en\">O(1)</b> نضيف صفة <code class=\"i\">count</code> تزيد في <code class=\"i\">Insert</code> وتنقص في <code class=\"i\">Remove</code> وتصفَّر في <code class=\"i\">Clear</code>.",
+   "he": ""
+  },
+  {
+   "id": "da78b0e35f",
+   "kind": "html",
+   "q": "",
+   "ar": "سؤال بأسلوب الامتحان <span class=\"tag\">كتابة</span> إدخال في رأس الدور <span class=\"lvl l2\">متوسط</span>",
+   "he": ""
+  },
+  {
+   "id": "ddb616f3d0",
+   "kind": "html",
+   "q": "",
+   "ar": "زبون له أولوية يدخل <b>أوّل</b> الدور. أضيفوا إلى <code class=\"i\">ListQueue</code> عملية <code class=\"i\">public void InsertFirst(int v)</code>. انتبهوا لحالة الدور الفارغ. ما تعقيدها؟",
+   "he": ""
+  },
+  {
+   "id": "5b0674eee1",
+   "kind": "html",
+   "q": "",
+   "ar": "حلقة جديدة تشير إلى الرأس القديم وتصير الرأس: <b class=\"en\">O(1)</b>. في دور فارغ تكون الحلقة الجديدة الأولى والأخيرة معًا، فنحدّث <code class=\"i\">tail</code>. لو نسينا ذلك فإن <code class=\"i\">Insert</code> التالية تستدعي <code class=\"i\">tail.SetNext</code> على <code class=\"i\">null</code>: <code class=\"i\">NullReferenceException</code> (جُرّب).",
+   "he": ""
+  },
+  {
+   "id": "ff781cf4f5",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "ec32b23e16",
+   "kind": "html",
+   "q": "",
+   "ar": "لماذا نحتاج <code class=\"i\">tail</code> في الدور المبنيّ بسلسلة حلقات؟",
+   "he": ""
+  },
+  {
+   "id": "d03cab10a2",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">لتسريع <code class=\"i\">Remove</code></button>\r\n    <button class=\"opt\">لجعل <code class=\"i\">Insert</code> بتعقيد <code class=\"i\">O(1)</code> دون مسح السلسلة</button>\r\n    <button class=\"opt\">لأن <code class=\"i\">head</code> وحدها لا تكفي لتخزين القيم</button>",
+   "he": ""
+  },
+  {
+   "id": "1c76ea52e1",
+   "kind": "html",
+   "q": "",
+   "ar": "<code class=\"i\">Remove</code> تعمل على <code class=\"i\">head</code> أصلًا. الإضافة في النهاية هي التي تحتاج الوصول إلى الحلقة الأخيرة فورًا.",
+   "he": ""
+  },
+  {
+   "id": "eb53902c8e",
+   "kind": "html",
+   "q": "",
+   "ar": "اختبار سريع: أيّ تنفيذ أبطأ؟ <span class=\"lvl l1\">سهل</span>",
+   "he": ""
+  },
+  {
+   "id": "c8ff4e0d3f",
+   "kind": "html",
+   "q": "",
+   "ar": "في أيّ تنفيذ تكون <code class=\"i\">Insert</code> بتعقيد <code class=\"i\">O(n)</code>؟",
+   "he": ""
+  },
+  {
+   "id": "caca31c9c9",
+   "kind": "html",
+   "q": "",
+   "ar": "<button class=\"opt\">دور دائري بمصفوفة</button>\r\n    <button class=\"opt\">دور بسلسلة حلقات نحتفظ فيه بـ <code class=\"i\">head</code> فقط</button>\r\n    <button class=\"opt\">دور بسلسلة حلقات نحتفظ فيه بـ <code class=\"i\">head</code> و <code class=\"i\">tail</code></button>",
+   "he": ""
+  },
+  {
+   "id": "385382d1b7",
+   "kind": "html",
+   "q": "",
+   "ar": "بلا <code class=\"i\">tail</code> نمسح السلسلة كلها كي نصل إلى الحلقة الأخيرة. الدور الدائري يحسب المؤشّر مباشرة، ومع <code class=\"i\">tail</code> نضيف فورًا.",
+   "he": ""
+  },
+  {
+   "id": "258bdfccc1",
+   "kind": "html",
+   "q": "",
+   "ar": "الخلاصة",
+   "he": "סיכום"
+  },
+  {
+   "id": "5c42fe038a",
+   "kind": "html",
+   "q": "",
+   "ar": "نفس الواجهة، تنفيذ جديد: لا سعة محدودة؛ كل حدّ حلقة جديدة.",
+   "he": ""
+  },
+  {
+   "id": "97634af2ab",
+   "kind": "html",
+   "q": "",
+   "ar": "راصة بحلقات: <code class=\"i\">top</code> = رأس السلسلة. <code class=\"i\">Push</code> و <code class=\"i\">Pop</code> في البداية <b class=\"en\">O(1)</b>. في <code class=\"i\">Pop</code> نحفظ القيمة قبل التقدّم.",
+   "he": ""
+  },
+  {
+   "id": "eb52c1de5b",
+   "kind": "html",
+   "q": "",
+   "ar": "دور بحلقات: <code class=\"i\">head</code> للإخراج و <code class=\"i\">tail</code> للإدخال، كلاهما <b class=\"en\">O(1)</b>. عند الفراغ <code class=\"i\">head</code> و <code class=\"i\">tail</code> كلتاهما <code class=\"i\">null</code>.",
+   "he": ""
+  },
+  {
+   "id": "18f906adee",
+   "kind": "html",
+   "q": "",
+   "ar": "افحصوا كل عملية في ثلاث حالات: فارغ، حلقة واحدة، عدة حلقات.",
+   "he": ""
+  },
+  {
+   "id": "31bb94c356",
+   "kind": "html",
+   "q": "",
+   "ar": "مصفوفة أم حلقات؟ كلاهما <b class=\"en\">O(1)</b> في التنفيذ الجيد؛ الفرق: سعة المصفوفة مقابل توجيه إضافي لكل حدّ.",
+   "he": ""
+  },
+  {
+   "id": "9feb529864",
+   "kind": "html",
+   "q": "",
+   "ar": "الواجب البيتي",
+   "he": "שיעורי בית"
+  },
+  {
+   "id": "b25bc6c535",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> أضيفوا <code class=\"i\">Size()</code> و <code class=\"i\">Clear()</code> إلى <code class=\"i\">ListStack</code>. ما تعقيد كلٍّ منهما؟",
+   "he": ""
+  },
+  {
+   "id": "25a84000da",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l1\">سهل</span> أضيفوا <code class=\"i\">Sum()</code> إلى <code class=\"i\">ListQueue</code>: مجموع الحدود دون تغيير الدور.",
+   "he": ""
+  },
+  {
+   "id": "c98c3d8d7f",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> اكتبوا عملية <code class=\"i\">Bottom()</code> في <code class=\"i\">ListStack</code> تُرجِع الحدّ الأسفل دون حذف شيء. ما تعقيدها؟ قارنوا مع <code class=\"i\">ArrayStack</code> من D09.",
+   "he": ""
+  },
+  {
+   "id": "11e4e7e38d",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> في <code class=\"i\">ListQueue</code> ماذا يحدث لو نسينا السطر <code class=\"i\">tail = n;</code> في فرع <code class=\"i\">else</code> من <code class=\"i\">Insert</code>؟ ارسموا السلسلة بعد ثلاث إضافات.",
+   "he": ""
+  },
+  {
+   "id": "d148c19ebc",
+   "kind": "html",
+   "q": "",
+   "ar": "<span class=\"lvl l2\">متوسط</span> لو جعلنا قمة <code class=\"i\">ListStack</code> في <b>نهاية</b> السلسلة (لا في بدايتها)، ما تعقيد <code class=\"i\">Push</code> و <code class=\"i\">Pop</code>؟ علّلوا.",
+   "he": ""
+  },
+  {
+   "id": "1fd52d581c",
+   "kind": "html",
+   "q": "",
+   "ar": "مستوى الصعوبة: <span class=\"lvl l1\">سهل</span> · <span class=\"lvl l2\">متوسط</span> · <span class=\"lvl l3\">صعب</span> · <span class=\"lvl l4\">تحدٍّ</span>",
+   "he": "רמת קושי: <span class=\"lvl l1\">קל</span> · <span class=\"lvl l2\">בינוני</span> · <span class=\"lvl l3\">קשה</span> · <span class=\"lvl l4\">אתגר</span>"
+  },
+  {
+   "id": "175d715c92",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (البندان 1 و 3)",
+   "he": ""
+  },
+  {
+   "id": "689a372ffc",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">ملاحظات</b><code class=\"i\">Size</code> و <code class=\"i\">Bottom</code> تمسحان السلسلة: <b class=\"en\">O(n)</b>. <code class=\"i\">Clear</code>: <b class=\"en\">O(1)</b>، نقطع الرابط فقط. في <code class=\"i\">ArrayStack</code> (D09) كانت <code class=\"i\">Size</code> هي <code class=\"i\">count</code> و <code class=\"i\">Bottom</code> هي <code class=\"i\">data[0]</code>: كلتاهما <b class=\"en\">O(1)</b>.",
+   "he": ""
+  },
+  {
+   "id": "75cb03f70a",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ الواجب البيتي (البنود 2 و 4 و 5)",
+   "he": ""
+  },
+  {
+   "id": "c8093187b6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>2.</b> نمسح من <code class=\"i\">head</code> دون تغيير أي توجيه: <b class=\"en\">O(n)</b>. على الدور <code class=\"i\">1, 5, 8, 2</code> تُرجِع <code class=\"i\">16</code> (جُرّب).",
+   "he": ""
+  },
+  {
+   "id": "93494f3656",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>4.</b> بلا <code class=\"i\">tail = n;</code> في <code class=\"i\">else</code> تبقى <code class=\"i\">tail</code> على الحلقة الأولى، فتُربط كل جديدة بها وتضيع الوسطى. بعد 1 و 2 و 3 تبقى السلسلة <code class=\"i\">1 → 3</code> (جُرّب).",
+   "he": ""
+  },
+  {
+   "id": "9febab2eb6",
+   "kind": "html",
+   "q": "",
+   "ar": "<b>5.</b> <code class=\"i\">Push</code> تحتاج الوصول إلى الحلقة الأخيرة: مسح <b class=\"en\">O(n)</b>. و <code class=\"i\">Pop</code> يجب أن تصل إلى الحلقة <b>قبل</b> الأخيرة لتقطع الرابط، ولا تُعرف إلا بالمسح من البداية: <b class=\"en\">O(n)</b>.",
+   "he": ""
+  },
+  {
+   "id": "d45a78849e",
+   "kind": "html",
+   "q": "",
+   "ar": "<b class=\"h\">الدرس</b>نختار موقع القمة حيث العمل رخيص: في <b>بداية</b> السلسلة نضيف ونحذف بلا مسح.",
+   "he": ""
+  },
+  {
+   "id": "88dca42070",
+   "kind": "html",
+   "q": "",
+   "ar": "تمارين إضافية <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "4fdbd5404d",
+   "kind": "html",
+   "q": "",
+   "ar": "إضافة عمليات إلى الراصة والدور المبنيّين بسلسلة حلقات، مع حلول مُجرَّبة.",
+   "he": ""
+  },
+  {
+   "id": "396dbd9fc0",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة الأساسية: الراصة بسلسلة حلقات <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "6c8080f209",
+   "kind": "html",
+   "q": "",
+   "ar": "التمارين الإضافية تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class=\"i\">ListStack</code> في التمرين).",
+   "he": ""
+  },
+  {
+   "id": "11cfa8d90f",
+   "kind": "html",
+   "q": "",
+   "ar": "الفئة الأساسية: الدور بسلسلة حلقات <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "2d489545dc",
+   "kind": "html",
+   "q": "",
+   "ar": "التمارين الإضافية تضيف عمليات إلى هذه الفئة (انظروا الفئة <code class=\"i\">ListQueue</code> في التمرين).",
+   "he": ""
+  },
+  {
+   "id": "88ae370f13",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 1: البحث في راصة سلسلة الحلقات <span class=\"lvl l1\">سهل</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "5ac9bc6b8a",
+   "kind": "html",
+   "q": "",
+   "ar": "أضيفوا إلى <code class=\"i\">ListStack</code> عملية <code class=\"i\">public bool Contains(int x)</code> تُرجع هل القيمة <code class=\"i\">x</code> موجودة، دون تغيير الراصة.",
+   "he": ""
+  },
+  {
+   "id": "d0e747d437",
+   "kind": "html",
+   "q": "",
+   "ar": "مثال (من تشغيل فعلي)",
+   "he": ""
+  },
+  {
+   "id": "38e6f6aff8",
+   "kind": "html",
+   "q": "",
+   "ar": "في هذه الفئة نصل إلى الحدود <b>مباشرة</b> عبر السلسلة، فلا حاجة لراصة مساعدة كما في استعمال <code class=\"i\">Stack</code> الجاهزة. <code class=\"i\">O(n)</code>.",
+   "he": ""
+  },
+  {
+   "id": "be7719ec56",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 2: عكس راصة السلسلة بإعادة الربط <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "a4b4f0f173",
+   "kind": "html",
+   "q": "",
+   "ar": "أضيفوا إلى <code class=\"i\">ListStack</code> عملية <code class=\"i\">public void Reverse()</code> تعكس ترتيب الحدود <b>بتغيير توجيهات next فقط</b>: دون إنشاء حلقات جديدة ودون راصة مساعدة.",
+   "he": ""
+  },
+  {
+   "id": "6354d85259",
+   "kind": "html",
+   "q": "",
+   "ar": "تلميح",
+   "he": ""
+  },
+  {
+   "id": "43b041347c",
+   "kind": "html",
+   "q": "",
+   "ar": "ثلاث توجيهات: السابقة والحالية والتالية. قبل أن تغيّروا <code class=\"i\">next</code> للحالي احفظوا التالي، وإلا ضاعت بقية السلسلة.",
+   "he": ""
+  },
+  {
+   "id": "c54652970d",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ تمرين 2: عكس راصة السلسلة بإعادة الربط <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "6061e403e8",
+   "kind": "html",
+   "q": "",
+   "ar": "في كل دورة نقلب رابطًا واحدًا. النهاية: <code class=\"i\">prev</code> هو آخر حلقة وقد أصبح الرأس الجديد. <code class=\"i\">O(n)</code> ودون ذاكرة إضافية.",
+   "he": ""
+  },
+  {
+   "id": "450a4e28f6",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 3: حذف نهاية الدور المبنيّ بسلسلة <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "6388e5011a",
+   "kind": "html",
+   "q": "",
+   "ar": "أضيفوا إلى <code class=\"i\">ListQueue</code> عملية <code class=\"i\">public int RemoveLast()</code> تحذف <b>آخر</b> حدّ في الدور (نهاية الدور) وتُرجع قيمته (الدور غير فارغ). لا تنسوا أن تحدّثوا <code class=\"i\">tail</code>.",
+   "he": ""
+  },
+  {
+   "id": "ffc798198e",
+   "kind": "html",
+   "q": "",
+   "ar": "الحلقة الأخيرة لا تعرف السابقة لها. ابحثوا عن الحلقة التي تسبقها. وما الحالات الخاصة؟",
+   "he": ""
+  },
+  {
+   "id": "e92e40a7c4",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ تمرين 3: حذف نهاية الدور المبنيّ بسلسلة <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "f168e1caff",
+   "kind": "html",
+   "q": "",
+   "ar": "لا يوجد رابط إلى الخلف في سلسلة بسيطة، لذلك المسح من <code class=\"i\">head</code> ضروري: <code class=\"i\">O(n)</code> (بينما <code class=\"i\">Insert</code> و <code class=\"i\">Remove</code> هما <code class=\"i\">O(1)</code>). عند حلقة وحيدة نُفرغ <code class=\"i\">head</code> و <code class=\"i\">tail</code> معًا.",
+   "he": ""
+  },
+  {
+   "id": "071ccd34e6",
+   "kind": "html",
+   "q": "",
+   "ar": "تمرين 4: إلصاق دورين بزمن ثابت <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "bd1a75fd95",
+   "kind": "html",
+   "q": "",
+   "ar": "أضيفوا إلى <code class=\"i\">ListQueue</code> عملية <code class=\"i\">public void Append(ListQueue other)</code> تُلحق حدود <code class=\"i\">other</code> بنهاية الدور الحالي <b>في زمن O(1)</b> (دون المرور على الحدود). بعدها يُعتبر <code class=\"i\">other</code> فارغًا.",
+   "he": ""
+  },
+  {
+   "id": "3554b25354",
+   "kind": "html",
+   "q": "",
+   "ar": "ماذا لو كان أحد الدورين فارغًا؟",
+   "he": ""
+  },
+  {
+   "id": "0bd69400c6",
+   "kind": "html",
+   "q": "",
+   "ar": "حلّ تمرين 4: إلصاق دورين بزمن ثابت <span class=\"lvl l3\">صعب</span> <span class=\"tag\">إثراء</span>",
+   "he": ""
+  },
+  {
+   "id": "6b6b9ed0b5",
+   "kind": "html",
+   "q": "",
+   "ar": "بفضل <code class=\"i\">tail</code> نربط نهاية الدور الأول برأس الثاني مباشرة. بعد الربط نفرّغ <code class=\"i\">other</code> كي لا يشارك الدوران الحلقات نفسها. الحالات: <code class=\"i\">other</code> فارغ (لا شيء) أو الدور الحالي فارغ (يرث الرأس). <code class=\"i\">O(1)</code>.",
+   "he": ""
+  }
+ ]
+}
