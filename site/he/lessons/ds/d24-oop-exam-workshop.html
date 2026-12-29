@@ -170,7 +170,7 @@
     <div>
       <h3>כל שורת הדפסה: שני שלבים</h3>
       <ol class="small">
-        <li class="fragment"><b>זמן הידור:</b> לפי <b>טיפוס ההפניה</b> (של היעד ושל הארגומנטים) בוחרים את הפעולה. אם <b>טיפוס ההפניה עצמו מגדיר</b> פעולה מתאימה (לא <code class="i">override</code>) לא מסתכלים על האב.</li>
+        <li class="fragment"><b>זמן הידור:</b> לפי <b>טיפוס ההפניה</b> (של היעד ושל הפרמטרים) בוחרים את הפעולה. אם <b>טיפוס ההפניה עצמו מגדיר</b> פעולה מתאימה (לא <code class="i">override</code>) לא מסתכלים על האב.</li>
         <li class="fragment"><b>זמן ריצה:</b> אם הפעולה שנבחרה <code class="i">virtual</code> מתבצעת הגרסה של <b>טיפוס העצם</b> (האחרונה <code class="i">override</code>). אחרת היא מתבצעת כפי שנבחרה.</li>
       </ol>
     </div>
@@ -632,7 +632,7 @@ Console.WriteLine(((C)bc).F((B)ab));   // 6
     <tr><td>1 (פנימי)</td><td><code class="i">a.F(b)</code>: ההפניה <span class="en">A</span>, ב-<span class="en">A</span> רק <code class="i">F(A)</code>; <code class="i">b</code> מומרת כלפי מעלה</td><td>העצם <span class="en">A</span> ← <code class="i">A.F</code>: <code class="i">1 + 6 = 7</code></td><td>—</td></tr>
     <tr><td>1</td><td><code class="i">ab.G(7)</code>: <code class="i">G(int)</code> אינה <code class="i">virtual</code></td><td>מתבצעת כפי שהיא, <code class="i">num</code> לעצם <code class="i">ab</code>: <code class="i">3 · 7</code></td><td class="chg">21</td></tr>
     <tr><td>2</td><td><code class="i">ab.F(bc)</code>: ההפניה <span class="en">A</span> ← רק <code class="i">F(A)</code>. הפעולה <code class="i">F(B)</code> אינה נראית דרך <span class="en">A</span></td><td>העצם <span class="en">B</span> ← <code class="i">B.F(A)</code>: <code class="i">3 · 10</code></td><td class="chg">30</td></tr>
-    <tr><td>3</td><td><code class="i">b.F(ab)</code>: ההפניה <span class="en">B</span>. ב-<span class="en">B</span> הוגדרה <code class="i">F(B)</code>, אבל לארגומנט טיפוס הפניה <span class="en">A</span> ולכן לא מתאימה ← עולים ל-<code class="i">F(A)</code></td><td>העצם <span class="en">B</span> ← <code class="i">B.F(A)</code>: <code class="i">6 · 3</code></td><td class="chg">18</td></tr>
+    <tr><td>3</td><td><code class="i">b.F(ab)</code>: ההפניה <span class="en">B</span>. ב-<span class="en">B</span> הוגדרה <code class="i">F(B)</code>, אבל לפרמטר טיפוס הפניה <span class="en">A</span> ולכן לא מתאימה ← עולים ל-<code class="i">F(A)</code></td><td>העצם <span class="en">B</span> ← <code class="i">B.F(A)</code>: <code class="i">6 · 3</code></td><td class="chg">18</td></tr>
   </table>
   <div class="callout fragment"><b class="h">שורה 3 היא מלכודת</b>העצם ב-<code class="i">ab</code> הוא <span class="en">B</span>, אבל הבחירה בשלב 1 רואה רק את <b>טיפוס ההפניה</b> <span class="en">A</span>. לכן לא נבחרת <code class="i">F(B)</code>.</div>
 </section>
@@ -644,11 +644,11 @@ Console.WriteLine(((C)bc).F((B)ab));   // 6
     <tr><th>השורה</th><th>שלב 1: ההפניות ← הפעולה שנבחרה</th><th>שלב 2: העצם ← מה שמתבצע</th><th>הפלט</th></tr>
     <tr><td>4</td><td><code class="i">bc.F(b)</code>: ההפניה <span class="en">B</span>, ו-<span class="en">B</span> מגדירה <code class="i">F(B)</code> מתאימה ← נבחרת, ולא מסתכלים על <span class="en">A</span></td><td><code class="i">F(B)</code> אינה <code class="i">virtual</code> ← <code class="i">B.F(B)</code> עם <code class="i">num</code> לעצם <span class="en">C</span>: <code class="i">10 - 6</code></td><td class="chg">4</td></tr>
     <tr><td>5</td><td><code class="i">ac.F(ac)</code>: ההפניה <span class="en">A</span> ← <code class="i">F(A)</code></td><td>העצם <span class="en">C</span> ← <code class="i">override</code> האחרונה: <code class="i">C.F(A)</code>: <code class="i">100 + 10</code></td><td class="chg">110</td></tr>
-    <tr><td>6</td><td><code class="i">((C)bc).F((B)ab)</code>: ההפניה <span class="en">C</span>. ב-<span class="en">C</span> רק <code class="i">override</code> (לא נחשבת) ← עולים ל-<span class="en">B</span>: <code class="i">F(B)</code> מתאימה לארגומנט <span class="en">B</span></td><td>אינה <code class="i">virtual</code> ← <code class="i">B.F(B)</code>: <code class="i">10 - 3</code></td><td class="chg">7</td></tr>
+    <tr><td>6</td><td><code class="i">((C)bc).F((B)ab)</code>: ההפניה <span class="en">C</span>. ב-<span class="en">C</span> רק <code class="i">override</code> (לא נחשבת) ← עולים ל-<span class="en">B</span>: <code class="i">F(B)</code> מתאימה לפרמטר <span class="en">B</span></td><td>אינה <code class="i">virtual</code> ← <code class="i">B.F(B)</code>: <code class="i">10 - 3</code></td><td class="chg">7</td></tr>
   </table>
   <div class="cols wide-r">
     <div class="out fragment ltr">21  30  18  4  110  7</div>
-    <div class="callout warn fragment"><b class="h">שורה 6 היא מלכודת</b>רבים כותבים <code class="i">110</code> כי ב-<span class="en">C</span> יש פעולה <code class="i">F</code>. אבל היא <code class="i">override</code> של <code class="i">F(A)</code>, ו-<code class="i">F(B)</code> שהוגדרה ב-<span class="en">B</span> מתאימה יותר לארגומנט <span class="en">B</span>. שתי ההמרות רצות: <code class="i">bc</code> עצם <span class="en">C</span>, ו-<code class="i">ab</code> עצם <span class="en">B</span>.</div>
+    <div class="callout warn fragment"><b class="h">שורה 6 היא מלכודת</b>רבים כותבים <code class="i">110</code> כי ב-<span class="en">C</span> יש פעולה <code class="i">F</code>. אבל היא <code class="i">override</code> של <code class="i">F(A)</code>, ו-<code class="i">F(B)</code> שהוגדרה ב-<span class="en">B</span> מתאימה יותר לפרמטר <span class="en">B</span>. שתי ההמרות רצות: <code class="i">bc</code> עצם <span class="en">C</span>, ו-<code class="i">ab</code> עצם <span class="en">B</span>.</div>
   </div>
   <div class="small muted">כל שורה מודפסת בשורה נפרדת; כאן אספנו אותן בשורה אחת כדי לחסוך מקום.</div>
 </section>

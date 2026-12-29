@@ -23,9 +23,14 @@ Segments = the inner HTML of text blocks, plus attribute texts (`title`, `data-c
 | `python tools/he/hei18n.py merge <page> <file>` | validate + store translations (a file of `### <id>` blocks, see below) |
 | `python tools/he/hei18n.py build <page>` | when nothing is pending: write `site/he/<page>`, verify, refresh manifest/langmap |
 | `python tools/he/hei18n.py verify --all` | re-verify every built Hebrew page |
+| `python tools/he/hei18n.py build --all --strict` / `verify --all --strict` | CI mode: fail on any pending page or missing Hebrew page (a stale page can no longer deploy silently) |
+| `python tools/he/hei18n.py borrowed` / `accept <page>` | list / approve translations reused from another page (flagged `borrowed` in the TM; same Arabic text can need a different Hebrew in another context) |
+| `python -m unittest discover -s tests/he` | unit tests of the extractor / TM / strict build |
 | `node tools/check_lessons.mjs site/he/lessons/…html` or `--all-he` | headless overflow / console check (Hebrew text length differs from Arabic!) |
 
 `<page>` is the path relative to `site/` (`lessons/basics/b01-intro.html`); a unique substring (`b01-intro`) also works.
+
+**Edited Arabic text:** the segment becomes pending (new hash) but the nearest old translation (similarity ≥ 0.75) is kept as a `draft` and printed by `todo` as a `# DRAFT` comment — review, adapt, `merge`. Nothing is published until it is merged.
 
 ## Translation file format (what you write, what `merge` reads)
 
@@ -135,6 +140,8 @@ Segments = the inner HTML of text blocks, plus attribute texts (`title`, `data-c
 | ترجمة / تشغيل | הידור / הרצה | compile / run |
 | بارامتر | פרמטר | parameter |
 | قيمة مُرجَعة | ערך מוחזר | return value |
+| دورة (loop round) | איטרציה (not «סבב») | iteration |
+| وسيط (argument) | פרמטר (not «ארגומנט») | parameter |
 | استدعاء | קריאה | call |
 | جدول تتبّع | טבלת מעקב | trace table |
 | عدّاد / مُجمِّع | מונה / צובר | counter / accumulator |
@@ -157,9 +164,9 @@ Segments = the inner HTML of text blocks, plus attribute texts (`title`, `data-c
 | عملية (لا «دالة») | פעולה (not «פונקציה», except a mathematical function of n) | method |
 
 More terms settled in the pilot (B01): إثراء→העשרה · خطأ→שגיאה (syntax error שגיאת תחביר, runtime שגיאת זמן ריצה, logic שגיאה לוגית; «أين الخطأ؟»→«איפה הטעות?» is fine for bug-hunt slides) · مترجم→מהדר · شيفرة مصدرية→קוד מקור ·
-تعليمة→הוראה · علامة اقتباس→מרכאות · الفاصلة المنقوطة→נקודה־פסיק · تعليق (in code)→הערה · دورة (loop round)→סבב · نمط (pattern, not type)→תבנית ·
+تعليمة→הוראה · علامة اقتباس→מרכאות · الفاصلة المنقوطة→נקודה־פסיק · تعليق (in code)→הערה · دورة (loop round)→איטרציה · نمط (pattern, not type)→תבנית ·
 لغة برمجة→שפת תכנות · option labels أ ب ج د→א ב ג ד · إكمال→השלמה · تتبّع (tag)→מעקב · كتابة→כתיבה.
-Wording not in the papers but kept (settled 2026-12-29): عدّاد→מונה · مُجمِّع→צובר · n!→עצרת · دورة→סבב (the papers say «איטרציה» in solutions; both fine) · وسيط (call argument)→ארגומנט · مثبّت/علم→דגל · عنصر حارس→זקיף · محدّد الوصول→מגדיר גישה · تعدّد أشكال→פולימורפיזם · تحميل زائد→העמסה · إعادة تعريف→דריסה. Official terms are mined in `tools/he/glossary.json`; `verify` enforces the forbid-lists.
+Wording not in the papers but kept (settled 2026-12-29): عدّاد→מונה · مُجمِّع→צובר · n!→עצרת · دورة→איטרציה (feminine: «האיטרציה הראשונה», «שלוש איטרציות»; «סבב» is forbidden) · وسيط (call argument)→פרמטר (never «ארגומנט»; formal vs actual: «פרמטר פורמלי» / «ערך הפרמטר») · عملية بنائية→פעולה בונה («בנאי» is an accepted synonym) · مثبّت/علم→דגל · عنصر حارس→זקיף · محدّد الوصول→מגדיר גישה · تعدّد أشكال→פולימורפיזם · تحميل زائد→העמסה · إعادة تعريف→דריסה. Official terms are mined in `tools/he/glossary.json`; `verify` enforces the forbid-lists.
 A solution-slide title may be «פתרון …» or «פתרונות …» (e.g. «פתרון שיעורי הבית»).
 
 If a term is missing, choose the Israeli Bagrut / CS-teacher wording, keep it consistent within the page, and list it in your report.

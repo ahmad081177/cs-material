@@ -16,7 +16,7 @@ become pending again.
 
 <page> is the path relative to site/, e.g. lessons/basics/b01-intro.html  (a unique substring such as b01-intro also works).
 """
-import argparse, hashlib, json, re, subprocess, sys
+import argparse, difflib, hashlib, json, re, subprocess, sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -318,18 +318,38 @@ def load_tm(rel):
 
 
 _GLOBAL = None
+_CONFLICTS = {}   # id -> {he, ...} when different pages hold different translations for the same Arabic text
 
 
 def global_index():
     global _GLOBAL
     if _GLOBAL is None:
         _GLOBAL = {}
+        _CONFLICTS.clear()
         if TM_DIR.exists():
-            for p in TM_DIR.rglob("*.json"):
+            for p in sorted(TM_DIR.rglob("*.json"), key=lambda q: q.as_posix()):   # sorted: first page (by path) wins, deterministic
                 for s in json.loads(p.read_text(encoding="utf-8"))["segments"]:
                     if s.get("he"):
-                        _GLOBAL[s["id"]] = s["he"]
+                        if s["id"] in _GLOBAL and _GLOBAL[s["id"]] != s["he"]:
+                            _CONFLICTS.setdefault(s["id"], {_GLOBAL[s["id"]]}).add(s["he"])
+                        _GLOBAL.setdefault(s["id"], s["he"])
     return _GLOBAL
+
+
+def fuzzy_draft(seg_text, kind, orphans, min_ratio=0.75):
+    """Nearest previous (orphaned) translation of the same kind: (he, ratio) or None. Only a draft, the segment stays pending."""
+    best = None
+    a = plain(seg_text)
+    for o in orphans:
+        if o.get("kind") != kind:
+            continue
+        sm = difflib.SequenceMatcher(None, a, plain(o["ar"]), autojunk=False)
+        if sm.real_quick_ratio() < min_ratio or sm.quick_ratio() < min_ratio:
+            continue
+        r = sm.ratio()
+        if r >= min_ratio and (best is None or r > best[1]):
+            best = (o["he"], round(r, 2))
+    return best
 
 
 def refresh(rel, write=True):
@@ -337,12 +357,25 @@ def refresh(rel, write=True):
     src = read_src(rel)
     ext = extract(src)
     old, gidx, segs, seen = load_tm(rel), global_index(), [], set()
+    ids = {x["id"] for x in ext}
+    orphans = [o for i, o in old.items() if i not in ids and o.get("he")]   # translations whose Arabic text was edited
     for x in ext:
         if x["id"] in seen:
             continue
         seen.add(x["id"])
-        he = (old.get(x["id"]) or {}).get("he") or gidx.get(x["id"], "")
-        segs.append({"id": x["id"], "kind": x["kind"], "q": x["q"], "ar": x["text"], "he": he})
+        o = old.get(x["id"]) or {}
+        he, borrowed = o.get("he") or "", bool(o.get("borrowed")) and bool(o.get("he"))
+        if not he and x["id"] in gidx:                       # same Arabic text translated on another page: reuse, but flag for review
+            he, borrowed = gidx[x["id"]], True
+        seg = {"id": x["id"], "kind": x["kind"], "q": x["q"], "ar": x["text"], "he": he}
+        if borrowed:
+            seg["borrowed"] = True
+        if not he:
+            d = ({"he": o["draft"], "ratio": o.get("draft_ratio", 0)} if o.get("draft") else None) or \
+                (lambda f: f and {"he": f[0], "ratio": f[1]})(fuzzy_draft(x["text"], x["kind"], orphans))
+            if d:
+                seg["draft"], seg["draft_ratio"] = d["he"], d["ratio"]
+        segs.append(seg)
     if write:
         p = tm_path(rel)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -453,6 +486,9 @@ def cmd_verify(args):
     for rel in (pages() if args.all or not args.page else [resolve(p) for p in args.page]):
         dst = SITE / "he" / rel
         if not dst.exists():
+            if getattr(args, "strict", False):
+                bad += 1
+                print("FAIL", rel, "no Hebrew page (site/he) - not translated/built")
             continue
         r = verify_text(rel, dst.read_bytes().decode("utf-8"))
         if r["errors"]:
@@ -476,8 +512,14 @@ def cmd_build(args):
         else:
             fail += 1
             print("FAIL", rel, msg)
-    subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], check=False, stdout=subprocess.DEVNULL)
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], check=False, stdout=subprocess.DEVNULL)
+    if r.returncode:
+        print("FAIL tools/build_index.py exited with", r.returncode)
+        fail += 1
     print(f"build: {ok} built/up-to-date, {skip} skipped (pending translations), {fail} failed")
+    if skip and getattr(args, "strict", False):
+        print("STRICT: pages with pending translations are not allowed (stale Hebrew would stay published)")
+        return 1
     return 1 if fail else 0
 
 
@@ -519,6 +561,8 @@ def cmd_merge(args):
             print(f"  ! {i}: " + " | ".join(errs) + f"\n      Arabic: {byid[i]['ar'][:140]}")
             continue
         byid[i]["he"] = he
+        for k in ("borrowed", "draft", "draft_ratio"):
+            byid[i].pop(k, None)
         good += 1
     p = tm_path(rel)
     p.write_text(json.dumps({"page": rel, "segments": segs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -538,6 +582,9 @@ def cmd_todo(args):
             break
         shown = mask(s["ar"])[0] if s["kind"] == "html" else s["ar"]
         print(f"### {s['id']}  [{s['kind']}]\n{shown}\n")
+        if s.get("draft"):
+            d = s["draft"].replace("\n", "\n# ")
+            print(f"# DRAFT from an earlier, similar Arabic text (similarity {s.get('draft_ratio')}) - review, adapt, merge:\n# {d}\n")
         used += len(shown) + 30
         shown_n += 1
     print(f"# {rel}: {len(segs)} segments, {len(pend)} pending; showing {shown_n}, {len(pend) - shown_n} remaining (run todo again after merging)", file=sys.stderr)
@@ -577,10 +624,39 @@ def cmd_status(args):
     PROGRESS.parent.mkdir(parents=True, exist_ok=True)
     PROGRESS.write_text("\n".join(L), encoding="utf-8")
     print(f"pages {done_pages}/{len(rows)} done; segments {done_seg}/{tot_seg}; wrote {PROGRESS.relative_to(ROOT)}")
+    nb = sum(1 for rel in all_p for x in load_tm(rel).values() if x.get("borrowed"))
+    if nb:
+        print(f"  {nb} borrowed translation(s) (reused from another page) await review: `hei18n.py borrowed` / `accept <page>`")
+    if _CONFLICTS:
+        print(f"  {len(_CONFLICTS)} Arabic text(s) have different Hebrew on different pages (first page by path is used for new pages)")
     if args.next:
         todo = [r for r in rows if not r[4]][:args.next]
         for rel, n, d, built, done in todo:
             print(f"  next: {rel}  ({n - d} pending of {n})")
+    return 0
+
+
+def cmd_borrowed(args):
+    n = 0
+    for rel in (pages() if not args.page else [resolve(args.page)]):
+        for x in load_tm(rel).values():
+            if x.get("borrowed"):
+                n += 1
+                print(f"{rel} {x['id']}\n   ar: {plain(x['ar'])[:90]}\n   he: {plain(x['he'])[:90]}")
+    print(f"{n} borrowed segment(s)")
+    return 0
+
+
+def cmd_accept(args):
+    """Mark the borrowed (shared) translations of a page as reviewed."""
+    rel = resolve(args.page)
+    segs, _ = refresh(rel)
+    k = 0
+    for x in segs:
+        if x.pop("borrowed", None):
+            k += 1
+    tm_path(rel).write_text(json.dumps({"page": rel, "segments": segs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"{rel}: {k} borrowed translation(s) accepted")
     return 0
 
 
@@ -590,8 +666,10 @@ def main():
     s = sub.add_parser("status"); s.add_argument("--next", type=int, default=0); s.set_defaults(f=cmd_status)
     s = sub.add_parser("todo"); s.add_argument("page"); s.add_argument("--chars", type=int, default=14000); s.set_defaults(f=cmd_todo)
     s = sub.add_parser("merge"); s.add_argument("page"); s.add_argument("file"); s.set_defaults(f=cmd_merge)
-    s = sub.add_parser("build"); s.add_argument("page", nargs="*"); s.add_argument("--all", action="store_true"); s.set_defaults(f=cmd_build)
-    s = sub.add_parser("verify"); s.add_argument("page", nargs="*"); s.add_argument("--all", action="store_true"); s.set_defaults(f=cmd_verify)
+    s = sub.add_parser("borrowed"); s.add_argument("page", nargs="?"); s.set_defaults(f=cmd_borrowed)
+    s = sub.add_parser("accept"); s.add_argument("page"); s.set_defaults(f=cmd_accept)
+    s = sub.add_parser("build"); s.add_argument("page", nargs="*"); s.add_argument("--all", action="store_true"); s.add_argument("--strict", action="store_true", help="fail when any page is skipped (pending)"); s.set_defaults(f=cmd_build)
+    s = sub.add_parser("verify"); s.add_argument("page", nargs="*"); s.add_argument("--all", action="store_true"); s.add_argument("--strict", action="store_true", help="fail when a Hebrew page is missing"); s.set_defaults(f=cmd_verify)
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(a.f(a))
