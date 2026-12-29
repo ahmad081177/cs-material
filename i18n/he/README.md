@@ -97,7 +97,7 @@ Segments = the inner HTML of text blocks, plus attribute texts (`title`, `data-c
 | دور | תור | Queue |
 | راصة | מחסנית | Stack |
 | راصة الاستدعاءات | מחסנית הקריאות | call stack |
-| شجرة بينارية | עץ בינארי | binary tree |
+| شجرة بينارية | עץ בינרי (as in the papers; never «בינארי» for trees) | binary tree |
 | حلقة (Node) | חוליה | Node |
 | سلسلة حلقات | שרשרת חוליות | chain of nodes |
 | قائمة مترابطة | רשימה מקושרת | linked list |
@@ -148,10 +148,18 @@ Segments = the inner HTML of text blocks, plus attribute texts (`title`, `data-c
 | الحل | פתרון | solution |
 | تلخيص / أسئلة امتحانات | סיכום / שאלות בחינה | summary / exam questions |
 | درس / وحدة | שיעור / יחידה | lesson / unit |
+| قمّة الراصة | ראש המחסנית (never «פסגת»; «פסגה» only for a local maximum / peak in an array) | stack top |
+| رأس / نهاية الدور | ראש התור / סוף התור | queue head / tail |
+| خطأ ترجمة | שגיאת הידור (not «קומפילציה») | compile error |
+| الفئة الأساس / الوارثة | מחלקת אב / מחלקה יורשת (not «מחלקת בסיס») | base / derived class |
+| كومة (أوراق، كرات) | ערמה (not «ערימה») | pile |
+| امتحان البجروت | בחינת הבגרות (not «מבחן») | the Bagrut exam |
+| عملية (لا «دالة») | פעולה (not «פונקציה», except a mathematical function of n) | method |
 
 More terms settled in the pilot (B01): إثراء→העשרה · خطأ→שגיאה (syntax error שגיאת תחביר, runtime שגיאת זמן ריצה, logic שגיאה לוגית; «أين الخطأ؟»→«איפה הטעות?» is fine for bug-hunt slides) · مترجم→מהדר · شيفرة مصدرية→קוד מקור ·
 تعليمة→הוראה · علامة اقتباس→מרכאות · الفاصلة المنقوطة→נקודה־פסיק · تعليق (in code)→הערה · دورة (loop round)→סבב · نمط (pattern, not type)→תבנית ·
 لغة برمجة→שפת תכנות · option labels أ ب ج د→א ב ג ד · إكمال→השלמה · تتبّع (tag)→מעקב · كتابة→כתיבה.
+Wording not in the papers but kept (settled 2026-12-29): عدّاد→מונה · مُجمِّع→צובר · n!→עצרת · دورة→סבב (the papers say «איטרציה» in solutions; both fine) · وسيط (call argument)→ארגומנט · مثبّت/علم→דגל · عنصر حارس→זקיף · محدّد الوصول→מגדיר גישה · تعدّد أشكال→פולימורפיזם · تحميل زائد→העמסה · إعادة تعريف→דריסה. Official terms are mined in `tools/he/glossary.json`; `verify` enforces the forbid-lists.
 A solution-slide title may be «פתרון …» or «פתרונות …» (e.g. «פתרון שיעורי הבית»).
 
 If a term is missing, choose the Israeli Bagrut / CS-teacher wording, keep it consistent within the page, and list it in your report.

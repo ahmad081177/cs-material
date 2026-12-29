@@ -41,7 +41,7 @@
   <h2>מטרות השיעור</h2>
   <p>בסוף השיעור התלמיד יוכל:</p>
   <ul>
-    <li class="fragment">מימוש <span class="term">מחסנית<span class="en">Stack</span></span> בעזרת שרשרת חוליות: הפסגה = ראש השרשרת <code class="i">top</code>.</li>
+    <li class="fragment">מימוש <span class="term">מחסנית<span class="en">Stack</span></span> בעזרת שרשרת חוליות: ראש המחסנית = ראש השרשרת <code class="i">top</code>.</li>
     <li class="fragment">מימוש <span class="term">תור<span class="en">Queue</span></span> בעזרת שרשרת חוליות עם שתי הפניות <code class="i">head</code> ו-<code class="i">tail</code>, כולל המקרה של תור ריק.</li>
     <li class="fragment">מעקב אחר השרשרת אחרי כל פעולה וציורה, כמו בבחינה.</li>
     <li class="fragment">השוואת <b>כל</b> המימושים (מערך מול חוליות) מבחינת יעילות, וכתיבת פעולות נוספות על מחלקה נתונה.</li>
@@ -92,7 +92,7 @@
 </section>
 
 <section class="slide">
-  <h2>הרעיון: הפסגה = ראש השרשרת</h2>
+  <h2>הרעיון: ראש המחסנית = ראש השרשרת</h2>
   <p class="small">אין צורך בקיבולת מוגדרת: כל איבר חדש הוא חוליה חדשה. התכונה היחידה <code class="i">top</code> (הפניה לחוליה העליונה).<code class="i">Push(9)</code> מוסיפה חוליה <b>בהתחלה</b>:</p>
   <div class="small muted">לפני</div>
   <div data-list="1>7>4" data-name="top"></div>
@@ -104,7 +104,7 @@
 <section class="slide">
   <h2>המחלקה <span class="en">ListStack</span></h2>
   <div class="cols wide-l">
-    <pre class="code sm" data-walk="3|4|5|6|7-12" data-caps="תכונה אחת: הפניה לחוליה העליונה (null = ריקה)|המחסנית ריקה אם אין חוליה|חוליה חדשה מצביעה על הישנה והופכת לפסגה|הפסגה: ערך החוליה הראשונה|שומרים את הערך, עוברים לחוליה הבאה ומחזירים את מה ששמרנו">
+    <pre class="code sm" data-walk="3|4|5|6|7-12" data-caps="תכונה אחת: הפניה לחוליה העליונה (null = ריקה)|המחסנית ריקה אם אין חוליה|חוליה חדשה מצביעה על הישנה והופכת לראש|הראש: ערך החוליה הראשונה|שומרים את הערך, עוברים לחוליה הבאה ומחזירים את מה ששמרנו">
 class ListStack
 {
     private Node&lt;int&gt; top;
@@ -323,7 +323,7 @@ public void InsertFirst(int v)
     <li><span class="lvl l1">קל</span> הוסיפו <code class="i">Sum()</code> ל-<code class="i">ListQueue</code>: סכום האיברים בלי לשנות את התור.</li>
     <li><span class="lvl l2">בינוני</span> כתבו פעולה <code class="i">Bottom()</code> ב-<code class="i">ListStack</code> שמחזירה את האיבר התחתון בלי למחוק דבר. מהי סיבוכיותה? השוו ל-<code class="i">ArrayStack</code> מ-D09.</li>
     <li><span class="lvl l2">בינוני</span> ב-<code class="i">ListQueue</code> מה קורה אם שוכחים את השורה <code class="i">tail = n;</code> בענף <code class="i">else</code> של <code class="i">Insert</code>? ציירו את השרשרת אחרי שלוש הוספות.</li>
-    <li><span class="lvl l2">בינוני</span> אילו שמנו את פסגת <code class="i">ListStack</code> ב<b>סוף</b> השרשרת (ולא בתחילתה), מהי הסיבוכיות של <code class="i">Push</code> ושל <code class="i">Pop</code>? נמקו.</li>
+    <li><span class="lvl l2">בינוני</span> אילו שמנו את ראש <code class="i">ListStack</code> ב<b>סוף</b> השרשרת (ולא בתחילתה), מהי הסיבוכיות של <code class="i">Push</code> ושל <code class="i">Pop</code>? נמקו.</li>
   </ol>
   <p class="small">רמת קושי: <span class="lvl l1">קל</span> · <span class="lvl l2">בינוני</span> · <span class="lvl l3">קשה</span> · <span class="lvl l4">אתגר</span></p>
 </section>
@@ -375,7 +375,7 @@ public int Sum()
     </ul>
   </div>
   <p class="small fragment"><b>5.</b> <code class="i">Push</code> צריכה גישה לחוליה האחרונה: סריקה <b class="en">O(n)</b>. ו-<code class="i">Pop</code> חייבת להגיע לחוליה <b>שלפני</b> האחרונה כדי לנתק את הקישור, ואפשר לדעת אותה רק בסריקה מההתחלה: <b class="en">O(n)</b>.</p>
-  <div class="callout ok fragment small"><b class="h">הלקח</b>בוחרים את מקום הפסגה במקום שהעבודה בו זולה: ב<b>תחילת</b> השרשרת מוסיפים ומוחקים בלי סריקה.</div>
+  <div class="callout ok fragment small"><b class="h">הלקח</b>בוחרים את מקום הראש במקום שהעבודה בו זולה: ב<b>תחילת</b> השרשרת מוסיפים ומוחקים בלי סריקה.</div>
 </section>
 <section class="slide section enrich">
   <div class="num">3</div>
