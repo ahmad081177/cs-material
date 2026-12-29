@@ -69,6 +69,39 @@
     }
     wire();
   }
+  /* Bidi isolation: plain Latin text (identifiers, English words, codes like B13) inside Arabic/Hebrew sentences is wrapped in <bdi dir="ltr">
+     so neighbouring punctuation / numbers / the next English word cannot be re-ordered into an unreadable sentence.
+     Skips code, pre, .en, .ltr, scripts etc. (they are already isolated) and never changes textContent. */
+  var LAT = /[A-Za-z][A-Za-z0-9_]*(?:[ .'\-][A-Za-z0-9_]+)*(?:\(\))?/g;
+  var SKIP = /^(SCRIPT|STYLE|PRE|CODE|KBD|SAMP|TEXTAREA|INPUT|SVG|BDI|BDO|NOSCRIPT|TITLE|OPTION|SELECT)$/;
+  function isolate(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!/[A-Za-z]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+        for (var e = n.parentNode; e && e !== root; e = e.parentNode) {
+          if (e.nodeType !== 1) continue;
+          if (SKIP.test(e.nodeName.toUpperCase()) || (e.classList && (e.classList.contains('en') || e.classList.contains('ltr') || e.classList.contains('ic') || e.classList.contains('i')))) return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var txt = t.nodeValue, m, last = 0, frag = null;
+      LAT.lastIndex = 0;
+      while ((m = LAT.exec(txt))) {
+        if (!frag) frag = document.createDocumentFragment();
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = m[0]; frag.appendChild(b);
+        last = m.index + m[0].length;
+      }
+      if (frag) { if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last))); t.parentNode.replaceChild(frag, t); }
+    });
+  }
+  function bidi() { if (document.body && !window.__noBidiIsolation) isolate(document.body); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bidi); else bidi();
+
   window.LangSwitch = { lang: cur, other: other, wire: wire };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject); else inject();
 })();
