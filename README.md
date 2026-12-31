@@ -60,6 +60,9 @@ Older documents (the review report) use the old codes.
 
 - `site/teacher.html` — teacher guide (pacing, homework table, exam-question → lesson map).
 - `site/homework/<code>-homework.html` — one sheet per lesson; `site/mock/` — six timed mock exams.
+- [Bagrut-style practice bank](site/practice/index.html) — 60 original Arabic multipart questions in basics, data structures, and OOP, with search, filters, and printing. Every question has a worked solution (collapsed «إظهار الحل» block; all code and trace values were compiled and run — see `tests/practice/`).
+- [Exam source catalog](docs/exam-analysis/README.md) — question-by-question research and source coverage for planning future exercises.
+- [Initial Markdown practice](docs/exam-practice/README.md) — the earlier small set, organized by paper; separate from the web bank.
 - Checks (run in a terminal): `tools\verify\run-checks.ps1` (all outputs on slides, sheets and mocks; 723 PASS on
   27 Dec 2026) and `tools\verify\run-must-fail.ps1` (every «خطأ برمجيّ» claim really fails to compile; 108 PASS).
 

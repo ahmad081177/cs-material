@@ -287,7 +287,7 @@ def pages():
     res = []
     for f in sorted(SITE.rglob("*.html")):
         rel = f.relative_to(SITE).as_posix()
-        if rel.startswith("he/") or f.name.startswith("_"):
+        if rel.startswith(("he/", "practice/")) or f.name.startswith("_"):   # practice/ = Arabic-only question bank (JS data), no Hebrew twin
             continue
         res.append(rel)
     return res
